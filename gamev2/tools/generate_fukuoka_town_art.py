@@ -45,8 +45,9 @@ Momochi
   fukuoka-beach-house_0_0         4x3  a seaside cafe
   fukuoka-beach-umbrella-a/-b_0_0 2x2  a parasol with a lounger / with a towel
   fukuoka-lifeguard-chair_0_0     2x3  the lifeguard's high chair
-  fukuoka-wet-sand-e/-n/-s_0_0    1x1  the beach's wet edge and the foam line
-  fukuoka-shallows-e/-n/-s_0_0    1x1  ankle-deep water over sand (walkable)
+  fukuoka-wet-sand-<shape>_0_0    1x1  the beach's wet edge and the foam line, and
+  fukuoka-shallows-<shape>_0_0    1x1  ankle-deep water over sand (walkable); twelve
+                                       shapes each: e, w, n, s, outer-*, inner-*
 Dazaifu
   fukuoka-umegae-stall_0_0        3x3  an umegae-mochi stall with its griddle
   fukuoka-lattice-cafe_0_0        4x4  an invented cafe behind a woven timber lattice
@@ -1910,174 +1911,279 @@ def hakata_bei(kind):
 # ==============================================================================
 # Momochi
 # ==============================================================================
-def surfboard(d, x, y0, y1, c, hi, stripe):
+from generate_sendai_art import pane                                    # noqa: E402
+B_SHADE = rgb('2a3151', 90)                                             # a shadow on the sand
+B_WHITE, B_WHITE_LO, B_GREY, B_GREY_LO = rgb('fafcfd'), rgb('d1e2eb'), rgb('a4b0b5'), rgb('848295')
+B_TEAL_HI, B_TEAL, B_TEAL_LO, B_TEAL_DK, B_TEAL_INK = (rgb(c) for c in ('6c8e7f', '508582', '4a6262', '395050', '2e4040'))
+B_RED_HI, B_RED, B_RED_LO = rgb('e78d7b'), rgb('d16b56'), rgb('aa4d31')
+B_GOLD_HI, B_GOLD, B_GOLD_LO = rgb('f3da98'), rgb('c6a663'), rgb('a7843b')
+B_BLUE_HI, B_BLUE, B_BLUE_LO = rgb('7db9fa'), rgb('588cc6'), rgb('425faa')
+B_AQUA = rgb('b1dfdc')
+B_WOOD_HI, B_WOOD, B_WOOD_LO = rgb('bb8971'), rgb('86624f'), rgb('594b45')
+B_STEEL, B_STEEL_HI = rgb('94a2a8'), rgb('d1e2eb')
+B_LAMP, B_LAMP_HI = rgb('c6a663'), rgb('f3d890')
+B_SKIN, B_SKIN_LO = rgb('d7b6ab'), rgb('c69f96')
+B_RUST, B_HAIR, B_DOT, B_SLATE = rgb('904a37'), rgb('1b1e2a'), rgb('0a1627'), rgb('2a3151')
+B_REDS, B_WHITES = (B_RED_HI, B_RED, B_RED_LO), (B_WHITE, B_WHITE_LO, B_GREY)
+B_BLUES, B_GOLDS = (B_BLUE_HI, B_BLUE, B_BLUE_LO), (B_GOLD_HI, B_GOLD, B_GOLD_LO)
+
+
+def _slant(d, x0, y0, x1, y1, w, c, lo):
+    """A slanted member, a point at a time: `w` wide, its right-hand column `lo`."""
+    steps = max(abs(x1 - x0), abs(y1 - y0))
+    for n in range(steps + 1):
+        x, y = x0 + (x1 - x0) * n // steps, y0 + (y1 - y0) * n // steps
+        d.rectangle([x, y, x + w - 1, y], fill=c)
+        d.point((x + w - 1, y), fill=lo)
+
+
+def _ground_shadow(px, x0, x1, y0, insets):
+    """The piece's shadow on the sand, a row per inset, only where nothing is drawn."""
+    for y, inset in enumerate(insets, y0):
+        for x in range(x0 + inset, x1 - inset + 1):
+            if not px[x, y][3]:
+                px[x, y] = B_SHADE
+
+
+def _canopy_rows(px, top, eave, x0, x1, spread, stripes, ramps):
+    """A striped canvas seen from above, as the yatai's: sloping from the back
+    (`top`) down to the eaves, its stripes drawing in toward the back, lit at
+    the left, shaded at the right, then a scalloped valance one tone darker."""
+    for y in range(top, eave + 1):
+        e = spread * (y - top) // (eave - top)
+        a, b = x0 + spread - e, x1 - spread + e
+        for x in range(a, b + 1):
+            k = min(stripes - 1, (x - a) * stripes // (b - a + 1))
+            edge = (x - a) * stripes * 8 // (b - a + 1) - k * 8     # 0..7 across its stripe
+            tones = ramps[k % 2]
+            c = tones[1]
+            if x - a < (b - a) // 5 or edge == 0:
+                c = tones[0]
+            if x - a > (b - a) * 4 // 5 or edge == 7:
+                c = tones[2]
+            px[x, y] = c
+    for x in range(x0, x1 + 1):                                   # the valance at the eaves, in shade
+        k = min(stripes - 1, (x - x0) * stripes // (x1 - x0 + 1))
+        tones = ramps[k % 2]
+        px[x, eave + 1] = tones[2]
+        if (x - x0) % 6 in (1, 2, 3, 4):
+            px[x, eave + 2] = tones[2]
+
+
+def surfboard(d, x, y0, y1, ramp, stripe):
+    """A board leaning on the wall, nose up: lit on the left, a stripe down it."""
+    n = y1 - y0 + 1
     for y in range(y0, y1 + 1):
-        t = (y - y0) / (y1 - y0)
-        half = round(3.4 * math.sin(math.pi * min(1.0, 0.12 + t * 0.88) ** 0.7)) if t < 0.9 else 2
-        d.line([(x - half, y), (x + half, y)], fill=c)
-        d.point((x - half, y), fill=hi)
-    d.line([(x, y0 + 3), (x, y1 - 2)], fill=stripe)
+        w = (2, 4, 6, 6, 6, 4)[(y - y0) * 6 // n]
+        a = x - w // 2
+        d.rectangle([a, y, a + w - 1, y], fill=ramp[1])
+        d.point((a, y), fill=ramp[0]); d.point((a + w - 1, y), fill=ramp[2])
+        if w > 2:
+            d.rectangle([x - 1, y, x, y], fill=stripe)
 
 
 def beach_house():
-    """A seaside cafe: white boards and teal trim, a striped awning over a deck."""
+    """A seaside cafe: a teal sheet roof seen from above, a BEACH CAFE fascia,
+    white boards and teal posts, a gold and white awning over a serving hatch,
+    a glass door under a string of bulbs, a timber deck."""
     im, d = canvas(4, 3)                 # 128 x 96
-    # the roof: faded teal corrugated sheet, a board on it
-    for y in range(12, 28):
-        e = y - 12
-        for x in range(8 - e // 2, 120 + e // 2):
-            c = TEAL_LO if x % 4 == 3 else (TEAL_HI if x % 4 == 0 and x < 70 else TEAL)
-            if h3(x // 4, y // 3, 3) < 22:
-                c = rgb('b8704a')                                 # rust
-            d.point((x, y), fill=c)
-    d.rectangle([0, 28, 127, 29], fill=TEAL_LO); d.line([(0, 30), (127, 30)], fill=rgb('1f5a6c'))
-    d.rectangle([6, 9, 121, 12], fill=TEAL_LO); d.line([(6, 9), (121, 9)], fill=TEAL_HI)
-    for x in (30, 96):
-        d.line([(x, 6), (x, 12)], fill=WOOD_DK)
-    bar(d, 24, 0, 103, 11, rgb('fff8ee'), WHITE, PAPER_LO)
-    d.rectangle([24, 0, 103, 11], outline=TEAL_LO)
-    text(d, 'BEACH', 29, 2, TEAL_LO); text(d, 'CAFE', 66, 2, rgb('e0603c'))
-    d.ellipse([92, 2, 99, 9], fill=rgb('ffd84a')); d.point((94, 4), fill=WHITE)             # a sun
-    # the wall: white weatherboard
-    for y in range(31, 86):
-        for x in range(6, 122):
-            d.point((x, y), fill=rgb('d9dde2') if (y - 31) % 5 == 4 else (WHITE if x < 90 else rgb('eef1f4')))
-    d.rectangle([116, 31, 121, 86], fill=rgb('d9dde2'))
-    timber_posts(d, (6, 62, 92, 118), 31, 86, (TEAL, TEAL_HI, TEAL_LO, TEAL_LO))
-    # the awning over the hatch: yellow and white
-    for x in range(4, 62):
-        s = ((x - 4) // 6) % 2
-        for y in range(34, 46):
-            d.point((x, y), fill=(rgb('e0a82c') if y > 43 else rgb('ffd24a')) if s else (PAPER_LO if y > 43 else WHITE))
-        if (x - 4) % 6 in (1, 2, 3, 4):
-            d.point((x, 46), fill=rgb('ffd24a') if s else WHITE)
-    # the serving hatch (cells 0-1): shaved ice, bottles, the keeper
-    d.rectangle([10, 48, 58, 70], fill=TEAL_LO)
-    d.rectangle([11, 49, 57, 69], fill=rgb('c8ecf0')); d.rectangle([11, 49, 57, 51], fill=WHITE)
-    person(d, 16, 51, rgb('ffd24a'), rgb('e0603c'), None)
-    for i, x in enumerate((32, 40, 48)):                          # cups of shaved ice in three syrups
-        d.polygon([(x, 62), (x + 6, 62), (x + 5, 68), (x + 1, 68)], fill=WHITE)
-        d.ellipse([x - 1, 56, x + 7, 63], fill=(rgb('f07a8a'), rgb('7fd08a'), rgb('6fb4f0'))[i])
-        d.ellipse([x, 56, x + 4, 59], fill=WHITE)
-    d.rectangle([8, 70, 60, 73], fill=CEDAR_HI); d.line([(8, 73), (60, 73)], fill=CEDAR_LO)
-    bar(d, 14, 76, 34, 84, rgb('2b2a30'), None, None); d.rectangle([14, 76, 34, 84], outline=CEDAR)   # a chalk menu
-    d.line([(16, 78), (30, 78)], fill=rgb('f3ead2')); d.line([(16, 81), (26, 81)], fill=rgb('ffd84a'))
-    d.ellipse([42, 75, 52, 85], fill=XRED); d.ellipse([45, 78, 49, 82], fill=WHITE)         # a life ring
-    for a in range(4):
-        d.point((47 + (-4, 0, 4, 0)[a], 80 + (0, -4, 0, 4)[a]), fill=WHITE)
-    # the door (cell 2): a glass door, a string of bulbs over it
-    d.rectangle([67, 40, 90, 86], fill=TEAL_LO)
-    d.rectangle([68, 41, 89, 86], fill=GLASS); d.line([(68, 42), (89, 42)], fill=GLASS_HI)
-    d.line([(79, 41), (79, 86)], fill=TEAL_LO); d.line([(70, 46), (70, 80)], fill=GLASS_HI)
-    d.point((77, 64), fill=WHITE); d.point((81, 64), fill=WHITE)
-    bulbs(d, [(x, 36 + round(2 * math.sin((x - 64) * math.pi / 14))) for x in range(64, 94, 3)], GOLD_BULBS)
-    # cell 3: a window with shutters, surfboards leaning
-    d.rectangle([97, 42, 114, 58], fill=TEAL_LO); d.rectangle([98, 43, 113, 57], fill=GLASS)
-    d.line([(98, 43), (113, 43)], fill=GLASS_HI); d.line([(105, 43), (105, 57)], fill=TEAL_LO)
-    surfboard(d, 100, 52, 86, rgb('f08a3c'), rgb('ffb870'), WHITE)
-    surfboard(d, 109, 48, 86, rgb('f3ead2'), WHITE, TEAL)
-    # the deck
-    d.rectangle([2, 86, 125, 92], fill=CEDAR)
+    px = im.load()
+    # ---- the roof, seen from above: ribbed teal sheet, a steel ridge cap ------
+    d.rectangle([1, 1, 126, 26], fill=B_TEAL)
+    for x in range(1, 127, 6):
+        d.rectangle([x, 4, x, 26], fill=B_TEAL_LO)
+        d.rectangle([x + 1, 4, x + 1, 23], fill=B_TEAL_HI)
+    d.rectangle([1, 1, 126, 3], fill=B_STEEL); d.rectangle([1, 1, 126, 1], fill=B_STEEL_HI)
+    d.rectangle([1, 24, 126, 25], fill=B_TEAL_DK); d.rectangle([1, 26, 126, 26], fill=B_TEAL_INK)
+    for x0, y0 in ((14, 9), (15, 10), (37, 17), (58, 7), (59, 7), (83, 14), (84, 15), (104, 20), (111, 8)):
+        d.point((x0, y0), fill=B_RUST)                            # rust flecks
+    darker = {B_STEEL_HI: B_STEEL, B_TEAL_HI: B_TEAL, B_TEAL: B_TEAL_LO, B_TEAL_LO: B_TEAL_DK, B_RUST: B_TEAL_DK}
+    for y in range(1, 27):
+        for x in range(121, 127):                                 # the far end, turned from the light
+            px[x, y] = darker.get(px[x, y], px[x, y])
+    # ---- the fascia: a white board, the name and a sun ------------------------
+    d.rectangle([1, 27, 126, 38], fill=B_WHITE); d.rectangle([1, 38, 126, 38], fill=B_WHITE_LO)
+    d.rectangle([1, 27, 126, 27], fill=B_WHITE_LO)
+    text(d, 'BEACH', 29, 30, B_TEAL); text(d, 'CAFE', 64, 30, B_RED_LO)
+    d.rectangle([93, 30, 97, 36], fill=B_GOLD_HI); d.rectangle([92, 31, 98, 35], fill=B_GOLD_HI)
+    d.rectangle([97, 33, 98, 35], fill=B_GOLD); d.rectangle([95, 35, 97, 36], fill=B_GOLD)
+    # ---- the wall: white weatherboard, teal posts -----------------------------
+    for y in range(39, 87):
+        c = B_GREY if y < 41 else (B_WHITE_LO if (y - 39) % 4 == 3 else B_WHITE)
+        d.rectangle([6, y, 120, y], fill=c)
+    for x in (6, 62, 92, 118):
+        d.rectangle([x, 39, x, 86], fill=B_TEAL_HI); d.rectangle([x + 1, 39, x + 1, 86], fill=B_TEAL)
+        d.rectangle([x + 2, 39, x + 2, 86], fill=B_TEAL_DK)
+    # ---- the serving hatch (cells 0-1): lamplight, the keeper, shaved ice -----
+    d.rectangle([10, 50, 58, 70], fill=B_TEAL_DK)
+    d.rectangle([11, 51, 57, 69], fill=B_WOOD_LO); d.rectangle([11, 52, 57, 54], fill=B_LAMP)
+    d.rectangle([11, 55, 57, 55], fill=B_GOLD_LO)
+    d.rectangle([17, 56, 21, 59], fill=B_SKIN); d.rectangle([21, 57, 21, 59], fill=B_SKIN_LO)   # the keeper
+    d.rectangle([16, 54, 22, 56], fill=B_HAIR); d.rectangle([16, 57, 16, 58], fill=B_HAIR)
+    d.rectangle([15, 60, 23, 69], fill=B_RED); d.rectangle([23, 60, 23, 69], fill=B_RED_LO)
+    d.rectangle([17, 61, 21, 69], fill=B_WHITE); d.rectangle([21, 61, 21, 69], fill=B_WHITE_LO)   # the apron's bib
+    d.rectangle([24, 64, 27, 65], fill=B_SKIN); d.rectangle([24, 65, 27, 65], fill=B_SKIN_LO)    # an arm out
+    for x, top in ((32, B_RED), (40, B_BLUE), (48, B_GOLD_HI)):  # cups of shaved ice in three syrups
+        d.rectangle([x + 1, 57, x + 5, 57], fill=B_WHITE)
+        d.rectangle([x, 58, x + 6, 61], fill=top); d.point((x + 1, 58), fill=B_WHITE)
+        d.rectangle([x, 62, x + 6, 62], fill=B_WHITE_LO)
+        d.rectangle([x + 1, 63, x + 5, 69], fill=B_WHITE); d.rectangle([x + 5, 63, x + 5, 69], fill=B_WHITE_LO)
+    d.rectangle([8, 70, 60, 72], fill=B_WOOD_HI); d.rectangle([8, 73, 60, 73], fill=B_WOOD)
+    # under the counter: a chalk menu and a life ring
+    d.rectangle([14, 75, 34, 85], fill=B_WOOD); d.rectangle([15, 76, 33, 84], fill=B_SLATE)
+    for y, w in ((78, 14), (80, 10), (82, 12)):
+        d.rectangle([17, y, 17 + w, y], fill=B_WHITE_LO)
+    for y in range(75, 86):
+        for x in range(42, 53):
+            dx, dy = x - 47, y - 80
+            if 6 <= dx * dx + dy * dy <= 30:
+                lit = dx + dy < 0
+                ring = B_RED if dx * dy >= 0 else B_WHITE
+                if not lit:
+                    ring = B_RED_LO if ring == B_RED else B_WHITE_LO
+                if ring in (B_WHITE, B_WHITE_LO) and dx * dx + dy * dy >= 25:
+                    ring = B_GREY                                 # the white quarters' rim
+                px[x, y] = ring
+    # ---- the awning over the hatch, seen from above ---------------------------
+    _canopy_rows(px, 40, 47, 4, 60, 6, 7, (B_GOLDS, B_WHITES))
+    for y in (50, 51):                                            # its shade on the wall and the hatch
+        for x in range(5, 60):
+            c = px[x, y]
+            px[x, y] = {B_WHITE: B_GREY, B_WHITE_LO: B_GREY, B_LAMP: B_GOLD_LO, B_TEAL_HI: B_TEAL_LO,
+                        B_TEAL: B_TEAL_LO}.get(c, c)
+    # ---- the door (cell 2): dark glass in a teal frame, bulbs over it ---------
+    d.rectangle([67, 44, 90, 86], fill=B_TEAL)
+    d.rectangle([67, 44, 67, 86], fill=B_TEAL_HI); d.rectangle([90, 44, 90, 86], fill=B_TEAL_DK)
+    pane(d, 69, 46, 78, 86); pane(d, 80, 46, 88, 86)
+    d.rectangle([77, 64, 77, 68], fill=B_GOLD); d.rectangle([80, 64, 80, 68], fill=B_GOLD)
+    for i, x in enumerate(range(65, 92)):
+        y = 41 + (x - 64) * (93 - x) // 105
+        d.point((x, y), fill=B_GREY_LO)
+        if i % 3 == 1:
+            d.rectangle([x, y + 1, x, y + 2], fill=B_LAMP if i % 6 == 1 else B_LAMP_HI)
+    # ---- cell 3: a window, two surfboards leaning by it -----------------------
+    d.rectangle([97, 44, 114, 60], fill=B_TEAL); d.rectangle([97, 44, 97, 60], fill=B_TEAL_HI)
+    pane(d, 99, 46, 112, 58)
+    d.rectangle([96, 59, 115, 60], fill=B_WHITE_LO); d.rectangle([96, 60, 115, 60], fill=B_GREY)
+    surfboard(d, 100, 52, 86, B_REDS, B_WHITE)
+    surfboard(d, 109, 48, 86, B_BLUES, B_GOLD_HI)
+    # ---- the deck -------------------------------------------------------------
+    d.rectangle([2, 87, 125, 92], fill=B_WOOD_HI)
     for x in range(2, 126):
         if x % 8 == 7:
-            d.line([(x, 87), (x, 91)], fill=CEDAR_LO)
-    d.line([(2, 86), (125, 86)], fill=CEDAR_HI); d.line([(2, 92), (125, 92)], fill=CEDAR_DK)
-    outline(im)
+            d.rectangle([x, 88, x, 91], fill=B_WOOD)
+    d.rectangle([2, 87, 125, 87], fill=B_WOOD); d.rectangle([2, 92, 125, 92], fill=B_WOOD_LO)
+    outline(im, NAVY)
+    _ground_shadow(px, 2, 125, 93, (1, 3, 6))
     return im
 
 
+GORE_TURN = (7, 6, 4, 5, 0, 1, 3, 2)     # umbrella()'s gore number -> its place going round the hub
+
+
 def umbrella(variant):
-    """A beach parasol: `a` red and white over a lounger, `b` blue and yellow
-    over a towel and a ball."""
+    """A beach parasol seen from above, as the pack's own: `a` red and white
+    over a lounger, `b` blue and yellow over a towel and a ball."""
     im, d = canvas(2, 2)                 # 64 x 64
-    c1, c1_hi, c1_lo, c2, c2_lo = ((XRED, XRED_HI, XRED_LO, WHITE, rgb('d9dde2')) if variant == 'a' else
-                                   (rgb('3f7fd0'), rgb('6fa8f0'), rgb('2a5a9c'), rgb('ffd84a'), rgb('d9a82c')))
-    # what lies under it
+    px = im.load()
+    ramps = (B_REDS, B_WHITES) if variant == 'a' else (B_BLUES, B_GOLDS)
+    # ---- what lies under it ---------------------------------------------------
     if variant == 'a':
-        d.polygon([(22, 50), (58, 44), (60, 48), (24, 55)], fill=WHITE)            # the lounger
-        d.polygon([(22, 50), (34, 48), (36, 52), (24, 55)], fill=rgb('6fd0d8'))
-        d.line([(22, 50), (58, 44)], fill=WHITE); d.line([(24, 55), (60, 48)], fill=rgb('aab4c0'))
-        d.polygon([(50, 45), (58, 44), (62, 36), (55, 38)], fill=rgb('eef1f4'))
-        for x in range(36, 56, 5):
-            d.line([(x, 48), (x + 1, 52)], fill=rgb('6fd0d8'))
-        d.line([(26, 55), (26, 59)], fill=rgb('8a94a0')); d.line([(56, 49), (56, 54)], fill=rgb('8a94a0'))
+        d.rectangle([37, 53, 37, 56], fill=B_GREY); d.rectangle([57, 53, 57, 56], fill=B_GREY)   # the lounger
+        d.rectangle([36, 48, 58, 51], fill=B_WHITE); d.rectangle([36, 52, 58, 52], fill=B_WHITE_LO)
+        d.rectangle([52, 42, 58, 47], fill=B_WHITE_LO); d.rectangle([52, 42, 58, 42], fill=B_WHITE)
+        d.rectangle([38, 48, 49, 51], fill=B_AQUA)
+        for x in (41, 45):
+            d.rectangle([x, 48, x, 51], fill=B_TEAL)
+        d.rectangle([38, 52, 49, 52], fill=B_TEAL)
     else:
-        d.polygon([(26, 50), (56, 46), (60, 54), (30, 59)], fill=rgb('f08a3c'))    # a towel
-        for k in range(4):
-            d.line([(30 + k * 7, 50 - k), (34 + k * 7, 58 - k)], fill=WHITE)
-        d.ellipse([44, 40, 55, 51], fill=WHITE); d.pieslice([44, 40, 55, 51], 200, 320, fill=XRED)   # a beach ball
-        d.pieslice([44, 40, 55, 51], 20, 120, fill=rgb('3f7fd0')); d.point((47, 43), fill=WHITE)
-    # the pole, leaning a little
-    d.line([(26, 14), (22, 58)], fill=rgb('f3ead2'), width=2); d.line([(27, 14), (23, 58)], fill=rgb('b4aea6'))
-    # the canopy: eight gores, a scalloped edge
-    cx, cy, rx, ry = 27, 20, 25, 15
-    for y in range(cy - ry, cy + 6):
-        for x in range(cx - rx, cx + rx + 1):
-            ny = (y - cy) / ry
-            if ny > 0.38:
+        d.rectangle([36, 48, 58, 55], fill=B_RED_HI)              # a towel
+        for x in range(39, 58, 5):
+            d.rectangle([x, 48, x + 1, 55], fill=B_RED)
+        d.rectangle([36, 55, 58, 55], fill=B_RED_LO)
+        for y in range(40, 49):                                   # a beach ball
+            for x in range(46, 55):
+                dx, dy = x - 50, y - 44
+                if dx * dx + dy * dy <= 18:
+                    c = B_RED if dy < 0 and dx < 1 else (B_BLUE if dx > 1 else B_WHITE)
+                    if dx + dy > 3:
+                        c = {B_RED: B_RED_LO, B_BLUE: B_BLUE_LO, B_WHITE: B_WHITE_LO}[c]
+                    px[x, y] = c
+        px[48, 42] = B_WHITE
+    # ---- the pole -------------------------------------------------------------
+    d.rectangle([31, 30, 31, 57], fill=rgb('e4cecc')); d.rectangle([32, 30, 32, 57], fill=rgb('bb8971'))
+    # ---- the canopy: an oval of eight gores about the hub ---------------------
+    hx, hy = 31, 16
+
+    def inside(x, y):
+        return (x - 32) ** 2 * 225 + (y - 20) ** 2 * 529 <= 529 * 225
+
+    def gore(x, y):
+        u, v = (x - hx) * 15, (y - hy) * 23                       # the oval made round
+        return (u >= 0) * 4 + (v >= 0) * 2 + (abs(u) >= abs(v))
+
+    bottom = {x: max(y for y in range(64) if inside(x, y)) for x in range(9, 56) if inside(x, 20)}
+    for y in range(4, 37):
+        for x in range(8, 57):
+            if not inside(x, y):
                 continue
-            lim = math.sqrt(max(0.0, 1 - min(1.0, ny * ny if ny < 0 else 0))) * rx
-            if ny >= 0:
-                lim = rx
-            if abs(x - cx) > lim:
-                continue
-            u = (x - cx) / max(1.0, lim)
-            g = int((math.asin(max(-1, min(1, u))) / math.pi + 0.5) * 7.999)
-            scallop = ny > 0.2 and ((x - cx + rx) % 7 in (0, 6)) and ny > 0.28
-            if scallop:
-                continue
-            if g % 2 == 0:
-                c = c1_hi if u < -0.5 and ny < -0.3 else (c1_lo if u > 0.45 or ny > 0.15 else c1)
-            else:
-                c = c2_lo if u > 0.45 or ny > 0.15 else c2
-            d.point((x, y), fill=c)
-    for x in range(cx - rx, cx + rx + 1):                         # a scalloped valance along the lower edge
-        k = (x - cx + rx) % 7
-        top = im.getpixel((x, cy + 5))
-        if top[3] and k in (1, 2, 3, 4, 5):
-            d.point((x, cy + 6), fill=top)
-            if k in (2, 3, 4):
-                d.point((x, cy + 7), fill=c1_lo if top[:3] in (c1[:3], c1_lo[:3], c1_hi[:3]) else c2_lo)
-    d.rectangle([cx - 1, cy - ry - 3, cx, cy - ry], fill=rgb('f3ead2'))
-    outline(im)
-    return grounded(im, ellipses=[(4, 50, 60, 63)], a=60)
+            g = gore(x, y)
+            ramp = ramps[GORE_TURN[g] % 2]                        # neighbouring gores alternate
+            dx, dy = x - hx, y - hy
+            rim = y > 24 and bottom[x] - y < 2
+            t = 0 if dx + dy < -8 else (2 if dx + dy > 14 or rim else 1)
+            if (inside(x + 1, y) and gore(x + 1, y) != g) or (inside(x, y + 1) and gore(x, y + 1) != g):
+                t = min(2, t + 1)                                 # the seam
+            if rim and (x - 9) % 6 in (0, 5) and (bottom[x] == y or (x - 9) % 6 == 0 and bottom[x] - y == 1):
+                continue                                          # between the scallops
+            px[x, y] = ramp[t]
+    d.rectangle([hx, hy, hx + 1, hy + 1], fill=B_WHITE)
+    d.point((hx - 1, hy), fill=B_DOT); d.point((hx + 2, hy), fill=B_DOT)
+    outline(im, NAVY)
+    _ground_shadow(px, 5, 59, 56, (12, 6, 3, 1, 3, 6, 12))
+    return im
 
 
 def lifeguard_chair():
+    """The lifeguard's high chair: white timber legs splayed, a ladder, a slatted
+    seat with red arms under a striped canopy seen from above, a flag, a float."""
     im, d = canvas(2, 3)                 # 64 x 96
-    wh, wh_lo, wh_dk = rgb('f6f6f2'), rgb('c8ccd0'), rgb('8f97a3')
-    # the legs: a splayed frame, cross braces, a ladder up the west side
-    for (xa, ya, xb, yb) in ((22, 44, 12, 92), (42, 44, 52, 92)):
-        d.line([(xa, ya), (xb, yb)], fill=wh, width=3); d.line([(xa + 2, ya), (xb + 2, yb)], fill=wh_lo)
-    d.line([(26, 44), (22, 92)], fill=wh_lo, width=2); d.line([(38, 44), (44, 92)], fill=wh_dk, width=2)
-    d.line([(17, 68), (48, 68)], fill=wh, width=2); d.line([(14, 84), (51, 84)], fill=wh, width=2)
-    d.line([(18, 68), (49, 84)], fill=wh_lo); d.line([(47, 68), (16, 84)], fill=wh_lo)
-    for y in range(50, 92, 7):
-        t = (y - 44) / 48
-        d.line([(round(22 - 10 * t), y), (round(26 - 4 * t), y)], fill=wh_dk)
-    # the seat and its back, a red rail
-    d.rectangle([18, 40, 46, 44], fill=wh); d.line([(18, 40), (46, 40)], fill=WHITE); d.line([(18, 44), (46, 44)], fill=wh_dk)
-    d.rectangle([20, 24, 44, 40], fill=wh_lo)
+    px = im.load()
+    # ---- the legs: the far pair and the braces in shade, then the near pair ---
+    _slant(d, 26, 45, 22, 90, 2, B_GREY, B_GREY_LO)
+    _slant(d, 36, 45, 42, 90, 2, B_GREY, B_GREY_LO)
+    for y in (68, 84):
+        xl, xr = 22 - 10 * (y - 44) // 46, 40 + 10 * (y - 44) // 46
+        d.rectangle([xl + 2, y, xr, y + 1], fill=B_WHITE_LO); d.rectangle([xl + 2, y + 1, xr, y + 1], fill=B_GREY)
+    _slant(d, 20, 70, 46, 83, 1, B_GREY, B_GREY)
+    _slant(d, 45, 70, 19, 83, 1, B_GREY, B_GREY)
+    _slant(d, 22, 44, 12, 90, 3, B_WHITE, B_WHITE_LO)
+    _slant(d, 40, 44, 50, 90, 3, B_WHITE_LO, B_GREY)
+    for y in range(50, 90, 7):                                    # the ladder's rungs, up the west side
+        xl, xr = 22 - 10 * (y - 44) // 46, 26 - 4 * (y - 44) // 46
+        d.rectangle([xl + 2, y, xr + 1, y], fill=B_WHITE); d.rectangle([xl + 2, y + 1, xr + 1, y + 1], fill=B_GREY_LO)
+    # ---- the seat, its slatted back, red arms ---------------------------------
+    d.rectangle([20, 24, 44, 39], fill=B_GREY)
     for x in range(20, 45, 5):
-        d.rectangle([x, 24, x + 3, 40], fill=wh); d.line([(x + 3, 24), (x + 3, 40)], fill=wh_dk)
-    d.rectangle([18, 30, 20, 44], fill=XRED); d.rectangle([44, 30, 46, 44], fill=XRED_LO)
-    d.line([(18, 30), (26, 34)], fill=XRED)
-    # the little roof: red and yellow
-    for y in range(8, 20):
-        e = y - 8
-        for x in range(18 - e, 46 + e + 1):
-            s = ((x + 40) // 7) % 2
-            d.point((x, y), fill=(XRED if y < 17 else XRED_LO) if s else (rgb('ffd84a') if y < 17 else rgb('d9a82c')))
-    d.line([(12, 20), (52, 20)], fill=wh_dk)
-    d.line([(22, 20), (22, 24)], fill=wh_dk); d.line([(42, 20), (42, 24)], fill=wh_dk)
-    # a flag, a rescue float
-    d.line([(46, 0), (46, 9)], fill=wh_dk)
-    d.polygon([(47, 0), (58, 0), (58, 6), (47, 6)], fill=XRED); d.polygon([(47, 3), (58, 3), (58, 6), (47, 6)], fill=rgb('ffd84a'))
-    d.rectangle([48, 46, 53, 62], fill=rgb('f0603c')); d.line([(48, 46), (48, 62)], fill=rgb('ff8a64'))
-    d.rectangle([49, 44, 52, 45], fill=rgb('f0603c')); d.rectangle([49, 63, 52, 64], fill=rgb('f0603c'))
-    d.line([(50, 50), (50, 58)], fill=WHITE)
-    outline(im)
-    return grounded(im, ellipses=[(6, 86, 58, 95)], a=60)
+        d.rectangle([x, 24, x + 3, 39], fill=B_WHITE); d.rectangle([x + 3, 24, x + 3, 39], fill=B_WHITE_LO)
+    d.rectangle([18, 40, 46, 44], fill=B_WHITE); d.rectangle([18, 43, 46, 44], fill=B_WHITE_LO)
+    d.rectangle([20, 45, 44, 45], fill=B_GREY_LO)
+    d.rectangle([17, 30, 19, 42], fill=B_RED); d.rectangle([17, 30, 17, 42], fill=B_RED_HI)
+    d.rectangle([17, 39, 19, 42], fill=B_RED_LO)
+    d.rectangle([45, 30, 47, 42], fill=B_RED_LO)
+    # ---- the canopy seen from above, on two posts -----------------------------
+    d.rectangle([22, 22, 22, 24], fill=B_GREY); d.rectangle([42, 22, 42, 24], fill=B_GREY_LO)
+    d.rectangle([45, 0, 45, 7], fill=B_GREY)                      # the flag's mast
+    _canopy_rows(px, 6, 19, 12, 52, 6, 4, (B_REDS, B_GOLDS))
+    d.rectangle([46, 0, 57, 5], fill=B_RED); d.rectangle([46, 3, 57, 5], fill=B_GOLD_HI)
+    d.rectangle([57, 0, 57, 5], fill=B_RED_LO)
+    # ---- a rescue float on the east leg ---------------------------------------
+    d.rectangle([49, 44, 52, 64], fill=B_RED); d.rectangle([48, 46, 53, 62], fill=B_RED)
+    d.rectangle([48, 46, 48, 62], fill=B_RED_HI); d.rectangle([53, 46, 53, 62], fill=B_RED_LO)
+    d.rectangle([48, 53, 53, 55], fill=B_WHITE); d.rectangle([53, 53, 53, 55], fill=B_WHITE_LO)
+    outline(im, NAVY)
+    _ground_shadow(px, 6, 58, 88, (14, 8, 4, 1, 1, 4, 8, 14))
+    return im
 
 
 def sand_tex(x, y):
@@ -2112,7 +2218,7 @@ def _wave(t, amp=2.2):
 
 SHORE_SHAPES = ('e', 'w', 'n', 's', 'outer-ne', 'outer-nw', 'outer-se', 'outer-sw',
                 'inner-ne', 'inner-nw', 'inner-se', 'inner-sw')
-DEEPS = (SEA, rgb('4a6fb6'), rgb('5584c2'), SEA_SH, rgb('74aed6'), rgb('8cc4e0'), rgb('a8d4e6'))
+DEEPS = (SEA, rgb('4e75b6'), rgb('588cc6'), rgb('539ad7'), rgb('7db9fa'), rgb('8ec2fa'), rgb('bbe9ff'))
 
 
 def surf(kind, shape):
@@ -2124,7 +2230,9 @@ def surf(kind, shape):
     the sea's own blue).
     shape: e / w / n / s is the side the LAND is on; outer-XX is a point of
     land toward XX (sea on the two opposite sides); inner-XX is a cove's
-    corner, land on all sides but the diagonal opposite XX."""
+    corner, land on all sides but the diagonal opposite XX.
+    The water and the foam are the pack's blues and whites; the sand is the
+    sand set's (the pack has no beach colour)."""
     tail = shape.split('-')[-1]
     off = 32 if kind == 'shallows' else 0
     im = Image.new('RGBA', (32, 32), CLEAR)
@@ -2149,9 +2257,9 @@ def surf(kind, shape):
             k = h3(x, y, 31)
             if dist >= 0:
                 if dist < 3.0:
-                    c = rgb('a8d4e6') if (x + y) % 5 else rgb('c6e6f0')        # the swash, glassy over sand
+                    c = rgb('bbe9ff') if (x + y) % 5 else rgb('d1e2eb')        # the swash, glassy over sand
                 elif dist < 5.2:
-                    c = WHITE if k > 50 else rgb('e4f2f6')        # the foam line
+                    c = rgb('fafcfd') if k > 50 else rgb('e1e9ec')        # the foam line
                 elif dist < 6.2:
                     c = rgb('bcae94')                             # its wet shadow
                 elif dist < 12.5:
@@ -2170,7 +2278,7 @@ def surf(kind, shape):
                     c = DEEPS[i + 1]
                 w = int(-dist + 0.5) % 8
                 if w == 0 and (x + y * 3) % 11 < 6 and t > 0.25:
-                    c = rgb('e4f2f6') if t > 0.6 else SEA_HI      # the lines of small waves, along the shore
+                    c = rgb('e1e9ec') if t > 0.6 else SEA_HI      # the lines of small waves, along the shore
                 elif t > 0.55 and w == 4 and (x * 3 + y) % 13 < 4:
                     c = rgb('c9b48a')                             # sand showing through
             px[x, y] = c
@@ -3089,19 +3197,21 @@ PIECES = [
      'The south end of a north-south run: the cap, and under it the wall\'s end face on its footing.'),
     ('fukuoka-beach-house_0_0', beach_house, (4, 3), MO, dict(
         door=[[2, 2]], solid=rows(4, 1, 2),
-        lit=[[1.05, 1.85, WARM_C, 1.1, 0.7], [2.45, 1.2, GOLD_C, 0.8, 0.7], [2.45, 2.0, WARM_C, 0.7, 0.5],
-             [3.3, 2.0, WARM_C, 0.6, 0.6]]),
-     'A seaside cafe for Momochi beach: white weatherboard with teal posts under a faded, rusting teal tin '
-     'roof and a BEACH CAFE board with a sun, a yellow and white awning over a serving hatch (cups of '
-     'shaved ice in three syrups, a keeper), a chalk menu and a life ring, a glass door under a string of '
-     'bulbs (third cell), surfboards leaning by a window, a timber deck.'),
+        lit=[[1.05, 1.8, WARM_C, 1.1, 0.7], [2.45, 1.32, GOLD_C, 0.8, 0.7], [2.45, 2.05, WARM_C, 0.7, 0.5],
+             [3.3, 1.62, WARM_C, 0.6, 0.6]]),
+     'A seaside cafe for Momochi beach: its ribbed teal sheet roof seen from above with a steel ridge cap '
+     'and a few rust flecks, a white fascia lettered BEACH CAFE with a sun, white weatherboard with teal '
+     'posts, a gold and white awning seen from above over a lamplit serving hatch (cups of shaved ice in '
+     'three syrups, a keeper), a chalk menu and a life ring, a dark glass door under a string of bulbs '
+     '(third cell), a dark glass window with two surfboards leaning by it, a timber deck.'),
     ('fukuoka-beach-umbrella-a_0_0', lambda: umbrella('a'), (2, 2), MO, dict(solid=rows(2, 1, 1)),
-     'A red and white beach parasol over a white lounger with a turquoise towel. Stands on sand.'),
+     'A red and white beach parasol seen from above, as the pack\'s own (eight gores round a white hub, a '
+     'scalloped rim), over a white lounger with an aqua towel. Stands on sand.'),
     ('fukuoka-beach-umbrella-b_0_0', lambda: umbrella('b'), (2, 2), MO, dict(solid=rows(2, 1, 1)),
-     'A blue and yellow parasol over an orange towel and a beach ball.'),
+     'A blue and yellow parasol seen from above, as the red one, over a red striped towel and a beach ball.'),
     ('fukuoka-lifeguard-chair_0_0', lifeguard_chair, (2, 3), MO, dict(solid=rows(2, 2, 2)),
      "The lifeguard's high chair: a white splayed timber frame with a ladder, a slatted seat with red arms "
-     'under a small red and yellow roof, a red-and-yellow flag, an orange rescue float.'),
+     'under a small red and gold striped canopy seen from above, a red-and-yellow flag, a red rescue float.'),
     # (the 24 shore pieces are appended below, from SHORE_SHAPES)
     ('fukuoka-umegae-stall_0_0', umegae_stall, (3, 3), DZ, dict(
         solid=rows(3, 1, 2), lit=[[1.5, 1.9, WARM_C, 1.2, 0.6], [1.4, 2.2, COAL_C, 0.6, 0.5]]),
@@ -3170,7 +3280,7 @@ def _shore_desc(kind, shape):
     opp = {'ne': 'sw', 'nw': 'se', 'se': 'nw', 'sw': 'ne'}
     what = ('The wet edge of the beach: the glassy swash, the foam line, a narrow band of darker, cooler wet '
             'sand, then dry sand. Opaque, walkable.' if kind == 'wet' else
-            "Ankle-deep water over sand: pale by the foam, deepening to pond-autotile's own blue, lines of "
+            "Ankle-deep water over sand: the pack's pale blue by the foam, deepening to pond-autotile's own blue, lines of "
             'small waves along the shore. Opaque, WALKABLE (you can paddle); its seaward side meets '
             'pond-autotile_center.')
     tail = shape.split('-')[-1]
@@ -3263,8 +3373,9 @@ NOTES = [
     "east-west run turns north use -corner-e / -corner-w on the run's own row and stack -v in the rows above; "
     'a run going south from an east-west wall is -v from the next row down, ended with -end. The topmost -v of '
     'a run has no ink line across its top (the pieces are cut to stack without a seam).',
-    'Beach: there are shore pieces for land to the east, north and south only, and NO corner pieces: keep the '
-    "waterline straight (the town's coast runs north-south) or end it against something. Seaward order is "
+    'Beach: the wet-sand and shallows pieces come in twelve shapes each: e, w, n, s (the side the land is on), '
+    'outer-ne/-nw/-se/-sw (a point of the beach, for a spit) and inner-ne/-nw/-se/-sw (a cove\'s corner), so '
+    'the waterline can turn either way. Seaward order is '
     'fukuoka-beach-autotile, fukuoka-wet-sand-*, fukuoka-shallows-*, then pond-autotile_center. Autotile the '
     'beach over the wet-sand cells too, then overwrite them, or the beach draws its promenade lip at the waterline.',
     'Canal: every canal piece is 1x2 and opaque, laid in one east-west row: -end-w, runs of fukuoka-canal and '
