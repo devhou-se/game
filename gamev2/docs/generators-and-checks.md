@@ -452,12 +452,18 @@ pixel-doubled. Size (64x128) and anchor (0.5, 0.25) are fixed by the
 maps that already place it - change the art, not the footprint. Needs Pillow. In a 7-Eleven it stands
 against the back wall, its upper cell over the wall's lower row (issue #221).
 
-`tools/generate_office_art.py [--sheet out.png]` draws the four `office-*` sprites the shop floors and Don
-Takote still place (issue #301): `office-register` (the till), `office-plant-b` (a snake plant),
-`office-poster-menu` (the wall calendar that opens Time Travel) and `office-poster-photo` (the framed
-picture), in the house look at their old keys, 64x64 and centred anchor, and writes the PNGs only. The rest
-of the office kit is still the old pack's slices, and `office-clock` / `office-poster-chart` are placed by
-nothing: redraw one here before placing it again (`office-art.test.js` fails otherwise).
+`tools/generate_office_art.py [--sheet out.png]` draws the office kit of the shop floors and Don Takote in the
+house look at the old keys, sizes and anchors, and writes the PNGs only: `office-register` (the till),
+`office-plant-b` (a snake plant), `office-poster-menu` (the wall calendar that opens Time Travel) and
+`office-poster-photo` (the framed picture) (issue #301), and `office-plant-a` (a rubber plant), the three
+shelves (`office-shelf-drinks`, `-snacks`, `-glass`), `office-freezer`, `office-cabinet`, the counter
+(`office-counter2`; `office-counter` is the same table), the two piles of cartons (`office-boxes-small`,
+`-large`), `office-watercooler`, the back wall (`office-wall-white`) and the two vinyl floors
+(`office-floor-autotile`, `office-warm-autotile`) (issue #415). The wall and floors are tiles: opaque, no
+ink. Not drawn there: `office-fridge` (`generate_cooler_art.py`), `office-void-autotile` (the pagodas' and
+the temple's walls are painted to meet its `0c0c11`), and `office-clock` / `office-poster-chart`, placed by
+nothing: redraw one before placing it again. `office-art.test.js` holds all of it and fails on any other
+`office-*` PNG.
 
 `tools/generate_konbini_art.py [--preview out.png]` draws the rest of a konbini's interior, the 27
 `konbini-*` sprites (issue #221): the checkered floor, the wall-top edges, the two-row back wall (plain,
