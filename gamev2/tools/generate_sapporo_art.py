@@ -411,6 +411,39 @@ def office_glass():
     return im
 
 
+# The house look for the arcade (#364): the pack's colours
+T_STEEL = [rgb(c) for c in ('fafcfd', 'd1e2eb', 'bcc7cc', '94a2a8', '848295', '47485d', '2a2636')]   # light to dark
+T_RED = [rgb(c) for c in ('e78d7b', 'd16b56', 'aa4d31', '8a3a22')]
+T_NAVY = [rgb(c) for c in ('425faa', '314b8e', '172459')]
+T_GLASS = [rgb(c) for c in ('444679', '2c2d51', '2a3151')]      # dark glass: at the crown, the body, by the eaves
+T_GLARE, T_DEEP = rgb('4b6396'), rgb('191c2a')                   # the slanted glare; a shadow lying on glass
+T_BRICK = [rgb(c) for c in ('d16b56', 'c66347', 'aa4d31', '904a37', '8a3a22')]   # lead edge, three bricks, joint
+
+
+def glass(x, y, band=1):
+    """Dark glass at (x, y): a glare line on every ninth diagonal."""
+    return T_GLARE if (x + y) % 9 == 0 else T_GLASS[band]
+
+
+def bulb(d, x, y):
+    """A 2x2 bulb in the pack's dim gold (Glows lights the gate's at night)."""
+    d.rectangle([x, y, x + 1, y + 1], fill=O_GOLD[1])
+    d.point((x, y), fill=O_GOLD[0]); d.point((x + 1, y + 1), fill=O_GOLD[2])
+
+
+def post(d, x, y0, y1, w, foot, bands=()):
+    """A steel post lit from the left, red bands round it, a dark foot (x0, y0, x1, y1)."""
+    for i in range(w):
+        k = 0 if i == 0 else 1 if i == 1 else 4 if i == w - 1 else 3 if i >= w - 3 else 2
+        d.line([(x + i, y0), (x + i, y1)], fill=T_STEEL[k])
+        for b in bands:
+            d.line([(x + i, b), (x + i, b + 1)], fill=T_RED[0 if i == 0 else 2 if i >= w - 3 else 1])
+    fx0, fy0, fx1, fy1 = foot
+    d.rectangle([fx0, fy0, fx1, fy1], fill=T_STEEL[5])
+    d.rectangle([fx1 - 2, fy0, fx1, fy1], fill=T_STEEL[6]); d.line([(fx0, fy1), (fx1, fy1)], fill=T_STEEL[6])
+    d.line([(fx0, fy0), (fx1, fy0)], fill=T_STEEL[4])
+
+
 # ==============================================================================
 # Tanukikoji
 # ==============================================================================
@@ -436,78 +469,91 @@ def tanuki_face(d, cx, cy, r=13, snow=False):
 def tanuki_gate():
     im, d = canvas(4, 4)                 # 128 x 128
     cx = 64
-    # ---- the two steel posts, banded red -----------------------------------------
-    for x in (5, 113):
-        d.rectangle([x, 50, x + 9, 122], fill=STONE)
-        d.line([(x, 44), (x, 122)], fill=WHITE)
-        d.rectangle([x + 7, 44, x + 9, 122], fill=STONE_LO)
-        for y in (58, 62, 100):
-            d.rectangle([x, y, x + 9, y + 1], fill=RED)
-        d.rectangle([x - 2, 118, x + 11, 125], fill=STONE_DK)
-        d.line([(x - 2, 118), (x + 11, 118)], fill=STONE_LO)
-    # ---- the arch: a red board that follows the curve, cream edged ---------------
-    for x in range(3, 125):
-        t = (x - 63.5) / 61
-        top = int(round(24 + 22 * t * t))
-        d.line([(x, top), (x, top + 23)], fill=RED)
-        d.line([(x, top), (x, top + 1)], fill=CREAM)
-        d.line([(x, top + 22), (x, top + 23)], fill=CREAM)
-        d.point((x, top + 2), fill=RED_HI)
-        d.point((x, top + 21), fill=RED_DK)
-        if x % 7 == 3:                                            # bulbs under the arch
-            d.rectangle([x, top + 25, x + 1, top + 26], fill=AMBER)
-            d.point((x, top + 25), fill=WHITE)
-    for word, x0 in (('TANUKI', 9), ('KOJI', 87)):                # lettering along the curve,
-        for i, ch in enumerate(word):                             # either side of the medallion
+    curve = lambda x: int(round(24 + 22 * ((x - 63.5) / 61) ** 2))
+    for x in (5, 113):                   # two steel posts, banded red
+        post(d, x, 44, 122, 10, (x - 2, 118, x + 11, 125), bands=(58, 62, 100))
+    for x in range(3, 125):              # red board following the curve, cream edged, lit from above
+        top = curve(x)
+        d.line([(x, top + 2), (x, top + 21)], fill=T_RED[2] if x >= 122 else T_RED[1])
+        d.line([(x, top + 17), (x, top + 21)], fill=T_RED[2])
+        if (x + top) % 2:
+            d.point((x, top + 16), fill=T_RED[2])
+        d.point((x, top + 2), fill=T_RED[0]); d.point((x, top + 21), fill=T_RED[3])
+        d.point((x, top), fill=T_STEEL[0]); d.point((x, top + 1), fill=CREAM)
+        d.point((x, top + 22), fill=CREAM); d.point((x, top + 23), fill=CREAM_LO)
+        if 5 <= x <= 14 or 113 <= x <= 122:                       # its shadow on the posts
+            d.line([(x, top + 24), (x, top + 25)], fill=T_STEEL[4])
+    for x in range(3, 125, 7):           # bulbs under the arch
+        bulb(d, x, curve(x) + 25)
+    for word, x0 in (('TANUKI', 9), ('KOJI', 87)):   # lettering along the curve, a shadow under it
+        for i, ch in enumerate(word):
             gx = x0 + i * 6
-            t = (gx + 2 - 63.5) / 61
-            text(d, ch, gx, int(round(24 + 22 * t * t)) + 8, WHITE)
+            y = curve(gx + 2) + 8
+            text(d, ch, gx + 1, y + 1, T_RED[3]); text(d, ch, gx, y, T_STEEL[0])
     # ---- the tanuki medallion on the crown, snow on it and along the arch --------
-    d.ellipse([cx - 19, 2, cx + 18, 39], fill=CREAM)
-    d.ellipse([cx - 19, 2, cx + 18, 39], outline=GOLD)
+    d.ellipse([cx - 20, 1, cx + 19, 40], fill=INK)                # inked off the board
+    d.ellipse([cx - 19, 2, cx + 18, 39], fill=GOLD)
+    d.ellipse([cx - 18, 3, cx + 17, 38], fill=CREAM)
     d.ellipse([cx - 17, 4, cx + 16, 37], outline=RED)
+    px = im.load()
+    for y in range(1, 41):               # the rim and the disc lit from the upper left
+        for x in range(cx - 20, cx + 20):
+            c, dx, dy = px[x, y], x - cx, y - 20
+            if c == GOLD and abs(dx + dy) > 8:
+                px[x, y] = O_GOLD[0] if dx + dy < 0 else O_GOLD[2]
+            elif c == RED and dx + dy > 8:
+                px[x, y] = T_RED[2]
+            elif c == CREAM and dx + dy > 14 and dx * dx + dy * dy > 169:
+                px[x, y] = CREAM_LO
     tanuki_face(d, cx, 22, 12)
-    for x in range(3, 125):
-        if abs(x - 63.5) < 20:
+    for x in range(3, 125):              # snow along the arch
+        if abs(x - 63.5) < 21:
             continue
-        t = (x - 63.5) / 61
-        top = int(round(24 + 22 * t * t))
+        top = curve(x)
         h = 2 + ((x * 7) % 5 in (0, 1))
         d.line([(x, top - h), (x, top - 1)], fill=SNOW)
         d.point((x, top), fill=SNOW_LO)
-    for x in range(cx - 13, cx + 13):
+    for x in range(cx - 13, cx + 13):    # snow on the medallion
         tt = (x - cx) / 19
         top = int(round(20.5 - 18.5 * math.sqrt(max(0, 1 - tt * tt)))) - 1
-        d.line([(x, top), (x, top + 2 + (x % 4 == 0))], fill=SNOW)
+        h = 2 + (x % 4 == 0)
+        d.line([(x, top), (x, top + h)], fill=SNOW)
+        d.point((x, top + h + 1), fill=SNOW_LO)
+    form(im, O_SNOW, O_SNOW_OLD)
     outline(im)
     return im
 
 
 def arcade_roof(d, posts=True, w=96):
     """One module's length of the arcade: the glass vault seen from the street
-    side, white steel ribs, snow lying on the crown, the eaves beam, a post at
-    each end (so neighbours meet post to post)."""
+    side, dark glass lit at the crown, white steel ribs, snow lying on the crown,
+    the eaves beam, a post at each end (so neighbours meet post to post)."""
+    ribs = list(range(0, w, 12)) + [w - 1]
     for y in range(6, 34):
-        t = (y - 6) / 27
-        for x in range(0, w):
-            c = GLASS_HI if t < 0.3 else (rgb('6f9fe0') if t < 0.6 else GLASS)
-            if ((x + y) // 9) % 5 == 0 and t > 0.25:
-                c = rgb('a9d3fb') if t < 0.6 else rgb('6583bd')
-            d.point((x, y), fill=c)
-    for x in list(range(0, w, 12)) + [w - 1]:                     # ribs
-        d.line([(x, 6), (x, 33)], fill=WHITE)
+        band = 0 if y < 15 else 1 if y < 26 else 2
+        for x in range(w):                                        # one dithered row where a band ends
+            d.point((x, y), fill=glass(x, y, band - 1 if y in (15, 26) and (x + y) % 2 else band))
+    for x in ribs:                                                # ribs, their shadow on the glass to the right
+        d.line([(x, 6), (x, 25)], fill=T_STEEL[0]); d.line([(x, 26), (x, 33)], fill=T_STEEL[2])
         if x < w - 1:
-            d.line([(x + 1, 8), (x + 1, 33)], fill=STONE_LO)
-    d.line([(0, 20), (w - 1, 20)], fill=STONE)                    # a purlin
-    for x in range(0, w):                                         # snow on the crown, sliding off in places
+            d.line([(x + 1, 8), (x + 1, 33)], fill=T_DEEP)
+    for x in range(w):
+        if x not in ribs:                                         # a purlin and its shadow
+            d.point((x, 20), fill=T_STEEL[2])
+            d.point((x, 21), fill=T_DEEP if x - 1 in ribs else T_GLASS[2])
+        # snow on the crown, sliding off in places, shaded underneath, its shadow on the glass
         h = 5 + ((x * 5) % 7 in (0, 3)) + (4 if (x // 12) % 3 == 1 and x % 12 not in (0, 11) else 0)
-        d.line([(x, 3), (x, 3 + h)], fill=SNOW)
-        d.point((x, 4 + h), fill=SNOW_LO)
-    d.rectangle([0, 34, w - 1, 39], fill=STONE)                   # the eaves beam, a red stripe
-    d.line([(0, 34), (w - 1, 34)], fill=WHITE)
-    d.rectangle([0, 37, w - 1, 38], fill=RED)
-    d.line([(0, 39), (w - 1, 39)], fill=STONE_DK)
-    d.rectangle([0, 40, w - 1, 43], fill=DARK)                    # the shadow under the roof
+        d.line([(x, 3), (x, 2 + h)], fill=O_SNOW[1]); d.point((x, 3), fill=O_SNOW[0])
+        d.point((x, 3 + h), fill=O_SNOW[2]); d.point((x, 4 + h), fill=O_SNOW[3])
+        d.point((x, 5 + h), fill=T_STEEL[3] if x in ribs else T_DEEP)
+    d.line([(0, 34), (w - 1, 34)], fill=T_STEEL[0])               # the eaves beam, a red stripe
+    d.rectangle([0, 35, w - 1, 36], fill=T_STEEL[2])
+    d.line([(0, 37), (w - 1, 37)], fill=T_RED[1]); d.line([(0, 38), (w - 1, 38)], fill=T_RED[2])
+    d.line([(0, 39), (w - 1, 39)], fill=T_STEEL[5])
+    d.rectangle([0, 40, w - 1, 41], fill=T_STEEL[6])              # the shadow under the roof, dithered out
+    d.rectangle([0, 42, w - 1, 43], fill=T_STEEL[5])
+    for x in range(0, w, 2):
+        d.point((x, 42), fill=T_STEEL[6])
     if not posts:
         return
     for x in (0, 92):                                             # the posts
@@ -1483,7 +1529,7 @@ def arcade_brick(role):
     """Basket-weave brick paving; a stone kerb on the sides the role names."""
     im = Image.new('RGBA', (32, 32), CLEAR)
     px = im.load()
-    tones = (BRICK, BRICK, rgb('c56e55'), BRICK_LO, rgb('ad5843'))
+    tones = (T_BRICK[1], T_BRICK[1], T_BRICK[2], T_BRICK[3], T_BRICK[2])
     for y in range(32):
         for x in range(32):
             bx, by = x // 8, y // 8
@@ -1495,12 +1541,12 @@ def arcade_brick(role):
                 half = (x % 8) // 4
                 joint = (x % 4 == 3) or (y % 8 == 7)
             if joint:
-                c = BRICK_DK
+                c = T_BRICK[4]
             else:
                 c = tones[(bx * 3 + by * 5 + half * 2) % 5]
                 lead = (y % 4 == 0) if horiz else (x % 4 == 0)
                 if lead and (bx + by * 2 + half) % 3 == 0:
-                    c = BRICK_HI
+                    c = T_BRICK[0]
             px[x, y] = c
     d = ImageDraw.Draw(im)
     side = {'n': 'n' in role.split('-')[-1] and role != 'center', 's': False, 'e': False, 'w': False}
@@ -1517,12 +1563,12 @@ def arcade_brick(role):
             for x in range(0, 32, 8):
                 d.line([(x + (4 if s == 's' else 0), y0), (x + (4 if s == 's' else 0), y1)], fill=STONE_LO)
             d.line([(0, y0 if s == 'n' else y1), (31, y0 if s == 'n' else y1)], fill=STONE_DK)
-            d.line([(0, y1 if s == 'n' else y0), (31, y1 if s == 'n' else y0)], fill=WHITE if s == 'n' else STONE_LO)
+            d.line([(0, y1 if s == 'n' else y0), (31, y1 if s == 'n' else y0)], fill=T_STEEL[0] if s == 'n' else STONE_LO)
         else:
             for y in range(0, 32, 8):
                 d.line([(x0, y + (4 if s == 'e' else 0)), (x1, y + (4 if s == 'e' else 0))], fill=STONE_LO)
             d.line([(x0 if s == 'w' else x1, 0), (x0 if s == 'w' else x1, 31)], fill=STONE_DK)
-            d.line([(x1 if s == 'w' else x0, 0), (x1 if s == 'w' else x0, 31)], fill=WHITE if s == 'w' else STONE_LO)
+            d.line([(x1 if s == 'w' else x0, 0), (x1 if s == 'w' else x0, 31)], fill=T_STEEL[0] if s == 'w' else STONE_LO)
     return im
 
 
@@ -2047,43 +2093,42 @@ def konbini():
 # ==============================================================================
 def tanuki_rib():
     """One rib of the arcade's roof: the gate's arch without its board - white
-    steel, glass between the chords, bulbs, three hanging banners. Under the
+    steel, dark glass between the chords, bulbs, three hanging banners. Under the
     roof, so no snow. Walk through the two middle cells."""
     im, d = canvas(4, 3)                 # 128 x 96
     for x in (5, 113):
-        d.rectangle([x, 34, x + 9, 90], fill=STONE)
-        d.line([(x, 34), (x, 90)], fill=WHITE)
-        d.rectangle([x + 7, 34, x + 9, 90], fill=STONE_LO)
-        for y in (48, 52):
-            d.rectangle([x, y, x + 9, y + 1], fill=RED)
-        d.rectangle([x - 2, 86, x + 11, 93], fill=STONE_DK)
-        d.line([(x - 2, 86), (x + 11, 86)], fill=STONE_LO)
-    def top(x):
-        t = (x - 63.5) / 59
-        return int(round(6 + 28 * t * t))
+        post(d, x, 34, 90, 10, (x - 2, 86, x + 11, 93), bands=(48, 52))
+    top = lambda x: int(round(6 + 28 * ((x - 63.5) / 59) ** 2))
     for x in range(5, 123):
         y = top(x)
-        d.line([(x, y + 3), (x, y + 10)], fill=rgb('a9d3fb') if (x // 8) % 2 else GLASS_HI)   # glass
-        d.line([(x, y), (x, y + 2)], fill=WHITE)                  # upper chord
-        d.point((x, y + 2), fill=STONE)
-        d.line([(x, y + 11), (x, y + 13)], fill=STONE)            # lower chord, in shade
-        d.point((x, y + 11), fill=WHITE); d.point((x, y + 13), fill=STONE_LO)
+        for i in range(4, 11):                                    # glass between the chords
+            d.point((x, y + i), fill=T_DEEP if x % 8 == 1 else glass(x, y + i, 1 if i < 8 else 2))
+        for i, k in ((0, 0), (1, 1), (2, 3), (11, 1), (12, 2), (13, 4)):   # the chords, the lower one in shade
+            d.point((x, y + i), fill=T_STEEL[k])
+        d.point((x, y + 3), fill=T_DEEP)                          # the upper chord's shadow
         if x % 8 == 0:
-            d.line([(x, y + 3), (x, y + 10)], fill=WHITE)         # struts
-        if x % 7 == 3:                                            # bulbs under the arch
-            d.rectangle([x, y + 15, x + 1, y + 16], fill=AMBER)
-            d.point((x, y + 15), fill=WHITE)
-    for bx, c, lo in ((30, RED, RED_DK), (58, NAVY, INK), (86, RED, RED_DK)):   # banners
+            d.line([(x, y + 3), (x, y + 10)], fill=T_STEEL[0])    # struts
+        if 5 <= x <= 14 or 113 <= x <= 122:
+            d.point((x, y + 14), fill=T_STEEL[4])
+    for x in range(10, 123, 7):                                   # bulbs under the arch
+        bulb(d, x, top(x) + 15)
+    for bx, ramp in ((30, T_RED), (58, T_NAVY), (86, T_RED)):     # banners: lit left, shaded right and low
         y = top(bx + 5) + 14
-        d.line([(bx + 5, y), (bx + 5, y + 3)], fill=STONE_DK)
-        d.rectangle([bx, y + 4, bx + 10, y + 26], fill=c)
-        d.line([(bx, y + 4), (bx, y + 26)], fill=RED_HI if c == RED else rgb('3a5fb0'))
-        d.rectangle([bx + 8, y + 4, bx + 10, y + 26], fill=lo)
-        d.rectangle([bx, y + 4, bx + 10, y + 5], fill=WOOD_DK)
-        d.ellipse([bx + 3, y + 10, bx + 7, y + 14], fill=WHITE)   # a paw print
+        d.line([(bx + 5, y), (bx + 5, y + 3)], fill=T_STEEL[5])
+        d.rectangle([bx, y + 4, bx + 10, y + 26], fill=ramp[1])
+        d.rectangle([bx, y + 22, bx + 10, y + 26], fill=ramp[2])
+        for i in range(1, 8):
+            if (bx + i + y + 21) % 2:
+                d.point((bx + i, y + 21), fill=ramp[2])
+        d.line([(bx, y + 6), (bx, y + 26)], fill=ramp[0]); d.rectangle([bx + 8, y + 6, bx + 10, y + 26], fill=ramp[2])
+        d.line([(bx, y + 4), (bx + 10, y + 4)], fill=WOOD_LO); d.line([(bx, y + 5), (bx + 10, y + 5)], fill=WOOD_DK)
+        d.rectangle([bx + 3, y + 11, bx + 7, y + 13], fill=T_STEEL[0])   # a paw print
+        d.line([(bx + 4, y + 10), (bx + 6, y + 10)], fill=T_STEEL[0])
+        d.line([(bx + 4, y + 14), (bx + 6, y + 14)], fill=T_STEEL[0])
         for px_, py_ in ((2, 8), (5, 7), (8, 8)):
-            d.point((bx + px_, y + py_), fill=WHITE)
-        d.line([(bx + 3, y + 19), (bx + 7, y + 19)], fill=WHITE); d.line([(bx + 3, y + 22), (bx + 7, y + 22)], fill=WHITE)
+            d.point((bx + px_, y + py_), fill=T_STEEL[0])
+        for yy in (17, 19):
+            d.line([(bx + 3, y + yy), (bx + 7, y + yy)], fill=T_STEEL[0])
     outline(im)
     return im
 
@@ -2159,16 +2204,23 @@ def arcade_end():
     the glass, a post, and the upright sign (タヌキ) the E-W entrances carry."""
     im, d = canvas(1, 4)                 # 32 x 128
     arcade_roof(d, posts=False, w=32)
-    d.rectangle([13, 40, 18, 123], fill=STONE)
-    d.line([(13, 40), (13, 123)], fill=WHITE); d.rectangle([17, 40, 18, 123], fill=STONE_LO)
-    d.rectangle([10, 118, 21, 125], fill=STONE_DK); d.line([(10, 118), (21, 118)], fill=STONE_LO)
-    d.rectangle([5, 46, 26, 104], fill=CREAM)
-    d.rectangle([7, 48, 24, 102], fill=RED)
-    d.line([(7, 48), (7, 102)], fill=RED_HI); d.rectangle([22, 48, 24, 102], fill=RED_DK)
-    kana(d, ('ta', 'nu', 'ki'), 9, 51, WHITE, scale=2, vertical=True)
-    for y in (45, 105):                                           # bulbs top and bottom
+    post(d, 13, 44, 123, 6, (10, 118, 21, 125))
+    d.rectangle([5, 46, 26, 104], fill=CREAM)                     # the sign: a cream frame lit from the upper left
+    d.line([(5, 46), (26, 46)], fill=T_STEEL[0]); d.line([(5, 46), (5, 104)], fill=T_STEEL[0])
+    d.line([(26, 46), (26, 104)], fill=CREAM_LO); d.line([(5, 104), (26, 104)], fill=CREAM_LO)
+    d.rectangle([7, 48, 24, 102], fill=T_RED[1])                  # its red face, shaded low and on the right
+    d.rectangle([7, 85, 24, 102], fill=T_RED[2]); d.rectangle([23, 48, 24, 102], fill=T_RED[2])
+    for x in range(8, 23):
+        if (x + 84) % 2:
+            d.point((x, 84), fill=T_RED[2])
+    d.line([(7, 48), (24, 48)], fill=T_RED[0]); d.line([(7, 48), (7, 102)], fill=T_RED[0])
+    d.line([(7, 102), (24, 102)], fill=T_RED[3])
+    d.rectangle([13, 105, 18, 106], fill=T_STEEL[4])              # the sign's shadow on the post
+    kana(d, ('ta', 'nu', 'ki'), 10, 52, T_RED[3], scale=2, vertical=True)
+    kana(d, ('ta', 'nu', 'ki'), 9, 51, T_STEEL[0], scale=2, vertical=True)
+    for y in (44, 105):                                           # bulbs above and below
         for x in (8, 15, 22):
-            d.rectangle([x, y, x + 1, y + 1], fill=AMBER)
+            bulb(d, x, y)
     outline(im)
     return im
 

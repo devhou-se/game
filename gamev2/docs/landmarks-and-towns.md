@@ -925,6 +925,10 @@ pipeline has placed someone there.
   The station front, the Akarenga, the konbini and the streetcar are in the house look too (#289): redrawn
   from the pack ramps `S_*` and ending in `s_finish` (the snow by `form()`, the ink `0a1627`), every window
   dark glass with a slanted glare, never lit yellow, drawn with rectangles and integer tests only.
+  Tanukikoji's gate, rib and end sign, the arcade roof (`arcade_roof`, so the roof band of the three shop
+  modules and the two south-row sprites too) and `arcade-brick-autotile` are in the house look (#364): dark
+  `2c2d51` glass with a slanted `4b6396` glare, lit at the crown, steel and boards in the `T_*` tones lit
+  from the upper left, dim gold bulbs, snow on `O_SNOW`, inked in `0a1627`.
 - **Flat sprites over water**: `Over Floor` and `Water` share one fixed depth, so a multi-cell sprite on
   `Over Floor` is drawn UNDER water tiles. The bridge therefore sits on `Non-Collidables` with
   `spriteMetadata.depthBias: -200` (written by `generate_hokkaido.py`'s `FLAT` table): above every ground

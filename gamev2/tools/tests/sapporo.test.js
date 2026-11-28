@@ -780,4 +780,52 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
             }
         }
     });
+
+    test('Tanukikoji: the gate, the rib, the end sign and the brick floor are in the pack\'s colours - dark glass, dim gold bulbs, shaded snow - at the sizes the map places them by (#289)', () => {
+        const png = require(path.join(GV2, 'tools', 'png'));
+        const cells = { 'tanukikoji-gate_0_0': [4, 4], 'tanukikoji-rib_0_0': [4, 3], 'tanukikoji-end-sign_0_0': [1, 4] };
+        for (const role of ['center', 'edge-n', 'edge-s', 'edge-e', 'edge-w', 'corner-ne', 'corner-nw', 'corner-se', 'corner-sw']) {
+            cells[`arcade-brick-autotile_${role}`] = [1, 1];
+        }
+        // every colour the redrawn arcade uses, each one from a GuttyKreum sheet
+        const pack = new Set(('0a1627 172459 191c2a 2a2636 2a3151 2c2d51 314b8e 425faa 444679 47485d 4b6396 594b45 '
+            + '848295 86624f 8a3a22 904a37 94a2a8 99a1ca a7843b aa4d31 b7c3e3 bb8971 bcc7cc be9e8c c66347 c6a663 d16b56 '
+            + 'd1e2eb e4cecc e78d7b ecfaff f3d890 fafcfd ffffff').split(' '));
+        const hex = (d, i) => [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
+        const colours = {};
+        for (const [key, [cw, ch]] of Object.entries(cells)) {
+            const { width, height, data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', key + '.png')));
+            assert.deepStrictEqual([width, height], [cw * 64, ch * 64], `${key}: the map places it by ${cw}x${ch} cells`);
+            const count = {};
+            let opaque = 0;
+            for (let y = 0; y < height; y++) {
+                for (let x = 0; x < width; x++) {
+                    const i = (y * width + x) * 4, j = ((y & ~1) * width + (x & ~1)) * 4;
+                    assert.ok(data[i + 3] === 0 || data[i + 3] === 255, `${key} (${x}, ${y}) is half transparent`);
+                    assert.ok(data[i + 3] === data[j + 3] && (data[i + 3] === 0 || hex(data, i) === hex(data, j)), `${key} (${x}, ${y}) is not pixel-doubled`);
+                    if (data[i + 3] !== 255) continue;
+                    const c = hex(data, i);
+                    assert.ok(pack.has(c), `${key} has ${c}, not one of the pack's colours`);
+                    count[c] = (count[c] || 0) + 1;
+                    opaque++;
+                }
+            }
+            for (const [c, n] of Object.entries(count)) assert.ok(n * 2 < opaque, `${key} is half ${c}: a flat fill`);
+            colours[key] = count;
+        }
+        for (const key of ['tanukikoji-gate_0_0', 'tanukikoji-rib_0_0', 'tanukikoji-end-sign_0_0']) {
+            const n = Object.keys(colours[key]).length;
+            assert.ok(n <= 24, `${key} has ${n} colours, more than the recipe's 24`);
+            assert.ok(colours[key]['0a1627'], `${key} is inked in 0a1627`);
+            assert.ok(colours[key]['c6a663'], `${key}'s bulbs are dim gold c6a663`);
+        }
+        for (const key of ['tanukikoji-rib_0_0', 'tanukikoji-end-sign_0_0']) {
+            assert.ok(colours[key]['2c2d51'] && colours[key]['4b6396'], `${key}'s glass is dark 2c2d51 with a 4b6396 glare`);
+        }
+        for (const key of ['tanukikoji-gate_0_0', 'tanukikoji-end-sign_0_0']) {
+            assert.ok(colours[key]['ecfaff'] && colours[key]['b7c3e3'], `${key}'s snow is the pack's shaded blue ramp`);
+        }
+        assert.deepStrictEqual(Object.keys(colours['arcade-brick-autotile_center']).sort(), ['8a3a22', '904a37', 'aa4d31', 'c66347', 'd16b56'],
+            'the brick floor is the pack\'s reds');
+    });
 };
