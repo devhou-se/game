@@ -286,6 +286,17 @@ IN_KARUIZAWA = {
     ('Julia', '2025-11-02'): ('Karuizawa · the corn stall', (21, 8), '572'),
 }
 
+# issue #382: Dylan's five posts about cycling round Lake Biwa stand at the
+# places they name, moved off Osaka's streets by --rehome once the lake was
+# built (#380): (NPC, date) -> (spot, cell, post)
+AT_LAKE_BIWA = {
+    ('Dylan', '2025-11-02'): ('LakeBiwa · the Otsu lakefront', (17, 27), '568'),
+    ('Dylan', '2025-11-03'): ('LakeBiwa · Hill viewpoint (area)', (37, 24), '590'),
+    ('Dylan', '2025-11-04'): ('LakeBiwa · Hikone Castle', (34, 12), '615'),
+    ('Dylan', '2025-11-05'): ('LakeBiwa · the lakeside tunnel', (25, 3), '636'),
+    ('Dylan', '2025-11-07'): ('LakeBiwa · the Otsu lakefront', (17, 27), '681'),
+}
+
 
 def test_shipped_whereabouts(cfg):
     """config.json's history is consistent across rooms: on every dated day
@@ -349,6 +360,27 @@ def test_shipped_whereabouts(cfg):
     for (name, date) in IN_KARUIZAWA:
         nxt = (datetime.date.fromisoformat(date) + datetime.timedelta(days=1)).isoformat()
         assert 'Karuizawa' not in rooms_on(cfg, name, nxt), (name, nxt)
+
+    # the Lake Biwa days (#382), the same way; the hill is a district (an
+    # `(area)` spot), which find_spots does not list
+    spots = b.all_spots(cfg)
+    for (name, date), (spot, cell, post_id) in AT_LAKE_BIWA.items():
+        assert spots[spot][0] == 'LakeBiwa' and rooms_on(cfg, name, date) == ['LakeBiwa'], (name, date, rooms_on(cfg, name, date))
+        state = b.npc_in_room(cfg['rooms']['LakeBiwa'], name)['states'][date]
+        assert (state['gridX'], state['gridY']) == cell, (name, date, state['gridX'], state['gridY'])
+        assert [p['id'] for p in state['posts']] == [post_id] and state['photo'] == post_id and len(state['dialogue']) == 4
+        assert cell not in b.doorway_cells(cfg, 'LakeBiwa'), f'{name} {date}: {cell} is a door or in front of one'
+        assert b.npc_in_room(cfg['rooms']['Osaka'], name)['states'][date] == {'present': False}
+        for station in cfg['stations']:
+            assert station not in rooms_on(cfg, name, date)
+        again = copy.deepcopy(cfg)
+        with contextlib.redirect_stdout(io.StringIO()):
+            b.rehome(again, name, date, spot, spots)
+        assert b.npc_in_room(again['rooms']['LakeBiwa'], name)['states'][date] == state, f'{name} {date}: a second --rehome moved it'
+    # the 6th has no post: Dylan stays at the tunnel; on the 8th they are in Hakata
+    dylan = b.npc_in_room(cfg['rooms']['LakeBiwa'], 'Dylan')
+    assert b.resolve_pos(dylan, '2025-11-06', b.trip_window(cfg, '2025-11-06')) == (True, 25, 3)
+    assert 'LakeBiwa' not in rooms_on(cfg, 'Dylan', '2025-11-08'), rooms_on(cfg, 'Dylan', '2025-11-08')
 
 
 def test_shipped_coverage(cfg):

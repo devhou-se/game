@@ -1030,6 +1030,82 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.ok(!/biwa-torii/.test(rules), 'the torii has a bump line nobody can stand to hear');
     });
 
+    test('Lake Biwa: Dylan\'s five posts are told at the quay, the hill, the keep and the tunnel, and the three starts they move open in Shirakawa-go (#382)', () => {
+        const config = realConfig(), T = game('Trips');
+        const plain = (v) => JSON.parse(JSON.stringify(v === undefined ? null : v));
+        const walkable = toBiwa();
+        const state = (room, who, date) => (((cfg.rooms[room].npcs || []).find((n) => n.name === who) || {}).states || {})[date];
+        // [the day, the post, the cell, a line only that post has, the cell it is bumped from and the way]
+        const told = [['2025-11-02', '568', [17, 27], /Lake Biwa/, [17, 28], 'n'],   // the Otsu quay, beside the Biwaichi sign
+            ['2025-11-03', '590', [37, 24], /flat tyre/, [36, 24], 'e'],             // the hilltop, at the rail on its brow
+            ['2025-11-04', '615', [34, 12], /Biwaichi/, [35, 12], 'w'],              // the keep's apron, west of the steps
+            ['2025-11-05', '636', [25, 3], /Nagahama/, [25, 4], 'n'],                // beside the tunnel mouth
+            ['2025-11-07', '681', [17, 27], /Lake Biwa/, [17, 28], 'n']];            // the quay again
+        const here = (d) => T.membersByRoom(config, d, {}).filter((g) => g.room === BIWA).flatMap((g) => g.members.map((m) => [m.name, m.x, m.y]));
+        for (const [date, post, [x, y], says, [bx, by], dir] of told) {
+            const st = state(BIWA, 'Dylan', date);
+            assert.ok(st, `Dylan ${date} is not in ${BIWA}`);
+            assert.deepStrictEqual([st.present, st.gridX, st.gridY, st.photo, st.posts.map((p) => p.id).join()], [true, x, y, post, post], date);
+            assert.ok(st.dialogue.length === 4 && says.test(st.dialogue.join(' ')), `${date}: the lines went along`);
+            assert.ok(fs.existsSync(path.join(GV2, 'assets', 'photos', `${post}.png`)), `${post}.png`);
+            assert.ok(walkable(bx, by), `${date}: ${bx},${by} is not walked to`);
+            assert.ok(!cfg.rooms[BIWA].transporters.some((t) => Math.abs(t.gridX - x) + Math.abs(t.gridY - y) <= 1), `${date}: Dylan stands at a seam or a doorway`);
+            // nowhere else that day: Osaka's streets, where the posts stood in, keep a bare "absent"
+            assert.deepStrictEqual(state('Osaka', 'Dylan', date), { present: false });
+            for (const key of Object.keys(cfg.rooms)) {
+                const other = key === BIWA ? null : state(key, 'Dylan', date);
+                assert.ok(!other || other.present === false, `Dylan ${date} is also in ${key}`);
+            }
+            assert.deepStrictEqual(plain(here(date)), [['Dylan', x, y]], date);
+            // walk up the towpath and bump them: the post's lines, its photo and its caption
+            for (const stitch of [true, false]) {
+                const { world } = worldWith(stitch);
+                world.date = date;
+                world.enter(BIWA, 9, 32);
+                const to = world.roomManager.resolve(BIWA, bx, by);
+                const route = world.path(to.x, to.y), tag = `${stitch ? 'stitched' : '?stitch=0'} ${date}`;
+                assert.ok(route, `${tag}: no way on foot to ${bx},${by}`);
+                for (const step of route) assert.ok(world.step(step).moved, tag);
+                const bump = world.step(dir);
+                assert.ok(!bump.moved && bump.interaction && bump.interaction.kind === 'npc', `${tag}: nobody to bump`);
+                const npc = bump.interaction.npc;
+                assert.deepStrictEqual(plain([npc.name, npc.dialogue, npc.photo, npc.posts.map((p) => p.id)]), ['Dylan', st.dialogue, post, [post]], tag);
+            }
+        }
+        // the 6th has no post: Dylan stays at the tunnel; nobody is at the lake the day before or after
+        assert.deepStrictEqual(plain(here('2025-11-06')), [['Dylan', 25, 3]]);
+        assert.deepStrictEqual(plain(here('2025-11-01')), []);
+        assert.deepStrictEqual(plain(here('2025-11-08')), []);
+
+        // the starts: on 3 and 4 November playing Bailey, and on 5 November playing Damian, the three friends
+        // are one to a room, all outdoors, so the room fewest hops from home wins: Shirakawa-go (6) over Lake
+        // Biwa and Toyama (7). Until this ticket they opened in Osaka (5 hops), beside Dylan. Measured over
+        // every devhouse 2 day and character: these are the only starts that moved
+        const hops = T.hopsFrom(config, 'Tokyo');
+        assert.ok(hops.Shirakawago < hops.LakeBiwa && hops.Shirakawago < hops.Toyama, JSON.stringify([hops.Shirakawago, hops.LakeBiwa, hops.Toyama]));
+        const friend = (d, who) => T.membersByRoom(config, d, {}).flatMap((g) => g.members.map((m) => ({ room: g.room, ...m }))).find((m) => m.name === who);
+        const moved = [['2025-11-03', 'bailey', { room: 'Shirakawago', x: 21, y: 11 }, 'Damian'],
+            ['2025-11-04', 'bailey', { room: 'Shirakawago', x: 21, y: 11 }, 'Damian'],
+            ['2025-11-05', 'damian', { room: 'Shirakawago', x: 31, y: 5 }, 'Julia']];
+        for (const newPlayer of [false, true]) {
+            for (const [date, played, want, beside] of moved) {
+                const at = T.startFor(config, date, { played, newPlayer });
+                assert.deepStrictEqual({ ...at }, want, `${date} as ${played}`);
+                const f = friend(date, beside);
+                assert.ok(f.room === want.room && Math.max(Math.abs(at.x - f.x), Math.abs(at.y - f.y)) <= 2, `${date} as ${played}: not beside ${beside}`);
+            }
+            // Bailey's 2 November still opens beside Julia in Karuizawa (#263)
+            assert.deepStrictEqual({ ...T.startFor(config, '2025-11-02', { played: 'bailey', newPlayer }) }, { room: 'Karuizawa', x: 19, y: 10 });
+        }
+        // nobody starts at the lake, nor in Osaka now that Dylan has left it
+        for (const date of ['2025-11-02', '2025-11-03', '2025-11-04', '2025-11-05', '2025-11-06', '2025-11-07']) {
+            for (const played of [undefined, 'james'].concat(Array.from(config.members))) {
+                const room = T.startFor(config, date, { played }).room;
+                assert.ok(room !== BIWA && room !== 'Osaka', `${date} as ${played} starts in ${room}`);
+            }
+        }
+    });
+
     test('Osaka art: a rerun of generate_osaka_art.py leaves the committed PNGs byte for byte (#411)', () => {
         // Into a copy of the committed sprites: every file whose pixels are unchanged is left as it is, even when
         // Pillow would encode it differently; a missing file is written and a file with other pixels rewritten,

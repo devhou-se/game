@@ -111,15 +111,21 @@ synthesize the same keys (d-pad → WASD, A → SPACE, B → ESC, sprint pill �
     `avoid`, and the dashes one stands on are left out (`Places.uncovered`), so nothing is drawn under a
     label.
     **A small place** (a `places` entry with `"minor": true`: somewhere walked to from a town, issue #68;
-    Himeji, issue #255, Karuizawa, issue #260, Okayama, issue #267, and Nara, issue #268, are the first
-    four) has its label laid out after the towns', so a town's label keeps the spot beside
+    Himeji, issue #255, Karuizawa, issue #260, Okayama, issue #267, Nara, issue #268, and Lake Biwa,
+    issue #381, are the five) has its label laid out after the towns', so a town's label keeps the spot beside
     its dot and the small place's stands off on a leader line. Its label is never left out, and it
     chooses with the towns while the player or friends are there (`showMap` drops `minor` from that dot).
     The order is `Places.order(dots)`, and in it **a small place whose dot touches a town's does not hem
     that town in** (issue #268: Nara's dot touches Osaka's; counted, it made Osaka the most crowded dot and
     pushed Karuizawa's lit label onto a leader on 2 November 2025). One that stands clear of the town still
     counts, and so does a lit one: on 14 November 2025 Nara is lit, and Osaka's label is the one that stands
-    off its dot on a phone (it still reads; the Map test of that day holds every label clear).
+    off its dot on a phone (it still reads; the Map test of that day holds every label clear). On 2 to 7
+    November 2025 Lake Biwa is lit (Dylan's ride, #382) and chooses with the towns; its Map test holds
+    every label clear on those days. The label tests lay out boxes taller than the labels drawn (the
+    allowance `ceil(1.2 em) + 2`: 34 px against 26 on the landscape phone) as well as the box as drawn
+    (0.5 em a glyph, one font size tall). The Karuizawa-day test (#263) keeps its rule on the drawn box
+    (Tokyo's label beside its dot, Karuizawa's at most 65 px off on the landscape phone); on the taller
+    boxes, on that phone and with Lake Biwa lit, it allows Karuizawa's up to 80 px and Tokyo's up to 60.
     The label test lays out today's Map, with every small place in config since Lake Biwa's dot (#381),
     in the views phones really get (`viewOf`).
   - **Size**: `UIScale.mapFit(W, H, w, h, cropped, UIScale.MAP_MAX_SCALE)` — the same fit the old

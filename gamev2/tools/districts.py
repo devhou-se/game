@@ -66,9 +66,7 @@ UNLABELLED = ()
 # day stands inside a district of their room or on a station's platform
 # (coverage below); tools/test_blog_to_npc.py fails on an uncovered stand that
 # is not listed here, and on a line here that matches no uncovered stand.
-UNCOVERED = {
-    ('Dylan', '2025-11-05'): "post 636 is about Lake Biwa; it waits by Osaka's platform until #382 re-homes it",
-}
+UNCOVERED = {}
 
 
 def d(key, name, description, bounds, stand=None):

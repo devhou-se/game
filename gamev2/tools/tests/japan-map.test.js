@@ -155,9 +155,9 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         assert.deepStrictEqual(on('2025-11-03').filter(k => HOKURIKU.includes(k)), ['Shirakawago', 'Toyama']);
         assert.ok(rooms('2025-11-05').includes('KanazawaStation'), 'one is on the platform at Kanazawa Station');
         assert.deepStrictEqual(on('2025-11-05').filter(k => HOKURIKU.includes(k)), ['Kanazawa', 'Shirakawago']);
-        // the Lake Biwa ride: the lake has its dot (#381), but the post still stands on Osaka's platform, the city it
-        // set out from, until it is re-homed to the lake (#382), which then lights Lake Biwa's dot instead (#68)
-        assert.deepStrictEqual(on('2025-11-06'), ['Kanazawa', 'Osaka']);
+        // the Lake Biwa ride: Dylan's day is at the lake itself (#382; on Osaka's streets until then), which lights
+        // Lake Biwa's dot (#381) and not Osaka's
+        assert.deepStrictEqual(on('2025-11-06'), ['Kanazawa', 'LakeBiwa']);
         // the gold ring is the district the player stands in (as a Tokyo district is Tokyo), an interior its town
         for (const k of HOKURIKU) assert.strictEqual(P.of(config, k), k);
         assert.strictEqual(P.of(config, 'Park'), 'TokyoCity');
@@ -369,13 +369,14 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         const config = realConfig(), places = P.list(config), T = game('Trips');
         const on = (date, played) => Array.from(P.present(config, date, { played })).sort();
         // Damian's day at Shiraito Falls, then Julia's at the corn stall: the small place has friends in it
-        // beside Tokyo's, and on the second day Osaka's and Toyama's (a set the label test above never lays out)
+        // beside Tokyo's, and on the second day Lake Biwa's (Osaka's until #382) and Toyama's (a set the label
+        // test above never lays out)
         assert.deepStrictEqual(on('2025-11-01'), ['Karuizawa', 'TokyoCity']);
-        assert.deepStrictEqual(on('2025-11-02'), ['Karuizawa', 'Osaka', 'TokyoCity', 'Toyama']);
+        assert.deepStrictEqual(on('2025-11-02'), ['Karuizawa', 'LakeBiwa', 'TokyoCity', 'Toyama']);
         // ...never for the one being played, and on no day either side
         assert.deepStrictEqual(on('2025-11-01', 'damian'), ['TokyoCity']);
-        assert.deepStrictEqual(on('2025-11-02', 'julia'), ['Osaka', 'TokyoCity', 'Toyama']);
-        assert.deepStrictEqual(on('2025-11-02', 'bailey'), ['Karuizawa', 'Osaka', 'Toyama'], 'Bailey starts there, beside Julia');
+        assert.deepStrictEqual(on('2025-11-02', 'julia'), ['LakeBiwa', 'TokyoCity', 'Toyama']);
+        assert.deepStrictEqual(on('2025-11-02', 'bailey'), ['Karuizawa', 'LakeBiwa', 'Toyama'], 'Bailey starts there, beside Julia');
         for (const date of ['2025-10-31', '2025-11-03']) assert.ok(!on(date).includes('Karuizawa'), date);
 
         const hit = (a, b) => a.x1 > b.x0 && a.x0 < b.x1 && a.y1 > b.y0 && a.y0 < b.y1;
@@ -397,19 +398,20 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
                     const present = on(date, played);
                     // where that player starts the day, and standing in Karuizawa and in Tokyo
                     const start = P.of(config, T.startFor(config, date, { played }).room);
-                    // (a label as wide as the bold pixel face draws it, 0.5 em a glyph, and with the label
-                    // test's allowance: the spots are not the same ones)
-                    for (const [here, em] of [start, 'Karuizawa', 'TokyoCity'].flatMap((h, i, all) => (all.indexOf(h) === i ? [[h, 0.5], [h, 0.62]] : []))) {
+                    // (a label the size the bold pixel face draws it, 0.5 em a glyph and one font size tall:
+                    // "Karuizawa" is 78x16 on desktop and 123x26 on the landscape phone; then as wide but with the
+                    // label test's taller allowance, and wider too: the spots are not the same ones)
+                    for (const [here, em, drawn] of [start, 'Karuizawa', 'TokyoCity'].flatMap((h, i, all) => (all.indexOf(h) === i ? [[h, 0.5, true], [h, 0.5, false], [h, 0.62, false]] : []))) {
                         const dots = places.map(p => {
                             const [x, y] = P.project(meta, p.lon, p.lat);
                             return { key: p.key, x: Math.round(bounds.x + x * s), y: Math.round(bounds.y + y * s),
                                 r: P.reach(p.key === here, present.includes(p.key)) * k,
                                 minor: p.minor && p.key !== here && !present.includes(p.key),
-                                w: Math.ceil(p.label.length * font * em) + 6, h: Math.ceil(font * 1.2) + 2 };
+                                w: Math.ceil(p.label.length * font * em) + 6, h: drawn ? font : Math.ceil(font * 1.2) + 2 };
                         });
                         const course = places.flatMap((p, i) => (p.overseas && !present.includes(p.key) ? P.course(dots[i], bounds, k) : []));
                         const spots = P.layout(dots, bounds, course);
-                        const why = `${name}, ${date} as ${played || 'james'}, at ${here}`;
+                        const why = `${name}, ${date} as ${played || 'james'}, at ${here}${drawn ? ', as drawn' : `, ${em} em allowance`}`;
                         for (const d of dots) {
                             const at = spots[d.key];
                             assert.ok(at.fits, `${why}: no room for ${d.key}'s label`);
@@ -429,17 +431,23 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
                         const kz = dots.find(d => d.key === 'Karuizawa');
                         assert.strictEqual(kz.minor, !(here === 'Karuizawa' || present.includes('Karuizawa')), why);
                         if (W === 1280 && !kz.minor) {
-                            assert.ok(!spots.TokyoCity.leader, `${why}: Tokyo's label stands off its dot`);
-                            const b = spots.Karuizawa.box, off = Math.max(b.x0 - kz.x, kz.x - b.x1, b.y0 - kz.y, kz.y - b.y1);
+                            const off = (key) => { const d = dots.find(o => o.key === key), b = spots[key].box; return Math.max(b.x0 - d.x, d.x - b.x1, b.y0 - d.y, d.y - b.y1); };
+                            // the allowance boxes are taller than the label drawn (34 px against 26 on the landscape
+                            // phone); on that phone, with Lake Biwa lit (#382), those 8 px push Lake Biwa's label off
+                            // the spot left of its dot, and Karuizawa's and Tokyo's give way further than the game
+                            // draws them. The rule stays strict on the box as drawn
+                            const allowed = k !== 1 && !drawn && !dots.find(d => d.key === 'LakeBiwa').minor;
+                            if (!allowed) assert.ok(!spots.TokyoCity.leader, `${why}: Tokyo's label stands off its dot`);
+                            else assert.ok(off('TokyoCity') <= 60, `${why}: Tokyo's label is ${off('TokyoCity')} px from its dot`);
                             if (k === 1) assert.ok(!spots.Karuizawa.leader, `${why}: Karuizawa's label stands off its dot`);
-                            else assert.ok(off <= 65, `${why}: Karuizawa's label is ${off} px from its dot`);
+                            else assert.ok(off('Karuizawa') <= (allowed ? 80 : 65), `${why}: Karuizawa's label is ${off('Karuizawa')} px from its dot`);
                         }
                         laid++;
                     }
                 }
             }
         }
-        assert.ok(laid >= views.length * 2 * 5 * 2 * 2, `${laid} Maps laid out`);
+        assert.ok(laid >= views.length * 2 * 5 * 2 * 3, `${laid} Maps laid out`);
     });
 
     test('the Map\'s label order: a small place whose dot touches a town\'s does not hem that town in; one clear of it, or lit, still does (#268)', () => {
@@ -514,6 +522,75 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
             }
         }
         assert.ok(laid >= views.length * 5 * 2 * 2, `${laid} Maps laid out`);
+    });
+
+    test('the Map on the days told at Lake Biwa: its dot is lit and every label still reads, in every view, whoever is played (#382)', () => {
+        const config = realConfig(), places = P.list(config), T = game('Trips');
+        const on = (date, played) => Array.from(P.present(config, date, { played })).sort();
+        // Dylan's ride round the lake, 2 to 7 November: Lake Biwa has a friend in it, and Osaka no longer does
+        const lit = {
+            '2025-11-02': ['Karuizawa', 'LakeBiwa', 'TokyoCity', 'Toyama'],
+            '2025-11-03': ['LakeBiwa', 'Shirakawago', 'TokyoCity', 'Toyama'],
+            '2025-11-04': ['LakeBiwa', 'Shirakawago', 'TokyoCity', 'Toyama'],
+            '2025-11-05': ['Kanazawa', 'LakeBiwa', 'Shirakawago'],
+            '2025-11-06': ['Kanazawa', 'LakeBiwa'],
+            '2025-11-07': ['Kanazawa', 'LakeBiwa'],
+        };
+        for (const [date, want] of Object.entries(lit)) {
+            assert.deepStrictEqual(on(date), want, date);
+            assert.ok(!on(date, 'dylan').includes('LakeBiwa'), `${date}: lit for Dylan`);
+        }
+        for (const date of ['2025-11-01', '2025-11-08']) assert.ok(!on(date).includes('LakeBiwa'), date);
+
+        const hit = (a, b) => a.x1 > b.x0 && a.x0 < b.x1 && a.y1 > b.y0 && a.y0 < b.y1;
+        const fit = game('UIScale.mapFit'), MAX = game('UIScale.MAP_MAX_SCALE');
+        const views = [['desktop 1280x960', 1280, 1, 3], ['landscape phone 844x390', 1280, 1.6, 3]];
+        for (const [winW, winH] of [[320, 780], [360, 840], [360, 800], [390, 844], [412, 915]]) {
+            const l = game('Viewport').layout(winW, winH, true), U = game('UIScale');
+            const W = 1280 - l.crop.left - l.crop.right, down = 1 / l.scale;
+            const k = Math.round(100 * Math.min(U.MAX_TEXT_GROWTH, down > 1.02 ? Math.min(U.MAX_ZOOM, down) : 1)) / 100;
+            views.push([`a ${winW}x${winH} phone`, W, k, fit(W, 960, meta.width, meta.height, true, MAX)]);
+        }
+        let laid = 0;
+        for (const [name, W, k, s] of views) {
+            const bounds = { x: (W - meta.width * s) / 2, y: (960 - meta.height * s) / 2 + 4, w: meta.width * s, h: meta.height * s };
+            const font = Math.round(16 * k);
+            for (const date of Object.keys(lit)) {
+                for (const played of [undefined].concat(Array.from(config.members))) {
+                    const present = on(date, played);
+                    // where that player starts the day, and standing at the lake and in Nara. It does not ask for a
+                    // label beside its dot: on phones Lake Biwa's can stand off on a leader. The boxes are the
+                    // Karuizawa-day test's: as drawn, then the label test's taller and wider allowances
+                    const start = P.of(config, T.startFor(config, date, { played }).room);
+                    for (const [here, em, drawn] of [start, 'LakeBiwa', 'Nara'].flatMap((h, i, all) => (all.indexOf(h) === i ? [[h, 0.5, true], [h, 0.5, false], [h, 0.62, false]] : []))) {
+                        const dots = places.map(p => {
+                            const [x, y] = P.project(meta, p.lon, p.lat);
+                            return { key: p.key, x: Math.round(bounds.x + x * s), y: Math.round(bounds.y + y * s),
+                                r: P.reach(p.key === here, present.includes(p.key)) * k,
+                                minor: p.minor && p.key !== here && !present.includes(p.key),
+                                w: Math.ceil(p.label.length * font * em) + 6, h: drawn ? font : Math.ceil(font * 1.2) + 2 };
+                        });
+                        const course = places.flatMap((p, i) => (p.overseas && !present.includes(p.key) ? P.course(dots[i], bounds, k) : []));
+                        const spots = P.layout(dots, bounds, course);
+                        const why = `${name}, ${date} as ${played || 'james'}, at ${here}${drawn ? ', as drawn' : `, ${em} em allowance`}`;
+                        for (const d of dots) {
+                            const at = spots[d.key];
+                            assert.ok(at.fits, `${why}: no room for ${d.key}'s label`);
+                            assert.ok(at.box.x0 >= bounds.x && at.box.y0 >= bounds.y && at.box.x1 <= bounds.x + bounds.w &&
+                                at.box.y1 <= bounds.y + bounds.h, `${why}: ${d.key}'s label leaves the map`);
+                            assert.ok(!course.some((dash) => hit(at.box, dash)), `${why}: ${d.key}'s label is on the flight's course`);
+                            for (const o of dots) {
+                                if (o !== d) assert.ok(!hit(at.box, spots[o.key].box), `${why}: ${d.key} and ${o.key} labels overlap`);
+                                assert.ok(!hit(at.box, { x0: o.x - o.r, y0: o.y - o.r, x1: o.x + o.r, y1: o.y + o.r }), `${why}: ${d.key}'s label covers ${o.key}'s dot`);
+                            }
+                        }
+                        assert.strictEqual(dots.find(d => d.key === 'LakeBiwa').minor, !(here === 'LakeBiwa' || present.includes('LakeBiwa')), why);
+                        laid++;
+                    }
+                }
+            }
+        }
+        assert.ok(laid >= views.length * 6 * 5 * 2 * 3, `${laid} Maps laid out`);
     });
 
     test('debug map-click travel: the dot nearest the click, and the cell outside that town\'s station or on its road in (#211)', () => {

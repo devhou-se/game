@@ -163,8 +163,9 @@ python3 tools/test_blog_to_npc.py                                   # unit check
   took the two posts about it off Tokyo Station's platform: Damian's day at the falls (544, 1 Nov) to
   `Karuizawa · Shiraito Falls` and Julia's corn from the bus stop vendor (572, 2 Nov) to `Karuizawa · the
   corn stall` (`IN_KARUIZAWA` in `test_blog_to_npc.py`). Osaka's fronts (issue #397) took two of Dylan's
-  cells: 590 (3 Nov) left the sakura at (17,35) for `Osaka · the Dotonbori boat pier` (14,18), and 681
-  (7 Nov) the crab restaurant's door front (30,17) for `Osaka · Dotonbori (area)` (31,18). A district is a target too:
+  cells, 590 (3 Nov) and 681 (7 Nov), which issue #382 then moved on to the lake with the other three:
+  568 and 681 to `LakeBiwa · the Otsu lakefront`, 590 to `LakeBiwa · Hill viewpoint (area)`, 615 to
+  `LakeBiwa · Hikone Castle` and 636 to `LakeBiwa · the lakeside tunnel` (`AT_LAKE_BIWA`). A district is a target too:
   `--rehome Bailey 2025-11-01 "Market · Asakusa (area)"`.
   The cell is free for the
   whole stay (`occupied_during`: from that date until the NPC's next placement, or until a later trip or

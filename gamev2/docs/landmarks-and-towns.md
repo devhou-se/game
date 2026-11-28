@@ -517,6 +517,7 @@ Himeji and Okayama" below.
   Nara's and Osaka's dots. Debug map-click travel lands on (9,32), the towpath three cells in from Nara.
   On a landscape phone its dot takes the spot Shirakawa-go's label had, so on the two Karuizawa days
   Karuizawa's lit label stands off its dot on a leader there (desktop keeps it beside; `japan-map.test.js`).
+  On 2 to 7 November 2025 its own dot is lit (Dylan is there, #382), and Osaka's is not.
 - **The Map** has a dot each for Himeji, Okayama and Nara (`config.places.Himeji` / `.Okayama` / `.Nara`;
   Lake Biwa's is above,
   `"minor": true`: a small place, whose label gives way to the towns' - `hud-input-touch.md`). Nara's geo is
@@ -547,8 +548,13 @@ Himeji and Okayama" below.
   Lake Biwa has `otsu` (the quay and its lawn), `hikone`, `viewpoint` (the hill and the paddies) and
   `takashima`, and four `rooms:`-scoped `LANDMARKS` rows: `the Otsu lakefront` (17,27), the quay beside the
   Biwaichi sign; `Hikone Castle` (34,12), the apron off the steps; `the lakeside tunnel` (25,3), beside the
-  mouth; `the Shirahige torii` (10,6), the shore above it. Dylan's five Shiga posts (568, 590, 615, 636,
-  681) still stand on Osaka's streets: #382 re-homes them to these spots.
+  mouth; `the Shirahige torii` (10,6), the shore above it. Dylan's five Shiga posts stood on Osaka's
+  streets until #382 re-homed them with one `blog_to_npc.py --rehome` run: 568 (2 Nov) and 681 (7 Nov) to
+  `LakeBiwa · the Otsu lakefront` (17,27), 590 (3 Nov) to `LakeBiwa · Hill viewpoint (area)` (37,24), the
+  hilltop at the rail, 615 (4 Nov) to `LakeBiwa · Hikone Castle` (34,12) and 636 (5 Nov) to `LakeBiwa · the
+  lakeside tunnel` (25,3). On the 6th, with no post, Dylan stays at the tunnel; on the 8th they are on
+  Hakata's platform. It moved three start rooms, to Shirakawa-go (Where the player starts in
+  `trips-and-dates.md`); `kansai.test.js` pins the placements, the walk to each and the starts.
 - **Build order** (art tools with a Pillow python): `extract_street.py` (the deer), `generate_kansai_art.py`,
   `generate_lakebiwa_art.py`, `make_prefabs.py`, `generate_okayama.py`, `generate_himeji.py`,
   `generate_lakebiwa.py`, `generate_nara.py`, `generate_osaka.py`,
@@ -637,8 +643,8 @@ design may shift it by blockout, but not change what it is or which side of what
   |---|---|---|
   | Himeji: Damian 13 Nov (754), `Himeji Castle` | (12,8) | unchanged (fixed) |
   | Okayama: Damian 12 Nov (745), `Korakuen garden` | (13,27), beside the first crane (14,27) | unchanged (fixed) |
-  | Osaka: 568, 615 (Dylan) and 764 (Damian) at the wheel (39,19); 768 (Damian) at the arch (21,18); 769 (Bailey) at Tsutenkaku (26,43); 636 (Dylan) at the platform's vending machines (14,6) | | unchanged (Stage E's fixed cells) |
-  | Osaka: 590 (Dylan) (17,35); 681 (Dylan) (30,17) | under a sakura; the crab house's door front | re-homed by #397 as Stage E says: `Osaka · the Dotonbori boat pier` (14,18), `Osaka · Dotonbori (area)` (31,18) |
+  | Osaka: 764 (Damian) at the wheel (39,19); 768 (Damian) at the arch (21,18); 769 (Bailey) at Tsutenkaku (26,43) | | unchanged (Stage E's fixed cells) |
+  | Dylan's 568, 590, 615, 636 and 681 | stand-ins on Osaka's streets (590 and 681 re-homed there by #397) | moved to Lake Biwa by #382; no longer Osaka's |
 
   A stand-in that #268 or #269 has moved out of Osaka by then is no longer Osaka's.
 - **Build order and rooms.** One at a time, because map data is serial; each leaves the city walkable end
@@ -745,7 +751,7 @@ station, walked to from its town like Shirakawa-go and Toyama: it is the **fifth
   phone (since Lake Biwa's dot, #381, the landscape one too) it can still stand off on a leader line, as
   any label there (`japan-map.test.js`).
   **Bailey starts 2 November here**, at `(19, 10)` in the bay two cells from Julia: the three friends are
-  one to a room that day (Julia here, Dylan in Osaka, Damian in Toyama) and Karuizawa is one room from home
+  one to a room that day (Julia here, Dylan at Lake Biwa, Damian in Toyama) and Karuizawa is one room from home
   (Where the player starts in `trips-and-dates.md`). `karuizawa.test.js` pins the placements, the walk
   from the gate to each and that start.
 - **Build order**: `generate_karuizawa_art.py`, `make_prefabs.py` (the larches, the falls and the stall are

@@ -340,12 +340,13 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         }
         assert.ok(!T.membersByRoom(config, '2025-11-03', {}).some((g) => g.room === KEY), 'somebody stays on after the 2nd');
 
-        // 2 November, playing Bailey: Julia here, Dylan in Osaka and Damian in Toyama are one each, all outdoors,
-        // and Karuizawa is the nearest to home (one walk through the gate), so the day opens beside Julia.
-        // Until this ticket it opened in Osaka, beside Dylan. Measured over every devhouse 2 day and
-        // character: this is the only start that moved
+        // 2 November, playing Bailey: Julia here, Dylan at Lake Biwa (in Osaka until #382) and Damian in Toyama
+        // are one each, all outdoors, and Karuizawa is the nearest to home (one walk through the gate), so the
+        // day opens beside Julia. Until this ticket it opened in Osaka, beside Dylan. Measured over every
+        // devhouse 2 day and character: this is the only start that moved by this ticket
         const hops = T.hopsFrom(config, HOST);
-        assert.ok(hops[KEY] === 1 && hops[KEY] < hops.Osaka && hops[KEY] < hops.Toyama, JSON.stringify([hops[KEY], hops.Osaka, hops.Toyama]));
+        assert.ok(hops[KEY] === 1 && hops[KEY] < hops.Osaka && hops[KEY] < hops.LakeBiwa && hops[KEY] < hops.Toyama,
+            JSON.stringify([hops[KEY], hops.Osaka, hops.LakeBiwa, hops.Toyama]));
         for (const newPlayer of [false, true]) {
             const at = T.startFor(config, '2025-11-02', { played: 'bailey', newPlayer });
             assert.deepStrictEqual({ ...at }, { room: KEY, x: 19, y: 10 });

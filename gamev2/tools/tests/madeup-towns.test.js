@@ -37,11 +37,11 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         const cfg = raw();
         const state = (room, name, date) => ((cfg.rooms[room].npcs || []).find((n) => n.name === name) || { states: {} }).states[date];
         const moved = [
-            ['Osaka', 'Dylan', '2025-11-02', '568', /Lake Biwa/],          // out of Osaka along the river
-            ['Osaka', 'Dylan', '2025-11-03', '590', /flat tyre/],
-            ['Osaka', 'Dylan', '2025-11-04', '615', /Biwaichi/],
-            ['Osaka', 'Dylan', '2025-11-05', '636', /Nagahama/],
-            ['Osaka', 'Dylan', '2025-11-07', '681', /Lake Biwa/],
+            ['LakeBiwa', 'Dylan', '2025-11-02', '568', /Lake Biwa/],       // at the lake itself since it was built (#382); Osaka's streets until then
+            ['LakeBiwa', 'Dylan', '2025-11-03', '590', /flat tyre/],
+            ['LakeBiwa', 'Dylan', '2025-11-04', '615', /Biwaichi/],
+            ['LakeBiwa', 'Dylan', '2025-11-05', '636', /Nagahama/],
+            ['LakeBiwa', 'Dylan', '2025-11-07', '681', /Lake Biwa/],
             ['FukuokaStation', 'Dylan', '2025-11-08', '694', /Fukuoka/],   // off the train at Hakata, where the others are
             ['Karuizawa', 'Julia', '2025-11-02', '572', /Karuizawa/],      // at the corn stall, since Karuizawa was built (#263); Tokyo Station's platform until then
         ];

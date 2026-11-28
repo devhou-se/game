@@ -101,11 +101,10 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         const { cfg, colliders } = osaka();
         const where = (date) => Object.fromEntries(game('Trips.membersByRoom')(cfg, date, {})
             .flatMap((g) => g.members.map((m) => [m.name, `${g.room} ${m.x},${m.y}`])));
-        assert.strictEqual(where('2025-11-03').Dylan, 'Osaka 14,18', '590 at the boat pier');
-        assert.strictEqual(where('2025-11-07').Dylan, 'Osaka 31,18', '681 in Dotonbori, by the crab');
-        assert.strictEqual(where('2025-11-02').Dylan, 'Osaka 39,19', '568 under the wheel');
-        assert.strictEqual(where('2025-11-04').Dylan, 'Osaka 39,19', '615 under the wheel');
-        assert.strictEqual(where('2025-11-05').Dylan, 'Osaka 14,6', '636 by the platform\'s vending machines');
+        // Dylan's five Lake Biwa posts stood in on Osaka's streets until #382 moved them to the lake
+        for (const date of ['2025-11-02', '2025-11-03', '2025-11-04', '2025-11-05', '2025-11-07']) {
+            assert.ok(!where(date).Dylan.startsWith('Osaka '), `${date}: Dylan has left Osaka for the lake`);
+        }
         for (const npc of cfg.rooms.Osaka.npcs) {
             for (const [date, s] of Object.entries(npc.states || {})) {
                 if (s.gridX !== undefined) assert.ok(!(`${s.gridX},${s.gridY}` in colliders), `${npc.name} ${date} on a collider`);

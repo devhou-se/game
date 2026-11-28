@@ -101,9 +101,17 @@ day the trip starts. Days before the FIRST trip are not a lead-in (they show its
   cells of someone (unit-tested). A post that moves room can move a start, and each such change is measured
   and pinned where it is caused: re-homing Julia's 2 November 2025 post to Karuizawa (issue #263) moved
   Bailey's start that day from Osaka `(37, 17)` to Karuizawa `(19, 10)`, beside her (one friend in each
-  of Karuizawa, Osaka and Toyama, and Karuizawa is one room from home; for every other character Bailey
-  is in Tokyo, the home room, which takes that tie), and no other start from 1 October to 19 November 2025,
-  as James or any of Bailey, Julia, Damian and Dylan (`karuizawa.test.js`). "Home" (`Trips.homeFor`) is the trip's own cell for the date — the
+  of Karuizawa, Osaka (Lake Biwa since #382) and Toyama, and Karuizawa is one room from home; for every
+  other character Bailey is in Tokyo, the home room, which takes that tie), and no other start from 1
+  October to 19 November 2025, as James or any of Bailey, Julia, Damian and Dylan (`karuizawa.test.js`).
+  Re-homing Dylan's five Lake Biwa posts off Osaka's streets to the lake (issue #382) moved three, the same
+  for new and returning players: Bailey on 3 and 4 November 2025 from Osaka (`(15, 37)`, `(37, 17)`) to
+  Shirakawa-go `(21, 11)`, two cells from Damian, and Damian on 5 November from Osaka `(16, 8)` to
+  Shirakawa-go `(31, 5)`, two cells from Julia. On those days the three friends are one to a room, all
+  outdoors, so the room fewest hops from home wins: Shirakawa-go is 6, Lake Biwa and Toyama 7 (Osaka was
+  5). Bailey's 2 November start is unchanged (Karuizawa is still one hop), and nobody starts at Lake Biwa:
+  it is the furthest room from home with one friend in it. Measured 30 September to 20 November 2025 for
+  every character; `kansai.test.js` pins them. "Home" (`Trips.homeFor`) is the trip's own cell for the date — the
   stay's cell (the first stay's on a lead-in day), else `home`, else `config.player.startRoom/X/Y` — and
   is where a player lands when nobody is anywhere (a lead-in day with no posts) or no cell can be found.
   Why not the trip home for returning players, as it was until #166: there is no saved position to

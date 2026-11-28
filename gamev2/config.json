@@ -24907,6 +24907,21 @@
           "present": false,
           "sprite": "dylan_front",
           "states": {
+            "2025-11-02": {
+              "present": false
+            },
+            "2025-11-03": {
+              "present": false
+            },
+            "2025-11-04": {
+              "present": false
+            },
+            "2025-11-05": {
+              "present": false
+            },
+            "2025-11-07": {
+              "present": false
+            },
             "2025-11-08": {
               "dialogue": [
                 "Parkrun in Otsu at dawn, then straight onto the bike for the last leg back to Osaka. Rookie mistake, honestly.",
@@ -63384,7 +63399,138 @@
         }
       ],
       "name": "Lake Biwa",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [],
+          "directionalSprites": {
+            "down": "dylan_front",
+            "left": "",
+            "right": "dylan_side",
+            "up": "dylan_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 17,
+          "gridY": 27,
+          "name": "Dylan",
+          "present": false,
+          "sprite": "dylan_front",
+          "states": {
+            "2025-11-02": {
+              "dialogue": [
+                "Day one of biking Lake Biwa, and I nearly left the shop without my helmet!",
+                "No offline maps, so I just vibed it along the Yodogawa river toward \u014ctsu.",
+                "Ended up on the wrong side of the lake and got dumped onto surprise hills, biggest climb of my life, Strava gave me a medal for it.",
+                "Downhill after that though, bike just carried me straight to Biwa. Worth it."
+              ],
+              "gridX": 17,
+              "gridY": 27,
+              "photo": "568",
+              "posts": [
+                {
+                  "id": "568",
+                  "lines": 4,
+                  "title": "The Mighty Hills of Otanacho",
+                  "url": "https://blog.devhou.se/568/"
+                }
+              ],
+              "present": true,
+              "voice": null
+            },
+            "2025-11-03": {
+              "dialogue": [
+                "Woke up dreading the day, fixed a flat tyre in the rain under some sad excuse for shade, and then the wind tried to throw me into a railing.",
+                "Watched a couple actually get blown over on their bikes. Not funny. Okay, a little funny.",
+                "Bailed on the north shore plan, ducked inland instead, and got smacked in the face with the most gorgeous plains and farmland view from a hill.",
+                "Ended the day flying downhill with the wind at my back, grinning like an idiot. Lake Biwa giveth and taketh."
+              ],
+              "gridX": 37,
+              "gridY": 24,
+              "photo": "590",
+              "posts": [
+                {
+                  "id": "590",
+                  "lines": 4,
+                  "title": "The Plains of Shiga",
+                  "url": "https://blog.devhou.se/590/"
+                }
+              ],
+              "present": true,
+              "voice": null
+            },
+            "2025-11-04": {
+              "dialogue": [
+                "Rode the Biwaichi path today, lake on one side, mountains and farms on the other, pure serenity.",
+                "Detoured up to Hikone Castle, legs were screaming but the view over the lake made it worth every pedal.",
+                "Grabbed spare inner tubes at a bike shop so I won't be stranded again, then watched civilisation quietly fade behind me.",
+                "Cozy guesthouse, no lock on the door, and a whole lot of countryside silence. Not complaining!"
+              ],
+              "gridX": 34,
+              "gridY": 12,
+              "photo": "615",
+              "posts": [
+                {
+                  "id": "615",
+                  "lines": 4,
+                  "title": "Ah, the serenity!",
+                  "url": "https://blog.devhou.se/615/"
+                }
+              ],
+              "present": true,
+              "voice": null
+            },
+            "2025-11-05": {
+              "dialogue": [
+                "Started the day riding through Nagahama farmland, tunnel views over the lake, monkeys chasing me for photos, all good stuff.",
+                "Then my back tyre popped. Fixed it. Popped again two minutes later. Wrong size spare, of course.",
+                "Walk of shame back to Takashima, but hey, I'm near a station now, so tomorrow's a train hunt for proper tubes in Kyoto.",
+                "Not stranded, just... rerouted. Mostly hoping."
+              ],
+              "gridX": 25,
+              "gridY": 3,
+              "photo": "636",
+              "posts": [
+                {
+                  "id": "636",
+                  "lines": 4,
+                  "title": "Stranded in Takashima",
+                  "url": "https://blog.devhou.se/636/"
+                }
+              ],
+              "present": true,
+              "voice": null
+            },
+            "2025-11-07": {
+              "dialogue": [
+                "Five days around Lake Biwa and I'm finally back where I started, in Otsu.",
+                "Rest day in Takashima first though, my legs were begging after all those flats.",
+                "This morning the fog was so thick I couldn't even see across the lake, felt endless.",
+                "Now it just feels like a dream. A dream that ends in ramen and gyoza, thankfully."
+              ],
+              "gridX": 17,
+              "gridY": 27,
+              "photo": "681",
+              "posts": [
+                {
+                  "id": "681",
+                  "lines": 4,
+                  "title": "Back on the road",
+                  "url": "https://blog.devhou.se/681/"
+                }
+              ],
+              "present": true,
+              "voice": null
+            },
+            "2025-11-08": {
+              "present": false
+            }
+          }
+        }
+      ],
       "objects": [],
       "sentenceName": "Shiga, by Lake Biwa",
       "transporters": [
@@ -92737,109 +92883,19 @@
           "sprite": "dylan_front",
           "states": {
             "2025-11-02": {
-              "dialogue": [
-                "Day one of biking Lake Biwa, and I nearly left the shop without my helmet!",
-                "No offline maps, so I just vibed it along the Yodogawa river toward \u014ctsu.",
-                "Ended up on the wrong side of the lake and got dumped onto surprise hills, biggest climb of my life, Strava gave me a medal for it.",
-                "Downhill after that though, bike just carried me straight to Biwa. Worth it."
-              ],
-              "gridX": 39,
-              "gridY": 19,
-              "photo": "568",
-              "posts": [
-                {
-                  "id": "568",
-                  "lines": 4,
-                  "title": "The Mighty Hills of Otanacho",
-                  "url": "https://blog.devhou.se/568/"
-                }
-              ],
-              "present": true,
-              "voice": null
+              "present": false
             },
             "2025-11-03": {
-              "dialogue": [
-                "Woke up dreading the day, fixed a flat tyre in the rain under some sad excuse for shade, and then the wind tried to throw me into a railing.",
-                "Watched a couple actually get blown over on their bikes. Not funny. Okay, a little funny.",
-                "Bailed on the north shore plan, ducked inland instead, and got smacked in the face with the most gorgeous plains and farmland view from a hill.",
-                "Ended the day flying downhill with the wind at my back, grinning like an idiot. Lake Biwa giveth and taketh."
-              ],
-              "gridX": 14,
-              "gridY": 18,
-              "photo": "590",
-              "posts": [
-                {
-                  "id": "590",
-                  "lines": 4,
-                  "title": "The Plains of Shiga",
-                  "url": "https://blog.devhou.se/590/"
-                }
-              ],
-              "present": true,
-              "voice": null
+              "present": false
             },
             "2025-11-04": {
-              "dialogue": [
-                "Rode the Biwaichi path today, lake on one side, mountains and farms on the other, pure serenity.",
-                "Detoured up to Hikone Castle, legs were screaming but the view over the lake made it worth every pedal.",
-                "Grabbed spare inner tubes at a bike shop so I won't be stranded again, then watched civilisation quietly fade behind me.",
-                "Cozy guesthouse, no lock on the door, and a whole lot of countryside silence. Not complaining!"
-              ],
-              "gridX": 39,
-              "gridY": 19,
-              "photo": "615",
-              "posts": [
-                {
-                  "id": "615",
-                  "lines": 4,
-                  "title": "Ah, the serenity!",
-                  "url": "https://blog.devhou.se/615/"
-                }
-              ],
-              "present": true,
-              "voice": null
+              "present": false
             },
             "2025-11-05": {
-              "dialogue": [
-                "Started the day riding through Nagahama farmland, tunnel views over the lake, monkeys chasing me for photos, all good stuff.",
-                "Then my back tyre popped. Fixed it. Popped again two minutes later. Wrong size spare, of course.",
-                "Walk of shame back to Takashima, but hey, I'm near a station now, so tomorrow's a train hunt for proper tubes in Kyoto.",
-                "Not stranded, just... rerouted. Mostly hoping."
-              ],
-              "gridX": 14,
-              "gridY": 6,
-              "photo": "636",
-              "posts": [
-                {
-                  "id": "636",
-                  "lines": 4,
-                  "title": "Stranded in Takashima",
-                  "url": "https://blog.devhou.se/636/"
-                }
-              ],
-              "present": true,
-              "voice": null
+              "present": false
             },
             "2025-11-07": {
-              "dialogue": [
-                "Five days around Lake Biwa and I'm finally back where I started, in Otsu.",
-                "Rest day in Takashima first though, my legs were begging after all those flats.",
-                "This morning the fog was so thick I couldn't even see across the lake, felt endless.",
-                "Now it just feels like a dream. A dream that ends in ramen and gyoza, thankfully."
-              ],
-              "gridX": 31,
-              "gridY": 18,
-              "photo": "681",
-              "posts": [
-                {
-                  "id": "681",
-                  "lines": 4,
-                  "title": "Back on the road",
-                  "url": "https://blog.devhou.se/681/"
-                }
-              ],
-              "present": true,
-              "voice": null
+              "present": false
             },
             "2025-11-08": {
               "present": false
