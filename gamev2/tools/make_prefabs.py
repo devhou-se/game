@@ -80,6 +80,10 @@ PREFABS = {
     'coco-ichibanya': dict(w=3, h=4, sprites=[('Collidables', 0, 0, 'coco-ichibanya_0_0')],
                            colliders=[(x, y) for x in range(3) for y in range(4) if (x, y) != (1, 3)], doors=[(1, 3)]),
     'sign-7-11':    dict(w=1, h=2, sprites=[('Tops', 0, 0, '7-11-sign-left_0_0')], colliders=[(0, 1)], doors=[]),
+    # the second konbini chain (issue #374; tools/generate_family_mart_art.py): the 7-Eleven's footprint and door
+    'family-mart':  dict(w=3, h=4, sprites=[('Collidables', 0, 0, 'family-mart_0_0')],
+                         colliders=[(x, y) for x in range(3) for y in range(4) if (x, y) != (1, 3)], doors=[(1, 3)]),
+    'sign-family-mart': dict(w=1, h=2, sprites=[('Tops', 0, 0, 'family-mart-sign_0_0')], colliders=[(0, 1)], doors=[]),
     # A vending machine is two tiles: the cabinet (top) and its foot (bottom - the
     # last 14px of the cabinet). BOTH cells collide: with only the cabinet solid
     # the player stood on the foot, drawn over the machine's lower half (#101).

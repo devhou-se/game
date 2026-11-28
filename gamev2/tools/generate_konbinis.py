@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""generate_konbinis.py — the inside of every 7-Eleven (issues #23, #221).
+"""generate_konbinis.py — the inside of every konbini (issues #23, #221, #374).
 
-Every 7-Eleven building in the world gets its own interior, wired to its door
-both ways. A store is laid out like a Pokémon Mart and dressed like a real
+Every konbini building in the world, a 7-Eleven or a Family Mart (CHAINS), gets
+its own interior, wired to its door both ways. A store is laid out like a Pokémon Mart and dressed like a real
 7-Eleven: the clerk in a counter nook in one back corner under the tobacco
 rack, a back wall of drink coolers, an open chiller, the coffee machine, the
 water and the cash machine, shelf blocks you walk around, magazines and
@@ -17,7 +17,9 @@ check_store() holds it to the rules that are a store's own: a free cell under
 every fixture that sells, a free side on everything else you can bump.
 
 The art is the konbini-* kit (tools/generate_konbini_art.py) and the drinks
-cooler office-fridge_0_0 (tools/generate_cooler_art.py). The legacy hand-made
+cooler office-fridge_0_0 (tools/generate_cooler_art.py); a Family Mart's
+building is tools/generate_family_mart_art.py's, and only its tobacco wall's
+plate differs inside. The legacy hand-made
 'Konbini' room, if one is still in the config, is dropped. A store that is no
 longer on its host's map loses its room (Konbini<Host><n>: stores are numbered
 per host, so it is the highest number that goes), the room's tiled/*.tmj and
@@ -39,7 +41,7 @@ from interiors import Interior
 ARGS = rg.cli(__doc__, sys.argv[1:])   # --help: usage, nothing run
 cfg = rg.load_config()
 
-# Rooms whose 7-Elevens get an interior. Name hosts on the command line to
+# Rooms whose konbinis get an interior. Name hosts on the command line to
 # (re)build only theirs - e.g. `generate_konbinis.py Sapporo` after regenerating
 # Sapporo - and leave every other store's room exactly as it is.
 ALL_HOSTS = ['Market', 'Park', 'Sapporo', 'Sendai']
@@ -47,26 +49,32 @@ ALL_HOSTS += ['Fukuoka']
 ALL_HOSTS += ['Kanazawa']         # issue #68
 ALL_HOSTS += ['SanFranbourne']     # the home city (issue #218)
 ALL_HOSTS += ['Asahikawa']         # Heiwa-dori's 7-Eleven (issue #219, stage B)
+ALL_HOSTS += ['Osaka']             # Shinsekai's Family Mart (issue #374)
 HOSTS = ARGS or ALL_HOSTS
 assert all(h in ALL_HOSTS for h in HOSTS), f'unknown host; expected some of {ALL_HOSTS}'
-SEVEN = 'seven-eleven_0_0'
+# The chains: a store's building on the street -> the name its rooms go by, and its plate over the
+# tobacco rack. Every chain's building is the 7-Eleven's (3x4, the door the middle cell of its bottom
+# row) and every store is the same kit inside; a host's stores are numbered together, whatever their chain.
+CHAINS = {'seven-eleven_0_0': ('7-Eleven', 'konbini-wall-tobacco_0_0'),
+          'family-mart_0_0': ('Family Mart', 'konbini-wall-tobacco-fm_0_0')}
 DOOR_DX, DOOR_DY = 1, 3      # door cell relative to the building's top-left
 
 
 def find_stores():
-    """All 7-Eleven doors, per host, in stable (y, x) order. A store whose door
+    """All konbini doors, per host, in stable (y, x) order. A store whose door
     already has a transporter is 'wired'."""
     stores = []
     for host in HOSTS:
-        found = rg.find_sprites(cfg['rooms'][host], SEVEN)
-        for n, (x, y, _) in enumerate(found, start=1):
+        found = rg.find_sprites(cfg['rooms'][host], tuple(CHAINS))
+        for n, (x, y, building) in enumerate(found, start=1):
             door = (x + DOOR_DX, y + DOOR_DY)
             stores.append({
                 'host': host, 'ordinal': n, 'door': door,
                 'front': (door[0], door[1] + 1),
                 'key': f'Konbini{host}{n}',
                 # the HUD shows this, never the room key; numbered only where a host has several stores
-                'name': interiors.named(cfg, '7-Eleven', host, n if len(found) > 1 else None),
+                'name': interiors.named(cfg, CHAINS[building][0], host, n if len(found) > 1 else None),
+                'rack': CHAINS[building][1],      # the tobacco wall with the chain's plate
             })
     return stores
 
@@ -180,7 +188,7 @@ def build_interior(store):
     # inside the room's outline (solid, so nobody walks it): a phone's camera holds a room no
     # taller than its view to its outline, which would leave the wall, and the top half of
     # everything standing against it, off the top of the screen
-    it.back_wall([(c, WALLS[ch][0], w) for ch, c, w in walls], 2, view=True)
+    it.back_wall([(c, store['rack'] if ch == 'T' else WALLS[ch][0], w) for ch, c, w in walls], 2, view=True)
     chillers = gondolas = 0
     for ch, c, r, w, h in items:
         if ch in AT_WALL:

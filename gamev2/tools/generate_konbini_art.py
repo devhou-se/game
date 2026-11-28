@@ -20,6 +20,7 @@ they are office-fridge_0_0 (tools/generate_cooler_art.py), as before.
   konbini-wall, -wall-clock     the back wall, 1x2: white, the orange / green / red stripe
                                 along its top; the clock is the time-travel clock
   konbini-wall-tobacco          2x2, the same with the numbered cigarette rack and the 7
+  konbini-wall-tobacco-fm       2x2, the same with Family Mart's FM plate (issue #374)
   konbini-counter-w / -e        2x3, the till: an L counter closing a corner nook, the
                                 clerk in the nook, a hot-snack case, the till and a bun
                                 steamer on the counter (-e is -w mirrored)
@@ -169,6 +170,14 @@ def logo(d, x, y):
     d.rectangle([x + 2, y + 10, x + 18, y + 12], fill=GREEN)
 
 
+def logo_fm(d, x, y):
+    """Family Mart's plate, the 7's size: FM over the chain's green and blue band (issue #374)."""
+    box(d, x, y, x + 20, y + 21, WHITE)
+    text(d, x + 3, y + 4, 'FM', latin(), BLUE_DARK)
+    d.rectangle([x + 1, y + 14, x + 19, y + 16], fill=LEAF)
+    d.rectangle([x + 1, y + 17, x + 19, y + 19], fill=BLUE)
+
+
 def wall(clock=False):
     def draw():
         im, d = new(C, 2 * C)
@@ -185,10 +194,10 @@ def wall(clock=False):
     return draw
 
 
-def wall_tobacco():
+def wall_tobacco(plate=logo):
     im, d = new(2 * C, 2 * C)
     paint_wall(d, 0, 63)
-    logo(d, 22, 3)
+    plate(d, 22, 3)
     box(d, 3, 29, 60, 57, DARK)                                  # the rack behind the till
     rnd = random.Random(221)
     packs = [WHITE, RED, BLUE, GREEN, GOLD, CYAN, ORANGE, OFFWHITE, PURPLE, TAN]
@@ -705,6 +714,7 @@ SPRITES = {
     'konbini-wall': (wall(), 'konbini-wall'),
     'konbini-wall-clock': (wall(clock=True), 'konbini-wall-clock'),
     'konbini-wall-tobacco': (wall_tobacco, 'konbini-wall-tobacco'),
+    'konbini-wall-tobacco-fm': (lambda: wall_tobacco(logo_fm), 'konbini-wall-tobacco'),
     'konbini-counter-w': (counter_w, 'konbini-counter'),
     'konbini-counter-e': (counter_e, 'konbini-counter'),
     'konbini-chiller-a': (chiller((onigiri, onigiri, sandwich, sandwich)), 'konbini-chiller'),

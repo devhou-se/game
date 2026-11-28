@@ -51,7 +51,9 @@ and the one-row quay on row 23, retro paving on rows 29-43.
           TSUTENKAKU TOWER on the street's axis, a row of fronts either side
           of it with feet on row 37 (kushikatsu, shogi, gyoza, arcade,
           shooting gallery, standing bar, ramen) over a plaza lit by paper
-          lanterns (issue #397). A garden thicket fills the ground
+          lanterns (issue #397), and a FAMILY MART at the top of it, its back to
+          the avenue (issue #374: its door leads into KonbiniOsaka1, built by
+          generate_konbinis.py). A garden thicket fills the ground
           behind the tower, so you walk round it (nobody walks hidden
           behind a 13-cell sprite). The city buildings follow the same rule
           through their prefabs: solid from the ground up, only the top two
@@ -74,6 +76,7 @@ Run from gamev2/:
     python3 tools/generate_discount_art.py        # the discount store's interior signage
     python3 tools/generate_osaka_art.py           # the fronts, props and ground (Pillow)
     python3 tools/generate_mos_art.py             # MOS Burger's front and its kit (Pillow)
+    python3 tools/generate_family_mart_art.py     # the Family Mart and its pole sign (Pillow)
     python3 tools/generate_coco_art.py            # CoCo Ichibanya's front and its interior kit (Pillow)
     python3 tools/make_prefabs.py
     python3 tools/generate_osaka.py
@@ -82,11 +85,12 @@ Run from gamev2/:
     python3 tools/generate_houses.py --shops Osaka     # ShopOsaka1..4 (issue #398), likewise
     python3 tools/districts.py
     python3 tools/generate_discount_stores.py Osaka   # DonTakoteOsaka (the door is wired here)
+    python3 tools/generate_konbinis.py Osaka      # KonbiniOsaka1, the Family Mart (then this tool again)
     python3 tools/generate_coco.py                # CoCo Ichibanya's room (and the door into it)
     python3 tools/generate_stations.py            # builds OsakaStation + registry
     python3 tools/generate_mos.py                 # MOS Burger's room (the door is wired there)
-    python3 tools/config_to_tiled.py Osaka OsakaStation DonTakoteOsaka   # and those interiors
-    node tools/play.js lint Osaka OsakaStation DonTakoteOsaka            # and those interiors
+    python3 tools/config_to_tiled.py Osaka OsakaStation DonTakoteOsaka KonbiniOsaka1   # and those interiors
+    node tools/play.js lint Osaka OsakaStation DonTakoteOsaka KonbiniOsaka1            # and those interiors
     python3 tools/make_worldmap.py --pil
 """
 import roomgen as rg
@@ -299,6 +303,13 @@ for y, xs in ((30, (10, 18, 31, 39)), (41, (8, 13, 19, 30, 36, 41))):
         b.stamp('osaka-shinsekai-lanterns', x, y)  # feet on rows 31 and 42
 b.stamp('osaka-lucky-idol', 10, 39)                # feet on row 41
 b.stamp('osaka-fugu-lantern', 38, 39)
+# ---- the Family Mart (issue #374) at the top of Shinsekai, its back to the avenue: the
+#      door (12, 32) opens south onto the paving between the shogi parlour and the gyoza
+#      izakaya, and tools/generate_konbinis.py wires it to KonbiniOsaka1 (kept below, the
+#      way every 7-Eleven town keeps its store's) ----------------------------------------
+KONBINI = (11, 29)
+konbini_door = b.stamp('family-mart', *KONBINI, seal=False)[0]
+b.stamp('sign-family-mart', KONBINI[0] + 3, KONBINI[1] + 1)   # the pole sign: its foot on (14, 31)
 
 # ---- street accessories (issue #19; tools/extract_street.py): a scooter on the
 #      boardwalk by the okonomiyaki front. The zebra crossing and its signals are
@@ -346,13 +357,16 @@ if ks.is_open('Osaka', 'e'):
 # of ks.JOINS). The discount store's door leads to its own interior and back.
 # NPCs are placed here by the blog pipeline (tools/blog_to_npc.py) — keep them.
 prev = cfg['rooms'].get('Osaka', {})
+konbini_entry = rg.kept_door(prev, konbini_door, 'Konbini')
+if not konbini_entry:
+    b.solid(*konbini_door)      # sealed until generate_konbinis.py has built the store
 b.finish()      # picket fences + solid tracks: the room is complete without a post-pass
 cfg['rooms']['Osaka'] = b.room('Osaka', npcs=prev.get('npcs', []), transporters=[
     # into the station at its entry cell (generate_stations.py: a large station's is not 11,11)
     rg.transporter(station_door[0], station_door[1], 'OsakaStation',
                    *cfg.get('stations', {}).get('OsakaStation', {}).get('entry', [11, 11]), hidden=True),
     don.door_transporter('Osaka', store_door),
-] + ks.seams('Osaka'))
+] + ks.seams('Osaka') + ([konbini_entry] if konbini_entry else []))
 # the canal is navigable (src/AmbientBoats.js): cells, inclusive. `under` is the
 # bridge deck - a boat is not drawn there, so it passes beneath the street.
 cfg['rooms']['Osaka']['waterways'] = [

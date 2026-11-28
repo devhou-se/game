@@ -25,12 +25,12 @@ substitute the closest available prefab rather than inventing sprites.
 
 - Prefabs: `ls tiled/prefabs/` is the list; today it holds
   - buildings: `house-blue/red/black`, `machiya-black/red/blue`,
-    `seven-eleven`, `discount-store`, `midrise-apartment`,
+    `seven-eleven`, `family-mart` (the same store, the second chain), `discount-store`, `midrise-apartment`,
     `highrise-yellow/blue/glass/apartment`
   - shrine pieces: `shrine`, `torii-red`, `pagoda-small`, `bell-blue`,
     `fox-statue`, `lantern-red`
   - landmarks: `tsutenkaku`, `dotonbori-arch`, `dotonbori-wheel`
-  - street: `lamp-blue`, `sign-7-11`, `vending-white/red`
+  - street: `lamp-blue`, `sign-7-11`, `sign-family-mart`, `vending-white/red`
   - plants: `sakura-large/small`, `tree-green`, `shrub-large/small`, and the
     snow set `tree-snow`, `shrub-large-snow`, `shrub-small-snow`
 

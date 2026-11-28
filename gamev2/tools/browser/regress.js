@@ -350,6 +350,57 @@ async function devhouseEnter(page, tallest) {
 }
 
 /**
+ * Osaka's Family Mart (issue #374), the second konbini chain: in by its street door, the till bumped open on the
+ * konbini list, the list closed and out over the mat. `way` is how the player moves: `step(dx, dy)` one cell,
+ * `bump(dx, dy, expr)` into a fixture until `expr` is true, `close()` the list (ESC, or B on a phone).
+ */
+async function familyMart(page, way, shot) {
+    const store = await page.evaluate(() => {
+        const { rm } = __t, n = rm.resolve('Osaka', 12, 33), at = rm.resolve('Osaka', 12, 32);
+        const t = rm.rooms[at.room] && rm.rooms[at.room].transporters.find(t => t.gridX === at.x && t.gridY === at.y);
+        __t.place(n.room, n.x, n.y);
+        rm.__sw = 0; rm.__fade = 0;
+        return { n, dx: at.x - n.x, dy: at.y - n.y, open: __t.open(n.x, n.y), door: t && { room: t.targetRoom, x: t.targetX, y: t.targetY },
+            name: __t.roomName('KonbiniOsaka1'), brief: hudBrief(__t.roomName('KonbiniOsaka1')) };
+    });
+    need(store.open && store.door && store.door.room === 'KonbiniOsaka1', { noFamilyMartDoorAtOsaka12_32: store });
+    await idle(page);
+    await way.step(store.dx, store.dy);
+    const inside = await page.evaluate('({ pos: __t.pos(), hud: __t.hud(), screen: __t.onScreen() })');
+    need(inside.pos.room === 'KonbiniOsaka1' && inside.pos.x === store.door.x && inside.pos.y === store.door.y, { notInside: inside.pos, store });
+    need(inside.hud.room.includes('Family Mart') && store.brief === 'Family Mart', { hud: inside.hud.room, store });
+    need(inside.screen.inView && inside.screen.visible, { inside });
+    // the till: beside the counter, bumped into
+    const fx = await page.evaluate(() => {
+        const { rm } = __t, { w, h } = __t.size();
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            const hit = rm.interactionAt(x, y, 'shop');
+            if (!hit || hit.kind !== 'counter' || __t.free(x, y)) continue;
+            for (const [dx, dy] of __t.DIRS) {
+                const n = { x: x - dx, y: y - dy };
+                if (__t.open(n.x, n.y) && __t.quiet(n.x, n.y, 0)) return __t.place(__t.rm.currentRoom, n.x, n.y) && { x, y, n, dx, dy };
+            }
+        }
+        return null;
+    });
+    need(fx, 'no counter with a free cell beside it in KonbiniOsaka1');
+    await idle(page);
+    await page.evaluate('__t.arm()');
+    const opened = await way.bump(fx.dx, fx.dy, '__t.s.shop.visible');
+    const shop = await page.evaluate('({ kind: __t.s.shop.kind, rows: __t.s.shop.rowCount(), pos: __t.pos() })');
+    need(opened && shop.kind === 'counter' && shop.rows > 0, { tillDidNotOpen: shop, fx });
+    await page.screenshot({ path: path.join(SHOTS, shot) });
+    need(await way.close(), 'the till\'s list did not close');
+    // out: from the cell the door lands on, down onto the mat
+    await page.evaluate(d => __t.place(__t.rm.currentRoom, d.x, d.y), store.door);
+    await idle(page);
+    await way.step(0, 1);
+    const out = await page.evaluate('({ pos: __t.pos(), overlays: __t.overlays(), free: __t.free(__t.s.player.gridX, __t.s.player.gridY) })');
+    need(out.pos.room === store.n.room && out.pos.x === store.n.x && out.pos.y === store.n.y && out.free, { didNotComeOut: out, store });
+    need(out.overlays.length === 0, { overlays: out.overlays });
+}
+
+/**
  * Up the ground floor's stair with the key HELD DOWN. A room change does not let go of a held key: after the
  * fade the same step is taken again from the cell you arrive on, so a stair whose far end is beside the way back
  * would take you up, straight back down, and so on for as long as you hold it. hold() cannot show that - it lets
@@ -1019,6 +1070,15 @@ async function desktop(shared) {
             need(gap >= 1 && gap <= 2, { cameOutAwayFromTheDoor: st.pos, door: shopDoor.door });
             need(st.free && !st.portal && st.screen.inView && st.screen.visible, { outside: st });
             need(st.hud.room.includes(await page.evaluate(d => __t.roomName(d), st.pos.district)), { hud: st.hud.room, district: st.pos.district });
+        });
+
+        // 5a --------------------------------------------------------------- Osaka's Family Mart, the second chain (issue #374)
+        await cleanly('family-mart', async () => {
+            await familyMart(page, {
+                step: (dx, dy) => step(page, dx, dy),
+                bump: (dx, dy, expr) => press(page, keyFor(dx, dy), expr),
+                close: () => press(page, 'Escape', '!__t.s.shop.isVisible()'),
+            }, 'regress_family_mart.png');
         });
 
         // 5b --------------------------------------------------------------- a Devhouse, by its street door and its stairs
@@ -2196,6 +2256,32 @@ async function phones() {
             need(bar.oneRow && bar.room.startsWith(house.brief), { floorNotOnTheBar: bar, expected: house.brief });
             await page.screenshot({ path: path.join(SHOTS, 'regress_phone_devhouse.png') });
             await devhouseStair(page, house);
+            need(errors.length === 0, { errors });
+        });
+
+        // the Family Mart on the phone (issue #374): in, the till, out, all on the d-pad, its list closed with B
+        await cleanly('phone-landscape-family-mart', async () => {
+            const arrows = await page.evaluate(() => [...document.querySelectorAll('#touch-controls .tc-padzone .tc-pad')].map(b => { const q = b.getBoundingClientRect(); return { label: b.textContent, x: Math.round(q.left + q.width / 2), y: Math.round(q.top + q.height / 2) }; }));
+            const b = await page.evaluate('(r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }))(document.querySelector("#touch-controls .tc-b").getBoundingClientRect())');
+            const GLYPH = { '1,0': '▶', '-1,0': '◀', '0,1': '▼', '0,-1': '▲' };
+            const cdp = await context.newCDPSession(page);
+            const touch = async (dx, dy, expr) => {
+                const a = arrows.find(q => q.label === GLYPH[`${dx},${dy}`]);
+                need(a, { noArrow: GLYPH[`${dx},${dy}`], arrows });
+                await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: a.x, y: a.y }] });
+                const ok = await until(page, expr, 2000);
+                await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+                need(await until(page, '!Object.values(__t.s.touchControls.state).some(Boolean) && __t.keysUp()', 1500), 'the d-pad stayed held after the touch ended');
+                await frames(page);
+                return ok;
+            };
+            try {
+                await familyMart(page, {
+                    step: async (dx, dy) => { await idle(page); await touch(dx, dy, '__t.s.player.isMoving || __t.rm.isTransitioning'); await idle(page); },
+                    bump: (dx, dy, expr) => touch(dx, dy, expr),
+                    close: () => tap(page, b, '!__t.s.shop.isVisible()'),
+                }, 'regress_phone_family_mart.png');
+            } finally { await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }).catch(() => {}); }
             need(errors.length === 0, { errors });
         });
 

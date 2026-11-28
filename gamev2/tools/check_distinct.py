@@ -45,7 +45,7 @@ import sys
 TARGETS = {'buildings': 0.25, 'sprites': 0.40, 'own': 1 / 3}
 BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'distinct_baseline.json')
 # pieces shared on purpose: not counted for or against a city's own art
-KIT = re.compile(r'^(seven-eleven|7-11-sign|.*vending-machine|road-|crossing-|traffic-light|train-track|'
+KIT = re.compile(r'^(seven-eleven|7-11-sign|family-mart|.*vending-machine|road-|crossing-|traffic-light|train-track|'
                  r'station-|train-|gk_blank)')
 # art drawn for one place: a building sprite
 LANDMARK_ART = re.compile(

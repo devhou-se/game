@@ -104,7 +104,13 @@ them over the player, see `occlusion.md`.)
   28/29 where the paving changes: `dotonbori` (2,9)-(47,28), its label stand (31,18), and `shinsekai`
   (2,29)-(47,44), stand (20,40); the boat pier's label stands at (14,18) and the gate's at (20,29), in
   Shinsekai. One lobby, `LobbyOsaka1` "Lobby · Osaka", and no house room (#396). The discount store by the
-  arch opens into `DonTakoteOsaka` (issue #91, see Shop). The tower stands on the street's axis, so a shrub garden fills the ground behind
+  arch opens into `DonTakoteOsaka` (issue #91, see Shop). A **Family Mart**
+  (issue #374), the world's one store of the second konbini chain, stands at the top of Shinsekai with its
+  back to the avenue: building (11,29), door (12,32), its `FM` pole sign at (14,30), solid at its foot
+  (14,31). The door leads into `KonbiniOsaka1`, "Family Mart · Osaka", built by `generate_konbinis.py
+  Osaka` as every konbini is (see "Konbini interiors per host"); `generate_osaka.py` keeps the door it
+  wired (`rg.kept_door`) and seals it until the store exists, so build `generate_osaka.py`,
+  `generate_konbinis.py Osaka`, then `generate_osaka.py` again. The tower stands on the street's axis, so a shrub garden fills the ground behind
   it and you walk round it (otherwise the player walks hidden behind the sprite for ten cells); the
   platform-edge fence and the continuous border hedges keep the player off the ballast and out from behind
   the fences. `OsakaStation` is registered in `tools/generate_stations.py`
@@ -927,8 +933,13 @@ pipeline has placed someone there.
   `spriteMetadata.depthBias: -200` (written by `generate_hokkaido.py`'s `FLAT` table): above every ground
   layer, below everything Y-sorted, so the player walks on it. Its cells are simply left out of the
   river's colliders.
-- **Konbini interiors per host**: `tools/generate_konbinis.py [Host ...]` - with host names it (re)builds
-  only those hosts' stores (`generate_konbinis.py Sapporo`), leaving every other konbini room untouched.
+- **Konbini interiors per host**: `tools/generate_konbinis.py [Host ...]` - the hosts are `ALL_HOSTS`
+  (Osaka among them for its Family Mart). A store is any building of a chain in its `CHAINS` table: the
+  street sprite (`seven-eleven_0_0`, `family-mart_0_0`) gives the name its room goes by ("7-Eleven ·
+  Park 1", "Family Mart · Osaka") and the tobacco wall carrying the chain's plate; every chain's building
+  is the 7-Eleven's footprint and door, and every store the same kit inside, so the shop rules do not
+  know the chains apart. A host's stores are numbered together (`Konbini<Host><n>`), whatever their
+  chain. With host names it (re)builds only those hosts' stores (`generate_konbinis.py Sapporo`), leaving every other konbini room untouched.
   `generate_sapporo.py` re-seals the konbini door, so run it after every Sapporo regeneration. (The
   discount store's door is wired by `generate_sapporo.py` itself and survives a regeneration; its
   interior is `generate_discount_stores.py Sapporo`.) **Removing a store** (issue #243): take the building
@@ -959,8 +970,9 @@ pipeline has placed someone there.
   (`back_wall(..., view=True)`): the wall is solid,
   and with it the outline is taller than a landscape phone's view, so the camera follows you instead of
   being held to the floor with the wall off the top of the screen. The art is the `konbini-*` kit,
-  26 sprites drawn by `tools/generate_konbini_art.py [--preview out.png]` (procedural, needs Pillow, in
-  `check_generators.py`, in the house look): run it before `generate_konbinis.py` when the kit changes. The Tanukikoji
+  27 sprites drawn by `tools/generate_konbini_art.py [--preview out.png]` (procedural, needs Pillow, in
+  `check_generators.py`, in the house look; `konbini-wall-tobacco-fm` is the tobacco wall with Family Mart's
+  `FM` plate, issue #374): run it before `generate_konbinis.py` when the kit changes. The Tanukikoji
   shop floors and Market's and Osaka's Don Takote keep the `office-*` furniture; Sapporo's Don Takote has a
   sales floor of its own (issue #373, see Shop). Tests: `tools/tests/konbini.test.js`.
 - **Build order**: `make_snow_tiles.py`, `generate_hokkaido.py`, `generate_sapporo_art.py`, `generate_asahikawa_art.py`, `make_prefabs.py`, `generate_sapporo.py`,

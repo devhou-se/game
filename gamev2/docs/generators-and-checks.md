@@ -459,9 +459,9 @@ picture), in the house look at their old keys, 64x64 and centred anchor, and wri
 of the office kit is still the old pack's slices, and `office-clock` / `office-poster-chart` are placed by
 nothing: redraw one here before placing it again (`office-art.test.js` fails otherwise).
 
-`tools/generate_konbini_art.py [--preview out.png]` draws the rest of a 7-Eleven's interior, the 26
+`tools/generate_konbini_art.py [--preview out.png]` draws the rest of a konbini's interior, the 27
 `konbini-*` sprites (issue #221): the checkered floor, the wall-top edges, the two-row back wall (plain,
-with the clock, with the tobacco rack), the counter nook with its clerk (`-w`, and `-e` its mirror), the
+with the clock, with the tobacco rack under the 7 or, for a Family Mart, the `FM` plate: issue #374), the counter nook with its clerk (`-w`, and `-e` its mirror), the
 open chillers, the coffee machine, the water dispenser, the cash machine, the copier, the four shelf
 blocks, the ice-cream chest, the magazine rack, the baskets and the mat. Fully procedural, so a re-run is
 byte-identical; it writes each sprite's `spriteMetadata` and `tileNames` and `generate_konbinis.py`
@@ -507,6 +507,14 @@ size, anchor and door of its case in `tools/tests/konbini.test.js`, which also c
 Fully procedural, and drawn with rectangles and points only, so a re-run draws the same pixels on any
 Pillow. Size and anchor are fixed by the maps of every town that places it - change the art, not the
 footprint - and the tool does not touch `config.json`. Needs Pillow.
+
+`tools/generate_family_mart_art.py [--preview out.png]` draws the second konbini chain's street art (issue
+#374): `family-mart_0_0`, the 7-Eleven's building (that tool's own `roof`, `shopfront` and `step`) under a
+white fascia with `FamilyMart` in blue over a green band and a blue one, so its size, anchor and door are
+the 7-Eleven's and the `family-mart` prefab is a copy of `seven-eleven`'s; and `family-mart-sign_0_0`, a
+1x2 `FM` pole sign (prefab `sign-family-mart`, solid at its foot). In the house look, in
+`check_generators.py` after the 7-Eleven's tool: a redraw of the 7-Eleven's body changes this front too, so
+re-run it then. It registers both sprites in `config.json`. Needs Pillow.
 
 `tools/generate_devhouse_art.py [--preview out.png]` draws the 37 `devhouse-*` sprites (issue #69): the two
 buildings (`devhouse-tokyo_0_0` 5x8, `devhouse-osaka_0_0` 3x7; their prefabs are in `make_prefabs.py`), the

@@ -210,4 +210,17 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         assert.ok(colours.size >= 8 && colours.size <= 24, `${colours.size} colours`);
         for (let x = 2; x < w - 2; x++) assert.strictEqual(hex(data, at(x, 0)), '0a1627', `(${x},0) is on the silhouette and not ink`);
     });
+
+    test('the Family Mart, its pole sign and its tobacco wall are in the sheets\' colours, with no half-transparent pixel (#374)', () => {
+        const known = sheets();
+        for (const key of ['family-mart', 'family-mart-sign', 'konbini-wall-tobacco-fm']) {
+            const { width: w, height: h, data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', `${key}_0_0.png`)));
+            const off = new Set();
+            for (let i = 0; i < w * h * 4; i += 4) {
+                assert.ok(data[i + 3] === 0 || data[i + 3] === 255, `${key}: alpha ${data[i + 3]}`);
+                if (data[i + 3] === 255 && !known.has(hex(data, i))) off.add(hex(data, i));
+            }
+            assert.deepStrictEqual([...off], [], `${key}: colours in no GuttyKreum sheet`);
+        }
+    });
 };

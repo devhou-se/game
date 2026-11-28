@@ -1,4 +1,4 @@
-// 7-Eleven interiors (issues #23, #221): tools/generate_konbinis.py, the konbini-* kit of
+// Konbini interiors (issues #23, #221; the Family Mart, #374): tools/generate_konbinis.py, the konbini-* kit of
 // tools/generate_konbini_art.py, and the kit's rules in src/utils/Interactions.js.
 module.exports = ({ test, assert, fs, path, GV2, game, load, require }) => {
     const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
@@ -37,7 +37,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, require }) => {
     };
     const placed = (room) => room.layers.flatMap((l) => Object.values(l.tiles).map(name));
     // the kit: what each sprite covers in cells, and what a bump on it is (nothing: not in KINDS)
-    const CELLS = { 'konbini-mat': [2, 1], 'konbini-wall': [1, 2], 'konbini-wall-clock': [1, 2], 'konbini-wall-tobacco': [2, 2],
+    const CELLS = { 'konbini-mat': [2, 1], 'konbini-wall': [1, 2], 'konbini-wall-clock': [1, 2], 'konbini-wall-tobacco': [2, 2], 'konbini-wall-tobacco-fm': [2, 2],
         'konbini-counter-w': [2, 3], 'konbini-counter-e': [2, 3], 'konbini-chiller-a': [1, 2], 'konbini-chiller-b': [1, 2],
         'konbini-coffee': [1, 2], 'konbini-water': [1, 2], 'konbini-atm': [1, 2], 'konbini-copier': [1, 2],
         'konbini-gondola-snacks': [2, 2], 'konbini-gondola-noodles': [2, 2], 'konbini-gondola-bread': [2, 2], 'konbini-gondola-daily': [2, 2],
@@ -49,12 +49,12 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, require }) => {
     const kit = Object.keys(cfg.spriteMetadata).filter((k) => k.startsWith('konbini-')).sort();
 
     test('every 7-Eleven is a 20x15 interior: its mat leads out to the cell below its door, its door in to the cell above the mat (#221)', () => {
-        assert.strictEqual(stores.length, 14, stores.map(([k]) => k).join());
+        assert.strictEqual(stores.length, 15, stores.map(([k]) => k).join());
         for (const [key, room] of stores) {
             assert.deepStrictEqual([room.worldWidth, room.worldHeight], [20 * 64, 15 * 64], key);
             assert.strictEqual(room.interior, true, key);
             assert.ok(!('shopEnabled' in room), `${key}: a konbini's shelves sell`);
-            assert.ok(/^7-Eleven · /.test(room.name), `${key}: ${room.name}`);
+            assert.ok(/^(7-Eleven|Family Mart) · /.test(room.name), `${key}: ${room.name}`);
             const doors = Object.entries(cfg.rooms).flatMap(([host, r]) => (r.transporters || [])
                 .filter((t) => t.targetRoom === key).map((t) => [host, t]));
             assert.strictEqual(doors.length, 1, `${key}: one door on the street`);
@@ -124,7 +124,11 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, require }) => {
                 assert.ok(/^konbini-/.test(k) || k === 'office-fridge_0_0' || /^office-void-autotile/.test(k) || k === 'gk_blank',
                     `${key} places ${k}`);
             }
-            for (const k of ['konbini-wall-tobacco_0_0', 'konbini-wall-clock_0_0', 'konbini-water_0_0', 'konbini-atm_0_0', 'konbini-magazines_0_0',
+            // the tobacco wall carries the chain's plate: a Family Mart's FM, every other store's 7 (#374)
+            const [plate, other] = /^Family Mart/.test(room.name)
+                ? ['konbini-wall-tobacco-fm_0_0', 'konbini-wall-tobacco_0_0'] : ['konbini-wall-tobacco_0_0', 'konbini-wall-tobacco-fm_0_0'];
+            assert.ok(keys.has(plate) && !keys.has(other), `${key}: ${room.name} places the wrong tobacco wall`);
+            for (const k of ['konbini-wall-clock_0_0', 'konbini-water_0_0', 'konbini-atm_0_0', 'konbini-magazines_0_0',
                 'konbini-baskets_0_0', 'konbini-mat_0_0', 'office-fridge_0_0']) assert.ok(keys.has(k), `${key} has no ${k}`);
             // the wall is two rows above the floor, the clerk's counter in a back corner under the tobacco rack
             const floor = floorOf(room), on = tiles(room, 'Collidables');
@@ -161,7 +165,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, require }) => {
 
     test('the konbini kit: every sprite is whole cells anchored on its first, the floor is opaque, the east counter is the west one mirrored (#221)', () => {
         const png = require('./png');
-        assert.strictEqual(kit.length, 26, kit.join());
+        assert.strictEqual(kit.length, 27, kit.join());
         for (const key of kit) {
             const { width, height, data } = png.decode(fs.readFileSync(sprite(key)));
             const [w, h] = CELLS[key.replace(/_0_0$/, '')] || [1, 1];
@@ -229,7 +233,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, require }) => {
         }
         assert.strictEqual(at('konbini-counter-w', 127, 0), '172459');
         // the back wall, the till and the ATM carry the street store's three stripes
-        for (const key of ['konbini-wall', 'konbini-wall-clock', 'konbini-wall-tobacco', 'konbini-counter-w', 'konbini-counter-e', 'konbini-atm']) {
+        for (const key of ['konbini-wall', 'konbini-wall-clock', 'konbini-wall-tobacco', 'konbini-wall-tobacco-fm', 'konbini-counter-w', 'konbini-counter-e', 'konbini-atm']) {
             const { width: w, height: h, data } = decoded[key + '_0_0'];
             const has = new Set();
             for (let i = 0; i < w * h * 4; i += 4) if (data[i + 3] === 255) has.add(hex(data, i));
@@ -292,5 +296,51 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, require }) => {
         assert.ok(count.glassInDoor > 1000, 'the doors are not on the cell the prefab opens');
         assert.ok(count.glassBeside > 3000 && count.shopGlassInDoor < 200, 'no shop window either side of the doors');
         assert.ok(/ART_TOOLS \+= \['generate_seven_eleven_art'\]/.test(fs.readFileSync(path.join(GV2, 'tools', 'check_generators.py'), 'utf8')));
+    });
+
+    test('the Family Mart on the street is the 7-Eleven\'s building under its own fascia, green over blue, with a 1x2 pole sign (#374)', () => {
+        const png = require('./png');
+        const fm = png.decode(fs.readFileSync(sprite('family-mart_0_0'))), seven = png.decode(fs.readFileSync(sprite('seven-eleven_0_0')));
+        assert.deepStrictEqual([fm.width, fm.height], [192, 256]);
+        assert.deepStrictEqual(cfg.spriteMetadata['family-mart_0_0'], cfg.spriteMetadata['seven-eleven_0_0']);
+        const prefab = (n) => JSON.parse(fs.readFileSync(path.join(GV2, 'tiled', 'prefabs', `${n}.tmj`), 'utf8'));
+        const doorsOf = (p) => p.layers.find((l) => l.name === 'Meta').objects.filter((o) => o.name === 'door')
+            .map((o) => [Math.floor(o.x / 64), Math.floor(o.y / 64)]);
+        const front = prefab('family-mart');
+        assert.deepStrictEqual([front.width, front.height, doorsOf(front)], [3, 4, [[1, 3]]]);
+        const count = { '83af6f': 0, '5a86de': 0, 'e78d7b': 0, 'aa4d31': 0 };
+        for (let y = 0; y < fm.height; y++) for (let x = 0; x < fm.width; x++) {
+            const p = (y * fm.width + x) * 4, hex = fm.data.toString('hex', p, p + 3);
+            assert.strictEqual(fm.data[p + 3], 255, `a hole in the store at ${x},${y}`);
+            assert.ok(hex !== 'ffffff' && hex !== '000000', `pure white or black at ${x},${y}`);
+            if (y < 88 || y > 143) assert.strictEqual(fm.data.readUInt32BE(p), seven.data.readUInt32BE(p), `not the 7-Eleven's building at ${x},${y}`);
+            else if (hex in count) count[hex]++;
+        }
+        assert.ok(count['83af6f'] > 500 && count['5a86de'] > 500, `the fascia has no green and blue band: ${JSON.stringify(count)}`);
+        assert.strictEqual(count['e78d7b'] + count['aa4d31'], 0, 'the 7-Eleven\'s stripes are on the Family Mart');
+        const sign = png.decode(fs.readFileSync(sprite('family-mart-sign_0_0'))), meta = cfg.spriteMetadata['family-mart-sign_0_0'];
+        assert.deepStrictEqual([sign.width, sign.height, meta.frameCount, meta.anchorX, meta.anchorY], [64, 128, 1, 0.5, 0.25]);
+        const pole = prefab('sign-family-mart');
+        assert.deepStrictEqual([pole.width, pole.height, doorsOf(pole)], [1, 2, []]);
+        assert.ok(/ART_TOOLS \+= \['generate_family_mart_art'\]/.test(fs.readFileSync(path.join(GV2, 'tools', 'check_generators.py'), 'utf8')));
+    });
+
+    test('Osaka\'s Family Mart: one store at the top of Shinsekai, its door into KonbiniOsaka1, whose till sells as a 7-Eleven\'s (#374)', () => {
+        const at = (key) => Object.entries(cfg.rooms).flatMap(([r, room]) => room.layers.flatMap((l) => Object.entries(l.tiles)
+            .filter(([, t]) => name(t) === key).map(([xy]) => [r, l.name, xy])));
+        assert.deepStrictEqual(at('family-mart_0_0').map(([r, , xy]) => [r, xy]), [['Osaka', '11,29']]);
+        assert.deepStrictEqual(at('family-mart-sign_0_0'), [['Osaka', 'Tops', '14,30']]);
+        const osaka = cfg.rooms.Osaka, solid = tiles(osaka, 'Colliders');
+        assert.ok('14,31' in solid && !('14,30' in solid), 'the pole sign is solid at its foot only');
+        const doors = osaka.transporters.filter((t) => t.targetRoom === 'KonbiniOsaka1');
+        assert.deepStrictEqual(doors.map((t) => [t.gridX, t.gridY]), [[12, 32]]);
+        assert.ok(!('12,32' in solid) && !('12,33' in solid), 'the door and the cell in front are free');
+        const room = cfg.rooms.KonbiniOsaka1;
+        assert.strictEqual(room.name, 'Family Mart · Osaka');
+        assert.strictEqual(game('hudBrief')(game('hudName')(room.name)), 'Family Mart');
+        assert.ok(!('shopTitle' in room) && !('shopEnabled' in room), 'its till is titled KONBINI, as every store\'s');
+        assert.strictEqual(interactions().match('konbini-counter-w_0_0', room).group, 'shop');
+        const gen = fs.readFileSync(path.join(GV2, 'tools', 'generate_konbinis.py'), 'utf8');
+        assert.ok(/'family-mart_0_0': \('Family Mart', 'konbini-wall-tobacco-fm_0_0'\)/.test(gen) && /ALL_HOSTS \+= \['Osaka'\]/.test(gen));
     });
 };
