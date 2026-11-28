@@ -354,6 +354,13 @@ kawara or slate seen from above, the glass dark with a slanted glare and gold on
 They are held to it by `tools/tests/sendai-town-art.test.js`, which also checks that the tool still draws
 every committed PNG it owns (the tool is not in `check_generators.ART_TOOLS`).
 
+Fukuoka's ramen shop, mentaiko shop, neon bar and motsunabe house in `tools/generate_fukuoka_town_art.py`
+(#354, part of #291) are drawn in the look. A neon tube is a pack light tone inside its own ramp's dark tone
+(pink, blue, green, orange) on a dark scanlined board in a steel housing; gold (`c6a663` / `f3d890`) is for
+lamps only, never a tube, and the night colour comes from the glow spots in `PIECES`' `lit`, not from the
+pixels. `neon()` and `dim()` are shared with the Nakasu gate and were not changed. They are held by
+`tools/tests/fukuoka-food-night-art.test.js`.
+
 Sendai's 17 Samurai quarter pieces in the same tool (the gate, the board fence family, the two houses and the
 store, the well, the propped pine, the kabuto stand, the andon lamp and the stepping stones; #333, part of #288)
 are drawn by it too, in black lacquer, gilt, verdigris copper, thatch and cut grey stone: their roofs are hipped
