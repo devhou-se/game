@@ -704,8 +704,8 @@ station, walked to from its town like Shirakawa-go and Toyama: it is the **fifth
   | `lounge`: the cocktail lounge, dark boards over a stone dado | `(25, 29)` | `(26, 32)` | `ShopKaruizawa3` | `Lounge · Karuizawa` | `lounge` |
 
   The lounge's list is its own row of `Shop.VENUES` (LOUNGE: Highball, Vodka Redbull, Nama Beer; see Shop).
-  Each front's lit window and door are glow spots in its `spriteMetadata` (`GLOW` in the art tool), so the
-  street is lit at night. Nothing else is built: no sealed ordinary building, no bin. Keep the doors and the
+  Each front's window and door are dark glass by day and glow spots in its `spriteMetadata` (`GLOW` in the
+  art tool) at night, so the street is lit after dark. Nothing else is built: no sealed ordinary building, no bin. Keep the doors and the
   cells in front of them, `(18 | 22 | 26, 32..33)`, free of NPCs and blog spots: somebody standing there
   seals that shop on the next `generate_houses.py` run (`tools/tests/karuizawa.test.js` holds it). Moving
   the Ginza is `GINZA_Y`, the three columns of `GINZA` and the widened-dirt rectangle in the generator.
@@ -728,6 +728,13 @@ station, walked to from its town like Shirakawa-go and Toyama: it is the **fifth
   family (prefabs `karuizawa-larch`, `karuizawa-larch-tall`; `Kit.TALL` in `tools/hokuriku.py`), so the wood
   has a skyline. No sprite in the room is one other town's: its Collidables are `karuizawa-*`, the common
   shrub and the common bus stop (`karuizawa.test.js`).
+- **The house look** (#317): `generate_karuizawa_art.py` holds its own palette, every colour a GuttyKreum sheet
+  colour, and imports only functions from `generate_hokkaido.py` and `generate_sendai_art.py`, so a redraw of
+  another town's tool does not repaint Karuizawa. The larches are ragged `foliage` clumps of the pack's dim
+  gold shading through green and teal into blue and purple, over the pack's ground shade; the falls' moss is
+  `foliage` in the `LEAF` ramp; every window and door is the pack's dark glass (`pane`) with `GLOW` unchanged;
+  bread, corn and brass are the pack's dim gold, and the jam shop's roof is the pack's tile in green.
+  `tools/tests/karuizawa-art.test.js` holds it.
 - **No track.** The room has no `train-track*` tile and must not get one: the city's ambient train runs on
   the topmost track row of the whole stitched room, and the Palace line's cutting passes under Karuizawa
   three rows south of its last row.

@@ -3,16 +3,18 @@
 
 Karuizawa is the fifth district of the stitched `TokyoCity`, out of Tokyo's
 west gate (tools/generate_karuizawa.py). No asset pack has its art, so it is
-drawn here the way tools/generate_hokuriku_art.py draws Hokuriku: shaded pixel
-art in the GuttyKreum palette, at half size and pixel-doubled, with a 1px ink
-outline.
+drawn here in the house look (docs/generators-and-checks.md, issue #317): the
+GuttyKreum sheets' colours only, at half size and pixel-doubled, with a 1px ink
+outline in the pack's navy.
 
   karuizawa-fingerpost_0_0     1x2  the fingerpost inside the gate: a wooden
                                     post on a stone foot, one cream arm pointing
                                     east (Tokyo), one west (up the road)
   karuizawa-larch_0_0          2x3  a larch in November: a narrow cone of
-                                    drooping gold boughs on a straight bare
-                                    trunk, needles on the ground
+                                    drooping boughs, ragged gold clumps shading
+                                    through green and teal into blue and
+                                    purple, on a straight bare trunk, needles
+                                    in its ground shade
   karuizawa-larch_0_1          2x4  the same tree a row taller
   karuizawa-falls_0_0          8x3  Shiraito Falls: a low, wide, mossy rock wall
                                     curved round its pool, hundreds of white
@@ -28,21 +30,21 @@ outline.
 
 Kyu-Karuizawa Ginza's three shopfronts (issue #261, part 2 of #256), each 3x4
 with its door in the middle cell of its bottom row (roomgen.SHOP_DOORS) and
-its lit window and door in GLOW, the night glow spots written to its
-spriteMetadata (src/utils/Glows.js). Autumn, no snow; the lettering is too
+its window and door the pack's dark glass by day and in GLOW at night, the
+glow spots written to its spriteMetadata (src/utils/Glows.js). Autumn, no snow; the lettering is too
 small to read:
 
   karuizawa-shop-bakery_0_0    3x4  the tiny boulangerie: cream plaster and
                                     dark half-timbering under a steep red-brown
-                                    gable, a lit window of loaves and an apple
+                                    gable, a window of loaves and an apple
                                     pie, a board with a loaf on it
   karuizawa-shop-jam_0_0       3x4  the jam and souvenir shop: white clapboard
-                                    under a green roof with a dormer, two lit
+                                    under a green roof with a dormer, two
                                     windows of red, purple and orange jars, a
                                     board with a jar on it
   karuizawa-shop-lounge_0_0    3x4  the cocktail lounge: dark timber over a
                                     stone dado under a low slate gable, a small
-                                    amber window with bottles, a brass lantern
+                                    window with bottles, a brass lantern
                                     by the door, a board with a cocktail glass
 
 And, at the head of the road (issue #262, part 3): the larches (a 2x3 and a 2x4),
@@ -61,31 +63,52 @@ import random
 import sys
 from PIL import Image
 
-from generate_hokkaido import (C, rgb, canvas, outline, tiles, INK, AMBER, GREEN_HI, SNOW_LO,
-                               CREAM, CREAM_LO, CREAM_DK, WHITE, WOOD, WOOD_LO, WOOD_DK, STONE, STONE_LO, STONE_DK,
-                               RED, RED_HI, RED_LO, RED_DK, GLASS_DK, NAVY, GOLD)
-from generate_sendai_art import blob, BARK, BARK_LO
-# the Ginza's own colours, beside the GuttyKreum palette
-LIT, LIT_HI, LIT_LO = rgb('f6dc8c'), rgb('fff4d6'), rgb('d9a650')            # a lamplit window
-PLASTER, PLASTER_LO = rgb('f1e3cb'), rgb('d3bfa3')
-TIMBER, TIMBER_HI, TIMBER_LO = rgb('6b4a3c'), rgb('8a6350'), rgb('4b342c')   # half-timbering, the lounge's boards
-BRICK, BRICK_LO = rgb('b8614a'), rgb('8f4636')
-CRUST, CRUST_HI, CRUST_LO = rgb('c98a4b'), rgb('f0c98a'), rgb('a3683a')      # bread
-MOSS, MOSS_HI, MOSS_LO = rgb('4f7a5c'), rgb('76a07a'), rgb('38584a')         # the jam shop's roof and paint
-BOARD, BOARD_LO = rgb('f6f3ee'), rgb('cfc9c4')                               # white clapboard
-JAMS = (rgb('c5423c'), rgb('7d4a94'), rgb('e58f35'))                         # strawberry, blueberry, apricot
-DUSK, DUSK_LO, DUSK_HI = rgb('54392f'), rgb('3d2a25'), rgb('6c4b3d')         # the lounge's dark boards
-OXBLOOD, OXBLOOD_LO, OXBLOOD_HI = rgb('7d362c'), rgb('5e261f'), rgb('9a4a3c')
-AMBERS = (rgb('f0a843'), rgb('ffd27a'), rgb('c47e2c'))                       # the lounge's window: lit, bright, dim
-SLATE, SLATE_HI, SLATE_LO = rgb('56576e'), STONE_LO, GLASS_DK
-LEAVES = (rgb('d9772f'), rgb('b8452f'), rgb('e0b04a'))                       # fallen maple and larch
-# the falls' and the larches' own colours
-LARCH, LARCH_HI, LARCH_LO, LARCH_DK = rgb('d9a441'), rgb('f2cf6b'), rgb('a8742f'), rgb('7d5327')   # November gold
-WATER_HI = rgb('8ec2fa')                # pond-autotile's own highlight
-RMOSS, RMOSS_HI, RMOSS_LO, RMOSS_DK = rgb('4f8250'), rgb('6a9c59'), rgb('447549'), rgb('35603f')
-ROCK, ROCK_HI, ROCK_LO, ROCK_DK, ROCK_WET = rgb('848295'), rgb('a9aeb2'), rgb('5f6078'), rgb('47485d'), rgb('30324a')
-INDIGO, INDIGO_LO = rgb('3a4f86'), rgb('2c3d6a')
-SHADOW = rgb('3a5f66', 150)             # the ground shadow every tree here stands in
+from generate_hokkaido import C, rgb, canvas, outline
+from generate_sendai_art import foliage, ground_shade, pane, roof_tile, speck, stem, LEAF
+
+# The house look (docs/generators-and-checks.md, "House look: GuttyKreum"): every colour here is one of the
+# GuttyKreum sheets' (tools/tests/karuizawa-art.test.js holds the sprites to them). The names are this file's
+# own, so a redraw of another town's tool does not move Karuizawa.
+INK = rgb('0a1627')
+WHITE, PAPER, PAPER_LO, PAPER_DK = rgb('ffffff'), rgb('fafcfd'), rgb('dae2e4'), rgb('a4b0b5')    # paint, clapboard
+CREAM, CREAM_LO, CREAM_DK = rgb('e4cecc'), rgb('be9e8c'), rgb('8e7366')
+WOOD, WOOD_HI, WOOD_LO, WOOD_DK = rgb('bb8971'), rgb('d7b6ab'), rgb('86624f'), rgb('594b45')
+STONE, STONE_LO, STONE_DK = rgb('bcc7cc'), rgb('848295'), rgb('47485d')
+RED, RED_HI, RED_LO, RED_DK = rgb('d16b56'), rgb('e78d7b'), rgb('aa4d31'), rgb('8a3a22')
+GOLD, GOLD_HI, GOLD_LO = rgb('c6a663'), rgb('f3d890'), rgb('a7843b')         # the pack's dim gold: lamps, brass, corn, bread
+NAVY, GLASS = rgb('172459'), rgb('2c2d51')
+GREEN_HI, GREEN, GREEN_LO = rgb('93c297'), rgb('6c8e7f'), rgb('506b6b')      # husks, stalks
+# the Ginza's own colours
+PLASTER, PLASTER_LO = rgb('e4cecc'), rgb('d7b6ab')
+TIMBER, TIMBER_HI, TIMBER_LO = rgb('6d483b'), rgb('86624f'), rgb('4d3326')   # half-timbering, frames
+BRICK, BRICK_LO = rgb('aa4d31'), rgb('8a3a22')
+CRUST, CRUST_HI, CRUST_LO = GOLD, GOLD_HI, GOLD_LO                           # bread
+MOSS, MOSS_HI, MOSS_LO = rgb('506b6b'), rgb('6c8e7f'), rgb('395050')         # the jam shop's roof and paint
+MOSS_ROOF = [rgb(c) for c in ('2e4040', '395050', '6c8e7f', '4a6262', '506b6b')]   # roof_tile's five tones, in green
+JAMS = (rgb('d16b56'), rgb('8f72b6'), rgb('ce6a42'))                         # strawberry, blueberry, apricot
+DUSK, DUSK_LO, DUSK_HI = rgb('493938'), rgb('2a2636'), rgb('6d574e')         # the lounge's dark boards
+OXBLOOD, OXBLOOD_LO, OXBLOOD_HI = rgb('8a3a22'), rgb('5b283b'), rgb('aa4d31')
+SLATE, SLATE_HI, SLATE_LO = rgb('53596d'), rgb('78768a'), rgb('39374c')
+LEAVES = (rgb('ce6a42'), rgb('aa4d31'), rgb('c6a663'))                       # fallen maple and larch
+# the falls', the larches' and the stall's own colours
+LARCH = [rgb(c) for c in 'f3d890 c6a663 c6a663 c6a663 c6a663 a7843b a7843b a7843b 93c297 508582 425faa 3c396d'.split()]
+WATER, WATER_LO, WATER_HI = WHITE, rgb('d1e2eb'), rgb('8ec2fa')              # WATER_HI is pond-autotile's own highlight
+BARK, BARK_LO = rgb('7f513b'), rgb('594b45')
+ROCK, ROCK_HI, ROCK_LO, ROCK_DK, ROCK_WET = rgb('848295'), rgb('a4b0b5'), rgb('5f6177'), rgb('47485d'), rgb('2a3151')
+INDIGO, INDIGO_HI, INDIGO_LO = rgb('314b8e'), rgb('425faa'), rgb('172459')
+BOOTH, BOOTH_LO = rgb('322b38'), rgb('21272d')                               # the stall's back cloth, in shadow
+EMBER, HUSK_HI, ICE = rgb('ce6a42'), rgb('b1dfdc'), rgb('bbe9ff')            # a coal; a husk's lit edge; the cocktail glass
+CRUST_PALE, CHALK, GLARE = rgb('e3c587'), rgb('21272d'), rgb('4b6396')       # a pale loaf; a blackboard; the glare on dark glass
+SHADE = rgb('2a3151', 90)                                                    # the pack's ground shade
+
+
+def on_shade(im, cx, y, w):
+    """The sprite, outlined, over the pack's ground shade (2a3151 at alpha 90): the shade gets no ink."""
+    outline(im, INK)
+    out, d = canvas(im.width // C, im.height // C)
+    ground_shade(d, cx, y, w)
+    out.alpha_composite(im)
+    return out
 
 
 def fingerpost():
@@ -104,50 +127,38 @@ def fingerpost():
         for x in range(x0 + 2, x1 - 1, 2):                  # the name, too small to read
             d.point((x, y + 3), fill=WOOD_DK); d.point((x, y + 4), fill=CREAM_DK)
         d.point((15, y + 2), fill=WOOD_DK); d.point((16, y + 5), fill=WOOD_DK)           # the nails
-    outline(im)
+    outline(im, INK)
     return im
 
 
 def larch(rows):
     """A larch in November, `rows` cells tall: tiers of drooping boughs, narrow
-    at the leader and widest low down, on a straight trunk that is bare in the
+    at the leader and widest low down, ragged gold clumps shading through green
+    and teal into blue and purple, on a straight trunk that is bare in the
     bottom cell. Lit from the upper left."""
     def build():
         im, d = canvas(2, rows)
         h = rows * C
-        d.ellipse([17, h - 11, 47, h - 3], fill=SHADOW)
-        d.rectangle([30, 12, 33, h - 6], fill=BARK)
-        d.line([(33, 12), (33, h - 6)], fill=BARK_LO)
-        d.line([(28, h - 6), (35, h - 6)], fill=BARK_LO)                 # the root flare
+        stem(d, 30, 10, h - 7, 4)
+        d.rectangle([28, h - 7, 35, h - 6], fill=BARK_LO); d.rectangle([28, h - 7, 29, h - 7], fill=BARK)   # the root flare
         tiers = 3 * rows - 2                                              # 7 or 10
-        step = (h - 44) / (tiers - 1)
+        clumps = []
         for i in reversed(range(tiers)):                                  # the lowest first: each tier hangs over the one below
-            y0 = 8 + round(i * step)
-            w = 6 + round(i * (18 if rows == 3 else 20) / (tiers - 1)) + (i * 5 % 3 - 1)   # how far the bough reaches
-            for dx in range(w + 1):
-                t = dx / w
-                top = y0 + round(5 * t ** 1.5) - (dx == w)                # it droops, and lifts again at the very tip
-                thick = max(2, round(8 - 5 * t)) + ((dx * 3 + i) % 4 == 0)   # a fringe of needles
-                for side in (-1, 1):
-                    x = 32 + side * dx - (side < 0)
-                    for n in range(thick):
-                        if side < 0:
-                            c = LARCH_HI if n < 2 else LARCH if n < thick - 1 else LARCH_LO
-                        elif dx < w // 3:                                      # the light comes a little way round the trunk
-                            c = LARCH_HI if n < 1 else LARCH if n < thick - 2 else LARCH_LO
-                        else:
-                            c = LARCH if n < 2 else LARCH_LO if n < thick - 1 else LARCH_DK
-                        if (dx * 5 + n * 3 + i) % 9 == 0 and 0 < n < thick - 1:
-                            c = LARCH_LO if side < 0 else LARCH                # the needles are not one flat colour
-                        d.point((x, top + n), fill=c)
-            if i < tiers - 1:
-                for x in range(32 - w + 3, 32 + w - 3):                   # the shade it throws on the tier below
-                    d.point((x, y0 + 8 + round(3 * (abs(x - 31.5) / w) ** 1.5)), fill=LARCH_DK)
-        d.rectangle([31, 1, 32, 9], fill=LARCH_HI)                        # the leader
-        d.line([(32, 3), (32, 9)], fill=LARCH)
-        for x, y in ((12, h - 5), (20, h - 2), (26, h - 8), (40, h - 3), (45, h - 7), (52, h - 4), (37, h - 9)):
-            d.point((x, y), fill=LARCH if x % 3 else LARCH_HI)            # fallen needles
-        outline(im)
+            y = 12 + i * (h - 48) // (tiers - 1)
+            w = 6 + i * (18 if rows == 3 else 20) // (tiers - 1) + (i * 5 % 3 - 1)   # how far the bough reaches
+            lean = i % 2                                                  # no two tiers end alike
+            if w > 12:                                                    # the ends droop, and hang lowest at the tips
+                clumps += [(33 - w + lean, y + 4, 4, 3), (30 + w - lean, y + 4, 4, 3)]
+            if w > 8:
+                clumps += [(32 - w // 2, y + 2, w // 3 + 2, 4), (31 + w // 2, y + 2, w // 3 + 2, 4)]
+            clumps.append((32, y, max(4, w // 2), 4))
+        foliage(im, clumps + [(32, 6, 2, 6)], LARCH, 3 * rows)            # and the leader
+        im = on_shade(im, 32, h - 10, 16)
+        px = im.load()
+        for y in range(h - 10, h - 4):                                    # fallen needles in the shade
+            for x in range(14, 51):
+                if px[x, y][3] == 90 and speck(x, y, rows) < 8:
+                    px[x, y] = (GOLD, GOLD_LO)[speck(x, y, 1) % 2]
         return im
     return build
 
@@ -190,20 +201,16 @@ def falls():
             d.chord([l, y0, r, y1], 25, 155, fill=ROCK_DK)
             d.line([(l + 5, y0 + 5), (l + 12, y0 + 3)], fill=ROCK_HI)
         d.line([(m(22), 66), (m(30), 70)], fill=ROCK_DK)                  # a crack between the boulders
-        blob(d, m(15), 46, 11, 5, RMOSS, RMOSS_HI, RMOSS_LO, 3 + side)       # moss on its shoulder
+        foliage(im, [(m(15), 46, 11, 5)], LEAF, 3 + side)                  # moss on its shoulder
     # ---- moss and ferns along the top, hanging a little way down the face --------------
-    for x in range(2, W - 2):
-        hang = 6 + (x * 5 % 7) // 2 + (3 if x % 13 < 3 else 0)
-        up = 2 + (x * 3 % 5 > 2) + (2 if x % 9 == 4 else 0)               # tufts above the edge
-        for y in range(top(x) - up, top(x) + hang):
-            n = y - top(x)
-            c = RMOSS_HI if n < -1 else RMOSS if n < 3 else RMOSS_LO if n < hang - 1 else RMOSS_DK
-            if (x * 11 + y * 5) % 13 == 0:
-                c = RMOSS_HI if n < 2 else RMOSS_DK
-            d.point((x, y), fill=c)
+    for n, x in enumerate(range(7, W - 4, 11)):                           # ferns hanging a little way down the face
+        if n % 3 != 1:
+            foliage(im, [(x + 4, top(x) + 6 + n % 2, 4, 4 + n % 3)], LEAF, 40 + n)
+    foliage(im, [(x, top(x) + 1 - (n % 3 == 0), 8 + n % 2, 4 + n % 2) for n, x in enumerate(range(8, W - 6, 10))],
+            LEAF, 262)                                                    # and cushions of moss over them
     for x in (20, 58, 97, 141, 176, 215, 238):                            # larch needles blown onto it
-        d.point((x, top(x) + 1), fill=LARCH); d.point((x + 3, top(x) - 1), fill=LARCH_HI)
-    outline(im)
+        d.point((x, top(x) + 1), fill=GOLD); d.point((x + 3, top(x) - 1), fill=GOLD_HI)
+    outline(im, INK)
     # ---- the threads: drawn after the outline, so no ink runs along the foam -----------
     run = 0
     for x in range(A, B + 1):
@@ -212,7 +219,7 @@ def falls():
         if r < 0.66 and run < 2 and x % 31 > 2:                           # thin: never three abreast, and a few bare ribs of rock
             run += 1
             y0 = seam(x) + rnd.choice((0, 0, 0, 1, 2, 6, 11))            # most from the seam, some from lower cracks
-            c = WHITE if r < 0.36 else SNOW_LO if r < 0.54 else WATER_HI
+            c = WATER if r < 0.36 else WATER_LO if r < 0.54 else WATER_HI
             d.line([(x, y0), (x, end)], fill=c)
             if r < 0.1:                                                   # a thread broken on a ledge
                 d.line([(x, y0 + 14), (x, y0 + 16)], fill=ROCK_WET)
@@ -220,18 +227,18 @@ def falls():
             run = 0
             for y in range(foot(x) - 14, end + 1):                        # spray between the threads, thicker lower down
                 if rnd.random() < (y - foot(x) + 15) / 22:
-                    d.point((x, y), fill=SNOW_LO if (x + y) % 3 else WATER_HI)
+                    d.point((x, y), fill=WATER_LO if (x + y) % 3 else WATER_HI)
     for x in range(A - 2, B + 3):                                         # foam where they land, and the mist over it
         t = min(x - (A - 2), B + 2 - x)
         y0 = foot(x) - (2 if t > 2 else 0) - rnd.randint(0, 2)
         y1 = foot(x) + 5 + rnd.randint(0, 2) - (2 if t < 2 else 0)
         for y in range(y0, y1 + 1):
-            c = WHITE if y < y1 - 1 else SNOW_LO if y < y1 else WATER_HI
+            c = WATER if y < y1 - 1 else WATER_LO if y < y1 else WATER_HI
             if (x + y * 3) % 7 == 0 and y > y0:
-                c = SNOW_LO
+                c = WATER_LO
             d.point((x, y), fill=c)
         if rnd.random() < 0.3:
-            d.point((x, y0 - 2 - rnd.randint(0, 5)), fill=WHITE)
+            d.point((x, y0 - 2 - rnd.randint(0, 5)), fill=WATER)
         if rnd.random() < 0.25:                                           # a ripple going out over the pool
             d.point((x, y1 + 2 + rnd.randint(0, 2)), fill=WATER_HI)
     return im
@@ -241,8 +248,8 @@ def corn_stall():
     """The roadside stand, 3x2: its counter is the lower cell, bumped from the south."""
     im, d = canvas(3, 2)                 # 96 x 64
     # ---- inside: the back cloth in shadow --------------------------------------------
-    d.rectangle([7, 18, 88, 40], fill=rgb('3b2f33'))
-    d.rectangle([7, 18, 88, 22], fill=rgb('2b2228'))
+    d.rectangle([7, 18, 88, 40], fill=BOOTH)
+    d.rectangle([7, 18, 88, 22], fill=BOOTH_LO)
     # ---- the awning: a lean-to of striped canvas, a scalloped valance -----------------
     for y in range(2, 17):
         x0, x1 = 6 - (y - 2) // 4, 89 + (y - 2) // 4
@@ -250,7 +257,7 @@ def corn_stall():
             band = ((x - 3) // 6) % 2
             c = (CREAM, INDIGO)[band]
             if y < 4:
-                c = (WHITE, rgb('4b6396'))[band]                          # the ridge pole catches the light
+                c = (PAPER, INDIGO_HI)[band]                          # the ridge pole catches the light
             if y > 13:
                 c = (CREAM_LO, INDIGO_LO)[band]
             d.point((x, y), fill=c)
@@ -262,47 +269,47 @@ def corn_stall():
         d.rectangle([x, 21, x + 1, 60], fill=WOOD)
         d.line([(x + 1, 21), (x + 1, 60)], fill=WOOD_LO)
     # ---- the counter -------------------------------------------------------------------
-    d.rectangle([3, 39, 92, 42], fill=WOOD); d.line([(3, 39), (92, 39)], fill=rgb('d7a88c'))
+    d.rectangle([3, 39, 92, 42], fill=WOOD); d.line([(3, 39), (92, 39)], fill=WOOD_HI)
     d.rectangle([4, 43, 91, 60], fill=WOOD_LO); d.line([(4, 43), (91, 43)], fill=WOOD_DK)
     for x in range(4, 92, 11):
         d.line([(x, 44), (x, 60)], fill=WOOD_DK)                          # its boards
     d.line([(4, 60), (91, 60)], fill=WOOD_DK)
-    d.rectangle([3, 61, 92, 62], fill=SHADOW)
+    d.rectangle([3, 61, 92, 62], fill=SHADE)
     d.rectangle([41, 46, 54, 56], fill=CREAM); d.line([(41, 56), (54, 56)], fill=CREAM_LO)      # the price card: a cob, no words
-    d.rectangle([44, 50, 50, 52], fill=AMBER); d.line([(44, 50), (50, 50)], fill=rgb('fde38a'))
-    d.line([(51, 49), (52, 48)], fill=RMOSS_HI); d.line([(51, 53), (52, 54)], fill=RMOSS_HI)
+    d.rectangle([44, 50, 50, 52], fill=GOLD); d.line([(44, 50), (50, 50)], fill=GOLD_HI)
+    d.line([(51, 49), (52, 48)], fill=GREEN); d.line([(51, 53), (52, 54)], fill=GREEN)
     d.point((47, 44), fill=WOOD_DK)                                       # its pin
     # ---- the charcoal grill, cobs turning on it ------------------------------------------
     d.rectangle([13, 31, 52, 38], fill=STONE_DK); d.line([(13, 31), (52, 31)], fill=STONE_LO)
     d.rectangle([12, 30, 53, 30], fill=STONE)
     for x in range(15, 52, 2):
-        d.point((x, 37), fill=rgb('e78d7b') if (x // 2) % 3 else AMBER)   # the coals, through the vents
+        d.point((x, 37), fill=RED_HI if (x // 2) % 3 else EMBER)   # the coals, through the vents
     for k, x in enumerate(range(16, 46, 12)):
         y = 26 + (k == 1)
-        d.rectangle([x + 1, y, x + 8, y + 3], fill=AMBER)                 # a cob: rounded ends, rows of kernels
-        d.line([(x, y + 1), (x, y + 2)], fill=AMBER); d.line([(x + 9, y + 1), (x + 9, y + 2)], fill=rgb('c98f1c'))
-        d.line([(x + 1, y), (x + 8, y)], fill=rgb('fde38a'))
-        d.line([(x + 1, y + 3), (x + 8, y + 3)], fill=rgb('c98f1c'))
+        d.rectangle([x + 1, y, x + 8, y + 3], fill=GOLD)                 # a cob: rounded ends, rows of kernels
+        d.line([(x, y + 1), (x, y + 2)], fill=GOLD); d.line([(x + 9, y + 1), (x + 9, y + 2)], fill=GOLD_LO)
+        d.line([(x + 1, y), (x + 8, y)], fill=GOLD_HI)
+        d.line([(x + 1, y + 3), (x + 8, y + 3)], fill=GOLD_LO)
         for kx in range(x + 2, x + 9, 2):
-            d.point((kx, y + 1), fill=rgb('fde38a')); d.point((kx - 1, y + 2), fill=rgb('e0a526'))
-        d.point((x + 3 + k, y + 2), fill=rgb('8a5a1e')); d.point((x + 6, y + 1), fill=rgb('8a5a1e'))   # where the soy has caught
+            d.point((kx, y + 1), fill=GOLD_HI); d.point((kx - 1, y + 2), fill=GOLD_LO)
+        d.point((x + 3 + k, y + 2), fill=BARK); d.point((x + 6, y + 1), fill=BARK)   # where the soy has caught
         d.line([(x - 3, y + 2), (x - 1, y + 2)], fill=CREAM)              # the stick
     for sx, sy in ((19, 22), (20, 20), (30, 23), (31, 21), (41, 22), (40, 19)):
         d.point((sx, sy), fill=STONE_LO if sy % 2 else CREAM_DK)          # smoke
     # ---- a basket of corn in the husk, and a brush in its pot of soy ---------------------
-    d.rectangle([64, 31, 84, 38], fill=rgb('b98a55'))
+    d.rectangle([64, 31, 84, 38], fill=WOOD)
     for x in range(64, 85, 3):
-        d.line([(x, 31), (x, 38)], fill=rgb('8e6537'))
-    d.line([(64, 34), (84, 34)], fill=rgb('8e6537')); d.line([(63, 30), (85, 30)], fill=rgb('d8b07a'))
+        d.line([(x, 31), (x, 38)], fill=WOOD_LO)
+    d.line([(64, 34), (84, 34)], fill=WOOD_LO); d.line([(63, 30), (85, 30)], fill=WOOD_HI)
     for k, x in enumerate((65, 70, 75, 80)):                              # cobs stood in it, husks peeled back off the tip
         y = 22 + (k * 2) % 3
         d.rectangle([x, y + 3, x + 3, 29], fill=GREEN_HI)
-        d.line([(x + 3, y + 3), (x + 3, 29)], fill=RMOSS_HI); d.line([(x, y + 4), (x, 29)], fill=rgb('a9cc8e'))
-        d.rectangle([x + 1, y, x + 2, y + 3], fill=AMBER); d.point((x + 1, y), fill=rgb('fde38a'))
-        d.point((x - 1, y + 2), fill=GREEN_HI); d.point((x + 4, y + 2), fill=RMOSS_HI)                # the husk, opened
-    d.rectangle([55, 33, 59, 38], fill=rgb('5a3b34')); d.line([(55, 33), (59, 33)], fill=rgb('2b2228'))
+        d.line([(x + 3, y + 3), (x + 3, 29)], fill=GREEN); d.line([(x, y + 4), (x, 29)], fill=HUSK_HI)
+        d.rectangle([x + 1, y, x + 2, y + 3], fill=GOLD); d.point((x + 1, y), fill=GOLD_HI)
+        d.point((x - 1, y + 2), fill=GREEN_HI); d.point((x + 4, y + 2), fill=GREEN)                # the husk, opened
+    d.rectangle([55, 33, 59, 38], fill=WOOD_DK); d.line([(55, 33), (59, 33)], fill=BOOTH_LO)
     d.line([(58, 32), (60, 27)], fill=CREAM)
-    outline(im)
+    outline(im, INK)
     return im
 
 
@@ -369,17 +376,17 @@ def shop_bakery():
     # the wall: plaster up into the gable
     d.polygon([(11, 126), (11, 50), (47, 12), (48, 12), (84, 50), (84, 126)], fill=PLASTER)
     d.rectangle([79, 58, 81, 119], fill=PLASTER_LO)                       # the shaded end
-    gable(d, 5, 55, 45, 7, RED_HI, RED_LO, rgb('6f3527'))
+    gable(d, 5, 55, 45, 7, RED_HI, RED_LO, RED_DK)
     # the timbers of the gable: king post, collar, two struts, the tie beam
     d.rectangle([47, 13, 48, 53], fill=TIMBER)
     d.rectangle([27, 37, 68, 38], fill=TIMBER); d.line([(27, 39), (68, 39)], fill=PLASTER_LO)
     for a, b in (((22, 53), (36, 40)), ((73, 53), (59, 40))):
         d.line([a, b], fill=TIMBER, width=2)
-    d.ellipse([44, 22, 51, 29], fill=TIMBER); d.ellipse([45, 23, 50, 28], fill=GLASS_DK)      # the vent in the peak
+    d.ellipse([44, 22, 51, 29], fill=TIMBER); d.ellipse([45, 23, 50, 28], fill=GLASS)      # the vent in the peak
     d.point((46, 24), fill=STONE_LO)
     # the attic window between the struts
     d.rectangle([40, 41, 55, 53], fill=TIMBER)
-    d.rectangle([42, 43, 53, 52], fill=LIT); d.line([(42, 43), (53, 43)], fill=LIT_HI)
+    pane(d, 42, 43, 53, 52)
     d.line([(47, 43), (47, 52)], fill=TIMBER); d.line([(48, 43), (48, 52)], fill=TIMBER)
     d.rectangle([9, 54, 86, 57], fill=TIMBER); d.line([(9, 54), (86, 54)], fill=TIMBER_HI)
     d.line([(11, 58), (84, 58)], fill=PLASTER_LO)
@@ -394,11 +401,11 @@ def shop_bakery():
     lettering(d, 40, 72, 64, TIMBER_LO, CREAM_DK)
     # the window: loaves on the upper shelf, an apple pie and a roll below
     d.rectangle([15, 79, 33, 108], fill=TIMBER_LO)
-    d.rectangle([17, 81, 31, 106], fill=LIT); d.line([(17, 81), (31, 81)], fill=LIT_HI)
+    pane(d, 17, 81, 31, 106)
     for y in (93, 105):
         d.line([(17, y), (31, y)], fill=WOOD_LO)
-    loaf(d, 18, 86, 24, 92); loaf(d, 25, 87, 30, 92, rgb('dba862'))
-    d.ellipse([18, 99, 27, 104], fill=rgb('dba862')); d.arc([18, 99, 27, 104], 0, 180, fill=CRUST_LO)      # the pie
+    loaf(d, 18, 86, 24, 92); loaf(d, 25, 87, 30, 92, CRUST_PALE)
+    d.ellipse([18, 99, 27, 104], fill=CRUST_PALE); d.arc([18, 99, 27, 104], 0, 180, fill=CRUST_LO)      # the pie
     for x, y in ((20, 101), (22, 100), (24, 101), (22, 102), (25, 100)):
         d.point((x, y), fill=RED_LO)
     d.line([(20, 99), (25, 99)], fill=CRUST_HI)
@@ -413,56 +420,57 @@ def shop_bakery():
         d.line([(x, 122), (x, 126)], fill=STONE_DK)
     # the door (cell 1, 3): boards under a glazed half
     d.rectangle([38, 77, 57, 126], fill=TIMBER_LO)
-    d.rectangle([40, 79, 55, 126], fill=WOOD); d.line([(40, 79), (40, 126)], fill=rgb('d3a48c'))
+    d.rectangle([40, 79, 55, 126], fill=WOOD); d.line([(40, 79), (40, 126)], fill=WOOD_HI)
     for x in (45, 50):
         d.line([(x, 101), (x, 126)], fill=WOOD_LO)
     d.rectangle([42, 82, 53, 98], fill=TIMBER_LO)
-    d.rectangle([43, 83, 52, 97], fill=LIT); d.line([(43, 83), (52, 83)], fill=LIT_HI)
+    pane(d, 43, 83, 52, 97)
     d.line([(43, 90), (52, 90)], fill=TIMBER_LO); d.line([(47, 83), (47, 97)], fill=TIMBER_LO)
     d.rectangle([53, 103, 54, 107], fill=GOLD)
     step(d, 36, 59)
     # the east bay: a small window, and the chalkboard on the step
     d.rectangle([63, 79, 79, 96], fill=TIMBER_LO)
-    d.rectangle([65, 81, 77, 94], fill=LIT); d.line([(65, 81), (77, 81)], fill=LIT_HI)
+    pane(d, 65, 81, 77, 94)
     d.line([(71, 81), (71, 94)], fill=TIMBER_LO); d.line([(65, 87), (77, 87)], fill=TIMBER_LO)
     d.polygon([(63, 126), (66, 103), (78, 103), (81, 126)], fill=WOOD_LO)
-    d.rectangle([67, 105, 77, 120], fill=rgb('2f3b36'))
-    loaf(d, 68, 107, 76, 112, rgb('dba862'))
+    d.rectangle([67, 105, 77, 120], fill=CHALK)
+    loaf(d, 68, 107, 76, 112, CRUST_PALE)
     for n, y in enumerate((115, 118)):
-        d.line([(69, y), (75 - n * 2, y)], fill=rgb('c9d6c8'))
+        d.line([(69, y), (75 - n * 2, y)], fill=PAPER_LO)
     fallen(d, [(20, 43), (9, 51), (70, 33), (88, 52), (30, 28)])
-    outline(im)
+    outline(im, INK)
     return im
 
 
 def jam_shelves(d, x0, y0, x1, y1, first=0):
-    """A lit window of jam: three shelves of jars, a lid on each."""
+    """A window of jam behind dark glass: three shelves of jars, a lid on each."""
     d.rectangle([x0, y0, x1, y1], fill=MOSS_LO)
-    d.rectangle([x0 + 2, y0 + 2, x1 - 2, y1 - 2], fill=LIT)
-    d.line([(x0 + 2, y0 + 2), (x1 - 2, y0 + 2)], fill=LIT_HI)
+    pane(d, x0 + 2, y0 + 2, x1 - 2, y1 - 2)
     for row, y in enumerate(range(y0 + 10, y1 - 1, 9)):
         d.line([(x0 + 2, y), (x1 - 2, y)], fill=WOOD_LO)
         for n, x in enumerate(range(x0 + 3, x1 - 4, 5)):
             jam = JAMS[(first + row + n) % 3]
             d.rectangle([x, y - 4, x + 2, y - 1], fill=jam)
             d.line([(x, y - 5), (x + 2, y - 5)], fill=WHITE if (row + n) % 2 else GOLD)
-            d.point((x, y - 3), fill=LIT_HI)
+            d.point((x, y - 3), fill=WHITE)
 
 
 def shop_jam():
     """The jam and souvenir shop: white clapboard, a wide green roof, a dormer."""
     im, d = canvas(3, 4)                 # 96 x 128; the door is cell (1, 3)
     # the wall
-    d.rectangle([7, 52, 88, 126], fill=BOARD)
+    d.rectangle([7, 52, 88, 126], fill=PAPER)
     for y in range(60, 122, 3):
-        d.line([(7, y), (88, y)], fill=BOARD_LO)
-    d.rectangle([7, 52, 8, 126], fill=WHITE); d.rectangle([87, 52, 88, 126], fill=BOARD_LO)
+        d.line([(7, y), (88, y)], fill=PAPER_LO)
+    d.rectangle([7, 52, 8, 126], fill=WHITE); d.rectangle([87, 52, 88, 126], fill=PAPER_LO)
     # the roof: hipped, the eaves to the street
-    tiles(d, [(y, 2 + (53 - y) * 14 // 31, 93 - (53 - y) * 14 // 31) for y in range(22, 54)], MOSS, MOSS_LO)
-    for y in range(22, 54):
-        d.point((2 + (53 - y) * 14 // 31, y), fill=MOSS_HI)
+    for y in range(22, 54):                                               # the pack's tile, in green
+        x0 = 2 + (53 - y) * 14 // 31
+        for x in range(x0, 96 - x0):
+            d.point((x, y), fill=roof_tile(x, y - 22, MOSS_ROOF))
+        d.point((x0, y), fill=MOSS_HI)
     d.line([(16, 22), (79, 22)], fill=MOSS_HI); d.line([(16, 23), (79, 23)], fill=MOSS_HI)
-    d.rectangle([1, 54, 94, 56], fill=WHITE); d.line([(1, 56), (94, 56)], fill=BOARD_LO)
+    d.rectangle([1, 54, 94, 56], fill=WHITE); d.line([(1, 56), (94, 56)], fill=PAPER_LO)
     d.line([(7, 57), (88, 57)], fill=CREAM_DK)                            # the eaves' shadow
     # the dormer: a small gable of its own, a lit window in its face
     for y in range(9, 28):
@@ -471,19 +479,19 @@ def shop_jam():
         d.point((47 - half, y), fill=MOSS_HI); d.point((48 + half, y), fill=MOSS_LO)
     for y in range(15, 28):
         half = (y - 15)
-        d.line([(47 - half, y), (48 + half, y)], fill=BOARD)
-    d.rectangle([36, 28, 59, 45], fill=BOARD)
+        d.line([(47 - half, y), (48 + half, y)], fill=PAPER)
+    d.rectangle([36, 28, 59, 45], fill=PAPER)
     for y in range(30, 45, 3):
-        d.line([(36, y), (59, y)], fill=BOARD_LO)
-    d.line([(58, 28), (58, 45)], fill=BOARD_LO); d.line([(59, 28), (59, 45)], fill=BOARD_LO)
+        d.line([(36, y), (59, y)], fill=PAPER_LO)
+    d.line([(58, 28), (58, 45)], fill=PAPER_LO); d.line([(59, 28), (59, 45)], fill=PAPER_LO)
     d.rectangle([41, 24, 54, 41], fill=MOSS_LO)
-    d.rectangle([43, 26, 52, 39], fill=LIT); d.line([(43, 26), (52, 26)], fill=LIT_HI)
+    pane(d, 43, 26, 52, 39)
     d.line([(47, 26), (47, 39)], fill=MOSS_LO); d.line([(48, 26), (48, 39)], fill=MOSS_LO)
     d.line([(43, 32), (52, 32)], fill=MOSS_LO)
     d.line([(34, 46), (61, 46)], fill=MOSS_LO)
     # the board: a jar between two words
     d.rectangle([14, 59, 81, 72], fill=MOSS_LO)
-    d.rectangle([16, 61, 79, 70], fill=rgb('f3e6c8')); d.line([(16, 70), (79, 70)], fill=CREAM_LO)
+    d.rectangle([16, 61, 79, 70], fill=CREAM); d.line([(16, 70), (79, 70)], fill=CREAM_LO)
     d.rectangle([44, 64, 51, 69], fill=JAMS[0]); d.rectangle([45, 62, 50, 63], fill=GOLD)
     d.rectangle([45, 66, 50, 67], fill=WHITE); d.point((44, 64), fill=RED_HI)
     lettering(d, 20, 39, 64, MOSS_LO, MOSS)
@@ -502,20 +510,20 @@ def shop_jam():
         d.line([(64, y), (84, y)], fill=WOOD_LO)
     d.line([(64, 114), (64, 126)], fill=WOOD_LO); d.line([(84, 114), (84, 126)], fill=WOOD_LO)
     for n, x in enumerate(range(65, 82, 4)):
-        d.ellipse([x, 110 + n % 2, x + 3, 113 + n % 2], fill=RED if n % 3 else rgb('c5423c'))
+        d.ellipse([x, 110 + n % 2, x + 3, 113 + n % 2], fill=RED if n % 3 else RED_LO)
         d.point((x + 1, 111 + n % 2), fill=RED_HI)
     # the door (cell 1, 3): green, glazed above, a panel below
-    d.rectangle([37, 76, 58, 126], fill=WHITE); d.line([(58, 76), (58, 126)], fill=BOARD_LO)
+    d.rectangle([37, 76, 58, 126], fill=WHITE); d.line([(58, 76), (58, 126)], fill=PAPER_LO)
     d.rectangle([39, 78, 56, 126], fill=MOSS); d.line([(39, 78), (39, 126)], fill=MOSS_HI)
     d.rectangle([42, 81, 53, 100], fill=MOSS_LO)
-    d.rectangle([43, 82, 52, 99], fill=LIT); d.line([(43, 82), (52, 82)], fill=LIT_HI)
+    pane(d, 43, 82, 52, 99)
     d.line([(47, 82), (47, 99)], fill=MOSS_LO); d.line([(48, 82), (48, 99)], fill=MOSS_LO)
     d.line([(43, 90), (52, 90)], fill=MOSS_LO)
     d.rectangle([42, 105, 53, 120], outline=MOSS_LO)
     d.rectangle([54, 101, 55, 105], fill=GOLD)
     step(d, 35, 60)
     fallen(d, [(24, 30), (70, 36), (12, 47), (83, 49), (60, 25)])
-    outline(im)
+    outline(im, INK)
     return im
 
 
@@ -532,30 +540,30 @@ def shop_lounge():
     d.line([(8, 38), (8, 104)], fill=DUSK_HI); d.rectangle([85, 38, 87, 104], fill=DUSK_LO)
     gable(d, 16, 34, 46, 7, SLATE_HI, SLATE, SLATE_LO, step=6)
     # the round window in the peak, the name board under it
-    d.ellipse([42, 27, 53, 38], fill=TIMBER_HI); d.ellipse([44, 29, 51, 36], fill=AMBERS[2])
+    d.ellipse([42, 27, 53, 38], fill=TIMBER_HI); d.ellipse([44, 29, 51, 36], fill=GLASS)
     d.line([(47, 29), (47, 36)], fill=TIMBER_HI); d.line([(48, 29), (48, 36)], fill=TIMBER_HI)
-    d.line([(44, 32), (51, 32)], fill=TIMBER_HI); d.point((45, 30), fill=AMBERS[1])
+    d.line([(44, 32), (51, 32)], fill=TIMBER_HI); d.point((45, 30), fill=GLARE)
     d.rectangle([22, 44, 73, 55], fill=GOLD)
-    d.rectangle([23, 45, 72, 54], fill=rgb('25302c'))
-    lettering(d, 28, 67, 48, GOLD, rgb('8a7440'))
+    d.rectangle([23, 45, 72, 54], fill=CHALK)
+    lettering(d, 28, 67, 48, GOLD, GOLD_LO)
     # the stone dado
     stone_course(d, 6, 104, 89, 126)
     # the window: bottles against the light
     d.rectangle([11, 68, 31, 94], fill=TIMBER_HI); d.line([(10, 95), (32, 95)], fill=TIMBER_HI)
     d.line([(10, 96), (32, 96)], fill=DUSK_LO)
-    d.rectangle([13, 70, 29, 92], fill=AMBERS[0]); d.line([(13, 70), (29, 70)], fill=AMBERS[1])
-    d.rectangle([13, 89, 29, 92], fill=AMBERS[2]); d.line([(13, 88), (29, 88)], fill=TIMBER_LO)
+    pane(d, 13, 70, 29, 92)
+    d.rectangle([13, 89, 29, 92], fill=TIMBER_LO); d.line([(13, 88), (29, 88)], fill=TIMBER_HI)   # the shelf they stand on
     for n, x in enumerate((14, 19, 24)):
-        glass, tall = ((rgb('2f4a3a'), 12), (rgb('5a2f22'), 9), (rgb('1f2a3a'), 11))[n]
+        glass, tall = ((GREEN_LO, 12), (RED_LO, 9), (INDIGO_HI, 11))[n]
         d.rectangle([x, 88 - tall + 4, x + 2, 87], fill=glass)                  # the body
         d.line([(x + 1, 88 - tall), (x + 1, 88 - tall + 3)], fill=glass)        # the neck
         d.line([(x, 84), (x + 2, 84)], fill=CREAM)                              # the label
-        d.point((x, 88 - tall + 5), fill=AMBERS[1])
+        d.point((x, 88 - tall + 5), fill=WHITE)
     # the door (cell 1, 3): oxblood, a small lit pane, brass on it
-    d.rectangle([37, 66, 58, 126], fill=TIMBER_HI); d.line([(37, 66), (58, 66)], fill=rgb('a67c62'))
+    d.rectangle([37, 66, 58, 126], fill=TIMBER_HI); d.line([(37, 66), (58, 66)], fill=WOOD)
     d.rectangle([39, 68, 56, 126], fill=OXBLOOD); d.line([(39, 68), (39, 126)], fill=OXBLOOD_HI)
     d.rectangle([43, 72, 52, 82], fill=OXBLOOD_LO)
-    d.rectangle([44, 73, 51, 81], fill=AMBERS[0]); d.line([(44, 73), (51, 73)], fill=AMBERS[1])
+    pane(d, 44, 73, 51, 81, step=6)
     d.line([(47, 73), (47, 81)], fill=OXBLOOD_LO); d.line([(48, 73), (48, 81)], fill=OXBLOOD_LO)
     d.rectangle([42, 87, 53, 103], outline=OXBLOOD_LO); d.rectangle([42, 107, 53, 119], outline=OXBLOOD_LO)
     d.rectangle([40, 122, 55, 123], fill=GOLD)
@@ -564,8 +572,8 @@ def shop_lounge():
     # the brass lantern by the door
     d.line([(60, 72), (64, 72)], fill=GOLD); d.line([(64, 72), (64, 74)], fill=GOLD)
     d.rectangle([62, 75, 66, 76], fill=GOLD)
-    d.rectangle([62, 77, 66, 83], fill=AMBERS[1]); d.rectangle([64, 78, 64, 82], fill=LIT_HI)
-    d.line([(62, 77), (62, 83)], fill=GOLD); d.line([(66, 77), (66, 83)], fill=GOLD)
+    d.rectangle([62, 77, 66, 83], fill=GOLD); d.rectangle([64, 78, 64, 82], fill=GOLD_HI)
+    d.line([(62, 77), (62, 83)], fill=GOLD_LO); d.line([(66, 77), (66, 83)], fill=GOLD_LO)
     d.rectangle([62, 84, 66, 84], fill=GOLD); d.point((64, 85), fill=GOLD)
     # the hanging board: a cocktail glass
     d.line([(69, 61), (86, 61)], fill=TIMBER_LO)
@@ -573,9 +581,9 @@ def shop_lounge():
         d.line([(x, 62), (x, 64)], fill=GOLD)
     d.rectangle([69, 65, 86, 86], fill=GOLD)
     d.rectangle([70, 66, 85, 85], fill=NAVY)
-    d.polygon([(72, 69), (83, 69), (78, 75), (77, 75)], fill=rgb('c8f2f6'))
+    d.polygon([(72, 69), (83, 69), (78, 75), (77, 75)], fill=ICE)
     d.line([(72, 69), (83, 69)], fill=WHITE)
-    d.line([(77, 76), (77, 81)], fill=WHITE); d.line([(78, 76), (78, 81)], fill=rgb('c8f2f6'))
+    d.line([(77, 76), (77, 81)], fill=WHITE); d.line([(78, 76), (78, 81)], fill=ICE)
     d.line([(74, 82), (81, 82)], fill=WHITE)
     d.rectangle([75, 70, 76, 71], fill=RED); d.line([(77, 68), (80, 67)], fill=GOLD)
     # a whisky barrel on the step, firewood stacked against the dado
@@ -585,13 +593,13 @@ def shop_lounge():
     for y in (108, 123):
         d.line([(70, y), (84, y)], fill=STONE_DK)
     d.line([(69, 115), (85, 115)], fill=STONE_DK)
-    d.ellipse([70, 102, 84, 107], fill=rgb('d3a48c')); d.ellipse([72, 103, 82, 106], fill=WOOD)
+    d.ellipse([70, 102, 84, 107], fill=WOOD_HI); d.ellipse([72, 103, 82, 106], fill=WOOD)
     for row, y in enumerate((121, 116, 111)):
         for x in range(11 + row * 2, 31 - row * 2, 5):
-            d.ellipse([x, y, x + 4, y + 4], fill=WOOD_LO); d.ellipse([x + 1, y + 1, x + 3, y + 3], fill=rgb('d3a48c'))
+            d.ellipse([x, y, x + 4, y + 4], fill=WOOD_LO); d.ellipse([x + 1, y + 1, x + 3, y + 3], fill=WOOD_HI)
             d.point((x + 2, y + 2), fill=WOOD_LO)
     fallen(d, [(30, 24), (66, 27), (80, 33), (20, 30)])
-    outline(im)
+    outline(im, INK)
     return im
 
 
