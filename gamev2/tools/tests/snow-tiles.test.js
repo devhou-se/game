@@ -125,6 +125,6 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
             assert.ok(colours(load(key)).has(snow), `${key} does not meet the snow ground (rerun the art tools in order)`);
         }
         const src = fs.readFileSync(path.join(GV2, 'tools', 'generate_hokkaido.py'), 'utf8');
-        for (const v of ['(0xec, 0xfa, 0xff)', '(0xbf, 0xd2, 0xdb)', '(0xa0, 0xbb, 0xc2)']) assert.ok(src.includes(v), `SNOW_FRINGE lacks ${v}`);
+        for (const v of ['SNOW_FIELD', "rgb('bfd2db')", "rgb('adb2c2')"]) assert.ok(src.includes(v), `SNOW_FRINGE lacks ${v}`);
     });
 };

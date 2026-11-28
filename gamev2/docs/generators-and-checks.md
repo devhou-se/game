@@ -316,7 +316,8 @@ material is `line_art`'s `(base, hi, lo, line)` tuple (`material(ramp, i)`: tone
 `pixmap` (a hand-set picture, one character a pixel) and `stamp`; `text` / `text_size` (PixelMplus12,
 horizontal or vertical, ー upright and small kana in the upper right when vertical); `sheet`. Rectangles,
 pixel access and 1-bit text only, so every Pillow paints the same pixels. `tools/tests/house-look.test.js`
-holds the ramps to the sheets and the ad pool to the recipe.
+holds the ramps to the sheets and the ad pool to the recipe. `generate_hokkaido.py` draws the Clock Tower,
+the TV Tower, the bridge and the ramen banner by the recipe too (#355; `tools/tests/hokkaido-art.test.js`).
 
 A sign board (`generate_ads.py`), as the sheets' own boards are built: an ink outline with the corner pixels
 clear; a steel housing, its lip `dae2e4` lightest, the bottom and right darkest, and the lip's one-row

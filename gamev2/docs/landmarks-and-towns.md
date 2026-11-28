@@ -17,8 +17,8 @@ solid at the base, walk-behind above), each wrapped in a prefab so generators ca
 | Dotonbori entrance arch | Osaka | `dotonbori-arch_0_0` | GuttyKreum Dotonbori pack via `tools/extract_dotonbori.py` |
 | Dotonbori ferris wheel | Osaka | `dotonbori-wheel_0_0` | GuttyKreum Dotonbori pack via `tools/extract_dotonbori.py` |
 | The gondola you board at the wheel's foot | Osaka | `wheel-boarding_0_0` | one of the wheel's own gondolas, cut from its sprite with the door open, by `tools/generate_wheel_art.py` (see "A turn on the Dotonbori wheel") |
-| Sapporo Clock Tower | Sapporo | `sapporo-clock-tower_0_0` | shaded pixel art drawn by `tools/generate_hokkaido.py` |
-| Sapporo TV Tower | Sapporo | `sapporo-tv-tower_0_0` | shaded pixel art drawn by `tools/generate_hokkaido.py` |
+| Sapporo Clock Tower | Sapporo | `sapporo-clock-tower_0_0` | drawn in the house look by `tools/generate_hokkaido.py` |
+| Sapporo TV Tower | Sapporo | `sapporo-tv-tower_0_0` | drawn in the house look by `tools/generate_hokkaido.py` |
 | Sapporo Station front (the star clock), the red-brick government hall (Akarenga) | Sapporo | `sapporo-station-front_0_0`, `sapporo-akarenga_0_0` | shaded pixel art drawn by `tools/generate_sapporo_art.py` |
 | Asahikawa Station's glass hall, Asahibashi (the green arch bridge), the ramen alley gate, the Asahiyama Zoo gate | Asahikawa | `asahikawa-station-front_0_0`, `asahibashi-deck_0_0` (with `-arch-w`, `-arch-e`, `-brace`), `asahikawa-ramen-gate_0_0`, `zoo-gate_0_0` | shaded pixel art drawn by `tools/generate_asahikawa_art.py` |
 | Date Masamune statue (Aoba Castle ruins) | Sendai | `sendai-masamune_0_0` | shaded pixel art drawn by `tools/generate_sendai_art.py` |
@@ -860,15 +860,20 @@ pipeline has placed someone there.
     and the woodcraft shop. The ground edge tiles copy the snow tile's pixels as they are, so rerun the tool
     (and the world map) when `snow-autotile` changes. `tools/tests/asahikawa-art.test.js` holds it.
 - **Art**: `tools/generate_hokkaido.py` (needs Pillow) draws the Clock Tower, TV Tower, bridge, banner and
-  `road-plain` - at half size, pixel-doubled, in the GuttyKreum palette with a 1px ink outline, so they sit
-  at the 2x scale of the building crops. They are not line-art placeholders. The LimeZu `Tileset_53_MV`
+  `road-plain` - at half size, pixel-doubled, in the house look ("House look: GuttyKreum" in
+  `docs/generators-and-checks.md`, #355: sheet colours only, a 1px ink silhouette, dark glass, red sheet
+  roofs lit from the left), so they sit at the 2x scale of the building crops; the banner's ラーメン is
+  PixelMplus12. `road-plain` is the pack's road pixels with the lane line painted out. They are not
+  line-art placeholders. The LimeZu `Tileset_53_MV`
   clock tower was rejected (16px art - pixels twice the size - and more saturated). `--preview out.png`
   writes a contact sheet. It also derives the `dirt-snow-autotile` family (9 roles) from
-  `dirt-outside-autotile` by swapping the green grass fringe for a snow bank (`SNOW_FRINGE`: the
-  `house_look` `snow` ramp's tones, its lightest the snow ground's colour, so the two join) - use it for dirt paths on
+  `dirt-outside-autotile` by turning the green grass fringe into a snow bank - the grass takes `snow-autotile_center`'s own pixels
+  and its two edge tones become sheet colours, so the tool runs after `make_snow_tiles.py` and again
+  whenever the snow field changes (`check_generators.py` reports it as DRIFT until it is) - use it for dirt paths on
   snow ground (Asahikawa does, #105) - and `gravel-snow-autotile` from
   `gravel-autotile` the same way (`SNOW_FAMILIES`), which the rail corridors of Sapporo and
-  Asahikawa use (#125). `test_game.js` fails a snow-ground room that lays either grass-fringed family.
+  Asahikawa use (#125). A re-run writes only the
+  pictures whose pixels changed and names them (`, redrawn`). `test_game.js` fails a snow-ground room that lays either grass-fringed family.
 - **Sapporo's own art**: `tools/generate_sapporo_art.py` (needs Pillow, in `check_generators` `ART_TOOLS`)
   draws everything else that is Sapporo's - the station front, the government hall, the two office blocks,
   and the pieces the later stages will place (Tanukikoji's arcade, Susukino's neon, Odori's snow sculptures
@@ -936,7 +941,7 @@ pipeline has placed someone there.
   26 sprites drawn by `tools/generate_konbini_art.py [--preview out.png]` (procedural, needs Pillow, in
   `check_generators.py`, in the house look): run it before `generate_konbinis.py` when the kit changes. The Tanukikoji
   shop floors and Don Takote keep the `office-*` furniture. Tests: `tools/tests/konbini.test.js`.
-- **Build order**: `generate_hokkaido.py`, `generate_sapporo_art.py`, `generate_asahikawa_art.py`, `make_prefabs.py`, `generate_sapporo.py`,
+- **Build order**: `make_snow_tiles.py`, `generate_hokkaido.py`, `generate_sapporo_art.py`, `generate_asahikawa_art.py`, `make_prefabs.py`, `generate_sapporo.py`,
   `generate_asahikawa.py` (then `generate_konbinis.py Asahikawa`, `generate_houses.py Asahikawa` and `--shops Asahikawa`), `generate_konbinis.py Sapporo`, `generate_discount_stores.py Sapporo`,
   `generate_stations.py` (the towns fence and seal themselves - `b.finish()`; the station's way out is
   `TOWN_DOORS` there), `generate_houses.py Sapporo` and `generate_houses.py --lobbies Sapporo`, `generate_chikagai.py Sapporo` (see Underground arcades), then

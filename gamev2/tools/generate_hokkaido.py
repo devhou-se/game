@@ -2,8 +2,9 @@
 """generate_hokkaido.py — draw the Hokkaido sprites (issue #43).
 
 No asset pack has Sapporo or Asahikawa art, so the landmarks are drawn here,
-as shaded pixel art in the GuttyKreum palette and at its scale: everything is
-drawn at half size (one drawn pixel = one pixel of a 32px RPG Maker tile) and
+in the house look (#355; "House look: GuttyKreum" in docs/generators-and-checks.md:
+sheet colours only, an ink silhouette, dark glass, lit from the left) and at the
+pack's scale: everything is drawn at half size (one drawn pixel = one pixel of a 32px RPG Maker tile) and
 pixel-doubled, exactly like the 2x building crops. They are NOT white line-art
 placeholders like Tokyo Tower / Tsutenkaku.
 
@@ -16,12 +17,13 @@ placeholders like Tokyo Tower / Tsutenkaku.
   asahikawa-bridge_0_0      2x5   a timber deck with green steel rails — the
                                    bridge over Asahikawa's frozen river (flat:
                                    Non-Collidables + depthBias, you walk ON it)
-  ramen-banner_0_0          1x2   a red nobori reading ラーメン (hand-set pixel
-                                   glyphs — no font needed)
+  ramen-banner_0_0          1x2   a red nobori reading ラーメン (PixelMplus12,
+                                   from fonts/ as house_look.text reads it)
   road-plain_0_0            1x1   bare asphalt for street crossings, derived from
                                    road-div-horizontal by removing the lane line
   dirt-snow-autotile_*      1x1   the dirt-outside path family with its green grass
-                                   fringe recoloured to snow, for paths trodden
+                                   fringe turned to snow (the snow field's own
+                                   pixels, from snow-autotile_center), for paths trodden
                                    through a snowed-in town (9 autotile roles)
   gravel-snow-autotile_*    1x1   the gravel family (the rail-corridor ballast)
                                    with the same fringe-to-snow recolour
@@ -31,14 +33,20 @@ the Clock Tower and rejected: it is 16px art, so at this game's cell size its
 pixels are twice the size of the GuttyKreum buildings beside it, it is more
 saturated, and it is a red-brick European tower — nothing like the Tokeidai.)
 
-Deterministic and idempotent: rewrites the PNGs in assets/sprites/ and
-registers them in config.json spriteMetadata + tileNames. Needs Pillow.
+Deterministic and idempotent: writes the PNGs in assets/sprites/ whose pixels
+changed (and says which were redrawn) and registers them in config.json
+spriteMetadata + tileNames. Needs Pillow.
 
-Run from gamev2/ BEFORE make_prefabs.py / generate_sapporo.py / generate_asahikawa.py:
+Run from gamev2/ AFTER make_snow_tiles.py (and again whenever the snow field
+changes: the fringe takes its pixels) and BEFORE make_prefabs.py / generate_sapporo.py / generate_asahikawa.py:
     python3 tools/generate_hokkaido.py [--preview out.png]
 """
 import json
+import math
+import os
 import sys
+
+import house_look as hl
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 C = 32                                   # one cell, in drawn (half-size) pixels
@@ -50,7 +58,8 @@ def rgb(h, a=255):
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
 
 
-# the GuttyKreum palette (sampled from the house / torii / high-rise sprites)
+# the GuttyKreum palette (sampled from the house / torii / high-rise sprites); these names and the helpers
+# below stay as they are for the tools that import them (the redrawn sprites draw with the house look's tones)
 INK = rgb('0a1627')
 NAVY = rgb('172459')
 RED, RED_HI, RED_LO, RED_DK = rgb('d16b56'), rgb('e78d7b'), rgb('aa4d31'), rgb('904a37')
@@ -110,12 +119,112 @@ def window(d, x0, y0, x1, y1, frame=GREEN_LO):
     d.line([(x0, y1 + 1), (x1, y1 + 1)], fill=CREAM_LO)        # the sill's shadow
 
 
-def clapboard(d, x0, y0, x1, y1):
+# ---- the house look (docs/generators-and-checks.md): tones the four drawn sprites add ------
+# (every one a colour of the sheets; the constants above stay as they are for the tools that import them)
+SNOW_LIT, SNOW_BODY, SNOW_EDGE = rgb('fafcfd'), rgb('e1e9ec'), rgb('bfd2db')
+RED_INK = rgb('8a3a22')                  # the red ramp's darkest: lines inside red
+GLASS_SH = rgb('2a3151')                 # a pane's shaded head
+GREEN_LIT, GREEN_DK = rgb('6c8e7f'), rgb('2e4040')
+STEEL_HI, STEEL = rgb('dae2e4'), rgb('a4b0b5')
+PLANK = rgb('a68777')
+LAMP = rgb('f3d890')                     # dim gold: a lit figure by day
+NIGHT = rgb('191c2a')
+
+
+def lying_snow(d, x0, x1, y, depth=3, seed=0):
+    """snow_cap's lumps in the sheets' tones: lit, its lowest row in the body tone, the under-edge blue."""
+    for x in range(x0, x1 + 1):
+        h = depth + ((x * 7 + seed * 13) % 5 in (0, 1)) - ((x * 3 + seed) % 7 == 0)
+        d.rectangle([x, y, x, y + h - 1], fill=SNOW_LIT)
+        if h > 2:
+            d.point((x, y + h - 1), fill=SNOW_BODY)
+        d.point((x, y + h), fill=SNOW_EDGE)
+
+
+def seg(put, x0, y0, x1, y1):
+    """put(x, y) along the segment, by integer steps (Bresenham): no ImageDraw.line."""
+    dx, dy = abs(x1 - x0), -abs(y1 - y0)
+    sx, sy = (1 if x0 < x1 else -1), (1 if y0 < y1 else -1)
+    err = dx + dy
+    while True:
+        put(x0, y0)
+        if (x0, y0) == (x1, y1):
+            return
+        e2 = 2 * err
+        if e2 >= dy:
+            err += dy; x0 += sx
+        if e2 <= dx:
+            err += dx; y0 += sy
+
+
+def disc(d, x0, y0, n, fill):
+    """A filled circle in the n x n box at (x0, y0), n even, row by row."""
+    for j in range(n):
+        t = 2 * j + 1 - n
+        half = (math.isqrt(n * n - t * t) + 1) // 2
+        d.rectangle([x0 + n // 2 - half, y0 + j, x0 + n // 2 + half - 1, y0 + j], fill=fill)
+
+
+def pane(d, x0, y0, x1, y1, step=9):
+    """The pack's window: dark glass, a slanted glare, a shaded head (generate_sendai_art.pane)."""
+    d.rectangle([x0, y0, x1, y1], fill=GLASS_DK)
+    for k in range(-(y1 - y0), x1 - x0, step):
+        for t in range(y1 - y0 + 1):
+            x, y = x0 + k + t, y1 - t
+            if x0 <= x <= x1:
+                d.point((x, y), fill=GLASS)
+    d.rectangle([x0, y0, x1, y0], fill=GLASS_SH)
+
+
+def sash(d, x0, y0, x1, y1):
+    """A sash window in a green frame: the frame lit on its top and left, a pane, a cross of
+    glazing bars, a white sill and its shadow on the boards."""
+    d.rectangle([x0, y0, x1, y1], fill=GREEN_LO)
+    d.rectangle([x0, y0, x1, y0], fill=GREEN); d.rectangle([x0, y0, x0, y1], fill=GREEN)
+    pane(d, x0 + 1, y0 + 1, x1 - 1, y1 - 1)
+    mx, my = (x0 + x1) // 2, (y0 + y1) // 2
+    d.rectangle([mx, y0 + 1, mx, y1 - 1], fill=GREEN_LO)
+    d.rectangle([x0 + 1, my, x1 - 1, my], fill=GREEN_LO)
+    d.rectangle([x0 - 1, y1 + 1, x1 + 1, y1 + 1], fill=SNOW_LIT)
+    d.rectangle([x0 - 1, y1 + 2, x1 + 1, y1 + 2], fill=CREAM_LO)
+
+
+def boards(d, x0, y0, x1, y1):
+    """Clapboard: cream boards, the shadow under each lap every third row, a lit corner board on
+    the left, the right-hand end turned from the light."""
     d.rectangle([x0, y0, x1, y1], fill=CREAM)
     for y in range(y0 + 2, y1 + 1, 3):
-        d.line([(x0, y), (x1, y)], fill=CREAM_LO)
-    d.line([(x0, y0), (x0, y1)], fill=WHITE)                    # lit corner board
-    d.line([(x1, y0), (x1, y1)], fill=CREAM_DK)                 # shaded one
+        d.rectangle([x0, y, x1, y], fill=CREAM_LO)
+    d.rectangle([x0, y0, x0 + 1, y1], fill=SNOW_LIT)
+    d.rectangle([x1 - 5, y0, x1 - 1, y1], fill=CREAM_LO)
+    for y in range(y0 + 2, y1 + 1, 3):
+        d.rectangle([x1 - 5, y, x1 - 1, y], fill=CREAM_DK)
+    d.rectangle([x1, y0, x1, y1], fill=CREAM_DK)
+
+
+def sheet_roof(d, rows, ribs, lit=None):
+    """A red standing-seam roof over (y, x0, x1) scanlines: `ribs` seams fanned across each row,
+    a highlight beside each; right of `lit(y)` the face is turned from the light."""
+    for y, x0, x1 in rows:
+        w = x1 - x0 + 1
+        for x in range(x0, x1 + 1):
+            k = (x - x0) * ribs // w
+            first = x == x0 or (x - 1 - x0) * ribs // w != k
+            second = not first and (x - 2 - x0) * ribs // w != k
+            if lit is not None and x > lit(y):
+                c = RED_INK if first else RED_LO
+            else:
+                c = RED_LO if first else RED_HI if second else RED
+            d.point((x, y), fill=c)
+
+
+STAR = ['........#........', '........#........', '.......###.......', '.......###.......',
+        '......#####......', '#################', '.###############.', '..#############..',
+        '...###########...', '....#########....', '....#########....', '...###########...',
+        '...#####.#####...', '..####.....####..', '..###.......###..', '.##...........##.',
+        '.#.............#.']
+TICKS = ((0, -12), (6, -10), (10, -6), (12, 0), (10, 6), (6, 10),
+         (0, 12), (-6, 10), (-10, 6), (-12, 0), (-10, -6), (-6, -10))
 
 
 # ------------------------------------------------------------------------------
@@ -124,195 +233,215 @@ def clock_tower():
     cx = 80
 
     # ---- the hall: two clapboard storeys on a stone plinth --------------------
-    clapboard(d, 6, 152, 153, 247)
+    boards(d, 6, 152, 153, 247)
+    d.rectangle([6, 155, 153, 156], fill=CREAM_LO)              # the eaves' shadow on the boards
     d.rectangle([6, 198, 153, 200], fill=CREAM_DK)              # the storey band
-    d.line([(6, 197), (153, 197)], fill=WHITE)
+    d.rectangle([6, 197, 153, 197], fill=SNOW_LIT)
     d.rectangle([4, 246, 155, 253], fill=STONE_LO)
-    d.line([(4, 246), (155, 246)], fill=STONE)
+    d.rectangle([4, 246, 155, 246], fill=STONE)
+    d.rectangle([4, 253, 155, 253], fill=STONE_DK)
     for x in range(10, 154, 12):
-        d.line([(x, 248), (x, 253)], fill=STONE_DK)
+        d.rectangle([x, 248, x, 253], fill=STONE_DK)
     for wx in (14, 38, 108, 132):                               # upper + lower windows
-        window(d, wx, 162, wx + 13, 186)
-        window(d, wx, 208, wx + 13, 234)
+        sash(d, wx, 162, wx + 13, 186)
+        sash(d, wx, 208, wx + 13, 234)
     # the porch: double doors under a small red pent roof
     d.rectangle([62, 206, 97, 245], fill=CREAM_LO)
+    d.rectangle([62, 206, 62, 245], fill=CREAM); d.rectangle([97, 206, 97, 245], fill=CREAM_DK)
     d.rectangle([66, 214, 93, 245], fill=WOOD_DK)
     d.rectangle([67, 215, 79, 245], fill=WOOD_LO); d.rectangle([81, 215, 92, 245], fill=WOOD_LO)
-    d.rectangle([69, 218, 77, 228], fill=GLASS); d.rectangle([83, 218, 90, 228], fill=GLASS)
-    d.line([(69, 218), (77, 218)], fill=GLASS_HI); d.line([(83, 218), (90, 218)], fill=GLASS_HI)
+    d.rectangle([67, 215, 67, 245], fill=PLANK); d.rectangle([81, 215, 81, 245], fill=PLANK)
+    pane(d, 69, 218, 77, 228, 6); pane(d, 83, 218, 90, 228, 6)
+    d.rectangle([69, 232, 77, 241], fill=WOOD_DK); d.rectangle([83, 232, 90, 241], fill=WOOD_DK)
+    d.rectangle([70, 233, 77, 241], fill=WOOD_LO); d.rectangle([84, 233, 90, 241], fill=WOOD_LO)
     d.point((78, 232), fill=GOLD); d.point((82, 232), fill=GOLD)
-    tiles(d, [(y, 58 - (y - 202), 101 + (y - 202)) for y in range(202, 210)], RED, RED_LO)
-    snow_cap(d, 58, 101, 201, 2, seed=3)
+    sheet_roof(d, [(y, 58 - (y - 202), 101 + (y - 202)) for y in range(202, 210)], 8)
+    d.rectangle([52, 210, 107, 210], fill=RED_INK)
+    d.rectangle([62, 211, 97, 211], fill=CREAM_DK)              # its shadow on the porch
+    lying_snow(d, 58, 101, 201, 2, seed=3)
 
-    # ---- the main roof: a red hip roof, eaves wider than the walls ------------
-    rows = []
-    for y in range(112, 153):
-        t = (y - 112) / 40
-        rows.append((y, int(22 - 22 * t), int(137 + 22 * t)))
-    tiles(d, rows, RED, RED_LO)
+    # ---- the main roof: red sheet, hipped, eaves wider than the walls ---------
+    rows = [(y, 22 - 22 * (y - 112) // 40, 137 + 22 * (y - 112) // 40) for y in range(112, 153)]
+    sheet_roof(d, rows, 20)
     for y, x0, x1 in rows:                                      # lit left hip, shaded right hip
-        d.point((x0, y), fill=RED_HI); d.point((x0 + 1, y), fill=RED_HI)
-        d.point((x1, y), fill=RED_DK); d.point((x1 - 1, y), fill=RED_DK)
-    d.rectangle([0, 152, 159, 154], fill=RED_DK)                # the eaves' underside
-    snow_cap(d, 22, 137, 110, 4, seed=1)                        # snow along the ridge...
+        d.rectangle([x0, y, x0 + 1, y], fill=RED_HI)
+        d.rectangle([x1 - 1, y, x1, y], fill=RED_INK)
+    d.rectangle([0, 152, 159, 152], fill=RED_LO)                # the eaves' edge and underside
+    d.rectangle([0, 153, 159, 154], fill=RED_INK)
+    lying_snow(d, 22, 137, 110, 4, seed=1)                      # snow along the ridge...
     for x0, x1 in ((2, 30), (44, 58), (100, 118), (130, 157)):  # ...and drifts on the eaves
-        snow_cap(d, x0, x1, 147, 3, seed=x0)
+        lying_snow(d, x0, x1, 147, 3, seed=x0)
 
     # ---- the clock tower, rising out of the front of the roof -----------------
-    clapboard(d, 50, 58, 109, 138)
+    boards(d, 50, 58, 109, 138)
+    d.rectangle([50, 62, 109, 63], fill=CREAM_LO)               # the roof's shadow
     d.rectangle([50, 104, 109, 106], fill=CREAM_DK)             # belt under the clock
-    d.line([(50, 103), (109, 103)], fill=WHITE)
+    d.rectangle([50, 103, 109, 103], fill=SNOW_LIT)
     # the gable at its foot, with the red five-pointed star of the Kaitakushi
     for y in range(126, 153):
         w = (y - 126)
-        d.line([(cx - 14 - w, y), (cx + 13 + w, y)], fill=CREAM if (y % 3) else CREAM_LO)
+        d.rectangle([cx - 14 - w, y, cx + 13 + w, y], fill=CREAM if (y % 3) else CREAM_LO)
     for y in range(124, 153):                                   # its red bargeboards
         w = (y - 124)
-        d.line([(cx - 16 - w, y), (cx - 13 - w, y)], fill=RED_HI if y % 4 else RED_LO)
-        d.line([(cx + 12 + w, y), (cx + 15 + w, y)], fill=RED_DK if y % 4 else RED_LO)
-    star = [(cx, 132), (cx + 2, 138), (cx + 8, 138), (cx + 3, 142), (cx + 5, 148),
-            (cx, 144), (cx - 5, 148), (cx - 3, 142), (cx - 8, 138), (cx - 2, 138)]
-    d.polygon(star, fill=RED, outline=RED_DK)
-    window(d, 72, 110, 87, 122)                                 # the louvred belfry window
+        d.rectangle([cx - 16 - w, y, cx - 13 - w, y], fill=RED_HI if y % 4 else RED)
+        d.rectangle([cx + 12 + w, y, cx + 15 + w, y], fill=RED_LO if y % 4 else RED_INK)
+    star = hl.pixmap(STAR, {'#': RED})
+    hl.stamp(im, star, cx - 8, 133, RED_INK)
+    hl.stamp(im, star, cx - 9, 132)
+    sash(d, 72, 110, 87, 121)                                   # the belfry window
     # the clock: a white dial in a dark ring, twelve ticks, hands at ten past ten
-    d.ellipse([cx - 19, 62, cx + 18, 99], fill=INK)
-    d.ellipse([cx - 17, 64, cx + 16, 97], fill=WOOD_DK)
-    d.ellipse([cx - 15, 66, cx + 14, 95], fill=WHITE)
-    d.ellipse([cx - 15, 66, cx + 14, 95], outline=SNOW_LO)
-    import math
-    for h in range(12):
-        a = math.radians(h * 30)
-        d.point((round(cx - 0.5 + 12 * math.sin(a)), round(80.5 - 12 * math.cos(a))), fill=INK)
-    d.line([(cx, 80), (cx - 7, 75)], fill=INK)                  # hour hand
-    d.line([(cx, 80), (cx + 5, 70)], fill=INK)                  # minute hand
+    disc(d, cx - 19, 62, 38, INK)
+    disc(d, cx - 17, 64, 34, WOOD_DK)
+    disc(d, cx - 15, 66, 30, SNOW_EDGE)
+    disc(d, cx - 15, 66, 28, SNOW_LIT)
+    for i, (tx, ty) in enumerate(TICKS):
+        d.point((cx - (tx <= 0) + tx, 80 + (ty > 0) + ty), fill=INK if i % 3 == 0 else STONE_LO)
+    put = lambda x, y: d.point((x, y), fill=INK)
+    seg(put, cx, 80, cx - 7, 75)                                # hour hand
+    seg(put, cx, 80, cx + 5, 70)                                # minute hand
     d.point((cx, 80), fill=RED)
     # the tower's pyramid roof and its finial
-    rows = []
-    for y in range(22, 60):
-        t = (y - 22) / 37
-        rows.append((y, int(cx - 2 - 38 * t), int(cx + 1 + 38 * t)))
-    tiles(d, rows, RED, RED_LO)
+    rows = [(y, cx - 2 - 38 * (y - 22) // 37, cx + 1 + 38 * (y - 22) // 37) for y in range(22, 60)]
+    sheet_roof(d, rows, 8, lit=lambda y: cx + (y - 22) // 3)
     for y, x0, x1 in rows:
-        for x in range(x0, x1 + 1):
-            if x > cx + (y - 22) // 3:                          # the shaded right face
-                d.point((x, y), fill=RED_DK if (y % 4 == 3) else RED_LO)
-        d.point((x0, y), fill=RED_HI)
-    d.rectangle([40, 59, 119, 61], fill=RED_DK)
-    snow_cap(d, cx - 12, cx + 4, 24, 5, seed=5)                 # snow on the windward face
+        d.point((x0, y), fill=RED_HI); d.point((x1, y), fill=RED_INK)
+    d.rectangle([40, 59, 119, 59], fill=RED_LO)
+    d.rectangle([40, 60, 119, 61], fill=RED_INK)
+    lying_snow(d, cx - 12, cx + 4, 24, 5, seed=5)               # snow on the windward face
     for x0, x1 in ((42, 62), (92, 117)):
-        snow_cap(d, x0, x1, 54, 3, seed=x0)
+        lying_snow(d, x0, x1, 54, 3, seed=x0)
     d.rectangle([cx - 1, 8, cx, 22], fill=STONE_LO)             # finial
+    d.rectangle([cx - 1, 8, cx - 1, 22], fill=STONE)
     d.rectangle([cx - 3, 12, cx + 2, 14], fill=GOLD)
-    d.point((cx - 1, 6), fill=GOLD); d.point((cx, 6), fill=GOLD)
+    d.rectangle([cx - 3, 12, cx + 1, 12], fill=LAMP)
+    d.point((cx - 1, 6), fill=LAMP); d.point((cx, 6), fill=GOLD)
 
     outline(im)
     return im
 
 
 # ------------------------------------------------------------------------------
+# the tower's half-width at the top of each tier of steel: a slim shaft that flares
+# out towards the feet, the Eiffel profile of the real tower (integers: no pow())
+SHAFT = ((60, 9), (82, 12), (104, 15), (127, 19), (150, 22))
+LEGS = ((180, 25), (204, 26), (232, 30), (264, 37), (300, 47), (336, 60), (372, 75))
+
+
 def tv_tower():
     im, d = canvas(6, 13)                # 192 x 416
     cx = 96
 
-    def half_width(y):
-        """Half the tower's width at height y: a slim shaft that flares out
-        towards the feet, the Eiffel profile of the real tower."""
-        if y <= 150:
-            return 9 + (y - 60) * 13 / 90
-        t = (y - 180) / (372 - 180)
-        return 25 + 50 * (t ** 1.7)
-
     lat = Image.new('L', im.size, 0)     # the steelwork, as a mask
-    ld = ImageDraw.Draw(lat)
+    mk = lat.load()
 
-    def section(y0, y1, bays):
+    def bar(x0, y0, x1, y1, w):
+        """A member w pixels thick."""
+        def put(x, y):
+            for j in range(w):
+                for i in range(w):
+                    if 0 <= x + i < im.width and 0 <= y + j < im.height:
+                        mk[x + i, y + j] = 255
+        seg(put, x0 - w // 2, y0 - w // 2, x1 - w // 2, y1 - w // 2)
+
+    def tier(top, foot, bays):
         """One tier of lattice: two legs, a girder at the top, crossed braces."""
-        w0, w1 = half_width(y0), half_width(y1)
-        ld.line([(cx - w0, y0), (cx - w1, y1)], fill=255, width=4)
-        ld.line([(cx + w0, y0), (cx + w1, y1)], fill=255, width=4)
-        ld.line([(cx - w0, y0), (cx + w0, y0)], fill=255, width=3)
+        (y0, w0), (y1, w1) = top, foot
+        bar(cx - w0, y0, cx - w1, y1, 4); bar(cx + w0, y0, cx + w1, y1, 4)
+        bar(cx - w0, y0, cx + w0, y0, 3)
         for b in range(bays):
-            a0 = cx - w0 + 2 * w0 * b / bays; a1 = cx - w0 + 2 * w0 * (b + 1) / bays
-            b0 = cx - w1 + 2 * w1 * b / bays; b1 = cx - w1 + 2 * w1 * (b + 1) / bays
-            ld.line([(a0, y0), (b1, y1)], fill=255, width=2)
-            ld.line([(a1, y0), (b0, y1)], fill=255, width=2)
+            a0, a1 = cx - w0 + 2 * w0 * b // bays, cx - w0 + 2 * w0 * (b + 1) // bays
+            b0, b1 = cx - w1 + 2 * w1 * b // bays, cx - w1 + 2 * w1 * (b + 1) // bays
+            bar(a0, y0, b1, y1, 2); bar(a1, y0, b0, y1, 2)
 
-    for y0, y1 in ((60, 82), (82, 104), (104, 127), (127, 150)):
-        section(y0, y1, 1)
-    for y0, y1 in ((180, 204), (204, 232), (232, 264), (264, 300), (300, 336), (336, 372)):
-        section(y0, y1, 2)
-    ld.line([(cx - half_width(372), 372), (cx + half_width(372), 372)], fill=255, width=3)
+    for top, foot in zip(SHAFT, SHAFT[1:]):
+        tier(top, foot, 1)
+    for top, foot in zip(LEGS, LEGS[1:]):
+        tier(top, foot, 2)
+    bar(cx - LEGS[-1][1], 372, cx + LEGS[-1][1], 372, 3)
 
     # paint the steel: red, lit from the left, with the right-hand side in shade
     steel = Image.new('RGBA', im.size, CLEAR)
-    px, mk = steel.load(), lat.load()
+    px = steel.load()
     for y in range(im.height):
         for x in range(im.width):
             if not mk[x, y]:
                 continue
             lit = x > 0 and not mk[x - 1, y]
             dark = x < im.width - 1 and not mk[x + 1, y]
-            px[x, y] = RED_HI if lit else (RED_DK if dark else (RED if x < cx + 4 else RED_LO))
+            px[x, y] = RED_HI if lit else (RED_INK if dark else (RED if x < cx + 4 else RED_LO))
     outline(steel)
     im.alpha_composite(steel)
 
     # ---- the mast: red and white bands ----------------------------------------
     for y in range(6, 60):
-        band = RED if ((y - 6) // 9) % 2 == 0 else WHITE
-        d.line([(cx - 2, y), (cx + 1, y)], fill=band)
-        d.point((cx + 1, y), fill=RED_DK if band == RED else SNOW_LO)
+        red = ((y - 6) // 9) % 2 == 0
+        d.rectangle([cx - 2, y, cx + 1, y], fill=RED if red else SNOW_BODY)
+        d.point((cx - 2, y), fill=RED_HI if red else SNOW_LIT)
+        d.point((cx + 1, y), fill=RED_LO if red else SNOW_EDGE)
     d.rectangle([cx - 5, 54, cx + 4, 60], fill=STONE_LO)
-    d.line([(cx - 5, 54), (cx + 4, 54)], fill=STONE)
+    d.rectangle([cx - 5, 54, cx + 4, 54], fill=STONE)
+    d.rectangle([cx + 3, 55, cx + 4, 60], fill=STONE_DK)
 
     # ---- the observation deck: a green box with a band of windows -------------
     d.rectangle([cx - 30, 150, cx + 29, 181], fill=GREEN)
-    d.rectangle([cx - 30, 150, cx + 29, 153], fill=GREEN_HI)
+    d.rectangle([cx - 30, 150, cx + 29, 153], fill=GREEN_LIT)
+    d.rectangle([cx - 30, 150, cx - 30, 175], fill=GREEN_LIT)
     d.rectangle([cx - 30, 176, cx + 29, 181], fill=GREEN_LO)
-    d.rectangle([cx - 27, 158, cx + 26, 170], fill=GLASS_DK)
+    d.rectangle([cx + 25, 154, cx + 29, 181], fill=GREEN_LO)
+    d.rectangle([cx + 29, 150, cx + 29, 181], fill=GREEN_DK)
+    d.rectangle([cx - 30, 181, cx + 29, 181], fill=GREEN_DK)
+    d.rectangle([cx - 27, 157, cx + 26, 170], fill=GREEN_DK)
     for x in range(cx - 26, cx + 26, 7):
-        d.rectangle([x, 159, x + 4, 169], fill=GLASS)
-        d.line([(x, 159), (x + 4, 159)], fill=GLASS_HI)
+        pane(d, x, 158, x + 4, 169, 7)
     d.rectangle([cx - 33, 172, cx + 32, 174], fill=STONE)       # the gallery rail
-    snow_cap(d, cx - 30, cx + 29, 147, 3, seed=2)
+    d.rectangle([cx - 33, 172, cx + 32, 172], fill=STEEL_HI)
+    d.rectangle([cx - 33, 174, cx + 32, 174], fill=STONE_LO)
+    d.rectangle([cx - 30, 175, cx + 29, 175], fill=GREEN_DK)    # its shadow
+    lying_snow(d, cx - 30, cx + 29, 147, 3, seed=2)
 
     # ---- the digital clock, hung on the lattice below the deck ----------------
     d.rectangle([cx - 27, 196, cx + 26, 222], fill=INK)
-    d.rectangle([cx - 25, 198, cx + 24, 220], fill=rgb('1c1c22'))
-    seg = {'1': 'bc', '0': 'abcdef', '5': 'afgcd', '2': 'abged', '3': 'abgcd', '4': 'fgbc',
-           '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abfgcd'}
+    for y in range(198, 221):
+        d.rectangle([cx - 25, y, cx + 24, y], fill=NIGHT if y % 2 == 0 else GLASS_DK)
+    d.rectangle([cx - 25, 198, cx + 24, 198], fill=STONE_DK)    # the housing's lit lip
+    seg7 = {'1': 'bc', '0': 'abcdef', '5': 'afgcd', '4': 'fgbc'}
 
     def digit(ch, x, y, w=8, h=16):
         m = h // 2
-        lines = {'a': [(x + 1, y), (x + w - 2, y)], 'g': [(x + 1, y + m), (x + w - 2, y + m)],
-                 'd': [(x + 1, y + h), (x + w - 2, y + h)],
-                 'f': [(x, y + 1), (x, y + m - 1)], 'e': [(x, y + m + 1), (x, y + h - 1)],
-                 'b': [(x + w - 1, y + 1), (x + w - 1, y + m - 1)],
-                 'c': [(x + w - 1, y + m + 1), (x + w - 1, y + h - 1)]}
-        for s in seg[ch]:
-            d.line(lines[s], fill=AMBER, width=2)
+        boxes = {'a': [x + 1, y, x + w - 2, y + 1], 'g': [x + 1, y + m, x + w - 2, y + m + 1],
+                 'd': [x + 1, y + h, x + w - 2, y + h + 1],
+                 'f': [x, y + 1, x + 1, y + m], 'e': [x, y + m + 1, x + 1, y + h],
+                 'b': [x + w - 2, y + 1, x + w - 1, y + m], 'c': [x + w - 2, y + m + 1, x + w - 1, y + h]}
+        for s in seg7[ch]:
+            d.rectangle(boxes[s], fill=LAMP)
 
     for ch, x in zip('1504', (cx - 22, cx - 11, cx + 3, cx + 14)):
         digit(ch, x, 201)
-    d.rectangle([cx - 1, 205, cx, 206], fill=AMBER); d.rectangle([cx - 1, 212, cx, 213], fill=AMBER)
+    d.rectangle([cx - 1, 205, cx, 206], fill=LAMP); d.rectangle([cx - 1, 212, cx, 213], fill=LAMP)
 
     # ---- the base building the legs stand in ----------------------------------
     d.rectangle([14, 360, 177, 411], fill=STONE)
-    d.rectangle([14, 360, 177, 364], fill=WHITE)
+    for y in range(366, 404, 6):                                # courses of facing panels
+        d.rectangle([14, y, 177, y], fill=STEEL)
+    d.rectangle([14, 360, 177, 363], fill=STEEL_HI)             # the parapet, lit
+    d.rectangle([14, 364, 177, 364], fill=STONE_LO)             # ... and its shadow
     d.rectangle([14, 404, 177, 411], fill=STONE_LO)
-    d.line([(177, 360), (177, 411)], fill=STONE_LO)
-    for x in range(22, 170, 18):
-        if 78 <= x <= 104:
-            continue
-        d.rectangle([x, 372, x + 11, 388], fill=GLASS_DK)
-        d.rectangle([x + 1, 373, x + 10, 387], fill=GLASS)
-        d.line([(x + 1, 373), (x + 10, 373)], fill=GLASS_HI)
-        d.line([(x + 5, 373), (x + 5, 387)], fill=GLASS_DK)
+    d.rectangle([14, 411, 177, 411], fill=STONE_DK)
+    d.rectangle([14, 360, 14, 403], fill=STEEL_HI)
+    d.rectangle([172, 365, 177, 403], fill=STEEL)
+    d.rectangle([177, 360, 177, 411], fill=STONE_LO)
+    for x in (22, 40, 58, 122, 140, 158):                       # three windows each side of the entrance
+        d.rectangle([x, 372, x + 11, 388], fill=STONE_DK)
+        pane(d, x + 1, 373, x + 10, 387)
+        d.rectangle([x + 5, 373, x + 5, 387], fill=STONE_DK)
+        d.rectangle([x, 389, x + 11, 389], fill=STEEL_HI)       # the sill
     d.rectangle([80, 370, 111, 411], fill=STONE_DK)             # the entrance
-    d.rectangle([82, 376, 95, 411], fill=GLASS); d.rectangle([97, 376, 109, 411], fill=GLASS)
-    d.line([(82, 376), (95, 376)], fill=GLASS_HI); d.line([(97, 376), (109, 376)], fill=GLASS_HI)
+    pane(d, 82, 376, 95, 411, 11); pane(d, 97, 376, 109, 411, 11)
     d.rectangle([76, 366, 115, 371], fill=RED)                  # its red canopy
-    d.line([(76, 371), (115, 371)], fill=RED_DK)
-    snow_cap(d, 14, 177, 357, 4, seed=4)
+    d.rectangle([76, 366, 115, 366], fill=RED_HI)
+    d.rectangle([76, 371, 115, 371], fill=RED_INK)
+    d.rectangle([80, 372, 111, 373], fill=GLASS_SH)             # ... and its shadow on the doors
+    lying_snow(d, 14, 177, 357, 4, seed=4)
 
     outline(im)
     return im
@@ -321,25 +450,27 @@ def tv_tower():
 # ------------------------------------------------------------------------------
 def bridge():
     im, d = canvas(2, 5)                 # 64 x 160
-    d.rectangle([4, 2, 59, 157], fill=WOOD)
     for y in range(2, 158):                                      # boards across the walk
-        if y % 6 == 1:
-            d.line([(4, y), (59, y)], fill=WOOD_LO)
-        elif y % 6 == 2:
-            d.line([(4, y), (59, y)], fill=rgb('d2a58c'))
+        d.rectangle([4, y, 59, y], fill=WOOD_LO if y % 6 == 1 else WOOD if y % 6 in (2, 3) else PLANK)
     for y in range(8, 158, 12):                                  # a few nail heads / knots
         d.point((14 + (y * 5) % 9, y), fill=WOOD_DK); d.point((44 + (y * 3) % 7, y + 3), fill=WOOD_DK)
     for x0 in (2, 56):                                           # green steel rails
         d.rectangle([x0, 4, x0 + 5, 155], fill=GREEN)
-        d.line([(x0 + 1, 4), (x0 + 1, 155)], fill=GREEN_HI)
-        d.line([(x0 + 5, 4), (x0 + 5, 155)], fill=GREEN_LO)
+        d.rectangle([x0 + 1, 4, x0 + 1, 155], fill=GREEN_LIT)
+        d.rectangle([x0 + 4, 4, x0 + 5, 155], fill=GREEN_LO)
         for y in range(4, 156, 19):                              # posts, capped with snow
             d.rectangle([x0 - 1, y, x0 + 6, y + 5], fill=GREEN_LO)
-            d.rectangle([x0 - 1, y, x0 + 6, y + 2], fill=SNOW)
-            d.line([(x0 - 1, y + 3), (x0 + 6, y + 3)], fill=SNOW_LO)
+            d.rectangle([x0 - 1, y + 5, x0 + 6, y + 5], fill=GREEN_DK)
+            d.rectangle([x0 - 1, y, x0 + 6, y + 2], fill=SNOW_LIT)
+            d.rectangle([x0 - 1, y + 2, x0 + 6, y + 2], fill=SNOW_BODY)
+            d.rectangle([x0 - 1, y + 3, x0 + 6, y + 3], fill=SNOW_EDGE)
+    d.rectangle([8, 6, 9, 153], fill=WOOD_LO)                    # the left rail's shadow on the boards
     for y0 in (0, 154):                                          # stone abutments at each bank
         d.rectangle([1, y0, 62, y0 + 5], fill=STONE_LO)
-        d.line([(1, y0), (62, y0)], fill=STONE)
+        d.rectangle([1, y0, 62, y0], fill=STONE)
+        d.rectangle([1, y0 + 5, 62, y0 + 5], fill=STONE_DK)
+        for x in range(7, 62, 11):
+            d.rectangle([x, y0 + 1, x, y0 + 4], fill=STONE_DK)
     outline(im)
     return im
 
@@ -359,20 +490,20 @@ GLYPHS = {       # ラ ー メ ン, top to bottom (ー stands upright in vertica
 def ramen_banner():
     im, d = canvas(1, 2)                 # 32 x 64
     d.rectangle([5, 2, 6, 61], fill=WOOD_LO)                     # the pole
-    d.point((5, 2), fill=WOOD); d.rectangle([3, 60, 8, 62], fill=STONE_DK)
-    d.rectangle([5, 4, 22, 5], fill=WOOD_LO)                     # the cross arm
-    d.rectangle([9, 6, 23, 52], fill=RED)
-    d.line([(9, 6), (9, 52)], fill=RED_HI)
-    d.line([(23, 6), (23, 52)], fill=RED_DK)
-    d.line([(9, 52), (23, 52)], fill=RED_DK)
-    y = 9
-    for name in ('ra', 'bar', 'me', 'n'):
-        for gy, row in enumerate(GLYPHS[name]):
-            for gx, ch in enumerate(row):
-                if ch == '#':
-                    d.point((12 + gx, y + gy), fill=WHITE)
-        y += len(GLYPHS[name]) + 2
-    snow_cap(d, 5, 22, 2, 2, seed=6)
+    d.rectangle([5, 2, 5, 61], fill=PLANK)
+    d.rectangle([3, 60, 8, 62], fill=STONE_DK); d.rectangle([3, 60, 8, 60], fill=STONE_LO)
+    d.rectangle([5, 4, 26, 5], fill=WOOD_LO)                     # the cross arm
+    d.rectangle([5, 4, 26, 4], fill=PLANK)
+    d.rectangle([9, 6, 26, 59], fill=RED)
+    d.rectangle([9, 6, 26, 6], fill=RED_LO)                      # the arm's shadow on the cloth
+    d.rectangle([9, 7, 9, 59], fill=RED_HI)
+    d.rectangle([25, 7, 26, 59], fill=RED_LO)
+    d.rectangle([9, 58, 26, 59], fill=RED_LO)
+    for x in range(10, 25):                                      # one dithered row above the hem
+        if x % 2:
+            d.point((x, 57), fill=RED_LO)
+    hl.text(im, 12, 9, 'ラーメン', SNOW_LIT, shadow=RED_INK, vertical=True, pitch=12)
+    lying_snow(d, 5, 26, 2, 2, seed=6)
     outline(im)
     return im
 
@@ -409,11 +540,12 @@ SPRITES = {      # key: (builder, pixel-double?, tileNames label)
 FLAT = {'asahikawa-bridge_0_0': -200}
 
 
-# dirt-outside-autotile's and gravel-autotile's grass fringe -> snow bank (exact
-# palette swaps — both families share the fringe colours; the dirt, the gravel
+# dirt-outside-autotile's and gravel-autotile's grass fringe -> snow bank: the grass
+# takes the snow field's own pixel at the same place, so the bank meets the field
+# with no seam; its two edge tones become sheet colours (the dirt, the gravel
 # pebbles, the shadow and the ink line are kept)
-SNOW_FRINGE = {(131, 175, 111): (0xec, 0xfa, 0xff), (80, 133, 130): (0xbf, 0xd2, 0xdb),
-               (66, 95, 170): (0xa0, 0xbb, 0xc2)}
+SNOW_FIELD = (131, 175, 111)      # the fringe's grass: becomes the snow field's own pixels
+SNOW_FRINGE = {(80, 133, 130): rgb('bfd2db')[:3], (66, 95, 170): rgb('adb2c2')[:3]}
 DIRT_ROLES = ('center', 'edge-n', 'edge-s', 'edge-e', 'edge-w',
               'corner-ne', 'corner-nw', 'corner-se', 'corner-sw')
 
@@ -422,7 +554,20 @@ SNOW_FAMILIES = {'dirt-outside-autotile': 'dirt-snow-autotile',     # source fam
                  'gravel-autotile': 'gravel-snow-autotile'}
 
 
+def save(im, key):
+    """Write assets/sprites/<key>.png unless it holds these pixels already. True if it changed."""
+    path = f'assets/sprites/{key}.png'
+    if os.path.exists(path):
+        old = Image.open(path).convert('RGBA')
+        if old.size == im.size and old.tobytes() == im.tobytes():
+            return False
+    im.save(path)
+    return True
+
+
 def snow_fringe(cfg, src_fam, dst_fam):
+    field = Image.open('assets/sprites/snow-autotile_center.png').convert('RGBA').load()
+    redrawn = 0
     for role in DIRT_ROLES:
         src, dst = f'{src_fam}_{role}', f'{dst_fam}_{role}'
         im = Image.open(f'assets/sprites/{src}.png').convert('RGBA')
@@ -430,12 +575,14 @@ def snow_fringe(cfg, src_fam, dst_fam):
         for y in range(im.height):
             for x in range(im.width):
                 r, g, b, a = px[x, y]
-                if (r, g, b) in SNOW_FRINGE:
+                if (r, g, b) == SNOW_FIELD:
+                    px[x, y] = field[x, y][:3] + (a,)
+                elif (r, g, b) in SNOW_FRINGE:
                     px[x, y] = SNOW_FRINGE[(r, g, b)] + (a,)
-        im.save(f'assets/sprites/{dst}.png')
+        redrawn += save(im, dst)
         cfg['spriteMetadata'][dst] = dict(cfg['spriteMetadata'][src])
         cfg.setdefault('tileNames', {})[dst] = dst_fam
-    print(f'{dst_fam}: {len(DIRT_ROLES)} roles')
+    print(f'{dst_fam}: {len(DIRT_ROLES)} roles, {redrawn} redrawn')
 
 
 def main():
@@ -444,9 +591,10 @@ def main():
         im = fn()
         if double:
             im = im.resize((im.width * 2, im.height * 2), Image.NEAREST)
-        im.save(f'assets/sprites/{key}.png')
+        changed = save(im, key)
         built[key] = im
-        print(f'{key}: {im.width}x{im.height}px ({im.width // 64}x{im.height // 64} cells)')
+        print(f'{key}: {im.width}x{im.height}px ({im.width // 64}x{im.height // 64} cells)'
+              + (', redrawn' if changed else ''))
 
     # register so the game loads them: multi-cell sprites anchor on the centre
     # of their top-left cell (unrounded — a rounded anchor drifts off the grid)
