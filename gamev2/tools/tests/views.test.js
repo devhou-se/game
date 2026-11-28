@@ -423,6 +423,57 @@ module.exports = (helpers) => {
         assert.ok(/LIFT_X = \(PAN_W - LIFT_WIN\[2\]\) \/\/ 2|LIFT_X = 192/.test(art));
     });
 
+    // the deck's art in the house look (#321): every colour a sheet's, the night's windows where they were
+    const sheetColours = (() => {
+        let known = null;
+        return () => {
+            if (known) return known;
+            const root = path.join(GV2, '..', 'art-source', 'GuttyKreum');
+            if (!fs.existsSync(root)) return null;
+            known = new Set();
+            const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+                const p = path.join(dir, e.name);
+                if (e.isDirectory()) walk(p);
+                else if (e.name.endsWith('.png') && !e.name.startsWith('preview')) {
+                    const { data } = png.decode(fs.readFileSync(p));
+                    for (let i = 0; i < data.length; i += 4) if (data[i + 3] === 255) known.add(hex(data, i));
+                }
+            });
+            walk(root);
+            return known;
+        };
+    })();
+    const hex = (d, i) => [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
+    const DECK_ART = ['floor-a', 'floor-b', 'side-w', 'side-e', 'wall-front', 'lift-w', 'lift-e', 'doorlight', 'binoculars', 'compass', 'locks',
+        'bench', 'lift-sign', 'downlight', 'window-1', 'window-2', 'window-3', 'window-4', 'window-5', 'window-6']
+        .map((p) => `deck-in-${p}_0_0`).concat(['view-lift', 'view-fukuoka-near', 'view-fukuoka-far', 'view-fukuoka-lights']);
+
+    test('the deck\'s 20 sprites and the lift\'s four pictures are drawn in GuttyKreum sheet colours only (#321)', () => {
+        const known = sheetColours();
+        if (!known) { console.log('    (skipped: art-source/GuttyKreum is not here)'); return; }
+        assert.strictEqual(DECK_ART.length, 24);
+        for (const key of DECK_ART) {
+            const { data } = picture(key), off = new Set();
+            for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 0 && !known.has(hex(data, i))) off.add(hex(data, i));
+            assert.deepStrictEqual([...off], [], `${key}: colours in no GuttyKreum sheet`);
+        }
+    });
+
+    test('the view\'s night lights are the pack\'s dim gold, its bright, cool and red, lit in the same 7760 pixels as before the redraw (#321)', () => {
+        const { data } = picture('view-fukuoka-lights'), used = new Set();
+        let lit = 0;
+        for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 0) { lit++; used.add(hex(data, i)); }
+        assert.deepStrictEqual([...used].filter((c) => !['c6a663', 'f3d890', 'd1e2eb', 'd16b56'].includes(c)), [], 'only lamp colours');
+        // a different count means the tool's random stream moved, and with it the windows Glows.js lights on the panes
+        assert.strictEqual(lit, 7760);
+    });
+
+    test('the deck\'s art tool draws with rectangles, level and upright lines and points, and no colour outside the sheets (#321)', () => {
+        const art = I.tool('generate_tower_deck_art.py');
+        for (const call of ['ellipse(', 'polygon(', 'arc(', 'chord(', 'pieslice(', 'rounded_rectangle(']) assert.ok(!art.includes(call), call);
+        assert.ok(!art.includes('2b373c'));
+    });
+
     // ---------------------------------------------------------------- the wheel
     const TOWN = 'Osaka', WHEEL = 'dotonbori-wheel_0_0', GONDOLA = 'wheel-boarding_0_0';
     /** Where the wheel and the gondola you board stand in Osaka, and the cells the gondola is bumped from. */

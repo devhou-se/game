@@ -1856,7 +1856,12 @@ the mall's are; if the tower moves, run `generate_tower_deck.py` then `config_to
   (`deck-in-<piece>`, registered as tiles) and the four pictures of the ride (`view-lift`, `view-fukuoka-near`,
   `-far`, `-lights`: whole images in `spriteMetadata`, no tile name). The view is drawn once, as three canvases
   as wide as the deck's wall; the panes and the ride's pictures are cut from them. The frame is the pub art
-  tool's. It and the generator are in `check_generators.py`.
+  tool's. It and the generator are in `check_generators.py`. The art is in the house look (#321): every pixel
+  is a GuttyKreum sheet colour (`views.test.js` checks the 24 files), roofs show from above, glass is dark with
+  a slanted glare, and a helper makes a colour it was not given only through `tint()`/`settle()`, which move it
+  to the nearest colour of a closed sheet list. The `rnd` calls are the view's layout: a redraw keeps their
+  number and order (and the lengths of what `rnd.choice` picks from), or the lit windows of `view-fukuoka-lights`
+  and the pane glows in `Glows.js` move.
 - **Without a browser**: `WorldModel.step()` reports the door as `transported: { from, to, lift: 'up' | 'down' }`
   and `play.js` prints `(the lift goes up)`; the ride itself is not modelled.
 - **Doors and blog NPCs**: the `Fukuoka Tower` LANDMARK stands its visitor on the plaza, not on a door or the
@@ -1903,6 +1908,7 @@ wheel where the blog pipeline stands the wheel's visitors.
   the prop - cropped from `assets/sprites/dotonbori-wheel_0_0.png`, so it is the wheel's own gondola in the
   wheel's own colours - and the four pictures, with the sky, water, buildings and lamps of
   `generate_tower_deck_art.py`. Tsutenkaku is drawn in `near`, not `far`, so that its lights come on at night.
+  What those helpers draw is in sheet colours (#321); the wheel tool's own colours are #296's.
 - **Without a browser**: a step into the gondola is a bump whose `interaction` is `{ kind: 'wheel', group:
   'ride' }`; `world.describe` and `play.js` say `rides the wheel: one turn, the view over Dotonbori, and back on
   this cell`. On the map it is drawn `*`. The ride itself is not modelled.
