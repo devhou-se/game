@@ -2,8 +2,8 @@
 // (the two keyaki, the Jozenji bronze, the gyutan grill, the zunda shop, the izakaya and the mid-rise) are
 // drawn in the GuttyKreum house look (docs/generators-and-checks.md): pixel-doubled, only the sheets'
 // colours, an ink silhouette, dark glass, gold only as the pack's dim c6a663, rectangles and pixels only.
-// Their manifest rows (PIECES) are unchanged. The tool is not in check_generators.ART_TOOLS, so the last test
-// is the guard that it still draws every committed PNG it owns.
+// Their manifest rows (PIECES) are unchanged. The last test checks that the tool still draws every committed
+// PNG it owns; check_generators.py also reproduces the tool's output (it is in check_generators.ART_TOOLS, #393).
 module.exports = ({ test, assert, fs, path, GV2 }) => {
     const { spawnSync } = require('child_process');
     const png = require(path.join(GV2, 'tools', 'png'));

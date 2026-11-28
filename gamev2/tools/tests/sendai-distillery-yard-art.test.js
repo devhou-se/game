@@ -2,8 +2,8 @@
 // house, the cask rack, the red maple and Yamadera) are drawn in the GuttyKreum house look
 // (docs/generators-and-checks.md): pixel-doubled, only the sheets' colours, an ink silhouette, no lit window,
 // rectangles and pixels only, 2a3151 at alpha 90 the one translucent colour (the rack's and the maple's ground
-// shade). Their placement data is pinned as it was, and the tool is not in check_generators.ART_TOOLS, so the
-// last test is the guard that it rebuilds them.
+// shade). Their placement data is pinned as it was, and the last test checks that the tool rebuilds them;
+// check_generators.py also reproduces the tool's output (it is in check_generators.ART_TOOLS, #393).
 module.exports = ({ test, assert, fs, path, GV2 }) => {
     const { spawnSync } = require('child_process');
     const png = require(path.join(GV2, 'tools', 'png'));

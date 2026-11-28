@@ -351,8 +351,9 @@ Sendai's seven downtown pieces in `tools/generate_sendai_town_art.py` (the two k
 the gyutan grill, the zunda shop, the izakaya and the mid-rise; #343, part of #288) are drawn by the recipe:
 the trees' foliage in autumn ramps that run gold or russet into green, teal, blue and purple, the roofs
 kawara or slate seen from above, the glass dark with a slanted glare and gold only as the pack's dim `c6a663`.
-They are held to it by `tools/tests/sendai-town-art.test.js`, which also checks that the tool still draws
-every committed PNG it owns (the tool is not in `check_generators.ART_TOOLS`).
+They are held to it by `tools/tests/sendai-town-art.test.js`, whose last test checks that the tool still draws
+every committed PNG it owns; `check_generators.py` reproduces the tool's sprites and prefabs too (it is in
+`check_generators.ART_TOOLS`, #393).
 
 The six Matsushima bay pieces of the same tool (Godaido, the red bridge and its head, the cruise booth, the
 oyster shack and the bay lamp; #345) are drawn the same way: Godaido's roof is the pack's tile seen from
