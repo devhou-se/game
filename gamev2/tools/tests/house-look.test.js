@@ -223,4 +223,28 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
             assert.deepStrictEqual([...off], [], `${key}: colours in no GuttyKreum sheet`);
         }
     });
+
+    test('the konbini fronts and side walls and the Tanukikoji shops and south row are on the 2x2 grid, at their old sizes and anchors (#298)', () => {
+        const meta = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8')).spriteMetadata;
+        const sixth = 1 / 6;
+        // key: [cells wide, cells tall, anchorX, anchorY]
+        const sprites = {
+            'konbini-front': [1, 1, 0.5, 0.5], 'konbini-front-e': [1, 1, 0.5, 0.5], 'konbini-front-w': [1, 1, 0.5, 0.5],
+            'konbini-side-e': [1, 1, 0.5, 0.5], 'konbini-side-w': [1, 1, 0.5, 0.5],
+            'tanukikoji-shop-crab': [3, 4, sixth, 0.125], 'tanukikoji-shop-drug': [3, 4, sixth, 0.125],
+            'tanukikoji-shop-souvenir': [3, 4, sixth, 0.125],
+            'tanukikoji-south-row-a': [3, 3, sixth, sixth], 'tanukikoji-south-row-b': [3, 3, sixth, sixth],
+        };
+        for (const [key, [cw, ch, ax, ay]] of Object.entries(sprites)) {
+            const { width: w, height: h, data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', `${key}_0_0.png`)));
+            assert.deepStrictEqual([w, h], [cw * 64, ch * 64], `${key}: size`);
+            const m = meta[`${key}_0_0`];
+            assert.ok(Math.abs(m.anchorX - ax) < 1e-9 && Math.abs(m.anchorY - ay) < 1e-9, `${key}: anchor ${m.anchorX},${m.anchorY}`);
+            // shrinking by 2 and enlarging again gives the same picture: every pixel is its 2x2 block's top-left one
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+                const i = (y * w + x) * 4, j = ((y & ~1) * w + (x & ~1)) * 4;
+                assert.strictEqual(data.readUInt32BE(i), data.readUInt32BE(j), `${key}: (${x},${y}) is not on the 2x2 grid`);
+            }
+        }
+    });
 };
