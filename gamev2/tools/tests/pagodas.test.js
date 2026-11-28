@@ -1,6 +1,6 @@
 // Pagoda interiors (issue #214): tools/generate_pagodas.py, tools/generate_pagoda_art.py, the pagoda row of
 // roomgen.OWNED_DOORS and the pagoda rules of src/utils/Interactions.js.
-module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, worldWith }) => {
+module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, worldWith, rerun }) => {
     const { spawnSync } = require('child_process');
     const cfg = () => JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
     const tiles = (room, layer) => (room.layers.find((l) => l.name === layer) || { tiles: {} }).tiles;
@@ -345,9 +345,11 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, worldWith 
             };
             const before = read();
             // a re-run (every wired town) changes nothing, and neither does a rebuild of Fukuoka or a run of the houses
+            // (each on the committed world, shared with the other tests that run it)
             for (const args of [['tools/generate_pagodas.py'], ['tools/generate_fukuoka.py'], ['tools/generate_houses.py'], ['tools/generate_shrines.py']]) {
-                python(...args);
-                assert.ok(read() === before, `${args[0]} changed config.json: a pagoda door was not kept`);
+                const run = rerun(...args);
+                assert.strictEqual(run.status, 0, `${args.join(' ')}: ${run.stderr}`);
+                assert.ok(run.config === before, `${args[0]} changed config.json: a pagoda door was not kept`);
             }
             // from sealed pagodas it builds the same world: seal every door, drop the rooms, name the towns
             const sealed = JSON.parse(before), blank = sealed.tilePalette.indexOf('gk_blank');

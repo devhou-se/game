@@ -43,6 +43,9 @@ any of the texts.
 The tests live in `tools/tests/<area>.test.js` (`test_game.js` is only the runner and its shared helpers): add a
 `test('name', () => { ... })` to the file for its area, or start a new `*.test.js` there — it is found by name,
 no other file needs an edit, and a name already used anywhere is an error.
+A test that runs a generator on the committed, unchanged world asks the helpers' `rerun(...args)`: it runs
+`python3 <args>` once per process in a scratch project of its own and hands every test the same
+`{ status, stdout, stderr, config }`, so a slow run (`generate_houses.py`) is paid for once.
 
 ## Studio
 

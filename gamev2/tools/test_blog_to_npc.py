@@ -463,6 +463,13 @@ def test_spots(cfg):
         assert spot_id.startswith(room_key + ' · '), spot_id
         by_room.setdefault(room_key, {})[spot_id.split(' · ', 1)[1]] = (x, y)
 
+    # a room's spots depend on no other room's: scanning it alone gives the full scan's entries for it
+    # (generate_houses.find_houses asks for its host's only, issue #422)
+    for room_key in b.overworld_rooms(cfg):
+        alone = b.find_spots(cfg, [room_key])
+        assert alone == {k: v for k, v in spots.items() if v[0] == room_key}, room_key
+    assert b.find_spots(cfg, []) == {}
+
     # interiors are opt-in: a konbini or the izakaya is never offered, and a
     # station offers its platform and none of the props standing on it
     for room_key, room in cfg['rooms'].items():

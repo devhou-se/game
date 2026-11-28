@@ -12,6 +12,8 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const os = require('os');
+const { spawnSync } = require('child_process');
 
 const GV2 = path.dirname(__dirname);
 const fired = [];
@@ -143,6 +145,29 @@ const worldWith = (stitch, edit) => {
     return { world, run, config };
 };
 
+// `python3 <args>` on the committed world, in a scratch project of its own (config.json copied; tools, assets
+// and tiled linked), run once per command line and kept: { status, stdout, stderr, config } with `config`
+// config.json's text after the run. For commands on the unchanged world only; a test that edits the config
+// first keeps its own scratch (issue #422: four tests share one generate_houses.py run).
+const reruns = new Map();
+const rerun = (...args) => {
+    const key = JSON.stringify(args);
+    if (!reruns.has(key)) {
+        const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gamev2-rerun-'));
+        try {
+            for (const d of ['tools', 'assets', 'tiled']) fs.symlinkSync(path.join(GV2, d), path.join(tmp, d));
+            fs.copyFileSync(path.join(GV2, 'config.json'), path.join(tmp, 'config.json'));
+            const run = spawnSync('python3', args, { cwd: tmp, encoding: 'utf8', maxBuffer: 1 << 26,
+                env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
+            reruns.set(key, Object.freeze({ status: run.status, stdout: run.stdout, stderr: run.stderr,
+                config: fs.readFileSync(path.join(tmp, 'config.json'), 'utf8') }));
+        } finally {
+            fs.rmSync(tmp, { recursive: true, force: true });
+        }
+    }
+    return reruns.get(key);
+};
+
 // What a test file can ask for. `require` and `__dirname` are this file's, so `require('./png')` and
 // paths under tools/ read the same from a test file as they did when the tests lived here.
 const tests = new Map();
@@ -153,7 +178,7 @@ const test = (name, fn) => {
     tests.set(name, { fn, file });
 };
 const helpers = { test, assert, fs, path, vm, GV2, ctx, fired, load, game, realConfig, bootOn, castOn, shopWith, showdownWith, worldWith,
-    require, __dirname };
+    rerun, require, __dirname };
 
 const TESTS = path.join(__dirname, 'tests');
 const reverse = process.argv.includes('--reverse');

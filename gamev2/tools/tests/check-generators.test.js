@@ -171,32 +171,46 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
     });
 
     test('check_generators: a world map that is not what make_worldmap draws is drift, and only the picture is named (#270)', () => {
-        // a project like the committed one (devhouse.world beside it), but for a patch painted on its map
+        // a project like the committed one, but its world only the smallest stitched city (devhouse.world beside
+        // it cut to that city's rooms, config `cities` to that city), its map drawn first by the tool itself and
+        // then a patch painted on it. Every branch the committed world takes still runs (room pastes, the city
+        // pasted over them, sync_cities.check()); that the committed full map is what the tool draws is
+        // check_generators.py's own run (#422: the whole world took two runs of the tool's 14 s)
+        const config = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
+        const [city] = Object.entries(config.cities).sort(([, p], [, q]) => p.rooms.length - q.rooms.length)[0];
+        const members = new Set(config.cities[city].rooms.map((m) => m.room.toLowerCase()));
+        assert.ok(members.size >= 2, `${city} is stitched from two rooms or more`);
+        config.cities = { [city]: config.cities[city] };
+        const world = JSON.parse(fs.readFileSync(path.join(GV2, '..', 'devhouse.world'), 'utf8'));
+        world.maps = world.maps.filter((m) => members.has(path.basename(m.fileName, '.tmj').toLowerCase()));
+        assert.strictEqual(world.maps.length, members.size, `${city}'s rooms are all in devhouse.world`);
         const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'check-generators-worldmap-'));
         try {
             const root = path.join(tmp, 'gamev2');
             fs.mkdirSync(path.join(root, 'assets', 'map'), { recursive: true });
             for (const d of ['tools', 'src', 'fonts', 'tiled', path.join('assets', 'sprites'), path.join('assets', 'ads')]) fs.symlinkSync(path.join(GV2, d), path.join(root, d));
             for (const f of fs.readdirSync(path.join(GV2, 'assets', 'map'))) fs.copyFileSync(path.join(GV2, 'assets', 'map', f), path.join(root, 'assets', 'map', f));
-            fs.copyFileSync(path.join(GV2, 'config.json'), path.join(root, 'config.json'));
-            fs.copyFileSync(path.join(GV2, '..', 'devhouse.world'), path.join(tmp, 'devhouse.world'));
+            fs.writeFileSync(path.join(root, 'config.json'), JSON.stringify(config, null, 2));
+            fs.writeFileSync(path.join(tmp, 'devhouse.world'), JSON.stringify(world, null, 2));
             const run = spawnSync('python3', ['-c', [
-                'import json, os, sys, check_generators as cg',
+                'import json, os, subprocess, sys, check_generators as cg',
                 'out = {"pillow": cg.have_pillow()}',
                 'if out["pillow"]:',
                 '    from PIL import Image',
+                '    subprocess.run([sys.executable, "tools/make_worldmap.py", "--pil"], cwd=sys.argv[1], check=True, stdout=subprocess.DEVNULL)',
                 '    f = os.path.join(sys.argv[1], "assets", "map", "world-map.png")',
                 '    im = Image.open(f).convert("RGB")',
                 '    im.paste((255, 0, 255), (40, 40, 104, 104))',
                 '    im.save(f)',
                 '    out["stale"] = cg.check([cg.WORLDMAP], sys.argv[1])',
                 'print("\\n" + json.dumps(out))'].join('\n'), root],
-                { cwd: GV2, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 120000, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', PYTHONPATH: path.join(GV2, 'tools') } });
+                { cwd: GV2, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 120000,
+                    env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', PYTHONPATH: path.join(GV2, 'tools'), TMPDIR: tmp } });
             assert.strictEqual(run.status, 0, run.stderr);
             const out = JSON.parse(run.stdout.trim().split('\n').pop());
             // the tool draws with Pillow: without it the check lists it as skipped and there is nothing to run
             if (!out.pillow) return;
-            // world-map.json is not named: the tool ran to its end and wrote the committed one, byte for byte
+            // world-map.json is not named: the tool ran to its end and wrote the scratch world's own, byte for byte
             assert.deepStrictEqual(out.stale, { make_worldmap: ['assets/map/world-map.png changed'] });
         } finally {
             fs.rmSync(tmp, { recursive: true, force: true });

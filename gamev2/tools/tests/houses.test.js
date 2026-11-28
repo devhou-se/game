@@ -1,6 +1,6 @@
 // House interiors (issue #208): tools/generate_houses.py, the house-door keeping in tools/roomgen.py,
 // the flavour rules in src/utils/Interactions.js and the house rules of `play.js lint`.
-module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
+module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
     const { spawnSync } = require('child_process');
     const os = require('os');
     const cfg = () => JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
@@ -267,7 +267,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
             assert.ok(dry.status === 0 && /dry run: \d+ interior\(s\) would be written, nothing was\./.test(dry.stdout), dry.stderr);
             untouched('--dry-run');
             // and the scratch config is one a real run does rewrite, so "untouched" above means something
-            const real = python(['tools/generate_houses.py'], tmp);
+            const real = python(['tools/generate_houses.py', 'Asahikawa'], tmp);
             assert.strictEqual(real.status, 0, real.stderr);
             assert.ok(read() !== before && read() === before.slice(0, -1), 'a real run writes the config in its own bytes');
         });
@@ -281,16 +281,16 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
     });
 
     test('generate_houses.py is a no-op on a re-run, and a town rebuild keeps the house doors (#208)', () => {
-        scratch((tmp, read) => {
-            const before = read();
-            for (const args of [['tools/generate_houses.py'], ['tools/generate_houses.py', 'Asahikawa'], ['tools/generate_asahikawa.py']]) {
-                const run = python(args, tmp);
-                assert.strictEqual(run.status, 0, `${args.join(' ')}: ${run.stderr}`);
-                assert.ok(read() === before, `${args.join(' ')} changed config.json on an unchanged world`);
-            }
-        });
+        const before = fs.readFileSync(path.join(GV2, 'config.json'), 'utf8');
+        for (const args of [['tools/generate_houses.py'], ['tools/generate_houses.py', 'Asahikawa'], ['tools/generate_asahikawa.py']]) {
+            const run = rerun(...args);
+            assert.strictEqual(run.status, 0, `${args.join(' ')}: ${run.stderr}`);
+            assert.ok(run.config === before, `${args.join(' ')} changed config.json on an unchanged world`);
+        }
         const tool = (f) => fs.readFileSync(path.join(GV2, 'tools', f), 'utf8');
         assert.ok(/'generate_houses'/.test(tool('check_generators.py')), 'check_generators.py does not run generate_houses');
+        // each job scans its host's blog spots only: a whole-world scan per job cost a second each (#422)
+        assert.ok(/bn\.find_spots\(cfg, \[host\]\)/.test(tool('generate_houses.py')), 'find_houses scans the whole world');
         for (const art of ['extract_house_interior', 'generate_house_art']) {
             assert.ok(new RegExp(`'${art}'`).test(tool('check_generators.py')), `check_generators.py does not run ${art}`);
         }

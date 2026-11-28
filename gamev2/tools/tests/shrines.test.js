@@ -1,5 +1,5 @@
 // Shrine worship halls (issue #212): tools/generate_shrines.py, tools/generate_shrine_art.py, src/ShrineVisit.js.
-module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldWith }) => {
+module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldWith, rerun }) => {
     const cfg = () => JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
     const tiles = (room, layer) => (room.layers.find((l) => l.name === layer) || { tiles: {} }).tiles;
     const plain = (v) => JSON.parse(JSON.stringify(v === undefined ? null : v));   // out of the vm's realm
@@ -440,8 +440,10 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
             assert.ok(doors(wired).includes('ShrineKanazawa1') && doors(wired).includes('HouseKanazawa1'));
             for (const args of [['tools/generate_fukuoka.py'], ['tools/generate_kanazawa.py'],
                 ['tools/generate_shrines.py'], ['tools/generate_houses.py']]) {
-                python(...args);
-                assert.ok(read() === wired, `${args[0]} changed config.json: a shrine door or a house door was not kept`);
+                // each on the committed world, shared with the other tests that run it
+                const run = rerun(...args);
+                assert.strictEqual(run.status, 0, `${args.join(' ')}: ${run.stderr}`);
+                assert.ok(run.config === wired, `${args[0]} changed config.json: a shrine door or a house door was not kept`);
             }
             // the hall's room no longer a hall's: the town rebuild leaves the hall sealed, the houses open
             const gone = JSON.parse(wired);

@@ -532,7 +532,7 @@ def find_houses(cfg, host, kind='house'):
         for when, s in [('always', npc)] + sorted((npc.get('states') or {}).items()):
             if s.get('gridX') is not None and s.get('gridY') is not None:
                 people.setdefault((s['gridX'], s['gridY']), f"{npc['name']} ({when})")
-    spots = {(x, y): label for label, (r, x, y) in bn.find_spots(cfg).items() if r == host}
+    spots = {(x, y): label for label, (r, x, y) in bn.find_spots(cfg, [host]).items() if r == host}
 
     def sealed_because(door):
         """Why the door at `door` must stay sealed, or None."""

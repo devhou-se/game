@@ -356,8 +356,12 @@ def decode_tiles(cfg, layer):
     return out
 
 
-def find_spots(cfg):
+def find_spots(cfg, rooms=None):
     """Every landmark that applies to its room -> {'Room · label': (room, x, y)}.
+
+    With `rooms`, an iterable of room keys, only those overworld rooms are
+    scanned. A room's spots depend on no other room's, so these are the same
+    entries the full scan gives for them (find_houses asks for its host's).
 
     Outdoor rooms offer the ordinary landmarks. A station room offers only
     landmarks flagged 'indoors', and `interior` rooms (konbini, izakaya) offer
@@ -371,7 +375,10 @@ def find_spots(cfg):
     7-Eleven where its visitor would stand, its second the roof of a
     high-rise); with no such tile the first match stays."""
     spots, settled = {}, set()
+    only = None if rooms is None else set(rooms)
     for room_key, room in overworld_rooms(cfg).items():
+        if only is not None and room_key not in only:
+            continue
         behind = None   # the room's cells behind a sprite, worked out when first asked for
         landmarks = [(prefix, label, stand)
                      for prefix, label, stand, options in map(landmark_fields, LANDMARKS)

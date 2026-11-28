@@ -1,7 +1,7 @@
 // Tower lobbies (issue #216): the second kind of building tools/generate_houses.py opens (`--lobbies`),
 // the door keeping in tools/roomgen.py, the directory's line and the job's desk and lifts (#226) in
 // src/utils/Interactions.js and the lint that holds a lobby to a home's rules.
-module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
+module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
     const { spawnSync } = require('child_process');
     const os = require('os');
     const cfg = () => JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
@@ -274,11 +274,12 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
             const before = read();
             for (const args of [['tools/generate_houses.py'], ['tools/generate_houses.py', '--lobbies'], ['tools/generate_houses.py', '--lobbies', 'Osaka'],
                 ['tools/generate_osaka.py'], ['tools/generate_houses.py', '--dry-run', '--lobbies', 'Sapporo'], ['tools/generate_houses.py', '--dry-run', 'Osaka']]) {
-                const run = python(args, tmp);
+                // each on the committed world, shared with the other tests that run it
+                const run = rerun(...args);
                 assert.strictEqual(run.status, 0, `${args.join(' ')}: ${run.stderr}`);
-                assert.ok(read() === before, `${args.join(' ')} changed config.json`);
+                assert.ok(run.config === before, `${args.join(' ')} changed config.json`);
             }
-            const dry = python(['tools/generate_houses.py', '--dry-run', '--lobbies', 'Sapporo'], tmp).stdout;
+            const dry = rerun('tools/generate_houses.py', '--dry-run', '--lobbies', 'Sapporo').stdout;
             assert.ok(/dry run: \d+ interior\(s\) would be written, nothing was/.test(dry), dry);
             // opening a town's houses (the #208 rollout) neither removes nor rebuilds its lobbies...
             const orig = JSON.parse(before);
