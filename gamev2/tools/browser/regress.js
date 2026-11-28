@@ -1,5 +1,7 @@
-// PORT=<port> node regress.js
+// node regress.js   (or PORT=<port> node regress.js against servers already running)
 //
+// With no PORT it starts the shared Chrome and a server for gamev2/ through serve.js, runs, and stops what it
+// started, also when it fails.
 // The browser regression suite the merge queue runs before every landing. Exit 0 only when every
 // check passes; one `FAIL <name> <evidence>` line per failure; the last line is `N/N checks passed`.
 // Any console error or page error, on any page, is a failure (the `no-errors` check).
@@ -29,6 +31,16 @@ try { LIMITS = limits(process.env); } catch (e) {
 }
 const { scale: SCALE, deadlineMs: DEADLINE_MS, checkMs: CHECK_MS } = LIMITS;
 const secs = (ms) => `${+(ms / 1000).toFixed(1)}s`;
+
+// no PORT: start the shared Chrome and the game server, run this file again with the PORT, stop what was started
+if (!process.env.PORT) {
+    require('./serve').rerunWithServers(__filename).catch((e) => {
+        console.log(`FAIL harness ${String(e && e.message || e).replace(/\s+/g, ' ').slice(0, 600)}`);
+        console.log('0/1 checks passed');
+        process.exit(1);
+    });
+    return;
+}
 
 const { open, ready, hold, frames } = require('./browser');
 

@@ -26,18 +26,33 @@ Update an assertion strictly; never loosen one to make it pass.
 
 ## Running it
 
-It needs `playwright-core` and a Chrome it can connect to; neither is vendored.
+Commands are from `gamev2/`.
 
-- `browser.js` connects to ONE shared headless Chrome at `ws://127.0.0.1:9333/pw` (a playwright `launchServer`);
-  each `open()` is its own isolated context. Launching a Chrome per script is slow and, with software WebGL, very
-  heavy on the CPU.
-- Serve `gamev2/` on a port (`python3 -m http.server 8000`) and run
-  `NODE_PATH=<dir with playwright-core>/node_modules PORT=8000 node tools/browser/regress.js`.
+- Needs: `playwright-core` where node finds it (`NODE_PATH=<dir>/node_modules`; the Workshop image has it), a
+  Chromium playwright can launch, and `python3`. Neither browser part is vendored.
+- `node tools/browser/regress.js` and `node tools/browser/smoke.js` with no `PORT` start the shared Chrome and a
+  server for `gamev2/`, run, and stop what they started, also when they fail. One such run at a time: the first to
+  finish stops what the second is using (start the servers yourself, below, for several).
+- For your own screenshots and play-throughs, or several runs: `node tools/browser/serve.js start` (prints
+  `PORT=<port>`; run again, it reuses what is running and prints the same), then
+  `PORT=<port> node tools/browser/smoke.js '?notitle=1&nointro=1&tod=night' shot.png`,
+  `PORT=<port> node tools/browser/regress.js`, or a script of your own that requires `./browser`; with `PORT` set
+  nothing is started or stopped. **Before you finish: `node tools/browser/serve.js stop`**, every time; it is safe
+  when nothing runs.
+- What `start` starts: ONE shared headless Chrome, a playwright `launchServer` on `127.0.0.1:9333` at `/pw`
+  (`host` is given: without it the server listens on IPv6 and `browser.js` cannot connect); each `open()` is its
+  own isolated context. Launching a Chrome per script is slow and, with software WebGL, very heavy on the CPU.
+  And `python3 -m http.server` on a free port. If the Chromium build `playwright-core` asks for is not under
+  `$PLAYWRIGHT_BROWSERS_PATH`, the newest `chromium_headless_shell-*` there is launched. The pids and the port are
+  in `gamev2-browser-serve-9333.json` in the system temp directory; Chrome's output is in the `.log` beside it.
+- `stop` stops by those pids, and only a pid that is still that process. Never `pkill -f <name>`: the pattern
+  matches the shell running it (exit 144). A Chrome that another checkout's server is still using is left running.
 - To check the game as it is deployed (one script bundle, the JSON and images in packs: "Loading and the
-  deploy build" in `docs/architecture.md`), build it and serve the build instead:
-  `node tools/build_dist.js`, then `python3 -m http.server 8001` from `../dist`, and `PORT=8001`. Do this for a
-  change to what the game loads, to `index.html`'s script list or to the build. `window.GAME_BUILD` is set
-  only in the built page.
+  deploy build" in `docs/architecture.md`), build it and serve the build instead: `node tools/build_dist.js`,
+  then `node tools/browser/serve.js start --dist` and its `PORT`. Do this for a change to what the game loads,
+  to `index.html`'s script list or to the build. `window.GAME_BUILD` is set only in the built page.
+- `CHROME_PORT` moves the Chrome off 9333 and `SERVE_STATE` moves the state file (`tools/tests/browser-serve.test.js`
+  uses both).
 - `smoke.js` is the smallest example: it boots the game and fails on any error.
 - Screenshots go to `$SHOTS` (default: a folder in the system temp directory).
 
@@ -45,7 +60,7 @@ It needs `playwright-core` and a Chrome it can connect to; neither is vendored.
 
 `REGRESS_TIME_SCALE=<n>` multiplies the two time limits, the 80 seconds for the whole run and the 25 seconds for
 one check, and, in `career-shift`, the clock of the shift it plays (17 real presses against the game's 20 s;
-`Career.MIN_CLOCK_MS` and `ARROW_MS` in that page, put back after), and nothing else: `REGRESS_TIME_SCALE=2 PORT=8000 node tools/browser/regress.js` allows 160 seconds
+`Career.MIN_CLOCK_MS` and `ARROW_MS` in that page, put back after), and nothing else: `REGRESS_TIME_SCALE=2 node tools/browser/regress.js` allows 160 seconds
 and 50 per check. A number from 1 to 100; unset is 1; anything else fails the run at once. The run's first line
 says when the limits are stretched, so a log shows it.
 

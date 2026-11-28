@@ -3,13 +3,14 @@
 // Each open() is its own isolated context on the ONE shared browser. ALWAYS close() (try/finally).
 // A key goes down and up through hold(); a script that sends its own key-up waits frames(page) after it.
 const { chromium } = require('playwright-core');
+const { address } = require('./serve');
 const PORT = process.env.PORT || 8123;
 const BASE = `http://127.0.0.1:${PORT}/`;
 // a returning player: no creator, no intro
 const SEEN = { gamev2_creator_seen: '1', gamev2_intro_seen: '1' };
 
 async function open(opts = {}) {
-    const browser = await chromium.connect('ws://127.0.0.1:9333/pw');
+    const browser = await chromium.connect(address().ws);
     const width = opts.width || 1280, height = opts.height || 960;
     const context = await browser.newContext({
         viewport: { width, height }, hasTouch: !!opts.touch, isMobile: !!opts.mobile,

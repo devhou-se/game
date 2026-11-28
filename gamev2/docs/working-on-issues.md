@@ -134,10 +134,12 @@ python3 tools/sync_cities.py --check    # config cities and devhouse.world agree
 - After touching the blog pipeline, a town's landmarks, the trips or the cast: `python3 tools/rehearse_blog.py`.
 - After changing what stands in a town: `python3 tools/check_distinct.py` must not report a city as worse;
   then `--update` the baseline in the same commit.
-- Anything a player can see: run the browser regression, `tools/browser/regress.js` (how:
-  `tools/browser/README.md`). It must print `20/20 checks passed` (the count grows; all must pass).
-  A change to what the game loads, to `index.html`'s script list or to `tools/build_dist.js` runs it against
-  the built game too (a served `dist/`). On a slow
+- Anything a player can see: run the browser regression, `node tools/browser/regress.js`, which starts and
+  stops its own Chrome and game server (how: `tools/browser/README.md`). It must print `20/20 checks passed`
+  (the count grows; all must pass). A change to what the game loads, to `index.html`'s script list or to
+  `tools/build_dist.js` runs it against the built game too: `node tools/build_dist.js`,
+  `node tools/browser/serve.js start --dist`, `PORT=<printed> node tools/browser/regress.js`,
+  `node tools/browser/serve.js stop`. On a slow
   machine that runs out of its 80 seconds, `REGRESS_TIME_SCALE=2` stretches the time limits and no assertion.
 - If Node cannot start in a sandbox, set `OPENSSL_CONF=/dev/null`.
 
@@ -146,8 +148,10 @@ python3 tools/sync_cities.py --check    # config cities and devhouse.world agree
 Tests passing is not the bar; the change working for a player is.
 
 - Drive the real game in a browser with **real key presses and real touches**, not by calling game functions:
-  walk to the thing, bump it, open it, leave. Use `tools/browser/browser.js` (`open`, `ready`, `hold`) for
-  scripts; one shared headless Chrome, never one per script.
+  walk to the thing, bump it, open it, leave. Start the shared headless Chrome and the game server with
+  `node tools/browser/serve.js start` and pass the `PORT=` it prints to your scripts; do not write your own
+  server script. Use `tools/browser/browser.js` (`open`, `ready`, `hold`) for scripts; one shared headless
+  Chrome, never one per script.
 - Check a desktop size (1280x960) and a landscape phone (844x390, touch). For HUD or text changes also 667x375
   and a portrait phone (390x844).
 - Check by day and at `?tod=night`, and on a trip date when cast or towns are involved
@@ -156,6 +160,9 @@ Tests passing is not the bar; the change working for a player is.
 - **Look at screenshots.** For art and maps, open the render or the screenshot and judge it honestly: does it
   read as the place, does anything float, can you walk behind or inside a building.
 - No console or page errors.
+- Run `node tools/browser/serve.js stop` before you finish (under Workshop, before you return your result: a
+  server left running holds the container). Never stop a server with `pkill -f`: the pattern matches the
+  shell running it too.
 - Say in your issue comment (under Workshop, your summary) what you verified and, separately, what you did not.
 - A Workshop container may have no browser. Then run everything that needs none, say in your summary what a
   player-visible change still needs checked, and ask for the ticket to get the `workshop/needs:browser` label.

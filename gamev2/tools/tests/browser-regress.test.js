@@ -19,7 +19,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
             const stub = path.join(tmp, 'node_modules', 'playwright-core');
             fs.mkdirSync(stub, { recursive: true });
             fs.writeFileSync(path.join(stub, 'index.js'), "module.exports = { chromium: { connect: async () => { throw new Error('stub: no browser'); } } };\n");
-            const base = { ...process.env, NODE_PATH: path.join(tmp, 'node_modules'), SHOTS: path.join(tmp, 'shots') };
+            const base = { ...process.env, NODE_PATH: path.join(tmp, 'node_modules'), SHOTS: path.join(tmp, 'shots'), PORT: '8123' };
             delete base.REGRESS_TIME_SCALE;
             const run = spawnSync(process.execPath, [path.join(GV2, 'tools', 'browser', 'regress.js')], { cwd: GV2, encoding: 'utf8', timeout: 60000, env: { ...base, ...env } });
             assert.ok(!run.error, `regress.js did not finish: ${run.error}`);

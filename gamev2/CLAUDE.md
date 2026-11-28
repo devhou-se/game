@@ -61,7 +61,9 @@ python3 tools/sync_cities.py --check    # config `cities` and devhouse.world agr
   `pip install -r tools/requirements-art.txt` (the Pillow the Checks workflow uses, and the one Workshop's agent image has already; any 11.2 or newer works): PNGs are compared by pixels, not bytes (`docs/generators-and-checks.md`).
 - After a map edit: `node tools/play.js lint <Room>` and look at `node tools/play.js render <Room> out.png`.
 - After touching `blog_to_npc.py`, a Hokkaido map, the trips or the cast: `python3 tools/rehearse_blog.py`.
-- A change the player can see: run the browser regression, `tools/browser/regress.js` (how: `tools/browser/README.md`).
+- A change the player can see: run the browser regression, `node tools/browser/regress.js`; it starts and stops its
+  own Chrome and game server (`tools/browser/README.md`). For your own screenshots and play-throughs,
+  `node tools/browser/serve.js start` (prints the `PORT=` to pass), and `node tools/browser/serve.js stop` before you finish.
   If you change behaviour it asserts on purpose, update that assertion in the same commit, strictly.
 - Add or extend a unit test for logic you change (`tools/tests/*.test.js`, `tools/test_blog_to_npc.py`). When a
   fix lives in a Phaser-side class, pull the decision into a static function there and add a case.
