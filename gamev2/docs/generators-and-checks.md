@@ -354,6 +354,12 @@ kawara or slate seen from above, the glass dark with a slanted glare and gold on
 They are held to it by `tools/tests/sendai-town-art.test.js`, which also checks that the tool still draws
 every committed PNG it owns (the tool is not in `check_generators.ART_TOOLS`).
 
+The six Matsushima bay pieces of the same tool (Godaido, the red bridge and its head, the cruise booth, the
+oyster shack and the bay lamp; #345) are drawn the same way: Godaido's roof is the pack's tile seen from
+above on the bay's grey-white rock, the booth's and the shack's roofs are sheet metal seen from above, the
+bridge is flat, and the lamp is the pack's dim `c6a663`. They are held to it by
+`tools/tests/sendai-bay-art.test.js`.
+
 Fukuoka's ramen shop, mentaiko shop, neon bar and motsunabe house in `tools/generate_fukuoka_town_art.py`
 (#354, part of #291) are drawn in the look. A neon tube is a pack light tone inside its own ramp's dark tone
 (pink, blue, green, orange) on a dark scanlined board in a steel housing; gold (`c6a663` / `f3d890`) is for

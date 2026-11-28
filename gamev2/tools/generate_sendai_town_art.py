@@ -2248,268 +2248,461 @@ def yamadera():
 # ==============================================================================
 # Matsushima bay, the land side
 # ==============================================================================
-HALL, HALL_HI, HALL_LO, HALL_DK = rgb('a08874'), rgb('c4ab92'), rgb('7c6858'), rgb('54463f')
-TILE_P = (rgb('8a8684'), rgb('686466'), rgb('b6b0a8'), rgb('474650'))
+TILE_P = (rgb('8a8684'), rgb('686466'), rgb('b6b0a8'), rgb('474650'))             # still the fish-cake shop's pent roof (#336)
+
+# ---- the house look (#345): the bay pieces in the sheets' colours, rectangles and pixels only ----
+MB_INK = hl.INK
+MB_STONE = [rgb(c) for c in ('f2f2f2', 'e3e3e3', 'bebaba', '919191', '737373', '47485d')]     # the bay's rock, light to dark
+MB_FOAM = rgb('8ec2fa')
+MB_NEEDLE = [rgb(c) for c in ('83af6f', '508582', '4a6262', '2e4040')]
+MB_VERM, MB_VERM_HI, MB_VERM_LO = rgb('d16b56'), rgb('e78d7b'), rgb('aa4d31')
+MB_CAP, MB_GOLD, MB_GOLD_HI, MB_GOLD_LO = rgb('47485d'), rgb('c6a663'), rgb('f3d890'), rgb('a7843b')
+MB_HALL, MB_HALL_HI, MB_HALL_LO, MB_HALL_DK = rgb('a68777'), rgb('be9e8c'), rgb('7c5d56'), rgb('594b45')
+MB_ROOF_LIT = [rgb(c) for c in ('0a1627', '172459', '53596d', '395050', '434857')]            # a fall facing the light
+MB_ROOF_SHADE = [rgb(c) for c in ('0a1627', '0a1627', '395050', '2e4040', '2e4040')]          # and one turned from it
+MB_DECK = (rgb('b07c63'), rgb('aa775f'), rgb('bb8971'))                                         # the boardwalk's boards
+MB_DECK_HI, MB_DECK_LO, MB_DECK_GAP = rgb('c18e75'), rgb('85553e'), rgb('5a3827')
+MB_WHITE, MB_WHITE_LO, MB_GREY, MB_GREY_LO = rgb('fafcfd'), rgb('dae2e4'), rgb('a4b0b5'), rgb('848295')
+MB_PAPER, MB_PAPER_LO = rgb('e4cecc'), rgb('be9e8c')
+MB_BLUE, MB_BLUE_HI, MB_BLUE_LO, MB_SKY = rgb('314b8e'), rgb('4b6396'), rgb('172459'), rgb('5a86de')
+MB_SKIN, MB_EMBER = rgb('f6a583'), rgb('ce6a42')
+MB_TIN, MB_TIN_HI, MB_TIN_LO, MB_TIN_DK = rgb('508582'), rgb('6c8e7f'), rgb('4a6262'), rgb('2e4040')
+MB_BOARD, MB_BOARD_HI, MB_BOARD_LO = rgb('967f79'), rgb('c69f96'), rgb('7c5d56')               # weathered boards
+MB_DARK, MB_PILE = rgb('2a2636'), rgb('7f513b')
 
 
-def small_pine(d, x, y, s=0, lean=1):
-    trunk(d, [(x, y), (x + lean * 2, y - 12), (x - lean * 2, y - 22)], 3)
-    for cx, cy, rx, ry, k in ((x - lean * 6, y - 16, 8, 4, 1), (x + lean * 5, y - 22, 9, 5, 2), (x - lean * 2, y - 29, 8, 4, 3)):
-        blob(d, cx, cy, rx, ry, PINE, PINE_HI, PINE_LO, k + s)
-        d.line([(cx - rx + 2, cy + ry - 1), (cx + rx - 2, cy + ry - 1)], fill=PINE_DK)
+def mb_crag(im, x0, x1, y0, y1, seed=0):
+    """The islet's rock, x0..x1 wide, its top at y0 and its foot in the water at y1: grey-white stone in
+    upright facets, each with a lit west edge and a crevice on its east, the whole darker to the east and
+    toward the water, broken strata across it, the notch the sea has cut under it."""
+    px = im.load()
+    w = x1 - x0
+    fx, facets = x0, []                                           # the facets: (first column, last, how far its top drops)
+    while fx <= x1:
+        fw = 5 + speck(fx, 7, seed) % 6
+        if x1 - (fx + fw) < 4:
+            fw = x1 - fx + 1
+        facets.append((fx, fx + fw - 1, speck(fx, 8, seed) % 3))
+        fx += fw
+    for i, (a, b, drop) in enumerate(facets):
+        for x in range(a, b + 1):
+            e = min(x - x0, x1 - x)                               # 0 at the ends
+            top = y0 + drop + (7 if e < 2 else 4 if e < 4 else 2 if e < 7 else 0)
+            foot = y1 - (1 if e < 3 else 0)
+            for y in range(top, foot + 1):
+                if y > y1 - 3:                                    # the notch, cut back under the rock
+                    if e >= 2:
+                        px[x, y] = MB_STONE[4 if (y == y1 - 2 and speck(x // 2, y, seed) < 60) else 5]
+                    continue
+                t = (a + b) // 2 - x0                             # the facet's place across the rock
+                n = 0 if t * 100 < w * 18 else 1 if t * 100 < w * 45 else 2
+                n += (i + seed) % 2 if 0 < i < len(facets) - 1 and t * 100 >= w * 22 else 0
+                if x == a and i:
+                    n -= 1                                        # its lit edge
+                elif x == b and i < len(facets) - 1:
+                    n += 2                                        # the crevice
+                elif x == b - 1 and b - a > 5:
+                    n += 1
+                if y - top < 2:
+                    n -= 1                                        # the lit top
+                if y > y1 - 4 - (y1 - y0) // 4 - speck(a, 1, seed) % 3:
+                    n += 1                                        # darker toward the water
+                if (y - y0 + drop * 2) % 6 == 5 and speck(x // 3, y, seed) >= 30 and x != a:
+                    n += 1                                        # the strata, broken
+                px[x, y] = MB_STONE[max(0, min(4, n))]
+
+
+def mb_surf(im, x0, x1, y):
+    """The pale rim where stone meets the water, laid after the outline on clear pixels only."""
+    px = im.load()
+    for x in range(x0, x1 + 1):
+        if px[x, y][3] == 0 and (x + y) % 7 != 0:
+            px[x, y] = MB_FOAM
+        if y + 1 < im.height and px[x, y + 1][3] == 0 and x % 5 < 2:
+            px[x, y + 1] = MB_FOAM
+
+
+def mb_pine(im, d, x, y, seed=0, lean=1):
+    """A wind-bent pine rooted at (x, y): a thin bent trunk and three pads of needles."""
+    bough(d, [(x, y), (x + lean * 2, y - 9), (x - lean, y - 18)], 2, MB_HALL_LO, MB_HALL_LO, MB_HALL_DK)
+    bough(d, [(x + lean * 2, y - 10), (x + lean * 6, y - 14)], 2, MB_HALL_LO, MB_HALL_LO, MB_HALL_DK)
+    foliage(im, [(x - lean * 5, y - 15, 8, 4), (x + lean * 6, y - 19, 8, 4), (x - lean, y - 24, 7, 4)], MB_NEEDLE, seed)
+
+
+def mb_ashlar(im, x0, y0, x1, y1, ch=6, bw=12, seed=0):
+    """Cut stone in courses ch high, the blocks bw long and staggered: a lit row under each bed joint."""
+    px = im.load()
+    for y in range(y0, y1 + 1):
+        r = y - y0
+        for x in range(x0, x1 + 1):
+            joint = r % ch == ch - 1 or (x - x0 + (bw // 2 if r // ch % 2 else 0)) % bw == bw - 1
+            lit = r % ch == 0
+            px[x, y] = MB_STONE[3] if joint else MB_STONE[1] if lit else \
+                MB_STONE[1 if speck(x // bw, r // ch, seed) < 25 else 2]
+
+
+def mb_post(d, x0, y0, x1, y1, jewel=False):
+    """A vermilion post, lit down its west side: a black cap, a gilt dot on it (or a jewel on its face)."""
+    d.rectangle([x0, y0, x1, y1], fill=MB_VERM)
+    d.rectangle([x0, y0, x0, y1], fill=MB_VERM_HI); d.rectangle([x1, y0, x1, y1], fill=MB_VERM_LO)
+    d.rectangle([x0, y1, x1, y1], fill=MB_VERM_LO)
+    if jewel:
+        d.rectangle([x0 - 1, y0, x1 + 1, y0 + 1], fill=MB_CAP)
+        cx = (x0 + x1) // 2
+        d.rectangle([cx - 1, y0 + 3, cx + 1, y0 + 5], fill=MB_GOLD)
+    else:
+        d.rectangle([x0, y0, x1, y0], fill=MB_CAP); d.point((x0 + 1, y0), fill=MB_GOLD)
+
+
+def mb_rail(d, x0, x1, y):
+    """A length of the vermilion rail, five rows from y: a lit top beam, balusters, a lower beam."""
+    d.rectangle([x0, y, x1, y], fill=MB_VERM_HI); d.rectangle([x0, y + 1, x1, y + 1], fill=MB_VERM)
+    d.rectangle([x0, y + 2, x1, y + 2], fill=MB_CAP)
+    for x in range(x0 - x0 % 4 + 2, x1 + 1, 4):
+        if x >= x0:
+            d.point((x, y + 2), fill=MB_VERM)
+    d.rectangle([x0, y + 3, x1, y + 3], fill=MB_VERM); d.rectangle([x0, y + 4, x1, y + 4], fill=MB_VERM_LO)
+
+
+def mb_deck(d, x0, x1, y0, y1):
+    """The bridge's deck: boards 8 wide laid across the walk, in the boardwalk's timber, nailed at each end."""
+    for x in range(x0, x1 + 1):
+        k, board = x % 8, x // 8
+        for y in range(y0, y1 + 1):
+            c = MB_DECK_GAP if k == 7 else MB_DECK_HI if k == 0 else MB_DECK_LO if k == 6 else MB_DECK[board * 5 % 3]
+            if k in (2, 4) and y in (y0 + 2, y1 - 2):
+                c = MB_CAP                                        # nails
+            elif k == 3 and y == y0 + 5 + speck(board, 1, 5) % 6 and speck(board, 2, 5) < 50:
+                c = MB_DECK_LO                                    # a knot
+            d.point((x, y), fill=c)
+    d.rectangle([x0, y0, x1, y0], fill=MB_DECK_LO)                # the north rail's shade
+
+
+def mb_span(cells, head):
+    """The bridge, `cells` long: the north rail, the deck, the south rail standing before it, the edge
+    beam. `head` puts the stone sill and the two stout newels at its west end."""
+    im, d = canvas(cells, 1)
+    w = im.width
+    mb_deck(d, 0, w - 1, 7, 26)
+    d.rectangle([0, 27, w - 1, 27], fill=MB_DECK_LO); d.rectangle([0, 28, w - 1, 28], fill=MB_DECK_GAP)   # the edge beam
+    if head:
+        d.rectangle([0, 7, 3, 28], fill=MB_STONE[2]); d.rectangle([0, 7, 0, 28], fill=MB_STONE[0])    # the sill
+        d.rectangle([3, 7, 3, 28], fill=MB_STONE[3]); d.rectangle([0, 28, 3, 28], fill=MB_STONE[5])
+    for y in (2, 20):
+        mb_rail(d, 0, w - 1, y)
+        for x in range(22 if head else 6, w, 16):
+            mb_post(d, x, y - 1, x + 3, y + 5)
+        if head:
+            mb_post(d, 1, y - 1, 7, y + 6, jewel=True)
+    hl.outline(im)
+    return im
 
 
 def godaido():
+    """Godaido on its islet, 4x4: the bay's grey-white rock with scrub, pines and a sea cave; a weathered
+    timber hall with a railed veranda under a pyramid roof of the pack's tile seen from above (the west and
+    north falls lit, the east one shaded) and a gilt jewel, on a cut-stone terrace; at the west edge of the
+    bottom row the quay the bridge arrives at, two vermilion newels and the steps up."""
     im, d = canvas(4, 4)                 # 128 x 128
-    # ---- the islet: the bay's own pale banded tuff (generate_sendai_art.rock) ---------
-    rock(d, 16, 120, 84, 122, 4)
-    d.rectangle([18, 82, 116, 85], fill=PINE_LO)                  # scrub along the top
-    for x in range(19, 116, 3):
-        d.point((x, 81 + x % 2), fill=PINE)
-    d.rectangle([64, 108, 72, 119], fill=ROCK_DK); d.rectangle([65, 105, 71, 108], fill=ROCK_DK)   # a sea cave
-    small_pine(d, 26, 84, 1, -1); small_pine(d, 110, 86, 4, 1); small_pine(d, 100, 80, 7, -1)
-    # ---- the landing (row 3, west): a cut-stone quay level with the bridge deck, two
-    #      tall vermilion newels, steps up the rock to the terrace --------------------------
-    ashlar(d, 0, 104, 19, 124, ch=7, bw=10, seed=1)
-    d.rectangle([0, 103, 19, 121], fill=ASH_HI)                   # its top, walked on
-    for x in range(0, 20, 5):
-        d.line([(x, 104), (x, 120)], fill=ASH)
-    d.line([(0, 112), (19, 112)], fill=ASH)
-    d.rectangle([0, 122, 19, 124], fill=ASH_DK); d.line([(0, 125), (20, 125)], fill=WHITE)
-    for y0 in (90, 112):                                          # the newel posts, black caps, a gilt jewel
-        bar(d, 1, y0, 4, y0 + 12, VERM, VERM_HI, VERM_LO)
-        d.rectangle([0, y0 - 2, 5, y0], fill=LQ); d.point((2, y0 - 3), fill=GOLD_HI); d.point((3, y0 - 3), fill=GOLD)
-    d.line([(5, 99), (16, 99)], fill=VERM); d.line([(5, 100), (16, 100)], fill=VERM_LO)       # a rail to the steps
-    d.line([(16, 96), (16, 102)], fill=VERM)
+    px = im.load()
+    mb_crag(im, 16, 120, 84, 122, 4)
+    for y in range(106, 120):                                     # a sea cave
+        for x in range(64, 73):
+            if not (y < 108 and x in (64, 72)):
+                px[x, y] = MB_STONE[5] if x > 65 and y > 107 else MB_STONE[4]
+    foliage(im, [(x, 85 - speck(x, 0, 2) % 2, 5, 3) for x in range(21, 118, 7)], MB_NEEDLE, 2)   # scrub along the top
+    mb_pine(im, d, 25, 85, 1, -1); mb_pine(im, d, 111, 86, 4, 1); mb_pine(im, d, 101, 82, 7, -1)
+    # ---- the landing (row 3, west): a quay level with the bridge deck, two newels, steps up the rock ----
+    mb_ashlar(im, 0, 103, 19, 122, ch=5, bw=10, seed=1)           # its top, walked on
+    d.rectangle([0, 123, 19, 125], fill=MB_STONE[3]); d.rectangle([0, 125, 19, 125], fill=MB_STONE[4])
     for i in range(7):                                            # the steps up to the terrace
         x0, y0 = 19 + i * 3, 101 - i * 3
-        d.rectangle([x0, y0, x0 + 3, y0 + 9], fill=ASH_HI)
-        d.line([(x0 + 3, y0), (x0 + 3, y0 + 9)], fill=ASH_LO)
-        d.line([(x0, y0 + 10), (x0 + 3, y0 + 10)], fill=ASH_DK)
-    # ---- the terrace: a low wall of cut stone under the hall -----------------------------
-    ashlar(d, 32, 72, 95, 83, ch=6, bw=12, seed=2)
-    d.line([(32, 72), (32, 83)], fill=ASH_HI); d.rectangle([92, 72, 95, 83], fill=ASH_LO)
-    # ---- the hall: weathered timber, a railed veranda, a pyramid roof and its jewel -
-    d.rectangle([34, 68, 93, 72], fill=ASH); d.line([(34, 68), (93, 68)], fill=ASH_HI)
-    d.line([(34, 72), (93, 72)], fill=ASH_DK)
-    bar(d, 40, 44, 87, 66, HALL, HALL_HI, HALL_LO)
-    d.rectangle([80, 44, 87, 66], fill=HALL_LO)
+        d.rectangle([x0, y0, x0 + 3, y0 + 9], fill=MB_STONE[1])
+        d.rectangle([x0, y0, x0 + 3, y0], fill=MB_STONE[0])
+        d.rectangle([x0 + 3, y0 + 1, x0 + 3, y0 + 9], fill=MB_STONE[3])
+        d.rectangle([x0, y0 + 10, x0 + 3, y0 + 10], fill=MB_STONE[4])
+    mb_rail(d, 5, 16, 98)                                         # a rail to the steps
+    mb_post(d, 14, 96, 16, 103)
+    for y0 in (89, 110):                                          # the newels the bridge's rails end at
+        mb_post(d, 1, y0, 5, y0 + 14, jewel=True)
+    # ---- the terrace: a low wall of cut stone under the hall ----
+    mb_ashlar(im, 32, 72, 95, 83, ch=6, bw=12, seed=2)
+    d.rectangle([32, 72, 32, 83], fill=MB_STONE[0]); d.rectangle([92, 72, 95, 83], fill=MB_STONE[3])
+    d.rectangle([34, 68, 93, 71], fill=MB_STONE[2]); d.rectangle([34, 68, 93, 68], fill=MB_STONE[0])    # the veranda's base
+    d.rectangle([34, 71, 93, 71], fill=MB_STONE[4])
+    # ---- the hall: weathered timber, lattice doors, barred windows, a railed veranda ----
+    d.rectangle([40, 44, 87, 67], fill=MB_HALL)
+    for x in range(41, 87):
+        if (x - 40) % 6 == 5:
+            d.rectangle([x, 47, x, 67], fill=MB_HALL_LO)          # the boards' joints
+    d.rectangle([80, 44, 87, 67], fill=MB_HALL_LO)
+    d.rectangle([40, 44, 87, 46], fill=MB_HALL_DK)                # the eave's shade
     for x in (40, 52, 75, 87):
-        d.line([(x, 44), (x, 66)], fill=HALL_DK)
-    d.rectangle([54, 48, 73, 66], fill=HALL_DK)                   # the lattice doors
+        d.rectangle([x, 44, x, 67], fill=MB_HALL_DK)
+    d.rectangle([41, 47, 41, 67], fill=MB_HALL_HI); d.rectangle([53, 47, 53, 67], fill=MB_HALL_HI)
+    d.rectangle([54, 48, 73, 67], fill=MB_HALL_DK)                # the lattice doors
     for x in range(56, 73, 3):
-        d.line([(x, 49), (x, 65)], fill=HALL_LO)
-    for y in range(51, 65, 4):
-        d.line([(55, y), (72, y)], fill=HALL_LO)
-    d.line([(63, 48), (63, 66)], fill=INK); d.point((62, 58), fill=GOLD); d.point((64, 58), fill=GOLD)
+        d.rectangle([x, 49, x, 66], fill=MB_HALL)
+    for y in range(51, 66, 4):
+        d.rectangle([55, y, 72, y], fill=MB_HALL)
+    d.rectangle([63, 48, 64, 67], fill=MB_INK); d.point((62, 58), fill=MB_GOLD); d.point((65, 58), fill=MB_GOLD)
     for x0 in (43, 77):                                           # barred windows
-        d.rectangle([x0, 50, x0 + 7, 60], fill=HALL_DK)
+        d.rectangle([x0, 50, x0 + 7, 60], fill=MB_INK)
         for x in range(x0 + 1, x0 + 7, 2):
-            d.line([(x, 51), (x, 59)], fill=HALL_HI)
-    d.rectangle([36, 62, 91, 63], fill=HALL_HI); d.rectangle([36, 66, 91, 67], fill=HALL_LO)      # the veranda rail
+            d.rectangle([x, 51, x, 59], fill=MB_HALL_HI if x0 == 43 else MB_HALL)
+    d.rectangle([36, 62, 91, 62], fill=MB_HALL_HI); d.rectangle([36, 63, 91, 63], fill=MB_HALL)        # the veranda rail
+    d.rectangle([36, 66, 91, 67], fill=MB_HALL_LO)
     for x in range(36, 92, 5):
-        d.line([(x, 60), (x, 67)], fill=HALL_DK)
-    d.rectangle([40, 41, 87, 43], fill=HALL_DK)                   # brackets under the eave
-    for x in range(42, 87, 4):
-        d.point((x, 42), fill=PAPER)
-    roof(d, 14, 36, (61, 66), (28, 99), TILE_P, ridge=False, p=1.7, step=4)
-    for y in range(14, 37):                                       # the hips of the pyramid
-        t = ((y - 14) / 22.0) ** 1.7
-        for sx, c in ((-1, TILE_P[2]), (1, TILE_P[3])):
-            x = 63.5 + sx * (2.5 + t * 16)
-            d.point((round(x), y), fill=c)
-    d.rectangle([60, 9, 67, 13], fill=BRONZE); d.line([(60, 9), (67, 9)], fill=BRONZE_HI)         # the dew basin
-    d.ellipse([61, 2, 66, 9], fill=GOLD); d.point((62, 4), fill=GOLD_HI); d.point((63, 1), fill=GOLD)
-    outline(im)
+        d.rectangle([x, 60, x, 67], fill=MB_HALL_DK)
+    # ---- the roof, seen from above: four falls of tile to the eaves, hips to the jewel ----
+    x0, x1, y0, y1, ay = 28, 99, 13, 42, 24
+    hw, sd, nd = (x1 - x0 + 1) // 2, y1 - ay + 1, ay - y0
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            e = min(x - x0, x1 - x)                               # in from the nearer verge
+            v, depth = (y1 - y, sd) if y >= ay else (y - y0, nd)  # in from the nearer eave
+            if (e + 1) * depth > (v + 2) * hw:                    # the south fall, or the north one
+                c = roof_tile(x, y - ay) if y >= ay else roof_tile(x, y - y0, MB_ROOF_LIT)
+            elif (e + 1) * depth > v * hw:                        # a hip, two rows thick
+                c = MB_INK if x >= 64 or (e + 1) * depth <= (v + 1) * hw else MB_ROOF_LIT[2]
+            elif x < 64:
+                c = roof_tile(y, x - x0, MB_ROOF_LIT)             # the west fall, its courses running north-south
+            else:
+                c = roof_tile(y, x1 - x, MB_ROOF_SHADE)
+            px[x, y] = c
+    for x in range(x0, x1 + 1):                                   # the eave: the tiles' round ends
+        px[x, y1] = MB_INK if (x - x0) % 4 == 3 else MB_ROOF_LIT[4 if x < 90 else 3]
+    d.rectangle([60, 21, 67, 25], fill=MB_HALL_DK); d.rectangle([60, 21, 67, 21], fill=MB_HALL_LO)     # the dew basin
+    for y, a, b in ((14, 63, 64), (15, 62, 65), (16, 61, 66), (17, 61, 66), (18, 61, 66), (19, 62, 65), (20, 63, 64)):
+        d.rectangle([a, y, b, y], fill=MB_GOLD)                   # the jewel
+        d.point((b, y), fill=MB_HALL)
+    d.rectangle([63, 19, 65, 19], fill=MB_HALL); d.rectangle([63, 12, 64, 13], fill=MB_GOLD)
+    hl.outline(im)
+    mb_surf(im, 0, 121, 126)
     return im
 
 
 def red_bridge():
-    """The bridge to Godaido, flat and walked on, tiling east-west: vermilion
-    rails with black-capped posts, and planks laid with gaps the sea shows
-    through."""
-    im, d = canvas(2, 1)                 # 64 x 32
-    d.rectangle([0, 7, 63, 25], fill=SEA_DK)
-    for x in range(0, 64, 8):                                     # the planks, a gap between each pair
-        d.rectangle([x, 7, x + 6, 25], fill=PLANK[(x // 8) % 4])
-        d.line([(x, 7), (x, 25)], fill=rgb('d2b08c')); d.line([(x + 6, 7), (x + 6, 25)], fill=rgb('8a6850'))
-        d.point((x + 3, 9), fill=WOOD_DK); d.point((x + 3, 23), fill=WOOD_DK)
-        d.point((x + 7, 12 + x % 5), fill=SEA_HI)
-    for y0 in (2, 24):
-        d.rectangle([0, y0, 63, y0 + 3], fill=VERM)
-        d.line([(0, y0), (63, y0)], fill=VERM_HI); d.line([(0, y0 + 3), (63, y0 + 3)], fill=VERM_LO)
-        for x in (6, 22, 38, 54):
-            d.rectangle([x, y0 - 2, x + 3, y0 + 5], fill=VERM)
-            d.line([(x, y0 - 2), (x, y0 + 5)], fill=VERM_HI); d.line([(x + 3, y0 - 1), (x + 3, y0 + 5)], fill=VERM_LO)
-            d.rectangle([x, y0 - 2, x + 3, y0 - 2], fill=LQ)
-            d.point((x + 1, y0 - 2), fill=GOLD)
-    d.line([(0, 6), (63, 6)], fill=INK); d.line([(0, 30), (63, 30)], fill=INK)
-    d.line([(0, 0), (63, 0)], fill=CLEAR)
-    return im
+    """The bridge to Godaido, flat and walked on, tiling east-west: boards laid across in the boardwalk's
+    timber between vermilion rails, black-capped posts every half cell."""
+    return mb_span(2, False)
 
 
 def red_bridge_head():
-    """The bridge's first cell at the boardwalk: the same planks and rails
-    between two stout newel posts (black caps, gilt jewels) on a stone sill."""
-    im, d = canvas(1, 1)                 # 32 x 32
-    d.rectangle([0, 7, 31, 25], fill=SEA_DK)
-    for x in range(0, 32, 8):
-        d.rectangle([x, 7, x + 6, 25], fill=PLANK[(x // 8) % 4])
-        d.line([(x, 7), (x, 25)], fill=rgb('d2b08c')); d.line([(x + 6, 7), (x + 6, 25)], fill=rgb('8a6850'))
-        d.point((x + 3, 9), fill=WOOD_DK); d.point((x + 3, 23), fill=WOOD_DK)
-        d.point((x + 7, 12 + x % 5), fill=SEA_HI)
-    d.rectangle([0, 6, 3, 26], fill=ASH); d.line([(0, 6), (0, 26)], fill=ASH_HI); d.line([(3, 7), (3, 25)], fill=ASH_DK)
-    for y0 in (2, 24):
-        d.rectangle([0, y0, 31, y0 + 3], fill=VERM)
-        d.line([(0, y0), (31, y0)], fill=VERM_HI); d.line([(0, y0 + 3), (31, y0 + 3)], fill=VERM_LO)
-        d.rectangle([22, y0 - 2, 25, y0 + 5], fill=VERM)
-        d.line([(22, y0 - 2), (22, y0 + 5)], fill=VERM_HI); d.line([(25, y0 - 1), (25, y0 + 5)], fill=VERM_LO)
-        d.rectangle([22, y0 - 2, 25, y0 - 2], fill=LQ); d.point((23, y0 - 2), fill=GOLD)
-        d.rectangle([1, y0 - 2, 7, y0 + 6], fill=VERM)            # the newel
-        d.line([(1, y0 - 2), (1, y0 + 6)], fill=VERM_HI); d.rectangle([6, y0 - 1, 7, y0 + 6], fill=VERM_LO)
-        d.rectangle([0, y0 - 2, 8, y0 - 1], fill=LQ)
-        d.rectangle([3, y0, 5, y0 + 2], fill=GOLD); d.point((3, y0), fill=GOLD_HI)
-    d.line([(0, 30), (31, 30)], fill=INK)
-    d.line([(8, 6), (31, 6)], fill=INK)
-    return im
+    """The bridge's first cell at the boardwalk: the same boards and rails between two stout newel posts
+    (black caps, gilt jewels) on a stone sill."""
+    return mb_span(1, True)
 
 
-def boat_icon(d, x, y, c=SEA_BLUE):
-    d.polygon([(x, y + 5), (x + 15, y + 5), (x + 12, y + 8), (x + 2, y + 8)], fill=c)
-    d.rectangle([x + 3, y + 2, x + 10, y + 4], fill=c)
-    d.rectangle([x + 5, y, x + 7, y + 1], fill=RED)
-    for k in range(3):
-        d.point((x + 4 + k * 2, y + 3), fill=WHITE)
-    for k in range(0, 16, 4):
-        d.line([(x + k, y + 10), (x + k + 1, y + 10)], fill=SEA_HI)
+def mb_disc(px, cx, cy, r, fn):
+    """A disc about the corner (cx, cy) of four pixels, r across its half: fn(dx, dy) is each pixel's colour."""
+    for y in range(cy - r, cy + r):
+        for x in range(cx - r, cx + r):
+            dx, dy = 2 * (x - cx) + 1, 2 * (y - cy) + 1
+            if dx * dx + dy * dy <= 4 * r * r:
+                c = fn(dx, dy)
+                if c:
+                    px[x, y] = c
+
+
+def mb_float(px, cx, cy, c=MB_TIN, hi=MB_TIN_HI, lo=MB_TIN_DK):
+    """A glass fishing float in its net, 8 across."""
+    mb_disc(px, cx, cy, 4, lambda dx, dy: hi if dx + dy < -5 else lo if dx + dy > 6 or dx == 1 or dy == 1 else c)
+    px[cx - 3, cy - 2] = MB_WHITE
+
+
+def mb_step(d, x0, x1, y):
+    """The concrete step a kiosk stands on, four rows from y."""
+    d.rectangle([x0, y, x1, y + 3], fill=MB_GREY); d.rectangle([x0, y, x1, y], fill=MB_WHITE_LO)
+    d.rectangle([x0, y + 3, x1, y + 3], fill=MB_GREY_LO)
+
+
+MB_WAVE = (0, 0, 1, 2, 2, 2, 1, 0)                                   # a wave's crest, 8 to the period
 
 
 def cruise_booth():
+    """The bay cruise ticket booth, 3x3: a blue ribbed hipped roof seen from above with a CRUISE board
+    standing on it, white boards with a blue wave band, a hatch of dark glass with a clerk in a cap under a
+    dim lamp, a timetable with a boat on it, a life ring."""
     im, d = canvas(3, 3)                 # 96 x 96
-    # the board on the roof
-    for x in (22, 70):
-        d.rectangle([x, 16, x + 1, 24], fill=STONE_DK)
-    bar(d, 8, 2, 87, 18, WHITE, WHITE, STONE)
-    d.rectangle([8, 2, 87, 18], outline=SEA_DK)
-    text(d, 'CRUISE', 48 - text_w('CRUISE'), 4, SEA_DK, scale=2)
-    # a blue hipped roof
-    roof(d, 24, 36, (14, 81), (3, 92), (SEA_BLUE, SEA_DK, SEA_HI, rgb('1e3560')), ridge=False, p=1.3, step=4)
-    # the kiosk: white boards, a blue wave band, the window, the timetable
-    bar(d, 7, 41, 88, 90, rgb('f4f6fa'), WHITE, rgb('c4d0e2'))
-    d.rectangle([82, 41, 88, 90], fill=rgb('c4d0e2'))
-    for y in range(47, 78, 6):
-        d.line([(8, y), (87, y)], fill=rgb('d7dfec'))
-    d.rectangle([7, 78, 88, 85], fill=SEA_BLUE)
-    for x in range(7, 88):
-        yy = 79 + round(1.5 * math.sin(x / 2.6))
-        d.point((x, yy), fill=WHITE); d.point((x, yy + 3), fill=SEA_HI)
-    d.rectangle([11, 45, 50, 70], fill=SEA_DK)                    # the ticket window (cells 0-1)
-    d.rectangle([12, 46, 49, 69], fill=WARM)
-    d.line([(12, 46), (49, 46)], fill=WHITE)
-    d.rectangle([26, 52, 35, 62], fill=rgb('e8b99a'))             # the clerk in a cap
-    d.rectangle([25, 49, 36, 53], fill=SEA_DK); d.rectangle([29, 50, 32, 51], fill=GOLD)
-    d.point((28, 57), fill=INK); d.point((33, 57), fill=INK)
-    d.rectangle([22, 62, 39, 69], fill=WHITE); d.line([(30, 62), (30, 69)], fill=SEA_BLUE)
-    d.rectangle([40, 48, 47, 58], fill=WHITE); d.line([(41, 51), (46, 51)], fill=RED)       # a price card
-    d.line([(41, 54), (46, 54)], fill=CREAM_DK)
-    d.rectangle([9, 70, 52, 73], fill=WOOD); d.line([(9, 70), (52, 70)], fill=rgb('d2a58c'))   # the sill
-    d.line([(9, 73), (52, 73)], fill=WOOD_DK)
-    bar(d, 58, 45, 84, 72, PAPER, WHITE, PAPER_LO)                # the timetable, a boat on it
-    d.rectangle([58, 45, 84, 72], outline=SEA_DK)
-    boat_icon(d, 63, 48)
+    px = im.load()
+    # ---- the roof, seen from above: ribbed blue sheet, a steel ridge, the two ends hipped ----
+    for y in range(24, 41):
+        for x in range(3, 93):
+            e, v = min(x - 3, 92 - x), y - 24                      # in from the nearer end, down from the ridge
+            if e > v:
+                k = (x - 3) % 6
+                c = MB_BLUE_LO if k == 5 else MB_BLUE_HI if k == 0 else MB_BLUE
+            elif e == v:
+                c = MB_SKY if x < 48 else MB_INK                  # a hip
+            elif x < 48:
+                c = MB_BLUE if (y - 24) % 6 == 5 else MB_BLUE_HI   # the west end, lit
+            else:
+                c = MB_INK if (y - 24) % 6 == 5 else MB_BLUE_LO   # the east end, in shade
+            px[x, y] = c
+    d.rectangle([3, 22, 92, 23], fill=MB_GREY); d.rectangle([3, 22, 92, 22], fill=MB_WHITE_LO)        # the ridge
+    d.rectangle([3, 40, 92, 40], fill=MB_BLUE_LO)                 # the eave's lip
+    d.rectangle([7, 41, 88, 41], fill=MB_INK)
+    # ---- the board standing on the roof ----
+    for x in (24, 70):
+        d.rectangle([x, 19, x + 1, 26], fill=MB_GREY_LO); d.rectangle([x + 2, 24, x + 3, 27], fill=MB_BLUE_LO)
+    d.rectangle([14, 2, 81, 18], fill=MB_BLUE_LO)
+    d.rectangle([15, 3, 80, 17], fill=MB_WHITE); d.rectangle([15, 16, 80, 17], fill=MB_WHITE_LO)
+    d.rectangle([79, 3, 80, 17], fill=MB_WHITE_LO)
+    for n, ch in enumerate('CRUISE'):
+        hl.text(im, 21 + n * 10 - (hl.text_size(ch)[0] - 6) // 2, 5, ch, MB_BLUE)
+    # ---- the kiosk: white boards, a wave band, the hatch, the timetable ----
+    d.rectangle([7, 42, 88, 90], fill=MB_WHITE)
+    for y in range(48, 78, 6):
+        d.rectangle([8, y, 87, y], fill=MB_WHITE_LO)
+    d.rectangle([7, 42, 88, 43], fill=MB_GREY)                    # the eave's shade
+    d.rectangle([83, 44, 88, 90], fill=MB_WHITE_LO)
+    for y in range(48, 90, 6):
+        d.rectangle([83, y, 88, y], fill=MB_GREY)
+    d.rectangle([7, 78, 88, 85], fill=MB_BLUE); d.rectangle([83, 78, 88, 85], fill=MB_BLUE_LO)
+    for x in range(7, 89):
+        px[x, 79 + MB_WAVE[x % 8]] = MB_WHITE; px[x, 82 + MB_WAVE[(x + 4) % 8]] = MB_SKY
+    d.rectangle([7, 86, 88, 90], fill=MB_WHITE_LO); d.rectangle([7, 86, 88, 86], fill=MB_WHITE)
+    d.rectangle([10, 44, 51, 70], fill=MB_BLUE_LO)                # the hatch (cells 0-1)
+    dark_pane(d, 12, 46, 49, 69, 15)
+    d.rectangle([12, 46, 49, 46], fill=MB_GOLD)                   # its lamp
+    d.rectangle([25, 50, 36, 53], fill=MB_BLUE_LO); d.rectangle([25, 53, 37, 53], fill=MB_BLUE)        # the clerk in a cap
+    d.rectangle([30, 50, 31, 51], fill=MB_GOLD)
+    d.rectangle([26, 54, 35, 61], fill=MB_SKIN); d.point((28, 57), fill=MB_INK); d.point((33, 57), fill=MB_INK)
+    d.rectangle([22, 62, 39, 69], fill=MB_WHITE); d.rectangle([36, 62, 39, 69], fill=MB_WHITE_LO)
+    d.rectangle([30, 62, 31, 69], fill=MB_BLUE)
+    d.rectangle([41, 50, 47, 60], fill=MB_PAPER); d.rectangle([42, 53, 46, 53], fill=MB_VERM)          # a price card
+    d.rectangle([42, 56, 46, 56], fill=MB_PAPER_LO)
+    d.rectangle([9, 70, 52, 73], fill=MB_DECK[2]); d.rectangle([9, 70, 52, 70], fill=MB_DECK_HI)       # the sill
+    d.rectangle([9, 73, 52, 73], fill=MB_DECK_LO)
+    d.rectangle([58, 45, 84, 72], fill=MB_BLUE_LO)                # the timetable, a boat on it
+    d.rectangle([59, 46, 83, 71], fill=MB_PAPER); d.rectangle([59, 46, 83, 46], fill=MB_WHITE)
+    for y, a, b in ((53, 63, 78), (54, 64, 77), (55, 65, 76), (56, 66, 75)):                           # the hull
+        d.rectangle([a, y, b, y], fill=MB_BLUE)
+    d.rectangle([66, 50, 73, 52], fill=MB_BLUE); d.rectangle([68, 48, 70, 49], fill=MB_VERM)
+    for x in (67, 69, 71):
+        d.point((x, 51), fill=MB_WHITE)
+    for x in range(63, 80, 4):
+        d.rectangle([x, 58, x + 1, 58], fill=MB_SKY)
     for y in (62, 65, 68):
-        d.line([(61, y), (70, y)], fill=CREAM_DK); d.line([(74, y), (81, y)], fill=SEA_BLUE)
-    d.ellipse([10, 75, 21, 86], fill=RED); d.ellipse([13, 78, 18, 83], fill=rgb('f4f6fa'))    # a life ring
-    d.rectangle([15, 75, 16, 77], fill=WHITE); d.rectangle([15, 84, 16, 86], fill=WHITE)
-    d.rectangle([10, 80, 12, 81], fill=WHITE); d.rectangle([19, 80, 21, 81], fill=WHITE)
-    d.rectangle([5, 90, 90, 93], fill=ASH_LO); d.line([(5, 90), (90, 90)], fill=ASH_HI)
-    outline(im)
+        d.rectangle([61, y, 70, y], fill=MB_PAPER_LO); d.rectangle([74, y, 81, y], fill=MB_BLUE_HI)
+    mb_disc(px, 16, 81, 6, lambda dx, dy: None if dx * dx + dy * dy < 30 else                         # a life ring
+            MB_WHITE if abs(dx) < 3 or abs(dy) < 3 else MB_VERM_LO if dx + dy > 6 else MB_VERM)
+    mb_step(d, 5, 90, 90)
+    hl.outline(im)
     return im
 
 
-SHACK, SHACK_HI, SHACK_LO, SHACK_DK = rgb('8f8378'), rgb('b0a498'), rgb('6c625c'), rgb('4a4442')
-TIN, TIN_HI, TIN_LO, RUST = rgb('5f8f8c'), rgb('8ab8b0'), rgb('426a6a'), rgb('a8643c')
-
-
 def oyster(d, x, y):
-    d.rectangle([x, y + 1, x + 5, y + 2], fill=rgb('7c8088')); d.point((x + 1, y), fill=rgb('a9aeb2'))
-    d.rectangle([x + 1, y, x + 4, y], fill=rgb('a9aeb2'))
-    d.rectangle([x + 2, y + 1, x + 3, y + 1], fill=PAPER)
+    """An oyster on the half shell."""
+    d.rectangle([x, y + 1, x + 5, y + 2], fill=MB_GREY_LO); d.rectangle([x + 1, y, x + 4, y], fill=MB_GREY)
+    d.rectangle([x + 2, y + 1, x + 3, y + 1], fill=MB_WHITE)
 
 
 def oyster_shack():
+    """A grilled-oyster shack, 4x3: a patched tin roof seen from above with a stovepipe and its smoke, a
+    board reading kaki and a tab reading yaki, glass floats; grey weathered boards; an open counter in the
+    dark under three dim lamps, a cook, oysters over the coals; crates of shells; a door of dark glass under
+    a blue noren (east cell)."""
     im, d = canvas(4, 3)                 # 128 x 96
-    # ---- a corrugated tin roof, patched and rusting -----------------------------------
-    for y in range(8, 28):
-        e = (y - 8) // 3
-        for x in range(8 - e, 120 + e):
-            k = x % 4
-            c = TIN_HI if k == 0 else (TIN_LO if k == 3 else TIN)
-            if h3(x // 4, y // 3, 4) < 26:
-                c = RUST if k != 3 else rgb('7c4a30')
-            if 60 <= x < 84 and y < 18:
-                c = rgb('7fa0b4') if k != 3 else rgb('5c7c90')    # a newer sheet
-            d.point((x, y), fill=c)
-    d.rectangle([1, 28, 126, 29], fill=TIN_LO); d.line([(1, 30), (126, 30)], fill=SHACK_DK)
-    bar(d, 96, 0, 103, 10, STONE_LO, STONE, STONE_DK)             # a stovepipe
-    d.rectangle([94, 0, 105, 1], fill=STONE_DK)
-    # ---- the fascia: the oyster board, a sushi tab, glass floats -----------------------
-    d.rectangle([6, 31, 121, 46], fill=SHACK_LO)
-    bar(d, 10, 31, 50, 46, PAPER, WHITE, PAPER_LO)
-    d.rectangle([10, 31, 50, 46], outline=SHACK_DK)
-    kana(d, ['ka', 'ki'], 15, 32, VERM, 2)
-    d.rectangle([56, 34, 90, 44], fill=NAVY); d.line([(56, 34), (90, 34)], fill=rgb('3a5fb0'))
-    kana(d, ['ya', 'ki'], 66, 36, WHITE)                          # yaki: grilled
-    for i, x in enumerate((97, 106, 115)):                        # floats in nets
-        d.line([(x + 2, 31), (x + 2, 35)], fill=CREAM_DK)
-        c = (rgb('5fb8a8'), COAL, rgb('5fb8a8'))[i]
-        d.ellipse([x - 1, 35, x + 5, 41], fill=c); d.point((x, 36), fill=WHITE)
-        d.line([(x - 1, 38), (x + 5, 38)], fill=SHACK_DK)
-    # ---- the body: grey weathered boards ------------------------------------------------
+    px = im.load()
+    # ---- the roof, seen from above: corrugated tin, patched and rusting ----
+    for y in range(9, 29):
+        for x in range(2, 126):
+            k = (x - 2) % 4
+            c = MB_TIN_HI if k == 0 else MB_TIN_LO if k == 3 else MB_TIN
+            if k in (1, 2) and speck((x - 2) // 4, y // 4, 4) < 9 and speck(x, y, 3) < 80:
+                c = MB_VERM_LO                                    # rust
+            if 58 <= x < 82 and y < 19:
+                c = MB_WHITE_LO if k == 0 else MB_GREY_LO if k == 3 else MB_GREY   # a newer sheet
+            px[x, y] = c
+    d.rectangle([2, 6, 125, 8], fill=MB_GREY); d.rectangle([2, 6, 125, 6], fill=MB_WHITE_LO)          # the ridge cap
+    d.rectangle([2, 8, 125, 8], fill=MB_GREY_LO)
+    d.rectangle([58, 19, 81, 19], fill=MB_TIN_DK); d.rectangle([82, 9, 82, 19], fill=MB_TIN_DK)        # the sheet's shade
+    d.rectangle([2, 27, 125, 28], fill=MB_TIN_DK)                 # the eave
+    d.rectangle([6, 29, 121, 29], fill=MB_INK)
+    d.rectangle([104, 9, 107, 14], fill=MB_TIN_DK)                # the stovepipe's shade, the pipe, its smoke
+    d.rectangle([96, 3, 103, 13], fill=MB_GREY); d.rectangle([96, 3, 96, 13], fill=MB_WHITE_LO)
+    d.rectangle([102, 3, 103, 13], fill=MB_GREY_LO); d.rectangle([94, 2, 105, 3], fill=MB_GREY_LO)
+    d.rectangle([94, 2, 105, 2], fill=MB_GREY)
+    for x0, y0, x1, y1 in ((106, 2, 111, 4), (110, 0, 116, 2), (115, 2, 120, 3)):                    # opaque, stepped
+        d.rectangle([x0, y0, x1, y1], fill=MB_WHITE); d.rectangle([x0, y1, x1, y1], fill=MB_WHITE_LO)
+    # ---- the fascia: the oyster board, a tab, glass floats ----
+    d.rectangle([6, 30, 121, 46], fill=MB_BOARD_LO); d.rectangle([6, 30, 121, 31], fill=MB_DARK)
+    d.rectangle([9, 31, 51, 46], fill=MB_DARK)
+    d.rectangle([10, 32, 50, 45], fill=MB_PAPER); d.rectangle([10, 32, 50, 32], fill=MB_WHITE)
+    hl.text(im, 17, 33, 'カ', MB_VERM_LO); hl.text(im, 33, 33, 'キ', MB_VERM_LO)
+    d.rectangle([56, 33, 90, 45], fill=MB_BLUE); d.rectangle([56, 33, 90, 33], fill=MB_BLUE_HI)
+    hl.text(im, 62, 34, 'ヤ', MB_WHITE); hl.text(im, 75, 34, 'キ', MB_WHITE)
+    for i, x in enumerate((100, 109, 118)):                       # floats in nets
+        d.rectangle([x - 1, 32, x - 1, 35], fill=MB_PAPER)
+        if i == 1:
+            mb_float(px, x, 40, MB_EMBER, MB_SKIN, MB_VERM_LO)
+        else:
+            mb_float(px, x, 40)
+    # ---- the body: grey weathered boards ----
     for x in range(6, 122):
         for y in range(47, 90):
             k = (x - 6) % 7
-            c = SHACK_HI if k == 0 else (SHACK_DK if k == 6 else (SHACK if h3(x // 7, y, 2) > 30 else SHACK_LO))
-            d.point((x, y), fill=c)
-    d.rectangle([114, 47, 121, 90], fill=SHACK_LO)
-    # the open counter (cells 0-2): the cook, the grill, oysters on the coals
-    d.rectangle([9, 49, 86, 74], fill=rgb('3a2c2c'))
-    d.rectangle([9, 49, 86, 51], fill=WARM)
-    for x in (22, 46, 70):                                        # bare bulbs
-        d.line([(x, 49), (x, 53)], fill=INK); d.rectangle([x - 1, 54, x + 1, 56], fill=WARM)
-    d.rectangle([52, 56, 62, 68], fill=rgb('e8b99a'))             # the cook: a headband, an apron
-    d.rectangle([52, 54, 62, 56], fill=WHITE); d.point((55, 61), fill=INK); d.point((59, 61), fill=INK)
-    d.rectangle([49, 66, 65, 72], fill=NAVY)
-    d.line([(65, 67), (72, 70)], fill=rgb('e8b99a'), width=2)
-    coals(d, 12, 70, 44, 73)
-    d.line([(12, 69), (44, 69)], fill=STONE_DK)
+            c = MB_BOARD_HI if k == 0 else MB_BOARD_LO if k == 6 else MB_BOARD
+            if k in (2, 3) and speck((x - 6) // 7, y // 5, 2) < 18:
+                c = MB_BOARD_LO                                   # the grain, opened by the weather
+            px[x, y] = c
+    for x in range(115, 122):
+        for y in range(47, 90):
+            px[x, y] = MB_BOARD_LO if px[x, y] != MB_BOARD_LO else MB_DARK
+    # the open counter (cells 0-2): three dim lamps, the cook, the grill, oysters over the coals
+    d.rectangle([8, 48, 87, 74], fill=MB_INK)
+    d.rectangle([9, 49, 86, 73], fill=MB_DARK)
+    for x in (22, 46, 70):
+        d.rectangle([x, 49, x, 52], fill=MB_INK)
+        d.rectangle([x - 2, 53, x + 2, 54], fill=MB_GOLD); d.rectangle([x - 1, 55, x + 1, 55], fill=MB_GOLD)
+        d.point((x, 54), fill=MB_GOLD_HI)
+    d.rectangle([52, 54, 62, 56], fill=MB_WHITE)                  # the cook: a headband, an apron
+    d.rectangle([52, 57, 62, 66], fill=MB_SKIN); d.point((55, 61), fill=MB_INK); d.point((59, 61), fill=MB_INK)
+    d.rectangle([49, 66, 65, 72], fill=MB_BLUE); d.rectangle([49, 66, 49, 72], fill=MB_BLUE_HI)
+    d.rectangle([66, 67, 69, 68], fill=MB_SKIN); d.rectangle([69, 69, 72, 70], fill=MB_SKIN)
+    d.rectangle([12, 69, 44, 69], fill=MB_GREY_LO)                # the mesh
+    for y in range(70, 74):                                       # the coal bed
+        for x in range(12, 45):
+            k = speck(x, y, 8)
+            px[x, y] = MB_EMBER if k < 22 else MB_VERM_LO if k < 55 else MB_INK
     for x in (14, 22, 30, 38):
         oyster(d, x, 66)
+    for x0, y0 in ((17, 61), (33, 59), (26, 56)):                 # their steam, opaque and stepped
+        d.rectangle([x0, y0, x0 + 2, y0], fill=MB_GREY); d.rectangle([x0 + 2, y0 - 2, x0 + 3, y0 - 1], fill=MB_GREY)
     for x in (70, 78):                                            # plates of them, opened, at the east end
-        d.rectangle([x - 1, 72, x + 6, 72], fill=WHITE)
+        d.rectangle([x - 1, 72, x + 6, 72], fill=MB_WHITE)
         oyster(d, x, 69)
-    d.rectangle([7, 74, 88, 77], fill=WOOD); d.line([(7, 74), (88, 74)], fill=rgb('d2a58c'))   # the counter
-    d.line([(7, 77), (88, 77)], fill=WOOD_DK)
-    d.rectangle([12, 79, 40, 89], fill=NAVY)                      # a banner on its front: a white fish
-    d.polygon([(18, 84), (24, 81), (32, 84), (24, 87)], fill=WHITE)
-    d.polygon([(32, 84), (36, 81), (36, 87)], fill=WHITE); d.point((21, 83), fill=NAVY)
+    d.rectangle([7, 74, 88, 77], fill=MB_DECK[2]); d.rectangle([7, 74, 88, 74], fill=MB_BOARD_HI)      # the counter
+    d.rectangle([7, 77, 88, 77], fill=MB_BOARD_LO)
+    d.rectangle([12, 79, 40, 89], fill=MB_BLUE); d.rectangle([12, 79, 40, 79], fill=MB_BLUE_HI)        # a banner: a white fish
+    for y, a, b in ((82, 21, 27), (83, 18, 30), (84, 17, 32), (85, 18, 30), (86, 21, 27)):
+        d.rectangle([a, y, b, y], fill=MB_WHITE)
+    for y, a in ((81, 35), (82, 34), (83, 33), (84, 32), (85, 33), (86, 34), (87, 35)):
+        d.rectangle([a, y, 36, y], fill=MB_WHITE)
+    d.point((20, 83), fill=MB_BLUE)
     for x0 in (46, 60, 74):                                       # crates of shells
-        bar(d, x0, 81, x0 + 11, 89, rgb('4f8ab8'), rgb('7fb2e6'), rgb('35608a'))
-        d.line([(x0, 85), (x0 + 11, 85)], fill=rgb('35608a'))
+        d.rectangle([x0, 81, x0 + 11, 89], fill=MB_BLUE); d.rectangle([x0, 81, x0 + 11, 81], fill=MB_BLUE_HI)
+        d.rectangle([x0, 81, x0, 89], fill=MB_BLUE_HI); d.rectangle([x0 + 1, 85, x0 + 11, 85], fill=MB_INK)
+        d.rectangle([x0 + 11, 82, x0 + 11, 89], fill=MB_INK)
         for x in range(x0 + 1, x0 + 10, 3):
-            d.point((x, 80), fill=rgb('a9aeb2')); d.point((x + 1, 79 + x % 2), fill=PAPER)
-    # the door (cell 3): timber, a short blue noren with a wave
-    d.rectangle([94, 50, 117, 90], fill=SHACK_DK)
-    bar(d, 95, 51, 105, 90, WOOD_LO, WOOD, WOOD_DK); bar(d, 106, 51, 116, 90, WOOD_LO, WOOD, WOOD_DK)
-    d.rectangle([97, 60, 103, 72], fill=WARM); d.rectangle([108, 60, 114, 72], fill=WARM)
-    d.rectangle([93, 49, 118, 58], fill=SEA_BLUE); d.line([(93, 49), (118, 49)], fill=SEA_HI)
+            d.point((x, 80), fill=MB_GREY); d.point((x + 1, 79 + x % 2), fill=MB_WHITE)
+    # the door (cell 3): timber leaves glazed dark, a short blue noren with a wave
+    d.rectangle([94, 49, 117, 90], fill=MB_INK)
+    for x0 in (95, 106):
+        d.rectangle([x0, 51, x0 + 10, 90], fill=MB_DECK[2]); d.rectangle([x0, 51, x0, 90], fill=MB_BOARD_HI)
+        d.rectangle([x0 + 10, 51, x0 + 10, 90], fill=MB_BOARD_LO)
+        dark_pane(d, x0 + 2, 60, x0 + 8, 74, 6)
+        d.rectangle([x0 + 2, 78, x0 + 8, 86], fill=MB_BOARD_LO)
+    d.rectangle([93, 49, 118, 58], fill=MB_BLUE); d.rectangle([93, 49, 118, 49], fill=MB_BLUE_HI)
     for x in (101, 110):
-        d.line([(x, 49), (x, 59)], fill=SEA_DK)
+        d.rectangle([x, 50, x, 59], fill=MB_INK)
     for x in range(94, 118):
-        d.point((x, 54 + round(1.2 * math.sin(x / 2.0))), fill=WHITE)
-    d.rectangle([4, 90, 123, 93], fill=ASH_LO); d.line([(4, 90), (123, 90)], fill=ASH_HI)
-    outline(im)
-    puff(im, 18, 60, 3, a=90); puff(im, 34, 58, 4, a=80); puff(im, 99, -1, 3, a=120)
+        if x not in (101, 110):
+            px[x, 53 + MB_WAVE[x % 8]] = MB_WHITE
+    mb_step(d, 4, 123, 90)
+    hl.outline(im)
     return im
 
 
@@ -2542,28 +2735,31 @@ def andon_lamp():
 
 
 def bay_lamp():
-    """The bay front's lamp: a tarred timber pile, rope-bound, a ship's copper
-    lantern hung from an iron bracket, a glass float at its foot."""
+    """The bay front's lamp, 1x2: a tarred timber pile with a rope whipping, a ship's lantern in dim gold hung
+    from an iron bracket, a glass float at its foot; its shade on the ground."""
     im, d = canvas(1, 2)                 # 32 x 64
-    bar(d, 12, 12, 17, 60, WOOD_LO, WOOD, WOOD_DK)
-    d.line([(13, 12), (13, 60)], fill=rgb('75564a'))
-    d.rectangle([11, 10, 18, 12], fill=WOOD_DK); d.line([(11, 10), (18, 10)], fill=WOOD_LO)
-    for y in (40, 42, 44):                                        # a rope whipping
-        d.line([(11, y), (18, y)], fill=PAPER_LO); d.point((11, y), fill=PAPER)
-    d.line([(11, 41), (18, 41)], fill=rgb('8a7a66')); d.line([(11, 43), (18, 43)], fill=rgb('8a7a66'))
-    d.line([(18, 15), (28, 15)], fill=SOOT); d.line([(18, 16), (28, 16)], fill=SOOT)       # the bracket
-    d.line([(18, 23), (24, 17)], fill=SOOT)
-    d.line([(26, 17), (26, 19)], fill=SOOT)
-    d.rectangle([22, 20, 30, 21], fill=CU_LO); d.line([(22, 20), (30, 20)], fill=CU)       # the lantern
-    d.rectangle([23, 22, 29, 31], fill=WARM)
-    d.line([(23, 22), (23, 31)], fill=WHITE); d.line([(29, 22), (29, 31)], fill=LIT)
-    d.line([(26, 22), (26, 31)], fill=CU_DK); d.line([(23, 26), (29, 26)], fill=CU_DK)
-    d.rectangle([22, 32, 30, 33], fill=CU_LO); d.point((26, 34), fill=CU_DK)
-    d.ellipse([19, 53, 27, 61], fill=rgb('5fb8a8')); d.arc([19, 53, 27, 61], 160, 290, fill=WHITE)   # a glass float
-    d.line([(19, 57), (27, 57)], fill=SHACK_DK); d.line([(23, 53), (23, 61)], fill=SHACK_DK)
-    d.rectangle([9, 60, 20, 61], fill=ASH_LO)
-    outline(im)
-    return grounded(im, [(6, 57, 30, 63)])
+    px = im.load()
+    d.rectangle([12, 12, 17, 60], fill=MB_HALL_DK)                # the pile
+    d.rectangle([12, 12, 13, 60], fill=MB_PILE); d.rectangle([17, 12, 17, 60], fill=MB_DARK)
+    for y in range(16, 58, 9):
+        d.point((15, y), fill=MB_DARK); d.point((14, y + 4), fill=MB_PILE)   # the grain
+    d.rectangle([11, 10, 18, 11], fill=MB_HALL_DK); d.rectangle([11, 10, 18, 10], fill=MB_PILE)
+    for y in range(40, 45):                                       # a rope whipping
+        d.rectangle([11, y, 18, y], fill=MB_PAPER if y % 2 == 0 else MB_PAPER_LO)
+        d.point((18, y), fill=MB_PAPER_LO)
+    d.rectangle([18, 15, 28, 16], fill=MB_DARK)                   # the bracket and its brace
+    for k in range(6):
+        d.point((18 + k, 22 - k), fill=MB_DARK); d.point((19 + k, 22 - k), fill=MB_DARK)
+    d.rectangle([26, 17, 26, 19], fill=MB_DARK)
+    d.rectangle([22, 20, 30, 21], fill=MB_HALL_DK); d.rectangle([22, 20, 30, 20], fill=MB_PILE)        # the lantern
+    d.rectangle([23, 22, 29, 31], fill=MB_GOLD)
+    d.rectangle([29, 22, 29, 31], fill=MB_GOLD_LO); d.rectangle([23, 31, 29, 31], fill=MB_GOLD_LO)
+    d.rectangle([26, 22, 26, 31], fill=MB_HALL_DK); d.rectangle([23, 26, 29, 26], fill=MB_HALL_DK)
+    d.rectangle([24, 23, 25, 25], fill=MB_GOLD_HI)                # its flame, behind the glass
+    d.rectangle([22, 32, 30, 33], fill=MB_HALL_DK); d.rectangle([22, 32, 30, 32], fill=MB_PILE)
+    d.point((26, 34), fill=MB_DARK)
+    mb_float(px, 24, 57)                                          # a glass float at its foot
+    return on_shade(im, 18, 58, 12)
 
 
 # ==============================================================================
@@ -3371,31 +3567,31 @@ PIECES = [
      'zig-zagging up through the wood from a red gate at the foot. Its foot is bushes and boulders, not a '
      'straight edge. Stand it on the north edge of the room: every row but the top is solid.'),
     ('sendai-godaido_0_0', godaido, (4, 4), MB, dict(solid=rows(4, 2, 3)),
-     "Godaido hall on its islet: the bay's own pale banded tuff (as matsushima-islet), scrub, pines and a "
-     'sea cave; a weathered timber hall with a railed veranda under a grey pyramid roof and a gilt jewel, '
-     'on a low cut-stone terrace. Stands in the WATER. At the west edge of its bottom row a cut-stone quay '
+     "Godaido hall on its islet: the bay's grey-white rock in upright facets, scrub, pines and a sea cave; a "
+     'weathered timber hall with a railed veranda under a pyramid roof of dark tile seen from above and a gilt '
+     'jewel, on a low cut-stone terrace. Stands in the WATER. At the west edge of its bottom row a cut-stone quay '
      'level with the bridge deck, two tall vermilion newel posts with black caps, and stone steps up the '
      'rock to the terrace: sendai-red-bridge arrives there. Scenery: the islet is solid.'),
     ('sendai-red-bridge_0_0', red_bridge, (2, 1), MB, dict(layer='flat', walk=[[0, 0], [1, 0]]),
-     "Godaido's vermilion bridge, flat and walked on, tiling east-west over water: black-capped posts, "
-     'planks with gaps the sea shows through.'),
+     "Godaido's vermilion bridge, flat and walked on, tiling east-west over water: boards laid across in the "
+     "boardwalk's timber between two vermilion rails with black-capped posts."),
     ('sendai-red-bridge-head_0_0', red_bridge_head, (1, 1), MB, dict(layer='flat', walk=[[0, 0]]),
-     "The bridge's first cell, at the boardwalk (its west end): the same planks and rails between two "
+     "The bridge's first cell, at the boardwalk (its west end): the same boards and rails between two "
      'stout newel posts with black caps and gilt jewels, on a stone sill.'),
     ('sendai-cruise-booth_0_0', cruise_booth, (3, 3), MB, dict(
         solid=rows(3, 1, 2), lit=[[1.0, 1.8, WARM_HEX, 1.0], [1.5, 0.3, COOL_HEX, 1.2, 0.3]]),
-     'The bay cruise ticket booth: white boards with a blue wave band, a blue hipped roof and a CRUISE '
-     'board, a lit window with a clerk in a cap, a timetable with a boat on it, a life ring. A booth: '
-     'talk at the window from the south, no door.'),
+     'The bay cruise ticket booth: white boards with a blue wave band, a blue ribbed hipped roof seen from '
+     'above and a CRUISE board, a hatch of dark glass with a clerk in a cap under a dim lamp, a timetable '
+     'with a boat on it, a life ring. A booth: talk at the window from the south, no door.'),
     ('sendai-oyster-shack_0_0', oyster_shack, (4, 3), MB, dict(
         door=[[3, 2]], solid=rows(4, 1, 2),
         lit=[[1.5, 1.9, WARM_HEX, 1.2], [0.9, 2.25, COAL_HEX, 0.8, 0.6], [3.3, 2.0, WARM_HEX, 0.5]]),
-     'A grilled-oyster shack: grey weathered boards under a patched tin roof, a board reading kaki '
-     '(oyster) in kana and a tab reading yaki (grilled), glass floats; an open counter with bare bulbs, a '
-     'cook, oysters steaming over charcoal and plates of opened ones; crates of shells; a door under a '
-     'blue noren (east cell).'),
+     'A grilled-oyster shack: grey weathered boards under a patched tin roof seen from above, a board reading '
+     'kaki (oyster) in kana and a tab reading yaki (grilled), glass floats; an open counter in the dark under '
+     'three dim lamps, a cook, oysters steaming over charcoal and plates of opened ones; crates of shells; a '
+     'door of dark glass under a blue noren (east cell).'),
     ('sendai-bay-lamp-post_0_0', bay_lamp, (1, 2), MB, dict(solid=[[0, 1]]),
-     "The bay front's lamp: a tarred timber pile with a rope whipping, a ship's copper lantern hung from "
+     "The bay front's lamp: a tarred timber pile with a rope whipping, a ship's lantern in dim gold hung from "
      'an iron bracket, a glass float at its foot. Its key holds `lamp-post`, so DayNight gives it the lamp halo.'),
 ]
 FAMILIES = [
