@@ -231,9 +231,11 @@ the board) and sits detached, north-north-east of Tokyo, in `devhouse.world`.
 - **Nobody under a roof**: the generator makes every building solid over its roof rows too (`building()` /
   `house()`), and the cedar groves and the walled compounds are solid throughout. The south wall stands a row
   back from the lane so its gate's roof is over the verge, not over the lane.
-- **Art**: `tools/generate_sendai_art.py` (needs Pillow; `--preview out.png`) draws everything above in the
-  `generate_hokkaido.py` style (it imports that file's palette and helpers): half size, pixel-doubled, 1px
-  ink outline. The earthen wall is 1x2 and tiles side by side; the gate is 4x3 with a two-cell gateway and
+- **Art**: `tools/generate_sendai_art.py` (needs Pillow; `--preview out.png`) draws everything above, half
+  size, pixel-doubled, with a 1px ink outline. The landmarks (Masamune, the gate, the earthen wall, the kiln
+  house and the casks; #324), the trees and the pub are in the house look (`generators-and-checks.md`);
+  Zuihoden and the Matsushima pieces are still in the `generate_hokkaido.py` style. The wall's `coping`,
+  `plaster` and `footing` are the courses `generate_kansai_art.py` imports for Himeji. The earthen wall is 1x2 and tiles side by side; the gate is 4x3 with a two-cell gateway and
   wing walls that meet the wall's coping.
 - **Build order**: `generate_sendai_art.py`, `make_prefabs.py`, `generate_sendai.py`, `generate_konbinis.py
   Sendai`, `generate_stations.py`, `config_to_tiled.py Sendai SendaiStation KonbiniSendai1`, `play.js lint`

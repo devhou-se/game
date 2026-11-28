@@ -353,6 +353,13 @@ Sendai's distillery-yard pieces in `tools/generate_sendai_town_art.py` (the stil
 maple and Yamadera; #344, part of #339) are drawn in the look with `house_look` and `generate_sendai_art`'s
 `roof_tile` / `foliage`, and held by `tools/tests/sendai-distillery-yard-art.test.js`.
 
+Five of Sendai's landmarks in `tools/generate_sendai_art.py` (the kiln house, Masamune, the samurai gate, the
+earthen wall and the casks; #324, part of #288) are drawn in the look, as the file's trees and pub are: the
+kiln's and the gate's roofs in the pack's tile seen from above, dark arched glass, lamps in dim `c6a663`.
+The wall's three courses, `coping` / `plaster` / `footing`, are the ones `generate_kansai_art.py` imports for
+Himeji's Koko-en gate wings and wall end, so those follow it. Held by `tools/tests/sendai-landmark-art.test.js`,
+which also pins the seams between the wall and the gate's wings.
+
 Sendai's seven downtown pieces in `tools/generate_sendai_town_art.py` (the two keyaki, the Jozenji bronze,
 the gyutan grill, the zunda shop, the izakaya and the mid-rise; #343, part of #288) are drawn by the recipe:
 the trees' foliage in autumn ramps that run gold or russet into green, teal, blue and purple, the roofs
