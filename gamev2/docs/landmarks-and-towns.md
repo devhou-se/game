@@ -1914,7 +1914,11 @@ and a `generate_pagodas.py` run deletes the room; whoever rebuilds runs it again
   pagoda`, as it does a shrine.
 - **Art**: `tools/generate_pagoda_art.py` (needs Pillow; `--preview out.png`) draws the 31 sprites
   (`pagoda-in-<piece>`): dark timber, vermilion posts, old gold. Seeded, so a re-run changes nothing. It and
-  the generator are in `check_generators.py`.
+  the generator are in `check_generators.py`. Every colour is one the GuttyKreum sheets use, in flat bands with
+  no blends, the outline their navy `1f1f3b` and the reds the pack's red pagoda's; the lantern and the candles
+  are the dim gold `c6a663` with a small `f3d890` core, and their glow at night is left to `Glows.js`. The ten
+  corner and side pieces (`wall`, `wall-head`, `side`, `edge`, `base`, each `-w` / `-e`) carry the void tile's
+  own `0c0c11` so they meet it with no seam (#335; `pagodas.test.js`).
 - **Doors and blog NPCs**: no dated position or district stand cell is on a door or the cell in front of it,
   and the visitor of the spot `the pagoda` stands where they did before the doors opened (Market 9,4, Park
   33,10, Fukuoka 56,27; `pagodas.test.js`).

@@ -3,7 +3,10 @@
 are built by tools/generate_pagodas.py). The GuttyKreum pagodas are exteriors
 only, so the inside is drawn here, in the manner of the other interior art
 tools: shaded pixel art with a 1px ink outline, drawn at half size (32px a
-cell) and pixel-doubled. Nothing is line art, nothing is random between runs
+cell) and pixel-doubled. The colours are the GuttyKreum sheets' only, in flat
+bands with no blends, the outline their navy; the lantern and the candles are
+the pack's dim gold with a small core, the glow at night left to Glows.js
+(#335). VOID alone is not a pack colour: it is the room's void tile. Nothing is line art, nothing is random between runs
 (every scatter is seeded) and there is no lettering, so a re-run draws the
 same pixels on any machine; a PNG whose pixels have not changed is left as it
 is on disk (zlib differs between machines, pixels do not).
@@ -45,26 +48,39 @@ from PIL import Image, ImageDraw, ImageOps
 
 C = 32      # canvas px per cell (doubled on save)
 
-INK = (30, 26, 44)
-VOID = (12, 12, 17)                                                            # office-void: the dark round the tower
-WHITE, PAPER_SH = (250, 246, 232), (190, 180, 168)
-GLOW, GLOW_HI = (255, 206, 120), (255, 240, 196)
-FLAME, FLAME_HI = (255, 170, 60), (255, 244, 190)
-LQ, LQ_HI, LQ_DK = (40, 32, 46), (86, 70, 90), (24, 18, 30)                    # black lacquer, deep shadow
-VERM, VERM_HI, VERM_DK = (186, 58, 48), (228, 104, 72), (128, 36, 46)          # vermilion posts and beams
-GOLD, GOLD_HI, GOLD_DK = (214, 164, 70), (250, 220, 130), (150, 104, 52)       # gilt
-BOARD, BOARD_ALT, BOARD_HI, BOARD_DK = (116, 80, 58), (108, 74, 56), (148, 106, 72), (76, 50, 46)
-WOOD, WOOD_HI, WOOD_DK = (96, 62, 50), (140, 96, 68), (62, 40, 42)             # dark timber
-CYP, CYP_HI, CYP_DK = (168, 124, 84), (206, 164, 112), (116, 80, 62)           # the pillar's bare cypress
-PLASTER, PLASTER_HI, PLASTER_SH = (204, 190, 160), (226, 214, 184), (166, 150, 134)
-STONE, STONE_HI, STONE_DK = (104, 100, 112), (138, 134, 144), (70, 66, 82)
-TILE, TILE_HI, TILE_DK = (188, 96, 78), (228, 138, 102), (126, 58, 62)         # roof tiles
-BRASS, BRASS_HI, BRASS_DK = (190, 150, 74), (240, 210, 130), (126, 92, 52)
-IRON, IRON_HI = (58, 56, 70), (104, 102, 118)
-SLAT, SLAT_HI = (70, 112, 84), (112, 156, 108)                                 # a window's green slats
-SKY, SKY_LO = (176, 208, 228), (214, 226, 226)
-PURPLE, PURPLE_DK = (98, 58, 120), (62, 36, 84)
-PINK, PINK_HI = (214, 120, 140), (244, 176, 184)
+def rgb(h):
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
+
+
+# Every colour but VOID is one the GuttyKreum sheets use (art-source/GuttyKreum; pagodas.test.js checks it).
+INK = rgb('1f1f3b')                      # the temple sheets' outline navy, as on the pagodas outside
+VOID = (12, 12, 17)                      # office-void, the room's own tile: the dark round the tower (not a pack colour)
+SHADE = rgb('080d16')                    # what a thing throws on the floor, with alpha; the dark under a floor
+DAY, DAY_SH = rgb('e6d6cd'), rgb('d7d0ba')                                        # daylight at the door, and further out
+WHITE, PAPER_SH = rgb('fafcfd'), rgb('be9e8c')
+LAMP, LAMP_SH, LAMP_HI = rgb('c6a663'), rgb('a7843b'), rgb('f3d890')              # a pane: the pack's dim gold; its small core
+FLAME, FLAME_HI = rgb('c6a663'), rgb('f3d890')
+LQ, LQ_HI, LQ_DK = rgb('2a2636'), rgb('524b59'), rgb('171831')                    # black lacquer, deep shadow
+VERM, VERM_HI, VERM_DK = rgb('d16b56'), rgb('e78d7b'), rgb('aa4d31')              # vermilion: the red pagodas' outside
+WINE = rgb('5b283b')                                                              # the ground behind the thousand Buddhas
+GOLD, GOLD_HI, GOLD_DK = rgb('c6a663'), rgb('e3c587'), rgb('a7843b')              # gilt
+BOARD, BOARD_ALT, BOARD_HI, BOARD_DK = rgb('6d483b'), rgb('68422d'), rgb('85553e'), rgb('4d3326')
+GRAIN = rgb('5a3827')
+WOOD, WOOD_HI, WOOD_DK = rgb('5a3827'), rgb('7f513b'), rgb('3f210f')              # dark timber
+CYP, CYP_HI, CYP_DK = rgb('c6aa71'), rgb('e3c587'), rgb('a7843b')                 # the pillar's bare cypress
+CYP_GRAIN, CYP_FOOT = rgb('b2a168'), rgb('4d3326')
+PLASTER, PLASTER_HI, PLASTER_SH = rgb('d7d0ba'), rgb('e6d6cd'), rgb('c2ac9e')
+STONE, STONE_HI, STONE_DK = rgb('655d6d'), rgb('848295'), rgb('4c4754')
+TILE, TILE_HI, TILE_DK = rgb('d16b56'), rgb('e78d7b'), rgb('aa4d31')              # roof tiles
+BRASS, BRASS_HI, BRASS_DK = rgb('c6aa71'), rgb('e3c587'), rgb('86624c')
+IRON, IRON_HI = rgb('3c3a4c'), rgb('5f6177')
+SLAT, SLAT_HI = rgb('506b6b'), rgb('6c8e7f')                                      # a window's green slats
+SKY, SKY_LO = rgb('bfd2db'), rgb('dae2e4')
+FAR, FAR_DK, NEAR = rgb('848295'), rgb('5f6177'), rgb('8e7366')                   # the roofs through the window
+PURPLE, PURPLE_DK = rgb('5c527d'), rgb('3f3651')
+PINK, PINK_HI = rgb('bb6479'), rgb('ff9b92')
+# a sutra chest: its wood, the light along its lid
+CHESTS = ((rgb('85553e'), rgb('aa775f')), (rgb('71412a'), rgb('85553e')), (rgb('86624f'), rgb('b07c63')))
 
 
 def new(w, h, fill=(0, 0, 0, 0)):
@@ -74,10 +90,6 @@ def new(w, h, fill=(0, 0, 0, 0)):
 
 def box(d, x0, y0, x1, y1, fill, outline=INK):
     d.rectangle([x0, y0, x1, y1], fill=fill, outline=outline)
-
-
-def mix(a, b, t):
-    return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
 
 
 def bar(d, x0, y0, x1, y1, base, hi, dk):
@@ -99,7 +111,7 @@ def post(d, x0, y0, x1, y1, base, hi, dk):
 
 
 def shadow(d, x0, y0, x1, y1, a=90):
-    d.ellipse([x0, y0, x1, y1], fill=(0, 0, 0, a))
+    d.ellipse([x0, y0, x1, y1], fill=SHADE + (a,))
 
 
 def stud(d, x, y):
@@ -132,7 +144,7 @@ def _boards(d, x0, y0, x1, y1, seed):
         for _ in range(2):
             gx, gy = x0 + rnd.randrange(x1 - x0 + 1), y + 3 + rnd.randrange(4)
             if gy <= y1:
-                d.line([gx, gy, min(gx + 3, x1), gy], fill=mix(BOARD, BOARD_DK, 0.5))       # grain
+                d.line([gx, gy, min(gx + 3, x1), gy], fill=GRAIN)       # grain
 
 
 def board(seed):
@@ -173,7 +185,7 @@ def hatch():
 def _wall_head(d, x0, x1):
     """The back wall's upper row over x0..x1: the dark under the floor above, the
     vermilion beam with its gilt nails, plaster between posts a cell apart."""
-    d.rectangle([x0, 0, x1, 3], fill=LQ_DK)
+    d.rectangle([x0, 0, x1, 3], fill=SHADE)
     d.line([x0, 3, x1, 3], fill=INK)
     d.rectangle([x0, 10, x1, 31], fill=PLASTER)
     d.line([x0, 10, x1, 10], fill=PLASTER_SH)
@@ -239,7 +251,7 @@ def wall_head_w():
     im, d = new(C, C)
     _wall_head(d, 20, 31)
     _corner(d, 10, 31)
-    d.rectangle([20, 0, 31, 3], fill=LQ_DK)
+    d.rectangle([20, 0, 31, 3], fill=SHADE)
     bar(d, 20, 4, 31, 9, VERM, VERM_HI, VERM_DK)
     d.line([20, 0, 20, 9], fill=INK)
     stud(d, 24, 5)
@@ -277,7 +289,7 @@ def _edge(d, x0, x1, seed=0):
     d.line([x0, 2, x1, 2], fill=BOARD)
     bar(d, x0, 3, x1, 12, VERM, VERM_HI, VERM_DK)
     for y in range(13, 32):
-        d.line([x0, y, x1, y], fill=mix(WOOD_DK, LQ_DK, min(1, (y - 13) / 12)))
+        d.line([x0, y, x1, y], fill=WOOD_DK if y < 17 else LQ if y < 22 else LQ_DK if y < 27 else SHADE)
     d.line([x0, 13, x1, 13], fill=INK)
     for x in range(x0 + 2 - (x0 % 8), x1, 8):                    # rafter ends, painted white
         if x >= x0 and x + 3 <= x1:
@@ -338,9 +350,9 @@ def threshold():
     im, d = new(C, C)
     _base(d, 0, 31)
     for y in range(0, 32):
-        d.line([4, y, 27, y], fill=mix((236, 214, 170), (255, 248, 226), y / 31))
+        d.line([4, y, 27, y], fill=DAY_SH if y < 6 else DAY if y < 14 else WHITE)
     for y in (10, 21):                                           # the steps down
-        d.line([4, y, 27, y], fill=(214, 190, 150))
+        d.line([4, y, 27, y], fill=PLASTER_SH)
     for x in (1, 28):                                            # the door posts, the leaves folded back
         post(d, x, 0, x + 2, 31, VERM, VERM_HI, VERM_DK)
     for x in (4, 25):
@@ -356,7 +368,7 @@ def doorlight():
     for y in range(8, 64):
         t = (y - 8) / 55
         half = round(6 + 8 * t)
-        d.line([16 - half, y, 15 + half, y], fill=(255, 228, 170, round(12 + 44 * t)))
+        d.line([16 - half, y, 15 + half, y], fill=DAY + (round(12 + 44 * t),))
     return im
 
 
@@ -491,7 +503,7 @@ def _grain(d, x0, y0, x1, y1, seed):
     rnd = random.Random(seed)
     for _ in range((y1 - y0) // 5):
         x, y = rnd.randrange(x0 + 2, x1 - 3), rnd.randrange(y0, y1 - 8)
-        d.line([x, y, x, y + rnd.randrange(4, 9)], fill=mix(CYP, CYP_DK, 0.45))
+        d.line([x, y, x, y + rnd.randrange(4, 9)], fill=CYP_GRAIN)
 
 
 def _shaft(im, x0, y0, x1, y1, seed):
@@ -499,13 +511,10 @@ def _shaft(im, x0, y0, x1, y1, seed):
     d = ImageDraw.Draw(im)
     d.rectangle([x0, y0, x1, y1], fill=CYP)
     d.rectangle([x0 + 1, y0, x0 + 3, y1], fill=CYP_HI)
-    d.rectangle([x0 + 4, y0, x0 + 4, y1], fill=mix(CYP, CYP_HI, 0.5))
     d.rectangle([x1 - 4, y0, x1 - 1, y1], fill=CYP_DK)
     _grain(d, x0 + 4, y0, x1 - 4, y1, seed)
-    for y in range(y0, min(y1, y0 + 10)):                        # it goes on up, into the dark
-        t = 1 - (y - y0) / 10
-        for x in range(x0, x1 + 1):
-            d.point((x, y), fill=mix(im.getpixel((x, y))[:3], LQ_DK, 0.7 * t))
+    for i, col in enumerate((WOOD_DK, WOOD, BRASS_DK)):         # it goes on up, into the dark
+        d.rectangle([x0, y0 + 3 * i, x1, min(y1, y0 + 3 * i + 2)], fill=col)
     d.line([x0, y0, x0, y1], fill=INK)
     d.line([x1, y0, x1, y1], fill=INK)
 
@@ -514,7 +523,7 @@ def pillar():
     """The heart pillar where it passes a floor: it touches nothing, so there
     is a gap in the boards all round it. An iron band, a gilt one."""
     im, d = new(C, 3 * C)
-    d.ellipse([2, 80, 29, 95], fill=VOID, outline=INK)           # the gap in the floor
+    d.ellipse([2, 80, 29, 95], fill=SHADE, outline=INK)           # the gap in the floor
     d.arc([3, 81, 28, 94], 200, 340, fill=BOARD_DK)
     _shaft(im, 8, 0, 23, 89, 1)
     d.rectangle([8, 54, 23, 58], fill=IRON)
@@ -522,7 +531,7 @@ def pillar():
     d.rectangle([8, 54, 23, 58], outline=INK)
     box(d, 8, 30, 23, 33, GOLD_DK)
     d.line([9, 31, 14, 31], fill=GOLD_HI)
-    d.rectangle([8, 86, 23, 89], fill=mix(CYP_DK, LQ_DK, 0.6))   # its foot goes down into the dark
+    d.rectangle([8, 86, 23, 89], fill=CYP_FOOT)   # its foot goes down into the dark
     d.line([8, 86, 8, 89], fill=INK)
     d.line([23, 86, 23, 89], fill=INK)
     return im
@@ -556,7 +565,7 @@ def shumidan():
     d.polygon([(14, 62), (w - 15, 62), (w - 7, 70), (w - 7, 88), (6, 88), (6, 70)], fill=LQ, outline=INK)    # the dais
     d.polygon([(16, 60), (w - 17, 60), (w - 9, 68), (8, 68)], fill=VERM_DK, outline=INK)                      # its top
     d.line([18, 61, w - 19, 61], fill=VERM)
-    bar(d, 6, 68, w - 7, 72, GOLD_DK, GOLD, mix(GOLD_DK, INK, 0.4))
+    bar(d, 6, 68, w - 7, 72, GOLD_DK, GOLD, BRASS_DK)
     for x in range(12, w - 14, 12):                                                                           # panels
         d.rectangle([x, 75, x + 8, 84], fill=LQ_DK, outline=LQ_HI)
         d.point((x + 4, 79), fill=GOLD)
@@ -631,9 +640,10 @@ def toro_hang():
     d.polygon([(15, 14), (16, 14), (26, 23), (5, 23)], fill=IRON, outline=INK)                # its roof
     d.line([15, 16, 9, 22], fill=IRON_HI)
     d.rectangle([14, 12, 17, 14], fill=BRASS, outline=INK)
-    box(d, 9, 24, 22, 40, GLOW_HI)
-    for y in range(25, 40):
-        d.line([10, y, 21, y], fill=mix(GLOW_HI, GLOW, min(1, abs(y - 32) / 8)))
+    box(d, 9, 24, 22, 40, LAMP)
+    for y0 in (25, 37):
+        d.rectangle([10, y0, 21, y0 + 2], fill=LAMP_SH)
+    d.rectangle([13, 29, 18, 35], fill=LAMP_HI)
     for x in (13, 18):                                                                         # the cage's bars
         d.line([x, 25, x, 39], fill=IRON)
     d.line([10, 32, 21, 32], fill=IRON)
@@ -666,9 +676,9 @@ def kyozo():
             cw, ch = rnd.choice((9, 10, 12)), rnd.choice((9, 11, 13))
             if x + cw > w - 6:
                 break
-            col = rnd.choice(((132, 92, 62), (112, 76, 58), (150, 108, 70)))
+            col, hi = rnd.choice(CHESTS)
             box(d, x, y - ch, x + cw, y - 1, col)
-            d.line([x + 1, y - ch + 1, x + cw - 1, y - ch + 1], fill=mix(col, WHITE, 0.25))
+            d.line([x + 1, y - ch + 1, x + cw - 1, y - ch + 1], fill=hi)
             d.line([x + cw // 2, y - ch, x + cw // 2, y - 1], fill=VERM)                      # the cord
             d.line([x + 1, y - ch // 2 - 1, x + cw - 1, y - ch // 2 - 1], fill=VERM_DK)
             d.rectangle([x + 2, y - ch + 3, x + 4, y - 3], fill=WHITE)                        # the label
@@ -688,13 +698,13 @@ def senbutsu():
     w = 2 * C
     im, d = new(w, 2 * C)
     box(d, 2, 5, w - 3, 59, VERM_DK)
-    d.rectangle([4, 7, w - 5, 57], fill=(70, 24, 36))
+    d.rectangle([4, 7, w - 5, 57], fill=WINE)
     for row, y in enumerate(range(9, 54, 7)):
         for x in range(6 + (3 if row % 2 else 0), w - 9, 6):
-            col = rnd.choice((GOLD, GOLD, GOLD_HI, GOLD_DK))
+            col, sh = rnd.choice(((GOLD, GOLD_DK), (GOLD, GOLD_DK), (GOLD_HI, GOLD), (GOLD_DK, BRASS_DK)))
             d.point((x + 1, y), fill=col)                                                      # head
             d.rectangle([x, y + 1, x + 2, y + 3], fill=col)                                    # robes
-            d.point((x + 1, y + 2), fill=mix(col, INK, 0.45))
+            d.point((x + 1, y + 2), fill=sh)
             d.line([x - 1, y + 4, x + 3, y + 4], fill=GOLD_DK)                                 # its shelf
     d.rectangle([2, 5, w - 3, 59], outline=INK)
     d.rectangle([3, 6, w - 4, 58], outline=GOLD_DK)
@@ -714,10 +724,10 @@ def window():
     im, d = new(w, 2 * C)
     x0, y0, x1, y1 = 10, 12, w - 11, 46
     for y in range(y0, y1 + 1):
-        d.line([x0, y, x1, y], fill=mix(SKY, SKY_LO, (y - y0) / (y1 - y0)))
-    d.polygon([(x0, 40), (26, 34), (40, 39), (52, 33), (66, 38), (x1, 35), (x1, y1), (x0, y1)], fill=(118, 132, 150))   # roofs
-    d.line([(x0, 40), (26, 34), (40, 39), (52, 33), (66, 38), (x1, 35)], fill=(90, 102, 124))
-    d.polygon([(x0, y1), (x0, 44), (34, 41), (60, 44), (x1, 42), (x1, y1)], fill=(150, 104, 96))
+        d.line([x0, y, x1, y], fill=SKY if y < y0 + 12 else SKY_LO)
+    d.polygon([(x0, 40), (26, 34), (40, 39), (52, 33), (66, 38), (x1, 35), (x1, y1), (x0, y1)], fill=FAR)   # roofs
+    d.line([(x0, 40), (26, 34), (40, 39), (52, 33), (66, 38), (x1, 35)], fill=FAR_DK)
+    d.polygon([(x0, y1), (x0, 44), (34, 41), (60, 44), (x1, 42), (x1, y1)], fill=NEAR)
     d.ellipse([58, 16, 70, 21], fill=WHITE)                                                    # a cloud
     d.ellipse([20, 20, 36, 24], fill=WHITE)
     for x in range(x0 + 2, x1 - 1, 5):                                                         # the slats

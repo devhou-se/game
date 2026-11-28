@@ -382,4 +382,49 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, worldWith 
             fs.rmSync(tmp, { recursive: true, force: true });
         }
     });
+
+    test('the pagoda interiors are drawn in the GuttyKreum pack\'s colours, with dim lamps (#335)', () => {
+        const c = cfg(), png = require(path.join(GV2, 'tools', 'png'));
+        // every colour of a fully opaque pixel on any of the pack's sheets, but pure black and white
+        const pngs = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory()
+            ? pngs(path.join(d, e.name)) : /\.png$/i.test(e.name) ? [path.join(d, e.name)] : []);
+        const hex = (d, i) => ((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]).toString(16).padStart(6, '0');
+        const colours = (f) => {
+            const { data } = png.decode(fs.readFileSync(f)), seen = new Set();
+            for (let i = 0; i < data.length; i += 4) if (data[i + 3] === 255) seen.add(hex(data, i));
+            return seen;
+        };
+        const pack = new Set();
+        for (const f of pngs(path.join(GV2, '..', 'art-source', 'GuttyKreum'))) for (const h of colours(f)) pack.add(h);
+        pack.delete('000000');
+        pack.delete('ffffff');
+        // the pieces that meet the room's void tile carry its own colour, which is not the pack's
+        const VOID = '0c0c11', besideVoid = /^pagoda-in-(wall|wall-head|side|edge|base)-[we]_0_0$/;
+        assert.ok(colours(path.join(GV2, 'assets', 'sprites', 'office-void-autotile_center.png')).has(VOID));
+        assert.ok(!pack.has(VOID));
+        const keys = Object.keys(c.spriteMetadata).filter((k) => k.startsWith('pagoda-in-'));
+        assert.strictEqual(keys.length, 31);
+        let outlined = 0;
+        for (const k of keys) {
+            const { data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', k + '.png')));
+            const n = {};
+            let shown = 0;
+            for (let i = 0; i < data.length; i += 4) {
+                if (!data[i + 3]) continue;
+                const h = hex(data, i);
+                assert.ok(pack.has(h) || (h === VOID && besideVoid.test(k)), `${k}: #${h} is not a colour of the pack's sheets`);
+                // no lit yellow: nothing brighter than the lamp's small core
+                if (data[i] >= 0xf3 && data[i + 1] >= 0xd0 && data[i + 2] < 0xc8) assert.strictEqual(h, 'f3d890', `${k}: lit yellow #${h}`);
+                n[h] = (n[h] || 0) + 1;
+                shown++;
+            }
+            assert.strictEqual(!!n[VOID], besideVoid.test(k), `${k}: the void tile's colour`);
+            assert.ok((n.f3d890 || 0) <= 0.08 * shown, `${k}: the lamp core is ${n.f3d890} of ${shown} pixels`);
+            if (['pagoda-in-toro-hang_0_0', 'pagoda-in-shokudai_0_0'].includes(k)) {
+                assert.ok(n.f3d890 && (n.c6a663 || 0) > n.f3d890, `${k}: the pack's dim gold with a smaller core`);
+            }
+            if (n['1f1f3b']) outlined++;
+        }
+        assert.ok(outlined >= 25, `the navy outline is in ${outlined} sprites`);
+    });
 };
