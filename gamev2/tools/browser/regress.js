@@ -2405,14 +2405,15 @@ async function phones() {
             });
             need(up, 'no ▲ on the d-pad');
             const cdp = await context.newCDPSession(page);
-            for (let y = spot.feet + 1; y >= spot.feet; y--) {
-                await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [up] });
-                const going = await until(page, '__t.s.player.isMoving', 2000);
-                await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-                need(going && await until(page, `__t.at(${spot.x}, ${y}) && __t.idle()`, 2500), { dpadDidNotStepNorth: await page.evaluate('__t.pos()'), to: y });
-                need(await until(page, '!Object.values(__t.s.touchControls.state).some(Boolean)', 1500), 'the d-pad stayed held after the touch ended');
-                await frames(page);
-            }
+            // ▲ held up the two cells to the wall's foot, where the wall stops you. Not a press per cell: at 10 frames a
+            // second the touch's end reaches the game a step late, and a press let go on the first step walks two (#417)
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [up] });
+            const there = await until(page, `__t.at(${spot.x}, ${spot.feet}) && __t.idle()`, 5000);
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+            need(there, { dpadDidNotWalkUpToTheWall: await page.evaluate('__t.pos()'), to: spot.feet });
+            need(await until(page, '!Object.values(__t.s.touchControls.state).some(Boolean)', 1500), 'the d-pad stayed held after the touch ended');
+            await frames(page);
+            need(await page.evaluate(`__t.at(${spot.x}, ${spot.feet})`), { leftTheWallFoot: await page.evaluate('__t.pos()'), at: [spot.x, spot.feet] });
             // the camera eases up (LandmarkView.EASE_MS): wait for the wall's top, not for a time
             const view = () => page.evaluate(() => {
                 const { s } = __t, v = s.cameras.main.worldView, G = s.GRID_SIZE;
