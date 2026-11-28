@@ -8,7 +8,8 @@ samurai quarter is the machiya, townhouses, earthen wall and gate that other
 towns use too. These are the pieces the rebuild replaces that kit with, in the
 style of generate_sapporo_art.py / generate_kanazawa_art.py: shaded pixel art
 in the GuttyKreum palette, drawn at 32px per cell and pixel-doubled, lit from
-the west, a 1px ink outline. Late October: autumn colour, no snow.
+the west, a 1px ink outline; the Samurai quarter is in the house look, lit
+from the upper left (#333). Late October: autumn colour, no snow.
 
 Sendai's look is the Date clan's: BLACK LACQUER AND GOLD under verdigris copper
 and thatch, on cut grey stone. Nothing here is Kanazawa's white plaster, ochre
@@ -49,12 +50,13 @@ Downtown / Jozenji-dori
   sendai-sasakama-shop_0_0     3x3  bamboo-leaf fish cakes toasting
 Samurai quarter
   sendai-samurai-gate_0_0      4x3  a residence gate: black lacquer, gold
-                                    fittings, a copper roof, an invented mon
+                                    fittings, a copper hip roof seen from above,
+                                    an invented mon
   sendai-board-fence*_0_0           black board-and-batten fence on cut stone:
                                     straight and -wicket (1x2); -corner-e,
                                     -corner-w, -v, -end (1x3: a north-south
                                     run is seen end-on)
-  sendai-samurai-house-a_0_0   5x4  a thatched house, an engawa and shoji
+  sendai-samurai-house-a_0_0   5x4  a thatched house, an engawa and paper screens
   sendai-samurai-house-b_0_0   4x4  a smaller one, a shingle pent roof over
                                     its engawa
   sendai-samurai-store_0_0     3x3  a thatched outbuilding, firewood under its eave
@@ -111,7 +113,7 @@ from generate_sendai_art import (blob, trunk, rock, SLATE, SLATE_HI, SLATE_LO, P
                                  BRONZE, BRONZE_HI, BRONZE_LO, pane, roof_tile)
 from generate_sapporo_art import brick, glass_door, lantern, BRICK, BRICK_HI, BRICK_LO, BRICK_DK   # noqa: E402
 from generate_kanazawa_art import text, kana, text_w, h3, shade, curve_rows, night, roof, save_png     # noqa: E402
-from generate_sendai_art import foliage, roof_tile, ground_shade, speck, pane as dark_pane                 # noqa: E402
+from generate_sendai_art import foliage, roof_tile, ground_shade, speck, pane as dark_pane, NEEDLE         # noqa: E402
 import house_look as hl                                                                                # noqa: E402
 
 SPR = 'assets/sprites'
@@ -136,9 +138,19 @@ CU, CU_HI, CU_LO, CU_DK = rgb('c9793f'), rgb('f4bd7c'), rgb('96502e'), rgb('6335
 COAL, EMBER = rgb('f0903a'), rgb('d9482e')
 VERM, VERM_HI, VERM_LO = rgb('d4503a'), rgb('ee7a5c'), rgb('9c3628')                          # vermilion
 SOOT = rgb('2b2a30')
+
 CHAR, CHAR_HI, CHAR_LO = rgb('3a3336'), rgb('554a4c'), rgb('241f23')                          # charred cedar
 SEA_BLUE, SEA_HI, SEA_DK = rgb('3f6aa8'), rgb('79b4ee'), rgb('2b4a80')
 WARM_HEX, COAL_HEX, CU_HEX, RED_HEX = '#f6dc8c', '#f0903a', '#f4bd7c', '#d16b56'
+
+# The Samurai quarter is in the house look (docs/generators-and-checks.md): GuttyKreum's sheet colours only (#333)
+S_LQ, S_LQ_HI, S_LQ_EDGE, S_LQ_LO = rgb('1b1e2a'), rgb('2a2636'), rgb('413f53'), rgb('080d16')   # black lacquer
+S_CU_HI, S_CU, S_CU_LO, S_CU_DK = rgb('93c297'), rgb('6c8e7f'), rgb('506b6b'), rgb('395050')     # verdigris copper
+S_GILT_HI, S_GILT, S_GILT_LO, S_GILT_DK = rgb('f3d890'), rgb('c6a663'), rgb('a7843b'), rgb('86624f')
+S_TH_HI, S_TH, S_TH_LO, S_TH_DK = rgb('c6aa71'), rgb('b2a168'), rgb('928372'), rgb('716555')     # thatch
+S_ST_HI, S_ST, S_ST_LO, S_ST_DK = rgb('dae2e4'), rgb('a4b0b5'), rgb('848295'), rgb('575f79')     # cut grey stone
+S_WD_HI, S_WD, S_WD_LO = rgb('a68777'), rgb('7f513b'), rgb('594b45')                              # bare timber, bark
+S_DARK, S_DARK_LO, S_RED, S_WORN = rgb('2c2d51'), rgb('2a3151'), rgb('aa4d31'), rgb('bcc7cc')
 
 GYU = ['.#.#...', '.#####.', '#..#...', '#######', '...#...', '...#...', '...#...']      # 牛, hand-set
 
@@ -194,20 +206,39 @@ def grounded(im, ellipses=(), rects=(), a=90, leaves=None, polys=()):
     return base
 
 
+def block(d, x0, y0, x1, y1, base, hi=None, lo=None):
+    """A box lit from the upper left: `hi` along its top and west edge, `lo`
+    along its foot and east edge (`lo` wins the corners)."""
+    d.rectangle([x0, y0, x1, y1], fill=base)
+    if hi:
+        d.rectangle([x0, y0, x1, y0], fill=hi); d.rectangle([x0, y0, x0, y1], fill=hi)
+    if lo:
+        d.rectangle([x0, y1, x1, y1], fill=lo); d.rectangle([x1, y0, x1, y1], fill=lo)
+
+
+def pix(d, rows, x, y, tones):
+    """A hand-set picture: one character a pixel, '.' clear, every other
+    character a key of `tones`."""
+    for gy, row in enumerate(rows):
+        for gx, ch in enumerate(row):
+            if ch != '.':
+                d.point((x + gx, y + gy), fill=tones[ch])
+
+
 def lacquer_boards(d, x0, y0, x1, y1, batten=8, off=3, studs=False):
-    """Shitami-ita in black: lapped boards 4px deep, each with a lit upper
-    arris and a shadow under its lap, held by thin battens."""
+    """Shitami-ita in black lacquer: lapped boards 4px deep, each with a lit
+    upper arris and the shadow of its lap, under thin battens lit down their
+    west side; `studs` are gilt nails."""
     for y in range(y0, y1 + 1):
         k = (y - y0) % 4
-        c = rgb('3d3f54') if k == 0 else (LQ_LO if k == 3 else (LQ_MID if k == 1 else LQ))
-        d.line([(x0, y), (x1, y)], fill=c)
+        d.rectangle([x0, y, x1, y], fill=S_LQ_HI if k == 0 else (S_LQ_LO if k == 3 else S_LQ))
     for x in range(x0, x1 + 1):
         if (x - off) % batten == 0:
-            d.line([(x, y0), (x, y1)], fill=rgb('474a63'))
+            d.rectangle([x, y0, x, y1], fill=S_LQ_EDGE)
             if x + 1 <= x1:
-                d.line([(x + 1, y0), (x + 1, y1)], fill=LQ_LO)
+                d.rectangle([x + 1, y0, x + 1, y1], fill=S_LQ_LO)
             if studs:
-                d.point((x, y0 + 2), fill=GOLD_HI); d.point((x, y1 - 2), fill=GOLD)
+                d.point((x, y0 + 2), fill=S_GILT_HI); d.point((x, y1 - 2), fill=S_GILT)
 
 
 def ashlar(d, x0, y0, x1, y1, ch=6, bw=16, seed=0):
@@ -232,108 +263,140 @@ def ashlar(d, x0, y0, x1, y1, ch=6, bw=16, seed=0):
             d.point((x, y), fill=c)
 
 
-def copper_roof(d, y0, y1, top, bottom, ridge=True, p=1.3, gold=True):
-    """A verdigris copper slope with standing seams, flaring to the eave; with
-    `ridge`, a ridge bar (5px above y0) with gilded ends."""
-    light, dark, hi, deep = COPPER_P
-    rows = curve_rows(y0, y1, top, bottom, p)
-    n = max(1, y1 - y0)
-    for y, x0, x1 in rows:
-        t = (y - y0) / n
-        mid = (top[0] + top[1]) / 2 + ((bottom[0] + bottom[1]) / 2 - (top[0] + top[1]) / 2) * t
-        half = max(1.0, (x1 - x0) / 2)
+def cut_stone(d, x0, y0, x1, y1, ch=6, bw=16, seed=0):
+    """Cut grey stone in the house look, laid as ashlar is (period 32 in x, so a
+    run joins): each block lit along its top and west edge, shaded along its
+    foot, a dark joint under and east of it."""
+    for y in range(y0, y1 + 1):
+        j, yy = (y - y0) // ch, (y - y0) % ch
         for x in range(x0, x1 + 1):
-            u = (x - mid) / half                                  # -1..1 across the slope
-            s = round(u * 11)                                     # the seams fan with the flare
-            s2 = round(((x + 1) - mid) / half * 11)
-            if s != s2:
-                c = dark
-            elif (y - y0) % 9 == 8:
-                c = dark
-            elif h3(x, y, 2) < 9:
-                c = hi if u < 0 else dark                         # the patina is patchy
+            u = (x + j * (bw // 2) + seed * 5) % 32 % bw
+            if yy == ch - 1 or u == bw - 1:
+                c = S_ST_DK
+            elif yy == 0 or u == 0:
+                c = S_ST_HI
+            elif yy == ch - 2:
+                c = S_ST_LO
             else:
-                c = light if u < 0.45 else dark
+                c = S_ST
             d.point((x, y), fill=c)
-        d.point((x0, y), fill=hi); d.point((x0 + 1, y), fill=hi)
-        d.point((x1, y), fill=deep); d.point((x1 - 1, y), fill=deep)
-    bx0, bx1 = bottom
-    d.rectangle([bx0, y1 + 1, bx1, y1 + 2], fill=dark)
-    d.line([(bx0, y1 + 3), (bx1, y1 + 3)], fill=deep)
-    for x in range(bx0 + 2, bx1 - 1, 5):
-        d.point((x, y1 + 2), fill=GOLD_HI if gold else hi)
-    if ridge:
-        tx0, tx1 = top
-        d.rectangle([tx0 - 2, y0 - 5, tx1 + 2, y0 - 1], fill=dark)
-        d.line([(tx0 - 2, y0 - 5), (tx1 + 2, y0 - 5)], fill=hi)
-        d.line([(tx0 - 2, y0 - 1), (tx1 + 2, y0 - 1)], fill=deep)
-        if gold:
-            for x0 in (tx0 - 5, tx1 + 2):
-                d.rectangle([x0, y0 - 7, x0 + 3, y0], fill=GOLD)
-                d.line([(x0, y0 - 7), (x0, y0)], fill=GOLD_HI)
-                d.line([(x0 + 3, y0 - 6), (x0 + 3, y0)], fill=GOLD_LO)
 
 
-def thatch_roof(d, y0, y1, top, bottom, p=1.15, ridge=True):
-    """A thatched hip roof: combed reed in layers, a thick trimmed eave, a
-    bark-covered ridge held down by straddling poles."""
-    rows = curve_rows(y0, y1, top, bottom, p)
-    for y, x0, x1 in rows:
-        for x in range(x0, x1 + 1):
-            k = h3(x, y // 2, 5)
-            if (y - y0) % 11 == 10:
-                c = THATCH_LO                                     # where one layer laps the next
-            elif (x * 7 + (x // 3) * 5) % 11 == 0:
-                c = THATCH_LO
-            elif k < 34:
-                c = THATCH_HI
-            elif k > 228:
-                c = THATCH_LO
+def hip_cells(x0, x1, top, eave, run, side_rows):
+    """A hipped roof seen from above, a pixel at a time, laid out as Kanazawa's
+    lead_hip is: the front slope falls from `top` to `eave` between two hips
+    that start `run` in from either end and reach the eave's corners; outside
+    them the hip ends widen to the full width in `side_rows` rows. Yields
+    (x, y, part, n): part 'w' / 'e' is a hip end (n pixels in from its outer
+    edge), 'hw' / 'he' a hip (n is -1, 0, 1 across it, west to east), 'f' the
+    front slope (n pixels west of the east hip)."""
+    for y in range(top, eave + 1):
+        hip = (y - top) * run // (eave - top)
+        side = min(run, (y - top) * run // side_rows)
+        hw, he, ow, oe = x0 + run - hip, x1 - run + hip, x0 + run - side, x1 - run + side
+        for x in range(ow, oe + 1):
+            if x < hw - 1:
+                yield x, y, 'w', x - ow
+            elif x > he + 1:
+                yield x, y, 'e', oe - x
+            elif x <= hw + 1:
+                yield x, y, 'hw', x - hw
+            elif x >= he - 1:
+                yield x, y, 'he', x - he
             else:
-                c = THATCH
-            d.point((x, y), fill=c)
-        w = x1 - x0
-        for i in range(3):
-            d.point((x0 + i, y), fill=THATCH_HI)
-        for i in range(max(3, w // 9)):
-            d.point((x1 - i, y), fill=THATCH_LO if i > 1 else THATCH_DK)
-    bx0, bx1 = bottom
-    d.rectangle([bx0, y1 + 1, bx1, y1 + 5], fill=THATCH_DK)       # the eave's cut edge, in its own shadow
-    d.line([(bx0, y1 + 1), (bx1, y1 + 1)], fill=THATCH_LO)
-    for x in range(bx0, bx1 + 1):
-        if x % 2 == 0:
-            d.line([(x, y1 + 2), (x, y1 + 4)], fill=THATCH_LO if x % 6 else THATCH)
-    d.line([(bx0, y1 + 5), (bx1, y1 + 5)], fill=rgb('43372f'))
-    if ridge:
-        tx0, tx1 = top
-        d.rectangle([tx0 - 3, y0 - 6, tx1 + 3, y0], fill=UMBER)
-        d.line([(tx0 - 3, y0 - 6), (tx1 + 3, y0 - 6)], fill=rgb('93705a'))
-        d.line([(tx0 - 3, y0), (tx1 + 3, y0)], fill=UMBER_LO)
-        n = max(3, (tx1 - tx0) // 16)
-        for i in range(n + 1):                                    # the straddling poles
-            x = tx0 + round(i * (tx1 - tx0) / n)
-            d.rectangle([x - 1, y0 - 9, x + 1, y0 + 3], fill=THATCH_HI)
-            d.line([(x + 1, y0 - 9), (x + 1, y0 + 3)], fill=THATCH_LO)
-            d.point((x, y0 - 10), fill=THATCH_LO)
+                yield x, y, 'f', he - 2 - x
+
+
+def copper_roof(d, x0, x1, top, eave, run, side_rows, gilt=True, seam=6):
+    """A verdigris copper hip roof seen from above: sheet copper with standing
+    seams that run down each slope (upright on the front slope, level on the
+    hip ends), the west hip end lit and the east in shade, an eave lip of 3
+    rows under `eave`, a ridge bar in the 4 rows above `top`; with `gilt`,
+    gilded ridge ends and a gilt nail at each seam along the eave."""
+    for x, y, part, n in hip_cells(x0, x1, top, eave, run, side_rows):
+        if part == 'w':
+            c = S_CU if (y - top) % seam == seam - 1 else S_CU_HI
+        elif part == 'e':
+            c = S_CU_DK if (y - top) % seam == seam - 1 else S_CU_LO
+        elif part == 'hw':
+            c = S_CU_DK if n == 1 else S_CU_HI
+        elif part == 'he':
+            c = S_CU_HI if n == -1 else S_CU_DK
+        elif y == top:
+            c = S_CU_LO                                           # the ridge bar's shadow
+        elif n < 8:                                               # the slope's east end turns from the light
+            c = S_CU_DK if (x - x0) % seam == 3 else S_CU_LO
+        else:
+            c = S_CU_LO if (x - x0) % seam == 3 else S_CU
+        d.point((x, y), fill=c)
+    d.rectangle([x0, eave + 1, x1, eave + 1], fill=S_CU_HI)
+    d.rectangle([x0, eave + 2, x1, eave + 2], fill=S_CU_LO)
+    d.rectangle([x0, eave + 3, x1, eave + 3], fill=S_CU_DK)
+    a, b = x0 + run - 2, x1 - run + 2
+    d.rectangle([a, top - 4, b, top - 1], fill=S_CU_LO)
+    d.rectangle([a, top - 4, b, top - 4], fill=S_CU_HI)
+    d.rectangle([a, top - 1, b, top - 1], fill=S_CU_DK)
+    for x in range(a + 3, b - 1, seam):
+        d.rectangle([x, top - 3, x, top - 2], fill=S_CU_DK)
+    if gilt:
+        for x in range(x0 + 3, x1, seam):
+            d.point((x, eave + 2), fill=S_GILT)
+        for cx in (a - 4, b - 1):
+            block(d, cx, top - 6, cx + 5, top, S_GILT, S_GILT_HI, S_GILT_LO)
+
+
+def thatch_roof(d, x0, x1, top, eave, run, side_rows):
+    """A thatched hip roof seen from above: combed reed laid in layers (a shadow
+    line where one laps the next: every 8 rows down the front slope, every 8
+    columns out along the hip ends), the hips soft, the west end lit and the
+    east in shade, a thick cut eave of 5 rows under `eave`, a bark ridge in the
+    7 rows down to `top` held by straddling poles."""
+    for x, y, part, n in hip_cells(x0, x1, top, eave, run, side_rows):
+        if part in ('w', 'e'):
+            reed = n % 8 == 0 or h3(x // 3, y, 5) < 22            # the reeds run out to the end's own eave
+            c = (S_TH if reed else S_TH_HI) if part == 'w' else (S_TH_DK if reed else S_TH_LO)
+        elif part == 'hw':
+            c = S_TH_HI
+        elif part == 'he':
+            c = S_TH_DK
+        else:
+            k = h3(x, (y - top) // 3, 5)
+            lap = (y - top) % 8 == 7 or y == top
+            if n < 10 or (n < 12 and (x + y) % 2):                # the slope's east end turns from the light
+                c = S_TH_DK if lap else (S_TH if k < 24 else S_TH_LO)
+            else:
+                c = S_TH_LO if lap or k > 228 else (S_TH_HI if k < 30 else S_TH)
+        d.point((x, y), fill=c)
+    d.rectangle([x0, eave + 1, x1, eave + 1], fill=S_TH_LO)       # the eave's cut edge, in its own shade
+    d.rectangle([x0, eave + 2, x1, eave + 4], fill=S_TH_DK)
+    for x in range(x0 + x0 % 2, x1 + 1, 2):
+        d.rectangle([x, eave + 2, x, eave + 4], fill=S_TH_LO if x % 6 else S_TH)
+    d.rectangle([x0, eave + 5, x1, eave + 5], fill=S_WD_LO)
+    a, b = x0 + run, x1 - run
+    d.rectangle([a - 3, top - 6, b + 3, top], fill=S_WD)
+    d.rectangle([a - 3, top - 6, b + 3, top - 6], fill=S_WD_HI)
+    d.rectangle([a - 3, top, b + 3, top], fill=S_WD_LO)
+    n = max(3, (b - a) // 16)
+    for i in range(n + 1):                                        # the straddling poles
+        x = a + (2 * i * (b - a) + n) // (2 * n)
+        d.rectangle([x - 1, top - 9, x + 1, top + 3], fill=S_TH_HI)
+        d.rectangle([x + 1, top - 9, x + 1, top + 3], fill=S_TH_LO)
 
 
 def shingle_pent(d, y0, y1, x0, x1):
-    """A pent roof of weathered board shingles over a veranda."""
+    """A pent roof of weathered board shingles seen from above, 3px proud of
+    x0..x1 either side: thin courses 3 rows deep, each lit along its head and
+    dark where the next laps it, the joints staggered."""
     for y in range(y0, y1 + 1):
-        for x in range(x0 - (y - y0) // 3, x1 + (y - y0) // 3 + 1):
-            k = (y - y0) % 4
-            if k == 3:
-                c = SHINGLE_DK
-            elif (x + ((y - y0) // 4) * 3) % 6 == 0:
-                c = SHINGLE_LO
-            elif k == 0:
-                c = SHINGLE_HI
+        k, course = (y - y0) % 3, (y - y0) // 3
+        for x in range(x0 - 3, x1 + 4):
+            if k == 2 or (k == 1 and (x + course * 2) % 5 == 0):
+                c = S_WD_LO
             else:
-                c = SHINGLE if h3(x, y, 9) > 30 else SHINGLE_LO
+                c = S_WD_HI if k == 0 else S_WD
             d.point((x, y), fill=c)
-    e = (y1 - y0) // 3
-    d.rectangle([x0 - e, y1 + 1, x1 + e, y1 + 2], fill=SHINGLE_DK)
-    d.line([(x0 - e, y1 + 1), (x1 + e, y1 + 1)], fill=SHINGLE_LO)
+    d.rectangle([x0 - 3, y1 + 1, x1 + 3, y1 + 1], fill=S_WD_LO)
+    d.rectangle([x0 - 3, y1 + 2, x1 + 3, y1 + 2], fill=S_LQ_LO)
 
 
 def shoji(d, x0, y0, x1, y1, lit=False, cw=5, chh=6):
@@ -348,13 +411,16 @@ def shoji(d, x0, y0, x1, y1, lit=False, cw=5, chh=6):
     d.line([(x0 + 1, y1 - 1), (x1 - 1, y1 - 1)], fill=PAPER_LO if not lit else LIT)
 
 
-def mon(d, cx, cy, r=5):
-    """The quarter's invented crest: a crescent in a gold ring. Not a real mon."""
-    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=GOLD)
-    d.ellipse([cx - r + 1, cy - r + 1, cx + r - 1, cy + r - 1], fill=LQ_LO)
-    d.ellipse([cx - r + 2, cy - r + 2, cx + r - 2, cy + r - 2], fill=GOLD_HI)
-    d.ellipse([cx - r + 2, cy - r + 1, cx + r - 3, cy + r - 4], fill=LQ_LO)
-    d.point((cx - r + 1, cy - r + 1), fill=GOLD_HI)
+MON = {3: ['..hhg..', '.hkkkg.', 'hkkkkkg', 'gkckckl', 'gkccckl', '.gkkkl.', '..gll..'],
+       6: ['....hhhhg....', '..hhkkkkkgg..', '.hkkkkkkkkkg.', '.hkkkkkkkkkg.', 'hkkkkkkkkkkkg',
+           'hkkckkkkkckkg', 'gkkckkkkkckkl', 'gkkcckkkcckkl', 'gkkkccccckkkl', '.gkkkccckkkl.',
+           '.gkkkkkkkkkl.', '..ggkkkkkll..', '....gglll....']}
+
+
+def mon(d, cx, cy, r=6):
+    """The quarter's invented crest, hand-set at r 3 or 6: a crescent, horns up,
+    in a gold ring lit from the upper left. Not a real mon."""
+    pix(d, MON[r], cx - r, cy - r, {'h': S_GILT_HI, 'g': S_GILT, 'l': S_GILT_LO, 'c': S_GILT_HI, 'k': S_LQ_LO})
 
 
 def arch_window(d, x, y0, y1, w, glass=GLASS, hi=GLASS_HI, frame=UMBER, bars=True):
@@ -1385,50 +1451,62 @@ def arcade_roof():
 # Samurai quarter: black lacquer and gold
 # ==============================================================================
 def gold_band(d, x0, y, x1, h=2):
-    d.rectangle([x0, y, x1, y + h - 1], fill=GOLD)
-    d.line([(x0, y), (x1, y)], fill=GOLD_HI)
-    d.point((x1, y + h - 1), fill=GOLD_LO)
+    d.rectangle([x0, y, x1, y + h - 1], fill=S_GILT)
+    d.point((x0, y), fill=S_GILT_HI)
+    if h > 1:
+        d.rectangle([x0, y + h - 1, x1, y + h - 1], fill=S_GILT_LO)
 
 
 def lq_post(d, x0, y0, x1, y1, bands=True):
-    bar(d, x0, y0, x1, y1, LQ, LQ_HI, LQ_LO)
+    """A black-lacquer post lit down its west arris, with gilt bands if asked."""
+    d.rectangle([x0, y0, x1, y1], fill=S_LQ)
+    d.rectangle([x0, y0, x0, y1], fill=S_LQ_EDGE)
+    d.rectangle([x1, y0, x1, y1], fill=S_LQ_LO)
     if x1 - x0 >= 4:
-        d.line([(x0 + 1, y0), (x0 + 1, y1)], fill=LQ_MID)
+        d.rectangle([x0 + 1, y0, x0 + 1, y1], fill=S_LQ_HI)
     if bands:
         gold_band(d, x0, y0 + 2, x1, 2)
         gold_band(d, x0, y1 - 5, x1, 3)
 
 
+def taper(d, y0, y1, top, bottom, fill):
+    """Rows y0..y1 whose ends run straight from `top` (x0, x1) to `bottom`."""
+    n = max(1, y1 - y0)
+    for y in range(y0, y1 + 1):
+        t = y - y0
+        d.rectangle([top[0] + (bottom[0] - top[0]) * t // n, y, top[1] + (bottom[1] - top[1]) * t // n, y], fill=fill)
+
+
 def samurai_gate():
     im, d = canvas(4, 3)                 # 128 x 96
-    copper_roof(d, 12, 33, (14, 113), (1, 126))
+    copper_roof(d, 1, 126, 12, 33, 13, 8)
+    d.rectangle([8, 37, 119, 37], fill=S_LQ_LO)                   # the eave's shadow
     # the lintel: lacquer, gilded ends, the mon
-    bar(d, 8, 38, 119, 49, LQ, LQ_HI, LQ_LO)
-    d.line([(8, 38), (119, 38)], fill=LQ_HI); d.line([(8, 49), (119, 49)], fill=LQ_LO)
+    block(d, 8, 38, 119, 49, S_LQ, S_LQ_EDGE, S_LQ_LO)
+    d.rectangle([9, 39, 118, 39], fill=S_LQ_HI)
     for x0 in (8, 114):
-        d.rectangle([x0, 38, x0 + 5, 49], fill=GOLD); d.line([(x0, 38), (x0, 49)], fill=GOLD_HI)
-        d.line([(x0 + 5, 39), (x0 + 5, 49)], fill=GOLD_LO)
+        block(d, x0, 38, x0 + 5, 49, S_GILT, S_GILT_HI, S_GILT_LO)
     for x in range(22, 108, 8):                                   # gilt nail covers
         if abs(x - 62) > 10:
-            d.rectangle([x, 42, x + 1, 44], fill=GOLD_HI); d.point((x + 1, 45), fill=GOLD_LO)
+            d.rectangle([x, 42, x + 1, 44], fill=S_GILT); d.point((x, 42), fill=S_GILT_HI)
+            d.point((x + 1, 45), fill=S_LQ_LO)
     mon(d, 64, 43, 6)
     # the wing walls: a little copper cap, black boards, cut stone
     for x0, x1 in ((2, 13), (114, 125)):
-        d.rectangle([x0, 51, x1, 53], fill=COPPER_P[0]); d.line([(x0, 51), (x1, 51)], fill=COPPER_P[2])
-        d.line([(x0, 54), (x1, 54)], fill=COPPER_P[3])
+        d.rectangle([x0, 51, x1, 53], fill=S_CU); d.rectangle([x0, 51, x1, 51], fill=S_CU_HI)
+        d.rectangle([x0, 54, x1, 54], fill=S_CU_DK)
         lacquer_boards(d, x0, 55, x1, 83, batten=6, off=x0 + 2)
-        ashlar(d, x0, 84, x1, 91, ch=4, bw=8)
+        cut_stone(d, x0, 84, x1, 91, ch=4, bw=8)
     # the posts and the leaves folded back
     for x0 in (14, 104):
         lq_post(d, x0, 50, x0 + 9, 88)
-        d.rectangle([x0 - 1, 88, x0 + 10, 92], fill=ASH); d.line([(x0 - 1, 88), (x0 + 10, 88)], fill=ASH_HI)
-        d.line([(x0 - 1, 92), (x0 + 10, 92)], fill=ASH_DK)
+        block(d, x0 - 1, 88, x0 + 10, 92, S_ST, S_ST_HI, S_ST_DK)
     for x0 in (24, 97):
-        bar(d, x0, 51, x0 + 6, 89, LQ_MID, LQ_HI if x0 == 24 else LQ, LQ_LO)
+        block(d, x0, 51, x0 + 6, 89, S_LQ_HI, S_LQ_EDGE if x0 == 24 else None, S_LQ_LO)
         for y in range(56, 88, 8):
-            d.point((x0 + 2, y), fill=GOLD_HI); d.point((x0 + 4, y), fill=GOLD)
+            d.point((x0 + 2, y), fill=S_GILT); d.point((x0 + 4, y), fill=S_GILT_LO)
         gold_band(d, x0, 68, x0 + 6, 2)
-    d.rectangle([31, 50, 96, 52], fill=LQ_LO)                     # the shadow under the lintel
+    d.rectangle([31, 50, 96, 52], fill=S_LQ_LO)                   # the shadow under the lintel
     outline(im)
     return im
 
@@ -1446,43 +1524,40 @@ def fence(kind):
     the east-west run's own heights; `corner-e` / `corner-w` end an east-west
     run where the fence turns north: the face stops at a corner post and the
     cap turns up the map over a mitre (`v` goes in the cells above)."""
-    light, dark, hi, deep = COPPER_P
     tall = kind in ('v', 'end', 'corner-e', 'corner-w')
     im, d = canvas(1, 3 if tall else 2)  # 32 x 96 or 32 x 64
     oy = 32 if tall else 0
 
-    def cap_h(x0, x1):
-        d.rectangle([x0, oy + 16, x1, oy + 17], fill=light); d.line([(x0, oy + 16), (x1, oy + 16)], fill=hi)
-        for x in range(x0, x1 + 1, 8):
-            d.point((x, oy + 17), fill=deep)
-        d.rectangle([x0, oy + 18, x1, oy + 22], fill=LQ_MID)
-        d.line([(x0, oy + 18), (x1, oy + 18)], fill=rgb('474a63'))
-        d.line([(x0, oy + 22), (x1, oy + 22)], fill=LQ_LO); d.line([(x0, oy + 23), (x1, oy + 23)], fill=INK)
+    def cap_h(x0, x1, y=oy + 16):
+        d.rectangle([x0, y, x1, y], fill=S_CU_HI); d.rectangle([x0, y + 1, x1, y + 1], fill=S_CU)
+        for x in range(x0 - x0 % 8, x1 + 1, 8):                   # a seam in the copper every 8px
+            if x >= x0:
+                d.point((x, y + 1), fill=S_CU_DK)
+        d.rectangle([x0, y + 2, x1, y + 6], fill=S_LQ_HI)         # the board cap
+        d.rectangle([x0, y + 2, x1, y + 2], fill=S_LQ_EDGE)
+        d.rectangle([x0, y + 6, x1, y + 7], fill=S_LQ_LO)         # its foot and its shadow on the boards
 
     def face(x0, x1):
         lacquer_boards(d, x0, oy + 24, x1, oy + 51, studs=True)
-        ashlar(d, x0, oy + 52, x1, oy + 63)
+        cut_stone(d, x0, oy + 52, x1, oy + 63)
 
     # a north-south run from the south and a little west: the stone foot, the boards' lit laps, the copper cap
-    STRIP = ((6, ASH_HI), (7, ASH), (8, rgb('3d3f54')), (9, LQ), (10, LQ_LO), (11, rgb('3d3f54')), (12, LQ),
-             (13, LQ_LO), (14, hi), (15, light), (16, light), (17, dark), (18, deep), (19, LQ_LO))
+    STRIP = ((6, S_ST_HI), (7, S_ST), (8, S_LQ_EDGE), (9, S_LQ), (10, S_LQ_LO), (11, S_LQ_EDGE), (12, S_LQ),
+             (13, S_LQ_LO), (14, S_CU_HI), (15, S_CU), (16, S_CU), (17, S_CU_LO), (18, S_CU_DK), (19, S_LQ_LO))
 
     def cap_v(y0, y1):
         for y in range(y0, y1 + 1):
             for x, c in STRIP:
                 d.point((x, y), fill=c)
             if y % 8 == 3:                                        # a batten, a gilt nail at each lap
-                for x in range(8, 14):
-                    d.point((x, y), fill=rgb('474a63'))
-                d.point((9, y), fill=GOLD_HI); d.point((12, y), fill=GOLD)
+                d.rectangle([8, y, 13, y], fill=S_LQ_HI)
+                d.point((9, y), fill=S_GILT_HI); d.point((12, y), fill=S_GILT)
             elif y % 8 == 4:
-                for x in range(8, 14):
-                    d.point((x, y), fill=LQ_LO)
+                d.rectangle([8, y, 13, y], fill=S_LQ_LO)
             if y % 8 == 7:                                        # a seam in the copper
-                for x in range(14, 19):
-                    d.point((x, y), fill=dark)
+                d.rectangle([14, y, 18, y], fill=S_CU_DK)
             if y % 16 == 15:                                      # a joint in the stone
-                d.point((6, y), fill=ASH_DK); d.point((7, y), fill=ASH_DK)
+                d.rectangle([6, y, 7, y], fill=S_ST_DK)
 
     if kind == 'h':
         cap_h(0, 31); face(0, 31)
@@ -1490,13 +1565,10 @@ def fence(kind):
         cap_v(17, 48)
     elif kind == 'end':
         cap_v(17, 47)
-        d.rectangle([6, 48, 20, 49], fill=light); d.line([(6, 48), (20, 48)], fill=hi)       # the copper cap's end
-        d.point((20, 49), fill=deep)
-        d.rectangle([6, 50, 20, 54], fill=LQ_MID); d.line([(6, 50), (20, 50)], fill=rgb('474a63'))
-        d.line([(6, 54), (20, 54)], fill=LQ_LO); d.line([(8, 55), (18, 55)], fill=INK)
+        cap_h(6, 20, 48)                                          # the fence end-on: its copper cap, its board cap
         lq_post(d, 8, 56, 18, 83)
-        ashlar(d, 6, 84, 20, 95, bw=8, seed=2)
-        d.line([(6, 84), (6, 95)], fill=ASH_HI); d.line([(20, 84), (20, 95)], fill=ASH_DK)
+        cut_stone(d, 6, 84, 20, 95, bw=8, seed=2)
+        d.rectangle([6, 84, 6, 95], fill=S_ST_HI); d.rectangle([20, 84, 20, 95], fill=S_ST_DK)
     elif kind in ('corner-e', 'corner-w'):
         east = kind == 'corner-e'
         fx0, fx1 = (0, 19) if east else (6, 31)
@@ -1505,70 +1577,92 @@ def fence(kind):
         face(fx0, fx1)
         px = fx1 - 5 if east else fx0
         lq_post(d, px, oy + 24, px + 5, oy + 51)                  # the corner post
-        d.point((14, 47), fill=deep); d.point((15, 48), fill=deep)               # the mitre in the copper
+        d.point((14, 47), fill=S_CU_DK); d.point((15, 48), fill=S_CU_DK)         # the mitre in the copper
     elif kind == 'wicket':
-        copper_roof(d, 8, 14, (3, 28), (0, 31), ridge=False)
-        d.rectangle([2, 5, 29, 7], fill=dark); d.line([(2, 5), (29, 5)], fill=hi)
-        bar(d, 0, 19, 31, 24, LQ, LQ_HI, LQ_LO)
-        d.line([(0, 19), (31, 19)], fill=LQ_HI)
+        copper_roof(d, 0, 31, 8, 14, 6, 4, gilt=False)
+        d.rectangle([0, 18, 31, 18], fill=S_LQ_LO)                # the eave's shadow
+        block(d, 0, 19, 31, 24, S_LQ, S_LQ_EDGE, S_LQ_LO)
         mon(d, 15, 21, 3)
         for x0 in (0, 27):
             lq_post(d, x0, 25, x0 + 4, 60)
-            d.rectangle([x0, 60, x0 + 4, 63], fill=ASH); d.line([(x0, 60), (x0 + 4, 60)], fill=ASH_HI)
-        bar(d, 5, 25, 8, 61, LQ_MID, LQ_HI, LQ_LO)                # the leaf, folded back
-        d.point((6, 34), fill=GOLD_HI); d.point((6, 44), fill=GOLD_HI); d.point((6, 54), fill=GOLD)
+            block(d, x0, 60, x0 + 4, 63, S_ST, S_ST_HI, S_ST_DK)
+        block(d, 5, 25, 8, 61, S_LQ_HI, S_LQ_EDGE, S_LQ_LO)       # the leaf, folded back
+        d.point((6, 34), fill=S_GILT); d.point((6, 44), fill=S_GILT); d.point((6, 54), fill=S_GILT_LO)
     outline(im)
+    if tall:                                                      # no ink across a run: pieces stack seamlessly
+        px = im.load()
+        for x in range(32):
+            px[x, 16] = CLEAR
+            if kind == 'v':
+                px[x, 49] = CLEAR
     return im
 
 
-def engawa(d, x0, x1, y0, y1, open_at=None, lit=()):
+def paper_screen(d, x0, y0, x1, y1, cw=5, chh=6):
+    """A paper screen in the house look, never lit: a lacquer frame, a lattice,
+    cool white paper with the head rail's shadow along its top."""
+    d.rectangle([x0, y0, x1, y1], fill=S_LQ)
+    d.rectangle([x0 + 1, y0 + 1, x1 - 1, y1 - 1], fill=S_ST_HI)
+    for x in range(x0 + 1 + cw, x1, cw + 1):
+        d.rectangle([x, y0 + 1, x, y1 - 1], fill=S_ST)
+    for y in range(y0 + 1 + chh, y1, chh + 1):
+        d.rectangle([x0 + 1, y, x1 - 1, y], fill=S_ST)
+    d.rectangle([x0 + 1, y0 + 1, x1 - 1, y0 + 1], fill=S_ST_LO)
+
+
+def engawa(d, x0, x1, y0, y1, open_at=None):
     """A veranda: paper screens behind a timber deck on short posts and stones.
-    y0 is the screens' head, y1 the ground."""
+    y0 is the screens' head, y1 the ground; screen `open_at` is slid back on an
+    alcove with a scroll."""
     deck = y1 - 12
     n = max(1, (x1 - x0 + 1) // 13)
-    w = (x1 - x0 + 1) / n
     for i in range(n):
-        a, b = round(x0 + i * w), round(x0 + (i + 1) * w) - 1
-        if i == open_at:                                          # one screen slid back: the room, an alcove
-            d.rectangle([a, y0, b, deck - 1], fill=rgb('3a2c2c'))
-            d.rectangle([a + 3, y0 + 4, b - 3, deck - 6], fill=PAPER_LO)        # a hanging scroll
-            d.line([(a + 5, y0 + 8), (b - 5, y0 + 14)], fill=INK)
-            d.line([(a + 5, y0 + 16), (b - 6, y0 + 16)], fill=CREAM_DK)
-            d.rectangle([a + 2, deck - 5, b - 2, deck - 3], fill=rgb('7a9a5a'))  # tatami
+        a, b = x0 + i * (x1 - x0 + 1) // n, x0 + (i + 1) * (x1 - x0 + 1) // n - 1
+        if i == open_at:                                          # the room: an alcove, a scroll, tatami
+            d.rectangle([a, y0, b, deck - 1], fill=S_DARK); d.rectangle([a, y0, b, y0 + 1], fill=S_DARK_LO)
+            d.rectangle([a + 4, y0 + 4, b - 4, deck - 8], fill=S_ST_HI)
+            d.rectangle([a + 4, y0 + 4, b - 4, y0 + 4], fill=S_GILT_LO)
+            d.rectangle([a + 4, deck - 8, b - 4, deck - 8], fill=S_GILT_LO)
+            for k in range(6):                                    # a brush stroke
+                d.rectangle([a + 6 + k, y0 + 8 + k * 2, a + 6 + k, y0 + 9 + k * 2], fill=S_LQ)
+            d.rectangle([a + 1, deck - 4, b - 1, deck - 1], fill=S_TH)
+            d.rectangle([a + 1, deck - 4, b - 1, deck - 4], fill=S_TH_HI)
         else:
-            shoji(d, a, y0, b, deck - 1, lit=i in lit)
-    d.rectangle([x0, y0 - 3, x1, y0 - 1], fill=LQ); d.line([(x0, y0 - 3), (x1, y0 - 3)], fill=LQ_HI)
-    d.rectangle([x0 - 1, deck, x1 + 1, deck + 3], fill=WOOD)      # the deck, its boards end-on
-    d.line([(x0 - 1, deck), (x1 + 1, deck)], fill=rgb('d2a58c'))
+            paper_screen(d, a, y0, b, deck - 1)
+    d.rectangle([x0, y0 - 3, x1, y0 - 1], fill=S_LQ); d.rectangle([x0, y0 - 3, x1, y0 - 3], fill=S_LQ_EDGE)
+    d.rectangle([x0 - 1, deck, x1 + 1, deck + 3], fill=S_WD)      # the deck, its boards end-on
+    d.rectangle([x0 - 1, deck, x1 + 1, deck], fill=S_WD_HI)
     for x in range(x0, x1 + 1, 4):
-        d.point((x, deck + 2), fill=WOOD_LO)
-    d.line([(x0 - 1, deck + 4), (x1 + 1, deck + 4)], fill=WOOD_DK)
-    d.rectangle([x0, deck + 5, x1, y1], fill=rgb('2a2228'))       # under the floor
+        d.rectangle([x, deck + 1, x, deck + 3], fill=S_WD_LO)
+    d.rectangle([x0 - 1, deck + 4, x1 + 1, deck + 4], fill=S_WD_LO)
+    d.rectangle([x0, deck + 5, x1, y1], fill=S_LQ_LO)             # under the floor
     for x in range(x0 + 3, x1 - 2, 14):
-        d.rectangle([x, deck + 5, x + 2, y1 - 3], fill=WOOD_LO)
-        d.rectangle([x - 1, y1 - 2, x + 3, y1], fill=ASH); d.line([(x - 1, y1 - 2), (x + 3, y1 - 2)], fill=ASH_HI)
+        d.rectangle([x, deck + 5, x + 2, y1 - 3], fill=S_WD_LO)
+        d.rectangle([x - 1, y1 - 2, x + 3, y1], fill=S_ST); d.rectangle([x - 1, y1 - 2, x + 3, y1 - 2], fill=S_ST_HI)
 
 
-def lit_door(d, x0, y0, x1, y1):
-    """The way in: one lattice leaf slid back on the dark of the entry (a lamp
-    burning inside), the other closed, under a gilt-nailed head. Dark, so it
-    cannot be taken for one of the lit paper windows."""
-    d.rectangle([x0, y0, x1, y1], fill=LQ)
+def entry(d, x0, y0, x1, y1):
+    """The way in: one lattice leaf slid back on the dark of the entry (a step
+    up into the house, a lamp in dim gold inside), the other closed, under a
+    gilt-nailed head."""
+    d.rectangle([x0, y0, x1, y1], fill=S_LQ)
     m = (x0 + x1) // 2
-    d.rectangle([x0 + 1, y0 + 7, m, y1], fill=rgb('1d1418'))      # the open half
-    d.rectangle([x0 + 3, y1 - 12, m - 2, y1 - 6], fill=rgb('5a3a2a'))        # a step up into the house
-    d.line([(x0 + 3, y1 - 12), (m - 2, y1 - 12)], fill=rgb('8a6248'))
-    d.rectangle([x0 + 4, y0 + 13, x0 + 6, y0 + 17], fill=WARM); d.point((x0 + 5, y0 + 12), fill=LIT)   # the lamp
-    d.rectangle([m + 1, y0 + 7, x1 - 1, y1], fill=WOOD_LO)        # the closed leaf: a timber lattice
+    d.rectangle([x0 + 1, y0 + 7, m, y1], fill=S_DARK)             # the open half
+    d.rectangle([x0 + 1, y0 + 7, m, y0 + 8], fill=S_DARK_LO)
+    d.rectangle([x0 + 3, y1 - 12, m - 2, y1 - 6], fill=S_WD)      # a step up into the house
+    d.rectangle([x0 + 3, y1 - 12, m - 2, y1 - 12], fill=S_WD_HI)
+    d.rectangle([x0 + 3, y1 - 6, m - 2, y1 - 6], fill=S_WD_LO)
+    d.rectangle([x0 + 4, y0 + 13, x0 + 6, y0 + 17], fill=S_GILT)  # the lamp
+    d.point((x0 + 5, y0 + 14), fill=S_GILT_HI); d.rectangle([x0 + 4, y0 + 17, x0 + 6, y0 + 17], fill=S_GILT_LO)
+    d.rectangle([m + 1, y0 + 7, x1 - 1, y1], fill=S_WD_LO)        # the closed leaf: a timber lattice
     for x in range(m + 2, x1 - 1, 2):
-        d.line([(x, y0 + 8), (x, y1 - 1)], fill=WOOD)
+        d.rectangle([x, y0 + 8, x, y1 - 1], fill=S_WD)
     for y in (y0 + 16, y0 + 28):
-        d.line([(m + 1, y), (x1 - 1, y)], fill=WOOD_DK)
-    d.line([(m + 1, y0 + 7), (m + 1, y1)], fill=WOOD_DK)
-    d.rectangle([x0, y0, x1, y0 + 6], fill=LQ_MID); d.line([(x0, y0), (x1, y0)], fill=LQ_HI)
+        d.rectangle([m + 1, y, x1 - 1, y], fill=S_WD_LO)
+    d.rectangle([x0, y0, x1, y0 + 6], fill=S_LQ_HI); d.rectangle([x0, y0, x1, y0], fill=S_LQ_EDGE)
     for x in range(x0 + 3, x1 - 1, 5):
-        d.point((x, y0 + 3), fill=GOLD_HI)
-    d.line([(x0, y0 + 6), (x1, y0 + 6)], fill=GOLD_LO)
+        d.point((x, y0 + 3), fill=S_GILT)
+    d.rectangle([x0, y0 + 6, x1, y0 + 6], fill=S_GILT_LO)
 
 
 def step_stone(d, x0, x1, y):
@@ -1578,159 +1672,189 @@ def step_stone(d, x0, x1, y):
     d.line([(x0, y), (x0, y + 3)], fill=WHITE); d.line([(x1, y + 1), (x1, y + 4)], fill=ASH_LO)
 
 
+def shoe_stone(d, x0, x1, y):
+    """step_stone in the house look: the long slab before a door."""
+    block(d, x0, y, x1, y + 4, S_ST, S_ST_HI, S_ST_DK)
+    d.rectangle([x0 + 1, y + 3, x1 - 1, y + 3], fill=S_ST_LO)
+
+
 def samurai_house(variant):
     if variant == 'a':
         im, d = canvas(5, 4)             # 160 x 128: thatch over an engawa, the door, a boarded bay
-        thatch_roof(d, 16, 62, (46, 113), (3, 156))
-        d.rectangle([8, 68, 151, 120], fill=LQ_LO)
-        engawa(d, 12, 61, 74, 120, open_at=2, lit=(0,))
-        lit_door(d, 66, 72, 93, 116)
+        thatch_roof(d, 3, 156, 16, 62, 43, 20)
+        d.rectangle([8, 68, 151, 120], fill=S_LQ_LO)
+        engawa(d, 12, 61, 74, 120, open_at=2)
+        entry(d, 66, 72, 93, 116)
         mon(d, 79, 75, 3)
         lacquer_boards(d, 99, 69, 148, 113, studs=True)
-        d.rectangle([108, 78, 139, 97], fill=LQ_LO)               # a barred window, gilt-framed
-        d.rectangle([109, 79, 138, 96], fill=rgb('3a2c2c'))
+        d.rectangle([108, 78, 139, 97], fill=S_LQ_LO)             # a barred window, gilt-framed
+        d.rectangle([109, 79, 138, 96], fill=S_DARK); d.rectangle([109, 79, 138, 80], fill=S_DARK_LO)
         for x in range(111, 138, 4):
-            d.rectangle([x, 79, x + 1, 96], fill=WOOD_LO); d.line([(x, 79), (x, 96)], fill=WOOD)
-        d.rectangle([107, 77, 140, 77], fill=GOLD); d.rectangle([107, 98, 140, 98], fill=GOLD_LO)
-        ashlar(d, 98, 114, 149, 120, ch=7, bw=16)
-        bar(d, 138, 104, 147, 119, WOOD, rgb('d2a58c'), WOOD_LO)  # a rain tub, a dipper on it
-        d.line([(138, 108), (147, 108)], fill=WOOD_DK); d.line([(138, 115), (147, 115)], fill=WOOD_DK)
-        d.rectangle([139, 103, 146, 104], fill=SEA_HI)
+            d.rectangle([x, 79, x + 1, 96], fill=S_WD_LO); d.rectangle([x, 79, x, 96], fill=S_WD)
+        d.rectangle([107, 77, 140, 77], fill=S_GILT); d.rectangle([107, 98, 140, 98], fill=S_GILT_LO)
+        cut_stone(d, 98, 114, 149, 120, ch=7, bw=16)
+        block(d, 138, 104, 147, 119, S_WD, S_WD_HI, S_WD_LO)      # a rain tub, a dipper on it
+        d.rectangle([139, 108, 146, 108], fill=S_WD_LO); d.rectangle([139, 115, 146, 115], fill=S_WD_LO)
+        d.rectangle([139, 102, 146, 103], fill=S_DARK); d.rectangle([141, 102, 145, 102], fill=S_WD_HI)
         for x in (8, 62, 95, 149):
             lq_post(d, x, 68, x + 2, 120, bands=False)
-        d.rectangle([6, 121, 153, 123], fill=ASH_LO); d.line([(6, 121), (153, 121)], fill=ASH)
-        step_stone(d, 66, 93, 118)
+        block(d, 6, 121, 153, 123, S_ST_LO, S_ST, S_ST_DK)
+        shoe_stone(d, 66, 93, 118)
     else:
         im, d = canvas(4, 4)             # 128 x 128: thatch above, a shingle pent over door and engawa
-        thatch_roof(d, 16, 50, (36, 91), (5, 122))
-        d.rectangle([8, 56, 119, 62], fill=LQ)                    # the wall between the two roofs
+        thatch_roof(d, 5, 122, 16, 50, 31, 14)
+        d.rectangle([8, 56, 119, 61], fill=S_LQ)                  # the wall between the two roofs
+        d.rectangle([8, 56, 119, 56], fill=S_LQ_LO)
         for x in range(12, 118, 10):
-            d.rectangle([x, 57, x + 5, 60], fill=PAPER); d.line([(x, 61), (x + 5, 61)], fill=PAPER_LO)
+            d.rectangle([x, 57, x + 5, 60], fill=S_ST_HI); d.rectangle([x, 57, x + 5, 57], fill=S_ST_LO)
         shingle_pent(d, 62, 73, 6, 121)
-        d.rectangle([8, 76, 119, 120], fill=LQ_LO)
+        d.rectangle([8, 76, 119, 120], fill=S_LQ_LO)
         lacquer_boards(d, 9, 77, 35, 113, studs=True)
-        d.ellipse([14, 84, 30, 100], fill=GOLD)                   # a round window in a gilt rim
-        d.ellipse([15, 85, 29, 99], fill=PAPER)
-        d.line([(22, 85), (22, 99)], fill=rgb('8a7a66')); d.line([(15, 92), (29, 92)], fill=rgb('8a7a66'))
-        d.line([(18, 86), (18, 98)], fill=rgb('b0a28a')); d.line([(26, 86), (26, 98)], fill=rgb('b0a28a'))
-        ashlar(d, 9, 114, 36, 120, ch=7, bw=16)
-        lit_door(d, 39, 78, 60, 116)
-        engawa(d, 65, 118, 81, 120, lit=(1,))
+        for y in range(84, 101):                                  # a round paper window in a gilt rim
+            for x in range(14, 31):
+                r2 = (x - 22) ** 2 + (y - 92) ** 2
+                if r2 <= 72:
+                    c = S_ST_HI if r2 <= 50 else (S_GILT_HI if x + y < 108 else (S_GILT_LO if x + y > 120 else S_GILT))
+                    d.point((x, y), fill=S_ST if r2 <= 50 and (x in (18, 22, 26) or y == 92) else c)
+        cut_stone(d, 9, 114, 36, 120, ch=7, bw=16)
+        entry(d, 39, 78, 60, 116)
+        engawa(d, 65, 118, 81, 120)
         for x in (6, 36, 61, 119):
             lq_post(d, x, 76, x + 2, 120, bands=False)
-        d.rectangle([4, 121, 123, 123], fill=ASH_LO); d.line([(4, 121), (123, 121)], fill=ASH)
-        step_stone(d, 39, 60, 118)
+        block(d, 4, 121, 123, 123, S_ST_LO, S_ST, S_ST_DK)
+        shoe_stone(d, 39, 60, 118)
     outline(im)
     return im
+
+
+PULLEY = ['.oooo.', 'ohhhoo', 'ohllol', 'oollol', 'oooool', '.llll.']
 
 
 def well():
     im, d = canvas(1, 2)                 # 32 x 64
-    copper_roof(d, 6, 12, (6, 25), (2, 29), ridge=False, gold=False)
-    d.rectangle([5, 3, 26, 5], fill=COPPER_P[1]); d.line([(5, 3), (26, 3)], fill=COPPER_P[2])
+    copper_roof(d, 2, 29, 6, 12, 6, 4, gilt=False)
+    d.rectangle([4, 16, 27, 16], fill=S_LQ_LO)                    # the eave's shadow
     for x0 in (5, 24):                                            # the posts
-        bar(d, x0, 17, x0 + 2, 47, LQ, LQ_HI, LQ_LO)
-    bar(d, 4, 17, 27, 19, LQ, LQ_HI, LQ_LO)                       # the beam the pulley hangs from
-    d.ellipse([13, 20, 18, 25], fill=WOOD_LO); d.point((15, 22), fill=WOOD_DK)             # the pulley
-    d.line([(13, 23), (13, 44)], fill=CREAM_LO); d.line([(18, 23), (18, 33)], fill=CREAM_LO)   # the rope
-    bar(d, 16, 33, 21, 39, WOOD, rgb('d2a58c'), WOOD_LO)          # the bucket
-    d.line([(16, 36), (21, 36)], fill=WOOD_DK)
+        lq_post(d, x0, 17, x0 + 2, 47, bands=False)
+    block(d, 4, 17, 27, 19, S_LQ, S_LQ_EDGE, S_LQ_LO)             # the beam the pulley hangs from
+    pix(d, PULLEY, 13, 20, {'o': S_WD, 'h': S_WD_HI, 'l': S_WD_LO})
+    d.rectangle([13, 26, 13, 44], fill=S_WD_HI); d.rectangle([18, 26, 18, 33], fill=S_WD_HI)   # the rope
+    block(d, 16, 33, 21, 39, S_WD, S_WD_HI, S_WD_LO)              # the bucket
+    d.rectangle([17, 36, 20, 36], fill=S_WD_LO)
     # the stone curb: a square of cut blocks, the dark of the shaft
-    d.rectangle([3, 42, 28, 47], fill=ASH_HI)
-    d.rectangle([7, 43, 24, 46], fill=rgb('1b2040'))
-    d.line([(8, 45), (14, 45)], fill=SEA_DK)
-    d.line([(3, 47), (28, 47)], fill=ASH_LO)
-    ashlar(d, 3, 48, 28, 59, ch=6, bw=13, seed=1)
-    d.line([(3, 48), (3, 59)], fill=ASH_HI); d.line([(28, 48), (28, 59)], fill=ASH_DK)
-    d.rectangle([2, 60, 29, 61], fill=ASH_LO)
+    block(d, 3, 42, 28, 47, S_ST_HI, None, S_ST_LO)
+    d.rectangle([7, 43, 24, 46], fill=S_DARK)
+    d.rectangle([7, 43, 24, 43], fill=S_ST_DK)
+    cut_stone(d, 3, 48, 28, 59, ch=6, bw=13, seed=1)
+    d.rectangle([3, 48, 3, 59], fill=S_ST_HI); d.rectangle([28, 48, 28, 59], fill=S_ST_DK)
+    d.rectangle([2, 60, 29, 61], fill=S_ST_LO); d.rectangle([2, 61, 29, 61], fill=S_ST_DK)
     for x, y in ((5, 58), (9, 59), (25, 57)):                     # moss at its foot
-        d.point((x, y), fill=GREEN_HI)
+        d.point((x, y), fill=S_CU)
     outline(im)
     return im
 
 
+def pine_bough(d, x0, y0, x1, y1, w=3):
+    """A pine bough a pixel at a time, `w` thick: lit along its top or west
+    side, dark along its foot or east side."""
+    steps = max(abs(x1 - x0), abs(y1 - y0))
+    flat = abs(x1 - x0) >= abs(y1 - y0)
+    for n in range(steps + 1):
+        x, y = x0 + (x1 - x0) * n // steps, y0 + (y1 - y0) * n // steps
+        if flat:
+            d.rectangle([x, y, x, y + w - 1], fill=S_WD)
+            d.point((x, y), fill=S_WD_HI); d.point((x, y + w - 1), fill=S_WD_LO)
+        else:
+            d.rectangle([x, y, x + w - 1, y], fill=S_WD)
+            d.point((x, y), fill=S_WD_HI); d.point((x + w - 1, y), fill=S_WD_LO)
+
+
 def propped_pine():
     im, d = canvas(3, 3)                 # 96 x 96
+    ground_shade(d, 22, 88, 16)
     # the trunk leans east; one long limb runs out level and is carried on props
-    trunk(d, [(20, 92), (22, 76), (30, 62), (30, 48), (24, 36)], 7)
-    trunk(d, [(30, 62), (46, 58), (66, 60), (88, 56)], 5)
-    trunk(d, [(30, 50), (40, 40), (52, 36)], 4)
-    trunk(d, [(26, 40), (14, 34)], 3)
-    for x, top in ((68, 61), (84, 59)):                           # the props: a post and a padded crutch
-        bar(d, x, top, x + 2, 92, WOOD, rgb('d2a58c'), WOOD_LO)
-        d.rectangle([x - 3, top - 1, x + 5, top + 1], fill=WOOD_LO); d.line([(x - 3, top - 1), (x + 5, top - 1)], fill=WOOD)
-        d.rectangle([x - 1, top - 3, x + 3, top - 2], fill=rgb('cdb67c'))      # straw rope padding
-        d.line([(x - 4, 92), (x + 6, 92)], fill=ASH_LO)
-    d.rectangle([18, 90, 24, 93], fill=BARK_LO)
-    for cx, cy, rx, ry, s in ((12, 32, 12, 6, 1), (24, 24, 15, 8, 2), (44, 18, 14, 7, 3), (56, 30, 12, 6, 4),
-                              (30, 12, 11, 6, 5), (48, 50, 12, 6, 6), (66, 51, 11, 5, 7), (86, 48, 9, 5, 8),
-                              (66, 42, 10, 5, 9)):
-        blob(d, cx, cy, rx, ry, PINE, PINE_HI, PINE_LO, s)
-        d.line([(cx - rx + 3, cy + ry - 1), (cx + rx - 3, cy + ry - 1)], fill=PINE_DK)
+    pine_bough(d, 17, 92, 19, 76, 7); pine_bough(d, 19, 76, 27, 62, 7); pine_bough(d, 27, 62, 28, 48, 6); pine_bough(d, 28, 48, 22, 36, 5)
+    pine_bough(d, 30, 60, 46, 56, 5); pine_bough(d, 46, 56, 66, 58, 5); pine_bough(d, 66, 58, 90, 54, 4)
+    pine_bough(d, 30, 50, 40, 40, 3); pine_bough(d, 40, 40, 52, 35, 3)
+    pine_bough(d, 25, 40, 14, 34, 3)
+    for x, top in ((68, 62), (84, 59)):                           # the props: a post and a padded crutch
+        block(d, x, top, x + 2, 92, S_WD, None, None)
+        d.rectangle([x, top, x, 92], fill=S_WD_HI); d.rectangle([x + 2, top, x + 2, 92], fill=S_WD_LO)
+        d.rectangle([x - 3, top - 1, x + 5, top + 1], fill=S_WD_LO); d.rectangle([x - 3, top - 1, x + 5, top - 1], fill=S_WD)
+        d.rectangle([x - 1, top - 3, x + 3, top - 2], fill=S_TH_HI)   # straw rope padding
+        d.rectangle([x - 2, 92, x + 4, 92], fill=S_ST_LO)
+    foliage(im, [(12, 32, 12, 6), (24, 24, 15, 8), (44, 18, 14, 7), (56, 30, 12, 6), (30, 12, 11, 6),
+                 (48, 49, 12, 6), (66, 50, 11, 5), (85, 47, 9, 5), (66, 41, 10, 5)], NEEDLE, 4)
     outline(im)
-    return grounded(im, [(8, 86, 90, 95)])
+    return im
 
 
 def kabuto_stand():
     im, d = canvas(2, 3)                 # 64 x 96
     # ---- a low dais and a folding screen in gold leaf behind ---------------------
-    d.rectangle([4, 84, 59, 90], fill=LQ); d.line([(4, 84), (59, 84)], fill=LQ_HI)
-    d.line([(4, 90), (59, 90)], fill=LQ_LO)
+    block(d, 4, 84, 59, 90, S_LQ, S_LQ_EDGE, S_LQ_LO)
     gold_band(d, 4, 86, 59, 2)
-    d.rectangle([2, 91, 61, 93], fill=ASH_LO); d.line([(2, 91), (61, 91)], fill=ASH)
+    block(d, 2, 91, 61, 93, S_ST, S_ST_HI, S_ST_DK)
     for i in range(4):                                            # four leaves of the screen, zig-zag
-        x0 = 6 + i * 13
-        top = 30 + (2 if i % 2 else 0)
-        d.rectangle([x0, top, x0 + 12, 83], fill=rgb('e3bf5c') if i % 2 == 0 else rgb('c9a244'))
-        d.line([(x0, top), (x0 + 12, top)], fill=rgb('fff0a8'))
-        d.rectangle([x0, top, x0 + 12, 83], outline=LQ)
-        for k in range(5):
-            xx, yy = x0 + 2 + (k * 5 + i * 3) % 9, top + 5 + (k * 11 + i * 7) % 40
-            d.point((xx, yy), fill=rgb('fff0a8'))
-    d.line([(10, 62), (18, 52), (24, 58)], fill=PINE_LO)          # a painted pine bough on the leaf
-    d.line([(44, 66), (52, 56)], fill=PINE_LO)
+        x0, top = 6 + i * 13, 30 + (2 if i % 2 else 0)
+        leaf, line, hi = (S_GILT_LO, S_GILT_DK, S_GILT) if i % 2 else (S_GILT, S_GILT_LO, S_GILT_HI)
+        d.rectangle([x0, top, x0 + 12, 83], fill=S_LQ)
+        d.rectangle([x0 + 1, top + 1, x0 + 11, 82], fill=leaf)
+        for y in range(top + 9, 82, 9):                           # the squares of leaf
+            d.rectangle([x0 + 1, y, x0 + 11, y], fill=line)
+        d.rectangle([x0 + 6, top + 1, x0 + 6, 82], fill=line)
+        d.rectangle([x0 + 1, top + 1, x0 + 11, top + 1], fill=hi)
+    for k in range(9):                                            # a painted pine bough on the leaves
+        d.point((10 + k, 62 - k), fill=S_CU_DK); d.point((45 + k, 66 - k), fill=S_CU_DK)
+    for x, y in ((12, 57), (15, 54), (17, 51), (48, 60), (51, 57)):
+        d.rectangle([x, y, x + 2, y + 1], fill=S_CU_LO)
     # ---- the armour chest ------------------------------------------------------------
-    bar(d, 19, 68, 44, 83, LQ, LQ_HI, LQ_LO)
-    d.rectangle([19, 68, 44, 69], fill=LQ_HI)
+    block(d, 19, 68, 44, 83, S_LQ, S_LQ_EDGE, S_LQ_LO)
+    d.rectangle([20, 69, 43, 69], fill=S_LQ_HI)
     gold_band(d, 19, 71, 44, 1); gold_band(d, 19, 80, 44, 1)
     mon(d, 32, 76, 3)
     # ---- the cuirass: black plates laced in gold, shoulder guards, a skirt -------
-    d.polygon([(24, 46), (39, 46), (41, 62), (22, 62)], fill=LQ_MID)
-    d.line([(24, 46), (22, 62)], fill=LQ_HI)
+    taper(d, 46, 62, (24, 39), (22, 41), S_LQ_HI)
     for y in range(48, 62, 3):
-        d.line([(24, y), (39, y)], fill=GOLD if y % 2 else GOLD_LO)
-    d.line([(31, 46), (31, 62)], fill=LQ_LO); d.line([(32, 46), (32, 62)], fill=LQ_LO)
+        d.rectangle([24, y, 39, y], fill=S_GILT if y % 2 else S_GILT_LO)
+    taper(d, 46, 62, (24, 24), (22, 22), S_LQ_EDGE)
+    d.rectangle([31, 46, 32, 62], fill=S_LQ_LO)
     for x0 in (16, 41):                                           # sode
-        d.rectangle([x0, 45, x0 + 6, 58], fill=LQ)
+        d.rectangle([x0, 45, x0 + 6, 58], fill=S_LQ)
         for y in range(47, 58, 3):
-            d.line([(x0, y), (x0 + 6, y)], fill=GOLD)
-        d.line([(x0, 45), (x0, 58)], fill=LQ_HI)
-    for i, x0 in enumerate((22, 27, 32, 37)):                     # kusazuri tassets
-        d.rectangle([x0, 62, x0 + 3, 67], fill=LQ)
-        d.line([(x0, 64), (x0 + 3, 64)], fill=GOLD); d.line([(x0, 66), (x0 + 3, 66)], fill=VERM)
+            d.rectangle([x0, y, x0 + 6, y], fill=S_GILT)
+        d.rectangle([x0, 45, x0, 58], fill=S_LQ_EDGE); d.rectangle([x0 + 6, 45, x0 + 6, 58], fill=S_LQ_LO)
+    for x0 in (22, 27, 32, 37):                                   # kusazuri tassets
+        d.rectangle([x0, 62, x0 + 3, 67], fill=S_LQ)
+        d.rectangle([x0, 64, x0 + 3, 64], fill=S_GILT); d.rectangle([x0, 66, x0 + 3, 66], fill=S_RED)
     # ---- the helmet: a black bowl, a flared neck guard, the mask, the crescent ----
-    d.polygon([(21, 44), (42, 44), (39, 38), (24, 38)], fill=LQ)  # the shikoro
-    d.line([(22, 42), (41, 42)], fill=GOLD); d.line([(23, 40), (40, 40)], fill=GOLD_LO)
-    d.rectangle([27, 38, 36, 45], fill=rgb('2a2630'))             # the menpo: a dark iron half-mask
-    d.line([(27, 38), (27, 45)], fill=LQ_HI)
-    d.rectangle([28, 40, 30, 40], fill=INK); d.rectangle([33, 40, 35, 40], fill=INK)
-    d.line([(31, 41), (32, 43)], fill=LQ_HI)                      # its nose
-    d.line([(28, 45), (35, 45)], fill=VERM_LO)                    # the cord under the chin
-    d.pieslice([24, 26, 39, 44], 180, 360, fill=LQ)               # the bowl
-    d.arc([24, 26, 39, 44], 180, 260, fill=LQ_HI)
-    d.rectangle([24, 35, 39, 37], fill=LQ_MID); d.line([(24, 35), (39, 35)], fill=GOLD)     # the peak
-    for x in range(26, 39, 3):
-        d.line([(x, 28 + abs(x - 31) // 3), (x, 34)], fill=LQ_HI if x < 31 else LQ_LO)
+    taper(d, 38, 44, (24, 39), (21, 42), S_LQ)                    # the shikoro
+    d.rectangle([22, 42, 41, 42], fill=S_GILT); d.rectangle([23, 40, 40, 40], fill=S_GILT_LO)
+    d.rectangle([27, 38, 36, 45], fill=S_LQ_HI)                   # the menpo: a dark iron half-mask
+    d.rectangle([27, 38, 27, 45], fill=S_LQ_EDGE)
+    d.rectangle([28, 40, 30, 40], fill=S_LQ_LO); d.rectangle([33, 40, 35, 40], fill=S_LQ_LO)
+    d.point((31, 41), fill=S_LQ_EDGE); d.rectangle([32, 42, 32, 43], fill=S_LQ_EDGE)        # its nose
+    d.rectangle([28, 45, 35, 45], fill=S_RED)                     # the cord under the chin
+    for y in range(26, 36):                                       # the bowl
+        for x in range(24, 40):
+            if (2 * x - 63) ** 2 * 81 + (y - 35) ** 2 * 256 <= 256 * 81:
+                rib = (x - 26) % 3 == 0 and y > 27
+                d.point((x, y), fill=(S_LQ_EDGE if x < 31 else S_LQ_LO) if rib else S_LQ)
+    d.rectangle([24, 35, 39, 37], fill=S_LQ_HI); d.rectangle([24, 35, 39, 35], fill=S_GILT)  # the peak
     # the crescent: one great thin moon of gold, its horns up, the east one longer
+    moon = set()
     for y in range(4, 36):
         for x in range(8, 58):
-            outer = ((x - 33) / 23.0) ** 2 + ((y - 14) / 19.0) ** 2 <= 1
-            inner = ((x - 34.5) / 22.0) ** 2 + ((y - 9.5) / 19.5) ** 2 <= 1
+            outer = ((x - 33) * 19) ** 2 + ((y - 14) * 23) ** 2 <= (23 * 19) ** 2
+            inner = ((2 * x - 69) * 39) ** 2 + ((2 * y - 19) * 44) ** 2 <= (44 * 39) ** 2
             if outer and not inner and not (x < 14 and y < 14):
-                d.point((x, y), fill=GOLD_HI if x < 30 else (GOLD if x < 46 else GOLD_LO))
-    d.rectangle([30, 31, 34, 34], fill=GOLD); d.point((30, 31), fill=GOLD_HI)             # its socket on the peak
+                moon.add((x, y))
+    for x, y in sorted(moon):
+        lit = (x - 1, y) not in moon and x < 33
+        d.point((x, y), fill=S_GILT_HI if lit else (S_GILT if x < 46 else S_GILT_LO))
+    block(d, 30, 31, 34, 34, S_GILT, None, S_GILT_LO); d.point((30, 31), fill=S_GILT_HI)   # its socket on the peak
     outline(im)
-    return grounded(im, [(2, 88, 62, 95)])
+    return im
 
 
 # ==============================================================================
@@ -2394,27 +2518,27 @@ def oyster_shack():
 # ==============================================================================
 def andon_lamp():
     """The samurai quarter's lamp: a slim black-lacquer post with gilt bands
-    carrying a square paper lantern under a little copper cap."""
+    carrying a square paper lantern, its paper dim gold, under a little copper
+    cap seen from above."""
     im, d = canvas(1, 2)                 # 32 x 64
-    light, dark, hi, deep = COPPER_P
-    d.rectangle([10, 58, 21, 61], fill=ASH); d.line([(10, 58), (21, 58)], fill=ASH_HI)
-    d.line([(10, 61), (21, 61)], fill=ASH_DK)
+    block(d, 10, 58, 21, 61, S_ST, S_ST_HI, S_ST_DK)
     lq_post(d, 14, 27, 17, 58, bands=False)
     gold_band(d, 14, 30, 17, 2); gold_band(d, 14, 52, 17, 2)
-    d.rectangle([8, 25, 23, 26], fill=LQ); d.line([(8, 25), (23, 25)], fill=GOLD)         # the lantern's shelf
-    d.rectangle([9, 10, 22, 24], fill=LQ)                         # its frame
-    d.rectangle([10, 11, 21, 23], fill=rgb('f8ecc4'))             # lit paper
-    d.line([(10, 11), (10, 23)], fill=WHITE); d.line([(21, 11), (21, 23)], fill=rgb('e6cf94'))
-    d.rectangle([10, 20, 21, 23], fill=LIT)
-    d.line([(15, 11), (15, 23)], fill=LQ); d.line([(16, 11), (16, 23)], fill=LQ_MID)
-    d.line([(10, 17), (21, 17)], fill=LQ_MID)
-    for y in range(4, 10):                                        # the copper cap
+    d.rectangle([8, 25, 23, 26], fill=S_LQ); d.rectangle([8, 25, 23, 25], fill=S_GILT_LO)   # the lantern's shelf
+    d.rectangle([9, 10, 22, 24], fill=S_LQ)                       # its frame
+    d.rectangle([10, 11, 21, 23], fill=S_GILT)                    # the paper, lit dim
+    d.rectangle([10, 21, 21, 23], fill=S_GILT_LO)
+    d.rectangle([12, 13, 13, 15], fill=S_GILT_HI); d.rectangle([18, 13, 19, 15], fill=S_GILT_HI)
+    d.rectangle([15, 11, 16, 23], fill=S_LQ); d.rectangle([10, 17, 21, 17], fill=S_LQ)
+    d.rectangle([9, 10, 9, 24], fill=S_LQ_EDGE); d.rectangle([22, 10, 22, 24], fill=S_LQ_LO)
+    for y in range(4, 10):                                        # the copper cap: its west face lit, its east in shade
         w = 3 + (y - 4) * 2 - (y - 4) // 3
-        d.line([(15 - w, y), (16 + w, y)], fill=dark if y == 9 else light)
-        d.point((15 - w, y), fill=hi); d.point((16 + w, y), fill=deep)
-    d.rectangle([15, 1, 16, 3], fill=GOLD); d.point((15, 1), fill=GOLD_HI)
+        for x in range(15 - w, 17 + w):
+            c = S_CU_DK if y == 9 else (S_CU_HI if x < 15 - (y - 4) else (S_CU_LO if x > 16 + (y - 4) else S_CU))
+            d.point((x, y), fill=c)
+    block(d, 15, 1, 16, 3, S_GILT, None, S_GILT_LO); d.point((15, 1), fill=S_GILT_HI)
     outline(im)
-    return grounded(im, [(6, 57, 26, 63)])
+    return im
 
 
 def bay_lamp():
@@ -2702,38 +2826,43 @@ def midrise():
     return im
 
 
+LOG = ['.hhh.', 'hhooo', 'hoxol', 'hoool', '.lll.']
+
+
 def samurai_store():
     """A thatched outbuilding for a house court, 3x3: black boards, wide plank
     doors with iron straps, firewood stacked under the eave, a straw raincoat."""
     im, d = canvas(3, 3)                 # 96 x 96
-    thatch_roof(d, 14, 40, (28, 67), (3, 92))
-    d.rectangle([7, 46, 88, 88], fill=LQ_LO)
+    thatch_roof(d, 3, 92, 14, 40, 25, 12)
+    d.rectangle([7, 46, 88, 88], fill=S_LQ_LO)
     lacquer_boards(d, 8, 47, 87, 83, studs=True)
-    ashlar(d, 7, 84, 88, 89, ch=6, bw=16)
-    d.rectangle([33, 50, 62, 88], fill=LQ)                        # the doors (cell 1)
+    cut_stone(d, 7, 84, 88, 89, ch=6, bw=16)
+    d.rectangle([33, 50, 62, 88], fill=S_LQ)                      # the doors (cell 1)
     for x0 in (34, 48):
-        bar(d, x0, 52, x0 + 13, 88, rgb('6b4a3a'), rgb('8a6248'), rgb('4a3229'))
+        d.rectangle([x0, 52, x0 + 13, 88], fill=S_WD)
+        d.rectangle([x0, 52, x0, 88], fill=S_WD_HI); d.rectangle([x0 + 13, 52, x0 + 13, 88], fill=S_WD_LO)
         for x in range(x0 + 3, x0 + 13, 4):
-            d.line([(x, 52), (x, 88)], fill=rgb('4a3229'))
-        for y in (58, 80):
-            d.rectangle([x0, y, x0 + 13, y + 1], fill=SOOT); d.point((x0 + 2, y), fill=GOLD_HI); d.point((x0 + 11, y), fill=GOLD_HI)
-    d.rectangle([46, 68, 49, 72], fill=GOLD); d.point((46, 68), fill=GOLD_HI)               # the lock
-    d.rectangle([33, 50, 62, 51], fill=LQ_MID); d.line([(33, 50), (62, 50)], fill=GOLD_LO)
+            d.rectangle([x, 52, x, 88], fill=S_WD_LO)
+        for y in (58, 80):                                        # iron straps, gilt nails
+            d.rectangle([x0, y, x0 + 13, y + 1], fill=S_LQ_HI); d.rectangle([x0, y, x0 + 13, y], fill=S_LQ_EDGE)
+            d.point((x0 + 2, y), fill=S_GILT); d.point((x0 + 11, y), fill=S_GILT)
+    block(d, 46, 68, 49, 72, S_GILT, None, S_GILT_LO); d.point((46, 68), fill=S_GILT_HI)   # the lock
+    d.rectangle([33, 50, 62, 51], fill=S_LQ_HI); d.rectangle([33, 50, 62, 50], fill=S_GILT_LO)
     for row in range(3):                                          # firewood, stacked end-on (cell 0)
         for i in range(5 - row % 2):
-            cx, cy = 11 + i * 5 + (row % 2) * 2, 85 - row * 5
-            d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=WOOD); d.point((cx, cy), fill=WOOD_DK)
-            d.arc([cx - 2, cy - 2, cx + 2, cy + 2], 150, 300, fill=rgb('d2a58c'))
-    d.line([(8, 88), (32, 88)], fill=WOOD_DK)
-    d.polygon([(70, 56), (80, 56), (84, 76), (66, 76)], fill=THATCH)          # a straw raincoat on a peg (cell 2)
+            pix(d, LOG, 9 + i * 5 + (row % 2) * 2, 83 - row * 5, {'o': S_WD, 'h': S_WD_HI, 'l': S_WD_LO, 'x': S_WD_LO})
+    taper(d, 56, 76, (70, 80), (66, 84), S_TH)                    # a straw raincoat on a peg (cell 2)
     for x in range(67, 84, 2):
-        d.line([(x, 62 + (x % 4)), (x, 76 + x % 3)], fill=THATCH_LO)
-    d.line([(70, 56), (66, 76)], fill=THATCH_HI); d.rectangle([73, 53, 77, 56], fill=THATCH_LO)
-    d.ellipse([68, 49, 82, 54], fill=THATCH_HI); d.line([(68, 52), (82, 52)], fill=THATCH_LO)   # and its hat
+        d.rectangle([x, 62 + x % 4, x, 76 + x % 3], fill=S_TH_LO)
+    taper(d, 56, 76, (70, 70), (66, 66), S_TH_HI)
+    d.rectangle([73, 53, 77, 56], fill=S_TH_DK)
+    for y, x0, x1, c in ((49, 73, 77, S_TH_HI), (50, 71, 79, S_TH_HI), (51, 69, 81, S_TH), (52, 68, 82, S_TH),
+                         (53, 68, 82, S_TH_LO), (54, 70, 80, S_TH_DK)):               # and its hat
+        d.rectangle([x0, y, x1, y], fill=c)
     for x in (7, 31, 62, 86):
         lq_post(d, x, 46, x + 2, 88, bands=False)
-    step_stone(d, 36, 59, 88)
-    d.rectangle([5, 90, 90, 92], fill=ASH_LO); d.line([(5, 90), (90, 90)], fill=ASH)
+    shoe_stone(d, 36, 59, 88)
+    block(d, 5, 90, 90, 92, S_ST_LO, S_ST, S_ST_DK)
     outline(im)
     return im
 
@@ -2835,31 +2964,38 @@ def lane_tex(x, y):
     return GRIT_HI if k < 20 else (GRIT_LO if k > 232 else GRAVEL)
 
 
-STEPPING = {'a': [[(6, 10), (13, 5), (23, 7), (27, 14), (24, 23), (14, 26), (7, 21)]],
-            'b': [[(3, 7), (11, 4), (16, 9), (14, 15), (6, 15)], [(16, 18), (24, 16), (29, 21), (25, 28), (17, 27)]],
-            'c': [[(4, 9), (27, 7), (28, 21), (5, 23)]]}
+# each stepping stone: its top row, then (x0, x1) a row
+STEPPING = {'a': [(5, [(12, 19), (10, 22), (8, 24), (7, 25), (6, 26), (6, 26), (5, 27), (5, 27), (5, 27), (5, 27),
+                       (6, 27), (6, 27), (6, 26), (7, 26), (7, 25), (8, 25), (9, 24), (10, 22), (12, 20)])],
+            'b': [(4, [(8, 12), (6, 13), (4, 14), (3, 15), (3, 15), (3, 16), (4, 16), (4, 15), (5, 15), (6, 14),
+                       (7, 12)]),
+                  (16, [(20, 24), (18, 26), (17, 27), (16, 28), (16, 28), (16, 29), (16, 29), (17, 28), (17, 28),
+                        (18, 27), (19, 26), (21, 24)])],
+            'c': [(9, [(4, 27)] * 13)]}
 
 
 def stepping_stone(variant):
-    """Stepping stones to lay ON the gravel (flat, see-through round them):
-    -a one broad stone, -b two smaller ones, -c a cut slab."""
+    """Stepping stones to lay ON the gravel (flat, see-through round them, so
+    no ink line): -a one broad stone, -b two smaller ones, -c a cut slab. Each
+    is lit along its north and west arris, shaded along its south and east,
+    worn pale in the middle, with its shadow on the gravel."""
     im, d = canvas(1, 1)                 # 32 x 32
-    for pts in STEPPING[variant]:
-        d.polygon([(x + 1, y + 2) for x, y in pts], fill=rgb('7d8192'))       # its shadow on the gravel
-    for pts in STEPPING[variant]:
-        d.polygon(pts, fill=rgb('c6c8d0'), outline=rgb('9a9dab'))
-    px = im.load()
-    for y in range(32):
-        for x in range(32):
-            if px[x, y] == rgb('c6c8d0'):
-                up = px[x, y - 1] if y else CLEAR
-                left = px[x - 1, y] if x else CLEAR
-                if up == rgb('9a9dab') or left == rgb('9a9dab'):
-                    px[x, y] = rgb('e4e6eb')                      # the lit arris
-                elif h3(x, y, 6) < 24:
-                    px[x, y] = rgb('b6b8c2')
-                elif h3(x, y, 9) < 6:
-                    px[x, y] = rgb('8fa07c')                      # lichen
+    stones = [{(x, y0 + i) for i, (a, b) in enumerate(rows) for x in range(a, b + 1)}
+              for y0, rows in STEPPING[variant]]
+    for stone in stones:
+        for x, y in sorted(stone):
+            d.point((x + 1, y + 2), fill=S_ST_DK)
+    for stone in stones:
+        for x, y in sorted(stone):
+            if (x, y - 1) not in stone or (x - 1, y) not in stone:
+                c = S_ST_HI
+            elif (x, y + 1) not in stone or (x + 1, y) not in stone:
+                c = S_ST_LO
+            elif all((x + dx, y + dy) in stone for dx, dy in ((-4, 0), (4, 0), (0, -4), (0, 4))):
+                c = S_WORN
+            else:
+                c = S_ST
+            d.point((x, y), fill=c)
     return im
 
 
@@ -3151,7 +3287,7 @@ PIECES = [
      'under an indigo noren with a leaf.'),
     ('sendai-samurai-gate_0_0', samurai_gate, (4, 3), SQ, dict(
         solid=[[0, 2], [3, 2]], walk=[[1, 2], [2, 2]]),
-     "A samurai residence's gate in the Date colours: a verdigris copper roof with gilt ridge ends, a "
+     "A samurai residence's gate in the Date colours: a verdigris copper hip roof seen from above with gilt ridge ends, a "
      'black-lacquer lintel with gilt nail covers, gilt-banded lacquer posts, studded leaves folded back, '
      'short boarded wing walls on cut stone. On the lintel the quarter\'s INVENTED mon: a crescent in a '
      'gold ring (not a real crest). Walk through the two middle cells; the board fence joins either end.'),
@@ -3178,8 +3314,8 @@ PIECES = [
     ('sendai-samurai-house-a_0_0', lambda: samurai_house('a'), (5, 4), SQ, dict(
         door=[[2, 3]], solid=rows(5, 2, 3), lit=[[0.6, 2.9, WARM_HEX, 0.9], [2.25, 2.75, WARM_HEX, 0.5]]),
      'A samurai house under a great thatched hip roof (bark ridge, straddling poles, a thick trimmed '
-     'eave): an engawa with paper screens, one lit and one slid back on an alcove with a scroll; the way '
-     'in under the mon - one lattice leaf slid back on the dark entry, a lamp inside, a pale shoe stone '
+     'eave): an engawa with paper screens, one slid back on an alcove with a scroll; the way '
+     'in under the mon - one lattice leaf slid back on the dark entry, a dim gold lamp inside, a pale shoe stone '
      'before it; a black-boarded bay with a gilt-framed barred window and a rain tub. Door is the middle cell.'),
     ('sendai-samurai-house-b_0_0', lambda: samurai_house('b'), (4, 4), SQ, dict(
         door=[[1, 3]], solid=rows(4, 2, 3), lit=[[1.35, 2.85, WARM_HEX, 0.5], [2.75, 3.0, WARM_HEX, 0.9]]),
@@ -3204,8 +3340,8 @@ PIECES = [
      'a gold-leaf folding screen - a dark iron half-mask under the helmet and over it the great thin gold '
      'crescent moon. An invented display; the crescent is the silhouette, no crest is copied.'),
     ('sendai-andon-lamp-post_0_0', andon_lamp, (1, 2), SQ, dict(solid=[[0, 1]]),
-     "The samurai quarter's street lamp: a slim black-lacquer post with gilt bands carrying a square lit "
-     'paper lantern under a little copper cap. Its key holds `lamp-post`, so DayNight gives it the lamp halo.'),
+     "The samurai quarter's street lamp: a slim black-lacquer post with gilt bands carrying a square "
+     'paper lantern in dim gold under a little copper cap. Its key holds `lamp-post`, so DayNight gives it the lamp halo.'),
     ('sendai-stepping-stone-a_0_0', lambda: stepping_stone('a'), (1, 1), SQ, dict(layer='flat', walk=[[0, 0]]),
      'A stepping stone to lay ON the raked gravel of the lane or a court (flat, see-through round it): one '
      'broad irregular stone. Lay a few along a path; leave most of the gravel bare.'),

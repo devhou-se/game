@@ -354,6 +354,13 @@ kawara or slate seen from above, the glass dark with a slanted glare and gold on
 They are held to it by `tools/tests/sendai-town-art.test.js`, which also checks that the tool still draws
 every committed PNG it owns (the tool is not in `check_generators.ART_TOOLS`).
 
+Sendai's 17 Samurai quarter pieces in the same tool (the gate, the board fence family, the two houses and the
+store, the well, the propped pine, the kabuto stand, the andon lamp and the stepping stones; #333, part of #288)
+are drawn by it too, in black lacquer, gilt, verdigris copper, thatch and cut grey stone: their roofs are hipped
+and seen from above in copper and thatch (`hip_cells`), nothing is lit (the lamps are the dim `c6a663`), and the
+pine is a pack-look tree. They are held to it by `tools/tests/sendai-samurai-quarter-art.test.js`. The tool
+saves with `save_png`, so a rerun leaves unchanged sprites' files alone.
+
 A sprite painted from a line drawing (`tools/line_art.py`) gets the pack's glass, tile and courses through
 `line_art.paint(glass=, texture=)`: `glass` is the material a pane becomes, `texture` a `{material: f(x, y)}`
 that replaces a material's base tone inside its bevels. `tools/generate_tokyo_art.py` is the worked example
