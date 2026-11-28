@@ -97,7 +97,7 @@ from generate_hokkaido import (rgb, canvas, outline, CLEAR, INK, NAVY,          
                                WOOD, WOOD_LO, WOOD_DK, STONE, STONE_LO, STONE_DK,
                                GOLD, AMBER)
 from generate_sapporo_art import glyphs, glass_door, lantern, star                         # noqa: E402
-from generate_kanazawa_art import FONT as _FONT, KANA as _KANA, h3, shade, night           # noqa: E402
+from generate_kanazawa_art import FONT as _FONT, KANA as _KANA, h3, shade, night, save_png  # noqa: E402
 import art_register                                                                         # noqa: E402
 
 SPR = 'assets/sprites'
@@ -2946,7 +2946,7 @@ def scenes(built, outdir):
 def main():
     built = build()
     for key, im in built.items():
-        im.save(f'{SPR}/{key}.png')
+        save_png(im, f'{SPR}/{key}.png')
         if 'autotile' not in key:
             print(f'{key}: {im.width}x{im.height}px ({im.width // 64}x{im.height // 64} cells)')
     print(', '.join(f[0] for f in FAMILIES) + f': {len(ROLES)} roles each')
