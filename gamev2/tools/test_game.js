@@ -2,6 +2,8 @@
 // The unit tests' runner: `node tools/test_game.js` (from gamev2/). It loads the game's own source into a
 // vm context, then runs every test registered by the files in tools/tests/*.test.js (found by name, in
 // sorted order; `--reverse` runs files and tests backwards, to show that no test leans on another).
+// `node tools/test_game.js <text> [<text> ...]` runs only the tests whose file name or test name contains
+// one of the texts. After the run it prints the five slowest tests and the run's total time.
 //
 // A test file is `module.exports = ({ test, assert, game, ... }) => { test('name', () => { ... }); };`
 // and takes what it needs from the helpers below (listed in `helpers` at the bottom). A new file needs no
@@ -146,6 +148,7 @@ const helpers = { test, assert, fs, path, vm, GV2, ctx, fired, load, game, realC
 
 const TESTS = path.join(__dirname, 'tests');
 const reverse = process.argv.includes('--reverse');
+const filters = process.argv.slice(2).filter((a) => a !== '--reverse');
 const files = fs.readdirSync(TESTS).filter((f) => f.endsWith('.test.js')).sort();
 if (!files.length) throw new Error('no test files in ' + TESTS);
 for (file of files) {
@@ -157,11 +160,24 @@ for (file of files) {
 }
 file = null;
 
+const entries = Array.from(tests).filter(([name, t]) => !filters.length || filters.some((f) => t.file.includes(f) || name.includes(f)));
+if (!entries.length) {
+    console.log('no test file or test name contains ' + filters.map((f) => JSON.stringify(f)).join(' or '));
+    process.exit(1);
+}
 let failed = 0;
-const entries = Array.from(tests);
+const times = [];
+const started = process.hrtime.bigint();
 for (const [name, { fn }] of reverse ? entries.reverse() : entries) {
+    const t0 = process.hrtime.bigint();
     try { fn(); console.log('ok   ' + name); }
     catch (e) { failed++; console.log('FAIL ' + name + '\n     ' + e.message); }
+    times.push([name, Number(process.hrtime.bigint() - t0) / 1e9]);
 }
-console.log(failed ? `${failed} failed` : `${tests.size} passed`);
+const total = Number(process.hrtime.bigint() - started) / 1e9;
+console.log('\nslowest tests:');
+for (const [name, s] of times.sort((a, b) => b[1] - a[1]).slice(0, 5)) console.log(`  ${s.toFixed(2)}s  ${name}`);
+console.log(`total ${total.toFixed(2)}s`);
+if (filters.length) console.log(`${entries.length} ran, ${tests.size - entries.length} left out`);
+console.log(failed ? `${failed} failed` : `${entries.length} passed`);
 process.exitCode = failed ? 1 : 0;
