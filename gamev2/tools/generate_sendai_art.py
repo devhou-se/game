@@ -55,6 +55,7 @@ Run from gamev2/ BEFORE make_prefabs.py / generate_sendai.py:
 """
 import json
 import math
+import os
 import sys
 from PIL import Image, ImageDraw
 
@@ -1183,8 +1184,10 @@ def pier():
 
 def shore_west():
     """pond-autotile_edge-e mirrored: the rocks on the west, the water to the east."""
-    return Image.open('assets/sprites/pond-autotile_edge-e.png').convert('RGBA').transpose(Image.FLIP_LEFT_RIGHT)
+    return Image.open(f'{SPR}/pond-autotile_edge-e.png').convert('RGBA').transpose(Image.FLIP_LEFT_RIGHT)
 
+
+SPR = 'assets/sprites'
 
 SPRITES = {      # key: (builder, pixel-double?, tileNames label)
     'sendai-masamune_0_0': (masamune, True, 'sendai-masamune'),
@@ -1212,13 +1215,25 @@ SPRITES = {      # key: (builder, pixel-double?, tileNames label)
 FLAT = {'matsushima-pier_0_0': -200}
 
 
+def save_png(im, path):
+    """Write im unless the file already holds these pixels, so a rerun leaves the
+    committed PNGs byte for byte as they are whatever Pillow's encoder does (#418:
+    pond-autotile_edge-w, the mirror of a committed PNG, came out as other bytes)."""
+    if os.path.exists(path):
+        with Image.open(path) as old:
+            if old.size == im.size and old.convert('RGBA').tobytes() == im.convert('RGBA').tobytes():
+                return False
+    im.save(path)
+    return True
+
+
 def main():
     built = {}
     for key, (fn, double, _) in SPRITES.items():
         im = fn()
         if double:
             im = im.resize((im.width * 2, im.height * 2), Image.NEAREST)
-        im.save(f'assets/sprites/{key}.png')
+        save_png(im, f'{SPR}/{key}.png')
         built[key] = im
         print(f'{key}: {im.width}x{im.height}px ({im.width // 64}x{im.height // 64} cells)')
 

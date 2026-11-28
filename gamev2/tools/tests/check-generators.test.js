@@ -163,6 +163,13 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         assert.ok(!/im\.save\(f'\{SPR\}/.test(tool), 'generate_sapporo_art.py still saves a sprite unconditionally');
     });
 
+    test('generate_sendai_art: a rerun only writes the sprites whose pixels changed (#418)', () => {
+        // pond-autotile_edge-w is edge-e mirrored: same pixels as committed, other bytes when re-saved
+        const tool = fs.readFileSync(path.join(GV2, 'tools', 'generate_sendai_art.py'), 'utf8');
+        assert.ok(/save_png\(im, f'\{SPR\}\/\{key\}\.png'\)/.test(tool), 'generate_sendai_art.py does not save its sprites through save_png');
+        assert.ok(!/im\.save\(f'(\{SPR\}|assets\/sprites)/.test(tool), 'generate_sendai_art.py still saves a sprite unconditionally');
+    });
+
     test('check_generators: a world map that is not what make_worldmap draws is drift, and only the picture is named (#270)', () => {
         // a project like the committed one (devhouse.world beside it), but for a patch painted on its map
         const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'check-generators-worldmap-'));
