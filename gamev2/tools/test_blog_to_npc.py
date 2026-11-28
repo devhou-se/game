@@ -510,7 +510,7 @@ def test_spots(cfg):
             # ... or being stood under a canopy or roof, which hides them (issue #183)
             assert c not in b.overhead_cells(cfg, room_key), f'{spot_id}: {c} is under an overhead sprite'
             taken.add(c)
-    SAKURA = 'Osaka'
+    SAKURA = 'Tokyo'
     # the sakura canopy is 3x2 from its tile cell, the trunk under its middle:
     # the spot is the ground in front of the trunk, not the canopy's corner
     canopy = next((x, y) for layer in cfg['rooms'][SAKURA]['layers'] if layer['name'] == 'Tops'

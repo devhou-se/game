@@ -331,7 +331,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         });
     });
 
-    test('the roll-out: houses in Asahikawa, Fukuoka, Kanazawa, Market, Osaka and Sendai, and nowhere else (#208)', () => {
+    test('the roll-out: houses in Asahikawa, Fukuoka, Kanazawa, Market and Sendai, and nowhere else (#208)', () => {
         const c = cfg(), name = (t) => c.tilePalette[t];
         const byTown = {};
         for (const [key, room] of houses(c)) (byTown[room.house.host] = byTown[room.house.host] || []).push(Number(key.match(/\d+$/)[0]));
@@ -340,11 +340,11 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         // south wall have no cell to stand on at their doors), so Sendai's start at 2
         // (and 5..7 of Kanazawa are the roofs seen over Nagamachi's walls, in compounds nobody can walk into)
         assert.deepStrictEqual(byTown, {
-            Asahikawa: [1, 2, 3], Fukuoka: [1, 2, 3, 4], Kanazawa: [1, 2, 3, 4], Market: [1, 2, 3], Osaka: [1, 2],
+            Asahikawa: [1, 2, 3], Fukuoka: [1, 2, 3, 4], Kanazawa: [1, 2, 3, 4], Market: [1, 2, 3],
             Sendai: [2, 3, 4, 5],     // Sapporo has none: its last six townhouses went when Tanukikoji was built (#219, stage 3)
-        });
-        assert.deepStrictEqual(Object.keys(c.rooms).filter((k) => /^HouseSapporo/.test(k)), []);
-        assert.deepStrictEqual(fs.readdirSync(path.join(GV2, 'tiled')).filter((f) => /^housesapporo/.test(f)), []);
+        });                           // nor Osaka: Shinsekai's two went when its ground was rebuilt (#396)
+        assert.deepStrictEqual(Object.keys(c.rooms).filter((k) => /^House(Sapporo|Osaka)/.test(k)), []);
+        assert.deepStrictEqual(fs.readdirSync(path.join(GV2, 'tiled')).filter((f) => /^house(sapporo|osaka)/.test(f)), []);
         // with this many, all four layouts are in the game
         assert.deepStrictEqual([...new Set(houses(c).map(([, r]) => r.house.layout))].sort(), ['flat', 'futon', 'hearth', 'kotatsu']);
         // every house front in those towns is a house, a door that was there before (a station, the Izakaya),

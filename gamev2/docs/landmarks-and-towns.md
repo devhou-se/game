@@ -75,12 +75,14 @@ them over the player, see `occlusion.md`.)
 - **Osaka** (`tools/generate_osaka.py`, 50x46) is a generated town reached by train, and the town of the
   stitched city `KansaiCity` (see "Kansai": Himeji is walked to from its west edge, Okayama from Himeji's, and
   Nara from its east edge):
-  station house -> arch over the main street -> the canal bridge -> Canal-side Avenue -> Tsutenkaku on its
-  plaza, with the ferris wheel on the north bank (a gondola at its foot is boarded for one turn and the view:
+  station house -> arch over the main street -> boardwalk -> the canal bridge -> the crossing on Canal-side
+  Avenue -> Tsutenkaku, with the ferris wheel on the north bank (a gondola at its foot is boarded for one turn and the view:
   see "A turn on the Dotonbori wheel", issue #242). The Dotonbori canal (rows 20-22) runs the whole width of
-  the map under the bridge and carries the ambient boats (issue #61, see Ambient Traffic); the main street
-  and the avenue are its asphalt roads (issues #106 / #151, see Street accessories) and the discount store by the arch opens into `DonTakoteOsaka` (issue #91, see Shop). The tower stands on the street's axis, so a shrub garden fills the ground behind
-  it and the street forks round at the avenue (otherwise the player walks hidden behind the sprite for ten cells); the
+  the map under the bridge and carries the ambient boats (issue #61, see Ambient Traffic); the avenue is
+  its one road and the main street meets it at a signalled crossing (#396, see Street accessories); the
+  ground is banded - grey brick to row 16, boardwalk on rows 17-19 and the quay on row 23, retro paving on
+  rows 29-43 (#396; the fronts on it come with #397) - and the discount store by the arch opens into `DonTakoteOsaka` (issue #91, see Shop). The tower stands on the street's axis, so a shrub garden fills the ground behind
+  it and you walk round it (otherwise the player walks hidden behind the sprite for ten cells); the
   platform-edge fence and the continuous border hedges keep the player off the ballast and out from behind
   the fences. `OsakaStation` is registered in `tools/generate_stations.py`
   (`STATIONS` / `TOWN_DOORS`) and so in config `stations`; in `devhouse.world` Osaka sits where
@@ -359,6 +361,7 @@ Himeji and Okayama" below.
 - **Osaka** changed only at its two edges: no bushes cap the rail corridor on (0, 3..5) or (49, 3..5) - the
   line carries on west and east - the pavement's seam pieces on (0,24), (0,28), (49,24) and (49,28), the
   fingerposts at (2,28) and (47,28), and the ten seam transporters. A later Osaka must keep the avenue on
+  rows 24-28 and the canal on rows 20-22 at both edges; #396 rebuilt the ground between them and did.
 - **Himeji** (`tools/generate_himeji.py`; rebuilt to the plan below by #275): a climb. North,
   **Himeji Castle** on its hill - the white **keep** (`himeji-keep`, 10x8 at (8,0), on the district's top
   row, so its art is exactly its footprint: nothing may overhang into the row above, which is not Himeji's;
@@ -630,6 +633,7 @@ design may shift it by blockout, but not change what it is or which side of what
      `LobbyOsaka3`, `HouseOsaka1`, `HouseOsaka2` pruned, the shop rooms Stage E adds; the doors of
      `OsakaStation`, `DonTakoteOsaka` and `DevhouseOsaka1F` keep their cells). **Not while #268 (Nara) is
      being built**: both rebuild `Osaka`. Whichever is second runs `generate_osaka.py` on the other's.
+     Part 1 (#396) built: the ground, the road and the seams; the four Shinsekai interiors are already pruned.
 
   Each ticket: its generator, `config.json` (`rooms.<Room>`, its `districts`), its `LANDMARKS` rows,
   `tiled/<Room>.tmj`, its tests in `kansai.test.js` (for Osaka, the files Stage E lists),
@@ -1053,7 +1057,7 @@ arguments it rebuilds every town that already has houses, and a re-run on an unc
 A town is given its houses by `.agent-queue/items/houses_apply.sh <Town> ...`, which runs the art tools,
 the generator, `config_to_tiled` and lint for the rooms touched, then the five checks.
 
-**Which towns have them** (20 houses; asserted by `houses.test.js`, "the roll-out"):
+**Which towns have them** (18 houses; asserted by `houses.test.js`, "the roll-out"):
 
 | Town | Houses | Stay sealed |
 |---|---|---|
@@ -1061,7 +1065,7 @@ the generator, `config_to_tiled` and lint for the rooms touched, then the five c
 | Fukuoka | `HouseFukuoka1..4` (two townhouses by the avenue, two machiya) | - |
 | Kanazawa (a district of Hokuriku) | `HouseKanazawa1..4`: the two machiya at the east end of Higashi Chaya's lane, the machiya downtown beside the whisky bar, the samurai's house in its court behind the Nagamachi gate | 5..7: the three roofs seen over Nagamachi's walls stand in compounds that are solid throughout - nobody can stand at their doors, so the numbers are kept and unused |
 | Market (a Tokyo district) | `HouseMarket1..3` (the shopfront townhouses on the south street) | the Izakaya's house keeps its own door |
-| Osaka | `HouseOsaka1..2` (the two townhouses in Shinsekai) | - (the black townhouse's lot on Dotonbori is the Devhouse now, see "The Devhouses") |
+| Osaka | none: Shinsekai's two townhouses went when its ground was rebuilt (#396) | - (the black townhouse's lot on Dotonbori is the Devhouse now, see "The Devhouses") |
 | Sapporo | none: its last six townhouses went when Tanukikoji was built (#219, stage 3) | - |
 | Sendai | `HouseSendai2..5` (the machiya row, one townhouse on the south lane) | 1: the courtyard house behind its earthen wall; 6..10: the row behind the south wall - nobody can stand at their doors, so the numbers are kept and unused |
 
@@ -1166,15 +1170,15 @@ are `ShopKaruizawa1..3` (see Karuizawa).
 ### Tower lobbies: a door into every high-rise (issue #216)
 
 The same generator opens a second kind of building: `tools/generate_houses.py --lobbies <Town> [<Town> ...]`
-gives every high-rise, office tower and block of flats a `Lobby<Town><n>` room (`Lobby · Osaka 2`). It is
+gives every high-rise, office tower and block of flats a `Lobby<Town><n>` room (`Lobby · Sapporo 2`). It is
 the house code with another row in its `KINDS` table, so everything above holds - found in the town's map
 data, numbered in door order, skipped and sealed by the same rules, a no-op on a re-run, kept through a
-town rebuild by `roomgen.save_config`. **Applied to every town that has a tower**: twenty-six lobbies in nine
+town rebuild by `roomgen.save_config`. **Applied to every town that has a tower**: twenty-four lobbies in nine
 towns, no tower skipped. Asahikawa, Tokyo, Park, Shirakawa-go and Toyama have no towers.
 
 | Town (display name) | Rooms | Tower and its door cell(s) in the town |
 |---|---|---|
-| Osaka | `LobbyOsaka1..3` "Lobby · Osaka 1..3" | the blue office block (5,17); the flats (5,37); the glass tower (43,38)+(44,38) |
+| Osaka | `LobbyOsaka1` "Lobby · Osaka" | the blue office block (5,17) |
 | Sapporo | `LobbySapporo1..3` "Lobby · Sapporo 1..3" | its own office blocks (#219): the brick one in the Clock Tower block (51,15); the glass one west of the station plaza (12,16); Susukino's neon corner building (35,46) |
 | Market (Asakusa) | `LobbyMarket1` "Lobby · Asakusa" | highrise-yellow (16,29) |
 | Palace (Marunouchi) | `LobbyPalace1..2` "Lobby · Marunouchi 1..2" | highrise-yellow (49,13); midrise-apartment (42,15) |

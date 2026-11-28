@@ -31,19 +31,18 @@ From the station you walk south down the main street:
           water (issue #180).
           South of it, CANAL-SIDE AVENUE runs east-west across the whole town.
 
-The ROADS (issues #106, #151): the main street is four cells of roadway
-(columns 23-26) between brick pavements - a kerb, two lanes with the centre
-line on the boundary between them (tools/make_road_tiles.py), a kerb. It ends
-square just below the station forecourt, runs under the arch, over a signalled
-zebra crossing and the bridge, and meets the avenue at a T-junction in front
-of the tower's garden. The avenue is the standard three-cell road (kerb, centre
-line, kerb) and leaves town through the hedge at both ends. Roads are ordinary
-walkable floor - there is no traffic.
+The ROAD (issues #106, #151, #396): Canal-side Avenue (road rows 25-27,
+pavements 24 and 28) is the room's one road, the standard three-cell road
+(kerb, centre line, kerb), and leaves town through the hedge at both ends. The
+main street (columns 22-27) is paving you walk, under the arch and over the
+bridge, and crosses the avenue on a signalled zebra crossing (columns 23-26) in
+front of the tower's garden. Roads are ordinary walkable floor - there is no
+traffic. The ground is in bands: grey brick to row 16, boardwalk on rows 17-19
+and the one-row quay on row 23, retro paving on rows 29-43.
 
-  south   Shinsekai: TSUTENKAKU TOWER on the street's axis, standing on its
-          own plaza, townhouses, an apartment block and a glass tower either
-          side. A garden thicket fills the ground
-          behind the tower, so the street forks round it (nobody walks hidden
+  south   Shinsekai: TSUTENKAKU TOWER on the street's axis, on open retro
+          paving (the fronts come with #397). A garden thicket fills the ground
+          behind the tower, so you walk round it (nobody walks hidden
           behind a 13-cell sprite). The city buildings follow the same rule
           through their prefabs: solid from the ground up, only the top two
           rows (the roof line) are walk-behind
@@ -59,18 +58,21 @@ Run from gamev2/:
     python3 tools/extract_city.py                 # high-rises + discount store
     python3 tools/generate_tsutenkaku.py
     python3 tools/extract_street.py               # traffic light, crossing, kerb props
-    python3 tools/make_road_tiles.py              # lane + corner road pieces (Pillow)
+    python3 tools/make_road_tiles.py              # lane + corner road pieces, no longer placed here
     python3 tools/make_bridge_tiles.py            # the bridge's parapet + shadow (Pillow)
     python3 tools/generate_discount_art.py        # the discount store's interior signage
+    python3 tools/generate_osaka_art.py           # the boardwalk and retro paving (Pillow)
     python3 tools/make_prefabs.py
     python3 tools/generate_osaka.py
+    python3 tools/generate_houses.py Osaka
+    python3 tools/generate_houses.py --lobbies Osaka   # prints the interiors to re-seed and lint below
+    python3 tools/districts.py
     python3 tools/generate_discount_stores.py Osaka   # DonTakoteOsaka (the door is wired here)
     python3 tools/generate_stations.py            # builds OsakaStation + registry
-    python3 tools/config_to_tiled.py Osaka OsakaStation DonTakoteOsaka
-    node tools/play.js lint Osaka OsakaStation DonTakoteOsaka
-    python3 tools/make_worldmap.py
+    python3 tools/config_to_tiled.py Osaka OsakaStation DonTakoteOsaka   # and those interiors
+    node tools/play.js lint Osaka OsakaStation DonTakoteOsaka            # and those interiors
+    python3 tools/make_worldmap.py --pil
 """
-import random
 import roomgen as rg
 from roomgen import rect
 import generate_discount_stores as don
@@ -79,8 +81,8 @@ import kansai as ks
 cfg = rg.load_config()
 
 W, H = 50, 46
-# Rows, north to south: rail 3-5, station 6-8, the north bank's paving 9-18,
-# grass bank 19, CANAL 20-22, grass bank 23, the AVENUE (pavement 24, road 25-27,
+# Rows, north to south: rail 3-5, station 6-8, the north bank's paving 9-16,
+# boardwalk 17-19, CANAL 20-22, the quay 23, the AVENUE (pavement 24, road 25-27,
 # pavement 28), Shinsekai from 29. S is how far Shinsekai sits below where it was
 # drawn before the avenue went in (issue #151): its rows below are written as
 # their old numbers + S.
@@ -88,8 +90,6 @@ CANAL_Y0, CANAL_Y1 = 20, 22
 AVENUE_Y = 25                    # top kerb row of the three-cell avenue
 S = 6
 b = rg.Builder(W, H)
-rng = random.Random(17)
-FLAT = {'center'}
 
 b.fill('grass-autotile')
 
@@ -106,8 +106,6 @@ for y in (3, 4, 5):                                   # caps at the corridor end
         b.stamp('shrub-small', 0, y)                  # across the stitched city: bushes on the track there
     if not ks.is_open('Osaka', 'e'):
         b.stamp('shrub-small', W - 1, y)
-for x in range(4, W - 3, 6):                          # blossom beyond the tracks
-    b.stamp('sakura-small', x, 0)
 
 # ---- station platform + station house -----------------------------------------
 b.autotile('light-concrete-autotile', rect(10, 6, 22, 8))
@@ -117,61 +115,36 @@ for i, px in enumerate((12, 16, 19)):
     b.paver(px, 8, i)
 station_door = b.stamp('house-blue', 23, 4, seal=False)[0]   # door -> OsakaStation
 
-# ---- ground: light paving on the north bank, warm brick in Shinsekai, and the
-#      darker main street running station -> arch -> bridge -> tower ------------
-b.autotile('grey-brick-autotile', rect(2, 9, 47, 18))
-b.autotile('brown-brick-autotile', rect(2, 23 + S, 47, 37 + S))
-# the street's pavement is one cell either side of the road; on the bridge
-# (rows 19-23, bank to bank) it is two, so there is a way round the signal posts
-# that stand on the kerb at the bridgehead without stepping into the road (issue
-# #139). The avenue's pavements are one cell too, and run out to the map's edge
-# with it. One region, so the paving has no seam where the streets meet.
+# ---- ground (issue #396): paved from hedge to hedge, in bands. Grey brick under the
+#      north fronts, the canal's boardwalk on both banks (three rows north, the
+#      one-row quay south), Shinsekai's retro paving from the avenue to the fence -
+b.autotile('grey-brick-autotile', rect(2, 9, 47, 16))
+b.autotile('osaka-boardwalk-autotile', rect(2, 17, 47, CANAL_Y0 - 1))
+b.autotile('osaka-boardwalk-autotile', rect(2, CANAL_Y1 + 1, 47, AVENUE_Y - 1))   # row 24 is repainted below
+b.autotile('osaka-retro-paving-autotile', rect(2, AVENUE_Y + 4, 47, H - 3))
+# the main street (columns 22-27, station to avenue) and the bridge deck (two cells
+# wider, rows 19-24) are the darker brick, and so are the avenue's two pavements,
+# which run out to the map's edge with it. One region, so the paving has no seam
+# where the street meets the avenue. The street has no roadway (#396): you walk it.
+STREET_X0, STREET_X1 = 23, 26
 DECK_X0, DECK_X1 = 21, 28
 b.autotile('flat-grey-brick-autotile',
-           rect(22, 10, 27, AVENUE_Y - 1) + rect(DECK_X0, 19, DECK_X1, AVENUE_Y - 1)
+           rect(STREET_X0 - 1, 10, STREET_X1 + 1, AVENUE_Y - 1) + rect(DECK_X0, 19, DECK_X1, AVENUE_Y - 1)
            + rect(0, AVENUE_Y - 1, W - 1, AVENUE_Y + 3))
-b.autotile('light-concrete-autotile', rect(18, 32 + S, 31, 37 + S))  # the tower's plaza
 
-# ---- the roads (issues #106, #151). The main street's middle four columns are
-#      asphalt, the dark brick either side is its pavement. It ends square a row
-#      below the station door (you step out onto paving, not into the road) and
-#      runs south to the avenue. Four wide, not the usual three (edge / centre
-#      line / edge): the arch's opening is four cells and the arch is the
-#      landmark, so the road keeps its axis and gets its centre line from the
-#      two lane tiles, which carry half the line each on their shared edge.
-ROAD_X0, ROAD_X1 = 23, 26
-ROAD_Y0 = 11
-b.put('Floor', ROAD_X0, ROAD_Y0, 'road-corner-nw_0_0')
-for x in range(ROAD_X0 + 1, ROAD_X1):
-    b.put('Floor', x, ROAD_Y0, 'road-edge-top_0_0')
-b.put('Floor', ROAD_X1, ROAD_Y0, 'road-corner-ne_0_0')
-for y in range(ROAD_Y0 + 1, AVENUE_Y):
-    b.put('Floor', ROAD_X0, y, 'road-edge-left_0_0')
-    b.put('Floor', ROAD_X0 + 1, y, 'road-lane-left_0_0')
-    b.put('Floor', ROAD_X1 - 1, y, 'road-lane-right_0_0')
-    b.put('Floor', ROAD_X1, y, 'road-edge-right_0_0')
-# Canal-side Avenue: the standard three-cell road from one edge of the map to
-# the other, with the street's mouth a plain junction box (as in Sapporo)
+# ---- Canal-side Avenue, the room's one road: the standard three-cell road (kerb,
+#      centre line, kerb) from one edge of the map to the other. The main street
+#      crosses it on a signalled zebra crossing, as wide as the street
+#      (TrafficLights.js runs the lamps); the centre line stops for the stripes -----
 for x in range(W):
-    junction = ROAD_X0 <= x <= ROAD_X1
-    b.put('Floor', x, AVENUE_Y, 'road-plain_0_0' if junction else 'road-edge-top_0_0')
-    b.put('Floor', x, AVENUE_Y + 1, 'road-plain_0_0' if junction else 'road-div-horizontal_0_0')
+    crossing = STREET_X0 <= x <= STREET_X1
+    b.put('Floor', x, AVENUE_Y, 'road-edge-top_0_0')
+    b.put('Floor', x, AVENUE_Y + 1, 'road-plain_0_0' if crossing else 'road-div-horizontal_0_0')
     b.put('Floor', x, AVENUE_Y + 2, 'road-edge-bottom_0_0')
-
-# the zebra crossing, between the arch and the bridge, on the row the canal-bank
-# lamps stand on: it joins the west bank's shops to the ferris wheel. The
-# crossing-v prefab is three cells (one per cell of a standard road); this road
-# has one more lane, so the same three tiles are laid here with the middle one
-# repeated. Both signals stand on the pavement just south of it, at the
-# bridgehead: north of it their heads would be lost in the arch's side boards.
-CROSSING_Y = 18
-b.put('Over Floor', ROAD_X0, CROSSING_Y, 'crossing-v-left_0_0')
-for x in range(ROAD_X0 + 1, ROAD_X1):
-    b.put('Floor', x, CROSSING_Y, 'road-plain_0_0')       # the centre line stops for the stripes
-    b.put('Over Floor', x, CROSSING_Y, 'crossing-v-mid_0_0')
-b.put('Over Floor', ROAD_X1, CROSSING_Y, 'crossing-v-right_0_0')
-b.stamp('traffic-light', ROAD_X0 - 1, CROSSING_Y - 1)     # 1x3: base on row 19
-b.stamp('traffic-light', ROAD_X1 + 1, CROSSING_Y - 1)
+for x in range(STREET_X0, STREET_X1 + 1):
+    b.stamp('crossing-h', x, AVENUE_Y)
+b.stamp('traffic-light', STREET_X0 - 1, AVENUE_Y - 3)     # 1x3: base on the north pavement (22,24)
+b.stamp('traffic-light', STREET_X1 + 1, AVENUE_Y + 1)     # base on the south pavement (27,28)
 
 # ---- Dotonbori: the entrance arch astride the main street ---------------------
 ARCH = (21, 12)
@@ -203,7 +176,6 @@ BOARDING = (WHEEL[0], WHEEL[1] + 10)
 b.prop('wheel-boarding_0_0', *BOARDING, 2, 2)
 b.stamp('lamp-blue', 31, 18); b.stamp('lamp-blue', 46, 18)
 b.stamp('shrub-small', 46, 10); b.stamp('shrub-small', 46, 13)
-b.stamp('sakura-small', 30, 13); b.stamp('sakura-small', 2, 16)
 
 # ---- the Dotonbori canal (issue #61): open water three rows wide, from one
 #      edge of the map to the other - rock rim along both banks, no end caps -
@@ -228,42 +200,28 @@ for y in range(CANAL_Y0, CANAL_Y1 + 1):
 # south bridgehead: the lanterns stand on the bank, their heads against the water
 b.stamp('lantern-red', DECK_X0 - 1, CANAL_Y1); b.stamp('lantern-red', DECK_X1 + 1, CANAL_Y1)
 
-# ---- Shinsekai: Tsutenkaku on the axis of the street, on its plaza ------------
+# ---- Shinsekai: Tsutenkaku on the axis of the street, on open paving ---------
 TOWER = (21, 23 + S)
 b.stamp('tsutenkaku', *TOWER)
 # The tower garden: the tower is 13 cells tall and stands on the street's axis,
 # so without this the main street would run BEHIND it and hide the player for
 # ten cells. A thicket fills the ground behind the shaft and deck; the street
-# forks at the avenue and passes either side of it down to the plaza.
+# crosses the avenue and you walk round it down to the plaza (rows 38-43).
 for gy in range(24 + S, 32 + S, 2):
     for gx in range(22, 28, 2):
         for cx, cy in rect(gx, gy, gx + 1, gy + 1):
             b.put('Floor', cx, cy, 'grass-autotile_center')
         b.stamp('shrub-large', gx, gy)
 b.stamp('lantern-red', 19, 35 + S); b.stamp('lantern-red', 30, 35 + S)
-for i, (px, py) in enumerate([(19, 33), (30, 33), (22, 37), (27, 37), (20, 37), (29, 37)]):
-    b.paver(px, py + S, i)
-b.stamp('highrise-apartment', 3, 24 + S); b.stamp('house-black', 10, 26 + S)       # feet on row 31 + S
-# (the glass tower stands a row lower than its neighbours: its two walk-behind
-#  roof rows would otherwise lie on the avenue's pavement)
-b.stamp('house-blue', 37, 26 + S); b.stamp('highrise-glass', 42, 23 + S)
-b.stamp('vending-red', 14, 29 + S); b.stamp('vending-white', 35, 29 + S)
-b.stamp('lantern-red', 9, 31 + S); b.stamp('lantern-red', 41, 31 + S)
-b.stamp('sakura-large', 16, 26 + S); b.stamp('sakura-large', 31, 26 + S)   # flanking the tower
-b.stamp('sakura-large', 3, 33 + S); b.stamp('sakura-large', 44, 33 + S)
-b.stamp('sakura-small', 15, 34 + S); b.stamp('sakura-small', 34, 34 + S)
-b.stamp('shrub-small', 17, 30 + S); b.stamp('shrub-small', 32, 30 + S)
-b.stamp('shrub-small', 46, 25 + S)
 for x in (8, 13, 36, 41):
     b.stamp('lamp-blue', x, 36 + S)
 
 # ---- street accessories (issue #19; tools/extract_street.py): bikes and a
-#      scooter outside the discount store (clear of its door at column 15), the
-#      bus stop on the kerb where the road begins (#106), a utility pole on the
-#      north bank, a scooter by the flats. The zebra crossing and its signals
-#      are with the road, above. -----------------------------------------------
+#      scooter on the north bank, outside the discount store (clear of its door
+#      at column 15), and a utility pole. The zebra crossing and its signals are
+#      with the avenue, above. -------------------------------------------------
 b.stamp('bicycle-blue', 13, 17); b.stamp('bicycle-orange', 14, 17); b.stamp('scooter-grey', 18, 17)
-b.stamp('bus-stop', 21, 11); b.stamp('utility-pole', 19, 16); b.stamp('scooter-red', 8, 32 + S)
+b.stamp('utility-pole', 19, 16)
 
 # ---- borders: hedges west / east, a fence along the south ---------------------
 #      (continuous — a gap would let the player slip round behind the fences)
@@ -280,14 +238,6 @@ for y in (6, 7):
     b.stamp('shrub-small', 0, y); b.stamp('shrub-small', W - 1, y)
 for i, x in enumerate(range(1, W - 1)):
     b.fence(x, H - 2, i)
-
-# ---- greenery on the canal banks ----------------------------------------------
-for i in range(60):
-    sx, sy = rng.randrange(2, W - 2), rng.choice((CANAL_Y0 - 1, CANAL_Y1 + 1))
-    if all(f'{sx},{sy}' not in b.L[n] for n in
-           ('Collidables', 'Colliders', 'Over Floor', 'Other', 'Water', 'Tops')) \
-       and rg._pal[b.L['Floor'][f'{sx},{sy}']].startswith('grass'):
-        b.plants(sx, sy, i)
 
 # ---- keep the player off the ballast: the south fence has a gap at the
 #      platform, so a platform-edge fence closes the gravel row behind it -------

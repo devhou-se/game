@@ -107,10 +107,10 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
         // no other room has a door into a Devhouse
         const into = Object.entries(c.rooms).filter(([k, r]) => !/^Devhouse/.test(k) && (r.transporters || []).some((t) => /^Devhouse/.test(t.targetRoom)));
         assert.deepStrictEqual(into.map(([k]) => k).sort(), ['Osaka', 'Park']);
-        // Osaka's Devhouse took the black townhouse's lot on Dotonbori: its house is gone, the other two renumbered
-        assert.deepStrictEqual(Object.keys(c.rooms).filter((k) => /^HouseOsaka/.test(k)), ['HouseOsaka1', 'HouseOsaka2']);
+        // Osaka's Devhouse took the black townhouse's lot on Dotonbori, and Shinsekai's two went with its ground (#396)
+        assert.deepStrictEqual(Object.keys(c.rooms).filter((k) => /^HouseOsaka/.test(k)), []);
         assert.ok(c.rooms.Osaka.transporters.every((t) => !(t.gridX === 10 && t.gridY === 16) || t.targetRoom === 'DevhouseOsaka1F'));
-        assert.deepStrictEqual(fs.readdirSync(path.join(GV2, 'tiled')).filter((f) => /^houseosaka3/.test(f)), [], 'the third house\'s map went with it');
+        assert.deepStrictEqual(fs.readdirSync(path.join(GV2, 'tiled')).filter((f) => /^houseosaka/.test(f)), [], 'the houses\' maps went with them');
         for (const k of ALL) assert.ok(fs.existsSync(path.join(GV2, 'tiled', k.toLowerCase() + '.tmj')), `${k} has its map`);
     });
 
@@ -214,7 +214,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
                 assert.ok(side, `${k}: no way to bump the ${i.kind} at ${i.x},${i.y}`);
             }
         }
-        for (const k of ALL.concat(['Park', 'Osaka', 'HouseOsaka1', 'HouseOsaka2'])) {
+        for (const k of ALL.concat(['Park', 'Osaka'])) {
             const lint = world.lint(k);
             assert.deepStrictEqual(plain([lint.errors, lint.warns]), [{}, {}], `lint ${k}`);
         }

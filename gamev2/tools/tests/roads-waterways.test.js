@@ -19,27 +19,29 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, worldWith }) => {
         assert.deepStrictEqual(crossings.Palace.sort(), ['0,3', '1,3', '54,3', '55,3', '56,3'], 'west and east roads cross the track');
     });
 
-    test('Osaka: both pavements pass the signal posts at the bridgehead without the road', () => {
-        // the posts stand on the kerb at (22,19) and (27,19); the bridge pavement is two cells wide round them (#139)
+    test('Osaka: both pavements pass the signal posts at the crossing without the road (#396)', () => {
+        // the posts stand on the avenue's pavements, at (22,24) and (27,28), a cell outside the crossing (columns
+        // 23-26); each pavement is one row, so the way round its post is the quay (row 23) or Shinsekai's paving (29)
         const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
         const name = (t) => (typeof t === 'number' ? cfg.tilePalette[t] : t) || '';
         const layer = (n) => (cfg.rooms.Osaka.layers.find((l) => l.name === n) || {}).tiles || {};
         const floor = layer('Floor'), colliders = layer('Colliders');
         const open = (xy) => xy in floor && !(xy in colliders) && !name(floor[xy]).startsWith('road-');
-        const reach = (from, to) => {
+        const reach = (from, to, y0, y1) => {
             const seen = new Set([from]), todo = [from];
             while (todo.length) {
                 const [x, y] = todo.pop().split(',').map(Number);
-                if (y < 17 || y > 23) continue;                    // round the post, not round the town
                 for (const n of [`${x + 1},${y}`, `${x - 1},${y}`, `${x},${y + 1}`, `${x},${y - 1}`]) {
-                    if (open(n) && !seen.has(n)) { seen.add(n); todo.push(n); }
+                    const ny = Number(n.split(',')[1]);
+                    if (ny >= y0 && ny <= y1 && open(n) && !seen.has(n)) { seen.add(n); todo.push(n); }   // round the post, not round the town
                 }
             }
             return seen.has(to);
         };
-        for (const x of [22, 27]) {
-            assert.ok(`${x},19` in colliders, `signal post base at ${x},19`);
-            assert.ok(reach(`${x},18`, `${x},22`), `pavement at column ${x} is cut off by its signal post`);
+        for (const [x, y, y0, y1] of [[22, 24, 23, 24], [27, 28, 28, 29]]) {
+            assert.strictEqual(name(layer('Collidables')[`${x},${y - 2}`]), 'traffic-light_0_0', `a signal stands on ${x},${y}`);
+            assert.ok(`${x},${y}` in colliders, `signal post base at ${x},${y}`);
+            assert.ok(reach(`${x - 1},${y}`, `${x + 1},${y}`, y0, y1), `the pavement on row ${y} is cut off by its signal post`);
         }
     });
 
@@ -75,8 +77,8 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, worldWith }) => {
         for (let dy = 0; dy < 12; dy++) for (let dx = 4; dx < 8; dx++) assert.ok(!solid.includes(`${dx},${dy}`), `cell ${dx},${dy} between the legs is solid`);
     });
 
-    test('Osaka: the canal is a declared waterway, open water except under the bridge, and the streets have centre lines', () => {
-        // #61: AmbientBoats sails the room's `waterways`; #151: the four-cell street's line is the lane pair's shared edge
+    test('Osaka: the canal is a declared waterway, open water except under the bridge, and the avenue is the one road, crossed once (#396)', () => {
+        // #61: AmbientBoats sails the room's `waterways`
         const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
         const name = (t) => (typeof t === 'number' ? cfg.tilePalette[t] : t) || '';
         const room = cfg.rooms.Osaka;
@@ -97,14 +99,37 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, worldWith }) => {
                 }
             }
         }
-        const rows = Object.keys(floor).filter((xy) => name(floor[xy]) === 'road-lane-left_0_0').map((xy) => xy.split(',').map(Number));
-        assert.ok(rows.length >= 12, 'the main street is a street, not a stub');
-        for (const [x, y] of rows) {
-            assert.deepStrictEqual([name(floor[`${x - 1},${y}`]), name(floor[`${x + 1},${y}`]), name(floor[`${x + 2},${y}`])],
-                ['road-edge-left_0_0', 'road-lane-right_0_0', 'road-edge-right_0_0'], `street row ${y}: kerb, lane | lane, kerb`);
+        // #396: the avenue (rows 24-28: pavement, kerb, centre line, kerb, pavement) is the room's one road, from
+        // edge to edge. The main street has no roadway: it meets the avenue at one zebra crossing, as wide as itself
+        const W = room.worldWidth / 64, over = layer('Over Floor');
+        const family = (xy) => name(floor[xy]).replace(/_[^_]*$/, '');
+        const roads = Object.keys(floor).filter((xy) => name(floor[xy]).startsWith('road-'));
+        assert.strictEqual(roads.length, 3 * W, 'a road tile off the avenue, or a gap in it');
+        for (let x = 0; x < W; x++) {
+            const crossing = x >= 23 && x <= 26;
+            assert.deepStrictEqual([24, 25, 26, 27, 28].map((y) => name(floor[`${x},${y}`]).replace(/^flat-grey-brick-autotile_.*/, 'pavement')),
+                ['pavement', 'road-edge-top_0_0', crossing ? 'road-plain_0_0' : 'road-div-horizontal_0_0', 'road-edge-bottom_0_0', 'pavement'], `the avenue at column ${x}`);
+            assert.deepStrictEqual([25, 26, 27].map((y) => name(over[`${x},${y}`])),
+                crossing ? ['crossing-h-top_0_0', 'crossing-h-mid_0_0', 'crossing-h-bottom_0_0'] : ['', '', ''], `the crossing at column ${x}`);
+            for (const y of [25, 26, 27]) assert.ok(!(`${x},${y}` in colliders), `the avenue is shut at ${x},${y}`);
         }
-        const lines = Object.keys(floor).filter((xy) => name(floor[xy]) === 'road-div-horizontal_0_0').map((xy) => Number(xy.split(',')[0]));
-        assert.ok(lines.includes(0) && lines.includes(room.worldWidth / 64 - 1), 'the avenue leaves town at both edges');
+        // the street the crossing serves is paving you walk, station to avenue, and the ground is paved in the
+        // plan's bands: boardwalk on both banks (rows 17-19 and the one-row quay, 23), Shinsekai's paving south
+        for (let y = 10; y <= 23; y++) for (let x = 23; x <= 26; x++) {
+            assert.ok(family(`${x},${y}`) === 'flat-grey-brick-autotile' && !(`${x},${y}` in colliders), `the main street at ${x},${y}`);
+        }
+        const bands = { 17: 'osaka-boardwalk-autotile', 18: 'osaka-boardwalk-autotile', 19: 'osaka-boardwalk-autotile', 23: 'osaka-boardwalk-autotile' };
+        for (let y = 29; y <= 43; y++) bands[y] = 'osaka-retro-paving-autotile';
+        for (const [y, want] of Object.entries(bands)) {
+            const got = new Set();
+            for (let x = 2; x <= 47; x++) got.add(family(`${x},${y}`));
+            for (const f of ['flat-grey-brick-autotile', 'grass-autotile']) got.delete(f);     // the street and its deck; the tower's garden
+            assert.deepStrictEqual([...got], [want], `row ${y}`);
+        }
+        assert.deepStrictEqual([name(floor['2,23']), name(floor['47,23'])], ['osaka-boardwalk-autotile_corner-nw', 'osaka-boardwalk-autotile_corner-ne'], 'the quay is a strip with ends');
+        // no tree but the tower's garden: the sakura went with the old ground, and nothing brings a lane tile back
+        const placed = room.layers.flatMap((l) => Object.values(l.tiles || {}).map(name));
+        assert.deepStrictEqual(placed.filter((k) => /^sakura|^road-(lane|corner)|^house-(black|green|red)|^highrise-(apartment|glass)/.test(k)), []);
         for (const key of ['road-lane-left_0_0', 'road-lane-right_0_0', 'road-corner-nw_0_0', 'road-corner-ne_0_0', 'road-corner-sw_0_0']) {
             assert.ok(key in cfg.spriteMetadata && fs.existsSync(path.join(GV2, 'assets', 'sprites', key + '.png')), `${key} is loadable`);
         }

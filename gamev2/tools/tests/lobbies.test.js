@@ -50,7 +50,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
 
     test('every lobby is behind the doors of a tower, with a free cell outside and nobody standing there (#216)', () => {
         const c = cfg();
-        assert.deepStrictEqual(lobbies(c).map(([k]) => k).filter((k) => /Osaka/.test(k)), ['LobbyOsaka1', 'LobbyOsaka2', 'LobbyOsaka3']);
+        assert.deepStrictEqual(lobbies(c).map(([k]) => k).filter((k) => /Osaka/.test(k)), ['LobbyOsaka1']);
         for (const [key, room] of lobbies(c)) {
             const host = c.rooms[room.lobby.host], doors = room.lobby.doors;
             assert.ok(/^Lobby[A-Z][A-Za-z]+\d+$/.test(key) && key.startsWith('Lobby' + room.lobby.host), key);
@@ -77,13 +77,14 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
             assert.deepStrictEqual([mat.targetRoom, mat.targetX, mat.targetY], [room.lobby.host, doors[0][0], doors[0][1] + 1], key);
             for (const t of ways) assert.deepStrictEqual([t.targetX, t.targetY], [mat.gridX, mat.gridY - 1], `${key}: arrival is above the mat`);
         }
-        // Osaka: the office block, the flats and the glass tower with its pair of doors; Tsutenkaku stays sealed
+        // Osaka: the office block is the town's one tower since #396 (Shinsekai's went with its ground); Tsutenkaku stays sealed
         const osaka = c.rooms.Osaka;
-        assert.deepStrictEqual(lobbies(c).filter(([k]) => /Osaka/.test(k)).map(([, r]) => r.lobby.doors.length), [1, 1, 2]);
+        assert.deepStrictEqual(lobbies(c).filter(([k]) => /Osaka/.test(k)).map(([, r]) => [r.name, towerAt(c, osaka, ...r.lobby.door), r.lobby.doors]),
+            [['Lobby · Osaka', 'highrise-blue_0_0', [[5, 17]]]]);
         assert.ok(!osaka.transporters.some((t) => /^Lobby/.test(t.targetRoom) && !towerAt(c, osaka, t.gridX, t.gridY)));
         // every tower sprite standing in a town with lobbies either has one or was skipped on purpose: none in Osaka
         const standing = Object.values(tiles(osaka, 'Collidables')).filter((t) => c.tilePalette[t] in TOWERS).length;
-        assert.strictEqual(standing, 3);
+        assert.strictEqual(standing, 1);
         // every town's towers (#216): the room, its name (a town's only lobby has no number), the tower and its
         // door cells - a glass tower's pair lead into the one lobby
         const table = {
@@ -137,7 +138,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         // every town with a tower, and every lobby there is
         assert.deepStrictEqual([...new Set(lobbies(c).map(([, r]) => r.lobby.host))].sort(),
             ['Fukuoka', 'Kanazawa', 'Market', 'Osaka', 'Palace', 'SanFranbourne', 'Sapporo', 'Sendai', 'Shinjuku']);
-        assert.strictEqual(lobbies(c).length, 26);
+        assert.strictEqual(lobbies(c).length, 24);
         const towered = Object.keys(c.rooms).filter((k) => !c.rooms[k].interior && Object.values(tiles(c.rooms[k], 'Collidables')).some((t) => c.tilePalette[t] in TOWERS));
         assert.deepStrictEqual(towered.sort(), ['Fukuoka', 'Kanazawa', 'Market', 'Osaka', 'Palace', 'SanFranbourne', 'Sapporo', 'Sendai', 'Shinjuku'], 'a town has a tower and no lobby');
     });
@@ -160,7 +161,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         // no other town's roll-out skips or excludes a tower
         const rest = python(['tools/generate_houses.py', '--dry-run', '--lobbies', 'Fukuoka', 'Kanazawa', 'Market', 'Osaka', 'Palace', 'SanFranbourne', 'Sapporo', 'Shinjuku']);
         assert.strictEqual(rest.status, 0, rest.stderr);
-        assert.ok(!/skipped|not a tower/.test(rest.stdout) && /dry run: 25 interior\(s\)/.test(rest.stdout), rest.stdout);
+        assert.ok(!/skipped|not a tower/.test(rest.stdout) && /dry run: 23 interior\(s\)/.test(rest.stdout), rest.stdout);
         // a 7-Eleven beside a tower, not across its door, does not make it the store's: take Sendai's away from the
         // door's row and the flats are a tower again (skipped there: the store's own ground is in front of the door)
         scratch((tmp, read) => {
@@ -281,14 +282,15 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
             assert.ok(/dry run: \d+ interior\(s\) would be written, nothing was/.test(dry), dry);
             // opening a town's houses (the #208 rollout) neither removes nor rebuilds its lobbies...
             const orig = JSON.parse(before);
-            assert.strictEqual(python(['tools/generate_houses.py', 'Osaka'], tmp).status, 0);
+            // (Fukuoka has both; Osaka has no house since #396)
+            assert.strictEqual(python(['tools/generate_houses.py', 'Fukuoka'], tmp).status, 0);
             const housed = JSON.parse(read());
             for (const [key, room] of lobbies(orig)) assert.deepStrictEqual(housed.rooms[key], room, key);
-            const into = (c) => c.rooms.Osaka.transporters.filter((t) => /^Lobby/.test(t.targetRoom));
+            const into = (c) => c.rooms.Fukuoka.transporters.filter((t) => /^Lobby/.test(t.targetRoom));
             assert.deepStrictEqual(into(housed), into(orig));
             // ...and a lobby run does not touch the houses that run opened
             const mid = read();
-            assert.strictEqual(python(['tools/generate_houses.py', '--lobbies', 'Osaka'], tmp).status, 0);
+            assert.strictEqual(python(['tools/generate_houses.py', '--lobbies', 'Fukuoka'], tmp).status, 0);
             assert.ok(read() === mid, 'a lobby run changed a town with houses');
         });
         assert.ok(!/Lobby/.test(fs.readFileSync(path.join(GV2, 'tools', 'generate_osaka.py'), 'utf8')), 'the town generator knows about lobbies');
@@ -298,38 +300,39 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         scratch((tmp, read) => {
             const before = read(), orig = JSON.parse(before);
             const stand = (cells) => {
-                const c = JSON.parse(before), npc = c.rooms.Osaka.npcs[0];
+                const c = JSON.parse(before), npc = c.rooms.Fukuoka.npcs[0];
                 npc.states = Object.assign({}, npc.states);
                 cells.forEach(([x, y], i) => { npc.states[`2031-01-0${i + 1}`] = { gridX: x, gridY: y }; });
                 fs.writeFileSync(path.join(tmp, 'config.json'), JSON.stringify(c, null, 2));
-                const run = python(['tools/generate_houses.py', '--lobbies', 'Osaka'], tmp);
+                const run = python(['tools/generate_houses.py', '--lobbies', 'Fukuoka'], tmp);
                 assert.strictEqual(run.status, 0, run.stderr);
-                return { out: run.stdout, after: JSON.parse(read()), npcs: c.rooms.Osaka.npcs };
+                return { out: run.stdout, after: JSON.parse(read()), npcs: c.rooms.Fukuoka.npcs };
             };
-            const [[ax, ay], [bx, by]] = orig.rooms.LobbyOsaka3.lobby.doors;
-            const [ox, oy] = orig.rooms.LobbyOsaka1.lobby.door;
+            const [[ax, ay], [bx, by]] = orig.rooms.LobbyFukuoka1.lobby.doors;
+            const [ox, oy] = orig.rooms.LobbyFukuoka2.lobby.door;
             // one of the glass tower's two doors: the other still opens, and is where you come out
             let { after, npcs } = stand([[ax, ay + 1]]);
-            assert.deepStrictEqual(after.rooms.LobbyOsaka3.lobby.doors, [[bx, by]]);
-            assert.ok(`${ax},${ay}` in tiles(after.rooms.Osaka, 'Colliders') && !(`${bx},${by}` in tiles(after.rooms.Osaka, 'Colliders')));
-            assert.deepStrictEqual(after.rooms.Osaka.transporters.filter((t) => t.targetRoom === 'LobbyOsaka3').map((t) => [t.gridX, t.gridY]), [[bx, by]]);
-            assert.deepStrictEqual([after.rooms.LobbyOsaka3.transporters[0].targetX, after.rooms.LobbyOsaka3.transporters[0].targetY], [bx, by + 1]);
-            assert.deepStrictEqual(after.rooms.Osaka.npcs, npcs, 'someone was moved to make way');
-            // both of them, and the office block's one door: both towers are sealed and lose their rooms
+            assert.deepStrictEqual(after.rooms.LobbyFukuoka1.lobby.doors, [[bx, by]]);
+            assert.ok(`${ax},${ay}` in tiles(after.rooms.Fukuoka, 'Colliders') && !(`${bx},${by}` in tiles(after.rooms.Fukuoka, 'Colliders')));
+            assert.deepStrictEqual(after.rooms.Fukuoka.transporters.filter((t) => t.targetRoom === 'LobbyFukuoka1').map((t) => [t.gridX, t.gridY]), [[bx, by]]);
+            assert.deepStrictEqual([after.rooms.LobbyFukuoka1.transporters[0].targetX, after.rooms.LobbyFukuoka1.transporters[0].targetY], [bx, by + 1]);
+            assert.deepStrictEqual(after.rooms.Fukuoka.npcs, npcs, 'someone was moved to make way');
+            // both of them, and the blue tower's one door: both towers are sealed and lose their rooms
             let out;
             ({ out, after } = stand([[ax, ay + 1], [bx, by + 1], [ox, oy + 1]]));
-            assert.ok(/skipped {2}LobbyOsaka3 .* stands in front of its door/.test(out) && /skipped {2}LobbyOsaka1 /.test(out), out);
-            assert.ok(!('LobbyOsaka3' in after.rooms) && !('LobbyOsaka1' in after.rooms));
-            for (const cell of [`${ax},${ay}`, `${bx},${by}`, `${ox},${oy}`]) assert.ok(cell in tiles(after.rooms.Osaka, 'Colliders'), `${cell} is not sealed`);
-            assert.deepStrictEqual(after.rooms.Osaka.transporters.filter((t) => /^Lobby/.test(t.targetRoom)).map((t) => t.targetRoom), ['LobbyOsaka2']);
-            assert.deepStrictEqual(after.rooms.LobbyOsaka2, orig.rooms.LobbyOsaka2, 'the flats were renumbered or rebuilt');
+            assert.ok(/skipped {2}LobbyFukuoka1 .* stands in front of its door/.test(out) && /skipped {2}LobbyFukuoka2 /.test(out), out);
+            assert.ok(!('LobbyFukuoka1' in after.rooms) && !('LobbyFukuoka2' in after.rooms));
+            for (const cell of [`${ax},${ay}`, `${bx},${by}`, `${ox},${oy}`]) assert.ok(cell in tiles(after.rooms.Fukuoka, 'Colliders'), `${cell} is not sealed`);
+            const rest = ['LobbyFukuoka3', 'LobbyFukuoka4'];
+            assert.deepStrictEqual([...new Set(after.rooms.Fukuoka.transporters.filter((t) => /^Lobby/.test(t.targetRoom)).map((t) => t.targetRoom))].sort(), rest);
+            for (const key of rest) assert.deepStrictEqual(after.rooms[key], orig.rooms[key], `${key} was renumbered or rebuilt`);
             // they leave: the same lobbies come back
-            after.rooms.Osaka.npcs = orig.rooms.Osaka.npcs;
+            after.rooms.Fukuoka.npcs = orig.rooms.Fukuoka.npcs;
             fs.writeFileSync(path.join(tmp, 'config.json'), JSON.stringify(after, null, 2));
-            assert.strictEqual(python(['tools/generate_houses.py', '--lobbies', 'Osaka'], tmp).status, 0);
+            assert.strictEqual(python(['tools/generate_houses.py', '--lobbies', 'Fukuoka'], tmp).status, 0);
             const again = JSON.parse(read());
-            for (const key of ['LobbyOsaka1', 'LobbyOsaka2', 'LobbyOsaka3']) assert.deepStrictEqual(again.rooms[key], orig.rooms[key], key);
-            assert.deepStrictEqual(tiles(again.rooms.Osaka, 'Colliders'), tiles(orig.rooms.Osaka, 'Colliders'));
+            for (const key of ['LobbyFukuoka1', 'LobbyFukuoka2', 'LobbyFukuoka3', 'LobbyFukuoka4']) assert.deepStrictEqual(again.rooms[key], orig.rooms[key], key);
+            assert.deepStrictEqual(tiles(again.rooms.Fukuoka, 'Colliders'), tiles(orig.rooms.Fukuoka, 'Colliders'));
         });
     });
 };

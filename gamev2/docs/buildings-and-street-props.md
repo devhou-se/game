@@ -14,15 +14,15 @@ see Shop, Food and Drink) and every high-rise's and apartment block's into a lob
 lobbies in `landmarks-and-towns.md`). Of the ported houses, one opens: the red house at Market `(6,33)` is the Izakaya
 (issue #68, door `(7,37)`, a `lantern-red` either side; `tools/generate_izakaya.py`). Houses (the
 `house-*` townhouses, and a machiya with no shop sign) get a generic home interior from
-`tools/generate_houses.py` - in Fukuoka, Market, Osaka and Sendai (issue #208, see House interiors; Sapporo's last townhouses went when Tanukikoji was built and Asahikawa's are Hokkaido houses of its own art, #219). The high-rises and
-apartment blocks get a lobby from the same tool (`--lobbies`; twenty-six in the nine towns that have a tower, all but Sendai's flats over its 7-Eleven, issues #216 and #219, see Tower lobbies), and a shopfront in `roomgen.SHOP_DOORS` a small shop floor (`--shops`; Tanukikoji's three, Susukino's karaoke bar, in Asahikawa Heiwa-dori's three and the shoyu ramen counter, and Kyu-Karuizawa Ginza's three, see Shop floors).
+`tools/generate_houses.py` - in Fukuoka, Market and Sendai (issue #208, see House interiors; Sapporo's last townhouses went when Tanukikoji was built and Asahikawa's are Hokkaido houses of its own art, #219). The high-rises and
+apartment blocks get a lobby from the same tool (`--lobbies`; twenty-four in the nine towns that have a tower, all but Sendai's flats over its 7-Eleven, issues #216 and #219, see Tower lobbies), and a shopfront in `roomgen.SHOP_DOORS` a small shop floor (`--shops`; Tanukikoji's three, Susukino's karaoke bar, in Asahikawa Heiwa-dori's three and the shoyu ramen counter, and Kyu-Karuizawa Ginza's three, see Shop floors).
 
 | Prefab | Cells | Placed in |
 |---|---|---|
 | `highrise-yellow` (ochre office block) | 4x8 | Market (15,22), Palace (48,6), Shinjuku (21,4) and (25,22) |
 | `highrise-blue` (blue-grey office block) | 5x11 | Osaka (3,7), Shinjuku (15,1) and (5,19) |
-| `highrise-glass` (curtain-wall tower) | 4x10 | Osaka (42,29), Shinjuku (10,2) and (12,20) |
-| `highrise-apartment` (tiled-balcony flats) | 5x8 | Osaka (3,30), Shinjuku (4,4) and (18,22) |
+| `highrise-glass` (curtain-wall tower) | 4x10 | Shinjuku (10,2) and (12,20) |
+| `highrise-apartment` (tiled-balcony flats) | 5x8 | Shinjuku (4,4) and (18,22) |
 | `midrise-apartment` (the same block, two floors lower) | 5x6 | Palace (40,10), feet on the forecourt edge; Shinjuku (26,6) |
 | `sapporo-office-brick` / `sapporo-office-glass` (Sapporo's own office blocks, `roof=1`: only the top row is walk-behind) | 4x7 / 5x6 | Sapporo (49,9) / (10,11) - each with a lobby |
 | `discount-store` (the "Don Quijote") | 5x8 | Market (46,22), Osaka (13,9) by the Dotonbori arch, Sapporo (16,11) - each with an interior |
@@ -41,7 +41,7 @@ apartment blocks get a lobby from the same tool (`--lobbies`; twenty-six in the 
   in the house look (`tools/house_look.py`), built like the ad pool's boards - ドン・タコーテ ("Don Takote") in
   the game's own `fonts/PixelMplus12-Grid.ttf`, a shaded gold board in a steel housing, marquee bulbs, a blue
   band, a red octopus (#346). It needs no system font, so `check_generators.py` checks it wherever Pillow is.
-- **Placing one**: generated rooms `b.stamp('highrise-glass', x, y)` in their generator (Osaka does). Ported
+- **Placing one**: generated rooms `b.stamp('highrise-glass', x, y)` in their generator (Fukuoka does). Ported
   rooms use **`tools/stamp_prefab.py <Room> --add <prefab> x y [--remove <prefab> x y] [--dry-run]`**,
   which refuses to write if the prefab overlaps another standing sprite, lands on a solid cell, covers a
   transporter or any dated NPC position (under its solid rows or its walk-behind roof rows), or cuts walkable
@@ -80,27 +80,19 @@ All art comes from `tools/extract_street.py` (run it before `make_prefabs.py`); 
   have a heavily worn second stripe that reads as a glitch in game. The Japanese City `GK_JC_A5_2` crossings are on a much darker asphalt - not those.
 - **Where**: signalled crossings in Tokyo (south road at the palace path, west road), Market (north road on the
   temple axis, east road, south road at the torii), Palace (east road), Park (south road, east road), Shinjuku
-  (the avenue, columns 22-23, issue #94) and Osaka (the main street, between the arch and the bridge); props
+  (the avenue, columns 22-23, issue #94) and Osaka (where the main street meets Canal-side Avenue, columns 23-26); props
   scattered through those.
-- **Osaka's roads** (issues #106 / #151, `generate_osaka.py`): the **main street** is columns 23-26 from row
-  11 to the avenue - `road-edge-left`, `road-lane-left`, `road-lane-right`, `road-edge-right` - with the dark
-  brick either side as its pavement. It ends square a row below the station door (`road-corner-nw`, two
-  `road-edge-top`, `road-corner-ne`), runs under the arch and over the bridge, and meets **Canal-side
-  Avenue** (rows 25-27, the standard `road-edge-top` / `road-div-horizontal` / `road-edge-bottom`, pavements
-  on rows 24 and 28) at a T-junction whose box is `road-plain`, as in Sapporo. The avenue runs from one edge
-  of the map to the other, through a gap in the border hedge at both ends. The street is four cells wide,
-  not the usual three, **on purpose**: the arch's opening is four cells and the arch is the landmark, so
-  the road keeps its axis and gets its centre line from the two lane tiles, which carry half the line each
-  on their shared edge. Those are derived from the sheet's own road tiles, and the two-kerb corners
-  (`road-corner-nw|ne|sw|se`) are cut from the sheet's own corners, by **`tools/make_road_tiles.py`** (Pillow; no new art). The crossing is the `crossing-v`
-  tiles laid by hand with the middle one repeated (the prefab is three cells). It is on row 18 and
-  both signals stand just south of it at the bridgehead (bases `(22,19)` and `(27,19)`): north of it their
-  heads would be lost in the arch's side boards. The pavement is one cell either side of the road
-  but two on the bridge (columns 21-22 and 27-28, rows 19-23; the canal's water stops at columns 20 and 29), so
-  there is a way round the signal posts without stepping into the road (issue #139). The bus stop stands on the kerb at `(21,11)`.
-  Nothing is placed in the rows / columns where Tokyo, Market, Palace and Park overlap (`devhouse.world`).
-  A signal on the north side of a road needs three free rows above the kerb - Market's north road and Tokyo's are
-  too close to the map edge, so Market's crossing has both signals on its south kerb.
+- **Osaka's roads** (issues #106 / #151 / #396, `generate_osaka.py`): **Canal-side Avenue** is the room's
+  one road - rows 25-27, the standard `road-edge-top` / `road-div-horizontal` / `road-edge-bottom`, pavements
+  on rows 24 and 28 - from one edge of the map to the other, through a gap in the border hedge at both ends.
+  The **main street** (columns 22-27, station to avenue, under the arch and over the bridge) has no roadway
+  since #396: it is paving you walk. It meets the avenue at one crossing, `crossing-h` stamped on columns
+  23-26 over `road-plain` on row 26 (the centre line stops for the stripes). The signals are stamped at
+  (22,22) and (27,26), bases `(22,24)` and `(27,28)`, a column outside the crossing on each pavement; the
+  way round a post is the quay (row 23) or Shinsekai's paving (row 29). The four-cell lane tiles
+  (`road-lane-left|right`) and the two-kerb corners (`road-corner-nw|ne|sw|se`) are still made by
+  **`tools/make_road_tiles.py`** (Pillow; no new art) and stay loadable, but no room places them. There is no
+  bus stop.
 - **Placing more**: `tools/stamp_prefab.py <Room> --add traffic-light x y` (x,y = the TOP cell; the base is two rows
   down), `--add crossing-h x y` etc.; generated rooms `b.stamp()` them (Osaka's placements are in its
   generator).

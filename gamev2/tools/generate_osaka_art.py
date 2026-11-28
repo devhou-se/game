@@ -69,8 +69,11 @@ Shinsekai
   osaka-retro-paving-autotile_*      retro tiled paving: cream and rose
                                      checker, teal insets, a dark red border
 
-This tool writes the PNGs into assets/sprites/ and NOTHING else: no
-config.json, no prefabs. tsutenkaku_0_0 (the placeholder) is not touched.
+This tool writes the PNGs into assets/sprites/ and registers in config.json
+only the families in PLACED, the ones generate_osaka.py places so far
+(spriteMetadata and tileNames; roomgen gives them palette slots on first use,
+issue #396); nothing else is registered, and there are no prefabs.
+tsutenkaku_0_0 (the placeholder) is not touched.
 
 Deterministic (no randomness, no clock): two runs give byte-identical files.
 Needs a python3 with Pillow (plain python3 on this machine has none; use
@@ -95,8 +98,11 @@ from generate_hokkaido import (rgb, canvas, outline, CLEAR, INK, NAVY,          
                                GOLD, AMBER)
 from generate_sapporo_art import glyphs, glass_door, lantern, star                         # noqa: E402
 from generate_kanazawa_art import FONT as _FONT, KANA as _KANA, h3, shade, night           # noqa: E402
+import art_register                                                                         # noqa: E402
 
 SPR = 'assets/sprites'
+# what generate_osaka.py places so far, and so what main() registers in config.json
+PLACED = ('osaka-boardwalk-autotile', 'osaka-retro-paving-autotile')
 ROLES = ('center', 'edge-n', 'edge-s', 'edge-e', 'edge-w',
          'corner-ne', 'corner-nw', 'corner-se', 'corner-sw')
 
@@ -2672,8 +2678,8 @@ SCENES = ('station', 'dotonbori', 'shinsekai')
 
 
 def manifest(built, out):
-    """What the rebuild needs to place these, as JSON (nothing here is registered
-    in config.json)."""
+    """What the rebuild needs to place these, as JSON (only the families in
+    PLACED are registered in config.json)."""
     sprites = []
     for key, _fn, (w, h), district, m, desc in PIECES:
         im = built[key]
@@ -2702,8 +2708,8 @@ def manifest(built, out):
         'notes': [
             "Files are in gamev2/assets/sprites/<key>.png. A cell is 64x64px in the file (art is drawn at 32px per "
             "cell and pixel-doubled, as generate_sapporo_art.py does); 'size' is in cells.",
-            'Nothing is registered: config.json, tilePalette, spriteMetadata, tileNames, prefabs, generators, '
-            'check_generators.py and docs are untouched, and the tool does not write config.json. To register a '
+            'Only the families in PLACED (' + ', '.join(PLACED) + ') are registered: spriteMetadata and tileNames, '
+            'and a tilePalette slot on first use; nothing else is, and there are no prefabs. To register a '
             'multi-cell sprite follow generate_sapporo_art.register: spriteMetadata {frameCount:1, anchorX: '
             "32/widthPx, anchorY: 32/heightPx} (centre of the top-left cell; that is 'anchor'); 1x1 tiles use "
             '0.5/0.5. The map change should also add the tool to check_generators.py.',
@@ -2944,6 +2950,7 @@ def main():
         if 'autotile' not in key:
             print(f'{key}: {im.width}x{im.height}px ({im.width // 64}x{im.height // 64} cells)')
     print(', '.join(f[0] for f in FAMILIES) + f': {len(ROLES)} roles each')
+    art_register.register({k: im for k, im in built.items() if k.rsplit('_', 1)[0] in PLACED})
     for flag, fn in (('--sheet', sheet), ('--scenes', scenes), ('--manifest', manifest)):
         if flag in sys.argv:
             fn(built, sys.argv[sys.argv.index(flag) + 1])

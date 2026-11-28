@@ -320,7 +320,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         }
         // every lobby and shrine in the world: the town leads where it fits, and the short date fits both phones
         const kindRooms = Object.values(config.rooms).filter((r) => /^(Lobby|Shrine) · /.test(r.name || ''));
-        assert.ok(kindRooms.length >= 20, "the twenty-six lobbies of the nine towns with towers, and Asakusa's, the Park's, Asahikawa's and Kanazawa's shrines (the palace's hall and Fukuoka's two have their own names)");
+        assert.ok(kindRooms.length >= 20, "the twenty-four lobbies of the nine towns with towers, and Asakusa's, the Park's, Asahikawa's and Kanazawa's shrines (the palace's hall and Fukuoka's two have their own names)");
         // no room's bar wraps on a phone: the whole name or its short form fits one row with the short
         // date (its year dropped if need be, layoutHUD's last form) and the starting wallet (#219: the
         // Tokyo districts' real names are longer than the keys they replaced)
