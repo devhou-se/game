@@ -99,6 +99,10 @@ PUB_PREFIX = 'Pub'                    # rooms.Pub<Host><n>
 # the kiln, the one building of the distillery on the map -> the door in its front.
 DISTILLERY_DOORS = {'sendai-kiln_0_0': [(2, 5)]}
 DISTILLERY_PREFIX = 'Distillery'      # rooms.Distillery<Host><n>
+# CoCo Ichibanya in Osaka (issue #376, tools/generate_coco.py): the curry house's
+# one sprite -> the door on the middle of its bottom row.
+COCO_DOORS = {'coco-ichibanya_0_0': [(1, 3)]}
+COCO_PREFIX = 'Coco'                  # rooms.Coco<Host><n>
 # Canal City's atrium in Fukuoka (issue #217, tools/generate_mall.py): the mall's
 # one sprite -> the two leaves of the door under its arch.
 MALL_DOORS = {'canal-city_0_0': [(3, 5), (4, 5)]}
@@ -144,6 +148,7 @@ OWNED_DOORS = {HOUSE_PREFIX: ('house', {k: [v] for k, v in HOUSE_DOORS.items()})
                DEVHOUSE_PREFIX: ('devhouse', DEVHOUSE_DOORS),
                PUB_PREFIX: ('pub', PUB_DOORS),
                DISTILLERY_PREFIX: ('distillery', DISTILLERY_DOORS),
+               COCO_PREFIX: ('coco', COCO_DOORS),
                MALL_PREFIX: ('mall', MALL_DOORS),
                FLINDERS_PREFIX: ('flinders', FLINDERS_DOORS),
                DECK_PREFIX: ('deck', DECK_DOORS),

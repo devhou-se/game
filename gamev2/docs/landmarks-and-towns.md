@@ -95,7 +95,7 @@ them over the player, see `occlusion.md`.)
   pier's gate, the deck and under the wheel (columns 32-44); the Shinsekai gate (22,25) at the south end of
   the crossing; in Shinsekai a row of fronts with feet on row 37 either side of the tower (kushikatsu, shogi,
   gacha, gyoza on columns 4-18; arcade, gacha, shooting gallery, standing bar, ramen on 32-47) over the
-  lantern-lit plaza, every front's door sealed until #398 - and the discount store by the arch opens into `DonTakoteOsaka` (issue #91, see Shop). The tower stands on the street's axis, so a shrub garden fills the ground behind
+  lantern-lit plaza, every front's door sealed until #398 - and the discount store by the arch opens into `DonTakoteOsaka` (issue #91, see Shop); CoCo Ichibanya, east of the arch in the station row, opens into `CocoOsaka1` (issue #376, see "CoCo Ichibanya in Osaka"). The tower stands on the street's axis, so a shrub garden fills the ground behind
   it and you walk round it (otherwise the player walks hidden behind the sprite for ten cells); the
   platform-edge fence and the continuous border hedges keep the player off the ballast and out from behind
   the fences. `OsakaStation` is registered in `tools/generate_stations.py`
@@ -1686,6 +1686,34 @@ sit behind another building of the distillery, that is one row in `DISTILLERY_DO
 - **Build order**: `generate_distillery_art.py`, `generate_distillery.py`,
   `config_to_tiled.py DistillerySendai1 Sendai`, `play.js lint DistillerySendai1 Sendai`. Tests:
   `tools/tests/distillery.test.js` (on `tools/tests/interiors.js`).
+
+### CoCo Ichibanya in Osaka (issue #376)
+
+**What it is on the map.** One sprite, `coco-ichibanya_0_0` (3x4), stamped sealed by `generate_osaka.py`
+(`COCO`, top-left `(30, 6)`) in the station row east of the arch: its back replaces three cells of the row-6
+fence (the fence closes on it at 29 and 33), its front stands on the grey brick's north edge. The door, the
+middle of its bottom row (`(31, 9)`; the cell in front `(31, 10)`), carries a hidden transporter into
+`CocoOsaka1` (HUD: `CoCo Ichi · Osaka`, its short form `CoCo Ichi`); the mat behind you, two cells wide, puts
+you back in front of the door. The prefab is solid to its roof, as the 7-Eleven's: `building(3, 4)` would walk
+behind two roof rows and open the fence onto the ballast.
+
+- **`tools/generate_coco.py`** owns the interior and the door cell, on the distillery's pattern
+  (`interiors.Interior`, `roomgen.sprite_doors`, `roomgen.open_door`); `generate_osaka.py` knows nothing of
+  the door. The room carries `coco: {host, doors}` and `'Coco'` is a row of `roomgen.OWNED_DOORS`
+  (`COCO_DOORS`), so a re-run of `generate_osaka.py` keeps the door. A re-run is a no-op, and from a sealed
+  front it rebuilds the same world (`coco.test.js`). Moving it to another town is `HOST` there and the stamp.
+- **What is inside** (20x15; the floor is 8x7, room cells `(6..13, 3..9)`): a two-row back wall with the menu
+  board (`wall-menu`) and the kitchen pass (`wall-pass`: the pots, the rice cooker, plates up); the counter
+  (`counter`, four lengths) the full width of the room under it, with a stool (`izakaya-stool`) on every cell
+  in front, so it is only bumped from a stool; two tables for four (`table`) with a stool north and south of
+  each cell. The frame (wall tops, thresholds) is the Izakaya's. Lit: no `lanternLight`.
+- **Something to do.** Sit on a stool, bump the counter: `Shop.VENUES.curry`, COCO ICHIBANYA, three curries
+  eaten there (#367's `eatIn`; see `shop-and-economy.md`). No stamp, no new overlay, key or save field.
+- **Art**: `tools/generate_coco_art.py` (needs Pillow; `--sheet out.png`) draws the front and the seven
+  `coco-in-*` pieces in the house look. It and the generator are in `check_generators.py`.
+- **Build order**: `generate_coco_art.py`, `make_prefabs.py`, `generate_osaka.py`, `generate_coco.py`,
+  `districts.py`, `config_to_tiled.py Osaka CocoOsaka1`, `play.js lint Osaka CocoOsaka1 KansaiCity`,
+  `make_worldmap.py --pil`. Tests: `tools/tests/coco.test.js` (on `tools/tests/interiors.js`).
 
 ### MOS Burger in Osaka (issue #377)
 

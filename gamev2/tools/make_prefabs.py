@@ -75,6 +75,10 @@ PREFABS = {
                          colliders=[(x, y) for x in range(3) for y in (3, 4, 5) if (x, y) != (1, 5)], doors=[(1, 5)]),
     'seven-eleven': dict(w=3, h=4, sprites=[('Collidables', 0, 0, 'seven-eleven_0_0')],
                          colliders=[(x, y) for x in range(3) for y in range(4) if (x, y) != (1, 3)], doors=[(1, 3)]),
+    # CoCo Ichibanya in Osaka (issue #376; tools/generate_coco_art.py): solid to its roof, as the 7-Eleven is -
+    # building(3, 4) would walk behind two roof rows and open the station row's fence onto the ballast
+    'coco-ichibanya': dict(w=3, h=4, sprites=[('Collidables', 0, 0, 'coco-ichibanya_0_0')],
+                           colliders=[(x, y) for x in range(3) for y in range(4) if (x, y) != (1, 3)], doors=[(1, 3)]),
     'sign-7-11':    dict(w=1, h=2, sprites=[('Tops', 0, 0, '7-11-sign-left_0_0')], colliders=[(0, 1)], doors=[]),
     # A vending machine is two tiles: the cabinet (top) and its foot (bottom - the
     # last 14px of the cabinet). BOTH cells collide: with only the cabinet solid

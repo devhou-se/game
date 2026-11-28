@@ -985,6 +985,9 @@ Shop.VENUES = {
     // `yatai-ramen`): each its own bowl, eaten at the counter (issue #367) - no stamp
     ramenya:   { title: 'RAMEN SHOP',  sells: i => i.where === 'ramenya' || ['karaage', 'nama-beer'].includes(i.id) },
     yatai:     { title: 'YATAI',       sells: i => i.where === 'yatai' || ['edamame', 'nama-beer'].includes(i.id) },
+    // CoCo Ichibanya in Osaka (issue #376; tools/generate_coco.py, the room's `shopMenu`): its three curries,
+    // eaten at the counter as the ramen is - no stamp
+    curry:     { title: 'COCO ICHIBANYA', sells: i => i.where === 'curry' },
     // the MOS Burger in Osaka (issue #377; a bump on its counter or on the table you sit at): eaten in - no stamp
     mos:       { title: 'MOS BURGER',  sells: i => i.where === 'mos' || ['green-tea', 'canned-coffee'].includes(i.id) },
     // Sapporo's Don Takote (issue #373; the room's `shopMenu`, tools/generate_discount_stores.py): the discount
@@ -1051,6 +1054,16 @@ Shop.DEFAULT_ITEMS = [
       icon: { shape: 'bowl', colors: { a: '#efe3c8', b: '#1f1f2a', c: '#fff6da', d: '#d8423a' } },
       desc: 'lines the stomach: no wobble, showdown winnings +50%. 5 min.',
       effect: { steady: true, prizeBonus: 1.5, secs: 300 } },
+    // --- curry at CoCo Ichibanya (issue #376): `eatIn` as the ramen is ---
+    { id: 'katsu-curry',   name: 'Katsu Curry',   price: 1050, where: 'curry', category: 'food', energy: 100, eatIn: true,
+      icon: { shape: 'plate', colors: { a: '#7a4a1e', b: '#e8eaee', c: '#fbf7ea', d: '#d9a441' } },
+      desc: 'a cutlet on top. 10s more on the work clock, speed +10%. 5 min.', effect: { focus: 10, speed: 1.1, secs: 300 } },
+    { id: 'cheese-curry',  name: 'Cheese Curry',  price: 900, where: 'curry', category: 'food', energy: 100, eatIn: true,
+      icon: { shape: 'plate', colors: { a: '#8a5a22', b: '#e8eaee', c: '#fbf7ea', d: '#ffd966' } },
+      desc: 'mild and melted: no wobble, fishing strike window +50%. 5 min.', effect: { steady: true, fishWindow: 1.5, secs: 300 } },
+    { id: 'level-6-curry', name: 'Level 6 Curry', price: 950, where: 'curry', category: 'food', energy: 100, eatIn: true,
+      icon: { shape: 'plate', colors: { a: '#6e2a16', b: '#e8eaee', c: '#fbf7ea', d: '#d8342a' } },
+      desc: 'tried it and lost. speed +40% for 3 min. your legs disagree.', effect: { speed: 1.4, scramble: 0.15, secs: 180 } },
     // --- MOS Burger (issue #377): `eatIn`, as the ramen is - eaten in the shop in Osaka, never carried ---
     { id: 'mos-burger',      name: 'MOS Burger',      price: 480, where: 'mos', category: 'food', energy: 80, eatIn: true,
       icon: { shape: 'burger', colors: { a: '#d99a4e', b: '#7a4322', c: '#c9402e', d: '#f3e9c8' } },

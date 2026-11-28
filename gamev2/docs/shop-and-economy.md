@@ -23,6 +23,7 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
 | the counter (`office-counter2*`, `karaoke-in-bar*` in the karaoke bar, or Tanukikoji's own `omiyage-in-counter` / `drugstore-in-counter`, issue #371, and `crabshop-counter`, issue #370) of a shop floor (`Shop<Town><n>`, `"shopMenu": "souvenirs"` / `"crab"` / `"drugstore"` / `"bar"`, issue #219; `"lounge"`, issue #261; `"omiyage"`, issue #371) | that list — OMIYAGE (Asahikawa's woodcraft and Karuizawa's jam shop): Green Tea, Ramune, Melon Pan; SAPPORO OMIYAGE (Tanukikoji's souvenir shop): Shiroi Biscuit, Butter Sand, Melon Jelly; CRAB SHOP: its own seafood, items with `where: 'crab'` (Crab Bento ¥880, Sushi ¥560, Grilled Squid ¥420, Kaisen Don ¥1100, issue #370); DRUGSTORE: Zone Energy, Green Tea, Canned Coffee, Ukon Tonic; KARAOKE BAR (Susukino's karaoke bar): Highball, Nama Beer, Edamame; LOUNGE (Kyu-Karuizawa Ginza's cocktail lounge): Highball, Vodka Redbull, Nama Beer; no stamp, buys no fish |
 | a counter of Susukino's ramen alley in Sapporo (`susukino-ramen-stall-a*` / `-b*`, any cell of the counter, bumped from the alley or from its middle stool, issue #219, #367) | `ramen` — RAMEN ALLEY: Miso Ramen (eaten there), Nama Beer, Edamame, Karaage; no stamp, buys no fish |
 | the counter of Asahikawa's ramen shop (`ShopAsahikawa4`, `"shopMenu": "ramenya"`, reached from one of its stools, issue #367) | `ramenya` — RAMEN SHOP: Shoyu Ramen (eaten there), Nama Beer, Karaage; no stamp, buys no fish |
+| the counter of CoCo Ichibanya in Osaka (`coco-in-counter*`, the full width of `CocoOsaka1`, `"shopMenu": "curry"`, reached only from its stools; `tools/generate_coco.py`, issue #376) | `curry` — COCO ICHIBANYA: Katsu Curry, Cheese Curry, Level 6 Curry (all eaten there); no stamp, buys no fish |
 | a ramen yatai on Fukuoka's river street (`yatai-ramen*`, any cell of it, bumped from the promenade or from its middle stool, issue #367; the yakitori and oden carts sell nothing) | `yatai` — YATAI: Tonkotsu Ramen (eaten there), Nama Beer, Edamame; no stamp, buys no fish |
 | the counter of MOS Burger in Osaka, or any of its five tables, bumped from the floor or from the chair you sit on (`mos-in-counter*` / `mos-in-table*`; `tools/generate_mos.py`, issue #377) | `mos` — MOS BURGER: MOS Burger, Teriyaki Burger, Rice Burger (eaten there), Green Tea, Canned Coffee; no stamp, buys no fish |
 | the checkout of Sapporo's Don Takote (`don-takote-till*`, `"shopMenu": "discount"`, issue #373) | `discount` — DON TAKOTE: Green Tea, Canned Coffee, Melon Pan, Dagashi (sold nowhere else), Fishing Rod; still a store, so a purchase stamps the card, and it buys fish. Its gondolas (`don-takote-goods-*`), bargain wagons (`don-takote-wagon`) and pallets (`don-takote-pallet`) say a line; the baskets do nothing |
@@ -143,6 +144,16 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
   | `shoyu-ramen` | `ramenya` (Asahikawa's ramen shop) | ¥900 | speed +15%, work clock +8s |
   | `tonkotsu-ramen` | `yatai` (Fukuoka's ramen yatai) | ¥850 | steady, showdown winnings +50% |
 
+  All three are food with `energy: 100` and the `bowl` icon shape. CoCo Ichibanya's three curries
+  (issue #376) are the second set, all at `curry` (the room `CocoOsaka1`), food with `energy: 100` and the
+  `plate` icon shape:
+
+  | id | where | price | effect |
+  |---|---|---|---|
+  | `katsu-curry` | `curry` | ¥1,050 | work clock +10s, speed +10% (5 min) |
+  | `cheese-curry` | `curry` | ¥900 | steady, fishing strike window +50% (5 min) |
+  | `level-6-curry` | `curry` | ¥950 | speed +40%, 15% wobble (3 min; blog post 625) |
+
   All three are food with `energy: 100` and the `bowl` icon shape. MOS Burger's three (issue #377) come
   next, all sold at `mos` only and eaten in, with the `burger` icon shape and a 4 min effect:
 
@@ -153,7 +164,7 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
   | `rice-burger` | `mos` | ¥520 | 90 | steady |
 
   The restaurant's chairs are seats (`Seats.js`), so you sit, press towards the table and order there.
-  A new eat-in item (#376)
+  A new eat-in item (#376 or #377)
   needs only the flag, a venue that lists it and, if it is eaten sitting, seats in front of what
   opens the venue (a `Seats` row with `at`, or a `SHOP_LAYOUTS` entry for a generated shop floor).
 - **Icons** (`src/ItemIcons.js`, issue #82): every item has a 16x16 pixel icon, shown
@@ -236,7 +247,7 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
   `used` counts consumption and feeds two achievements in
   `AchievementManager.consumptionProgress()`: **Taste Tester** (use every
   consumable: 22 of them since the bowls of ramen, issue #367, which need Sapporo, Asahikawa and Fukuoka,
-  Tanukikoji's tonic and three sweets, issue #371, and MOS Burger's three, issue #377, which need Osaka) and **Regular Customer** (25 uses), both listed in the Achievements
+  Tanukikoji's tonic and three sweets, issue #371, and MOS Burger's three, issue #377, and CoCo Ichibanya's three curries, issue #376, which need Osaka) and **Regular Customer** (25 uses), both listed in the Achievements
   overlay.
 - Test hook: `scene.shop.clockOffset` (ms) fast-forwards the shop's clock so a
   test can expire a buff without waiting.
@@ -381,7 +392,7 @@ draws the meter and pays the rewards; tests are `tools/tests/energy.test.js`.
 
   | Item | energy | | Item | energy |
   |---|---|---|---|---|
-  | a bowl of ramen (all three), Kaisen Don | 100 | | | |
+  | a bowl of ramen (all three), Kaisen Don, a plate of curry (all three) | 100 | | | |
   | Crab Bento, Rice Burger | 90 | | MOS Burger, Teriyaki Burger | 80 |
   | Sushi | 55 | | | |
   | Nikuman, Karaage | 60 | | Zone Energy | 30 |

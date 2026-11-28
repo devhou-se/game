@@ -26,7 +26,9 @@ From the station you walk south down the main street:
           poles by the Devhouse, the okonomiyaki front, the crab restaurant,
           MOS BURGER (issue #377) at the east end, whose door opens into a
           restaurant of its own (tools/generate_mos.py); on the boardwalk the river
-          cruise's BOAT PIER and a low canal rail, open under the wheel
+          cruise's BOAT PIER and a low canal rail, open under the wheel.
+          CoCo Ichibanya (issue #376) stands in the station row east of the
+          station house; its door is opened by tools/generate_coco.py
   middle  the Dotonbori CANAL (issue #61): three rows of water from one edge
           of the map to the other, under the street's bridge. It is declared
           as the room's one `waterways` entry, which is what gives it ambient
@@ -72,12 +74,14 @@ Run from gamev2/:
     python3 tools/generate_discount_art.py        # the discount store's interior signage
     python3 tools/generate_osaka_art.py           # the fronts, props and ground (Pillow)
     python3 tools/generate_mos_art.py             # MOS Burger's front and its kit (Pillow)
+    python3 tools/generate_coco_art.py            # CoCo Ichibanya's front and its interior kit (Pillow)
     python3 tools/make_prefabs.py
     python3 tools/generate_osaka.py
     python3 tools/generate_houses.py Osaka
     python3 tools/generate_houses.py --lobbies Osaka   # prints the interiors to re-seed and lint below
     python3 tools/districts.py
     python3 tools/generate_discount_stores.py Osaka   # DonTakoteOsaka (the door is wired here)
+    python3 tools/generate_coco.py                # CoCo Ichibanya's room (and the door into it)
     python3 tools/generate_stations.py            # builds OsakaStation + registry
     python3 tools/generate_mos.py                 # MOS Burger's room (the door is wired there)
     python3 tools/config_to_tiled.py Osaka OsakaStation DonTakoteOsaka   # and those interiors
@@ -100,6 +104,8 @@ W, H = 50, 46
 CANAL_Y0, CANAL_Y1 = 20, 22
 AVENUE_Y = 25                    # top kerb row of the three-cell avenue
 S = 6
+COCO = (30, 6)                   # CoCo Ichibanya's top-left (issue #376): 3x4, its back in the station row's fence
+COCO_X = range(COCO[0], COCO[0] + 3)
 b = rg.Builder(W, H)
 
 b.fill('grass-autotile')
@@ -111,7 +117,8 @@ for x in range(W):
 for x in range(1, W - 1):
     b.fence(x, 2, x)                                  # north fence line
 for x in list(range(1, 10)) + list(range(27, W - 1)):
-    b.fence(x, 6, x)                                  # south fence, gap at the platform
+    if x not in COCO_X:                               # (CoCo Ichibanya's back stands in the line there)
+        b.fence(x, 6, x)                              # south fence, gap at the platform
 for y in (3, 4, 5):                                   # caps at the corridor ends
     if not ks.is_open('Osaka', 'w'):                  # not where the line carries on west (or east)
         b.stamp('shrub-small', 0, y)                  # across the stitched city: bushes on the track there
@@ -178,6 +185,11 @@ store_door = b.stamp('discount-store', 13, 9, seal=False)[0]
 for x in (8, 12):
     b.stamp('osaka-neon-lanterns', x, 14)          # feet on row 16
 b.stamp('osaka-okonomiyaki-front', 18, 13)         # door (19, 16)
+
+# ---- east of the arch, the first front out of the station: CoCo Ichibanya (issue #376).
+#      Sealed here: tools/generate_coco.py finds it by its sprite, opens its door (31,9)
+#      into its own room, and roomgen.OWNED_DOORS keeps that door through a rebuild ------
+b.stamp('coco-ichibanya', *COCO)
 
 # ---- east of the street: the oval ferris wheel on the canal bank --------------
 WHEEL = (33, 7)

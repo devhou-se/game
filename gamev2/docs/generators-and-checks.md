@@ -120,7 +120,7 @@ crossings, traffic lights, track) counts neither for nor against a city.
   interior and its door, see House interiors) and `_shrines` (the worship halls and the doors into
   them, see "Shrine worship halls" in `landmarks-and-towns.md`) and `_devhouses` (the ten floors of
   the two Devhouses, their stairs and their street doors in Park and Osaka, issue #69, see "The Devhouses of
-  Tokyo and Osaka" there), each run on its own. (The four that take
+  Tokyo and Osaka" there) and `_coco` (CoCo Ichibanya's room in Osaka and its door, issue #376), each run on its own. (The four that take
   town names - `_houses`, `_shrines`, `_konbinis`, `_discount_stores` - read their command line through
   `roomgen.cli`: `--help` / `-h` prints the tool's docstring and an unknown option is an error, exit 2,
   both before the config is loaded, so neither is taken for "no town named" and run for real, issue
@@ -486,6 +486,13 @@ tile floor, the frame and thresholds, the back wall plain and with the menu boar
 staff's aisle, the table, the two chairs, the plant). The front and the menu boards have night glows in their
 `spriteMetadata`. `tools/generate_mos.py` builds `MosOsaka1` from them and wires the front's door
 (`roomgen.MOS_DOORS`); both are in `check_generators.py`. Needs Pillow.
+
+`tools/generate_coco_art.py [--sheet out.png]` draws CoCo Ichibanya in Osaka (issue #376) in the house look:
+the 3x4 front (`coco-ichibanya_0_0`: a flat roof seen from above, the yellow fascia with `CoCo壱番屋` in
+PixelMplus12, dark glass with a slanted glare either side of the doors on the middle bottom cell) and the
+seven `coco-in-*` pieces of its room (two cream floor tiles, the back wall plain, with the menu and with the
+kitchen pass, the counter, the table). Rectangles and points only, sheet colours only (`coco.test.js` holds
+them), gold only as the dim lamp `c6a663` / `e3c587`; it registers the eight sprites. Needs Pillow.
 
 `tools/generate_seven_eleven_art.py [--preview out.png]` draws `seven-eleven_0_0`, the 7-Eleven on the
 street (issue #89): 3x4 cells, a one-storey store drawn in the manner of the GuttyKreum city pack - the flat

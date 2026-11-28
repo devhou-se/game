@@ -105,7 +105,7 @@ module.exports = ({ test, assert, fs, path, GV2, ctx, game, shopWith, showdownWi
         assert.strictEqual(shop.buff('speed'), 1.4);
         assert.ok(/Grilled Unagi: speed \+40% for 3:00/.test(toasts.pop()));
         // fish are not part of "try every food and drink"
-        assert.strictEqual(shop.consumables().length, 27);   // 12, the three bowls of ramen (#367), Tanukikoji's tonic and three sweets (#371), the crab shop's four (#370), MOS Burger's three (#377), Dagashi (#373)
+        assert.strictEqual(shop.consumables().length, 30);   // 12, the three bowls of ramen (#367), Tanukikoji's tonic and three sweets (#371), the crab shop's four (#370), MOS Burger's three (#377), Dagashi (#373), three curries (#376)
         assert.ok(shop.consumables().every(i => !i.sell));
     });
 
@@ -283,5 +283,40 @@ module.exports = ({ test, assert, fs, path, GV2, ctx, game, shopWith, showdownWi
         assert.deepStrictEqual({ ...labels(byId('fishing-rod')) }, { buy: '[ buy ]', useNow: '', hint: 'ENTER buy · SHIFT+ENTER buy & use now' });
         assert.strictEqual(game('Shop.eatsIn')(byId('onigiri')), false);
         assert.strictEqual(game('Shop.eatsIn')(null), false);
+    });
+
+    test('curry: three plates at CoCo Ichibanya, eaten at its counter and sold nowhere else (#376)', () => {
+        const VENUES = game('Shop.VENUES'), items = Array.from(game('Shop.DEFAULT_ITEMS'));
+        const ids = ['katsu-curry', 'cheese-curry', 'level-6-curry'];
+        for (const id of ids) {
+            const plate = items.find(i => i.id === id);
+            assert.ok(plate, id);
+            assert.deepStrictEqual([plate.category, plate.eatIn, plate.energy, plate.icon.shape], ['food', true, 100, 'plate'], id);
+            assert.ok(plate.effect.secs >= 180 && plate.effect.secs <= 300, id);
+            for (const key in plate.effect) assert.ok(key === 'secs' || game('Shop.EFFECT_KINDS')[key], `${id}: ${key}`);
+            assert.deepStrictEqual(Object.keys(VENUES).filter(v => VENUES[v].sells(plate)), ['curry'], `${id} is sold at the curry counter only`);
+            assert.ok(plate.desc.length <= 66, id);
+        }
+        assert.deepStrictEqual(items.filter(VENUES.curry.sells).map(i => i.id), ids);
+        assert.strictEqual(VENUES.curry.title, 'COCO ICHIBANYA');
+        assert.ok(/^[A-Z ]+$/.test(VENUES.curry.title) && !VENUES.curry.buys && !VENUES.curry.grills);
+    });
+
+    test('curry: a Katsu Curry is ordered and eaten on the spot: the yen go, the energy fills, the effect starts, the bag stays empty (#376)', () => {
+        const { shop, toasts, saved } = shopWith({ v: 4, money: 2000, items: {}, energy: 0 });
+        shop.scene.player = { sprite: { setTint() {}, clearTint() {}, setScale() {}, scale: 1 } };
+        shop.scene.tweens = { add: () => ({ stop() {} }) };
+        Object.assign(shop, { visible: true, mode: 'buy', kind: 'curry', selected: 0, qty: 1 });
+        shop.refreshStock();
+        assert.deepStrictEqual(shop.stock.map(i => i.id), ['katsu-curry', 'cheese-curry', 'level-6-curry']);
+        shop.buy(false);
+        assert.strictEqual(shop.money, 2000 - 1050);
+        assert.strictEqual(shop.energy, 100);
+        assert.strictEqual(shop.effects.food.id, 'katsu-curry');
+        assert.strictEqual(shop.buff('speed'), 1.1);
+        assert.ok(/^Katsu Curry: .* · energy \+100$/.test(toasts.pop()));
+        assert.strictEqual(shop.items['katsu-curry'], undefined, 'it is never in the bag');
+        assert.deepStrictEqual({ ...saved().items }, {});
+        assert.deepStrictEqual({ ...game('Shop.buyLabels')(shop.itemById('level-6-curry')) }, { buy: '', useNow: '[ order & eat ]', hint: 'ENTER order & eat' });
     });
 };

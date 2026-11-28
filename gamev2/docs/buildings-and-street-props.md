@@ -27,6 +27,7 @@ apartment blocks get a lobby from the same tool (`--lobbies`; twenty-four in the
 | `sapporo-office-brick` / `sapporo-office-glass` (Sapporo's own office blocks, `roof=1`: only the top row is walk-behind) | 4x7 / 5x6 | Sapporo (49,9) / (10,11) - each with a lobby |
 | `discount-store` (the "Don Quijote") | 5x8 | Market (46,22), Osaka (13,9) by the Dotonbori arch, Sapporo (16,11) - each with an interior |
 | `mos-front` (MOS Burger, `roof=1`; `door=1`) | 3x4 | Osaka (45,13), the east end of Dotonbori's north bank - opens into `MosOsaka1` (issue #377, see "MOS Burger in Osaka" in `landmarks-and-towns.md`; art `tools/generate_mos_art.py`) |
+| `coco-ichibanya` (CoCo Ichibanya, the curry house; solid to its roof like the `seven-eleven` prefab, only the door `(1, 3)` open, because `building(3, 4)` would walk behind two roof rows and open Osaka's station-row fence; art `tools/generate_coco_art.py`) | 3x4 | Osaka (30,6) east of the Dotonbori arch - opens into `CocoOsaka1` (issue #376) |
 | `machiya-black` / `-red` / `-blue` (Kyoto townhouse) | 5x5 | Sendai, Kanazawa, Toyama's old street, Fukuoka (Asahikawa's ramen alley has fronts of its own since #219) |
 | `devhouse-tokyo` (the trips' house in Minato, six storeys; `door=3`) / `devhouse-osaka` (the one on Dotonbori, four; `door=1`) | 5x8 / 3x7 | Park (10,9) under Tokyo Tower / Osaka (9,10) beside Don Takote - each opens onto its floors (issue #69, see "The Devhouses of Tokyo and Osaka"; art `tools/generate_devhouse_art.py`) |
 

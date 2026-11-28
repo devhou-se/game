@@ -508,6 +508,25 @@ ItemIcons.SHAPES = {
         '.....oeeeeo.....',
         '.....oooooo.....',
     ],
+    // a plate of curry (issue #376): a the roux, c the rice, d the topping, b the plate with e its lit rim
+    plate: [
+        '................',
+        '................',
+        '................',
+        '....oooooooo....',
+        '..ooeeeeeeeeoo..',
+        '.oebccccaaaabeo.',
+        '.oeccccdaaaaaeo.',
+        'oebcccddaaaaabeo',
+        'oebccccddaaaabeo',
+        '.oeccccdaaaaaeo.',
+        '.oebccccaaaabeo.',
+        '..ooeeeeeeeeoo..',
+        '....oooooooo....',
+        '................',
+        '................',
+        '................',
+    ],
     // a burger (issue #377): a the bun with d its seeds, c the lettuce or sauce, b the patty
     burger: [
         '................',
