@@ -1581,112 +1581,225 @@ def timber_posts(d, xs, y0, y1, pal=None, w=3):
         bar(d, x, y0, x + w, y1, base, hi, dk)
 
 
-def kato_mado(d, cx, y0, y1, w=13, lit=False):
-    """A bell-shaped temple window in a vermilion rim, a lattice behind."""
+# ---- the Old Hakata houses, in the house look (#360) -------------------------------------
+# The pack's colours only (art-source/GuttyKreum), rectangles and points only: kawara in
+# courses on a roof seen from above, dark glass with a slanted glare, lamps and lit paper
+# in the pack's dim gold, a navy silhouette and its shadow on the ground. The names are
+# this group's own (OH_), so the other Fukuoka groups' redraws do not meet them.
+from generate_sendai_art import roof_tile, pane, ROOF_LIT   # noqa: E402
+
+OH_SHADE = rgb('2a3151', 90)
+OH_EAVE, OH_RIDGE, OH_RIDGE_HI = rgb('191c2a'), rgb('434857'), rgb('53596d')
+OH_TIMBER = (rgb('71412a'), rgb('aa775f'), rgb('5a3827'), rgb('3f210f'))      # base, hi, lo, dk
+OH_CEDAR = (rgb('a68777'), rgb('be9e8c'), rgb('8e7366'), rgb('7c5d56'))
+OH_PLASTER, OH_PLASTER_HI, OH_PLASTER_LO = rgb('e4cecc'), rgb('fafcfd'), rgb('be9e8c')
+OH_GLASS, OH_GLASS_LO, OH_GLARE = rgb('2c2d51'), rgb('2a3151'), rgb('4b6396')
+OH_LAMP, OH_LAMP_HI, OH_LAMP_LO = rgb('c6a663'), rgb('f3d890'), rgb('a7843b')
+OH_RED, OH_RED_HI, OH_RED_LO = rgb('aa4d31'), rgb('d16b56'), rgb('8a3a22')
+OH_BLUE, OH_BLUE_HI = rgb('314b8e'), rgb('425faa')
+OH_STONE, OH_STONE_HI, OH_STONE_LO = rgb('848295'), rgb('a4b0b5'), rgb('53596d')
+OH_BRONZE, OH_BRONZE_LO = rgb('395050'), rgb('2e4040')
+
+
+def oh_roof(im, y0, y1, top, bottom, tones=None):
+    """A slope of the pack's kawara seen from above, from `top` (x0, x1) at y0
+    out to `bottom` at y1: a ridge course, the lit west hip, the east one in
+    shade, a dark eave."""
+    px, n = im.load(), y1 - y0
     for y in range(y0, y1 + 1):
-        t = (y - y0) / max(1, (y1 - y0))
-        half = round(w / 2 * (0.25 + 0.75 * min(1.0, t * 2.2) ** 0.6)) if t < 0.5 else round(w / 2)
+        k = y - y0
+        x0 = top[0] + (bottom[0] - top[0]) * k // n
+        x1 = top[1] + (bottom[1] - top[1]) * k // n
+        for x in range(x0, x1 + 1):
+            if k < 3:
+                c = OH_RIDGE_HI if k == 0 else OH_RIDGE
+            elif k >= n - 1 or x > x1 - 2:
+                c = OH_EAVE
+            elif x < x0 + 2:
+                c = OH_RIDGE_HI
+            else:
+                c = roof_tile(x, k, tones)
+            px[x, y] = c
+
+
+def oh_oval(d, cx, cy, rx, ry, c):
+    """A filled oval, a row at a time, in whole numbers."""
+    for dy in range(-ry, ry + 1):
+        w = 0
+        while (w + 1) * (w + 1) * ry * ry + dy * dy * rx * rx <= rx * rx * ry * ry + rx * ry:
+            w += 1
+        d.rectangle([cx - w, cy + dy, cx + w, cy + dy], fill=c)
+
+
+def oh_frame(d, x0, y0, x1, y1, c):
+    d.rectangle([x0, y0, x1, y0], fill=c); d.rectangle([x0, y1, x1, y1], fill=c)
+    d.rectangle([x0, y0, x0, y1], fill=c); d.rectangle([x1, y0, x1, y1], fill=c)
+
+
+def oh_planks(d, x0, y0, x1, y1, pal, step=4):
+    """Upright boards: a lit top edge, a joint every `step`, the foot in shade."""
+    base, hi, lo, dk = pal
+    d.rectangle([x0, y0, x1, y1], fill=base)
+    for x in range(x0 + step - 1, x1 + 1, step):
+        d.rectangle([x, y0, x, y1], fill=lo)
+    d.rectangle([x0, y0, x1, y0], fill=hi)
+    d.rectangle([x0, y1 - 1, x1, y1], fill=dk)
+
+
+def oh_ground(im, x0, y0, x1, y1):
+    """The house's shadow on the pavement, in the pixels still clear."""
+    px = im.load()
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if not px[x, y][3]:
+                px[x, y] = OH_SHADE
+
+
+def oh_noren(d, x0, y0, x1, y1, cloth, hi, lo, slits):
+    """A split curtain: lit along the rod, its hem and the slits in shade."""
+    d.rectangle([x0, y0, x1, y1], fill=cloth)
+    d.rectangle([x0, y0, x1, y0], fill=hi)
+    d.rectangle([x0, y1, x1, y1], fill=lo)
+    for x in slits:
+        d.rectangle([x, (y0 + y1) // 2 + 2, x, y1], fill=OH_GLASS)
+
+
+def kato_mado(d, cx, y0, y1, w=13, lit=False):
+    """A bell-shaped temple window in a vermilion rim: dark glass behind its
+    lattice, or the hall's lamp in dim gold when `lit`."""
+    half_w, rise = w // 2, max(1, (y1 - y0) * 2 // 5)
+    for y in range(y0, y1 + 1):
+        k = y - y0
+        half = half_w if k >= rise else half_w - (half_w - 1) * (rise - k) * (rise - k) // (rise * rise)
         for x in range(cx - half, cx + half + 1):
-            edge = x in (cx - half, cx + half) or y in (y0, y1)
-            c = VERM_LO if edge else ((LIT if lit else rgb('3a3040')) if (x - cx) % 3 else DWOOD_DK)
+            if x == cx - half or y == y0:
+                c = OH_RED
+            elif x == cx + half or y == y1:
+                c = OH_RED_LO
+            elif (x - cx) % 3 == 0:
+                c = OH_TIMBER[2] if lit else OH_TIMBER[3]
+            elif lit:
+                c = OH_LAMP_LO if y >= y1 - 3 else (OH_LAMP_HI if abs(x - cx) < 3 and k < (y1 - y0) * 2 // 3 else OH_LAMP)
+            else:
+                c = OH_GLASS_LO if k < 4 else (OH_GLARE if (x - cx + y1 - y) % 9 == 4 else OH_GLASS)
             d.point((x, y), fill=c)
-    d.point((cx, y0 - 1), fill=VERM_LO)
+    d.point((cx, y0 - 1), fill=OH_RED)
 
 
 def tochoji_hall():
-    """Tochoji's low wooden hall: a broad hip-and-gable roof of old tile over
-    dark timber and white plaster, the great-buddha plaque over open doors."""
+    """Tochoji's low wooden hall: a broad roof of old tile seen from above, a
+    plaster gable in its face, dark timber and white plaster under it, the
+    great-buddha plaque over open doors."""
     im, d = canvas(5, 4)                 # 160 x 128
+    wood, wood_hi, wood_lo, wood_dk = OH_TIMBER
     # ---- the roof --------------------------------------------------------------------
-    roof(d, 14, 52, (44, 115), (2, 157), pal=TOCHO_P, p=1.35)
-    light, dark, hi, deep = TOCHO_P
-    # the gable in the roof's face: a plaster triangle with a hanging fish board
-    for y in range(20, 40):
-        half = round((y - 18) * 22 / 22)
-        d.line([(80 - half, y), (80 + half, y)], fill=PLASTER if y > 22 else dark)
-        d.point((80 - half, y), fill=dark); d.point((80 + half, y), fill=deep)
-        d.point((80 - half - 1, y), fill=hi)
-    d.line([(58, 40), (102, 40)], fill=deep); d.line([(58, 41), (102, 41)], fill=dark)
-    for x in (70, 80, 90):                                        # the gable's struts and tie beam
-        d.line([(x, 24 + abs(80 - x)), (x, 39)], fill=DWOOD)
-    d.line([(66, 33), (94, 33)], fill=DWOOD); d.line([(66, 34), (94, 34)], fill=DWOOD_LO)
-    d.ellipse([77, 25, 83, 31], fill=rgb('e8b84a')); d.point((79, 27), fill=rgb('fff0a8'))   # a gilt boss
-    # ---- the eave's shadow, the bracket band ---------------------------------------------
-    d.rectangle([8, 56, 151, 60], fill=DWOOD_DK)
+    oh_roof(im, 10, 54, (30, 129), (3, 156))
+    d.rectangle([26, 5, 133, 9], fill=OH_RIDGE); d.rectangle([26, 5, 133, 5], fill=OH_RIDGE_HI)   # the ridge bar
+    d.rectangle([26, 9, 133, 9], fill=OH_EAVE)
+    for x in range(30, 132, 5):
+        d.point((x, 7), fill=OH_RIDGE_HI)
+    for x0 in (20, 134):                                          # its end tiles
+        d.rectangle([x0, 2, x0 + 5, 10], fill=OH_RIDGE); d.rectangle([x0, 2, x0, 10], fill=OH_RIDGE_HI)
+        d.rectangle([x0 + 5, 3, x0 + 5, 10], fill=OH_EAVE)
+    # the gable in the roof's face: plaster, its struts and tie beam, a gilt boss
+    for y in range(18, 39):
+        half = y - 16
+        d.rectangle([80 - half, y, 80 + half, y], fill=OH_PLASTER if y > 22 else OH_RIDGE)
+        d.rectangle([80 - half, y, 80 - half + 1, y], fill=OH_RIDGE_HI)
+        d.rectangle([80 + half - 1, y, 80 + half, y], fill=OH_EAVE)
+    d.rectangle([71, 23, 89, 23], fill=OH_PLASTER_LO)
+    d.rectangle([58, 39, 102, 40], fill=OH_EAVE)
+    for x in (70, 80, 90):
+        d.rectangle([x, 26 + abs(80 - x), x + 1, 38], fill=wood)
+    d.rectangle([66, 33, 94, 33], fill=wood); d.rectangle([66, 34, 94, 34], fill=wood_lo)
+    oh_oval(d, 80, 28, 3, 3, OH_LAMP_LO); oh_oval(d, 80, 28, 2, 2, OH_LAMP); d.point((79, 27), fill=OH_LAMP_HI)
+    # ---- the bracket band under the eave ---------------------------------------------------
+    d.rectangle([8, 55, 151, 60], fill=wood_dk)
     for x in range(10, 151, 6):
-        d.rectangle([x, 57, x + 2, 59], fill=PLASTER_LO); d.point((x, 57), fill=WHITE)
-    d.rectangle([8, 61, 151, 63], fill=DWOOD); d.line([(8, 61), (151, 61)], fill=DWOOD_HI)
-    # ---- the wall: bays of plaster between dark posts ---------------------------------------
-    d.rectangle([10, 64, 149, 108], fill=PLASTER)
-    d.rectangle([126, 64, 149, 108], fill=PLASTER_LO)
-    d.rectangle([10, 64, 149, 66], fill=PLASTER_SH)
-    d.rectangle([10, 98, 149, 108], fill=DWOOD)                   # a boarded dado
-    for x in range(10, 150, 4):
-        d.line([(x, 99), (x, 108)], fill=DWOOD_LO)
-    d.line([(10, 98), (149, 98)], fill=DWOOD_HI)
-    timber_posts(d, (8, 30, 54, 102, 126, 148), 64, 110)
+        d.rectangle([x, 57, x + 2, 59], fill=OH_PLASTER_LO); d.point((x, 57), fill=OH_PLASTER)
+    d.rectangle([8, 61, 151, 63], fill=wood); d.rectangle([8, 61, 151, 61], fill=wood_hi)
+    d.rectangle([8, 63, 151, 63], fill=wood_lo)
+    # ---- the wall: bays of plaster between dark posts, a boarded dado ------------------------
+    d.rectangle([10, 64, 149, 97], fill=OH_PLASTER)
+    d.rectangle([10, 64, 149, 65], fill=OH_PLASTER_LO)            # the beam's shade
+    for x in (12, 34, 106, 130):                                  # and each post's
+        d.rectangle([x, 66, x, 97], fill=OH_PLASTER_LO)
+    for x in (29, 53, 125, 147):
+        d.rectangle([x, 66, x, 97], fill=OH_PLASTER_HI)
+    oh_planks(d, 10, 98, 149, 108, OH_TIMBER)
+    timber_posts(d, (8, 30, 54, 102, 126, 148), 64, 110, OH_TIMBER)
     kato_mado(d, 20, 72, 92); kato_mado(d, 42, 72, 92, lit=True)
     kato_mado(d, 116, 72, 92, lit=True); kato_mado(d, 138, 72, 92)
-    # ---- the open centre bay: the gilded buddha in lamplight ------------------------------
-    d.rectangle([58, 64, 101, 110], fill=rgb('2a1c1e'))
-    for y in range(66, 110):                                      # the lamplight falls off to the sides
-        for x in range(60, 100):
-            q = math.hypot((x - 80) / 20, (y - 86) / 26)
-            if q < 1:
-                d.point((x, y), fill=(rgb('f6dc8c'), rgb('e0b45c'), rgb('a8743c'), rgb('5e3a2a'))[min(3, int(q * 4))])
-    gold, gold_hi, gold_lo = rgb('e8b84a'), rgb('fff0a8'), rgb('a8762c')
-    d.ellipse([70, 70, 90, 90], outline=gold_lo)                  # the halo, clear of the plaque
-    d.ellipse([75, 74, 85, 84], fill=gold); d.ellipse([75, 74, 81, 80], fill=gold_hi)          # the head
-    d.rectangle([78, 71, 82, 74], fill=gold_lo)                   # the topknot
-    d.point((78, 79), fill=gold_lo); d.point((82, 79), fill=gold_lo); d.line([(79, 82), (81, 82)], fill=gold_lo)
-    d.polygon([(68, 97), (72, 85), (88, 85), (92, 97)], fill=gold)                # shoulders
-    d.polygon([(68, 97), (72, 85), (76, 85), (74, 97)], fill=gold_hi)
-    d.ellipse([64, 92, 96, 104], fill=gold); d.arc([64, 92, 96, 104], 180, 300, fill=gold_hi)   # the folded knees
-    d.arc([64, 92, 96, 104], 0, 140, fill=gold_lo)
-    d.rectangle([76, 92, 84, 95], fill=gold_hi)                   # hands in the lap
-    d.rectangle([62, 104, 98, 108], fill=rgb('8a3a34')); d.line([(62, 104), (98, 104)], fill=VERM_HI)   # the lotus dais
+    # ---- the open centre bay: the gilded buddha in the hall's lamplight ----------------------
+    d.rectangle([58, 64, 101, 110], fill=OH_GLASS)
+    d.rectangle([58, 64, 101, 66], fill=OH_EAVE)
+    oh_oval(d, 80, 81, 13, 13, OH_LAMP_LO); oh_oval(d, 80, 81, 12, 12, wood_lo)   # the halo
+    oh_oval(d, 80, 81, 8, 8, wood)
+    d.rectangle([78, 71, 82, 73], fill=OH_LAMP_LO); d.point((79, 71), fill=OH_LAMP)   # the topknot
+    oh_oval(d, 80, 79, 4, 5, OH_LAMP)                             # the head: its hair, ears, eyes and mouth
+    d.rectangle([77, 74, 83, 75], fill=OH_LAMP_LO); d.rectangle([77, 76, 78, 78], fill=OH_LAMP_HI)
+    d.rectangle([75, 78, 75, 82], fill=OH_LAMP_LO); d.rectangle([85, 78, 85, 82], fill=OH_LAMP_LO)
+    d.point((78, 80), fill=OH_LAMP_LO); d.point((82, 80), fill=OH_LAMP_LO); d.rectangle([79, 82, 81, 82], fill=OH_LAMP_LO)
+    d.rectangle([78, 85, 82, 85], fill=OH_LAMP_LO)                # the neck's shade
+    for y in range(86, 98):                                       # the shoulders
+        half = 9 + (y - 86) // 4
+        d.rectangle([80 - half, y, 80 + half, y], fill=OH_LAMP)
+        d.rectangle([80 - half, y, 80 - half + 2, y], fill=OH_LAMP_HI)
+        d.rectangle([80 + half - 1, y, 80 + half, y], fill=OH_LAMP_LO)
+        d.point((80 + (y - 86) // 2, y), fill=OH_LAMP_LO)         # the robe's fold
+    oh_oval(d, 81, 99, 16, 5, OH_LAMP_LO); oh_oval(d, 80, 98, 16, 5, OH_LAMP)     # the folded knees
+    d.rectangle([68, 94, 78, 94], fill=OH_LAMP_HI)
+    d.rectangle([76, 93, 84, 96], fill=OH_LAMP_HI); d.rectangle([76, 97, 84, 97], fill=OH_LAMP_LO)   # hands in the lap
+    d.rectangle([62, 104, 98, 108], fill=OH_RED_LO); d.rectangle([62, 104, 98, 104], fill=OH_RED)    # the lotus dais
     for x in range(64, 98, 5):
-        d.point((x, 106), fill=gold)
-    # the doors folded back, a rope and its bell
-    for x0 in (58, 97):
-        bar(d, x0, 66, x0 + 4, 110, DWOOD, DWOOD_HI, DWOOD_DK)
-        for y in range(70, 108, 8):
-            d.point((x0 + 2, y), fill=gold)
-    # ---- the plaque: gold on black, DAI-BUTSU ------------------------------------------------
-    bar(d, 62, 44, 97, 62, rgb('1c1a1f'), None, None)
-    d.rectangle([62, 44, 97, 62], outline=gold); d.rectangle([64, 46, 95, 60], outline=gold_lo)
-    glyph(d, DAI, 66, 47, gold_hi, 2); glyph(d, BUTSU, 81, 47, gold_hi, 2)
-    d.rectangle([62, 61, 97, 62], fill=gold_lo)
-    # bronze lanterns under the eave
-    for x in (36, 120):
-        d.line([(x + 2, 60), (x + 2, 64)], fill=SOOT)
-        d.rectangle([x, 65, x + 4, 72], fill=BRONZE); d.line([(x, 65), (x, 72)], fill=BRONZE_HI)
-        d.rectangle([x + 1, 67, x + 3, 70], fill=WARM); d.rectangle([x - 1, 64, x + 5, 64], fill=BRONZE_LO)
-        d.point((x + 2, 73), fill=BRONZE_LO)
+        d.point((x, 106), fill=OH_LAMP)
+    for x0 in (58, 97):                                           # the doors folded back
+        d.rectangle([x0, 67, x0 + 4, 110], fill=wood); d.rectangle([x0, 67, x0, 110], fill=wood_hi)
+        d.rectangle([x0 + 4, 67, x0 + 4, 110], fill=wood_dk)
+        for y in range(71, 108, 8):
+            d.point((x0 + 2, y), fill=OH_LAMP)
+    # ---- the plaque: gold on a dark board, DAI-BUTSU -----------------------------------------
+    d.rectangle([62, 44, 97, 62], fill=OH_EAVE)
+    oh_frame(d, 62, 44, 97, 62, OH_LAMP); oh_frame(d, 64, 46, 95, 60, OH_LAMP_LO)
+    glyph(d, DAI, 66, 47, OH_LAMP_HI, 2); glyph(d, BUTSU, 81, 47, OH_LAMP_HI, 2)
+    d.rectangle([62, 61, 97, 62], fill=OH_LAMP_LO)
+    for x in (36, 120):                                           # bronze lanterns under the eave
+        d.rectangle([x + 2, 61, x + 2, 63], fill=OH_EAVE)
+        d.rectangle([x - 1, 64, x + 5, 64], fill=OH_BRONZE_LO)
+        d.rectangle([x, 65, x + 4, 72], fill=OH_BRONZE); d.rectangle([x, 65, x, 72], fill=OH_RIDGE_HI)
+        d.rectangle([x + 1, 67, x + 3, 70], fill=OH_LAMP); d.point((x + 2, 68), fill=OH_LAMP_HI)
+        d.point((x + 2, 73), fill=OH_BRONZE_LO)
     # ---- the stone base and the steps, an incense urn ----------------------------------------
-    d.rectangle([4, 110, 155, 122], fill=GRAN); d.line([(4, 110), (155, 110)], fill=GRAN_HI)
-    d.rectangle([4, 119, 155, 122], fill=GRAN_LO)
+    d.rectangle([4, 110, 155, 122], fill=OH_STONE); d.rectangle([4, 110, 155, 110], fill=OH_STONE_HI)
     for x in range(4, 156, 19):
-        d.line([(x, 111), (x, 118)], fill=GRAN_LO)
+        d.rectangle([x, 111, x, 118], fill=OH_STONE_LO)
+    for x in range(4, 156):
+        if x % 2:
+            d.point((x, 118), fill=OH_STONE_LO)
+    d.rectangle([4, 119, 155, 122], fill=OH_STONE_LO)
     for k in range(4):
-        y = 110 + k * 4
-        d.rectangle([56 - k * 2, y, 103 + k * 2, y + 3], fill=GRAN_HI if k % 2 == 0 else GRAN)
-        d.line([(56 - k * 2, y + 3), (103 + k * 2, y + 3)], fill=GRAN_LO)
-    d.rectangle([20, 104, 32, 108], fill=BRONZE_LO); d.rectangle([18, 100, 34, 104], fill=BRONZE)
-    d.line([(18, 100), (34, 100)], fill=BRONZE_HI); d.rectangle([22, 108, 23, 112], fill=BRONZE_LO)
-    d.rectangle([29, 108, 30, 112], fill=BRONZE_LO); d.rectangle([20, 99, 32, 99], fill=rgb('d8d2c8'))
-    outline(im)
-    puff(im, 26, 94, 3, a=120); puff(im, 29, 88, 3, a=80); puff(im, 25, 82, 2, a=50)
+        y = 110 + k * 3
+        d.rectangle([56 - k * 2, y, 103 + k * 2, y + 2], fill=OH_STONE_HI if k % 2 == 0 else OH_STONE)
+        d.rectangle([56 - k * 2, y + 2, 103 + k * 2, y + 2], fill=OH_STONE_LO)
+    d.rectangle([20, 104, 32, 108], fill=OH_BRONZE_LO); d.rectangle([18, 100, 34, 104], fill=OH_BRONZE)
+    d.rectangle([18, 100, 34, 100], fill=OH_RIDGE_HI); d.rectangle([33, 101, 34, 104], fill=OH_BRONZE_LO)
+    d.rectangle([22, 108, 23, 112], fill=OH_BRONZE_LO); d.rectangle([29, 108, 30, 112], fill=OH_BRONZE_LO)
+    d.rectangle([20, 99, 32, 99], fill=OH_STONE_HI)
+    for n, (x, y) in enumerate(((26, 97), (26, 96), (27, 95), (27, 94), (26, 93))):                   # its smoke
+        d.point((x, y), fill=OH_STONE_HI if n % 2 else OH_PLASTER_HI)
+    outline(im, NAVY)
+    oh_ground(im, 7, 124, 159, 126); oh_ground(im, 157, 112, 159, 123)
     return im
 
 
 def mushiko(d, x0, y0, x1, y1):
-    """A mushiko-mado: slits cut in an upstairs plaster wall."""
-    d.rectangle([x0, y0, x1, y1], fill=PLASTER_LO)
-    d.rectangle([x0 + 1, y0 + 1, x1 - 1, y1 - 1], fill=PLASTER)
+    """A mushiko-mado: slits cut in an upstairs plaster wall, dark behind."""
+    d.rectangle([x0, y0, x1, y1], fill=OH_PLASTER_LO)
+    d.rectangle([x0 + 1, y0 + 1, x1 - 1, y1 - 1], fill=OH_PLASTER)
+    d.rectangle([x0 + 1, y0 + 1, x1 - 1, y0 + 1], fill=OH_PLASTER_HI)
     for x in range(x0 + 3, x1 - 1, 4):
-        d.rectangle([x, y0 + 2, x + 1, y1 - 2], fill=rgb('4a4450'))
-        d.point((x, y0 + 2), fill=rgb('2a2630'))
+        d.rectangle([x, y0 + 2, x + 1, y1 - 2], fill=OH_GLASS)
+        d.rectangle([x, y0 + 2, x + 1, y0 + 2], fill=OH_EAVE)
 
 
 def kenjo(d, x0, y0, x1, y1, ground, mark, fine):
@@ -1695,154 +1808,164 @@ def kenjo(d, x0, y0, x1, y1, ground, mark, fine):
     for x in range(x0, x1 + 1):
         u = (x - x0) % 8
         if u in (0, 7):
-            d.line([(x, y0), (x, y1)], fill=fine)
+            d.rectangle([x, y0, x, y1], fill=fine)
         elif u == 3 or u == 4:
             for y in range(y0, y1 + 1):
                 if (y - y0) % 4 in ((0, 1) if u == 3 else (2, 3)):
                     d.point((x, y), fill=mark)
 
 
-def cedar_lattice(d, x0, y0, x1, y1, lit=False):
-    back = LIT if lit else rgb('4a3a34')
-    d.rectangle([x0, y0, x1, y1], fill=back)
+def cedar_lattice(d, x0, y0, x1, y1, lit=False, pal=OH_CEDAR):
+    """Fine bars (cedar, or `pal`) over dark glass, or over paper in the lamp's dim gold."""
+    base, hi, lo, dk = pal
+    d.rectangle([x0, y0, x1, y1], fill=OH_LAMP if lit else OH_GLASS)
+    if lit:
+        d.rectangle([x0, y1 - (y1 - y0) // 3, x1, y1], fill=OH_LAMP_LO)
+    else:
+        d.rectangle([x0, y0, x1, y0 + 2], fill=OH_GLASS_LO)
     for x in range(x0, x1 + 1, 2):
-        d.line([(x, y0), (x, y1)], fill=CEDAR if (x // 2) % 4 else CEDAR_HI)
-    d.line([(x0, y0), (x1, y0)], fill=CEDAR_LO); d.line([(x0, (y0 + y1) // 2), (x1, (y0 + y1) // 2)], fill=CEDAR_LO)
-    d.line([(x0, y1), (x1, y1)], fill=CEDAR_DK)
+        d.rectangle([x, y0, x, y1], fill=base if (x // 2) % 4 else hi)
+    d.rectangle([x0, y0, x1, y0], fill=lo); d.rectangle([x0, (y0 + y1) // 2, x1, (y0 + y1) // 2], fill=lo)
+    d.rectangle([x0, y1, x1, y1], fill=dk)
 
 
 def ori_shop():
-    """A Hakata-ori merchant's front: silver-grey tile, white plaster with
-    mushiko slits upstairs, unpainted cedar lattice below, bolts of obi cloth."""
+    """A Hakata-ori merchant's front: silver-grey tile seen from above, white
+    plaster with mushiko slits upstairs, unpainted cedar lattice below, bolts
+    of obi cloth behind the show window's dark glass."""
     im, d = canvas(4, 4)                 # 128 x 128
-    roof(d, 12, 34, (10, 117), (2, 125), pal=IBUSHI_P, p=1.0)
-    d.rectangle([6, 38, 121, 62], fill=PLASTER); d.rectangle([104, 38, 121, 62], fill=PLASTER_LO)
-    d.rectangle([6, 38, 121, 40], fill=PLASTER_SH)
+    cedar, cedar_hi, cedar_lo, cedar_dk = OH_CEDAR
+    oh_roof(im, 4, 36, (7, 120), (2, 125), ROOF_LIT)
+    d.rectangle([6, 37, 121, 61], fill=OH_PLASTER)
+    d.rectangle([6, 37, 121, 38], fill=OH_PLASTER_LO)             # the eave's shade
+    d.rectangle([6, 39, 6, 61], fill=OH_PLASTER_HI); d.rectangle([118, 39, 121, 61], fill=OH_PLASTER_LO)
     mushiko(d, 12, 44, 44, 58); mushiko(d, 84, 44, 116, 58)
     # the shop board: cedar, the name in indigo kana
-    bar(d, 48, 42, 80, 60, CEDAR_HI, WHITE, CEDAR_LO)
-    d.rectangle([48, 42, 80, 60], outline=CEDAR_DK)
-    kana(d, ['ha', 'ka', 'ta'], 53, 44, INDIGO); kana(d, ['o', 'ri'], 57, 52, XRED_LO)
-    # the pent roof
-    light, dark, hi, deep = IBUSHI_P
-    for y in range(62, 74):
-        e = y - 62
-        for x in range(4 - e // 2, 124 + e // 2):
-            c = dark if e % 4 == 3 or (x + (e // 4) * 3) % 6 == 0 else (light if x < 86 else dark)
-            d.point((x, y), fill=c)
-        d.point((4 - e // 2, y), fill=hi)
-    d.rectangle([0, 74, 127, 75], fill=dark); d.line([(0, 76), (127, 76)], fill=deep)
-    for x in range(2, 127, 4):
-        d.point((x, 75), fill=hi)
+    d.rectangle([48, 42, 80, 60], fill=cedar_hi)
+    d.rectangle([49, 43, 79, 43], fill=OH_PLASTER); d.rectangle([49, 59, 79, 59], fill=cedar)
+    oh_frame(d, 48, 42, 80, 60, cedar_dk)
+    kana(d, ['ha', 'ka', 'ta'], 53, 44, OH_BLUE); kana(d, ['o', 'ri'], 57, 52, OH_RED_LO)
+    oh_roof(im, 62, 76, (5, 122), (1, 126), ROOF_LIT)             # the pent roof
     # ---- the ground floor ------------------------------------------------------------------
-    d.rectangle([6, 77, 121, 122], fill=CEDAR_DK)
-    timber_posts(d, (6, 60, 92, 118), 77, 122, (CEDAR, CEDAR_HI, CEDAR_LO, CEDAR_DK))
-    # the show window (cells 0-1): bolts of obi in kenjo stripes, one unrolled
-    d.rectangle([11, 80, 58, 112], fill=rgb('4a3a34'))
-    d.rectangle([12, 81, 57, 111], fill=WARM); d.line([(12, 81), (57, 81)], fill=WHITE)
-    obis = ((INDIGO, WHITE, INDIGO_HI), (rgb('8a2a3a'), rgb('f0d98c'), rgb('b04a54')), (rgb('f3ead2'), rgb('8a2a3a'), rgb('cdbfa6')),
-            (rgb('3f7350'), rgb('f3ead2'), rgb('5f9a62')), (rgb('d9a23a'), rgb('5a3a2a'), rgb('f0c860')), (rgb('5a3a6a'), rgb('f0d98c'), rgb('7c5a8c')))
+    d.rectangle([6, 77, 121, 122], fill=cedar_dk)
+    d.rectangle([6, 77, 121, 78], fill=OH_TIMBER[2])              # the pent's shade
+    timber_posts(d, (6, 60, 92, 118), 79, 122, OH_CEDAR)
+    # the show window (cells 0-1): bolts of obi in kenjo stripes behind the glass, one unrolled
+    d.rectangle([11, 80, 58, 112], fill=NAVY)
+    pane(d, 12, 81, 57, 111, 13)
+    d.rectangle([31, 83, 38, 83], fill=OH_EAVE); d.rectangle([32, 84, 37, 86], fill=OH_LAMP)   # the window's lamp
+    d.rectangle([33, 85, 36, 85], fill=OH_LAMP_HI)
+    obis = ((OH_BLUE, OH_PLASTER_HI, OH_BLUE_HI), (OH_RED_LO, OH_LAMP_HI, OH_RED), (OH_PLASTER, OH_RED, OH_PLASTER_LO),
+            (OH_BRONZE, OH_PLASTER, OH_RIDGE), (OH_LAMP, cedar_dk, OH_LAMP_HI), (NAVY, OH_LAMP_HI, OH_BLUE))
     for i, (g, m, f) in enumerate(obis):
         x = 14 + i * 7
-        kenjo(d, x, 84 + (i % 2) * 2, x + 5, 106, g, m, f)
-        d.rectangle([x, 106, x + 5, 108], fill=CEDAR_LO)
-    kenjo(d, 12, 104, 57, 110, rgb('f3ead2'), INDIGO, rgb('8a2a3a'))
-    d.rectangle([10, 113, 59, 122], fill=CEDAR); d.line([(10, 113), (59, 113)], fill=CEDAR_HI)
-    for x in range(12, 59, 3):
-        d.line([(x, 115), (x, 121)], fill=CEDAR_LO)
+        kenjo(d, x, 89 + (i % 2) * 2, x + 5, 106, g, m, f)
+        d.rectangle([x, 106, x + 5, 108], fill=cedar_lo)
+    kenjo(d, 12, 104, 57, 110, OH_PLASTER, OH_BLUE, OH_RED)
+    d.rectangle([12, 111, 57, 111], fill=OH_GLASS_LO)
+    oh_planks(d, 10, 113, 59, 122, OH_CEDAR, 3)
     # the door (cell 2): a long indigo noren with the kenjo band
-    d.rectangle([64, 79, 91, 122], fill=rgb('3a2c2a'))
+    d.rectangle([64, 79, 91, 122], fill=OH_GLASS)
     cedar_lattice(d, 65, 98, 77, 121, True); cedar_lattice(d, 79, 98, 90, 121, True)
-    noren(d, 64, 80, 91, 100, INDIGO, INDIGO_HI, INDIGO_LO, 4)
+    oh_noren(d, 64, 80, 91, 100, OH_BLUE, OH_BLUE_HI, NAVY, (71, 78, 85))
+    d.rectangle([65, 94, 90, 94], fill=OH_BLUE_HI)
     for x in range(65, 91, 2):
-        d.point((x, 95), fill=WHITE); d.point((x + 1, 97), fill=rgb('a8b8d8'))
-    d.line([(65, 93), (90, 93)], fill=rgb('a8b8d8'))
-    d.ellipse([74, 83, 81, 90], outline=WHITE); d.line([(76, 86), (79, 86)], fill=WHITE); d.line([(77, 85), (77, 88)], fill=WHITE)
-    # cell 3: cedar lattice, a tub of thread spools, an upright board
+        d.point((x, 96), fill=OH_PLASTER_HI)
+    oh_oval(d, 78, 87, 4, 4, OH_PLASTER_HI); oh_oval(d, 78, 87, 3, 3, OH_BLUE)    # the house's crest
+    d.rectangle([76, 87, 80, 87], fill=OH_PLASTER_HI); d.rectangle([78, 85, 78, 89], fill=OH_PLASTER_HI)
+    # cell 3: cedar lattice, a paper lantern hung before it, a tub of thread spools
     cedar_lattice(d, 97, 80, 116, 108)
-    d.rectangle([96, 109, 117, 122], fill=CEDAR); d.line([(96, 109), (117, 109)], fill=CEDAR_HI)
+    d.rectangle([109, 79, 109, 93], fill=OH_EAVE)
+    d.rectangle([105, 94, 113, 107], fill=OH_EAVE)
+    d.rectangle([106, 96, 112, 105], fill=OH_LAMP); d.rectangle([106, 96, 106, 105], fill=OH_LAMP_HI)
+    d.rectangle([108, 98, 110, 103], fill=OH_LAMP_HI); d.rectangle([112, 96, 112, 105], fill=OH_LAMP_LO)
+    d.rectangle([96, 109, 117, 122], fill=cedar); d.rectangle([96, 109, 117, 109], fill=cedar_hi)
+    d.rectangle([96, 121, 117, 122], fill=cedar_lo)
     for i, x in enumerate((98, 104, 110)):
-        d.rectangle([x, 112, x + 4, 119], fill=(XRED, INDIGO_HI, rgb('d9a23a'))[i])
-        d.line([(x, 112), (x + 4, 112)], fill=WHITE); d.line([(x, 119), (x + 4, 119)], fill=CEDAR_DK)
-    footing(d, 4, 123, 122, 4)
-    outline(im)
+        d.rectangle([x, 112, x + 4, 119], fill=(OH_RED, OH_BLUE_HI, OH_LAMP)[i])
+        d.rectangle([x, 112, x + 4, 112], fill=OH_PLASTER_HI); d.rectangle([x, 119, x + 4, 119], fill=cedar_dk)
+    d.rectangle([4, 122, 123, 123], fill=OH_STONE_LO); d.rectangle([4, 122, 123, 122], fill=OH_STONE)
+    outline(im, NAVY)
+    oh_ground(im, 4, 125, 127, 127)
     return im
 
 
 def cracker(d, x, y, r=3, nori=True):
-    d.ellipse([x - r, y - r, x + r, y + r], fill=rgb('d9a868'))
-    d.arc([x - r, y - r, x + r, y + r], 150, 300, fill=rgb('f0cc94'))
-    d.arc([x - r, y - r, x + r, y + r], 330, 120, fill=rgb('a8743c'))
-    d.point((x - 1, y - 1), fill=rgb('8a5a2c')); d.point((x + 1, y + 1), fill=rgb('8a5a2c'))
+    """A rice cracker: glazed gold, lit from the upper left, a strip of nori."""
+    oh_oval(d, x, y, r, r, OH_LAMP_LO)
+    oh_oval(d, x, y, r - 1, r - 1, OH_LAMP)
+    d.point((x - 1, y - r + 1), fill=OH_LAMP_HI); d.point((x - r + 1, y - 1), fill=OH_LAMP_HI)
     if nori:
-        d.line([(x - r + 1, y), (x + r - 1, y)], fill=rgb('2a3a30'))
+        d.rectangle([x - r + 1, y, x + r - 1, y], fill=OH_BRONZE_LO)
 
 
 def senbei_shop():
-    """A rice-cracker shop: dark slatted timber upstairs with a great cracker
-    for a sign, the toasting griddle open to the street."""
+    """A rice-cracker shop: silver-grey tile seen from above, dark slatted
+    timber upstairs with a great cracker for a sign, the toasting griddle open
+    to the street."""
     im, d = canvas(3, 4)                 # 96 x 128
-    roof(d, 12, 32, (10, 85), (2, 93), pal=IBUSHI_P, p=1.0, caps=False)
-    d.rectangle([5, 36, 90, 64], fill=DWOOD_LO)
+    wood, wood_hi, wood_lo, wood_dk = OH_TIMBER
+    oh_roof(im, 4, 35, (6, 89), (2, 93), ROOF_LIT)
     for x in range(5, 91):
-        k = (x - 5) % 3
-        d.line([(x, 38), (x, 63)], fill=DWOOD_HI if k == 0 else (DWOOD if k == 1 else DWOOD_DK))
-    d.rectangle([5, 36, 90, 38], fill=DWOOD_DK)
-    d.rectangle([84, 38, 90, 64], fill=DWOOD_DK)
+        d.rectangle([x, 36, x, 63], fill=(wood, wood_lo, wood_dk)[(x - 5) % 3])
+    d.rectangle([5, 36, 90, 37], fill=wood_dk)                    # the eave's shade
+    d.rectangle([5, 38, 5, 63], fill=wood_hi)
     # the sign: a cracker a yard across, glazed, with its strip of nori
-    d.ellipse([33, 37, 61, 65], fill=rgb('d9a868'))
-    d.ellipse([33, 37, 58, 62], fill=rgb('e8bd80')); d.ellipse([37, 41, 61, 65], fill=rgb('d9a868'))
-    d.arc([33, 37, 61, 65], 320, 130, fill=rgb('a8743c'), width=2)
+    oh_oval(d, 47, 51, 14, 14, OH_LAMP_LO); oh_oval(d, 46, 50, 13, 13, OH_LAMP)
+    d.rectangle([40, 39, 46, 39], fill=OH_LAMP_HI); d.rectangle([36, 41, 39, 41], fill=OH_LAMP_HI)
+    d.rectangle([34, 44, 34, 46], fill=OH_LAMP_HI)
     for i in range(16):
         x, y = 38 + h3(i, 2, 5) % 19, 42 + h3(i, 7, 6) % 19
-        d.point((x, y), fill=rgb('a8743c') if i % 2 else rgb('f6dca8'))
-    d.rectangle([33, 47, 61, 55], fill=rgb('2a3a30')); d.line([(33, 47), (61, 47)], fill=rgb('4a5e4c'))
-    kana(d, ['se', 'n'], 37, 48, WHITE); d.point((52, 51), fill=rgb('2a3a30'))
+        d.point((x, y), fill=OH_LAMP_LO if i % 2 else OH_LAMP_HI)
+    d.rectangle([33, 47, 61, 55], fill=OH_BRONZE_LO); d.rectangle([33, 47, 61, 47], fill=OH_BRONZE)
+    kana(d, ['se', 'n'], 37, 48, OH_PLASTER_HI)
     # upright boards either side: se-n / be-i
     for x0, names in ((11, ['se', 'n']), (70, ['be', 'i'])):
-        bar(d, x0, 40, x0 + 12, 62, PAPER, WHITE, PAPER_LO)
-        d.rectangle([x0, 40, x0 + 12, 62], outline=DWOOD_DK)
-        kana(d, names, x0 + 3, 43, rgb('8a3a2c'), 1, True)
-    light, dark, hi, deep = IBUSHI_P
-    for y in range(64, 75):
-        e = y - 64
-        for x in range(3 - e // 2, 93 + e // 2):
-            c = dark if e % 4 == 3 or (x + (e // 4) * 3) % 6 == 0 else (light if x < 64 else dark)
-            d.point((x, y), fill=c)
-    d.rectangle([0, 75, 95, 76], fill=dark); d.line([(0, 77), (95, 77)], fill=deep)
-    for x in range(2, 95, 4):
-        d.point((x, 76), fill=hi)
+        d.rectangle([x0, 40, x0 + 12, 62], fill=OH_PLASTER)
+        oh_frame(d, x0, 40, x0 + 12, 62, wood_dk)
+        d.rectangle([x0 + 1, 41, x0 + 1, 61], fill=OH_PLASTER_HI); d.rectangle([x0 + 11, 41, x0 + 11, 61], fill=OH_PLASTER_LO)
+        kana(d, names, x0 + 3, 43, OH_RED_LO, 1, True)
+    oh_roof(im, 64, 77, (4, 91), (1, 94), ROOF_LIT)               # the pent roof
     # ---- the open front (cells 0-1): the griddle, jars, the keeper ---------------------------
-    d.rectangle([5, 78, 90, 122], fill=DWOOD_DK)
-    timber_posts(d, (5, 58, 87), 78, 122)
-    d.rectangle([9, 80, 57, 104], fill=rgb('40282a')); d.rectangle([9, 80, 57, 82], fill=WARM)
-    person(d, 12, 84, rgb('3a4a6a'), WHITE, None)
+    d.rectangle([5, 78, 90, 122], fill=wood_dk)
+    timber_posts(d, (5, 58, 87), 78, 122, OH_TIMBER)
+    d.rectangle([9, 80, 57, 104], fill=OH_GLASS); d.rectangle([9, 80, 57, 81], fill=OH_EAVE)
+    d.rectangle([30, 80, 36, 80], fill=OH_EAVE); d.rectangle([31, 81, 35, 83], fill=OH_LAMP)       # the shop's lamp
+    d.rectangle([32, 82, 34, 82], fill=OH_LAMP_HI)
+    d.rectangle([14, 85, 19, 90], fill=OH_PLASTER); d.rectangle([14, 84, 19, 85], fill=OH_EAVE)    # the keeper
+    d.rectangle([14, 85, 14, 86], fill=OH_EAVE); d.rectangle([19, 86, 19, 90], fill=OH_PLASTER_LO)
+    d.point((15, 87), fill=OH_EAVE); d.point((18, 87), fill=OH_EAVE)
+    d.rectangle([12, 91, 21, 103], fill=OH_BLUE)
+    d.rectangle([15, 91, 18, 97], fill=OH_PLASTER_HI); d.rectangle([21, 92, 21, 103], fill=NAVY)
     for i, x in enumerate((28, 38, 48)):                          # glass jars of crackers on the back shelf
-        d.rectangle([x, 85, x + 7, 96], fill=rgb('cfe4ee')); d.rectangle([x, 85, x + 7, 96], outline=rgb('8fa8b8'))
-        d.rectangle([x + 1, 84, x + 6, 85], fill=(XRED, rgb('3f7350'), rgb('d9a23a'))[i])
+        d.rectangle([x, 86, x + 7, 96], fill=OH_STONE); d.rectangle([x + 1, 87, x + 6, 95], fill=OH_EAVE)
+        d.rectangle([x, 86, x, 96], fill=OH_STONE_HI)
+        d.rectangle([x + 1, 85, x + 6, 86], fill=(OH_RED, OH_BRONZE, OH_BLUE)[i])
         cracker(d, x + 3, 90, 2, False); cracker(d, x + 4, 94, 2, i % 2 == 0)
-    d.line([(26, 97), (57, 97)], fill=CEDAR_LO)
+    d.rectangle([26, 97, 57, 97], fill=wood)
     # the charcoal griddle on the counter
-    d.rectangle([9, 104, 57, 108], fill=CEDAR); d.line([(9, 104), (57, 104)], fill=CEDAR_HI)
-    d.rectangle([22, 99, 54, 104], fill=SOOT); d.line([(22, 99), (54, 99)], fill=STONE_DK)
+    d.rectangle([9, 104, 57, 108], fill=wood); d.rectangle([9, 104, 57, 104], fill=wood_hi)
+    d.rectangle([22, 99, 54, 104], fill=OH_EAVE); d.rectangle([22, 99, 54, 99], fill=OH_STONE_LO)
     for x in range(23, 54, 2):
-        d.point((x, 103), fill=rgb('f0903a') if (x // 2) % 3 else rgb('d9482e'))
+        d.point((x, 103), fill=OH_RED_HI if (x // 2) % 3 else OH_LAMP_HI)
     for x in (26, 34, 42, 50):
         cracker(d, x, 99, 3)
-    d.rectangle([9, 109, 57, 122], fill=DWOOD)
-    for x in range(11, 57, 4):
-        d.line([(x, 110), (x, 121)], fill=DWOOD_LO)
-    bar(d, 14, 111, 34, 120, PAPER, WHITE, PAPER_LO)              # a paper price list
+    oh_planks(d, 9, 109, 57, 122, OH_TIMBER)
+    d.rectangle([9, 109, 57, 109], fill=wood_dk)                  # the counter's shade
+    d.rectangle([14, 111, 34, 120], fill=OH_PLASTER)              # a paper price list
+    d.rectangle([14, 111, 14, 120], fill=OH_PLASTER_HI); d.rectangle([34, 111, 34, 120], fill=OH_PLASTER_LO)
     for y in (113, 116, 118):
-        d.line([(16, y), (31, y)], fill=CREAM_DK)
-    # the door (cell 2): a persimmon noren over cedar doors
-    d.rectangle([63, 80, 86, 122], fill=rgb('3a2c2a'))
-    cedar_lattice(d, 64, 96, 74, 121, True); cedar_lattice(d, 76, 96, 85, 121, True)
-    noren(d, 63, 81, 86, 97, rgb('c9703a'), rgb('e89458'), rgb('964a28'), 3)
-    cracker(d, 74, 89, 4)
-    footing(d, 3, 92, 122, 4)
-    outline(im)
-    puff(im, 30, 94, 2, a=80); puff(im, 44, 93, 3, a=70)
+        d.rectangle([16, y, 31, y], fill=wood_lo)
+    # the door (cell 2): a red noren over lamplit lattice doors
+    d.rectangle([63, 80, 86, 122], fill=OH_GLASS)
+    cedar_lattice(d, 64, 97, 74, 121, True, OH_TIMBER); cedar_lattice(d, 76, 97, 85, 121, True, OH_TIMBER)
+    oh_noren(d, 63, 81, 86, 97, OH_RED, OH_RED_HI, OH_RED_LO, (71, 79))
+    cracker(d, 75, 87, 3)
+    d.rectangle([3, 122, 92, 123], fill=OH_STONE_LO); d.rectangle([3, 122, 92, 122], fill=OH_STONE)
+    for n, (x, y) in enumerate(((30, 96), (30, 95), (31, 94), (31, 93), (44, 95), (44, 94), (45, 93), (45, 92))):   # the griddle's steam
+        d.point((x, y), fill=OH_STONE_HI if n % 2 else OH_PLASTER_HI)
+    outline(im, NAVY)
+    oh_ground(im, 3, 125, 95, 127)
     return im
 
 
@@ -3282,10 +3405,11 @@ PIECES = [
         door=[[2, 3]], solid=rows(5, 2, 3),
         lit=[[2.5, 2.7, GOLD_C, 1.5, 0.8], [1.3, 2.55, WARM_C, 0.6, 0.4], [3.65, 2.55, WARM_C, 0.6, 0.4],
              [1.2, 2.15, WARM_C, 0.4, 0.5], [3.8, 2.15, WARM_C, 0.4, 0.5], [2.5, 1.65, GOLD_C, 0.8, 0.3]]),
-     "Tochoji's own hall, in place of the small pagoda: a low wooden hall under a broad hip-and-gable roof "
-     'of old brown-grey tile, dark unpainted timber and white plaster with bell-shaped windows in vermilion '
-     'rims, bronze lanterns under the eave, and over the open centre bay a black plaque lettered dai-butsu '
-     '(great buddha) in gold; through the doors the gilded seated buddha in lamplight on a lotus dais. Stone '
+     "Tochoji's own hall, in place of the small pagoda: a low wooden hall under a broad roof of dark tile "
+     'seen from above with a plaster gable and gilt boss in its face, dark unpainted timber and white plaster '
+     'with bell-shaped windows in vermilion rims (dark glass in the outer pair, the hall\'s lamp in the inner), '
+     'bronze lanterns under the eave, and over the open centre bay a dark plaque lettered dai-butsu (great '
+     'buddha) in gold; through the doors the gilded seated buddha in dim gold lamplight on a lotus dais. Stone '
      'steps, an incense urn with smoke. The door is the middle cell.'),
     ('fukuoka-kushida-hall_0_0', kushida_hall, (5, 4), OH, dict(
         door=[[2, 3]], solid=rows(5, 2, 3),
@@ -3301,16 +3425,18 @@ PIECES = [
     ('fukuoka-hakata-ori-shop_0_0', ori_shop, (4, 4), OH, dict(
         door=[[2, 3]], solid=rows(4, 2, 3),
         lit=[[1.05, 3.0, WARM_C, 1.1, 0.8], [2.4, 3.4, WARM_C, 0.7, 0.75], [3.4, 3.2, WARM_C, 0.6, 0.5]]),
-     'A Hakata-ori (silk textile) merchant\'s front, in place of the machiya: silver-grey smoked tile, white '
-     'plaster upstairs with slit windows and a cedar board lettered ha-ka-ta o-ri, a tiled pent, and below '
-     'unpainted honey cedar - a lit show window of obi bolts in the striped kenjo pattern, lamplit lattice '
-     'doors under a long indigo noren with the kenjo band (third cell), a lattice bay with spools of thread.'),
+     'A Hakata-ori (silk textile) merchant\'s front, in place of the machiya: silver-grey smoked tile seen '
+     'from above, white plaster upstairs with slit windows and a cedar board lettered ha-ka-ta o-ri, a tiled '
+     'pent, and below unpainted cedar - a show window of dark glass with a lamp over obi bolts in the striped '
+     'kenjo pattern, lamplit lattice doors under a long indigo noren with the kenjo band (third cell), a '
+     'lattice bay with a paper lantern hung before it and spools of thread.'),
     ('fukuoka-senbei-shop_0_0', senbei_shop, (3, 4), OH, dict(
         door=[[2, 3]], solid=rows(3, 2, 3),
         lit=[[1.0, 2.9, WARM_C, 1.0], [1.2, 3.2, COAL_C, 0.7, 0.5], [2.35, 3.35, WARM_C, 0.6]]),
-     'A rice-cracker shop: dark slatted timber upstairs carrying a great glazed cracker with a nori strip '
-     'lettered se-n and paper boards reading se-n / be-i, a tiled pent, and an open front where the keeper '
-     'toasts crackers on a charcoal griddle before jars of them; cedar doors under a persimmon noren (east cell).'),
+     'A rice-cracker shop: silver-grey tile seen from above, dark slatted timber upstairs carrying a great '
+     'glazed cracker with a nori strip lettered se-n and paper boards reading se-n / be-i, a tiled pent, and '
+     'an open front where the keeper toasts crackers on a charcoal griddle under a lamp, before jars of them; '
+     'lamplit lattice doors under a red noren (east cell).'),
     ('fukuoka-hakata-bei_0_0', lambda: hakata_bei('h'), (1, 2), OH, dict(solid=[[0, 1]]),
      'The Hakata-bei wall, straight (runs east-west): fire-salvaged stones and broken roof tiles set in '
      'courses in ochre clay - dark tile slivers and pale lumps in stripes, the same courses on every piece so '
