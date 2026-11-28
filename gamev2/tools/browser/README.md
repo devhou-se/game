@@ -14,8 +14,8 @@ Osaka's wheel (boarded by a bump, skipped, the key still held not boarding again
 The profiles (desktop, first-time, the two phones, the trip days) run one page at a time: a second page booting
 on the shared Chrome stalls the first one's frames, and a press or a tap that lands in a stalled frame is lost
 (#238). Two pages at a time a run took about 25 seconds on a fast machine and 75-90 seconds under software
-WebGL; one page at a time is slower than that and has not been timed yet (put the figures here when it has),
-so on a slow machine use `REGRESS_TIME_SCALE` (below).
+WebGL. One page at a time, in a Workshop container (headless shell 1248, software WebGL), it takes 120 to 135
+seconds when the host is quiet, so there use `REGRESS_TIME_SCALE` (below).
 
 A run that has not finished after 80 seconds, or a check that takes more than 25, is a failure: a stalled browser
 must not hang the queue. On a slow machine (software WebGL on a loaded host, a Workshop container) see
@@ -47,6 +47,8 @@ Commands are from `gamev2/`.
   in `gamev2-browser-serve-9333.json` in the system temp directory; Chrome's output is in the `.log` beside it.
 - `stop` stops by those pids, and only a pid that is still that process. Never `pkill -f <name>`: the pattern
   matches the shell running it (exit 144). A Chrome that another checkout's server is still using is left running.
+- `node tools/browser/chrome.js &` is the older, smaller way to start only the shared Chrome. It listens on `127.0.0.1`,
+  uses playwright's own Chromium or else the newest one on disk, and `REGRESS_CHROME=<path>` picks the executable.
 - To check the game as it is deployed (one script bundle, the JSON and images in packs: "Loading and the
   deploy build" in `docs/architecture.md`), build it and serve the build instead: `node tools/build_dist.js`,
   then `node tools/browser/serve.js start --dist` and its `PORT`. Do this for a change to what the game loads,
@@ -58,34 +60,60 @@ Commands are from `gamev2/`.
 
 ### A slow machine
 
-`REGRESS_TIME_SCALE=<n>` multiplies the two time limits, the 80 seconds for the whole run and the 25 seconds for
-one check, and, in `career-shift`, the clock of the shift it plays (17 real presses against the game's 20 s;
-`Career.MIN_CLOCK_MS` and `ARROW_MS` in that page, put back after), and nothing else: `REGRESS_TIME_SCALE=2 node tools/browser/regress.js` allows 160 seconds
-and 50 per check. A number from 1 to 100; unset is 1; anything else fails the run at once. The run's first line
-says when the limits are stretched, so a log shows it.
+On a slow machine (software WebGL, a loaded host) the game runs at fewer frames a second, and that is all it
+does: the harness makes a slow run the same game in slow motion, so its answer does not change with the speed (#408).
 
-- Use it when an unchanged run ends `the suite did not finish within 80s` or a check `timed out after 25s` with a
-  different check in flight each time: the machine is slow, not the game. A Workshop container has needed 90 to
-  130 seconds for the suite, so 2 is a fair start there.
-- It does not loosen an assertion. The waits on game state inside a check (`hold()`, `until()`, `idle()`) and
-  everything a check compares stay as written, so a failure with evidence other than those two messages is a
-  real failure at any scale.
-- Something the game shows for a moment (the shift's BUILD FAILED / MERGED, 600 ms) is never the expression of a
-  `press()`, `hold()`, `tap()` or `until()`: the key is let go later than that on a slow machine. `__t.flashed`
-  counts the frames each was up; empty it before the press and assert on it (#410).
-- `career-shift` failing `arrowNotTaken` with `TIME'S UP` in its evidence is the shift's clock running out on a
-  slow machine: raise the scale.
-- The limits and the variable are read in `limits.js` (`tools/tests/browser-regress.test.js` holds them).
+- **Slow motion.** Phaser counts a frame longer than 200 ms as a stale shorter one and anything up to that as what
+  it took, so a slow game used to skip ahead by a different amount every frame, and the harness's few frames a key
+  fell into a different deadline each run. `slowMotion()` in `browser.js` (called by `ready()`) lowers that ceiling
+  to 20 ms and gives the scenes a timestamp that moves by the same delta (`scene.time.now`, which the job's clock
+  reads), so the game's clock goes by its frames: a 20 s shift is 1200 frames at any speed. At 60 frames a second no
+  frame is over 20 ms and nothing changes. It reaches into Phaser 4.2.0's `TimeStep` (`_min`, `deltaHistory`, `callback`) and throws
+  if they are gone; a Phaser upgrade must read `TimeStep.step` and `smoothDelta` again.
+- **Two clocks.** Every wait in a check (`hold()`, `until()`, `idle()`, `press()`, `tap()`) goes through `waits.js`:
+  it is true the moment its condition is, and over only when its time has passed on the wall clock **and** on the
+  game's clock (the deltas of Phaser's `step` event). A loop that samples while a key is down uses `timer(page)`
+  the same way. At full speed the two clocks are one. A game whose clock stands still for a check's time limit
+  ends the wait with `the game stood still: <g>ms of its clock in <w>s`.
+- **The key-up lands in time.** From the frame `hold()`'s condition is true until its key is up the game runs no
+  steps (until()'s `freeze`), so a harness slower than the game's frames cannot let the key that started one step
+  start another.
+- **A check that times out ends its page**: the checks left on that page print `FAIL <name> not run: <first> timed
+  out on this page` instead of running on a page the first one may still be driving.
+
+What is left to the machine is how long it all takes, and `REGRESS_TIME_SCALE=<n>` is for that alone. It multiplies
+the limits that guard against a stalled browser (and, in `career-shift`, the clock of the shift it plays): the 80 seconds for the whole run, the 25 for one check, the 5 in
+which a page must run two frames and the 30 in which a page must load. A number from 1 to 100; unset is 1; anything
+else fails the run at once. The run's first line says when the limits are stretched, and the line before the tally,
+`frame time: <mean>ms over <n> frames (17ms is full speed)`, says how slow the game ran: a run takes about
+frame time / 17 ms as long as at full speed, so read the scale off it.
+
+- Measured in a Workshop container (12 cores, headless shell 1248, software WebGL): with the host quiet, five runs
+  in a row of `39/39 checks passed` at a 24 ms frame time in 121 to 126 seconds, so `REGRESS_TIME_SCALE=3` there.
+  With every core kept busy (a `node -e 'for(;;);'` per core) the frame time was about 250 ms and a run took
+  18 minutes at `REGRESS_TIME_SCALE=30` (10 was not enough): 37/39, failing `tower-lift-skip`
+  (`spaceWentDownTooLateToTell`) and `phone-landscape-atrium-wall` (`dpadDidNotStepNorth`). There the harness
+  itself is starved: a round trip to the page takes seconds, dozens of frames, and SPACE cannot go down within the
+  35 frames of the ride the skip check allows; and a touch button holds its key for 90 ms of the wall clock (a
+  `setTimeout` in `TouchControls`), so at four frames a second a tap can fall between two frames. Treat a run that
+  loaded as no answer. Before this harness the same busy run failed `career-shift` and `occlusion-fade` and ran out
+  of its 400 s at a scale of 5.
+- A run that ends `the suite did not finish` or a check `timed out` is the machine: raise the scale. Any other
+  failure is a real failure at any scale: no assertion is loosened and nothing is retried.
+- Do not run the unit tests (`tools/test_game.js`) beside the regression: on one host they slow each other down.
+- The limits and the variable are read in `limits.js`; `tools/tests/browser-regress.test.js` holds them and runs
+  `waits.js` on a simulated page at frame times from 16 ms to 2.4 s.
 
 `open()` options: `{ touch, mobile, width, height }` for a phone, `{ now: '2027-02-20T12:00:00' }` to stub the clock,
 `{ fresh: true }` for a first-time player. `hold(page, key, doneFn)` holds a key until the game state says it took
-effect, then lets it go until the game has run two frames with it up. The game reads the keys once a frame: a fixed
+effect (at most its bound, on both clocks), then lets it go until the game has run two frames with it up. The game reads the keys once a frame: a fixed
 short tap can be dropped when the frame rate dips, and a release shorter than a frame is never seen, so the next
 press of that key is not a press. `frames(page)` is that wait by itself, for a script that sends its own key-up; a
 tap on a touch button goes through `tap()` in `regress.js`, which waits for the button to let go of its key the
 same way. Never put a fixed gap between two presses or taps. The one place a key is held for a fixed time is
 `devhouseStair`: a room change does not let go of a held key, and `hold()` lets go the moment its condition is true,
-which is the one moment a stair that bounces you between two floors cannot show.
+which is the one moment a stair that bounces you between two floors cannot show. That loop, and the others that
+sample while a key is down, run for a time on both clocks (`timer(page)`), never on `Date.now()` alone.
 
 ### The menu's cursor
 

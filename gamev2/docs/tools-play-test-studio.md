@@ -39,6 +39,10 @@ while working on an area; run the full suite, `node tools/test_game.js` with no 
 five slowest tests and the run's total time; a test that has become slow should be narrowed, not left slow.
 The exit code is 0 when every test that ran passed, and 1 for a failure or when no test file or name contains
 any of the texts.
+A test that takes 5 s or more prints its time after its name (`ok   <name> (77s)`), so a slow run shows where
+its time went: most of it is the tests that run a generator or `play.js check` in a temp copy. Every
+`spawnSync` a test makes without a `timeout` of its own gets ten minutes (`SPAWN_MS` in the runner), so a child
+process that hangs fails its test by name instead of hanging the run.
 
 The tests live in `tools/tests/<area>.test.js` (`test_game.js` is only the runner and its shared helpers): add a
 `test('name', () => { ... })` to the file for its area, or start a new `*.test.js` there — it is found by name,

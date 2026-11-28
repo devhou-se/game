@@ -44,4 +44,29 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         assert.ok(!/=\s*\(?(async\b|desktop\(|firstTime\(|phones\(|trips\()/.test(run.replace('(async () => {', '')),
             'no profile is started and awaited later');
     });
+
+    // Issue #408: on a slow machine a wait sized for 60 frames a second ran out before the game had had the
+    // time, and a different check failed each run. Every wait in a check goes through waits.js (both clocks),
+    // the game runs in slow motion, and a check that timed out ends its page.
+    test('the browser regression waits on the game through waits.js, never on the wall clock alone (#408)', () => {
+        const src = read('regress.js');
+        assert.strictEqual(src.split('waitForFunction(').length - 1, 1, 'the loader is the one wait not through until()');
+        assert.ok(!src.includes('Date.now() - t0'), 'no loop runs for a time of the wall clock alone');
+        assert.ok(/const \{[^}]*\buntil\b[^}]*\btimer\b[^}]*\} = require\('\.\/browser'\)/.test(src), 'regress.js takes until and timer from browser.js');
+        assert.ok(src.includes('not run:'), 'the checks after one that timed out on its page are not run');
+        const b = read('browser.js');
+        const hold = body(b, 'hold');
+        const up = hold.indexOf('page.keyboard.up(key)');
+        assert.ok(hold.includes('until(') && hold.indexOf('until(') < up && hold.indexOf('frames(page)', up) > up, 'hold() waits through until(), then frames(page) after the key-up');
+        assert.ok(!hold.includes('waitForFunction'), 'hold() has no wall-clock wait');
+        assert.ok(body(b, 'ready').includes('slowMotion('), 'ready() puts the game in slow motion');
+        assert.ok(/module\.exports = \{[^}]*\buntil\b[^}]*\btimer\b[^}]*\bslowMotion\b[^}]*\}/.test(b));
+    });
+
+    test('chrome.js starts the shared Chrome where browser.js connects to it (#408)', () => {
+        const src = read('chrome.js');
+        assert.ok(src.includes("host: '127.0.0.1'") && src.includes('port: PORT') && /const HOST = '127\.0\.0\.1', PORT = 9333, WS_PATH = 'pw'/.test(src), 'on 127.0.0.1:9333 at /pw');
+        assert.ok(src.includes("wsPath: 'pw'"));
+        assert.ok(read('browser.js').includes('chromium.connect(address().ws)') && read('serve.js').includes("'ws://127.0.0.1:9333/pw'") || read('serve.js').includes('9333'), 'browser.js connects there (through serve.js)');
+    });
 };

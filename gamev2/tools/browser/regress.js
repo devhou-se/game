@@ -6,9 +6,10 @@
 // check passes; one `FAIL <name> <evidence>` line per failure; the last line is `N/N checks passed`.
 // Any console error or page error, on any page, is a failure (the `no-errors` check).
 // A run that has not finished after 80s (a stalled browser) fails what was in flight and exits 1, and so
-// does a check that takes more than 25s. On a slow machine REGRESS_TIME_SCALE=<n> multiplies those two
-// limits (limits.js); it changes no assertion and no wait inside a check; career-shift stretches the
-// clock of the shift it plays by it as well.
+// does a check that takes more than 25s; the checks left on that check's page are then not run. On a slow
+// machine REGRESS_TIME_SCALE=<n> multiplies those limits and the stall guards (limits.js); it changes no
+// assertion. The waits inside a check are bounded on the wall clock and the game's own (waits.js), and the
+// game runs in slow motion when its frames are long (slowMotion() in browser.js), so they need no scale.
 //
 // Rules this file keeps (keep them when you add a check):
 //  - expectations come from the game's own data in the page (config, Trips, roomManager, Occlusion),
@@ -42,7 +43,7 @@ if (!process.env.PORT) {
     return;
 }
 
-const { open, ready, hold, frames } = require('./browser');
+const { open, ready, hold, frames, until, timer } = require('./browser');
 
 const SHOTS = process.env.SHOTS || path.join(require('os').tmpdir(), 'gamev2-regress-shots');
 const QUIET = '?notitle=1&nointro=1';
@@ -237,16 +238,14 @@ let keyTurn = 0;
 const keyFor = (dx, dy) => KEYS[`${dx},${dy}`][keyTurn++ % 2];   // arrows and WASD take turns
 
 const need = (cond, evidence) => { if (!cond) throw new Error(typeof evidence === 'string' ? evidence : JSON.stringify(evidence)); };
-const idle = (page, ms = 5000) => page.waitForFunction('__t.idle()', null, { timeout: ms });
-const until = async (page, expr, ms = 3000) => {
-    try { await page.waitForFunction(expr, null, { timeout: ms }); return true; } catch (e) { return false; }
-};
+// until() (waits.js) is true the moment `expr` is, false once `ms` have passed on the wall clock and the game's
+const idle = async (page, ms = 5000) => { if (!(await until(page, '__t.idle()', ms))) throw new Error(`not idle after ${ms}ms`); };
 
 async function boot(page, url) {
     await page.goto(url);
     await ready(page);
     // the loading screen covers the page (and the touch controls) until it has faded and gone
-    await page.waitForFunction('!document.getElementById("loader")', null, { timeout: 5000 });
+    await page.waitForFunction('!document.getElementById("loader")', null, { timeout: LIMITS.stallMs });
     await page.evaluate(install);
 }
 
@@ -275,29 +274,56 @@ async function tap(page, at, expr, ms = 1500) {
     return ok;
 }
 
-/**
- * Checks that share a page, one after another: a console or page error during a check fails that check, and
- * whatever it left up is taken down before the next one.
- */
-const cleaner = (page, errors) => async (name, fn) => {
-    const before = errors.length;
-    await check(name, async () => {
-        await fn();
-        need(errors.length === before, { errors: errors.slice(before) });
-    });
-    // never let one check's leftovers into the next
-    await page.evaluate('window.__t && (__t.reset(), true)').catch(() => {});
-    await idle(page).catch(() => {});
+// the frames every page counted (waits.js' window.__waits, which starts again when a page boots): the run's mean frame time
+const frameTimes = new Map();
+const countFrames = (page, w) => {
+    const v = frameTimes.get(page) || { done: { frames: 0, ms: 0 }, last: { frames: 0, ms: 0 } };
+    if (w.frames < v.last.frames) v.done = { frames: v.done.frames + v.last.frames, ms: v.done.ms + v.last.ms };
+    v.last = w;
+    frameTimes.set(page, v);
+};
+const frameTime = () => {
+    let frames = 0, ms = 0;
+    for (const { done, last } of frameTimes.values()) { frames += done.frames + last.frames; ms += done.ms + last.ms; }
+    if (frames) console.log(`frame time: ${Math.round(ms / frames)}ms over ${frames} frames (17ms is full speed)`);
 };
 
+/**
+ * Checks that share a page, one after another: a console or page error during a check fails that check, and
+ * whatever it left up is taken down before the next one. A check that timed out may still be driving the
+ * page, so the checks after it on that page are not run.
+ */
+const cleaner = (page, errors) => {
+    let gone = null;
+    return async (name, fn) => {
+        if (gone) {
+            results.push({ name, ok: false, evidence: `not run: ${gone} timed out on this page` });
+            console.log(`FAIL ${name} not run: ${gone} timed out on this page`);
+            return;
+        }
+        const before = errors.length;
+        const timedOut = await check(name, async () => {
+            await fn();
+            need(errors.length === before, { errors: errors.slice(before) });
+        });
+        if (timedOut) { gone = name; return; }
+        const w = await page.evaluate('window.__waits && { frames: __waits.frames, ms: performance.now() - __waits.since }').catch(() => null);
+        if (w && w.frames) countFrames(page, w);
+        // never let one check's leftovers into the next
+        await page.evaluate('window.__t && (__t.reset(), true)').catch(() => {});
+        await idle(page).catch(() => {});
+    };
+};
+
+/** Runs one check; returns whether it ran out of time (and may still be running). */
 async function check(name, fn) {
     const t = Date.now();
-    let timer;
+    let limit, timedOut = false;
     running.add(name);
     try {
         await Promise.race([
             fn(),
-            new Promise((_, rej) => { timer = setTimeout(() => rej(new Error(`timed out after ${secs(CHECK_MS)}`)), CHECK_MS); }),
+            new Promise((_, rej) => { limit = setTimeout(() => { timedOut = true; rej(new Error(`timed out after ${secs(CHECK_MS)}`)); }, CHECK_MS); }),
         ]);
         results.push({ name, ok: true });
         console.log(`ok   ${name} (${Date.now() - t}ms)`);
@@ -305,7 +331,8 @@ async function check(name, fn) {
         const evidence = String(e && e.message || e).replace(/\s+/g, ' ').slice(0, 600);
         results.push({ name, ok: false, evidence });
         console.log(`FAIL ${name} ${evidence}`);
-    } finally { clearTimeout(timer); running.delete(name); }
+    } finally { clearTimeout(limit); running.delete(name); }
+    return timedOut;
 }
 
 /** One browser context (a profile); its console / page errors are collected under `label`. */
@@ -438,7 +465,7 @@ async function devhouseStair(page, house) {
     const key = KEYS[`${from.dx},${from.dy}`][0], rooms = [];
     await page.keyboard.down(key);
     try {
-        for (const t0 = Date.now(); Date.now() - t0 < 3000;) {
+        for (const t = await timer(page); !(await t.over(3000));) {
             rooms.push(await page.evaluate('__t.rm.currentRoom'));
             await page.waitForTimeout(100);
         }
@@ -1539,7 +1566,7 @@ async function desktop(shared) {
             // that NPC was seen moving (or gone from the cell) while the key was down: they wander.
             const talkTo = async () => {
                 for (let attempt = 0; attempt < 4; attempt++) {
-                    await page.waitForFunction('__t.idle() && __t.npcs().every(n => !n.isMoving)', null, { timeout: 4000 });
+                    need(await until(page, '__t.idle() && __t.npcs().every(n => !n.isMoving)', 4000), 'not idle after 4000ms');
                     const plan = await page.evaluate(() => {
                         const { s, rm } = __t, p = s.player;
                         const list = __t.npcs().filter(n => n.canInteract && (n.dialogue || []).length >= 2 && n.sprite.visible)
@@ -1617,7 +1644,7 @@ async function desktop(shared) {
             await page.keyboard.down(key);
             try {
                 const read = '(v => ({ room: __t.rm.currentRoom, riding: v.riding, locked: __t.rm.isTransitioning, m: v.picture ? parseInt(v.picture.counter.text, 10) : null, overlays: __t.overlays().length }))(__t.s.viewRide)';
-                for (const t0 = Date.now(); Date.now() - t0 < 14000;) {
+                for (const t = await timer(page); !(await t.over(14000));) {
                     const now = await page.evaluate(read);
                     seen.push(now);
                     if (seen.some(q => q.riding) && !now.riding && !now.locked) break;
@@ -1713,7 +1740,7 @@ async function desktop(shared) {
                 // ...and that key, still down, is the bump that boarded: it does not board again
                 // (nor after a frame that takes 400 ms: the bump is kept by the key, not by the clock)
                 const seen = [];
-                for (const t0 = Date.now(); Date.now() - t0 < 1200;) {
+                for (const t = await timer(page); !(await t.over(1200));) {
                     seen.push(await page.evaluate(read));
                     if (seen.length === 2) await page.evaluate('(t => { while (performance.now() - t < 400); })(performance.now())');
                     await page.waitForTimeout(100);
@@ -2523,6 +2550,7 @@ const summary = () => {
 setTimeout(() => {
     // whatever was in flight (and everything after it) did not run to an answer: that is a failure
     const stuck = [...running], done = results.length;
+    frameTime();
     for (const name of stuck.length ? stuck : ['deadline']) {
         results.push({ name, ok: false });
         console.log(`FAIL ${name} the suite did not finish within ${secs(DEADLINE_MS)} (still running: ${stuck.join(', ') || 'nothing'}; ${done} checks had finished)`);
@@ -2541,6 +2569,7 @@ setTimeout(() => {
     await trips(shared);
 
     await check('no-errors', async () => need(allErrors.length === 0, { errors: allErrors.slice(0, 10), count: allErrors.length }));
+    frameTime();
 
     process.exit(summary());
 })().catch((e) => {

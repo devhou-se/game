@@ -1,15 +1,19 @@
-// How long regress.js may take: the whole run and any one check. Both are there to stop a stalled browser
-// hanging the queue, not to judge the game, so a slow machine may stretch them:
+// How long regress.js may take: the whole run, any one check, and the guards against a page that has stopped
+// (2 frames in 5s, a page loaded in 30s). They are there to stop a stalled browser hanging the queue, not to
+// judge the game, so a slow machine may stretch them:
 //
-//   REGRESS_TIME_SCALE=2 PORT=<port> node regress.js     # twice as long for the run and for each check
+//   REGRESS_TIME_SCALE=2 PORT=<port> node regress.js     # twice as long for the run, each check and the guards
 //
-// Nothing else changes: every assertion, and every wait on game state inside a check, is as written.
+// Nothing else changes: every assertion is as written, and the waits on game state inside a check are bounded
+// on the game's own clock as well as the wall's (waits.js), so they need no scale.
 // No dependencies, so the unit tests can load it without playwright-core.
 const DEADLINE_MS = 80000;   // a normal run is ~25s (~30s with the browser busy)
 const CHECK_MS = 25000;
+const STALL_MS = 5000;       // frames(): the game ran 2 frames in this
+const LOAD_MS = 30000;       // a page loaded and the game ready in this
 const MAX_SCALE = 100;       // a run that needs more than this is not slow, it is stuck
 
-/** { scale, deadlineMs, checkMs } for an environment; throws on a REGRESS_TIME_SCALE that is not a number from 1 to 100. */
+/** { scale, deadlineMs, checkMs, stallMs, loadMs } for an environment; throws on a REGRESS_TIME_SCALE that is not a number from 1 to 100. */
 function limits(env = process.env) {
     const raw = env.REGRESS_TIME_SCALE;
     let scale = 1;
@@ -20,7 +24,8 @@ function limits(env = process.env) {
             throw new Error(`REGRESS_TIME_SCALE must be a number from 1 to ${MAX_SCALE} (1 is the usual limits), not ${JSON.stringify(raw)}`);
         }
     }
-    return { scale, deadlineMs: Math.round(DEADLINE_MS * scale), checkMs: Math.round(CHECK_MS * scale) };
+    const by = (ms) => Math.round(ms * scale);
+    return { scale, deadlineMs: by(DEADLINE_MS), checkMs: by(CHECK_MS), stallMs: by(STALL_MS), loadMs: by(LOAD_MS) };
 }
 
-module.exports = { limits, DEADLINE_MS, CHECK_MS, MAX_SCALE };
+module.exports = { limits, DEADLINE_MS, CHECK_MS, STALL_MS, LOAD_MS, MAX_SCALE };

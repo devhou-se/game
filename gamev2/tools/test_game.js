@@ -180,6 +180,16 @@ const test = (name, fn) => {
 const helpers = { test, assert, fs, path, vm, GV2, ctx, fired, load, game, realConfig, bootOn, castOn, shopWith, showdownWith, worldWith,
     rerun, require, __dirname };
 
+// A child process that hangs fails its test by name instead of hanging the run: every spawnSync without a
+// timeout of its own gets ten minutes (the slowest generator test takes about 80s on a loaded Workshop host).
+const SPAWN_MS = 600000;
+const childProcess = require('child_process');
+const realSpawnSync = childProcess.spawnSync;
+childProcess.spawnSync = (cmd, args, opts) => {
+    if (args && !Array.isArray(args)) { opts = args; args = []; }
+    return realSpawnSync(cmd, args || [], { ...(opts || {}), timeout: (opts && opts.timeout) || SPAWN_MS });
+};
+
 const TESTS = path.join(__dirname, 'tests');
 const reverse = process.argv.includes('--reverse');
 const filters = process.argv.slice(2).filter((a) => a !== '--reverse');
@@ -204,8 +214,10 @@ const times = [];
 const started = process.hrtime.bigint();
 for (const [name, { fn }] of reverse ? entries.reverse() : entries) {
     const t0 = process.hrtime.bigint();
-    try { fn(); console.log('ok   ' + name); }
-    catch (e) { failed++; console.log('FAIL ' + name + '\n     ' + e.message); }
+    // a test of 5s or more says how long it took: where the run's time goes
+    const took = () => { const ms = Number(process.hrtime.bigint() - t0) / 1e6; return ms >= 5000 ? ` (${Math.round(ms / 1000)}s)` : ''; };
+    try { fn(); console.log('ok   ' + name + took()); }
+    catch (e) { failed++; console.log('FAIL ' + name + took() + '\n     ' + e.message); }
     times.push([name, Number(process.hrtime.bigint() - t0) / 1e9]);
 }
 const total = Number(process.hrtime.bigint() - started) / 1e9;
