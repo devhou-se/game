@@ -3369,117 +3369,265 @@ def plum_autumn():
                     leaves=(6, 90, 88, 95, (PLUM_GOLD[1][:3], PLUM_RUSSET[1][:3], PLUM_RUSSET[2][:3]), 22, 5))
 
 
-def mannequin(d, x, y, coat, hi):
-    d.rectangle([x + 2, y, x + 4, y + 2], fill=rgb('e9dccb'))
-    d.polygon([(x, y + 4), (x + 6, y + 4), (x + 7, y + 17), (x - 1, y + 17)], fill=coat)
-    d.line([(x, y + 4), (x - 1, y + 17)], fill=hi)
-    d.rectangle([x + 1, y + 18, x + 2, y + 23], fill=rgb('3a3440')); d.rectangle([x + 4, y + 18, x + 5, y + 23], fill=rgb('3a3440'))
+from generate_sendai_art import pane                       # noqa: E402  (dark glass, a slanted glare)
+
+T_SHADE = rgb('2a3151', 90)
+T_WALL, T_WALL_HI, T_WALL_LO, T_JOINT = rgb('47485d'), rgb('575f79'), rgb('3c3a4c'), rgb('2a2636')
+T_ROOF_HI = rgb('698592')
+T_STEEL, T_STEEL_LO = rgb('94a2a8'), rgb('848295')
+T_CREAM, T_CREAM_HI, T_CREAM_LO = rgb('e4cecc'), rgb('fafcfd'), rgb('be9e8c')
+T_LAMP, T_LAMP_HI, T_BRZ, T_BRZ_LO = rgb('c6a663'), rgb('f3d890'), rgb('a7843b'), rgb('86624f')
+T_RED, T_RED_HI, T_RED_LO = rgb('d16b56'), rgb('e78d7b'), rgb('aa4d31')
+T_GRN, T_GRN_HI, T_GRN_LO = rgb('508582'), rgb('83af6f'), rgb('395050')
+T_STAR = ['......#......', '......#......', '.....###.....', '.....###.....', '#############', '.###########.',
+          '..#########..', '...#######...', '...#######...', '..####.####..', '..###...###..', '.##.......##.']
+
+
+def t_wall(d, x0, y0, x1, y1):
+    """Charcoal tile in the pack's steel: panels 8 x 6, a lit upper arris, the east end in shade."""
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            u, v, far = (x - x0) % 8, (y - y0) % 6, x > x1 - 4
+            if v == 5 or u == 7:
+                c = T_JOINT
+            elif v == 0 and not far and h3((x - x0) // 8, (y - y0) // 6, 4) < 150:
+                c = T_WALL_HI
+            else:
+                c = T_WALL_LO if far or h3((x - x0) // 8, (y - y0) // 6, 1) < 50 else T_WALL
+            d.point((x, y), fill=c)
+    d.rectangle([x0, y0, x0, y1], fill=T_WALL_HI)
+
+
+def t_roof(d, x0, y0, x1, y1):
+    """A flat roof seen from above: slate panels inside a steel coping, lit on the north and west."""
+    d.rectangle([x0, y0, x1, y1], fill=NAVY)
+    d.rectangle([x0 + 1, y0 + 1, x1 - 1, y1 - 1], fill=T_STEEL)
+    d.rectangle([x0 + 1, y0 + 1, x1 - 1, y0 + 1], fill=T_CREAM_HI); d.rectangle([x0 + 1, y0 + 1, x0 + 1, y1 - 1], fill=T_CREAM_HI)
+    d.rectangle([x0 + 2, y1 - 1, x1 - 1, y1 - 1], fill=T_STEEL_LO); d.rectangle([x1 - 1, y0 + 2, x1 - 1, y1 - 1], fill=T_STEEL_LO)
+    d.rectangle([x0 + 4, y0 + 4, x1 - 4, y1 - 4], fill=NAVY)
+    a, b, c, e = x0 + 5, y0 + 5, x1 - 5, y1 - 5
+    d.rectangle([a, b, c, e], fill=T_WALL_HI)
+    for n, x in enumerate(range(a, c, 9)):                         # panels, their joints staggered
+        d.rectangle([x, b, x, e], fill=T_WALL)
+        d.rectangle([x + 1, b, min(x + 8, c), b], fill=T_ROOF_HI)
+        for y in range(b + 4 + n % 3 * 5, e, 11):
+            d.rectangle([x + 1, y, min(x + 8, c), y], fill=T_WALL)
+    d.rectangle([a, e - 1, c, e], fill=T_JOINT); d.rectangle([c - 2, b, c, e], fill=T_JOINT)
+
+
+def t_plant(d, x, y):
+    """A condenser on the roof and its shade, 18 x 12."""
+    d.rectangle([x, y, x + 17, y + 11], fill=NAVY)
+    d.rectangle([x + 1, y + 1, x + 16, y + 10], fill=T_STEEL); d.rectangle([x + 1, y + 1, x + 16, y + 1], fill=T_CREAM_HI)
+    d.rectangle([x + 3, y + 3, x + 10, y + 9], fill=T_STEEL_LO); d.rectangle([x + 5, y + 5, x + 8, y + 7], fill=T_JOINT)
+    d.rectangle([x + 12, y + 4, x + 14, y + 4], fill=T_WALL); d.rectangle([x + 12, y + 7, x + 14, y + 7], fill=T_WALL)
+    d.rectangle([x + 2, y + 12, x + 18, y + 13], fill=T_JOINT)
+
+
+def t_sparkle(d, x, y, c):
+    d.rectangle([x - 2, y, x + 2, y], fill=c); d.rectangle([x, y - 2, x, y + 2], fill=c)
+
+
+def t_shadow(im, rows):
+    """The shadow on the pavement: `rows` of (y, x0, x1), painted only where nothing is drawn."""
+    px = im.load()
+    for y, x0, x1 in rows:
+        for x in range(x0, x1 + 1):
+            if not px[x, y][3]:
+                px[x, y] = T_SHADE
+
+
+def t_footing(d, x0, x1, y):
+    d.rectangle([x0, y, x1, y + 2], fill=T_STEEL_LO); d.rectangle([x0, y, x1, y], fill=T_CREAM_HI)
+    d.rectangle([x0, y + 2, x1, y + 2], fill=T_WALL_HI)
+    for x in range(x0 + 15, x1, 16):
+        d.rectangle([x, y + 1, x, y + 2], fill=T_WALL)
+
+
+def t_doors(d, x0, y0, x1, y1, leaves):
+    """Glass doors in a bronze frame under a lamp-lit header; `leaves` are (xa, xb) panes."""
+    d.rectangle([x0, y0, x1, y1], fill=T_BRZ_LO); d.rectangle([x0, y0, x0, y1], fill=T_BRZ)
+    d.rectangle([x0 + 2, y0 + 2, x1 - 2, y0 + 7], fill=T_LAMP); d.rectangle([x0 + 2, y0 + 2, x1 - 2, y0 + 2], fill=T_LAMP_HI)
+    d.rectangle([x0 + 2, y0 + 7, x1 - 2, y0 + 7], fill=T_BRZ)
+    d.rectangle([x0 + 2, y0 + 8, x1 - 2, y0 + 8], fill=T_JOINT)
+    for xa, xb in leaves:
+        pane(d, xa, y0 + 9, xb, y1, 9)
+    m = (leaves[0][1] + leaves[-1][0]) // 2
+    for x in (m - 2, m + 2):
+        d.rectangle([x, (y0 + y1) // 2 + 3, x, (y0 + y1) // 2 + 6], fill=T_LAMP_HI)
+
+
+def mannequin(d, x, y, coat, hi, lo=None):
+    """A dress form in a coat on its stand, seen through the glass: 9 x 24, lit from the left."""
+    lo = lo or coat
+    d.rectangle([x + 2, y, x + 4, y + 2], fill=T_CREAM)
+    d.point((x + 2, y), fill=T_CREAM_HI); d.rectangle([x + 4, y + 1, x + 4, y + 2], fill=T_CREAM_LO)
+    d.point((x + 3, y + 3), fill=T_CREAM_LO)
+    for r in range(14):                                           # the coat, flaring to its hem
+        w = r // 7
+        d.rectangle([x - w, y + 4 + r, x + 6 + w, y + 4 + r], fill=coat)
+        d.point((x - w, y + 4 + r), fill=hi)
+        d.rectangle([x + 5 + w, y + 4 + r, x + 6 + w, y + 4 + r], fill=lo)
+    d.rectangle([x, y + 4, x + 5, y + 4], fill=hi)
+    d.rectangle([x - 1, y + 17, x + 7, y + 17], fill=lo)
+    d.point((x + 3, y + 8), fill=lo); d.point((x + 3, y + 11), fill=lo)        # buttons
+    d.rectangle([x + 3, y + 18, x + 3, y + 22], fill=T_STEEL_LO)               # the stand
+    d.rectangle([x + 1, y + 23, x + 5, y + 23], fill=T_STEEL_LO)
 
 
 def dept_store():
-    """A Tenjin department store for the downtown blocks: a windowless mass of
-    the station's charcoal tile, a lit atrium slot up its middle, two long
-    Christmas banners, a bulb-edged marquee over show windows."""
+    """A Tenjin department store for the downtown blocks, in the house look: a
+    flat roof seen from above with three flags on it, a windowless mass of
+    charcoal tile, a dark glass atrium slot up its middle with the escalators'
+    lamps inside, two long Christmas banners, a bulb-edged marquee over show
+    windows."""
     im, d = canvas(5, 6)                 # 160 x 192
-    tile_wall(d, 6, 16, 153, 124)
-    d.line([(6, 16), (6, 124)], fill=CH_HI); d.rectangle([150, 16, 153, 124], fill=CH_LO)
-    d.rectangle([4, 10, 155, 16], fill=STONE); d.line([(4, 10), (155, 10)], fill=WHITE); d.line([(4, 16), (155, 16)], fill=STONE_LO)
-    for x, c in ((30, XRED), (80, WHITE), (130, rgb('2f6f4c'))):   # three flags on the roof
-        d.line([(x, 1), (x, 10)], fill=STONE_DK); d.rectangle([x + 1, 1, x + 8, 5], fill=c)
-        d.line([(x + 1, 5), (x + 8, 5)], fill=dim(c, 0.75))
-    for y in (42, 70, 98):                                        # a bronze string at each floor
-        d.line([(6, y), (153, y)], fill=BRZ_LO); d.line([(6, y + 1), (149, y + 1)], fill=CH_DK)
-    # the atrium slot: glass the whole height, the escalators' lights inside
-    d.rectangle([62, 20, 97, 124], fill=BRZ_LO)
-    glazing(d, 64, 22, 95, 124, cw=8, ch=9, lit=((0, 1), (1, 1), (2, 3), (3, 3), (1, 5), (2, 5), (0, 7), (3, 8), (1, 9), (2, 10)))
-    for k in range(4):                                            # the escalators' diagonals behind the glass
-        d.line([(66, 44 + k * 22), (93, 30 + k * 22)], fill=rgb('fff2b0'))
-    d.line([(62, 20), (62, 124)], fill=BRZ_HI)
-    # two long banners: red with a star and SALE, green with a tree and XMAS
-    for x0, body, hi_, lo_, word in ((18, XRED, XRED_HI, XRED_LO, 'SALE'), (116, rgb('2f6f4c'), rgb('4f9468'), rgb('1f4f38'), 'XMAS')):
-        d.rectangle([x0 - 1, 22, x0 + 26, 24], fill=BRZ_LO)
-        bar(d, x0, 24, x0 + 25, 112, body, hi_, lo_)
+    # ---- the roof, seen from above: slate inside a steel coping, plant, three flags --------------
+    t_roof(d, 5, 8, 154, 37)
+    t_plant(d, 46, 15); t_plant(d, 96, 15)
+    for x, (c, hi_, lo_) in ((30, (T_RED, T_RED_HI, T_RED_LO)), (80, (T_CREAM_HI, T_CREAM_HI, T_CREAM)), (130, (T_GRN, T_GRN_HI, T_GRN_LO))):
+        d.rectangle([x, 1, x, 24], fill=T_STEEL_LO); d.rectangle([x + 1, 25, x + 4, 25], fill=T_JOINT)
+        d.rectangle([x + 1, 1, x + 8, 5], fill=c); d.rectangle([x + 1, 1, x + 8, 1], fill=hi_)
+        d.rectangle([x + 1, 5, x + 8, 5], fill=lo_)
+    # ---- the wall: charcoal tile, a bronze string at each floor ----------------------------------
+    t_wall(d, 6, 38, 153, 124)
+    d.rectangle([6, 38, 153, 39], fill=T_JOINT)                   # the coping's shade
+    for y in (60, 82, 104):
+        d.rectangle([6, y, 153, y], fill=T_BRZ_LO); d.rectangle([6, y + 1, 153, y + 1], fill=T_JOINT)
+    # ---- the atrium slot: dark glass the whole height, the escalators' lamps inside --------------
+    d.rectangle([62, 42, 97, 124], fill=T_BRZ_LO); d.rectangle([62, 42, 62, 124], fill=T_BRZ)
+    pane(d, 64, 44, 94, 124, 11)
+    for x in (71, 79, 87):
+        d.rectangle([x, 44, x, 124], fill=NAVY)
+    for y in (60, 82, 104):
+        d.rectangle([64, y, 94, y], fill=T_BRZ_LO); d.rectangle([64, y + 1, 94, y + 1], fill=NAVY)
+    for k in range(4):                                            # the escalators, a lamp every other step
+        for t in range(0, 27, 2):
+            d.point((66 + t, 57 + k * 22 - t // 2), fill=T_LAMP_HI if t % 8 == 0 else T_LAMP)
+    # ---- two long banners: red with a star and SALE, green with a tree and XMAS ------------------
+    for x0, (body, hi_, lo_), word in ((18, (T_RED, T_RED_HI, T_RED_LO), 'SALE'), (116, (T_GRN, T_GRN_HI, T_GRN_LO), 'XMAS')):
+        d.rectangle([x0 + 2, 46, x0 + 27, 116], fill=T_JOINT)     # its shade on the tile
+        d.rectangle([x0 - 1, 42, x0 + 26, 43], fill=T_BRZ_LO); d.rectangle([x0 - 1, 42, x0 + 26, 42], fill=T_BRZ)
+        d.rectangle([x0, 44, x0 + 25, 114], fill=body)
+        d.rectangle([x0, 44, x0 + 1, 114], fill=hi_); d.rectangle([x0 + 22, 44, x0 + 25, 114], fill=lo_)
+        d.rectangle([x0, 113, x0 + 25, 114], fill=lo_)
         for x in range(x0 + 2, x0 + 25, 3):
-            d.point((x, 111), fill=GOLD); d.point((x, 25), fill=GOLD)
-        text(d, word, x0 + 8, 62, WHITE, 1, True)
+            d.point((x, 112), fill=T_LAMP); d.point((x, 45), fill=T_LAMP)
+        text(d, word, x0 + 10, 64, T_CREAM_HI, 1, True)
         if word == 'SALE':
-            star(d, x0 + 13, 42, 8, rgb('ffd84a')); star(d, x0 + 13, 42, 3, WHITE)
-            star(d, x0 + 13, 102, 4, rgb('ffd84a'))
+            glyphs(d, [T_STAR], x0 + 6, 47, T_LAMP); d.rectangle([x0 + 11, 51, x0 + 13, 53], fill=T_LAMP_HI)
+            t_sparkle(d, x0 + 12, 104, T_LAMP)
         else:
-            for k in range(3):
-                d.polygon([(x0 + 13, 31 + k * 6), (x0 + 6 - k, 41 + k * 6), (x0 + 20 + k, 41 + k * 6)], fill=rgb('8fd08a'))
-            d.rectangle([x0 + 12, 54, x0 + 14, 57], fill=HONEY_LO); star(d, x0 + 13, 30, 3, rgb('ffd84a'))
-            star(d, x0 + 13, 102, 4, WHITE)
-    # ---- the marquee: a white canopy edged with bulbs, TENJIN on it -----------------------------
-    d.rectangle([2, 125, 157, 137], fill=rgb('f3ead2')); d.line([(2, 125), (157, 125)], fill=WHITE)
-    d.rectangle([2, 136, 157, 138], fill=BRZ); d.line([(2, 138), (157, 138)], fill=BRZ_LO)
-    ctext(d, 'TENJIN', 80, 128, CH_DK)
-    star(d, 50, 131, 3, XRED); star(d, 110, 131, 3, XRED)
-    bulbs(d, [(x, 139) for x in range(4, 157, 3)], GOLD_BULBS)
+            for k in range(3):                                    # a fir in three tiers, a star on it
+                for r in range(4):
+                    hw = k + r
+                    d.rectangle([x0 + 12 - hw, 49 + k * 3 + r, x0 + 13 + hw, 49 + k * 3 + r], fill=T_GRN_HI)
+            d.rectangle([x0 + 12, 59, x0 + 13, 60], fill=T_BRZ_LO)
+            d.rectangle([x0 + 12, 47, x0 + 13, 48], fill=T_LAMP_HI)
+            t_sparkle(d, x0 + 12, 104, T_CREAM_HI)
+    # ---- the marquee: a cream canopy edged with bulbs, TENJIN on it ------------------------------
+    d.rectangle([2, 125, 157, 136], fill=T_CREAM); d.rectangle([2, 125, 157, 125], fill=T_CREAM_HI)
+    d.rectangle([2, 135, 157, 136], fill=T_CREAM_LO)
+    d.rectangle([2, 137, 157, 137], fill=T_BRZ); d.rectangle([2, 138, 157, 138], fill=T_BRZ_LO)
+    ctext(d, 'TENJIN', 80, 127, T_JOINT)
+    t_sparkle(d, 50, 130, T_RED); t_sparkle(d, 110, 130, T_RED)
+    d.rectangle([4, 139, 155, 139], fill=T_JOINT)
+    for n, x in enumerate(range(4, 157, 3)):                      # the bulbs
+        d.point((x, 139), fill=T_LAMP_HI if n % 2 == 0 else T_LAMP)
     # ---- the ground floor: show windows of mannequins, the doors ---------------------------------
-    d.rectangle([6, 140, 153, 186], fill=CH_DK)
+    t_wall(d, 6, 140, 153, 185)
+    d.rectangle([6, 140, 153, 141], fill=T_JOINT)                 # the marquee's shade
+    coats = ((T_RED, T_RED_HI, T_RED_LO), (T_LAMP, T_LAMP_HI, T_BRZ), (T_GRN, T_GRN_HI, T_GRN_LO))
     for k, (x0, x1) in enumerate(((10, 54), (106, 150))):
-        d.rectangle([x0, 144, x1, 180], fill=BRZ_LO)
-        d.rectangle([x0 + 1, 145, x1 - 1, 179], fill=WARM); d.line([(x0 + 1, 145), (x1 - 1, 145)], fill=WHITE)
-        d.rectangle([x0 + 1, 174, x1 - 1, 179], fill=LIT)
-        for i, (cc, hh) in enumerate(((XRED, XRED_HI), (INDIGO, INDIGO_HI), (rgb('2f6f4c'), rgb('4f9468')))):
-            mannequin(d, x0 + 6 + i * 13, 151, cc if (i + k) % 2 == 0 else (rgb('c9a04a') if i == 1 else cc), hh)
-        d.line([((x0 + x1) // 2 + 1, 145), ((x0 + x1) // 2 + 1, 179)], fill=BRZ_LO)
-        d.rectangle([x0, 181, x1, 185], fill=CH); d.line([(x0, 181), (x1, 181)], fill=CH_HI)
-    d.rectangle([60, 142, 99, 186], fill=BRZ_LO); d.line([(60, 142), (60, 186)], fill=BRZ_HI)
-    d.rectangle([62, 144, 97, 150], fill=AMBER); d.line([(62, 144), (97, 144)], fill=WARM)
-    glass_door(d, 62, 152, 79, 185, frame=BRZ_LO); glass_door(d, 80, 152, 97, 185, frame=BRZ_LO)
-    for x in (58, 100):                                           # a small fir in a tub either side of the doors
-        d.polygon([(x, 164), (x - 4, 180), (x + 4, 180)], fill=FIR); d.line([(x, 164), (x - 4, 180)], fill=FIR_HI)
-        d.point((x - 1, 172), fill=rgb('ffd24a')); d.point((x + 1, 176), fill=XRED); d.point((x, 168), fill=WHITE)
-        d.rectangle([x - 3, 181, x + 3, 185], fill=XRED_LO)
-    footing(d, 4, 155, 186, 4, STONE_LO, WHITE)
-    outline(im)
+        d.rectangle([x0, 144, x1, 180], fill=T_BRZ_LO)
+        d.rectangle([x0, 144, x1, 144], fill=T_BRZ); d.rectangle([x0, 144, x0, 180], fill=T_BRZ)
+        pane(d, x0 + 1, 145, x1 - 1, 179, 13)
+        for x in range(x0 + 5, x1 - 3, 8):                        # spot lamps at the window's head
+            d.rectangle([x, 147, x + 1, 147], fill=T_LAMP); d.point((x, 148), fill=T_LAMP_HI)
+        d.rectangle([x0 + 1, 174, x1 - 1, 179], fill=T_WALL); d.rectangle([x0 + 1, 174, x1 - 1, 174], fill=T_WALL_HI)
+        for i in range(3):
+            mannequin(d, x0 + 6 + i * 13, 150, *coats[(i + k) % 3])
+        d.rectangle([(x0 + x1) // 2 + 1, 145, (x0 + x1) // 2 + 1, 179], fill=T_BRZ_LO)
+        d.rectangle([x0, 181, x1, 185], fill=T_WALL); d.rectangle([x0, 181, x1, 181], fill=T_WALL_HI)
+    t_doors(d, 60, 142, 99, 185, ((63, 78), (81, 96)))
+    for x in (57, 102):                                           # a small fir in a tub either side of the doors
+        for r in range(17):
+            hw = r // 4
+            d.rectangle([x - hw, 164 + r, x + hw, 164 + r], fill=T_GRN)
+            d.point((x - hw, 164 + r), fill=T_GRN_HI)
+            if hw:
+                d.point((x + hw, 164 + r), fill=T_GRN_LO)
+        d.point((x - 1, 172), fill=T_LAMP_HI); d.point((x + 1, 176), fill=T_RED_HI); d.point((x, 168), fill=T_CREAM_HI)
+        d.rectangle([x - 3, 181, x + 3, 185], fill=T_RED_LO); d.rectangle([x - 3, 181, x + 3, 181], fill=T_RED)
+    t_footing(d, 4, 155, 186)
+    outline(im, NAVY)
+    t_shadow(im, [(190, 6, 158), (191, 9, 156)])
     return im
 
 
 def office_block():
-    """A slim downtown office in the same charcoal tile: tall window slots
-    between piers, bronze spandrels, a bank on the ground floor."""
+    """A slim downtown office in the same charcoal tile, in the house look: a
+    flat roof seen from above with a tank and an aerial, rows of dark glass
+    between bronze spandrels, a bank on the ground floor."""
     im, d = canvas(3, 6)                 # 96 x 192
-    tile_wall(d, 6, 22, 89, 140)
-    d.line([(6, 22), (6, 140)], fill=CH_HI); d.rectangle([86, 22, 89, 140], fill=CH_LO)
-    d.rectangle([4, 16, 91, 22], fill=STONE); d.line([(4, 16), (91, 16)], fill=WHITE); d.line([(4, 22), (91, 22)], fill=STONE_LO)
-    bar(d, 58, 6, 78, 16, STONE_LO, STONE, STONE_DK)              # a tank and an aerial on the roof
-    d.line([(58, 6), (78, 6)], fill=WHITE); d.line([(22, 2), (22, 16)], fill=STONE_DK); d.line([(19, 5), (25, 5)], fill=STONE_DK)
-    d.point((22, 1), fill=XRED)
-    # three window slots the whole height: glass between bronze spandrels
+    # ---- the roof, seen from above: a tank, a condenser, the aerial and its red lamp -------------
+    t_roof(d, 5, 8, 90, 35)
+    t_plant(d, 13, 15)
+    d.rectangle([60, 11, 80, 27], fill=NAVY)                      # the tank: its lid, its side
+    d.rectangle([61, 12, 79, 17], fill=T_STEEL); d.rectangle([61, 12, 79, 12], fill=T_CREAM_HI)
+    d.rectangle([61, 18, 79, 26], fill=T_STEEL_LO); d.rectangle([61, 18, 79, 18], fill=T_WALL)
+    d.rectangle([61, 22, 79, 22], fill=T_WALL_HI); d.rectangle([76, 18, 79, 26], fill=T_WALL_HI)
+    d.rectangle([63, 28, 82, 29], fill=T_JOINT)
+    d.rectangle([47, 3, 48, 24], fill=T_STEEL_LO); d.rectangle([44, 7, 51, 7], fill=T_STEEL_LO)
+    d.rectangle([49, 25, 53, 25], fill=T_JOINT)
+    d.rectangle([47, 1, 48, 2], fill=T_RED)
+    # ---- the wall: three window slots the whole height, glass between bronze spandrels -----------
+    t_wall(d, 6, 36, 89, 139)
+    d.rectangle([6, 36, 89, 37], fill=T_JOINT)
+    lit = ((0, 0), (1, 2), (2, 3))
     for i, x0 in enumerate((12, 38, 64)):
-        d.rectangle([x0, 28, x0 + 19, 134], fill=CH_DK)
-        for j, y in enumerate(range(30, 130, 21)):
+        d.rectangle([x0, 40, x0 + 19, 137], fill=T_JOINT)
+        for j, y in enumerate(range(42, 137, 19)):
             for k in (0, 1):
-                on = h3(i * 2 + k, j, 17) < 80
                 xa = x0 + 1 + k * 9
-                d.rectangle([xa, y, xa + 8, y + 13], fill=WARM if on else GLASS)
-                d.line([(xa, y), (xa + 8, y)], fill=WHITE if on else GLASS_HI)
-                if not on:
-                    d.line([(xa + 1, y + 3), (xa + 1, y + 10)], fill=GLASS_HI)
-                else:
-                    d.line([(xa, y + 13), (xa + 8, y + 13)], fill=AMBER)
-            d.rectangle([x0 + 1, y + 15, x0 + 18, y + 19], fill=BRZ); d.line([(x0 + 1, y + 15), (x0 + 18, y + 15)], fill=BRZ_HI)
-            d.line([(x0 + 1, y + 19), (x0 + 18, y + 19)], fill=BRZ_LO)
-    # ---- the ground floor: a bank behind a cream stone surround ---------------------------------
-    d.rectangle([4, 140, 91, 146], fill=rgb('f3ead2')); d.line([(4, 140), (91, 140)], fill=WHITE)
-    d.line([(4, 146), (91, 146)], fill=PAPER_LO)
-    d.rectangle([6, 147, 89, 186], fill=rgb('e9dccb')); d.rectangle([80, 147, 89, 186], fill=PAPER_LO)
-    bar(d, 10, 150, 50, 160, NAVY, None, None); d.rectangle([10, 150, 50, 160], outline=BRZ)
-    text(d, 'BANK', 19, 152, rgb('f3e2b4'))
-    d.rectangle([10, 164, 50, 180], fill=BRZ_LO); d.rectangle([11, 165, 49, 179], fill=GLASS)
-    d.line([(11, 165), (49, 165)], fill=GLASS_HI); d.line([(30, 165), (30, 179)], fill=BRZ_LO)
-    d.rectangle([13, 172, 27, 179], fill=rgb('6583bd')); d.rectangle([34, 170, 46, 179], fill=WARM)   # a counter, a lit desk
-    d.rectangle([56, 150, 84, 186], fill=BRZ_LO); d.line([(56, 150), (56, 186)], fill=BRZ_HI)
-    d.rectangle([58, 152, 82, 157], fill=AMBER); d.line([(58, 152), (82, 152)], fill=WARM)
-    glass_door(d, 58, 159, 82, 185, frame=BRZ_LO)
-    for x in (12, 44):                                            # clipped box in stone tubs
-        blob(d, x + 3, 181, 4, 3, rgb('4f8250'), rgb('6fa262'), rgb('35603f'), seed=x)
-    d.rectangle([10, 183, 50, 186], fill=STONE); d.line([(10, 183), (50, 183)], fill=WHITE)
-    footing(d, 4, 91, 186, 4, STONE_LO, WHITE)
-    outline(im)
+                pane(d, xa, y, xa + 8, y + 11, 7)
+                if (i, j) in lit:                                 # a ceiling lamp, through the glass
+                    d.rectangle([xa + 1, y + 2, xa + 7, y + 2], fill=T_LAMP)
+                    d.rectangle([xa + 3, y + 2, xa + 5, y + 2], fill=T_LAMP_HI)
+            d.rectangle([x0 + 1, y + 13, x0 + 18, y + 17], fill=T_BRZ_LO)
+            d.rectangle([x0 + 1, y + 13, x0 + 18, y + 13], fill=T_BRZ)
+            d.rectangle([x0 + 1, y + 17, x0 + 18, y + 17], fill=T_WALL_LO)
+    # ---- the ground floor: a bank behind a cream stone surround ----------------------------------
+    d.rectangle([4, 140, 91, 146], fill=T_CREAM); d.rectangle([4, 140, 91, 140], fill=T_CREAM_HI)
+    d.rectangle([4, 145, 91, 146], fill=T_CREAM_LO)
+    d.rectangle([6, 147, 89, 185], fill=T_CREAM)
+    for n, y in enumerate(range(153, 185, 6)):                    # coursed stone
+        d.rectangle([6, y, 89, y], fill=T_CREAM_LO)
+        for x in range(10 + n % 2 * 8, 89, 16):
+            d.rectangle([x, y - 5, x, y - 1], fill=T_CREAM_LO)
+    d.rectangle([6, 147, 89, 148], fill=T_CREAM_LO)               # the band's shade
+    d.rectangle([6, 149, 6, 185], fill=T_CREAM_HI); d.rectangle([86, 147, 89, 185], fill=T_CREAM_LO)
+    d.rectangle([10, 150, 50, 160], fill=T_BRZ); d.rectangle([11, 151, 49, 159], fill=rgb('2c2d51'))
+    d.rectangle([11, 151, 49, 151], fill=rgb('2a3151'))
+    text(d, 'BANK', 19, 152, T_LAMP_HI)
+    d.rectangle([10, 164, 50, 180], fill=T_BRZ_LO)
+    d.rectangle([10, 164, 50, 164], fill=T_BRZ); d.rectangle([10, 164, 10, 180], fill=T_BRZ)
+    pane(d, 11, 165, 49, 179, 11)
+    d.rectangle([30, 165, 30, 179], fill=T_BRZ_LO)
+    d.rectangle([13, 174, 27, 179], fill=T_WALL); d.rectangle([13, 174, 27, 174], fill=T_WALL_HI)   # a counter
+    d.rectangle([33, 177, 47, 179], fill=T_BRZ_LO); d.rectangle([33, 177, 47, 177], fill=T_BRZ)     # a desk, its lamp
+    d.rectangle([37, 169, 42, 170], fill=T_LAMP); d.rectangle([38, 171, 41, 171], fill=T_LAMP_HI)
+    d.rectangle([39, 172, 40, 176], fill=T_BRZ_LO)
+    t_doors(d, 58, 150, 86, 185, ((61, 71), (73, 83)))
+    d.rectangle([10, 182, 50, 185], fill=T_STEEL); d.rectangle([10, 182, 50, 182], fill=T_CREAM_HI)
+    d.rectangle([10, 185, 50, 185], fill=T_STEEL_LO)
+    for x in (12, 42):                                            # clipped box in the stone tubs
+        d.rectangle([x, 178, x + 7, 181], fill=T_GRN); d.rectangle([x + 1, 177, x + 6, 177], fill=T_GRN_HI)
+        d.point((x, 178), fill=T_GRN_HI); d.point((x + 3, 179), fill=T_GRN_HI)
+        d.rectangle([x + 7, 178, x + 7, 181], fill=T_GRN_LO); d.rectangle([x + 1, 181, x + 7, 181], fill=T_GRN_LO)
+    t_footing(d, 4, 91, 186)
+    outline(im, NAVY)
+    t_shadow(im, [(190, 6, 94), (191, 9, 92)])
     return im
 
 
@@ -3583,21 +3731,23 @@ PIECES = [
     ('fukuoka-dept-store_0_0', dept_store, (5, 6), HS, dict(
         door=[[2, 5]], solid=rows(5, 3, 5),
         lit=[[2.5, 2.2, WARM_C, 1.4, 0.5], [2.5, 4.1, GOLD_C, 2.2, 0.4], [1.0, 5.1, WARM_C, 1.1, 0.8],
-             [4.0, 5.1, WARM_C, 1.1, 0.8], [2.5, 4.75, GOLD_C, 0.8, 0.7], [1.0, 1.3, 0xffd84a, 0.6, 0.5]]),
-     "A department store for the station and downtown blocks (in place of a stock high-rise): a windowless "
-     "mass of the station's charcoal tile with bronze strings, a glazed atrium slot up its middle with the "
-     'escalators\' lights inside, two long Christmas banners (red: a gold star and SALE; green: a tree and '
-     'XMAS), three flags on the roof, a white marquee edged with bulbs lettered TENJIN (the downtown\'s name), '
-     'and show windows of mannequins either side of bronze-framed glass doors (middle cell) with a small fir '
-     'in a tub each side.'),
+             [4.0, 5.1, WARM_C, 1.1, 0.8], [2.5, 4.75, GOLD_C, 0.8, 0.7], [0.95, 1.65, 0xffd84a, 0.6, 0.5]]),
+     "A department store for the station and downtown blocks (in place of a stock high-rise), in the house "
+     'look: a flat roof seen from above inside a steel coping with two condensers and three flags, a '
+     'windowless mass of charcoal tile with bronze strings, a dark glass atrium slot up its middle with the '
+     'escalators\' lamps inside, two long Christmas banners (red: a gold star and SALE; green: a tree and '
+     'XMAS), a cream marquee edged with bulbs lettered TENJIN (the downtown\'s name), and dark show windows of '
+     'mannequins under spot lamps either side of bronze-framed glass doors (middle cell) with a small fir in a '
+     'tub each side.'),
     ('fukuoka-office_0_0', office_block, (3, 6), HS, dict(
         door=[[2, 5]], solid=rows(3, 3, 5),
         lit=[[0.9, 5.3, WARM_C, 0.9, 0.6], [2.2, 4.85, GOLD_C, 0.6, 0.6], [0.7, 1.4, WARM_C, 0.6, 0.4],
-             [1.5, 2.7, WARM_C, 0.6, 0.4], [2.3, 3.4, WARM_C, 0.6, 0.4], [1.5, 0.05, 0xd16b56, 0.3, 0.5]]),
-     'A slim downtown office in the same charcoal tile (a second filler front): three window slots the '
-     'whole height, glass between bronze spandrels, a few floors lit, a tank and an aerial on the roof, and '
-     'a bank on the ground floor behind cream stone - a BANK plate, a window, glass doors under an amber '
-     'header (east cell), clipped box in stone tubs.'),
+             [1.5, 2.7, WARM_C, 0.6, 0.4], [2.3, 3.2, WARM_C, 0.6, 0.4], [1.5, 0.05, 0xd16b56, 0.3, 0.5]]),
+     'A slim downtown office in the same charcoal tile (a second filler front), in the house look: a flat '
+     'roof seen from above with a condenser, a tank and an aerial with a red lamp, three window slots the '
+     'whole height of dark glass between bronze spandrels, three floors with a ceiling lamp on, and a bank on '
+     'the ground floor behind coursed cream stone - a BANK plate, a window with a counter and a desk lamp, '
+     'glass doors under a lamp-lit header (east cell), clipped box in stone tubs.'),
     ('fukuoka-xmas-hut-wine_0_0', lambda: hut('wine'), (3, 3), HS, dict(
         solid=rows(3, 1, 2), lit=[[1.5, 1.95, WARM_C, 1.2, 0.6], [1.5, 0.6, 0xff6a5a, 0.9, 0.25]]),
      'A Christmas-market hut selling mulled wine: a honey-timber cabin with its gable to the street under a '
