@@ -1628,10 +1628,11 @@ walked behind, as they always were; only the two door cells opened.)
     the galleries still off the top. A desktop window only narrows its deadzone too, which keeps the wall's
     top clear of the bar;
   - **the canal** through the middle of the floor, three rows from wall to wall (`canal-n-a/-b`, `canal-a/-b`,
-    `canal-s-a/-b`): the same teal water, cream coping with a terracotta band and brick quay as the street
-    canal `generate_fukuoka_town_art.py` draws for #219 (whose `fukuoka-canal*` sprites are not registered or
-    placed here). It is drawn art on the `Water` layer over the paving, **not** `pond-autotile`: there is no
-    `pond` rule on it and nobody fishes indoors. Solid, except under the bridges;
+    `canal-s-a/-b`): teal water, cream coping with a terracotta band and brick quay, as the street canal
+    `generate_fukuoka_town_art.py` drew for #219 before its house-look redraw (#358; the mall's own redraw is
+    #315) (whose `fukuoka-canal*` sprites are not registered or placed here). It is drawn art on the `Water`
+    layer over the paving, **not** `pond-autotile`: there is no `pond` rule on it and nobody fishes indoors.
+    Solid, except under the bridges;
   - **two footbridges** (`bridge`, 2x3, `Non-Collidables`, `depthBias: -200`: the `dazaifu-bridge` recipe,
     written by the art tool), the only ways across, either side of **the fountain** (`fountain`, 4x3, solid,
     standing in the canal; it carries its own water and quays, so no canal piece lies under it);

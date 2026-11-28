@@ -28,8 +28,8 @@ Nakasu
   fukuoka-river-rail-lanterns_0_0 1x2  lantern post (it gets the lantern halo)
   fukuoka-nakasu-gate_0_0         4x4  the district's neon gate sign, walked under
 Canal City (canal-city_0_0 is already its own and has its arch: not redrawn)
-  fukuoka-canal_0_0 / -jets       1x2  a strip of the mall's canal between red and
-  fukuoka-canal-end-e/-w_0_0      1x2  cream quays; with fountain jets; its ends
+  fukuoka-canal_0_0 / -jets       1x2  a strip of the mall's canal between red copings
+  fukuoka-canal-end-e/-w_0_0      1x2  and cream sett quays; with fountain jets; its ends
   fukuoka-canal-bridge_0_0        1x2  a footbridge over it (flat, walked on)
 Old Hakata
   fukuoka-tochoji-hall_0_0        5x4  Tochoji's low wooden hall, the great-buddha plaque
@@ -1380,96 +1380,144 @@ def nakasu_gate():
 # ==============================================================================
 # Canal City
 # ==============================================================================
+# ---- Canal City's canal: GuttyKreum colours only, the canal's own (not TEAL / TERRA / HONEY) ----
+Q_HI, Q, Q_MID, Q_LO = rgb('fafcfd'), rgb('e4cecc'), rgb('d7b6ab'), rgb('be9e8c')          # the quay's cream setts
+K_HI, K, K_LO, K_DK = rgb('e78d7b'), rgb('d16b56'), rgb('aa4d31'), rgb('8a3a22')           # the coping and the wall
+CW_HI, CW_LT, CW, CW_LO = rgb('b1dfdc'), rgb('4a9488'), rgb('3f827f'), rgb('334b53')       # teal water
+JET_HI, JET = rgb('fafcfd'), rgb('bbe9ff')
+DECK_HI, DECK, DECK_LO, DECK_DK = rgb('d7b6ab'), rgb('bb8971'), rgb('aa775f'), rgb('86624f')
+
+CANAL_RIM = (11, 52)      # the basin's opening at quay level: these rows, both included
+CANAL_DROP = 9            # the water lies this many rows below the quay: the far wall's height
+CANAL_COPE = 3            # the coping's width
+# an end closes in from the edge that meets the next piece: its last open column, for each row of CANAL_RIM
+CANAL_END = [12, 15, 17, 18, 19, 20, 20, 21, 21, 22, 22, 22] + [23] * 18 + [22, 22, 22, 21, 21, 20, 20, 19, 18, 17, 15, 12]
+JET_RING = ((-4, 0), (-3, -1), (-2, -2), (-1, -2), (0, -2), (1, -2), (2, -2), (3, -2), (4, -1), (5, 0),
+            (4, 1), (3, 2), (2, 2), (1, 2), (0, 2), (-1, 2), (-2, 2), (-3, 1))
+
+
+def quay_px(x, y):
+    """Cream setts, 8 x 4 (a 7 x 3 stone, its joint to the right and below), courses set off by 4."""
+    v, course = y % 4, y // 4
+    if v == 3 or (x + course * 4) % 8 == 7:
+        return Q_LO
+    if v == 0:
+        return Q_HI
+    return Q_MID if h3((x + course * 4) // 8 % 4, course, 7) < 70 else Q
+
+
+def canal_wall_px(x, v):
+    """The far wall, v rows below the coping: the coping's shadow, then two courses of brick, the lower in shade."""
+    if v == 0:
+        return K_DK
+    course, w = (v - 1) // 4, (v - 1) % 4
+    joint = w == 3 or (x + course * 4) % 8 == 7
+    return (K_LO if joint else K) if course == 0 else (K_DK if joint else K_LO)
+
+
 def water_px(x, y):
-    k = (x + round(2.5 * math.sin(y * math.pi / 8))) % 16
-    if y % 8 == 3 and k < 6:
-        return TEAL_HI
-    if y % 8 == 7 and 8 <= k < 12:
-        return TEAL_LO
-    return TEAL
+    """Teal water: flat, with a few short ripples (they repeat every 16 across)."""
+    k, r = (x + (y // 12) * 7) % 16, y % 12
+    if r == 3 and k < 6:
+        return CW_HI if k in (1, 2) else CW_LT
+    if r == 9 and 8 <= k < 13:
+        return CW_LT
+    return CW
 
 
-def quay_cap(d, x0, y0, x1, y1):
-    """A cream coping with a terracotta band: the mall's own colours."""
-    d.rectangle([x0, y0, x1, y1], fill=rgb('f1e2c4'))
-    d.line([(x0, y0), (x1, y0)], fill=rgb('fff6e0')); d.line([(x0, y1), (x1, y1)], fill=rgb('cdb893'))
-    m = (y0 + y1) // 2
-    d.rectangle([x0, m, x1, m + 1], fill=TERRA); d.line([(x0, m), (x1, m)], fill=TERRA_HI)
-    for x in range(x0, x1 + 1):
-        if x % 16 == 15:
-            d.line([(x, y0), (x, y1)], fill=rgb('cdb893'))
+def canal_basin(kind):
+    """The opening as a set of (m, y): m counts columns from the edge that meets the next piece, and runs on past it."""
+    y0, y1 = CANAL_RIM
+    last = (lambda y: CANAL_END[y - y0]) if kind in ('end-e', 'end-w') else (lambda y: 39)
+    return {(m, y) for y in range(y0, y1 + 1) for m in range(-8, last(y) + 1)}
 
 
 def canal(kind='run'):
-    """A strip of Canal City's canal, 1x2, tiling east-west: the far quay (its
-    coping and its terracotta wall down to the water), teal water, the near
-    quay's coping. `jets` adds fountain jets; `end-e` / `end-w` close the basin;
-    `bridge` is a footbridge across it (flat: walked on)."""
-    im, d = canvas(1, 2)
-    px_rect(d, 0, 0, 31, 63, lambda x, y: water_px(x, y))
-    quay_cap(d, 0, 0, 31, 6)
-    for y in range(7, 17):                                        # the far wall
+    im, _ = canvas(1, 2)
+    px = im.load()
+    o = canal_basin(kind)
+    near = range(-CANAL_COPE, CANAL_COPE + 1)
+    cope = {(m + i, y + j) for m, y in o for i in near for j in near} - o
+    e = -1 if kind == 'end-w' else 1                                  # which way east is, in m
+    for y in range(64):
         for x in range(32):
-            v, u = (y - 7) % 4, (x + ((y - 7) // 4) * 4) % 8
-            d.point((x, y), fill=TERRA_LO if v == 3 or u == 7 else TERRA)
-    d.line([(0, 7), (31, 7)], fill=rgb('7a3a30'))
-    d.line([(0, 17), (31, 17)], fill=TEAL_LO); d.line([(0, 18), (31, 18)], fill=TEAL_LO)
-    for x in range(0, 32, 2):                                     # the wall's reflection
-        d.point((x + (1 if x % 4 else 0), 20), fill=rgb('7a8f96')); d.point((x, 22), fill=rgb('5a97a6'))
-    quay_cap(d, 0, 54, 31, 63)
-    d.line([(0, 53), (31, 53)], fill=TEAL_LO)
+            m = 31 - x if kind == 'end-w' else x
+            if (m, y) in o:
+                v = next(k for k in range(CANAL_DROP + 3) if (m, y - k - 1) not in o or k == CANAL_DROP + 2)
+                if v < CANAL_DROP:
+                    c = canal_wall_px(x, v)                           # the far wall, under its coping
+                elif v < CANAL_DROP + 2 or (m - e, y - CANAL_DROP) not in o or (m - 2 * e, y - CANAL_DROP) not in o:
+                    c = CW_LO                                         # the wall's shadow, and that of an end to the west
+                elif (m, y + 1) not in o:
+                    c = CW_HI if x % 8 < 6 else CW                    # the waterline along the near coping
+                elif (m + e, y) not in o or (m + e, y - CANAL_DROP) not in o:
+                    c = CW_HI                                         # ... and round an end to the east
+                else:
+                    c = water_px(x, y)
+            elif (m, y) in cope:                                      # lit from the upper left
+                if (m, y + 1) not in cope or (m + e, y) not in cope:
+                    c = K_LO
+                elif (m, y - 1) not in cope or (m - e, y) not in cope:
+                    c = K_HI
+                else:
+                    c = K
+                if x % 16 == 15 and (kind not in ('end-e', 'end-w') or m <= 8):
+                    c = K_DK if c == K_LO else K_LO                   # the joint between two kerb stones
+            else:
+                c = quay_px(x, y)
+            px[x, y] = c
     if kind == 'jets':
-        for cx, h in ((6, 20), (16, 30), (26, 20)):
-            top = 47 - h
-            for k in range(h):
-                y = 47 - k
-                d.point((cx, y), fill=WHITE); d.point((cx + 1, y), fill=rgb('cfeef4') if k % 3 else WHITE)
-            for k in range(1, 7):                                 # the head of the jet falling back
-                dy = (k * k) // 4
-                d.point((cx - k, top + dy), fill=WHITE); d.point((cx + 1 + k, top + dy), fill=rgb('e4f6f8'))
-                if k % 2:
-                    d.point((cx - k, top + dy + 2), fill=rgb('cfeef4')); d.point((cx + 1 + k, top + dy + 3), fill=WHITE)
-            d.rectangle([cx - 1, top - 1, cx + 2, top], fill=WHITE)
-            d.ellipse([cx - 4, 45, cx + 5, 49], outline=TEAL_HI)
-            d.point((cx - 5, 44), fill=WHITE); d.point((cx + 6, 43), fill=WHITE)
-    if kind in ('end-e', 'end-w'):
-        east = kind == 'end-e'
-        for y in range(7, 54):                                    # the basin's rounded end
-            t = (y - 30) / 24
-            inset = round(10 * (1 - math.sqrt(max(0.0, 1 - t * t)))) + 9
-            for k in range(inset):
-                x = 31 - k if east else k
-                c = rgb('f1e2c4')
-                if k == inset - 1:
-                    c = rgb('7a3a30')
-                elif k >= inset - 4:
-                    c = TERRA if k > inset - 4 else TERRA_HI
-                elif k == inset - 5:
-                    c = rgb('cdb893')
-                d.point((x, y), fill=c)
-        quay_cap(d, 0, 0, 31, 6); quay_cap(d, 0, 54, 31, 63)
+        canal_jets(px)
     if kind == 'bridge':
-        # a timber footbridge sitting ON the two quays: the copings run on unbroken either side of it,
-        # water shows past both rails and its shadow lies on the water to the east
-        for y in range(19, 54):
-            for x in range(27, 32):
-                d.point((x, y), fill=rgb('256a80') if (x + y) % 2 or x < 30 else TEAL_LO)
-        for y in range(3, 61):                                    # the deck: boards laid across the way you walk
-            for x in range(6, 26):
-                v = (y - 3) % 5
-                c = HONEY_DK if v == 4 else (HONEY_HI if v == 0 else (HONEY_LO if h3(x // 5, y // 5, 3) < 60 else HONEY))
-                if x in (6, 25):
-                    c = HONEY_DK
-                d.point((x, y), fill=c)
-        d.line([(6, 3), (25, 3)], fill=HONEY_HI); d.line([(6, 60), (25, 60)], fill=HONEY_DK)
-        for x0 in (3, 26):                                        # the rails: terracotta steel, posts, a lit top
-            d.rectangle([x0, 4, x0 + 2, 59], fill=TERRA_LO); d.line([(x0, 4), (x0, 59)], fill=TERRA_HI)
-            d.line([(x0 + 1, 4), (x0 + 1, 59)], fill=TERRA)
-            for y in range(4, 60, 11):
-                d.rectangle([x0 - 1, y, x0 + 3, y + 2], fill=rgb('f1e2c4')); d.line([(x0 - 1, y), (x0 + 3, y)], fill=WHITE)
-                d.line([(x0 - 1, y + 2), (x0 + 3, y + 2)], fill=rgb('cdb893'))
-            d.line([(x0 + 3, 8), (x0 + 3, 58)], fill=rgb('5a3a2a') if x0 == 3 else rgb('256a80'))    # the rail's own shadow
-    return im
+        canal_bridge(px)
+    return im   # no outline(): the pieces are opaque
+
+
+def canal_jets(px):
+    """Three jets standing in the water, lit on the left, their heads falling back, a ring where each lands."""
+    def pt(x, y, c):
+        if 0 <= x < 32 and 0 <= y < 64:
+            px[x, y] = c
+    foot = 46
+    for cx, h in ((6, 20), (16, 30), (26, 20)):
+        top = foot - h
+        for dx, dy in JET_RING:
+            pt(cx + dx, foot + dy, CW_HI if dy <= 0 else CW_LT)
+        for y in range(top - 1, foot + 1):
+            pt(cx, y, JET_HI)
+            pt(cx + 1, y, JET if y >= top and (y - top) % 3 else JET_HI)
+        for k in range(1, 6):
+            dy = (k * k) // 3
+            pt(cx - k, top + dy, JET_HI)
+            pt(cx + 1 + k, top + dy, JET)
+            if k % 2 == 0:
+                pt(cx - k, top + dy + 2, JET)
+                pt(cx + 1 + k, top + dy + 3, JET_HI)
+
+
+def canal_bridge(px):
+    """A timber deck sitting on the two quays, rows 3-60, between red rails with cream posts."""
+    for y in range(CANAL_RIM[0] + CANAL_DROP, CANAL_RIM[1] + 1):      # its shadow on the water, to the east
+        px[29, y] = px[30, y] = CW_LO
+    for y in range(3, 61):
+        v = (y - 3) % 5                                               # a board is 5 rows, laid across the way you walk
+        for x in range(6, 26):
+            if v == 4 or x == 25 or y == 60:
+                c = DECK_DK
+            elif x == 6:
+                c = DECK_LO                                           # the west rail's shadow
+            elif v == 0:
+                c = DECK_HI
+            else:
+                c = DECK_LO if h3(x // 5, y // 5, 3) < 60 else DECK
+            px[x, y] = c
+    for x0 in (3, 26):
+        for y in range(3, 61):                                        # a rail
+            px[x0, y], px[x0 + 1, y], px[x0 + 2, y] = (K_DK,) * 3 if y == 60 else (K_HI, K, K_LO)
+        for y in range(3, 61, 11):                                    # its posts
+            for yy in range(y, y + 3):
+                for xx in range(x0 - 1, x0 + 4):
+                    px[xx, yy] = Q_HI if yy == y else Q_LO if yy == y + 2 or xx == x0 + 3 else Q
 
 
 def fan_tex(x, y):
@@ -3216,8 +3264,8 @@ PIECES = [
      'with a neon crescent moon and stars in its head, a dark board lettered na-ka-su in big pink tube kana '
      'between cyan lines, and NAKASU in cyan on a hanging under-board. Walk through the two middle cells.'),
     ('fukuoka-canal_0_0', canal, (1, 2), CC, dict(solid=rows(1, 0, 1), layer='ground'),
-     "A strip of Canal City's canal, tiling east-west: the far quay's cream coping with a terracotta band, "
-     'its terracotta wall down to the water, teal water (not the river\'s blue), the near coping. Opaque; '
+     "A strip of Canal City's canal, tiling east-west: a quay of cream setts, a red coping, the red brick "
+     "wall down to the water and its shadow, teal water (not the river's blue), the near coping and quay. Opaque; "
      'both cells are water (solid). Lay it across the plaza in front of the mall.'),
     ('fukuoka-canal-jets_0_0', lambda: canal('jets'), (1, 2), CC, dict(solid=rows(1, 0, 1), layer='ground'),
      'The same strip with three fountain jets standing in the water: the fountain show. A few in a row.'),
@@ -3226,7 +3274,7 @@ PIECES = [
     ('fukuoka-canal-end-w_0_0', lambda: canal('end-w'), (1, 2), CC, dict(solid=rows(1, 0, 1), layer='ground'),
      "The canal's west end."),
     ('fukuoka-canal-bridge_0_0', lambda: canal('bridge'), (1, 2), CC, dict(walk=rows(1, 0, 1), layer='flat'),
-     'A footbridge across the canal, in place of one canal cell: a honey timber deck sitting on the two '
+     'A footbridge across the canal, in place of one canal cell: a timber deck sitting on the two '
      'quays between terracotta rails with cream posts; the copings run on unbroken either side, water shows '
      'past both rails and its shadow lies on the water to the east. Flat: walked ON, north-south (both '
      'cells walkable).'),
