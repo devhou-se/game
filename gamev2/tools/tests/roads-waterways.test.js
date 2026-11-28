@@ -21,7 +21,8 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, worldWith }) => {
 
     test('Osaka: both pavements pass the signal posts at the crossing without the road (#396)', () => {
         // the posts stand on the avenue's pavements, at (22,24) and (27,28), a cell outside the crossing (columns
-        // 23-26); each pavement is one row, so the way round its post is the quay (row 23) or Shinsekai's paving (29)
+        // 23-26); each pavement is one row, so the way round its post is the quay (row 23) or Shinsekai's paving (29).
+        // The Shinsekai gate's east post (26,28) stands beside the south signal (#397): the way round both is row 29
         const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
         const name = (t) => (typeof t === 'number' ? cfg.tilePalette[t] : t) || '';
         const layer = (n) => (cfg.rooms.Osaka.layers.find((l) => l.name === n) || {}).tiles || {};

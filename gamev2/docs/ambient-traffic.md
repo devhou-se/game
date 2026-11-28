@@ -69,6 +69,8 @@ their route in the room's map data rather than in coordinates, have no collision
     the water left in view and the hulls are those of the whole waterway. Two pairs of declared
     waterways meet today, Himeji's moat and Osaka's canal, and Osaka's canal and Nara's river: one run
     from the moat's bank to the river's bend (below; a unit test holds that they are the only ones). **Osaka's Dotonbori canal** is rows 20-22, the whole width of the map, `under` columns 21-28.
+    The boat pier and the canal rail (issue #397) stand on the bank (rows 17-19), not on the water: the
+    canal's cells are all still water, and nothing is moored on them.
     In the stitched `KansaiCity` it **runs on west as Himeji's castle moat** (issue #255: Himeji rows
     14-16, the same city rows, `under` columns 32-33, the castle's bridge), and **on east as Nara's
     river** (issue #268: Nara rows 14-16, declared `from` 0 `to` 19, the columns before it bends north),

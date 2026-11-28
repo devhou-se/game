@@ -93,6 +93,25 @@ All art comes from `tools/extract_street.py` (run it before `make_prefabs.py`); 
   (`road-lane-left|right`) and the two-kerb corners (`road-corner-nw|ne|sw|se`) are still made by
   **`tools/make_road_tiles.py`** (Pillow; no new art) and stay loadable, but no room places them. There is no
   bus stop.
+- **Osaka's own fronts and props** (issue #397; art `tools/generate_osaka_art.py`, prefabs in
+  `make_prefabs.py`, cells in `generate_osaka.py`). North bank, feet on row 16: `osaka-neon-lanterns` 1x3 at
+  (8,14) and (12,14) either side of the Devhouse, `osaka-okonomiyaki-front` 3x4 (18,13), `osaka-crab-restaurant`
+  4x5 (29,12), `osaka-sign-tower-a` 3x7 (45,10). The boardwalk: `lamp-blue` (9,18) and (47,18), the scooter
+  (18,17), `osaka-menu-board` (20,17), `osaka-boat-pier` 3x3 (11,17; its sign row is walked behind, the gate
+  (13,19) open), and the canal rail on row 19, `osaka-canal-rail` with an `osaka-canal-rail-post` on a run's
+  first cell, every third and its last, on columns 2-10, 14-20, 29-31 and 45-47 (open at the pier's gate, the
+  deck and under the wheel, 32-44). `osaka-shinsekai-arch` 5x4 (22,25), its posts on the avenue's south
+  pavement. Shinsekai, feet on row 37: `osaka-oni-kushikatsu` 4x5 (4,33), `osaka-shogi-parlour` 3x4 (9,34),
+  `osaka-gacha-row` 2x2 (12,36), `osaka-gyoza-izakaya` 4x5 (14,33), `osaka-retro-arcade` 4x5 (32,33),
+  `osaka-gacha-single` 1x2 (36,36), `osaka-shooting-gallery` 3x4 (37,34), `osaka-tachinomi` 3x4 (40,34) with
+  `osaka-fugu-sign` on Tops at (42,35), `osaka-dragon-ramen` 4x5 (44,33) with two `osaka-queue-rope`s (46..47,38),
+  `osaka-beer-crates` (8,37) and (43,37), a menu board (18,37); the plaza's `osaka-shinsekai-lanterns` 1x2
+  (rows 30 and 41), `osaka-lucky-idol` 2x3 (10,39) and `osaka-fugu-lantern` 2x3 (38,39). Every front is a
+  `building()` (two-row roof, the sign tower and arcade too) with its door sealed until #398. The street vending
+  machines, the bicycles, the utility pole, the red lanterns by the Devhouse and in the plaza, and most blue lamps went with them (the platform's
+  vending machines stay); the takoyaki stand, sprinter billboard, sign tower B and wheel mall are drawn but
+  unplaced. The fronts carry their glow spots in `spriteMetadata` (below); the two `-lanterns` keys are lit by
+  the lamp rule.
 - **Placing more**: `tools/stamp_prefab.py <Room> --add traffic-light x y` (x,y = the TOP cell; the base is two rows
   down), `--add crossing-h x y` etc.; generated rooms `b.stamp()` them (Osaka's placements are in its
   generator).

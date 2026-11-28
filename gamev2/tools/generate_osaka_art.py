@@ -70,10 +70,14 @@ Shinsekai
                                      checker, teal insets, a dark red border
 
 This tool writes the PNGs into assets/sprites/ and registers in config.json
-only the families in PLACED, the ones generate_osaka.py places so far
-(spriteMetadata and tileNames; roomgen gives them palette slots on first use,
-issue #396); nothing else is registered, and there are no prefabs.
-tsutenkaku_0_0 (the placeholder) is not touched.
+only the families in PLACED, the ones generate_osaka.py places (spriteMetadata
+with their night glows, and tileNames; roomgen gives them palette slots on first
+use, issues #396, #397), and LOOK_UP. The placed pieces have prefabs in
+tools/make_prefabs.py (colliders as `solid` below, except that the sign tower
+and the arcade keep the two-row roof). Drawn but not placed: the station front,
+the wheel mall, the takoyaki stand, the sprinter billboard, sign tower B, the
+boat landing and river boat, the quay wall. tsutenkaku_0_0 (the placeholder) is
+not touched, and is no longer on the map: Osaka stands osaka-tsutenkaku_0_0.
 
 Deterministic (no randomness, no clock): two runs give byte-identical files.
 Needs a python3 with Pillow (plain python3 on this machine has none; use
@@ -101,8 +105,18 @@ from generate_kanazawa_art import FONT as _FONT, KANA as _KANA, h3, shade, night
 import art_register                                                                         # noqa: E402
 
 SPR = 'assets/sprites'
-# what generate_osaka.py places so far, and so what main() registers in config.json
-PLACED = ('osaka-boardwalk-autotile', 'osaka-retro-paving-autotile')
+# what generate_osaka.py places (issues #396, #397), and so what main() registers in config.json
+PLACED = ('osaka-boardwalk-autotile', 'osaka-retro-paving-autotile',
+          'osaka-crab-restaurant', 'osaka-okonomiyaki-front', 'osaka-sign-tower-a',
+          'osaka-gyoza-izakaya', 'osaka-dragon-ramen', 'osaka-oni-kushikatsu', 'osaka-retro-arcade',
+          'osaka-shogi-parlour', 'osaka-shooting-gallery', 'osaka-tachinomi', 'osaka-shinsekai-arch',
+          'osaka-tsutenkaku', 'osaka-boat-pier', 'osaka-canal-rail', 'osaka-canal-rail-post',
+          'osaka-neon-lanterns', 'osaka-shinsekai-lanterns', 'osaka-queue-rope', 'osaka-menu-board',
+          'osaka-beer-crates', 'osaka-lucky-idol', 'osaka-fugu-lantern', 'osaka-fugu-sign',
+          'osaka-gacha-row', 'osaka-gacha-single')
+# Tall enough to look up at: sprite family -> rows of building below the sprite
+# (config game.lookUp.sprites, see "Looking up at landmarks" in hud-input-touch.md)
+LOOK_UP = {'osaka-tsutenkaku': 0}
 ROLES = ('center', 'edge-n', 'edge-s', 'edge-e', 'edge-w',
          'corner-ne', 'corner-nw', 'corner-se', 'corner-sw')
 
@@ -2950,7 +2964,12 @@ def main():
         if 'autotile' not in key:
             print(f'{key}: {im.width}x{im.height}px ({im.width // 64}x{im.height // 64} cells)')
     print(', '.join(f[0] for f in FAMILIES) + f': {len(ROLES)} roles each')
-    art_register.register({k: im for k, im in built.items() if k.rsplit('_', 1)[0] in PLACED})
+    art_register.register({k: im for k, im in built.items() if art_register.name_of(k) in PLACED},
+                          {k: m['lit'] for k, m in META.items() if m.get('lit')})
+    cfg = json.load(open('config.json'))
+    if any(cfg['game']['lookUp']['sprites'].get(k) != v for k, v in LOOK_UP.items()):
+        cfg['game']['lookUp']['sprites'].update(LOOK_UP)
+        json.dump(cfg, open('config.json', 'w'), indent=2, sort_keys=True)
     for flag, fn in (('--sheet', sheet), ('--scenes', scenes), ('--manifest', manifest)):
         if flag in sys.argv:
             fn(built, sys.argv[sys.argv.index(flag) + 1])

@@ -21,7 +21,11 @@ From the station you walk south down the main street:
           west an office block, a townhouse and the DISCOUNT STORE (the "Don
           Quijote", issue #18 - its door leads into DonTakoteOsaka, issue #91);
           the oval FERRIS WHEEL to the east, a gondola at its foot to board
-          (issue #242: bump it for one turn and the view, src/ViewRide.js)
+          (issue #242: bump it for one turn and the view, src/ViewRide.js).
+          Osaka's own fronts (issue #397) fill the rest of the row: neon
+          poles by the Devhouse, the okonomiyaki front, the crab restaurant,
+          a sign tower of bars at the east end; on the boardwalk the river
+          cruise's BOAT PIER and a low canal rail, open under the wheel
   middle  the Dotonbori CANAL (issue #61): three rows of water from one edge
           of the map to the other, under the street's bridge. It is declared
           as the room's one `waterways` entry, which is what gives it ambient
@@ -40,16 +44,20 @@ front of the tower's garden. Roads are ordinary walkable floor - there is no
 traffic. The ground is in bands: grey brick to row 16, boardwalk on rows 17-19
 and the one-row quay on row 23, retro paving on rows 29-43.
 
-  south   Shinsekai: TSUTENKAKU TOWER on the street's axis, on open retro
-          paving (the fronts come with #397). A garden thicket fills the ground
+  south   Shinsekai, through the SHINSEKAI GATE at the foot of the crossing:
+          TSUTENKAKU TOWER on the street's axis, a row of fronts either side
+          of it with feet on row 37 (kushikatsu, shogi, gyoza, arcade,
+          shooting gallery, standing bar, ramen) over a plaza lit by paper
+          lanterns (issue #397). A garden thicket fills the ground
           behind the tower, so you walk round it (nobody walks hidden
           behind a 13-cell sprite). The city buildings follow the same rule
           through their prefabs: solid from the ground up, only the top two
           rows (the roof line) are walk-behind
 
-The three landmarks are prefabs (tools/make_prefabs.py) whose art comes from
-tools/extract_dotonbori.py (real GuttyKreum Dotonbori art) and
-tools/generate_tsutenkaku.py (the line drawing, painted: issues #70, #271). Deterministic and
+The landmarks and fronts are prefabs (tools/make_prefabs.py) whose art comes from
+tools/extract_dotonbori.py (real GuttyKreum Dotonbori art: the arch, the wheel) and
+tools/generate_osaka_art.py (everything else, Tsutenkaku included, issue #397;
+tools/generate_tsutenkaku.py draws the old placeholder, no longer placed). Deterministic and
 idempotent: rebuilds rooms.Osaka from scratch each run, keeping any NPCs the
 blog pipeline has placed there.
 
@@ -61,7 +69,7 @@ Run from gamev2/:
     python3 tools/make_road_tiles.py              # lane + corner road pieces, no longer placed here
     python3 tools/make_bridge_tiles.py            # the bridge's parapet + shadow (Pillow)
     python3 tools/generate_discount_art.py        # the discount store's interior signage
-    python3 tools/generate_osaka_art.py           # the boardwalk and retro paving (Pillow)
+    python3 tools/generate_osaka_art.py           # the fronts, props and ground (Pillow)
     python3 tools/make_prefabs.py
     python3 tools/generate_osaka.py
     python3 tools/generate_houses.py Osaka
@@ -161,10 +169,12 @@ b.stamp('lantern-red', 20, 10); b.stamp('lantern-red', 29, 10)
 #      room, by the tool that builds its floors (issue #69; roomgen.OWNED_DOORS). -----
 b.stamp('highrise-blue', 3, 7); b.stamp('devhouse-osaka', 9, 10)
 store_door = b.stamp('discount-store', 13, 9, seal=False)[0]
-b.stamp('lantern-red', 8, 16); b.stamp('lantern-red', 12, 16)
-b.stamp('vending-white', 18, 13); b.stamp('vending-red', 19, 13)
-for x in (11, 16):                                # (none at 6: the office block's feet are on
-    b.stamp('lamp-blue', x, 18)                   #  row 17, a lamp there stood beside its door)
+# Osaka's own fronts (issue #397; art by tools/generate_osaka_art.py): a pole of neon
+# signs either side of the Devhouse, the okonomiyaki front between the store and the
+# arch. Every front's door is sealed here; the shop rooms behind them are #398's.
+for x in (8, 12):
+    b.stamp('osaka-neon-lanterns', x, 14)          # feet on row 16
+b.stamp('osaka-okonomiyaki-front', 18, 13)         # door (19, 16)
 
 # ---- east of the street: the oval ferris wheel on the canal bank --------------
 WHEEL = (33, 7)
@@ -174,8 +184,28 @@ b.stamp('dotonbori-wheel', *WHEEL)
 # one turn of the wheel (src/ViewRide.js); the art is tools/generate_wheel_art.py's
 BOARDING = (WHEEL[0], WHEEL[1] + 10)
 b.prop('wheel-boarding_0_0', *BOARDING, 2, 2)
-b.stamp('lamp-blue', 31, 18); b.stamp('lamp-blue', 46, 18)
-b.stamp('shrub-small', 46, 10); b.stamp('shrub-small', 46, 13)
+# the crab restaurant between the arch and the wheel, and a tenant tower of bars at the
+# east end of the row; feet on row 16 like the rest of the north bank
+b.stamp('osaka-crab-restaurant', 29, 12)           # door (30, 16)
+b.stamp('osaka-sign-tower-a', 45, 10)              # door (46, 16)
+
+# ---- the boardwalk (rows 17-19): blue lamps at either end (none between the crab and
+#      the wheel: (32, 17-19) is the boardwalk's way east past the gondola), menu
+#      boards, the river cruise's pier, and a low rail with lamp posts along the canal.
+#      The pier's sign row (11-13, 17) is the one way from the street west to the
+#      Devhouse door and the office block's: you walk behind it and the booth fades.
+for x in (9, 47):
+    b.stamp('lamp-blue', x, 18)
+b.prop('osaka-menu-board_0_0', 20, 17)
+PIER = (11, 17)
+b.stamp('osaka-boat-pier', *PIER)                  # its gangway gate (13, 19) open
+# the rail: a post on the first cell of a run, every third and the last; none on the
+# pier, the bridge deck (21-28) or under the wheel (32-44), where the boardwalk's
+# row 19 is the way round the gondola and onto the wheel's ground
+for x0, x1 in ((2, 10), (14, 20), (29, 31), (45, 47)):
+    for x in range(x0, x1 + 1):
+        post = (x - x0) % 3 == 0 or x == x1
+        b.prop('osaka-canal-rail-post_0_0' if post else 'osaka-canal-rail_0_0', x, 19)
 
 # ---- the Dotonbori canal (issue #61): open water three rows wide, from one
 #      edge of the map to the other - rock rim along both banks, no end caps -
@@ -212,16 +242,46 @@ for gy in range(24 + S, 32 + S, 2):
         for cx, cy in rect(gx, gy, gx + 1, gy + 1):
             b.put('Floor', cx, cy, 'grass-autotile_center')
         b.stamp('shrub-large', gx, gy)
-b.stamp('lantern-red', 19, 35 + S); b.stamp('lantern-red', 30, 35 + S)
-for x in (8, 13, 36, 41):
-    b.stamp('lamp-blue', x, 36 + S)
 
-# ---- street accessories (issue #19; tools/extract_street.py): bikes and a
-#      scooter on the north bank, outside the discount store (clear of its door
-#      at column 15), and a utility pole. The zebra crossing and its signals are
+# ---- the Shinsekai gate (issue #397) at the south end of the crossing: its posts on
+#      the pavement (22, 28) and (26, 28), the gateway (23-25, 28) open, the sign over
+#      the crossing (it fades over the player, the way the Dotonbori arch does) -----
+GATE = (22, 25)
+b.stamp('osaka-shinsekai-arch', *GATE)
+
+# ---- Shinsekai's fronts, feet on row 37, either side of the tower's walks (columns
+#      18-21 and 28-31): the west block on columns 4-18, the east block on 32-47.
+#      Doors sealed (the shop rooms are #398's). The plaza (rows 38-43) is open, lit
+#      by paper lanterns, with the lucky idol and the pufferfish in it. -------------
+FEET = 37
+def front(name, x, h):
+    b.stamp(name, x, FEET - h + 1)
+
+front('osaka-oni-kushikatsu', 4, 5)                # door (6, 37)
+b.prop('osaka-beer-crates_0_0', 8, FEET)
+front('osaka-shogi-parlour', 9, 4)                 # door (10, 37)
+front('osaka-gacha-row', 12, 2)
+front('osaka-gyoza-izakaya', 14, 5)                # door (15, 37)
+b.prop('osaka-menu-board_0_0', 18, FEET)
+front('osaka-retro-arcade', 32, 5)                 # door (34, 37)
+front('osaka-gacha-single', 36, 2)
+front('osaka-shooting-gallery', 37, 4)
+front('osaka-tachinomi', 40, 4)                    # door (41, 37)
+b.put('Tops', 42, 35, 'osaka-fugu-sign_0_0')       # hangs off the tachinomi's wall
+b.prop('osaka-beer-crates_0_0', 43, FEET)
+front('osaka-dragon-ramen', 44, 5)                 # door (45, 37)
+b.prop('osaka-queue-rope_0_0', 46, FEET + 1)       # beside the ramen's door front (45, 38)
+b.prop('osaka-queue-rope_0_0', 47, FEET + 1)
+for y, xs in ((30, (10, 18, 31, 39)), (41, (8, 13, 19, 30, 36, 41))):
+    for x in xs:
+        b.stamp('osaka-shinsekai-lanterns', x, y)  # feet on rows 31 and 42
+b.stamp('osaka-lucky-idol', 10, 39)                # feet on row 41
+b.stamp('osaka-fugu-lantern', 38, 39)
+
+# ---- street accessories (issue #19; tools/extract_street.py): a scooter on the
+#      boardwalk by the okonomiyaki front. The zebra crossing and its signals are
 #      with the avenue, above. -------------------------------------------------
-b.stamp('bicycle-blue', 13, 17); b.stamp('bicycle-orange', 14, 17); b.stamp('scooter-grey', 18, 17)
-b.stamp('utility-pole', 19, 16)
+b.stamp('scooter-grey', 18, 17)
 
 # ---- borders: hedges west / east, a fence along the south ---------------------
 #      (continuous — a gap would let the player slip round behind the fences)

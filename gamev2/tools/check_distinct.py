@@ -49,7 +49,9 @@ KIT = re.compile(r'^(seven-eleven|7-11-sign|.*vending-machine|road-|crossing-|tr
                  r'station-|train-|gk_blank)')
 # art drawn for one place: a building sprite
 LANDMARK_ART = re.compile(
-    r'(asahikawa-|ramen-banner|canal-|dazaifu-|fukuoka-|hakata-|yatai-|dotonbori-|tsutenkaku|sapporo-|'
+    r'(asahikawa-|ramen-banner|canal-|dazaifu-|fukuoka-|hakata-|yatai-|dotonbori-|tsutenkaku|'
+    r'osaka-(tsutenkaku|crab-restaurant|okonomiyaki-front|sign-tower-|gyoza-izakaya|dragon-ramen|oni-kushikatsu|'
+    r'retro-arcade|shogi-parlour|tachinomi|shooting-gallery|shinsekai-arch|boat-pier)|sapporo-|'
     r'sendai-(zuihoden|masamune|pub|kiln|gate|barrels)|matsushima-|tokyo-station|tokyo-tower|kanazawa-|karuizawa-|'
     r'shirakawa-(?!paddy)|toyama-(?!tram-rail)|devhouse-|himeji-|kansai-|okayama-|nara-|biwa-(?!paddy)|'
     # Asahikawa (issue #219, stage B): building prefixes only - `heiwa-`, `ramen-` or `zoo-` alone would

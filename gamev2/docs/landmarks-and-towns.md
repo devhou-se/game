@@ -13,7 +13,10 @@ solid at the base, walk-behind above), each wrapped in a prefab so generators ca
 |---|---|---|---|
 | Tokyo Tower | Palace (feet continue into Park) | `tokyo-tower_0_0` (`tokyo-tower-feet`: its bottom three rows, Park's copy) | the team's line drawing (`art-source/line-art/`) painted in the GuttyKreum house look by `tools/generate_tokyo_art.py` (#308); the team's art is still wanted (#70) |
 | Tokyo Station | Palace | `tokyo-station_0_0` | the team's line drawing (`art-source/line-art/`) painted in the GuttyKreum house look by `tools/generate_tokyo_art.py` (#308); the team's art is still wanted (#70) |
-| Tsutenkaku Tower | Osaka | `tsutenkaku_0_0` | the line drawing (`art-source/line-art/`) painted by `tools/generate_tsutenkaku.py`; the team's art is still wanted (#70) |
+| Tsutenkaku Tower | Osaka | `osaka-tsutenkaku_0_0` (prefab `tsutenkaku`) | shaded pixel art on the placeholder's silhouette and cells, by `tools/generate_osaka_art.py` (#397); the old placeholder `tsutenkaku_0_0` (the line drawing painted by `tools/generate_tsutenkaku.py`) is still drawn but no longer placed |
+| The Shinsekai gate | Osaka | `osaka-shinsekai-arch_0_0` | `tools/generate_osaka_art.py` (#397); label `the Shinsekai gate` |
+| The Dotonbori boat pier | Osaka | `osaka-boat-pier_0_0` | `tools/generate_osaka_art.py` (#397); label `the Dotonbori boat pier` |
+| The crab sign | Osaka | `osaka-crab-restaurant_0_0` | `tools/generate_osaka_art.py` (#397); label `the crab sign` |
 | Dotonbori entrance arch | Osaka | `dotonbori-arch_0_0` | GuttyKreum Dotonbori pack via `tools/extract_dotonbori.py` |
 | Dotonbori ferris wheel | Osaka | `dotonbori-wheel_0_0` | GuttyKreum Dotonbori pack via `tools/extract_dotonbori.py` |
 | The gondola you board at the wheel's foot | Osaka | `wheel-boarding_0_0` | one of the wheel's own gondolas, cut from its sprite with the door open, by `tools/generate_wheel_art.py` (see "A turn on the Dotonbori wheel") |
@@ -84,7 +87,14 @@ them over the player, see `occlusion.md`.)
   the map under the bridge and carries the ambient boats (issue #61, see Ambient Traffic); the avenue is
   its one road and the main street meets it at a signalled crossing (#396, see Street accessories); the
   ground is banded - grey brick to row 16, boardwalk on rows 17-19 and the quay on row 23, retro paving on
-  rows 29-43 (#396; the fronts on it come with #397) - and the discount store by the arch opens into `DonTakoteOsaka` (issue #91, see Shop). The tower stands on the street's axis, so a shrub garden fills the ground behind
+  rows 29-43 (#396). On it (#397): the north bank's fronts with their feet on row 16 (the office block, the
+  Devhouse with a neon pole either side, Don Takote, the okonomiyaki front (18,13), the arch, the crab
+  restaurant (29,12), the wheel, sign tower A (45,10)); on the boardwalk the boat pier (11,17), whose sign row
+  is the one way west to the Devhouse and the office block's doors, and a canal rail on row 19, open at the
+  pier's gate, the deck and under the wheel (columns 32-44); the Shinsekai gate (22,25) at the south end of
+  the crossing; in Shinsekai a row of fronts with feet on row 37 either side of the tower (kushikatsu, shogi,
+  gacha, gyoza on columns 4-18; arcade, gacha, shooting gallery, standing bar, ramen on 32-47) over the
+  lantern-lit plaza, every front's door sealed until #398 - and the discount store by the arch opens into `DonTakoteOsaka` (issue #91, see Shop). The tower stands on the street's axis, so a shrub garden fills the ground behind
   it and you walk round it (otherwise the player walks hidden behind the sprite for ten cells); the
   platform-edge fence and the continuous border hedges keep the player off the ballast and out from behind
   the fences. `OsakaStation` is registered in `tools/generate_stations.py`
@@ -607,6 +617,15 @@ design may shift it by blockout, but not change what it is or which side of what
      fronts (rows 25-30) has no site. Shinsekai is rows 29-44 on `osaka-retro-paving-autotile`: the
      Shinsekai arch over the street south of the avenue, one row of fronts either side of the tower, the
      plaza on rows 38-43. #277's design picks which south-side sprites fit; the rest stay unplaced.
+
+  Part 2 (#397, `docs/workshop/397-osaka-fronts-tsutenkaku-labels-districts.md`) placed them, and where the
+  ground of #396 and Stage E's cells disagreed: the gyoza izakaya and dragon ramen join Shinsekai's row, sign
+  tower A ends the north bank, and the sprinter billboard and sign tower B stay unplaced; no takoyaki stand
+  (the wheel's box can spare no cell); the pier at (11,17), its label stand (14,18); the rail's gap is
+  columns 32-44, column 32 being the way east past the gondola; the gate's label stands at (20,29), in
+  Shinsekai; the districts split at rows 28/29, where the paving changes (`dotonbori` (2,9,47,28) stand
+  (31,18), `shinsekai` (2,29,47,44) stand (20,40), the old (22,40) being one of the tower's colliders); the
+  wheel mall is not placed. The sign tower and the arcade keep the two-row roof, not their art's deeper one.
   3. **The canal** keeps rows 20-22 as water to both edges (`from 0` to `W-1`) and is `pond-autotile` on
      its edge cells, as the seam test asks.
 
@@ -625,7 +644,7 @@ design may shift it by blockout, but not change what it is or which side of what
   | Himeji: Damian 13 Nov (754), `Himeji Castle` | (12,8) | unchanged (fixed) |
   | Okayama: Damian 12 Nov (745), `Korakuen garden` | (13,27), beside the first crane (14,27) | unchanged (fixed) |
   | Osaka: 568, 615 (Dylan) and 764 (Damian) at the wheel (39,19); 768 (Damian) at the arch (21,18); 769 (Bailey) at Tsutenkaku (26,43); 636 (Dylan) at the platform's vending machines (14,6) | | unchanged (Stage E's fixed cells) |
-  | Osaka: 590 (Dylan) (17,35); 681 (Dylan) (30,17) | under a sakura; the crab house's door front | re-homed by #277 as Stage E says: `Osaka · the Dotonbori boat pier`, `Osaka · Dotonbori (area)` |
+  | Osaka: 590 (Dylan) (17,35); 681 (Dylan) (30,17) | under a sakura; the crab house's door front | re-homed by #397 as Stage E says: `Osaka · the Dotonbori boat pier` (14,18), `Osaka · Dotonbori (area)` (31,18) |
 
   A stand-in that #268 or #269 has moved out of Osaka by then is no longer Osaka's.
 - **Build order and rooms.** One at a time, because map data is serial; each leaves the city walkable end
@@ -637,6 +656,9 @@ design may shift it by blockout, but not change what it is or which side of what
      `OsakaStation`, `DonTakoteOsaka` and `DevhouseOsaka1F` keep their cells). **Not while #268 (Nara) is
      being built**: both rebuild `Osaka`. Whichever is second runs `generate_osaka.py` on the other's.
      Part 1 (#396) built: the ground, the road and the seams; the four Shinsekai interiors are already pruned.
+     Part 2 (#397) built: the fronts, the gate, Tsutenkaku, the labels, the districts and the two re-homed
+     posts. Part 3 (#398) opens the sealed doors: okonomiyaki (19,16), crab (30,16), sign tower (46,16),
+     kushikatsu (6,37), shogi (10,37), gyoza (15,37), arcade (34,37), tachinomi (41,37), ramen (45,37).
 
   Each ticket: its generator, `config.json` (`rooms.<Room>`, its `districts`), its `LANDMARKS` rows,
   `tiled/<Room>.tmj`, its tests in `kansai.test.js` (for Osaka, the files Stage E lists),

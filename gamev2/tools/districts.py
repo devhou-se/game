@@ -155,12 +155,13 @@ DISTRICTS = {
     # --- Kansai -----------------------------------------------------------
     'Osaka': [
         d('dotonbori', 'Dotonbori',
-          'the neon canal and its bridge, the Dotonbori arch, giant food signs, takoyaki and ramen queues, bars, '
-          'the Don Takote discount store and its ferris wheel',
-          (2, 9, 47, 23), stand=(30, 17)),
+          'the neon canal and its bridge, the Dotonbori arch, giant food signs, the crab sign, okonomiyaki, bars, '
+          'the boat pier, the Don Takote discount store and its ferris wheel',
+          (2, 9, 47, 28), stand=(31, 18)),
         d('shinsekai', 'Shinsekai',
-          'Tsutenkaku Tower, retro arcades and game shops, kushikatsu, gacha machines, lantern streets',
-          (2, 29, 47, 44), stand=(22, 40)),
+          'the Shinsekai gate, Tsutenkaku Tower, retro arcades and game shops, kushikatsu, gyoza and ramen, '
+          'gacha machines, lantern streets',
+          (2, 29, 47, 44), stand=(20, 40)),
     ],
     # Himeji: walked to from Osaka, the stitched KansaiCity (issue #255)
     'Himeji': [

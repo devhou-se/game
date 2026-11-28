@@ -113,10 +113,44 @@ PREFABS = {
     # The colliders follow the splay of the legs (row 9 = where they leave the
     # deck, cols 2-5; rows 10-11 cols 1-6; the feet span all 8) so there is no
     # invisible wall on the empty plaza beside them.
-    'tsutenkaku':      dict(w=8, h=13, sprites=[('Collidables', 0, 0, 'tsutenkaku_0_0')],
+    # The art is tools/generate_osaka_art.py's house-look tower (issue #397), drawn on
+    # the placeholder's exact silhouette and cells: tsutenkaku_0_0 is no longer placed.
+    'tsutenkaku':      dict(w=8, h=13, sprites=[('Collidables', 0, 0, 'osaka-tsutenkaku_0_0')],
                             colliders=[(x, 9) for x in range(2, 6)]
                                       + [(x, y) for x in range(1, 7) for y in (10, 11)]
                                       + [(x, 12) for x in range(8) if x not in (3, 4)], doors=[]),
+    # Osaka's own fronts and props (issue #397; art by tools/generate_osaka_art.py, its
+    # manifest's solid cells). Fronts are building()s: the sign tower and the arcade keep
+    # the two-row roof too, not the art's deeper one, which hid the player in a pocket.
+    'osaka-crab-restaurant':   building(4, 5, door=1),
+    'osaka-gyoza-izakaya':     building(4, 5, door=1),
+    'osaka-dragon-ramen':      building(4, 5, door=1),
+    'osaka-oni-kushikatsu':    building(4, 5, door=2),
+    'osaka-retro-arcade':      building(4, 5, door=2),
+    'osaka-okonomiyaki-front': building(3, 4, door=1),
+    'osaka-shogi-parlour':     building(3, 4, door=1),
+    'osaka-tachinomi':         building(3, 4, door=1),
+    'osaka-sign-tower-a':      building(3, 7, door=1),
+    'osaka-shooting-gallery':  dict(w=3, h=4, sprites=[('Collidables', 0, 0, 'osaka-shooting-gallery_0_0')],
+                                    colliders=[(x, y) for x in range(3) for y in (2, 3)], doors=[]),
+    # the river cruise's booth: its sign row (0) is walk-behind, the gangway gate (2,2) open
+    'osaka-boat-pier':         dict(w=3, h=3, sprites=[('Collidables', 0, 0, 'osaka-boat-pier_0_0')],
+                                    colliders=[(0, 1), (1, 1), (0, 2), (1, 2)], doors=[]),
+    # the Shinsekai gate: only its two posts collide, you walk under the sign
+    'osaka-shinsekai-arch':    dict(w=5, h=4, sprites=[('Collidables', 0, 0, 'osaka-shinsekai-arch_0_0')],
+                                    colliders=[(0, 3), (4, 3)], doors=[]),
+    'osaka-neon-lanterns':     dict(w=1, h=3, sprites=[('Collidables', 0, 0, 'osaka-neon-lanterns_0_0')],
+                                    colliders=[(0, 2)], doors=[]),
+    'osaka-shinsekai-lanterns': dict(w=1, h=2, sprites=[('Collidables', 0, 0, 'osaka-shinsekai-lanterns_0_0')],
+                                     colliders=[(0, 1)], doors=[]),
+    'osaka-gacha-single':      dict(w=1, h=2, sprites=[('Collidables', 0, 0, 'osaka-gacha-single_0_0')],
+                                    colliders=[(0, 1)], doors=[]),
+    'osaka-gacha-row':         dict(w=2, h=2, sprites=[('Collidables', 0, 0, 'osaka-gacha-row_0_0')],
+                                    colliders=[(0, 1), (1, 1)], doors=[]),
+    'osaka-lucky-idol':        dict(w=2, h=3, sprites=[('Collidables', 0, 0, 'osaka-lucky-idol_0_0')],
+                                    colliders=[(0, 2), (1, 2)], doors=[]),
+    'osaka-fugu-lantern':      dict(w=2, h=3, sprites=[('Collidables', 0, 0, 'osaka-fugu-lantern_0_0')],
+                                    colliders=[(0, 2)], doors=[]),
     # ---- generic city buildings (issue #18; art assembled by tools/extract_city.py
     #      at the 2x scale of the houses). One sprite each on Collidables, so it
     #      Y-sorts by its feet: solid from the ground up, only the top two rows

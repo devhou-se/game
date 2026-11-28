@@ -1428,6 +1428,11 @@ def test_districts(cfg):
                           ('Fukuoka · the pond', 'Ohori Park'), ('Fukuoka · the sakura trees', 'Ohori Park')):
         assert (b.district_at(cfg, *spots[spot_id]) or {}).get('name') == name, (spot_id, name)
     assert 'Osaka · the vending machines' not in spots and 'Fukuoka · the vending machines' in spots
+    # Osaka's labels on the fronts of #397, each beside its piece and off its door fronts
+    for spot_id, at in (('Osaka · Tsutenkaku Tower', (26, 43)), ('Osaka · the Dotonbori boat pier', (14, 18)),
+                        ('Osaka · the Shinsekai gate', (20, 29)), ('Osaka · the crab sign', (29, 17)),
+                        ('Osaka · the Dotonbori ferris wheel', (39, 19))):
+        assert spots[spot_id] == ('Osaka', *at), (spot_id, spots.get(spot_id))
     assert '- TokyoStation · the platform' in offer
     assert 'Senso-ji' in asakusa['description'] and 'Ueno' in cfg['districts']['Park'][0]['description']
 

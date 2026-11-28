@@ -35,7 +35,7 @@
    "tiles": [
     {
      "id": 0,
-     "image": "../../assets/sprites/tsutenkaku_0_0.png",
+     "image": "../../assets/sprites/osaka-tsutenkaku_0_0.png",
      "imagewidth": 512,
      "imageheight": 832
     },
@@ -62,7 +62,7 @@
     {
      "id": 1,
      "gid": 1,
-     "name": "tsutenkaku_0_0",
+     "name": "osaka-tsutenkaku_0_0",
      "x": 0,
      "y": 0,
      "width": 512,
