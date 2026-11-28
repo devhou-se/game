@@ -2760,53 +2760,127 @@ def plum_crest(d, cx, cy, c, r=2):
     d.point((cx, cy), fill=rgb('ffd84a'))
 
 
+from generate_sendai_art import pane, roof_tile                         # noqa: E402
+G_SHADE = rgb('2a3151', 90)
+G_WOOD = [rgb(c) for c in ('be9e8c', 'bb8971', 'aa775f', '86624f', '71412a', '5a3827', '3f210f', '191c2a')]   # W0..W7, light to dark
+G_DARK = rgb('191c2a')
+G_STONE_HI, G_STONE, G_STONE_LO, G_STONE_DK, G_IRON = (rgb(c) for c in ('dae2e4', 'a4b0b5', '848295', '575f79', '47485d'))
+G_LAMP, G_LAMP_HI = rgb('c6a663'), rgb('f3d890')
+G_PAPER, G_PAPER_LO = rgb('fafcfd'), rgb('e4cecc')
+G_RED_HI, G_RED, G_RED_LO = rgb('d16b56'), rgb('aa4d31'), rgb('8a3a22')
+G_RIDGE, G_RIDGE_HI = rgb('434857'), rgb('53596d')
+G_MOSS, G_MOSS_LO = rgb('83af6f'), rgb('678e57')
+G_BRONZE = [rgb(c) for c in ('6c8e7f', '506b6b', '395050', '2e4040')]   # lit to dark
+G_RUB = [rgb(c) for c in ('f3da98', 'c6aa71', '6d574e', '4d3326')]      # bronze rubbed bright: the pack's gold statues
+G_SKIN = rgb('d7b6ab')
+G_SHEET_CAP, G_SHEET_HI, G_SHEET, G_SHEET_RIB = (rgb(c) for c in ('a68777', '8e7366', '6d574e', '4d3326'))
+
+
+def g_shadow(im, rows):
+    """The shadow on the ground: `rows` of (y, x0, x1), painted only where nothing is drawn."""
+    px = im.load()
+    for y, x0, x1 in rows:
+        for x in range(x0, x1 + 1):
+            if not px[x, y][3]:
+                px[x, y] = G_SHADE
+
+
+def g_crest(d, cx, cy, c, heart=G_LAMP_HI):
+    """The shrine's plum as five petals round a heart, 7 x 4, in points."""
+    d.point((cx, cy - 2), fill=c)
+    for x0, y in ((cx - 3, cy - 1), (cx + 2, cy - 1), (cx - 2, cy + 1), (cx + 1, cy + 1)):
+        d.rectangle([x0, y, x0 + 1, y], fill=c)
+    d.point((cx, cy), fill=heart)
+
+
+def g_dither(d, x0, x1, y, c):
+    """One row joining two tones: every other pixel in `c`."""
+    for x in range(x0, x1 + 1):
+        if (x + y) % 2:
+            d.point((x, y), fill=c)
+
+
 def umegae_stall():
     """An umegae-mochi stall on the approach: the iron griddle on the street."""
     im, d = canvas(3, 3)                 # 96 x 96
-    roof(d, 10, 26, (10, 85), (1, 94), pal=DZ_P, p=1.0, caps=False)
-    d.rectangle([5, 30, 90, 90], fill=DWOOD_LO)
-    # the fascia: a cedar board, u-me mo-chi, two crests
-    bar(d, 7, 31, 88, 44, CEDAR_HI, WHITE, CEDAR_LO)
-    d.rectangle([7, 31, 88, 44], outline=CEDAR_DK)
-    kana(d, ['u', 'me'], 22, 34, rgb('a8323c')); kana(d, ['mo', 'chi'], 46, 34, rgb('3a2c2a'))
-    plum_crest(d, 14, 37, rgb('d8475a')); plum_crest(d, 80, 37, rgb('d8475a'))
-    timber_posts(d, (5, 87), 45, 90)
-    # the open front: a white noren with red crests, the keeper, stacked steam trays
-    d.rectangle([9, 45, 86, 72], fill=rgb('40282a'))
-    d.rectangle([9, 45, 86, 47], fill=WARM)
-    noren(d, 9, 46, 86, 54, rgb('fbf6ea'), WHITE, PAPER_LO, 6)
-    for x in (15, 28, 41, 54, 67, 80):
-        plum_crest(d, x, 50, rgb('d8475a'), 1)
-    person(d, 14, 55, rgb('fbf6ea'), rgb('fbf6ea'), rgb('d8475a'))
+    W = G_WOOD
+    # the roof seen from above: a ridge, kawara down to the eave
+    d.rectangle([3, 3, 92, 5], fill=G_RIDGE); d.rectangle([3, 3, 92, 3], fill=G_RIDGE_HI)
+    for x in range(9, 91, 12):
+        d.rectangle([x, 3, x + 1, 5], fill=G_DARK)
+    px = im.load()
+    for y in range(6, 27):
+        for x in range(3, 93):
+            px[x, y] = roof_tile(x, y - 6)
+    d.rectangle([3, 6, 3, 26], fill=NAVY); d.rectangle([92, 6, 92, 26], fill=NAVY)
+    d.rectangle([3, 27, 92, 28], fill=G_DARK)                     # the eave's underside
+    d.rectangle([5, 29, 90, 90], fill=W[5])
+    # the fascia: a pale board, u-me mo-chi, two crests
+    d.rectangle([7, 30, 88, 43], fill=W[0]); d.rectangle([7, 30, 88, 30], fill=G_PAPER_LO)
+    d.rectangle([7, 42, 88, 43], fill=W[1]); g_dither(d, 7, 88, 41, W[1])
+    kana(d, ['u', 'me'], 22, 33, G_RED_LO); kana(d, ['mo', 'chi'], 46, 33, W[6])
+    g_crest(d, 14, 36, G_RED); g_crest(d, 80, 36, G_RED)
+    for x0 in (5, 87):                                            # the posts
+        d.rectangle([x0, 44, x0 + 3, 90], fill=W[4])
+        d.rectangle([x0, 44, x0, 90], fill=W[2]); d.rectangle([x0 + 3, 44, x0 + 3, 90], fill=W[6])
+    # the open front: lamplit back boards, a white noren of red crests
+    d.rectangle([9, 44, 86, 71], fill=G_DARK)
+    d.rectangle([9, 55, 86, 71], fill=W[6])
+    for x in range(9, 87, 9):
+        d.rectangle([x, 55, x, 71], fill=G_DARK)
+    d.rectangle([9, 44, 86, 44], fill=W[6])
+    for k in range(6):
+        x0 = 9 + 13 * k
+        d.rectangle([x0, 45, x0 + 11, 53], fill=G_PAPER)
+        d.rectangle([x0, 45, x0 + 11, 45], fill=G_PAPER_LO); d.rectangle([x0 + 11, 45, x0 + 11, 53], fill=G_PAPER_LO)
+        d.rectangle([x0, 53, x0 + 11, 53], fill=G_PAPER_LO)
+        g_crest(d, x0 + 6, 49, G_RED_HI, G_RED_LO)
+    d.rectangle([46, 55, 49, 58], fill=G_LAMP); d.point((47, 56), fill=G_LAMP_HI)   # the bulb
+    # the keeper in a white kerchief
+    d.rectangle([15, 55, 23, 57], fill=G_PAPER); d.rectangle([15, 58, 23, 58], fill=G_RED_HI)
+    d.rectangle([16, 59, 22, 64], fill=G_SKIN); d.point((18, 61), fill=W[6]); d.point((21, 61), fill=W[6])
+    d.rectangle([14, 65, 24, 71], fill=G_PAPER); d.rectangle([22, 65, 24, 71], fill=G_PAPER_LO)
     for k in range(3):                                            # bamboo steamers
-        d.rectangle([66, 57 + k * 5, 82, 61 + k * 5], fill=CEDAR); d.line([(66, 57 + k * 5), (82, 57 + k * 5)], fill=CEDAR_HI)
-        d.line([(66, 61 + k * 5), (82, 61 + k * 5)], fill=CEDAR_DK)
-    # the griddle: an iron plate of round cakes, each stamped with the plum
-    d.rectangle([7, 72, 88, 76], fill=CEDAR); d.line([(7, 72), (88, 72)], fill=CEDAR_HI)
-    d.rectangle([28, 64, 62, 72], fill=SOOT); d.line([(28, 64), (62, 64)], fill=STONE_DK)
-    d.rectangle([26, 66, 27, 68], fill=STONE_DK); d.rectangle([63, 66, 64, 68], fill=STONE_DK)
+        y = 56 + 5 * k
+        d.rectangle([66, y, 82, y + 4], fill=W[1]); d.rectangle([66, y, 82, y], fill=W[0])
+        d.rectangle([66, y + 4, 82, y + 4], fill=W[3]); d.rectangle([81, y, 82, y + 4], fill=W[3])
+    # the counter in the bulb's light, the iron griddle of round cakes stamped with the plum
+    d.rectangle([7, 72, 88, 76], fill=G_LAMP); d.rectangle([7, 72, 88, 72], fill=G_LAMP_HI)
+    d.rectangle([7, 76, 88, 76], fill=W[3])
+    d.rectangle([27, 64, 63, 73], fill=G_RIDGE); d.rectangle([27, 64, 63, 64], fill=G_RIDGE_HI)
+    d.rectangle([27, 72, 63, 73], fill=G_DARK)
     for i, x in enumerate((32, 40, 48, 56)):
-        d.ellipse([x - 3, 62, x + 3, 67], fill=rgb('fbf6ea') if i != 2 else rgb('e8c890'))
-        d.arc([x - 3, 62, x + 3, 67], 0, 150, fill=rgb('c9b48a'))
-        d.point((x, 64), fill=rgb('c98a5a')); d.point((x - 1, 65), fill=rgb('c98a5a')); d.point((x + 1, 65), fill=rgb('c98a5a'))
-    for x in range(30, 61, 3):
-        d.point((x, 71), fill=rgb('f0903a') if (x // 3) % 2 else rgb('d9482e'))
-    # the counter front: boards, a red banner, a tray of cakes for sale
-    d.rectangle([7, 77, 88, 90], fill=DWOOD)
-    for x in range(9, 88, 4):
-        d.line([(x, 78), (x, 89)], fill=DWOOD_LO)
-    d.line([(7, 77), (88, 77)], fill=DWOOD_HI)
-    bar(d, 12, 78, 24, 89, rgb('c2403a'), XRED_HI, XRED_LO)
-    plum_crest(d, 18, 83, WHITE, 2)
-    bar(d, 34, 79, 60, 87, PAPER, WHITE, PAPER_LO)
+        top, low = (W[0], W[1]) if i == 2 else (G_PAPER, G_PAPER_LO)
+        d.rectangle([x - 2, 65, x + 2, 69], fill=top); d.rectangle([x - 3, 66, x + 3, 68], fill=top)
+        d.rectangle([x - 2, 69, x + 2, 69], fill=low); d.point((x - 3, 68), fill=low); d.point((x + 3, 68), fill=low)
+        d.point((x, 66), fill=W[2]); d.point((x - 1, 67), fill=W[2]); d.point((x + 1, 67), fill=W[2])
+    for i, x in enumerate(range(30, 61, 3)):                      # the coals under it
+        d.point((x, 71), fill=G_LAMP if i % 2 else G_RED_HI)
+    # the counter front: upright boards, a red banner, the menu, a tray of cakes for sale
+    for x in range(7, 89):
+        i = (x - 7) % 5
+        d.rectangle([x, 77, x, 90], fill=W[5] if i == 0 else W[2] if i == 1 else W[4])
+    d.rectangle([7, 86, 88, 90], fill=W[5]); g_dither(d, 7, 88, 85, W[5])
+    d.rectangle([7, 77, 88, 77], fill=W[6])
+    d.rectangle([12, 78, 24, 89], fill=G_RED)
+    d.rectangle([12, 78, 24, 78], fill=G_RED_HI); d.rectangle([12, 78, 12, 89], fill=G_RED_HI)
+    d.rectangle([12, 89, 24, 89], fill=G_RED_LO); d.rectangle([24, 79, 24, 89], fill=G_RED_LO)
+    g_crest(d, 18, 83, G_PAPER)
+    d.rectangle([34, 79, 60, 87], fill=G_PAPER_LO); d.rectangle([34, 79, 60, 79], fill=G_PAPER)
+    d.rectangle([34, 87, 60, 87], fill=W[0]); d.rectangle([60, 79, 60, 87], fill=W[0])
     for y in (81, 84):
-        d.line([(36, y), (56, y)], fill=CREAM_DK)
-    d.rectangle([68, 79, 84, 86], fill=CEDAR_HI); d.rectangle([68, 79, 84, 86], outline=CEDAR_LO)
-    for x in (71, 76, 81):
-        d.ellipse([x - 2, 80, x + 2, 84], fill=rgb('fbf6ea')); d.point((x, 82), fill=rgb('c98a5a'))
-    footing(d, 3, 92, 90, 4)
-    outline(im)
-    puff(im, 38, 58, 3, a=110); puff(im, 50, 55, 4, a=90); puff(im, 44, 50, 3, a=60); puff(im, 74, 53, 3, a=80)
+        d.rectangle([36, y, 56, y], fill=W[3])
+    d.rectangle([68, 79, 84, 86], fill=W[1])
+    for x in (70, 75, 80):
+        d.rectangle([x, 81, x + 3, 84], fill=G_PAPER)
+    d.rectangle([3, 91, 92, 94], fill=G_STONE_LO); d.rectangle([3, 91, 92, 91], fill=G_STONE)
+    for x in range(18, 92, 16):
+        d.rectangle([x, 92, x, 94], fill=G_RIDGE)
+    for x, y in ((36, 61), (38, 58), (37, 55), (44, 60), (45, 57), (43, 53), (50, 62), (51, 59), (52, 56),
+                 (58, 61), (57, 58), (72, 54), (73, 51), (74, 53)):
+        d.point((x, y), fill=G_PAPER)                             # steam
+    outline(im, NAVY)
+    g_shadow(im, [(95, 5, 93)] + [(y, 94, 95) for y in range(30, 95)])
     return im
 
 
@@ -2818,24 +2892,17 @@ def lattice_cafe():
     stepping in like a tunnel to glass doors. Its own roof (standing-seam
     bronze, not kawara); its only sign a plain hanging board."""
     im, d = canvas(4, 4)                 # 128 x 128
-    # ---- a shallow standing-seam roof, weathered bronze ----------------------------------
-    for y in range(16, 37):
-        t = (y - 16) / 20
-        xa, xb = round(14 - 12 * t), round(113 + 12 * t)
-        for x in range(xa, xb + 1):
-            k = (round(64 + (x - 64) / (1 + 0.105 * t)) - 1) % 7   # seams that splay a little toward the eave
-            east = x > 64 + (xb - 64) * 0.62
-            if k == 0:
-                c = rgb('3d302c') if east else rgb('4a3a34')
-            elif k == 1 and not east:
-                c = rgb('8f7660')
-            else:
-                c = rgb('5c4a40') if east else rgb('6f5a4a')
-            if y == 16:
-                c = rgb('a88c70')
-            d.point((x, y), fill=c)
-    d.rectangle([1, 37, 126, 39], fill=rgb('3d302c')); d.line([(1, 37), (126, 37)], fill=rgb('a88c70'))
-    d.rectangle([6, 40, 121, 122], fill=rgb('2a1f1e'))
+    px = im.load()
+    W = G_WOOD
+    # ---- a shallow standing-seam roof of weathered bronze, seen from above ----------------
+    d.rectangle([1, 8, 126, 39], fill=NAVY)
+    d.rectangle([2, 9, 125, 38], fill=G_SHEET)
+    for x in range(4, 125, 7):
+        d.rectangle([x, 12, x, 38], fill=G_SHEET_RIB)
+        d.rectangle([x + 1, 12, x + 1, 35], fill=G_SHEET_HI)
+    d.rectangle([2, 9, 125, 11], fill=G_SHEET_HI); d.rectangle([2, 9, 125, 9], fill=G_SHEET_CAP)
+    d.rectangle([2, 36, 125, 38], fill=G_SHEET_RIB); g_dither(d, 2, 125, 35, G_SHEET_RIB)   # the eave turned down
+    d.rectangle([6, 40, 121, 122], fill=W[6])
 
     # ---- the lattice: three layers, each an opening smaller than the last -------------------
     def layer(box, hole, pal, period, w, phase=0):
@@ -2856,124 +2923,158 @@ def lattice_cafe():
                     c = sh                                        # each stick's shadow on what is behind
                 else:
                     continue                                      # a gap: the layer behind shows
-                d.point((x, y), fill=c)
+                px[x, y] = c
 
     def step(hole, pal):
         """An opening's rim: the cut stick ends, lit to the west and above;
-        and the shadow the layer casts on the one behind."""
+        and the shadow the layer casts on the one behind, two steps down the wood."""
         hi, mid, lo, sh = pal
         x0, y0, x1, _ = hole
-        shade(im, (x0, y0, x1, y0 + 3), (12, 8, 10, 120)); shade(im, (x0, y0 + 4, x0 + 3, 121), (12, 8, 10, 120))
+        for y in range(y0, 122):
+            for x in range(x0, x1 + 1):
+                if (y < y0 + 3 or x < x0 + 3) and px[x, y] in W:
+                    px[x, y] = W[min(7, W.index(px[x, y]) + 2)]
         for y in range(y0 - 1, 122):
             d.point((x0 - 1, y), fill=hi if y % 3 else mid); d.point((x1 + 1, y), fill=lo if y % 3 else sh)
         for x in range(x0 - 1, x1 + 2):
             d.point((x, y0 - 1), fill=hi if x % 3 else mid)
 
-    back = (rgb('8a6444'), rgb('6c4c34'), rgb('543a2a'), rgb('2a1f1e'))
-    mid_ = (rgb('be9464'), rgb('9c7850'), rgb('785a3c'), rgb('30231f'))
-    front = (rgb('f0cf9c'), CEDAR, CEDAR_LO, rgb('3a2a24'))
+    back, mid_, front = (W[3], W[4], W[5], W[7]), (W[2], W[3], W[5], W[7]), (W[0], W[1], W[3], W[5])
     doors, h2, h1 = (50, 72, 77, 122), (38, 60, 89, 122), (24, 48, 103, 122)
     layer(h2, doors, back, 5, 1, 2)                               # the innermost, round the doors
     step(h2, mid_)
     layer(h1, h2, mid_, 8, 2, 3)
     step(h1, front)
     layer((8, 41, 119, 122), h1, front, 12, 3)                    # the street face, the stoutest sticks
-    # ---- the glass doors at the end of the tunnel, the lamplit room behind ----------------------
-    d.rectangle([50, 72, 77, 122], fill=rgb('4a342a'))
-    for y in range(74, 122):
-        for x in range(52, 76):
-            q = math.hypot((x - 64) / 14, (y - 96) / 30)
-            d.point((x, y), fill=(WARM, LIT, rgb('d9a054'), rgb('a8703c'))[min(3, int(q * 3.4))])
-    d.line([(52, 74), (75, 74)], fill=WHITE)
+    d.rectangle([6, 40, 121, 41], fill=W[6])                      # the eave's shadow
+    # ---- the glass doors at the end of the tunnel, two pendant lamps seen through them ---------
+    d.rectangle([50, 72, 77, 122], fill=W[5])
+    d.rectangle([50, 72, 77, 72], fill=W[3]); d.rectangle([50, 72, 50, 122], fill=W[3])
+    pane(d, 52, 75, 62, 120); pane(d, 65, 75, 75, 120)
+    d.rectangle([52, 100, 75, 100], fill=W[5])
     for x in (57, 70):                                            # pendant lamps
-        d.line([(x, 74), (x, 79)], fill=rgb('5a3a2a')); d.rectangle([x - 1, 80, x + 1, 82], fill=WHITE)
-    d.rectangle([54, 102, 60, 108], fill=rgb('8a6a4a')); d.rectangle([67, 104, 74, 108], fill=rgb('8a6a4a'))   # tables
-    d.rectangle([63, 72, 64, 122], fill=rgb('4a342a'))            # the two leaves meet
-    d.line([(52, 98), (75, 98)], fill=rgb('6a4a34'))
-    d.rectangle([61, 94, 62, 100], fill=CEDAR_HI); d.rectangle([65, 94, 66, 100], fill=CEDAR_HI)
-    # ---- the only sign: a plain cedar board hung from the eave ------------------------------------
-    d.line([(14, 40), (14, 43)], fill=SOOT); d.line([(42, 40), (42, 43)], fill=SOOT)
-    bar(d, 11, 43, 45, 55, CEDAR_HI, WHITE, CEDAR_LO)
-    d.rectangle([11, 43, 45, 55], outline=CEDAR_DK)
-    for x in range(13, 44, 5):
-        d.point((x, 45 + x % 3), fill=CEDAR)
-    text(d, 'CAFE', 17, 46, rgb('4a2e22'))
-    footing(d, 4, 123, 122, 4)
-    outline(im)
+        d.rectangle([x, 77, x, 84], fill=rgb('2a3151'))
+        d.rectangle([x - 2, 85, x + 2, 88], fill=G_LAMP); d.rectangle([x - 1, 86, x, 87], fill=G_LAMP_HI)
+    for x in (61, 66):                                            # brass pulls
+        d.rectangle([x, 93, x, 99], fill=G_LAMP); d.point((x, 93), fill=G_LAMP_HI)
+    # ---- the only sign: a plain board hung from the eave ------------------------------------------
+    d.rectangle([14, 40, 14, 42], fill=G_DARK); d.rectangle([42, 40, 42, 42], fill=G_DARK)
+    d.rectangle([10, 43, 46, 56], fill=W[6])
+    d.rectangle([11, 44, 45, 55], fill=G_PAPER_LO); d.rectangle([11, 44, 45, 44], fill=G_PAPER)
+    d.rectangle([11, 54, 45, 55], fill=W[0]); g_dither(d, 11, 45, 53, W[0])
+    text(d, 'CAFE', 17, 46, W[6])
+    d.rectangle([4, 123, 122, 126], fill=G_STONE_LO); d.rectangle([4, 123, 122, 123], fill=G_STONE)
+    for x in range(19, 122, 16):
+        d.rectangle([x, 124, x, 126], fill=G_IRON)
+    d.rectangle([50, 123, 77, 126], fill=G_STONE); d.rectangle([50, 123, 77, 123], fill=G_STONE_HI)   # the doorstep
+    outline(im, NAVY)
+    g_shadow(im, [(127, 6, 124)] + [(y, 123, 124) for y in range(42, 127)])
     return im
 
 
 def stone_lantern():
     """A tall kasuga lantern for the approach: mossed granite, a lit fire box."""
     im, d = canvas(1, 2)                 # 32 x 64
-    g, hi, lo, dk = GRAN, GRAN_HI, GRAN_LO, GRAN_DK
-    d.polygon([(16, 3), (13, 8), (19, 8)], fill=g); d.point((15, 5), fill=hi)             # the jewel
-    d.rectangle([14, 8, 18, 10], fill=lo)
+    g, hi, lo, dk = G_STONE, G_STONE_HI, G_STONE_LO, G_STONE_DK
+
+    def block(x0, y0, x1, y1):
+        """A dressed stone, lit from the upper left."""
+        d.rectangle([x0, y0, x1, y1], fill=g)
+        d.rectangle([x0, y0, x1, y0], fill=hi); d.rectangle([x0, y0, x0, y1], fill=hi)
+        d.rectangle([x1 - 2, y0 + 1, x1, y1], fill=lo); d.rectangle([x1, y0, x1, y1], fill=dk)
+        d.rectangle([x0, y1, x1, y1], fill=dk)
+
+    d.rectangle([15, 3, 16, 3], fill=hi)                          # the jewel
+    d.rectangle([14, 4, 17, 6], fill=g); d.rectangle([17, 4, 17, 6], fill=lo)
+    d.rectangle([15, 7, 16, 7], fill=lo)
+    d.rectangle([14, 8, 18, 10], fill=lo); d.rectangle([14, 8, 14, 10], fill=g); d.rectangle([18, 8, 18, 10], fill=dk)
     for y in range(11, 19):                                       # the hexagonal roof, its upturned corners
         half = 3 + (y - 11) * 9 // 7
-        d.line([(16 - half, y), (16 + half, y)], fill=g if y < 17 else lo)
-        d.point((16 - half, y), fill=hi)
-        d.point((16 + half, y), fill=dk)
-    d.point((4, 17), fill=hi); d.point((3, 16), fill=hi); d.point((28, 17), fill=dk); d.point((29, 16), fill=lo)
-    for x in range(8, 25, 4):
-        d.line([(x, 13 + abs(16 - x) // 3), (x - (1 if x < 16 else -1), 18)], fill=lo)
-    bar(d, 10, 19, 22, 30, g, hi, dk)                             # the fire box
-    d.rectangle([13, 21, 19, 28], fill=WARM); d.rectangle([13, 21, 19, 22], fill=WHITE)
-    d.line([(16, 21), (16, 28)], fill=lo); d.line([(13, 25), (19, 25)], fill=lo)
-    d.rectangle([8, 31, 24, 33], fill=g); d.line([(8, 31), (24, 31)], fill=hi); d.line([(8, 33), (24, 33)], fill=dk)
-    d.rectangle([11, 34, 21, 36], fill=lo)
-    bar(d, 13, 37, 19, 52, g, hi, dk)                             # the shaft, a band
-    d.rectangle([12, 43, 20, 45], fill=lo); d.line([(12, 43), (20, 43)], fill=hi)
-    d.rectangle([9, 53, 23, 56], fill=g); d.line([(9, 53), (23, 53)], fill=hi)
-    d.rectangle([6, 57, 26, 61], fill=lo); d.line([(6, 57), (26, 57)], fill=g); d.line([(6, 61), (26, 61)], fill=dk)
+        eave = y >= 17
+        d.rectangle([16 - half, y, 16, y], fill=lo if eave else g)
+        d.rectangle([17, y, 16 + half, y], fill=dk if eave else lo)
+        d.rectangle([16 - half, y, 17 - half, y], fill=hi)
+    d.point((3, 16), fill=hi); d.point((4, 17), fill=hi); d.point((29, 16), fill=lo); d.point((28, 17), fill=dk)
+    for x, c in ((9, lo), (13, lo), (19, dk), (23, dk)):
+        d.rectangle([x, 13 + abs(16 - x) // 3, x, 17], fill=c)
+    block(10, 19, 22, 30)                                         # the fire box
+    d.rectangle([13, 21, 19, 28], fill=G_LAMP); d.rectangle([14, 22, 15, 24], fill=G_LAMP_HI)
+    d.rectangle([16, 21, 16, 28], fill=dk); d.rectangle([13, 25, 19, 25], fill=dk)
+    d.rectangle([13, 21, 19, 21], fill=G_IRON)
+    block(8, 31, 24, 33)
+    d.rectangle([11, 34, 21, 36], fill=lo); d.rectangle([11, 34, 21, 34], fill=dk); d.rectangle([20, 34, 21, 36], fill=dk)
+    block(13, 37, 19, 52)                                         # the shaft, a band
+    d.rectangle([12, 43, 20, 45], fill=g); d.rectangle([12, 43, 20, 43], fill=hi); d.rectangle([12, 45, 20, 45], fill=dk)
+    block(9, 53, 23, 56)
+    block(6, 57, 26, 61)
     for x, y in ((7, 16), (9, 15), (11, 14), (21, 32), (22, 31), (8, 58), (10, 57), (12, 58), (20, 54), (14, 48), (13, 50), (5, 17)):
-        d.point((x, y), fill=rgb('6a9c59'))                       # moss
+        d.point((x, y), fill=G_MOSS)                              # moss
     for x, y in ((10, 16), (9, 57), (13, 49)):
-        d.point((x, y), fill=rgb('4f8250'))
-    outline(im)
-    return grounded(im, ellipses=[(3, 57, 29, 63)], a=60)
+        d.point((x, y), fill=G_MOSS_LO)
+    outline(im, NAVY)
+    g_shadow(im, [(62, 27, 29), (63, 7, 28)])
+    return im
 
 
 def ox_statue():
     """The shrine's bronze ox, lying on a granite block, its head rubbed bright."""
     im, d = canvas(2, 2)                 # 64 x 64
-    b, hi, lo = BRONZE, BRONZE_HI, BRONZE_LO
-    dk = rgb('3a2c22')
-    shine, glint = rgb('b98a50'), rgb('e8c080')
-    # the plinth
-    bar(d, 4, 44, 59, 60, GRAN, GRAN_HI, GRAN_DK)
-    d.rectangle([2, 42, 61, 45], fill=GRAN_HI); d.line([(2, 45), (61, 45)], fill=GRAN_LO)
-    d.rectangle([50, 46, 59, 60], fill=GRAN_LO)
-    d.rectangle([22, 49, 42, 56], fill=rgb('3a3a44')); d.rectangle([22, 49, 42, 56], outline=GRAN_DK)
-    plum_crest(d, 32, 52, rgb('f0d98c'), 1)
+    px = im.load()
+
+    def mound(cx, cy, rx, ry, ramp, lit=(-0.5, -0.7), dither=True):
+        """A rounded mass, lit from the upper left down a ramp of four."""
+        for y in range(cy - ry, cy + ry + 1):
+            for x in range(cx - rx, cx + rx + 1):
+                u, v = (x - cx) / rx, (y - cy) / ry
+                if u * u + v * v > 1:
+                    continue
+                t = u * lit[0] + v * lit[1]
+                k = 0 if t > 0.62 else 1 if t > 0.05 else 2 if t > -0.55 else 3
+                if dither and k in (1, 2) and abs(t - (0.05, -0.55)[k - 1]) < 0.05 and (x + y) % 2:
+                    k += 1
+                px[x, y] = ramp[k]
+
+    # the plinth, as the pack's statue slabs: its top seen from above, a lit lip, a shaded face
+    d.rectangle([2, 42, 61, 46], fill=G_STONE); d.rectangle([2, 42, 61, 42], fill=G_STONE_HI)
+    d.rectangle([2, 46, 61, 46], fill=G_PAPER)
+    d.rectangle([4, 47, 59, 60], fill=G_STONE_LO); d.rectangle([4, 47, 59, 47], fill=G_STONE_DK)
+    d.rectangle([4, 57, 59, 60], fill=G_STONE_DK); g_dither(d, 4, 59, 56, G_STONE_DK)
+    d.rectangle([52, 47, 59, 60], fill=G_STONE_DK); d.rectangle([57, 47, 59, 60], fill=G_IRON)
+    d.rectangle([22, 49, 42, 56], fill=G_IRON)
+    d.rectangle([23, 50, 41, 55], fill=rgb('2c2d51')); d.rectangle([23, 50, 41, 50], fill=rgb('2a3151'))
+    g_crest(d, 32, 53, G_LAMP)
     # the body: a long mound, the rump to the east
-    d.ellipse([16, 20, 60, 44], fill=b)
-    d.ellipse([18, 20, 54, 36], fill=hi); d.ellipse([20, 23, 60, 44], fill=b)
-    d.chord([16, 20, 60, 44], 10, 150, fill=lo)
-    d.ellipse([42, 22, 60, 42], fill=b); d.chord([42, 22, 60, 42], 330, 120, fill=lo)       # the haunch
-    d.arc([42, 22, 60, 42], 180, 290, fill=hi)
-    d.line([(58, 30), (61, 38)], fill=lo, width=2); d.rectangle([60, 38, 62, 41], fill=dk)   # the tail
-    # folded legs
-    d.rectangle([20, 38, 34, 43], fill=lo); d.rectangle([18, 40, 24, 43], fill=dk)
-    d.rectangle([44, 39, 56, 43], fill=lo); d.rectangle([42, 41, 47, 43], fill=dk)
-    d.line([(20, 38), (34, 38)], fill=b)
-    # the head, turned to the west: brow, muzzle, horns, an ear - polished by hands
-    d.ellipse([4, 14, 24, 34], fill=shine)
-    d.ellipse([4, 14, 16, 25], fill=glint); d.ellipse([7, 17, 24, 34], fill=shine)
-    d.chord([4, 14, 24, 34], 20, 130, fill=b)
-    d.ellipse([2, 26, 14, 36], fill=shine); d.chord([2, 26, 14, 36], 20, 160, fill=b)        # the muzzle
-    d.point((4, 31), fill=dk); d.point((8, 32), fill=dk); d.line([(4, 34), (10, 35)], fill=dk)
-    d.rectangle([11, 22, 13, 24], fill=dk); d.point((11, 22), fill=WHITE)                    # the eye
-    d.polygon([(10, 15), (5, 8), (8, 7), (14, 14)], fill=shine); d.line([(5, 8), (10, 15)], fill=glint)   # horns
-    d.polygon([(19, 14), (25, 7), (27, 9), (22, 17)], fill=b); d.line([(25, 7), (19, 14)], fill=hi)
-    d.polygon([(21, 18), (29, 16), (27, 22)], fill=b); d.line([(21, 18), (29, 16)], fill=hi)  # the ear
-    d.arc([14, 20, 30, 40], 250, 330, fill=lo)                    # the neck's fold
-    # a red-and-white bib rope round the neck
-    for k in range(7):
-        x, y = 20 + k, 30 + round(k * 1.3)
-        d.point((x, y), fill=XRED if k % 2 else WHITE); d.point((x, y + 1), fill=XRED_LO if k % 2 else PAPER_LO)
-    outline(im)
-    return grounded(im, ellipses=[(2, 54, 62, 63)], a=60)
+    B = G_BRONZE
+    mound(38, 32, 22, 12, B)
+    mound(51, 32, 9, 10, B, lit=(-0.7, -0.6))                     # the haunch
+    d.rectangle([59, 30, 60, 37], fill=B[2]); d.rectangle([60, 38, 62, 41], fill=B[3])   # the tail
+    d.rectangle([20, 38, 34, 43], fill=B[2]); d.rectangle([20, 38, 34, 38], fill=B[1])   # folded legs
+    d.rectangle([44, 39, 56, 43], fill=B[2])
+    d.rectangle([18, 40, 24, 43], fill=B[3]); d.rectangle([42, 41, 47, 43], fill=B[3])
+    for x in range(17, 58, 2):
+        if px[x, 43][3]:
+            d.point((x, 43), fill=B[3])
+    # behind the head: the far horn and an ear
+    for x0, y0, x1, y1 in ((19, 12, 22, 15), (21, 9, 24, 12), (23, 6, 25, 9)):
+        d.rectangle([x0, y0, x1, y1], fill=B[1]); d.rectangle([x0, y0, x0, y1], fill=B[0])
+    d.rectangle([21, 17, 28, 20], fill=B[1]); d.rectangle([21, 17, 28, 17], fill=B[0]); d.rectangle([21, 20, 28, 20], fill=B[2])
+    # the head, turned to the west and rubbed bright by hands
+    R = G_RUB
+    H = (R[0], R[1], R[1], R[2])
+    mound(14, 24, 10, 10, H, dither=False)
+    mound(8, 31, 6, 5, H, lit=(-0.4, -0.8), dither=False)         # the muzzle
+    for x0, y0, x1, y1 in ((8, 12, 12, 15), (6, 9, 9, 12), (5, 6, 7, 9)):   # the near horn
+        d.rectangle([x0, y0, x1, y1], fill=R[0]); d.rectangle([x1, y0, x1, y1], fill=R[1])
+    d.rectangle([11, 22, 13, 24], fill=R[3]); d.point((11, 22), fill=G_PAPER)   # the eye
+    d.point((4, 30), fill=R[3]); d.rectangle([3, 34, 9, 34], fill=R[3])
+    d.rectangle([17, 30, 22, 33], fill=R[2])                      # under the jaw
+    for k in range(8):                                            # a red-and-white rope round the neck
+        x, y = 21 + k // 2, 28 + 2 * k
+        c, lo = (G_PAPER, G_PAPER_LO) if k % 2 == 0 else (G_RED, G_RED_LO)
+        d.rectangle([x, y, x + 1, y + 1], fill=c); d.point((x + 1, y + 1), fill=lo)
+    outline(im, NAVY)
+    g_shadow(im, [(61, 60, 62), (62, 6, 62), (63, 9, 60)] + [(y, 61, 62) for y in range(48, 61)])
+    return im
 
 
 def hedge(conn):
@@ -3683,8 +3784,8 @@ PIECES = [
     # (the 24 shore pieces are appended below, from SHORE_SHAPES)
     ('fukuoka-umegae-stall_0_0', umegae_stall, (3, 3), DZ, dict(
         solid=rows(3, 1, 2), lit=[[1.5, 1.9, WARM_C, 1.2, 0.6], [1.4, 2.2, COAL_C, 0.6, 0.5]]),
-     "An umegae-mochi stall for Dazaifu's approach lane: a tiled pent over a cedar board lettered u-me "
-     'mo-chi between plum crests, a white noren of red crests, the keeper in a white kerchief, bamboo '
+     "An umegae-mochi stall for Dazaifu's approach lane: a kawara roof seen from above over a cedar board "
+     'lettered u-me mo-chi between plum crests, a white noren of red crests, the keeper in a white kerchief, bamboo '
      'steamers, and on the counter the iron griddle of round rice cakes stamped with the plum, steam '
      'rising. A stall: no door.'),
     ('fukuoka-plum-autumn_0_0', plum_autumn, (3, 3), DZ, dict(solid=rows(3, 2, 2)),
@@ -3698,8 +3799,8 @@ PIECES = [
      'An invented cafe on the approach behind the famous woven facade: under a shallow standing-seam roof '
      'of weathered bronze (not the lane\'s tile) its whole face is three layers of diagonal cedar sticks, '
      'each layer finer, darker and set further back than the last, stepping in like a tunnel to a pair of '
-     'glass doors with the lamplit room behind. Its only sign is a plain cedar board hung from the eave, '
-     'lettered CAFE: no roundel, no cup, no brand mark. The glass doors span the two middle cells.'),
+     'dark glass doors, two pendant lamps seen through them. Its only sign is a plain cedar board hung from '
+     'the eave, lettered CAFE: no roundel, no cup, no brand mark. The glass doors span the two middle cells.'),
     ('fukuoka-stone-lantern_0_0', stone_lantern, (1, 2), DZ, dict(
         solid=[[0, 1]], lit=[[0.5, 0.78, WARM_C, 0.7, 0.6]]),
      'A tall kasuga-style stone lantern for the approach: mossed granite, a jewel, a six-sided roof with '
