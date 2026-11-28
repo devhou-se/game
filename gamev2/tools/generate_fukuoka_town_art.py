@@ -193,25 +193,7 @@ def bulbs(d, pts, cols, step=1):
             d.point((x, y), fill=cols[(i // step) % len(cols)])
 
 
-XMAS_BULBS = (rgb('fff2b0'), rgb('ff6a5a'), rgb('fff2b0'), rgb('6fe08a'), rgb('fff2b0'), rgb('6fb4ff'))
 GOLD_BULBS = (rgb('fff2b0'), rgb('ffd24a'))
-
-
-def garland(d, x0, x1, y, depth=4, seed=0, lights=True):
-    """A swag of fir along an eave, with lights in it."""
-    for x in range(x0, x1 + 1):
-        t = (x - x0) % 16
-        sag = round(depth * math.sin(math.pi * t / 16))
-        for k in range(3):
-            c = FIR_HI if k == 0 and h3(x, k, seed) < 120 else (FIR_LO if k == 2 else FIR)
-            d.point((x, y + sag + k), fill=c)
-        if h3(x, 3, seed) < 40:
-            d.point((x, y + sag + 3), fill=FIR_DK)
-        if lights and (x - x0) % 4 == 1:
-            d.point((x, y + sag + 1), fill=XMAS_BULBS[((x - x0) // 4) % 6])
-        if t == 0:
-            d.rectangle([x - 1, y, x + 1, y + 2], fill=XRED)      # a red bow where it is tied
-            d.point((x, y), fill=XRED_HI)
 
 
 def person(d, x, y, coat, hat=None, hat_trim=None):
@@ -275,425 +257,534 @@ def tile_wall(d, x0, y0, x1, y1):
             d.point((x, y), fill=c)
 
 
-def clock(d, cx, cy, r):
-    d.ellipse([cx - r - 3, cy - r - 3, cx + r + 3, cy + r + 3], fill=BRZ_LO)
-    d.ellipse([cx - r - 2, cy - r - 2, cx + r + 2, cy + r + 2], fill=BRZ)
-    d.arc([cx - r - 2, cy - r - 2, cx + r + 2, cy + r + 2], 150, 280, fill=BRZ_HI)
-    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=rgb('fbf6e6'))
-    d.chord([cx - r, cy - r, cx + r, cy + r], 10, 120, fill=rgb('e9dfc6'))
-    for k in range(12):
-        a = math.radians(k * 30)
-        x, y = cx + (r - 3) * math.sin(a), cy - (r - 3) * math.cos(a)
-        if k % 3 == 0:
-            d.rectangle([round(x) - 1, round(y) - 1, round(x), round(y)], fill=CH_DK)
-        else:
-            d.point((round(x), round(y)), fill=CH)
-    d.line([(cx, cy), (cx - round(r * 0.45), cy - round(r * 0.3))], fill=CH_DK, width=2)       # ten past ten
-    d.line([(cx, cy), (cx + round(r * 0.55), cy - round(r * 0.55))], fill=CH_DK, width=1)
-    d.line([(cx, cy), (cx + 1, cy + round(r * 0.6))], fill=XRED)
-    d.rectangle([cx - 1, cy - 1, cx + 1, cy + 1], fill=BRZ_LO)
+from generate_sendai_art import pane, NEEDLE, LEAF                  # noqa: E402  (dark glass and its glare; fir; a tree)
+
+# The station front and the Christmas market (#353): the pack's colours only, the station's charcoal tile apart.
+X_SHADE = rgb('2a3151', 90)                                       # a shadow on the paving
+X_GOLD_DK, X_GOLD_LO, X_LAMP, X_LAMP_HI = (tone('gold', i) for i in range(4))      # 86624f a7843b c6a663 f3d890
+X_WHITE, X_PAPER, X_PAPER_LO = rgb('fafcfd'), rgb('e4cecc'), rgb('be9e8c')
+X_STEEL = [tone('steel', i) for i in range(6)]                    # 2a2636 47485d 575f79 848295 a4b0b5 dae2e4
+X_REDS = [tone('red', i) for i in range(4)]                       # 8a3a22 aa4d31 d16b56 e78d7b
+X_GREENS = [tone('green', i) for i in range(5)]                   # 2e4040 395050 506b6b 6c8e7f 93c297
+X_BLUES = [tone('blue', i) for i in range(6)]                     # 172459 314b8e 425faa 5a86de 7db9fa bbe9ff
+X_TIMBER, X_TIMBER_HI, X_TIMBER_LO, X_TIMBER_DK = rgb('bb8971'), rgb('d7af9e'), rgb('aa775f'), rgb('7f513b')
+X_BARK, X_BARK_LO = rgb('7f513b'), rgb('594b45')
+X_SKIN, X_HAIR, X_PINK = rgb('d7b6ab'), rgb('1b1e2a'), rgb('ff9b92')
+X_BULBS = (X_LAMP_HI, X_REDS[2], X_LAMP_HI, X_LAMP)                 # a string of lights
+
+X_STAR = {'big': ['......o......', '......o......', '.....oHo.....', '.....HHo.....', 'oooooHHooooo.', '.oHHHHHHooL..',
+                  '..oHHHooooL..', '...oHoooLL...', '...oooooLL...', '..oooLLoooL..', '..ooL...LoL..', '.oL.......LL.',
+                  '.L.........L.'],
+          'mid': ['....o....', '....o....', '...oHo...', 'oooHHoooL', '.oHHooLL.', '..oooLL..', '..ooLoL..', '.oL...LL.',
+                  '.L.....L.'],
+          'small': ['...o...', '...H...', 'ooHHooL', '.oHoLL.', '..ooL..', '.oL.LL.', '.L...L.']}
 
 
-def roof_garden(d, x0, x1, y, seed=0, torii=None):
-    """A roof garden seen over a parapet: clipped trees, some turned for
-    November, a rail; with `torii`, the little rooftop shrine's gate."""
-    cols = ((rgb('4f8250'), rgb('6fa262'), rgb('35603f')), (rgb('5a8c58'), rgb('82b472'), rgb('3c6846')),
-            (rgb('c98a3a'), rgb('eeb054'), rgb('9a5c2a')), (rgb('4f8250'), rgb('6fa262'), rgb('35603f')),
-            (rgb('b8503c'), rgb('e07a54'), rgb('8a342e')))
-    x = x0 + 5
-    i = seed
-    while x < x1 - 4:
-        rx = 5 + (i * 3 + seed) % 3
-        ry = 5 + (i * 5 + seed) % 3
-        if torii and abs(x - torii) < 12:
-            x += 9; i += 1
-            continue
-        base, hi, lo = cols[(i * 2 + seed) % 5]
-        d.rectangle([x - 1, y - 3, x, y], fill=rgb('6a4a3a'))
-        blob(d, x, y - 3 - ry, rx, ry, base, hi, lo, seed=i)
-        x += rx * 2 + 1 + (i % 2) * 3
-        i += 1
-    if torii:
-        tx = torii
-        d.rectangle([tx - 6, y - 12, tx + 6, y - 11], fill=VERM); d.line([(tx - 7, y - 13), (tx + 7, y - 13)], fill=SOOT)
-        d.line([(tx - 5, y - 8), (tx + 5, y - 8)], fill=VERM)
-        d.rectangle([tx - 5, y - 11, tx - 4, y], fill=VERM); d.rectangle([tx + 4, y - 11, tx + 5, y], fill=VERM_LO)
-        d.point((tx - 5, y - 12), fill=VERM_HI)
-    for xx in range(x0, x1 + 1, 4):                               # the rail
-        d.point((xx, y - 1), fill=STONE_LO); d.point((xx, y - 2), fill=STONE_LO)
-    d.line([(x0, y - 3), (x1, y - 3)], fill=STONE)
+def x_star(im, cx, cy, size):
+    """A hand-set gold star, its centre at (cx, cy): lit on the upper left."""
+    pic = hl.pixmap(X_STAR[size], {'o': X_LAMP, 'H': X_LAMP_HI, 'L': X_GOLD_LO})
+    hl.stamp(im, pic, cx - pic.width // 2, cy - pic.height // 2)
 
 
-def shop_goods(d, x0, y0, x1, y1, seed=0):
-    """A lit show window: shelves of goods."""
-    d.rectangle([x0, y0, x1, y1], fill=WARM)
-    d.line([(x0, y0), (x1, y0)], fill=WHITE)
-    cols = (rgb('e0503c'), rgb('3f8fd0'), rgb('5fb86a'), rgb('f08a3c'), rgb('c05a9a'), rgb('f9c22e'))
-    for j, y in enumerate(range(y0 + 6, y1 - 2, 9)):
-        d.line([(x0, y + 6), (x1, y + 6)], fill=LIT)
-        for i, x in enumerate(range(x0 + 2, x1 - 3, 5)):
-            hgt = 3 + h3(i, j, seed) % 3
-            d.rectangle([x, y + 6 - hgt, x + 2, y + 5], fill=cols[(i * 3 + j * 2 + seed) % 6])
+def x_shadow(px, x0, x1, y0, insets):
+    """The piece's shadow on the paving, a row per inset, only where nothing is drawn."""
+    for y, inset in enumerate(insets, y0):
+        for x in range(x0 + inset, x1 - inset + 1):
+            if not px[x, y][3]:
+                px[x, y] = X_SHADE
+
+
+def x_slant(d, x0, y0, x1, y1, w, c):
+    """A slanted stroke, a point at a time."""
+    steps = max(abs(x1 - x0), abs(y1 - y0), 1)
+    for n in range(steps + 1):
+        x, y = x0 + (x1 - x0) * n // steps, y0 + (y1 - y0) * n // steps
+        d.rectangle([x, y, x + w - 1, y], fill=c)
+
+
+def x_bauble(d, x, y, ramp):
+    """A 5px glass ball: (lit, base, shade)."""
+    d.rectangle([x - 1, y - 2, x + 1, y + 2], fill=ramp[1]); d.rectangle([x - 2, y - 1, x + 2, y + 1], fill=ramp[1])
+    d.rectangle([x + 1, y + 1, x + 2, y + 1], fill=ramp[2]); d.rectangle([x, y + 2, x + 1, y + 2], fill=ramp[2])
+    d.point((x - 1, y - 1), fill=ramp[0])
+
+
+X_BALLS = ((X_REDS[3], X_REDS[2], X_REDS[1]), (X_BLUES[4], X_BLUES[3], X_BLUES[2]), (X_LAMP_HI, X_LAMP, X_GOLD_LO),
+           (X_WHITE, X_PAPER, X_PAPER_LO), (X_WHITE, X_PINK, X_REDS[3]))
+
+
+def x_bow(d, x, y):
+    """A red bow, 11 x 7, its knot at (x, y)."""
+    d.rectangle([x - 5, y - 2, x - 2, y + 2], fill=X_REDS[2]); d.rectangle([x - 5, y - 2, x - 2, y - 2], fill=X_REDS[3])
+    d.rectangle([x + 2, y - 2, x + 5, y + 2], fill=X_REDS[1]); d.rectangle([x + 2, y + 2, x + 5, y + 2], fill=X_REDS[0])
+    d.rectangle([x - 2, y - 1, x + 2, y + 1], fill=X_REDS[2])
+    d.rectangle([x - 1, y - 1, x + 1, y + 1], fill=X_REDS[3]); d.point((x + 1, y + 1), fill=X_REDS[1])
+    d.rectangle([x - 2, y + 2, x - 2, y + 4], fill=X_REDS[1]); d.rectangle([x + 2, y + 2, x + 2, y + 4], fill=X_REDS[0])
+
+
+def x_garland(d, x0, x1, y, depth=3, seed=0):
+    """A swag of fir along an eave: ragged, lit along its top, lights in it, a red bow where it is tied."""
+    for x in range(x0, x1 + 1):
+        t = (x - x0) % 16
+        sag = round(depth * math.sin(math.pi * t / 16))
+        for k in range(3):
+            c = X_GREENS[4] if k == 0 and h3(x, k, seed) < 110 else (X_GREENS[1] if k == 2 else X_GREENS[3 if k == 0 else 2])
+            d.point((x, y + sag + k), fill=c)
+        if h3(x, 3, seed) < 60:
+            d.point((x, y + sag + 3), fill=X_GREENS[1])
+        if (x - x0) % 4 == 1:
+            d.point((x, y + sag + 1), fill=X_BULBS[((x - x0) // 4) % 4])
+    for x in range(x0, x1 + 1, 16):
+        d.rectangle([x - 1, y, x + 1, y + 2], fill=X_REDS[2]); d.point((x - 1, y), fill=X_REDS[3])
+        d.point((x + 1, y + 2), fill=X_REDS[1])
+
+
+def x_keeper(d, x, y, coat, hat, trim=None):
+    """A keeper behind the counter: head and shoulders, 9px wide, at (x, y). coat and hat are (base, shade)."""
+    d.rectangle([x + 1, y + 9, x + 9, y + 18], fill=coat[0]); d.rectangle([x + 8, y + 9, x + 9, y + 18], fill=coat[1])
+    d.rectangle([x + 2, y + 2, x + 8, y + 9], fill=X_SKIN)
+    d.rectangle([x + 2, y, x + 8, y + 2], fill=hat[0]); d.rectangle([x + 7, y, x + 8, y + 2], fill=hat[1])
+    if trim:
+        d.rectangle([x + 1, y + 3, x + 9, y + 3], fill=trim)
+    d.point((x + 4, y + 6), fill=X_HAIR); d.point((x + 7, y + 6), fill=X_HAIR)
 
 
 def louvre_skin(d, x0, y0, x1, y1):
-    """Hakata Station's skin: a continuous screen of dark vertical fins over
-    the glass, banded at each floor, lamplight showing between the fins in
-    places. No windows as such."""
+    """The fins in the charcoal tile's own tones; the string at each floor and the lamplight between the fins
+    in the pack's dim gold."""
     for y in range(y0, y1 + 1):
         v = (y - y0) % 18
         for x in range(x0, x1 + 1):
             u = (x - x0) % 4
             bay, flo = (x - x0) // 24, (y - y0) // 18
             if v == 17:
-                c = CH_DK                                         # the floor band's shadow
+                c = CH_DK
             elif v == 0:
-                c = BRZ_LO if (x - x0) % 24 < 23 else CH_DK       # a bronze string at each floor
+                c = X_GOLD_DK if (x - x0) % 24 < 23 else CH_DK
             elif u == 0:
-                c = CH_HI if v < 9 else rgb('6c6876')             # a fin's lit arris
+                c = CH_HI if v < 9 else CH
             elif u == 1:
-                c = CH
-            else:                                                 # the gap between two fins
+                c = CH if v < 9 else CH_LO
+            else:
                 lit = h3(bay, flo, 21) < 50
-                c = (rgb('a8843c') if u == 2 else rgb('5e4c34')) if lit and 2 < v < 16 else CH_DK
+                c = (X_GOLD_LO if u == 2 else X_GOLD_DK) if lit and 2 < v < 16 else CH_DK
             d.point((x, y), fill=c)
 
 
-def garden_tree(d, x, y, r, k, seed=0):
-    cols = ((rgb('4f8250'), rgb('6fa262'), rgb('35603f')), (rgb('5a8c58'), rgb('82b472'), rgb('3c6846')),
-            (rgb('c98a3a'), rgb('eeb054'), rgb('9a5c2a')), (rgb('456f4c'), rgb('629658'), rgb('2f5440')),
-            (rgb('b8503c'), rgb('e07a54'), rgb('8a342e')))
-    base, hi, lo = cols[k % 5]
-    d.rectangle([x - 1, y - 4, x, y], fill=rgb('6a4a3a'))
-    blob(d, x, y - 3 - r, r, r, base, hi, lo, seed=seed)
+CLOCK_MARKS = ((0, -18), (9, -16), (16, -9), (18, 0), (16, 9), (9, 16), (0, 18), (-9, 16), (-16, 9), (-18, 0),
+               (-16, -9), (-9, -16))
+
+
+def clock(d, px, cx, cy, r):
+    """The big clock, a pixel at a time: a dim gold ring lit on the upper left, a white face shaded on the lower right."""
+    for y in range(cy - r - 6, cy + r + 7):
+        for x in range(cx - r - 6, cx + r + 7):
+            dx, dy = x - cx, y - cy
+            q = dx * dx + dy * dy
+            if q > (r + 6) * (r + 6):
+                continue
+            if q > (r + 3) * (r + 3) + 3:
+                c = CH_DK                                         # the recess it sits in
+            elif q > (r + 2) * (r + 2):
+                c = X_GOLD_DK
+            elif q > r * r:
+                c = X_LAMP_HI if dx + dy < -24 else (X_LAMP if dx + dy < 0 else X_GOLD_LO)
+            elif q > (r - 1) * (r - 1) and dx + dy < 0:
+                c = X_PAPER_LO                                    # the ring's shadow on the face
+            elif dx + dy > 12 or (dx + dy == 12 and (x + y) % 2) or (dx + dy == 11 and x % 2):
+                c = X_PAPER
+            else:
+                c = X_WHITE
+            px[x, y] = c
+    for k, (dx, dy) in enumerate(CLOCK_MARKS):
+        if k % 3 == 0:
+            d.rectangle([cx + dx - 1, cy + dy - 1, cx + dx, cy + dy], fill=X_STEEL[0])
+        else:
+            d.point((cx + dx, cy + dy), fill=X_STEEL[2])
+    x_slant(d, cx - 10, cy - 7, cx, cy, 2, X_STEEL[0])           # ten past ten
+    x_slant(d, cx, cy, cx + 11, cy - 11, 1, X_STEEL[0])
+    x_slant(d, cx, cy, cx + 1, cy + 12, 1, X_REDS[1])
+    d.rectangle([cx - 1, cy - 1, cx + 1, cy + 1], fill=X_GOLD_DK); d.point((cx, cy), fill=X_LAMP)
+
+
+ST_GINKGO = [rgb(c) for c in ('f3d890', 'c6a663', 'a7843b', '83af6f', '508582', '3c396d')]        # a tree turned gold
+ST_MAPLE = [rgb(c) for c in ('e78d7b', 'd16b56', 'aa4d31', '8a3a22', '508582', '3c396d')]         # turned red
+ST_BACK = ((12, 6), (40, 7), (66, 6), (90, 7), (116, 6), (168, 6), (192, 7), (262, 6), (280, 5))  # (x, radius)
+ST_FRONT = ((25, 9, LEAF), (54, 8, ST_GINKGO), (79, 9, LEAF), (104, 8, ST_MAPLE), (180, 9, LEAF), (204, 8, ST_GINKGO),
+            (272, 8, ST_MAPLE))
+ST_COLUMNS = (2, 48, 94, 190, 236, 282)
+ST_GOODS = (X_REDS[2], X_BLUES[3], X_GREENS[3], X_LAMP, X_REDS[3], X_PAPER)
 
 
 def hakata_station():
-    """Hakata Station: ONE long flat front. A dark louvred skin with the big
-    clock set straight on it, a plain attic band lettered on the tile, a deep
-    glass canopy on columns with the illumination curtain hanging from its
-    edge, and the roof garden with its shrine above."""
     im, d = canvas(9, 6)                 # 288 x 192
-    # ---- the roof garden: big clipped trees, a pergola, the rooftop shrine and its torii ----
-    for i, (x, r, k) in enumerate(((12, 6, 3), (40, 7, 0), (66, 6, 3), (90, 7, 1), (116, 6, 0), (168, 6, 3),
-                                   (192, 7, 0), (262, 6, 1), (280, 5, 3))):
-        garden_tree(d, x, 27, r, k, i + 20)                       # the back row
-    for i, (x, r, k) in enumerate(((25, 9, 0), (54, 8, 2), (79, 9, 1), (104, 8, 4), (180, 9, 1), (204, 8, 2),
-                                   (272, 8, 4))):
-        garden_tree(d, x, 30, r, k, i)
+    px = im.load()
+    # ---- the roof garden: clipped trees in ragged clumps, a pergola, the rooftop shrine and its torii ----
+    for i, (x, r) in enumerate(ST_BACK):
+        d.rectangle([x - 1, 23, x, 27], fill=X_BARK)
+        foliage(im, [(x, 24 - r, r, r)], LEAF, 20 + i)
+    for i, (x, r, ramp) in enumerate(ST_FRONT):
+        d.rectangle([x - 1, 26, x, 30], fill=X_BARK)
+        foliage(im, [(x + 3, 26 - r, r - 2, r - 2), (x - 2, 27 - r, r, r - 1)], ramp, i)
     for x in (130, 143, 156):                                     # a pergola over the middle, wisteria gone gold
-        bar(d, x, 14, x + 1, 30, rgb('f3ead2'), WHITE, STONE_LO)
-    d.rectangle([126, 12, 161, 14], fill=rgb('f3ead2')); d.line([(126, 14), (161, 14)], fill=STONE_LO)
+        d.rectangle([x, 14, x + 1, 30], fill=X_PAPER); d.rectangle([x + 1, 14, x + 1, 30], fill=X_PAPER_LO)
+    d.rectangle([126, 12, 161, 14], fill=X_PAPER); d.rectangle([126, 12, 161, 12], fill=X_WHITE)
+    d.rectangle([126, 14, 161, 14], fill=X_PAPER_LO)
     for x in range(127, 161, 2):
-        d.point((x, 15 + h3(x, 1, 5) % 3), fill=rgb('d9a83c') if x % 4 else rgb('8fae5a'))
-        d.point((x, 11), fill=rgb('8fae5a') if x % 6 else rgb('d9a83c'))
-    # the shrine: a small cypress hall with a copper roof, the vermilion torii before it
-    d.rectangle([243, 16, 255, 30], fill=CEDAR); d.line([(243, 16), (243, 30)], fill=CEDAR_HI)
-    d.rectangle([247, 21, 251, 30], fill=DWOOD_DK)
-    d.polygon([(238, 17), (247, 8), (251, 8), (260, 17)], fill=rgb('5f9a8c'))
-    d.line([(238, 17), (247, 8)], fill=rgb('9ad0bc')); d.line([(238, 17), (260, 17)], fill=rgb('3a6a62'))
-    d.rectangle([246, 6, 252, 8], fill=rgb('3a6a62')); d.point((249, 5), fill=GOLD)
+        d.point((x, 15 + h3(x, 1, 5) % 3), fill=X_LAMP if x % 4 else X_GREENS[3])
+        d.point((x, 11), fill=X_GREENS[3] if x % 6 else X_LAMP)
+    # the shrine: a small cypress hall under a copper roof seen from above, the vermilion torii before it
+    d.rectangle([243, 17, 255, 30], fill=X_PAPER_LO); d.rectangle([243, 17, 243, 30], fill=X_PAPER)
+    d.rectangle([254, 17, 255, 30], fill=X_GOLD_DK); d.rectangle([247, 21, 251, 30], fill=X_STEEL[0])
+    for y in range(7, 18):
+        half = 4 + (y - 7)
+        for x in range(249 - half, 249 + half + 1):
+            c = X_GREENS[3] if x < 249 else X_GREENS[2]
+            if (y - 7) % 3 == 2:
+                c = X_GREENS[2] if x < 249 else X_GREENS[1]
+            if y == 17:
+                c = X_GREENS[1]
+            px[x, y] = c
+        px[249 - half, y] = X_GREENS[4]
+    d.rectangle([246, 5, 252, 6], fill=X_GREENS[1]); d.rectangle([246, 5, 252, 5], fill=X_GREENS[4])
+    d.point((249, 4), fill=X_LAMP)
     tx = 226
-    d.rectangle([tx - 12, 6, tx + 12, 8], fill=SOOT); d.line([(tx - 12, 6), (tx + 12, 6)], fill=rgb('5a5662'))
-    d.rectangle([tx - 11, 9, tx + 11, 11], fill=VERM); d.line([(tx - 11, 9), (tx + 11, 9)], fill=VERM_HI)
-    d.rectangle([tx - 9, 16, tx + 9, 17], fill=VERM); d.rectangle([tx - 1, 12, tx + 1, 15], fill=SOOT)
-    bar(d, tx - 8, 12, tx - 6, 30, VERM, VERM_HI, VERM_LO); bar(d, tx + 6, 12, tx + 8, 30, VERM, VERM_HI, VERM_LO)
+    d.rectangle([tx - 12, 6, tx + 12, 8], fill=X_STEEL[0]); d.rectangle([tx - 12, 6, tx + 12, 6], fill=X_STEEL[2])
+    d.rectangle([tx - 11, 9, tx + 11, 11], fill=X_REDS[1]); d.rectangle([tx - 11, 9, tx + 11, 9], fill=X_REDS[2])
+    d.rectangle([tx - 9, 16, tx + 9, 17], fill=X_REDS[1]); d.rectangle([tx - 1, 12, tx + 1, 15], fill=X_STEEL[0])
+    for x0 in (tx - 8, tx + 6):
+        d.rectangle([x0, 12, x0 + 2, 30], fill=X_REDS[1]); d.rectangle([x0, 12, x0, 30], fill=X_REDS[2])
+        d.rectangle([x0 + 2, 12, x0 + 2, 30], fill=X_REDS[0])
     # the parapet, a low hedge behind its rail
-    d.rectangle([4, 26, 283, 28], fill=rgb('456f4c'))
+    d.rectangle([4, 26, 283, 28], fill=X_GREENS[2])
     for x in range(4, 284):
         if h3(x, 2, 7) < 90:
-            d.point((x, 26), fill=rgb('6fa262'))
-    d.rectangle([2, 29, 285, 35], fill=STONE); d.line([(2, 29), (285, 29)], fill=WHITE)
-    d.line([(2, 35), (285, 35)], fill=STONE_LO)
+            d.point((x, 26), fill=X_GREENS[3])
+        if h3(x, 5, 7) < 60:
+            d.point((x, 28), fill=X_GREENS[1])
+    d.rectangle([2, 29, 285, 35], fill=X_STEEL[4]); d.rectangle([2, 29, 285, 29], fill=X_STEEL[5])
+    d.rectangle([2, 33, 285, 34], fill=X_STEEL[3]); d.rectangle([2, 35, 285, 35], fill=X_STEEL[2])
+    for x in range(2, 286):
+        if x % 2:
+            px[x, 32] = X_STEEL[3]
     for x in range(4, 285, 6):
-        d.line([(x, 24), (x, 28)], fill=STONE_LO)
-    d.line([(4, 24), (283, 24)], fill=STONE)
+        d.rectangle([x, 24, x, 28], fill=X_STEEL[3])
+    d.rectangle([4, 24, 283, 24], fill=X_STEEL[4])
     # ---- the front: a plain attic band of charcoal tile, the louvred skin under it -------------
     tile_wall(d, 4, 36, 283, 57)
     louvre_skin(d, 4, 58, 283, 113)
-    d.line([(4, 36), (4, 113)], fill=CH_HI); d.rectangle([281, 36, 283, 113], fill=CH_LO)
-    d.line([(4, 57), (283, 57)], fill=CH_DK)
-    # the name, set on the tile itself in bronze letters: roman to the west, kana to the east
-    text(d, 'HAKATA', 23, 41, BRZ_LO, 2); text(d, 'HAKATA', 22, 40, rgb('f3e2b4'), 2)
-    kana(d, ['ha', 'ka', 'ta'], 207, 41, BRZ_LO, 2); kana(d, ['ha', 'ka', 'ta'], 206, 40, rgb('f3e2b4'), 2)
-    # the big clock, straight on the skin
-    d.ellipse([118, 43, 172, 97], fill=CH_DK)
-    clock(d, 144, 69, 21)
+    d.rectangle([4, 36, 4, 113], fill=CH_HI); d.rectangle([281, 36, 283, 113], fill=CH_LO)
+    d.rectangle([4, 57, 283, 57], fill=CH_DK)
+    text(d, 'HAKATA', 23, 41, CH_DK, 2); text(d, 'HAKATA', 22, 40, X_LAMP_HI, 2)
+    kana(d, ['ha', 'ka', 'ta'], 207, 41, CH_DK, 2); kana(d, ['ha', 'ka', 'ta'], 206, 40, X_LAMP_HI, 2)
+    clock(d, px, 144, 69, 21)
     # ---- the glass canopy: a real roof, a cell deep, seen from above and in front ----------------
     for y in range(114, 141):
-        t = (y - 114) / 26
-        xa, xb = round(8 - 7 * t), round(279 + 7 * t)
+        e = 7 * (y - 114) // 26
+        xa, xb = 8 - e, 279 + e
         for x in range(xa, xb + 1):
             if x in (xa, xb):
-                c = WHITE
+                c = X_WHITE
             elif y in (114, 123, 132):
-                c = rgb('eef6fb')
+                c = X_STEEL[5]
             else:
-                sheen = (x * 2 + y * 3) % 46 < 9
-                c = rgb('cfe8f8') if sheen else (rgb('9cc4e4') if t > 0.55 else rgb('86b0d6'))
-                if (x + y) % 2 == 0 and t < 0.3:
-                    c = rgb('6f8eb4')                             # the skin's dark showing through at the top
-            d.point((x, y), fill=c)
+                c = X_BLUES[2] if y < 118 else (X_BLUES[3] if y < 127 else X_BLUES[4])
+                if y in (118, 127) and (x + y) % 2:
+                    c = X_BLUES[2] if y == 118 else X_BLUES[3]
+                if (x + 2 * (140 - y)) % 46 < 7 and y > 115:
+                    c = X_BLUES[5] if y >= 127 else X_BLUES[4]    # the sky's glare, slanting up to the right
+            px[x, y] = c
     for i in range(-11, 12):                                      # the glazing bars fan out toward the eave
-        d.line([(144 + round(i * 135 / 12), 114), (144 + round(i * 142 / 12), 140)], fill=WHITE)
-    d.rectangle([0, 141, 287, 144], fill=WHITE); d.line([(0, 144), (287, 144)], fill=STONE)
-    d.line([(0, 145), (287, 145)], fill=STONE_DK)
+        for y in range(114, 141):
+            off = (abs(i) * (135 * 26 + 7 * (y - 114)) + 156) // 312
+            px[144 + (off if i > 0 else -off), y] = X_WHITE
+    d.rectangle([0, 141, 287, 143], fill=X_WHITE); d.rectangle([0, 143, 287, 143], fill=X_STEEL[5])
+    d.rectangle([0, 144, 287, 144], fill=X_STEEL[4]); d.rectangle([0, 145, 287, 145], fill=X_STEEL[1])
     # ---- under the canopy, in its shade: shops, three pairs of doors ---------------------------
     d.rectangle([4, 146, 283, 185], fill=CH_DK)
-    d.rectangle([4, 146, 283, 149], fill=rgb('1f1d26'))
+    d.rectangle([4, 146, 283, 149], fill=X_STEEL[0])
     for k, (x0, x1) in enumerate(((10, 44), (56, 90), (198, 232), (244, 278))):
-        shop_goods(d, x0, 154, x1, 179, seed=k)
-        d.rectangle([x0 - 1, 153, x1 + 1, 180], outline=STONE_DK)
-        d.rectangle([x0, 180, x1, 185], fill=CH); d.line([(x0, 180), (x1, 180)], fill=CH_HI)
-    d.rectangle([100, 150, 187, 156], fill=AMBER); d.line([(100, 150), (187, 150)], fill=WARM)   # the lit door header
-    d.line([(100, 156), (187, 156)], fill=BRZ_LO)
+        d.rectangle([x0 - 1, 153, x1 + 1, 180], fill=X_STEEL[1])
+        pane(d, x0, 154, x1, 179)
+        d.rectangle([x0, 156, x1, 157], fill=X_LAMP); d.rectangle([x0 + 2, 156, x1 - 2, 156], fill=X_LAMP_HI)   # its lamp
+        for j, y in enumerate((167, 177)):                        # two shelves of goods behind the glass
+            d.rectangle([x0, y, x1, y], fill=X_STEEL[2])
+            for i, x in enumerate(range(x0 + 2, x1 - 3, 5)):
+                hgt = 3 + h3(i, j, k) % 3
+                d.rectangle([x, y - hgt, x + 2, y - 1], fill=ST_GOODS[(i * 3 + j * 2 + k) % 6])
+        d.rectangle([x0, 180, x1, 185], fill=CH); d.rectangle([x0, 180, x1, 180], fill=CH_HI)
+    d.rectangle([100, 150, 187, 156], fill=X_LAMP); d.rectangle([100, 150, 187, 150], fill=X_LAMP_HI)   # the door header
+    d.rectangle([100, 155, 187, 155], fill=X_GOLD_LO); d.rectangle([100, 156, 187, 156], fill=X_GOLD_DK)
     for k in range(7):                                            # a departures strip
-        d.rectangle([108 + k * 11, 152, 113 + k * 11, 153], fill=NAVY)
-    for x0 in (101, 130, 159):
-        glass_door(d, x0, 158, x0 + 27, 185, frame=STONE_DK)
-        d.rectangle([x0 + 1, 159, x0 + 26, 161], fill=rgb('6583bd'))
-    # the columns at the canopy's edge, each with a little splayed head
-    for x in (2, 48, 94, 190, 236, 282):
-        bar(d, x, 146, x + 3, 185, WHITE, None, STONE)
-        d.line([(x - 2, 146), (x + 5, 146)], fill=WHITE); d.line([(x - 1, 147), (x + 4, 147)], fill=STONE)
+        d.rectangle([108 + k * 11, 152, 113 + k * 11, 153], fill=rgb('2c2d51'))
+    for x0 in (101, 130, 159):                                    # a pair of sliding doors: dark glass, a steel frame
+        d.rectangle([x0, 158, x0 + 27, 185], fill=X_STEEL[1])
+        pane(d, x0 + 1, 159, x0 + 12, 185, 14); pane(d, x0 + 15, 159, x0 + 26, 185, 14)
+        d.rectangle([x0 + 13, 159, x0 + 13, 185], fill=X_STEEL[2])
+        d.point((x0 + 11, 172), fill=X_STEEL[5]); d.point((x0 + 16, 172), fill=X_STEEL[5])
+    for x in ST_COLUMNS:                                          # the columns at the canopy's edge
+        d.rectangle([x, 146, x + 3, 185], fill=X_WHITE); d.rectangle([x + 2, 146, x + 3, 185], fill=X_STEEL[4])
+        d.rectangle([x + 3, 148, x + 3, 185], fill=X_STEEL[3])
+        d.rectangle([x - 2, 146, x + 5, 146], fill=X_WHITE); d.rectangle([x - 1, 147, x + 4, 147], fill=X_STEEL[4])
     # the illumination curtain: strings of lights hanging from the canopy's edge, in swags
     for x in range(8, 282, 2):
-        if any(abs(x - c - 1) < 4 for c in (2, 48, 94, 190, 236, 282)):
+        if any(abs(x - c - 1) < 4 for c in ST_COLUMNS):
             continue
         ln = 5 + round(4 * (1 + math.cos((x - 25) * math.pi / 23)))
         if 98 < x < 190:
             ln = 4 + (x // 2) % 2                                 # kept short over the doors
         for k in range(ln):
-            c = (rgb('fffbe6'), rgb('ffd24a'), rgb('fff2b0'))[(x // 2 + k) % 3]
             if (k + x // 2) % 2 == 0 or k == ln - 1:
-                d.point((x, 146 + k), fill=c)
-    footing(d, 0, 287, 186, 4, STONE_LO, WHITE)
+                px[x, 146 + k] = (X_WHITE, X_LAMP, X_LAMP_HI)[(x // 2 + k) % 3]
+    d.rectangle([0, 186, 287, 189], fill=X_STEEL[3]); d.rectangle([0, 186, 287, 186], fill=X_STEEL[5])
+    d.rectangle([0, 189, 287, 189], fill=X_STEEL[2])
     for x in range(98, 190, 4):                                   # a tactile strip to the doors
-        d.point((x, 188), fill=AMBER)
-    outline(im)
+        d.point((x, 188), fill=X_LAMP)
+    outline(im, NAVY)
+    x_shadow(px, 2, 287, 191, (0,))
     return im
+
+
+# ==============================================================================
+# The Christmas market
+# ==============================================================================
+HUT_ROOF = {'wine': X_REDS, 'wurst': X_GREENS[:4], 'gifts': X_BLUES[:4]}
+HUT_LABEL = {'wine': 'WINE', 'wurst': 'WURST', 'gifts': 'XMAS'}
 
 
 def hut(kind):
-    """A Christmas-market hut: a timber cabin, its gable to the street, a fir
-    garland with lights under the eaves, a star, a lit counter."""
+    """A Christmas-market hut: a timber cabin, its gable to the street. The roof is seen from above and in
+    front: two shingled slopes off a ridge, the west one lit."""
     im, d = canvas(3, 3)                 # 96 x 96
-    roofc, roof_hi, roof_lo = {'wine': (XRED, XRED_HI, XRED_LO), 'wurst': (FIR, FIR_HI, FIR_DK),
-                               'gifts': (rgb('3d5a8c'), rgb('5f82b8'), rgb('2a3f66'))}[kind]
-    pal = (HONEY, HONEY_HI, HONEY_LO, HONEY_DK)
-    # the gable wall and the body
-    for y in range(14, 44):
-        half = round((y - 10) * 46 / 34)
-        for x in range(48 - half, 48 + half + 1):
-            u = (x - 2) % 6
-            d.point((x, y), fill=HONEY_DK if u == 5 else (HONEY_HI if u == 0 else (HONEY if x < 64 else HONEY_LO)))
-    planks(d, 8, 44, 87, 90, pal, 6, seed=1)
-    d.rectangle([82, 44, 87, 90], fill=HONEY_LO)
-    for x in (8, 84):
-        bar(d, x, 44, x + 3, 90, HONEY_LO, HONEY, HONEY_DK)
-    # the roof: two thick slopes meeting at the peak, lit on the west one
-    for k in range(9):
-        d.line([(48, 6 + k), (0, 38 + k)], fill=roof_hi if k < 2 else (roofc if k < 7 else roof_lo))
-        d.line([(48, 6 + k), (95, 38 + k)], fill=roofc if k < 2 else roof_lo)
-    for t in range(4, 44, 6):                                     # shingle laps
-        x = 48 - round(t * 48 / 34)
-        d.line([(x, 8 + t), (x - 2, 15 + t)], fill=roof_lo)
-        x = 48 + round(t * 47 / 34)
-        d.line([(x, 8 + t), (x + 2, 15 + t)], fill=SOOT)
-    # fairy lights under both slopes
-    pts = [(48 - round(t * 46 / 34), 17 + t) for t in range(2, 32, 3)] + [(48 + round(t * 46 / 34), 17 + t) for t in range(2, 32, 3)]
-    bulbs(d, pts, XMAS_BULBS)
-    # the gable's board
-    label = {'wine': 'WINE', 'wurst': 'WURST', 'gifts': 'XMAS'}[kind]
+    px = im.load()
+    roof = HUT_ROOF[kind]                # dark .. light
+    # ---- the roof: rows 4 to 40, an inverted V 18 deep; the gable wall under its verge ------------
+    for x in range(2, 94):
+        drop = abs(2 * x - 95) * 18 // 91
+        west = x < 48
+        for y in range(4 + drop, 22 + drop):
+            v, u = y - 4 - drop, (47 - x if west else x - 48)
+            course, across = u // 6, u % 6
+            if x in (46, 47):
+                c = roof[3]                                       # the ridge cap
+            elif x in (48, 49):
+                c = roof[2]
+            elif across == 5:
+                c = roof[1] if west else roof[0]                  # a course's lap
+            elif (v + course * 3) % 7 == 6:
+                c = roof[1] if west else roof[0]                  # the butts of its shingles, staggered
+            elif across == 0 and west:
+                c = roof[3]
+            else:
+                c = roof[2] if west else roof[1]
+            if v >= 16:
+                c = roof[0] if not west or v == 17 else roof[1]   # the verge board, in shade
+            px[x, y] = c
+        for y in range(22 + drop, 44):                            # the gable wall: boards, the verge's shadow on them
+            k = (x - 2) % 6
+            c = X_TIMBER_DK if k == 5 else (X_TIMBER_HI if k == 0 else (X_TIMBER if x < 64 else X_TIMBER_LO))
+            if y < 24 + drop:
+                c = X_TIMBER_DK if k == 5 else X_TIMBER_LO
+            if 8 <= x <= 87:
+                px[x, y] = c
+    for n in range(2, 44, 3):                                     # the string of lights under the verge
+        for x in (47 - n, 48 + n):
+            px[x, 23 + abs(2 * x - 95) * 18 // 91] = X_BULBS[(n // 3) % 4]
+    # ---- the body: boards, the east end turned away -------------------------------------------
+    for y in range(44, 90):
+        for x in range(8, 88):
+            k = (x - 2) % 6
+            c = X_TIMBER_DK if k == 5 else (X_TIMBER_HI if k == 0 else X_TIMBER)
+            if k not in (0, 5) and h3(x // 6, y // 3, 10) < 14:
+                c = X_TIMBER_LO
+            if x >= 82:
+                c = X_TIMBER_LO if k != 5 else X_TIMBER_DK
+            px[x, y] = c
+    for x0 in (8, 84):
+        d.rectangle([x0, 44, x0 + 3, 90], fill=X_TIMBER_LO); d.rectangle([x0, 44, x0, 90], fill=X_TIMBER)
+        d.rectangle([x0 + 3, 44, x0 + 3, 90], fill=X_TIMBER_DK)
+    # the gable's board, the star on the peak
+    label = HUT_LABEL[kind]
     w = text_w(label) + 8
-    bar(d, 48 - w // 2, 27, 48 + w // 2, 39, rgb('f3ead2'), WHITE, PAPER_LO)
-    d.rectangle([48 - w // 2, 27, 48 + w // 2, 39], outline=roof_lo)
-    ctext(d, label, 48, 30, roof_lo)
-    star(d, 48, 5, 5, rgb('ffd84a'), rgb('c8982c'))
-    d.point((48, 5), fill=WHITE)
-    # the counter: a lit opening, the keeper, the goods
-    d.rectangle([13, 49, 82, 73], fill=rgb('4a2f2a'))
-    d.rectangle([14, 50, 81, 72], fill=rgb('5c3a30'))
-    d.rectangle([14, 50, 81, 52], fill=WARM)
+    d.rectangle([48 - w // 2, 30, 48 + w // 2, 42], fill=roof[0])
+    d.rectangle([49 - w // 2, 31, 47 + w // 2, 41], fill=X_PAPER)
+    d.rectangle([49 - w // 2, 31, 47 + w // 2, 31], fill=X_WHITE); d.rectangle([49 - w // 2, 41, 47 + w // 2, 41], fill=X_PAPER_LO)
+    ctext(d, label, 48, 33, roof[0])
+    x_star(im, 48, 20, 'mid')
+    # ---- the serving window: dark glass with its glare behind the keeper and the goods, a lamp row ----
+    d.rectangle([13, 49, 82, 73], fill=X_TIMBER_DK)
+    pane(d, 14, 50, 81, 72, 13)
+    d.rectangle([14, 50, 81, 51], fill=X_LAMP); d.rectangle([16, 50, 79, 50], fill=X_LAMP_HI)
+    d.rectangle([14, 52, 81, 52], fill=X_GOLD_LO)
     if kind == 'wine':
-        person(d, 54, 54, XRED, XRED, WHITE)
-        d.rectangle([20, 58, 34, 72], fill=rgb('c9793f')); d.rectangle([22, 55, 32, 58], fill=rgb('96502e'))    # the copper urn
-        d.line([(20, 58), (20, 72)], fill=rgb('f4bd7c')); d.rectangle([33, 64, 37, 65], fill=rgb('96502e'))
-        d.ellipse([24, 61, 30, 67], fill=rgb('f4bd7c'))
+        x_keeper(d, 54, 54, (X_REDS[2], X_REDS[1]), (X_REDS[2], X_REDS[1]), X_WHITE)
+        d.rectangle([20, 58, 34, 72], fill=X_LAMP); d.rectangle([22, 55, 32, 57], fill=X_GOLD_LO)    # the brass urn
+        d.rectangle([20, 58, 21, 72], fill=X_LAMP_HI); d.rectangle([32, 58, 34, 72], fill=X_GOLD_LO)
+        d.rectangle([35, 64, 37, 65], fill=X_GOLD_LO)
+        d.rectangle([25, 62, 29, 66], fill=X_LAMP_HI); d.rectangle([28, 65, 29, 66], fill=X_LAMP)
         for k, x in enumerate((40, 46, 68, 74)):                  # mugs
-            d.rectangle([x, 66, x + 3, 71], fill=XRED if k % 2 == 0 else WHITE)
-            d.point((x + 4, 68), fill=XRED if k % 2 == 0 else WHITE)
-            d.line([(x, 66), (x + 3, 66)], fill=rgb('6a2030'))
+            c = (X_REDS[2], X_REDS[1]) if k % 2 == 0 else (X_WHITE, X_PAPER)
+            d.rectangle([x, 66, x + 3, 71], fill=c[0]); d.rectangle([x + 3, 67, x + 3, 71], fill=c[1])
+            d.point((x + 4, 68), fill=c[1]); d.rectangle([x, 66, x + 3, 66], fill=X_REDS[0])
         for x in (16, 78):                                        # bottles on the back shelf
-            d.rectangle([x, 56, x + 2, 64], fill=FIR_DK); d.point((x + 1, 55), fill=FIR_DK)
+            d.rectangle([x, 56, x + 2, 64], fill=X_GREENS[2]); d.point((x + 1, 55), fill=X_GREENS[2])
+            d.rectangle([x, 56, x, 64], fill=X_GREENS[3]); d.rectangle([x, 60, x + 2, 61], fill=X_PAPER)
     elif kind == 'wurst':
-        person(d, 22, 54, WHITE, WHITE, None)
-        d.rectangle([38, 66, 78, 72], fill=SOOT)                  # the grill
+        x_keeper(d, 22, 54, (X_WHITE, X_PAPER), (X_WHITE, X_PAPER))
+        d.rectangle([38, 66, 78, 72], fill=X_HAIR)                # the grill
         for x in range(39, 78, 2):
-            d.point((x, 71), fill=rgb('f0903a') if (x // 2) % 3 else rgb('d9482e'))
-        d.line([(38, 66), (78, 66)], fill=STONE_DK)
+            d.point((x, 71), fill=X_LAMP if (x // 2) % 3 else X_REDS[2])
+        d.rectangle([38, 66, 78, 66], fill=rgb('4b6396'))
         for x in (41, 49, 57, 65, 72):                            # sausages on it
-            d.rectangle([x, 64, x + 5, 65], fill=rgb('b5583a')); d.point((x + 1, 64), fill=rgb('e08a5a'))
+            d.rectangle([x, 64, x + 5, 65], fill=X_REDS[1]); d.point((x + 1, 64), fill=X_REDS[3])
         for x in range(40, 80, 7):                                # strings of them hung above
-            d.line([(x, 53), (x, 59)], fill=rgb('a04a34')); d.line([(x + 1, 53), (x + 1, 59)], fill=rgb('c8684a'))
-            d.point((x, 60), fill=rgb('8a3a2c'))
+            d.rectangle([x, 53, x, 59], fill=X_REDS[0]); d.rectangle([x + 1, 53, x + 1, 59], fill=X_REDS[2])
+            d.point((x, 60), fill=X_REDS[0])
     else:
-        person(d, 62, 54, FIR, rgb('3d5a8c'), WHITE)
-        cols = (XRED, rgb('ffd84a'), rgb('5f9ae0'), WHITE, rgb('6fc07a'), rgb('e07ab0'))
+        x_keeper(d, 62, 54, (X_GREENS[2], X_GREENS[1]), (X_BLUES[3], X_BLUES[2]), X_WHITE)
         for i, x in enumerate(range(17, 58, 6)):                  # baubles on strings
             ln = 4 + (i * 3) % 6
-            d.line([(x + 1, 53), (x + 1, 53 + ln)], fill=rgb('c9b48a'))
-            d.ellipse([x - 1, 53 + ln, x + 3, 57 + ln], fill=cols[i % 6])
-            d.point((x, 54 + ln), fill=WHITE)
-        for i, x in enumerate((18, 28, 38, 48)):                  # nutcrackers and stars on the counter
-            d.rectangle([x, 66, x + 3, 71], fill=cols[(i * 2) % 6]); d.rectangle([x + 1, 63, x + 2, 65], fill=SKIN)
-            d.rectangle([x, 62, x + 3, 62], fill=SOOT)
-        star(d, 76, 60, 4, rgb('ffd84a')); star(d, 76, 69, 3, WHITE)
-    bar(d, 10, 73, 85, 77, HONEY_HI, WHITE, HONEY_LO)              # the counter shelf
-    d.line([(10, 78), (85, 78)], fill=HONEY_DK)
-    garland(d, 13, 82, 45, 3, seed={'wine': 1, 'wurst': 2, 'gifts': 3}[kind])
-    # the apron: a wreath, a price card
-    d.ellipse([40, 80, 55, 89], fill=FIR); d.ellipse([44, 83, 51, 86], fill=HONEY)
-    d.arc([40, 80, 55, 89], 180, 300, fill=FIR_HI)
+            d.rectangle([x + 1, 53, x + 1, 53 + ln], fill=X_PAPER_LO)
+            x_bauble(d, x + 1, 55 + ln, X_BALLS[i % 3])
+        for i, x in enumerate((18, 28, 38, 48)):                  # nutcrackers on the counter
+            c = (X_REDS[2], X_BLUES[3], X_LAMP, X_GREENS[3])[i]
+            d.rectangle([x, 66, x + 3, 71], fill=c); d.rectangle([x + 1, 63, x + 2, 65], fill=X_SKIN)
+            d.rectangle([x, 62, x + 3, 62], fill=X_HAIR)
+        x_star(im, 76, 60, 'small'); x_star(im, 76, 68, 'small')
+    d.rectangle([10, 73, 85, 77], fill=X_TIMBER_HI); d.rectangle([10, 73, 85, 73], fill=X_PAPER)   # the counter shelf
+    d.rectangle([10, 77, 85, 77], fill=X_TIMBER_LO); d.rectangle([85, 73, 85, 77], fill=X_TIMBER_LO)
+    d.rectangle([10, 78, 85, 78], fill=X_TIMBER_DK)
+    x_garland(d, 13, 82, 45, 3, seed={'wine': 1, 'wurst': 2, 'gifts': 3}[kind])
+    # the apron: a wreath, a price card either side
+    for y in range(80, 90):
+        for x in range(40, 56):
+            q = (2 * x - 95) ** 2 * 25 + (2 * y - 169) ** 2 * 64  # an oval ring, 16 x 10
+            if 1500 < q <= 6400 + 1200:
+                px[x, y] = X_GREENS[4] if x + y < 128 and h3(x, y, 3) < 150 else (X_GREENS[1] if x + y > 136 else X_GREENS[2])
     for x, y in ((42, 82), (53, 84), (47, 88)):
-        d.point((x, y), fill=XRED_HI)
-    d.rectangle([46, 79, 49, 80], fill=XRED)
-    bar(d, 16, 81, 30, 88, PAPER, WHITE, PAPER_LO)
-    d.line([(18, 83), (27, 83)], fill=CREAM_DK); d.line([(18, 86), (24, 86)], fill=XRED)
-    bar(d, 64, 81, 78, 88, PAPER, WHITE, PAPER_LO)
-    d.line([(66, 83), (75, 83)], fill=CREAM_DK); d.line([(66, 86), (72, 86)], fill=XRED)
-    footing(d, 6, 89, 90, 4, HONEY_DK, HONEY_LO)
-    outline(im)
+        d.point((x, y), fill=X_REDS[2])
+    d.rectangle([46, 79, 49, 80], fill=X_REDS[2])
+    for x0 in (16, 64):
+        d.rectangle([x0, 81, x0 + 14, 88], fill=X_PAPER); d.rectangle([x0, 81, x0, 88], fill=X_WHITE)
+        d.rectangle([x0 + 14, 81, x0 + 14, 88], fill=X_PAPER_LO)
+        d.rectangle([x0 + 2, 83, x0 + 11, 83], fill=X_TIMBER_DK); d.rectangle([x0 + 2, 86, x0 + 8, 86], fill=X_REDS[1])
+    d.rectangle([6, 90, 89, 93], fill=X_TIMBER_DK); d.rectangle([6, 90, 89, 90], fill=X_TIMBER_LO)
+    outline(im, NAVY)
+    x_shadow(px, 6, 93, 95, (0,))
     return im
+
+
+TREE_TIERS = ((100, 138, 22, 46), (78, 116, 18, 41), (56, 92, 14, 35), (34, 68, 10, 28), (14, 44, 6, 20))   # bottom first
+
+
+def tree_clumps():
+    """Boughs in rows, the lowest first: each tier a hem of clumps and shorter rows above it, drawing in."""
+    out = []
+    for ti, (y0, y1, w0, w1) in enumerate(TREE_TIERS):
+        for row, y in enumerate(range(y1 - 5, y0 + 3, -8)):
+            half = w0 + (w1 - w0) * (y - y0) // (y1 - y0)
+            n = max(1, (2 * half - 6) // 11 + 1)
+            for k in range(n):
+                cx = 48 if n == 1 else 48 - half + 6 + (2 * half - 12) * k // (n - 1)
+                out.append((cx + (row + k) % 2 - (ti % 2), y + (1 if k in (0, n - 1) and n > 1 else 0), 8, 5))
+    out.append((48, 17, 5, 5))
+    return out
 
 
 def xmas_tree():
     im, d = canvas(3, 5)                 # 96 x 160
-    # the planter and trunk
-    bar(d, 44, 132, 51, 142, rgb('6a4a3a'), rgb('8a6650'), rgb('4a3228'))
-    bar(d, 30, 140, 65, 154, XRED, XRED_HI, XRED_LO)
-    d.rectangle([30, 140, 65, 142], fill=XRED_HI); d.line([(30, 154), (65, 154)], fill=rgb('6a2030'))
-    d.rectangle([46, 140, 49, 154], fill=rgb('ffd84a')); d.line([(30, 147), (65, 147)], fill=rgb('ffd84a'))
-    # five tiers of boughs, each a fringed skirt
-    tiers = ((14, 44, 6, 20), (34, 68, 10, 28), (56, 92, 14, 35), (78, 116, 18, 41), (100, 138, 22, 46))
-    for ti, (y0, y1, w0, w1) in enumerate(tiers):
-        for y in range(y0, y1 + 1):
-            t = (y - y0) / (y1 - y0)
-            half = w0 + (w1 - w0) * t
-            for x in range(48 - round(half), 48 + round(half) + 1):
-                u = (x - 48) / max(1.0, half)
-                fringe = y1 - y < 4 and (x + ti * 3) % 5 in (0, 1) and y1 - y < 2 + (x % 3)
-                if fringe:
-                    continue
-                k = h3(x, y, 5 + ti)
-                if u < -0.35:
-                    c = FIR_HI if k < 150 else FIR
-                elif u > 0.45:
-                    c = FIR_DK if k < 110 else FIR_LO
-                else:
-                    c = FIR if k > 60 else (FIR_HI if u < 0 else FIR_LO)
-                if y - y0 < 3 and ti:
-                    c = FIR_DK                                    # the shadow under the tier above
-                d.point((x, y), fill=c)
+    px = im.load()
+    # the trunk and the planter
+    d.rectangle([44, 130, 51, 142], fill=X_BARK); d.rectangle([50, 130, 51, 142], fill=X_BARK_LO)
+    d.rectangle([30, 140, 65, 154], fill=X_REDS[1]); d.rectangle([30, 140, 65, 142], fill=X_REDS[2])
+    d.rectangle([30, 140, 30, 154], fill=X_REDS[2]); d.rectangle([64, 143, 65, 154], fill=X_REDS[0])
+    d.rectangle([30, 154, 65, 154], fill=X_REDS[0])
+    d.rectangle([46, 140, 49, 154], fill=X_LAMP); d.rectangle([46, 140, 46, 154], fill=X_LAMP_HI)
+    d.rectangle([30, 147, 65, 147], fill=X_LAMP); d.rectangle([49, 140, 49, 154], fill=X_GOLD_LO)
+    # five tiers of boughs in ragged clumps, the upper over the lower
+    foliage(im, tree_clumps(), NEEDLE, 5)
     # garlands of gold beads, baubles, lights
-    for gi, (ya, yb, half) in enumerate(((36, 42, 16), (60, 68, 26), (84, 92, 33), (108, 116, 40), (126, 134, 44))):
+    for ya, yb, half in ((36, 42, 16), (60, 68, 26), (84, 92, 33), (108, 116, 40), (126, 134, 44)):
         for x in range(48 - half, 48 + half + 1, 2):
             t = (x - (48 - half)) / (2 * half)
             y = round(ya + (yb - ya) * t + 3 * math.sin(math.pi * t))
-            d.point((x, y), fill=rgb('ffe27a') if (x // 2) % 2 else rgb('fff6c8'))
-    cols = (XRED_HI, rgb('5f9ae0'), rgb('ffd84a'), WHITE, rgb('e07ab0'))
+            if px[x, y][3]:
+                px[x, y] = X_LAMP_HI if (x // 2) % 2 else X_LAMP
     for i, (x, y) in enumerate(((44, 28), (55, 40), (38, 52), (60, 58), (48, 72), (30, 80), (66, 82), (40, 98),
                                 (58, 102), (24, 106), (74, 110), (34, 122), (52, 126), (68, 128), (16, 130), (80, 132))):
-        c = cols[i % 5]
-        d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=c)
-        d.point((x - 1, y - 1), fill=WHITE)
-        d.point((x + 1, y + 2), fill=rgb('5a3a4a'))
-    for i in range(46):                                           # white fairy lights all through
+        x_bauble(d, x, y, X_BALLS[i % 5])
+    for i in range(46):                                           # fairy lights all through, dim gold
         x = 14 + h3(i, 3, 21) % 68
         y = 22 + h3(i, 9, 22) % 112
-        half = 6 + (y - 14) * 40 / 124
-        if abs(x - 48) < half - 2:
-            d.point((x, y), fill=rgb('fffbe0'))
+        if px[x, y] in NEEDLE:
+            px[x, y] = X_LAMP_HI
     # gifts round the planter
-    for x, y, w, h, c, rib in ((16, 146, 12, 9, rgb('5f9ae0'), WHITE), (68, 144, 13, 11, rgb('6fc07a'), XRED),
-                               (8, 150, 8, 5, rgb('ffd84a'), XRED), (80, 150, 9, 5, rgb('e07ab0'), WHITE)):
+    for x, y, w, h, c, lo, rib in ((16, 146, 12, 9, X_BLUES[3], X_BLUES[2], X_WHITE), (68, 144, 13, 11, NEEDLE[1], NEEDLE[2], X_REDS[2]),
+                                   (8, 150, 8, 5, X_LAMP, X_GOLD_LO, X_REDS[1]), (80, 150, 9, 5, X_PINK, X_REDS[3], X_WHITE)):
         d.rectangle([x, y, x + w, y + h], fill=c)
-        d.line([(x + w // 2, y), (x + w // 2, y + h)], fill=rib); d.line([(x, y + h // 2), (x + w, y + h // 2)], fill=rib)
-        d.line([(x + w, y), (x + w, y + h)], fill=rgb('4a4a6a'))
-    outline(im)
-    # the star, after the outline so its rays stay fine
-    d = ImageDraw.Draw(im)
-    star(d, 48, 9, 8, rgb('ffd84a'), rgb('c8982c'))
-    star(d, 48, 9, 4, rgb('fff6c8'))
-    for dx, dy in ((0, -9), (-10, 0), (10, 0)):
-        d.point((48 + dx, 9 + dy), fill=rgb('fff6c8'))
-    return grounded(im, ellipses=[(6, 148, 90, 159)], a=70)
+        d.rectangle([x + w // 2, y, x + w // 2, y + h], fill=rib); d.rectangle([x, y + h // 2, x + w, y + h // 2], fill=rib)
+        d.rectangle([x + w, y, x + w, y + h], fill=lo); d.rectangle([x, y + h, x + w, y + h], fill=lo)
+    x_star(im, 48, 9, 'big')
+    outline(im, NAVY)
+    x_shadow(px, 4, 92, 153, (14, 8, 4, 2, 4, 8, 14))
+    return im
+
+
+def arch_clumps():
+    out = []
+    for y in range(84, 49, -6):                                   # the legs, from the tubs up
+        out += [(9, y, 6, 5), (86, y, 6, 5)]
+    for k in range(1, 9):                                         # the bow, from both springings to the crown
+        a = math.pi * k / 17
+        dx, dy = round(38.5 * math.cos(a)), round(38.5 * math.sin(a))
+        out += [(48 - dx, 50 - dy, 6, 6), (48 + dx, 50 - dy, 6, 6)]
+    return out
 
 
 def illumination_arch():
     im, d = canvas(3, 3)                 # 96 x 96
+    px = im.load()
     cx, cy, ro, ri = 48, 50, 43, 34
-    for y in range(4, 92):
-        for x in range(2, 94):
-            if y <= cy:
-                q = math.hypot(x - cx, y - cy)
-                inside = ri <= q <= ro
-                u = (q - ri) / (ro - ri)
-            else:
-                inside = (cx - ro <= x <= cx - ri) or (cx + ri <= x <= cx + ro)
-                u = (abs(x - cx) - ri) / (ro - ri)
-            if not inside:
-                continue
-            k = h3(x, y, 13)
-            west = x < cx
-            if u > 0.75:
-                c = FIR_HI if (west or y < 20) and k < 170 else FIR
-            elif u < 0.2:
-                c = FIR_DK
-            else:
-                c = FIR if k > 70 else (FIR_HI if west else FIR_LO)
-            if not west and u > 0.5 and y > 30:
-                c = FIR_LO if k > 60 else FIR_DK
-            d.point((x, y), fill=c)
-    # a gold ribbon wound round it, lights, red bows
+    foliage(im, arch_clumps(), NEEDLE, 13)
+
+    def on_fir(x, y):
+        return 0 <= x < 96 and 0 <= y < 96 and px[x, y] in NEEDLE
+
+    # a string of lights wound round it
     for i in range(0, 200):
         a = math.pi * i / 199
-        for rr, c in ((ri + 2 + (i % 12) * 0.6, rgb('ffe27a')),):
-            x, y = cx - rr * math.cos(a), cy - rr * math.sin(a)
-            if i % 12 < 11:
-                d.point((round(x), round(y)), fill=c)
+        rr = ri + 2 + (i % 12) * 0.6
+        x, y = round(cx - rr * math.cos(a)), round(cy - rr * math.sin(a))
+        if i % 3 == 0 and on_fir(x, y):
+            px[x, y] = X_LAMP_HI if i % 6 else X_LAMP
     for y in range(52, 90):
         k = (y - 52) % 10
         for x0 in (cx - ro, cx + ri):
-            d.point((x0 + 1 + round(k * 0.7), y), fill=rgb('ffe27a'))
-    for i in range(70):
-        a = math.pi * (i + 0.5) / 70
+            x = x0 + 1 + round(k * 0.7)
+            if y % 2 == 0 and on_fir(x, y):
+                px[x, y] = X_LAMP_HI if y % 4 else X_LAMP
+    for i in range(40):
+        a = math.pi * (i + 0.5) / 40
         rr = ri + 1 + h3(i, 1, 4) % (ro - ri - 1)
         x, y = round(cx - rr * math.cos(a)), round(cy - rr * math.sin(a))
-        d.point((x, y), fill=XMAS_BULBS[i % 6])
-    for i in range(24):
-        y = 54 + (i // 2) * 3
-        x = (cx - ro if i % 2 == 0 else cx + ri) + 1 + h3(i, 5, 6) % 7
-        d.point((x, y), fill=XMAS_BULBS[(i * 5) % 6])
-    for a_deg in (38, 90, 142):                                   # bows
-        a = math.radians(a_deg)
-        x, y = round(cx - (ri + 4) * math.cos(a)), round(cy - (ri + 4) * math.sin(a))
-        d.polygon([(x - 5, y - 3), (x, y), (x - 5, y + 3)], fill=XRED)
-        d.polygon([(x + 5, y - 3), (x, y), (x + 5, y + 3)], fill=XRED_LO)
-        d.rectangle([x - 1, y - 1, x + 1, y + 1], fill=XRED_HI)
+        if on_fir(x, y):
+            px[x, y] = (X_REDS[2], X_BLUES[4], X_WHITE)[i % 3]
+    for bx, by in ((17, 26), (79, 26)):                           # bows
+        x_bow(d, bx, by)
     # hanging stars inside the arch
-    for x, ln, r in ((30, 10, 3), (48, 16, 5), (66, 10, 3)):
-        top = cy - round(math.sqrt(max(0, ri * ri - (x - cx) ** 2)))
-        d.line([(x, top), (x, top + ln)], fill=rgb('e6d6a2'))
-        star(d, x, top + ln + r, r, rgb('ffd84a'), rgb('c8982c'))
-        d.point((x, top + ln + r), fill=WHITE)
+    for x, ln, size, r in ((30, 10, 'small', 3), (48, 14, 'mid', 4), (66, 10, 'small', 3)):
+        top = cy - round(math.sqrt(max(0, ri * ri - (x - cx) ** 2))) + 2
+        d.rectangle([x, top, x, top + ln], fill=X_GOLD_LO)
+        x_star(im, x, top + ln + r, size)
     # tubs at the feet
     for x0 in (3, 80):
-        bar(d, x0, 86, x0 + 12, 93, XRED, XRED_HI, XRED_LO)
-        d.line([(x0, 89), (x0 + 12, 89)], fill=rgb('ffd84a'))
-    outline(im)
-    d = ImageDraw.Draw(im)
-    star(d, 48, 7, 7, rgb('ffd84a'), rgb('c8982c')); star(d, 48, 7, 3, rgb('fff6c8'))
+        d.rectangle([x0, 86, x0 + 12, 93], fill=X_REDS[1]); d.rectangle([x0, 86, x0 + 12, 86], fill=X_REDS[3])
+        d.rectangle([x0, 86, x0, 93], fill=X_REDS[2]); d.rectangle([x0 + 11, 87, x0 + 12, 93], fill=X_REDS[0])
+        d.rectangle([x0, 89, x0 + 12, 89], fill=X_LAMP)
+    x_star(im, 48, 7, 'big')
+    outline(im, NAVY)
+    for x0 in (3, 80):
+        x_shadow(px, x0 - 1, x0 + 14, 95, (0,))
     return im
 
 
@@ -3007,14 +3098,15 @@ PIECES = [
              [0.6, 2.2, WARM_C, 0.7, 0.4], [2.4, 2.2, WARM_C, 0.7, 0.4], [6.7, 2.5, WARM_C, 0.8, 0.4],
              [3.4, 3.2, WARM_C, 0.7, 0.4], [5.3, 3.2, WARM_C, 0.7, 0.4], [7.1, 0.5, 0xd4503a, 0.7, 0.3]]),
      "Hakata Station's front: ONE long flat front of charcoal, no tower and no office windows. A plain attic "
-     'band of charcoal ceramic tile carries the name in bronze letters set on the tile itself (HAKATA to the '
+     'band of charcoal ceramic tile carries the name in dim gold letters set on the tile itself (HAKATA to the '
      'west, ha-ka-ta in kana to the east); below it the skin is a continuous screen of dark vertical fins '
-     'banded in bronze at each floor, lamplight showing between the fins here and there, and the big '
-     'bronze-ringed clock is set straight onto it. Above the parapet the roof garden: big clipped trees, '
+     'banded in dim gold at each floor, lamplight showing between the fins here and there, and the big '
+     'gold-ringed clock is set straight onto it. Above the parapet the roof garden: big clipped trees, '
      'some turned for November, a white pergola, and the rooftop shrine - a copper-roofed cypress hall behind '
      'a vermilion torii on the east side. Below, a deep glass canopy on white columns projects about a cell, '
      'seen from above and in front, with the illumination curtain (swags of hanging lights) along its edge; '
-     'in its shade, lit shops and three pairs of glass doors under an amber header - the three middle cells.'),
+     'in its shade, shop windows of dark glass under a lamp and three pairs of glass doors under a dim gold '
+     'header - the three middle cells.'),
     ('fukuoka-dept-store_0_0', dept_store, (5, 6), HS, dict(
         door=[[2, 5]], solid=rows(5, 3, 5),
         lit=[[2.5, 2.2, WARM_C, 1.4, 0.5], [2.5, 4.1, GOLD_C, 2.2, 0.4], [1.0, 5.1, WARM_C, 1.1, 0.8],
@@ -3036,8 +3128,8 @@ PIECES = [
     ('fukuoka-xmas-hut-wine_0_0', lambda: hut('wine'), (3, 3), HS, dict(
         solid=rows(3, 1, 2), lit=[[1.5, 1.95, WARM_C, 1.2, 0.6], [1.5, 0.6, 0xff6a5a, 0.9, 0.25]]),
      'A Christmas-market hut selling mulled wine: a honey-timber cabin with its gable to the street under a '
-     'red roof, fairy lights under the slopes, a gold star, a WINE board, a fir garland with red bows over '
-     'the lit counter (a keeper in a red hat, a copper urn, red and white mugs), a wreath on the apron. '
+     'red shingled roof seen from above, fairy lights under the slopes, a gold star, a WINE board, a fir garland with red bows over '
+     'the serving window of dark glass under a lamp row (a keeper in a red hat, a brass urn, red and white mugs), a wreath on the apron. '
      'A stall: you buy at the counter, there is no door.'),
     ('fukuoka-xmas-hut-wurst_0_0', lambda: hut('wurst'), (3, 3), HS, dict(
         solid=rows(3, 1, 2), lit=[[1.5, 1.95, WARM_C, 1.2, 0.6], [1.85, 2.2, COAL_C, 0.7, 0.5]]),
@@ -3052,14 +3144,14 @@ PIECES = [
         lit=[[1.5, 0.3, STAR_C, 1.1, 0.9], [1.5, 1.6, GOLD_C, 1.2, 0.7], [1.5, 2.7, GOLD_C, 1.5, 0.7],
              [1.5, 3.7, GOLD_C, 1.7, 0.7]]),
      "The market's tall Christmas tree, the forecourt's centrepiece: five tiers of fir with gold bead "
-     'garlands, coloured baubles and white fairy lights, a big gold star, a red planter and parcels at its '
+     'garlands, coloured baubles and dim gold fairy lights, a big gold star, a red planter and parcels at its '
      'foot. Three cells wide; its bottom row (the planter and the parcels either side) is solid, so you walk '
      'behind its boughs.'),
     ('fukuoka-illumination-arch_0_0', illumination_arch, (3, 3), HS, dict(
         solid=[[0, 2], [2, 2]], walk=[[1, 2]],
         lit=[[1.5, 0.25, STAR_C, 0.9, 0.8], [0.45, 1.3, GOLD_C, 0.9, 0.4], [2.55, 1.3, GOLD_C, 0.9, 0.4],
              [1.5, 0.75, GOLD_C, 1.2, 0.4], [0.3, 2.3, GOLD_C, 0.7, 0.4], [2.7, 2.3, GOLD_C, 0.7, 0.4]]),
-     'An illumination arch: a round arch of fir garland wound with a gold ribbon and coloured lights, red '
+     'An illumination arch: a round arch of fir garland wound with a string of dim gold lights and coloured bulbs, red '
      'bows, gold stars hanging inside it and one on top, red tubs at its feet. Walk under it through the '
      'middle cell; stand two or three in a row as the way into the market.'),
     ('fukuoka-ramen-shop_0_0', ramen_shop, (3, 4), HS, dict(
