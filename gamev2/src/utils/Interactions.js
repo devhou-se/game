@@ -25,7 +25,7 @@ const Interactions = {
         { kind: 'yatai', group: 'shop', pattern: /^yatai-ramen/, footprint: true },
         { kind: 'drinks', group: 'shop', pattern: /^(office-(shelf-drinks|shelf-glass|fridge|freezer)|konbini-coffee)/, footprint: true, room: 'konbini' },
         { kind: 'snacks', group: 'shop', pattern: /^(office-shelf-snacks|konbini-(chiller|gondola-(snacks|noodles|bread)))/, footprint: true, room: 'konbini' },
-        { kind: 'venue', group: 'shop', pattern: /^(office-counter2|izakaya-in-bar)/, footprint: true, room: 'venue' },
+        { kind: 'venue', group: 'shop', pattern: /^(office-counter2|izakaya-in-bar|karaoke-in-bar)/, footprint: true, room: 'venue' },
         { kind: 'venue', group: 'shop', pattern: /^(omiyage|drugstore)-in-counter/, footprint: true, room: 'venue' },
         { kind: 'water', group: 'water', pattern: /^(office-watercooler|konbini-water)/, footprint: true, room: 'konbini' },
         // inside a shrine's worship hall (tools/generate_shrines.py; src/ShrineVisit.js)
@@ -79,6 +79,9 @@ const Interactions = {
         { kind: 'baseball', group: 'flavour', pattern: /^pub-in-wall-tv/, footprint: true, say: 'the baseball is on. a man in a gold chain claps for the Eagles and the bar claps with him' },
         { kind: 'darts', group: 'flavour', pattern: /^pub-in-wall-darts/, footprint: true, say: 'three darts in the wall, none in the board. nobody is owning up' },
         { kind: 'specials', group: 'flavour', pattern: /^pub-in-chalkboard/, footprint: true, say: 'today\'s special is fish and chips. it has been today\'s special for some years' },
+        // Susukino's karaoke bar (issue #372): the screen on its back wall, and the microphone stand
+        { kind: 'karaoke-screen', group: 'flavour', pattern: /^karaoke-in-wall-screen/, footprint: true, say: 'next up: a ballad about a snowy night in susukino. the last singer scored 62' },
+        { kind: 'karaoke-mic', group: 'flavour', pattern: /^karaoke-in-mic/, footprint: true, say: 'you tap the microphone. it is on. the whole bar now knows you are here' },
         // the Izakaya in Tokyo (issue #286): the menu strips on its back wall
         { kind: 'menu-strips', group: 'flavour', pattern: /^izakaya-in-wall-menu/, footprint: true, say: 'beer, edamame, karaage, in a hand that has written them ten thousand times. order at the counter' },
         // the distillery in Sendai (issue #217): the one pot still, and the casks on the wall and on the floor

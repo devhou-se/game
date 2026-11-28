@@ -135665,11 +135665,11 @@
       "boundary": [
         [
           6,
-          5
+          3
         ],
         [
           13,
-          5
+          3
         ],
         [
           13,
@@ -135742,11 +135742,11 @@
             "10,2": 314,
             "10,3": 314,
             "10,4": 314,
-            "10,5": 308,
-            "10,6": 308,
-            "10,7": 308,
-            "10,8": 308,
-            "10,9": 308,
+            "10,5": 1112,
+            "10,6": 1113,
+            "10,7": 1112,
+            "10,8": 1113,
+            "10,9": 1112,
             "11,0": 314,
             "11,1": 314,
             "11,10": 314,
@@ -135757,11 +135757,11 @@
             "11,2": 314,
             "11,3": 314,
             "11,4": 314,
-            "11,5": 308,
-            "11,6": 308,
-            "11,7": 308,
-            "11,8": 308,
-            "11,9": 308,
+            "11,5": 1113,
+            "11,6": 1112,
+            "11,7": 1113,
+            "11,8": 1112,
+            "11,9": 1113,
             "12,0": 314,
             "12,1": 314,
             "12,10": 314,
@@ -135772,11 +135772,11 @@
             "12,2": 314,
             "12,3": 314,
             "12,4": 314,
-            "12,5": 308,
-            "12,6": 308,
-            "12,7": 308,
-            "12,8": 308,
-            "12,9": 308,
+            "12,5": 1112,
+            "12,6": 1113,
+            "12,7": 1112,
+            "12,8": 1113,
+            "12,9": 1112,
             "13,0": 314,
             "13,1": 314,
             "13,10": 314,
@@ -135952,11 +135952,11 @@
             "6,2": 314,
             "6,3": 314,
             "6,4": 314,
-            "6,5": 308,
-            "6,6": 308,
-            "6,7": 308,
-            "6,8": 308,
-            "6,9": 308,
+            "6,5": 1112,
+            "6,6": 1113,
+            "6,7": 1112,
+            "6,8": 1113,
+            "6,9": 1112,
             "7,0": 314,
             "7,1": 314,
             "7,10": 314,
@@ -135967,11 +135967,11 @@
             "7,2": 314,
             "7,3": 314,
             "7,4": 314,
-            "7,5": 308,
-            "7,6": 308,
-            "7,7": 308,
-            "7,8": 308,
-            "7,9": 308,
+            "7,5": 1113,
+            "7,6": 1112,
+            "7,7": 1113,
+            "7,8": 1112,
+            "7,9": 1113,
             "8,0": 314,
             "8,1": 314,
             "8,10": 314,
@@ -135982,14 +135982,14 @@
             "8,2": 314,
             "8,3": 314,
             "8,4": 314,
-            "8,5": 308,
-            "8,6": 308,
-            "8,7": 308,
-            "8,8": 308,
-            "8,9": 308,
+            "8,5": 1112,
+            "8,6": 1113,
+            "8,7": 1112,
+            "8,8": 1113,
+            "8,9": 1112,
             "9,0": 314,
             "9,1": 314,
-            "9,10": 308,
+            "9,10": 1112,
             "9,11": 314,
             "9,12": 314,
             "9,13": 314,
@@ -135997,11 +135997,11 @@
             "9,2": 314,
             "9,3": 314,
             "9,4": 314,
-            "9,5": 308,
-            "9,6": 308,
-            "9,7": 308,
-            "9,8": 308,
-            "9,9": 308
+            "9,5": 1113,
+            "9,6": 1112,
+            "9,7": 1113,
+            "9,8": 1112,
+            "9,9": 1113
           },
           "z": 0
         },
@@ -136009,7 +136009,7 @@
           "collision": false,
           "name": "Over Floor",
           "tiles": {
-            "9,10": 513
+            "9,10": 1123
           },
           "z": 1
         },
@@ -136029,58 +136029,58 @@
           "collision": false,
           "name": "Collidables",
           "tiles": {
-            "10,4": 294,
-            "11,4": 294,
-            "11,5": 300,
-            "12,4": 294,
-            "12,5": 300,
-            "12,9": 307,
-            "6,4": 294,
-            "6,5": 300,
-            "6,9": 307,
-            "7,4": 294,
-            "7,5": 300,
-            "7,7": 325,
-            "8,4": 294,
-            "9,4": 294
+            "10,3": 1116,
+            "10,5": 1120,
+            "10,8": 1121,
+            "10,9": 1122,
+            "12,3": 1115,
+            "12,4": 1118,
+            "6,3": 1114,
+            "6,5": 1117,
+            "7,6": 1119,
+            "9,3": 1115
           },
           "z": 5
         },
         {
           "collision": false,
           "name": "Other",
-          "tiles": {
-            "11,4": 295,
-            "7,4": 309
-          },
+          "tiles": {},
           "z": 6
         },
         {
           "collision": false,
           "name": "Tops",
-          "tiles": {
-            "8,7": 303
-          },
+          "tiles": {},
           "z": 7
         },
         {
           "collision": true,
           "name": "Colliders",
           "tiles": {
+            "10,3": 288,
             "10,4": 288,
+            "10,6": 288,
+            "10,8": 288,
+            "10,9": 288,
+            "11,3": 288,
             "11,4": 288,
-            "11,5": 288,
+            "11,8": 288,
+            "11,9": 288,
+            "12,3": 288,
             "12,4": 288,
             "12,5": 288,
-            "12,9": 288,
+            "6,3": 288,
             "6,4": 288,
             "6,5": 288,
-            "6,9": 288,
+            "7,3": 288,
             "7,4": 288,
             "7,5": 288,
-            "7,7": 288,
+            "7,6": 288,
+            "8,3": 288,
             "8,4": 288,
-            "8,7": 288,
+            "8,5": 288,
+            "9,3": 288,
             "9,4": 288
           },
           "z": 5
@@ -154610,6 +154610,66 @@
       "anchorY": 0.25,
       "frameCount": 1
     },
+    "karaoke-in-bar_0_0": {
+      "anchorX": 0.16666666666666666,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "karaoke-in-floor-a_0_0": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "karaoke-in-floor-b_0_0": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "karaoke-in-mat_0_0": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "karaoke-in-mic_0_0": {
+      "anchorX": 0.5,
+      "anchorY": 0.25,
+      "frameCount": 1
+    },
+    "karaoke-in-sofa_0_0": {
+      "anchorX": 0.25,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "karaoke-in-speaker_0_0": {
+      "anchorX": 0.5,
+      "anchorY": 0.25,
+      "frameCount": 1
+    },
+    "karaoke-in-stool_0_0": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "karaoke-in-table_0_0": {
+      "anchorX": 0.25,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "karaoke-in-wall-bottles_0_0": {
+      "anchorX": 0.16666666666666666,
+      "anchorY": 0.25,
+      "frameCount": 1
+    },
+    "karaoke-in-wall-screen_0_0": {
+      "anchorX": 0.25,
+      "anchorY": 0.25,
+      "frameCount": 1
+    },
+    "karaoke-in-wall_0_0": {
+      "anchorX": 0.5,
+      "anchorY": 0.25,
+      "frameCount": 1
+    },
     "karuizawa-corn-stall_0_0": {
       "anchorX": 0.16666666666666666,
       "anchorY": 0.25,
@@ -159253,6 +159313,18 @@
     "kanazawa-kotoji_0_0": "kanazawa-kotoji",
     "kanazawa-whisky-bar_0_0": "kanazawa-whisky-bar",
     "kansai-fingerpost_0_0": "kansai-fingerpost",
+    "karaoke-in-bar_0_0": "karaoke-in-bar",
+    "karaoke-in-floor-a_0_0": "karaoke-in-floor",
+    "karaoke-in-floor-b_0_0": "karaoke-in-floor",
+    "karaoke-in-mat_0_0": "karaoke-in-mat",
+    "karaoke-in-mic_0_0": "karaoke-in-mic",
+    "karaoke-in-sofa_0_0": "karaoke-in-sofa",
+    "karaoke-in-speaker_0_0": "karaoke-in-speaker",
+    "karaoke-in-stool_0_0": "karaoke-in-stool",
+    "karaoke-in-table_0_0": "karaoke-in-table",
+    "karaoke-in-wall-bottles_0_0": "karaoke-in-wall-bottles",
+    "karaoke-in-wall-screen_0_0": "karaoke-in-wall-screen",
+    "karaoke-in-wall_0_0": "karaoke-in-wall",
     "karuizawa-corn-stall_0_0": "karuizawa-corn-stall",
     "karuizawa-falls_0_0": "karuizawa-falls",
     "karuizawa-fingerpost_0_0": "karuizawa-fingerpost",
@@ -161034,7 +161106,19 @@
     "drugstore-in-cabinet_0_0",
     "drugstore-in-shelf-aid_0_0",
     "drugstore-in-counter_0_0",
-    "drugstore-in-basket_0_0"
+    "drugstore-in-basket_0_0",
+    "karaoke-in-floor-a_0_0",
+    "karaoke-in-floor-b_0_0",
+    "karaoke-in-wall-bottles_0_0",
+    "karaoke-in-wall_0_0",
+    "karaoke-in-wall-screen_0_0",
+    "karaoke-in-bar_0_0",
+    "karaoke-in-speaker_0_0",
+    "karaoke-in-stool_0_0",
+    "karaoke-in-mic_0_0",
+    "karaoke-in-table_0_0",
+    "karaoke-in-sofa_0_0",
+    "karaoke-in-mat_0_0"
   ],
   "trips": [
     {

@@ -54,6 +54,20 @@ a colour of this file's sprites in SWAP, not in the constant.
     lobby-table_0_0             2x1  a glass coffee table with magazines
     lobby-plant_0_0             1x1  a potted palm
 
+  the karaoke bar (issue #372): house_look.py's helpers and ink outline, sheet
+  colours as drawn (nothing of it goes through SWAP)
+    karaoke-in-floor-a / -b_0_0          1x1  the carpet, laid as a chequer
+    karaoke-in-mat_0_0                   1x1, flat: the mat you leave by
+    karaoke-in-wall_0_0                  1x2  padded wall under a neon tube (solid)
+    karaoke-in-wall-bottles_0_0          3x2  the wall of bottles: shelves on a mirror, cupboards
+    karaoke-in-wall-screen_0_0           2x2  the karaoke screen, its lyric, the machine under it
+    karaoke-in-bar_0_0                   3x1  the bar: a beer tap, a highball and a beer, edamame, the till
+    karaoke-in-stool_0_0                 1x1  a bar stool
+    karaoke-in-mic_0_0                   1x2  a microphone on its stand
+    karaoke-in-speaker_0_0               1x2  a speaker
+    karaoke-in-sofa_0_0                  2x1  the sofa, from behind
+    karaoke-in-table_0_0                 2x1  a low table: the song book, a tambourine, the remote, a glass
+
   Tanukikoji's souvenir shop and drugstore (issue #371; tools/generate_houses.py OMIYAGE, DRUGSTORE),
   drawn with tools/house_look.py in sheet colours that SWAP leaves alone
     omiyage-in-wall_0_0         1x1  a timber beam, pink-cream plaster, a timber wainscot (tiles sideways)
@@ -69,7 +83,8 @@ a colour of this file's sprites in SWAP, not in the constant.
     drugstore-in-shelf-aid_0_0  1x1  boxed medicine, bandages, blue bottles, tissue packs
     drugstore-in-basket_0_0     1x1  a wire sale basket heaped with packs
 
-Deterministic and idempotent (no source image, no font): rewrites the PNGs in
+Deterministic and idempotent (no source image; the karaoke screen's lyric is set in the game's own
+fonts/PixelMplus12-Grid.ttf through house_look): rewrites the PNGs in
 assets/sprites/ and registers them in config.json spriteMetadata + tileNames.
 Needs Pillow. Run from gamev2/ BEFORE generate_houses.py:
     python3 tools/generate_house_art.py [--preview out.png]
@@ -78,6 +93,7 @@ import json
 import sys
 from PIL import Image, ImageDraw
 
+import house_look as hl
 from generate_hokkaido import (C, rgb, canvas, outline, INK, RED, RED_HI, RED_LO, CREAM, CREAM_LO,
                                CREAM_DK, WHITE, GLASS, GLASS_HI, GLASS_DK, WOOD, WOOD_LO, WOOD_DK,
                                STONE, STONE_LO, STONE_DK, GREEN, GREEN_LO, GREEN_HI, GOLD, AMBER, NAVY)
@@ -1179,6 +1195,335 @@ SWAP = {rgb(a): rgb(b) for a, b in (pair.split('>') for pair in """
 """.split())}
 
 
+# night / walls
+K_N0, K_N1, K_N2, K_N3 = hl.rgb('080d16'), hl.rgb('0a1627'), hl.rgb('191c2a'), hl.rgb('2c2d51')
+K_P0, K_P1, K_P2, K_P3, K_P4 = hl.rgb('2a233b'), hl.rgb('3c396d'), hl.rgb('444679'), hl.rgb('8f72b6'), hl.rgb('bfabd7')
+K_CLAD = hl.rgb('5c527d')
+K_S0, K_S1, K_S2, K_S3, K_S4, K_S5 = hl.rgb('2a2636'), hl.rgb('47485d'), hl.rgb('575f79'), hl.rgb('848295'), hl.rgb('a4b0b5'), hl.rgb('dae2e4')
+K_MESH = hl.rgb('bcc7cc')
+K_NEON, K_NEON_HI, K_NEON_LO, K_NEON_DK = hl.rgb('d78bc1'), hl.rgb('ffe2e0'), hl.rgb('bb6479'), hl.rgb('83374f')
+K_CYAN, K_CYAN_HI = hl.rgb('76cae3'), hl.rgb('bbe9ff')
+K_GOLD, K_GOLD_LO = hl.rgb('c6a663'), hl.rgb('a7843b')
+K_WOOD, K_WOOD_HI, K_WOOD_LO, K_WOOD_DK = hl.rgb('86624f'), hl.rgb('bb8971'), hl.rgb('7f513b'), hl.rgb('594b45')
+K_GLARE = hl.rgb('4b6396')
+K_RED, K_GREEN, K_GREEN_HI, K_BLUE, K_CREAM, K_WHITE = hl.rgb('d16b56'), hl.rgb('6c8e7f'), hl.rgb('93c297'), hl.rgb('5a86de'), hl.rgb('e4cecc'), hl.rgb('fafcfd')
+
+K_PAD = (K_P0, K_P1, K_N2, K_N1)          # the padded wall: base, hi, lo, line
+K_FRONT = (K_CLAD, K_P3, K_P2, K_P1)      # the bar's front, the sofa
+
+
+def karaoke_floor(which):
+    def build():
+        im = hl.canvas(32, 32)
+        ground, fleck, dot = (K_P1, K_P2, K_P0) if which == 'a' else (K_N3, K_P1, K_N2)
+        hl.fill(im, (0, 0, 31, 31), ground)
+        px = im.load()
+        for y in range(32):
+            for x in range(32):
+                if (x + y) % 8 == 0 and (x - y) % 8 == 0:
+                    px[x, y] = fleck                      # a lattice of points, 8 apart
+                elif (x + y) % 8 == 4 and (x - y) % 8 == 4:
+                    px[x, y] = dot
+        return im
+    return build
+
+
+def karaoke_ground(w):
+    """The bar's back wall, `w` px wide and 64 high: cornice, the neon tube under it,
+    padded panels 16 wide, a brass rail, the wainscot, the skirting."""
+    im = hl.canvas(w, 64)
+    hl.fill(im, (0, 0, w - 1, 0), K_S1)
+    hl.fill(im, (0, 1, w - 1, 1), K_S0)
+    hl.fill(im, (0, 2, w - 1, 2), K_N2)
+    hl.fill(im, (0, 3, w - 1, 3), K_NEON)
+    hl.fill(im, (0, 4, w - 1, 4), K_NEON_DK)
+    px = im.load()
+    for x in range(1, w, 4):
+        px[x, 3] = K_NEON_HI
+    for x0 in range(0, w, 16):
+        hl.shade(im, (x0, 5, x0 + 15, 43), K_PAD, part=5)
+        hl.fill(im, (x0, 5, x0, 43), K_P1)
+        hl.fill(im, (x0 + 15, 5, x0 + 15, 43), K_N2)
+        for y in (13, 25):
+            px[x0 + 4, y] = px[x0 + 11, y] = K_P2            # the buttons of the padding
+        px[x0 + 8, 19] = K_P2
+    hl.fill(im, (0, 44, w - 1, 44), K_GOLD)
+    hl.fill(im, (0, 45, w - 1, 45), K_GOLD_LO)
+    hl.fill(im, (0, 46, w - 1, 46), K_N2)
+    for x0 in range(0, w, 16):
+        hl.fill(im, (x0, 47, x0 + 15, 60), K_S1)
+        hl.bevel(im, (x0 + 2, 49, x0 + 13, 58), (K_S1, K_S2, K_S0, K_N2))
+    hl.fill(im, (0, 61, w - 1, 61), K_S0)
+    hl.fill(im, (0, 62, w - 1, 62), K_N2)
+    hl.fill(im, (0, 63, w - 1, 63), K_N1)
+    return im
+
+
+def karaoke_wall():
+    return karaoke_ground(32)
+
+
+K_BOTTLES = [K_RED, K_GOLD, K_GREEN, K_BLUE, K_CREAM]
+
+
+def karaoke_bottles():
+    im = karaoke_ground(96)
+    # the back bar: a dark wood frame round a mirror, two shelves, the cupboards under them
+    hl.fill(im, (0, 6, 95, 62), K_WOOD_DK)
+    hl.bevel(im, (0, 6, 95, 62), (K_WOOD_DK, K_WOOD, K_N2, K_N1))
+    for x0 in (3, 33, 63):
+        hl.scanlines(im, (x0, 8, x0 + 28, 45), K_N3, K_N2)                    # the mirror, dark
+        px = im.load()
+        for i in range(7):                                                # its glare
+            px[x0 + 20 + i, 15 - i] = K_GLARE
+            px[x0 + 3 + i, 40 - i] = K_GLARE
+        for shelf, y in enumerate((20, 33, 45)):                          # bottles stand on each board
+            for n in range(5):
+                x = x0 + 2 + n * 5 + (shelf % 2)
+                c = K_BOTTLES[(n * 2 + shelf * 3 + x0) % 5]
+                tall = 8 + (n + shelf + x0) % 3
+                hl.fill(im, (x, y - tall + 3, x + 2, y - 1), c)
+                hl.fill(im, (x + 1, y - tall, x + 1, y - tall + 2), c)
+                px[x + 1, y - tall] = K_S5                                  # the cap
+                px[x, y - tall + 3] = K_NEON_HI                             # light on the shoulder
+                hl.fill(im, (x, y - 4, x + 2, y - 3), K_S5 if c != K_CREAM else K_NEON_LO)   # the label
+        for y in (20, 33):
+            hl.fill(im, (x0, y, x0 + 28, y), K_WOOD_HI)
+            hl.fill(im, (x0, y + 1, x0 + 28, y + 1), K_WOOD)
+        hl.fill(im, (x0, 46, x0 + 28, 46), K_GOLD)                          # the counter's edge
+        hl.fill(im, (x0, 47, x0 + 28, 47), K_N2)
+        hl.fill(im, (x0, 48, x0 + 28, 60), K_WOOD)
+        hl.bevel(im, (x0 + 1, 49, x0 + 13, 59), (K_WOOD, K_WOOD_HI, K_WOOD_DK, K_N2))
+        hl.bevel(im, (x0 + 15, 49, x0 + 27, 59), (K_WOOD, K_WOOD_HI, K_WOOD_DK, K_N2))
+        px[x0 + 12, 54] = px[x0 + 16, 54] = K_GOLD
+    return im
+
+
+def karaoke_screen():
+    im = karaoke_ground(64)
+    hl.fill(im, (5, 8, 58, 41), hl.INK)
+    hl.fill(im, (6, 9, 57, 40), K_S2)
+    hl.bevel(im, (6, 9, 57, 40), (K_S2, K_S3, K_S1, K_S0))
+    hl.scanlines(im, (7, 10, 56, 39), K_N2, K_N3)
+    px = im.load()
+    for i in range(5):
+        px[50 + i, 15 - i] = K_GLARE
+    # the lyric: the part already sung in cyan
+    line = hl.text_mask('すすきの')
+    x = 7 + (50 - line.width) // 2
+    im.paste(K_S5, (x, 13), line)
+    im.paste(K_CYAN, (x, 13), line.crop((0, 0, 23, line.height)))
+    hl.text(im, x, 27, 'のよるに', K_S3)
+    # the machine under it
+    hl.fill(im, (19, 47, 44, 59), hl.INK)
+    hl.fill(im, (20, 48, 43, 58), K_S0)
+    hl.fill(im, (20, 48, 43, 48), K_S2)
+    hl.fill(im, (22, 51, 35, 52), K_N0)
+    px[38, 51] = K_CYAN
+    px[41, 51] = K_NEON
+    hl.fill(im, (22, 55, 41, 55), K_S1)
+    return im
+
+
+def karaoke_bar():
+    im = hl.canvas(96, 32)
+    hl.scanlines(im, (1, 9, 94, 15), K_WOOD, K_WOOD_LO)
+    hl.fill(im, (1, 9, 94, 9), K_WOOD_HI)
+    hl.fill(im, (1, 16, 94, 16), K_GOLD)
+    hl.fill(im, (1, 17, 94, 17), K_P0)
+    hl.shade(im, (1, 18, 94, 28), K_FRONT)
+    for x in (24, 48, 72):
+        hl.fill(im, (x, 19, x, 28), K_P1)
+    hl.fill(im, (1, 29, 94, 30), K_S0)
+    # the beer tap
+    hl.fill(im, (14, 12, 20, 13), K_S2)
+    hl.fill(im, (16, 3, 18, 12), K_S4)
+    hl.fill(im, (16, 3, 16, 12), K_S5)
+    hl.fill(im, (18, 3, 18, 12), K_S2)
+    hl.fill(im, (19, 5, 21, 5), K_S3)
+    hl.fill(im, (21, 6, 21, 7), K_S3)
+    hl.fill(im, (16, 1, 18, 2), K_RED)
+    # a highball and a beer
+    hl.fill(im, (30, 7, 33, 12), K_GOLD)
+    hl.fill(im, (30, 7, 33, 7), K_CYAN_HI)
+    hl.fill(im, (30, 8, 30, 12), K_S5)
+    hl.fill(im, (32, 9, 32, 9), K_WHITE)
+    hl.fill(im, (38, 6, 42, 12), K_GOLD)
+    hl.fill(im, (38, 6, 42, 7), K_WHITE)
+    hl.fill(im, (43, 8, 43, 10), K_S5)
+    # edamame
+    hl.fill(im, (50, 12, 59, 13), K_S5)
+    hl.fill(im, (51, 13, 58, 13), K_S4)
+    px = im.load()
+    for x in range(51, 59):
+        px[x, 11] = K_GREEN_HI if x % 2 else K_GREEN
+    for x in range(52, 58):
+        px[x, 10] = K_GREEN if x % 2 else K_GREEN_HI
+    # the till
+    hl.fill(im, (70, 3, 84, 13), K_S1)
+    hl.fill(im, (70, 3, 84, 3), K_S2)
+    hl.fill(im, (72, 5, 82, 7), K_N2)
+    hl.fill(im, (74, 6, 80, 6), K_CYAN)
+    for x in range(72, 83, 2):
+        px[x, 9] = px[x, 11] = K_S4
+    hl.outline(im)
+    return im
+
+
+K_STOOL = ['....hhhhhhhh....',
+         '..hhpppppppppl..',
+         '.hpppppppppppll.',
+         '.pppppppppppppl.',
+         '.lpppppppppppll.',
+         '..llllllllllll..',
+         '....sdddddds....',
+         '.......gd.......',
+         '.......gd.......',
+         '.......gd.......',
+         '.....sgggdds....',
+         '.......gd.......',
+         '.......gd.......',
+         '.......gd.......',
+         '....ssssssss....',
+         '...dddddddddd...']
+
+
+def karaoke_stool():
+    im = hl.canvas(32, 32)
+    art = hl.pixmap(K_STOOL, {'h': hl.rgb('ff9b92'), 'p': K_NEON_LO, 'l': K_NEON_DK, 's': K_S3, 'd': K_S2, 'g': K_S4})
+    hl.fill(im, (10, 28, 21, 28), K_P0)                       # its shadow on the carpet
+    hl.stamp(im, art, 8, 11)
+    hl.outline(im)
+    return im
+
+
+K_MIC = ['..hmhm...',
+       '.hmgmgm..',
+       '.mgmgmd..',
+       '.gmgmdd..',
+       '..mdddk..',
+       '...dkkc..',
+       '....kcck.',
+       '.....kkk.',
+       '......kk.']
+
+
+def karaoke_mic():
+    im = hl.canvas(32, 64)
+    hl.fill(im, (15, 14, 16, 55), K_S4)                       # the pole
+    hl.fill(im, (16, 14, 16, 55), K_S2)
+    hl.fill(im, (14, 32, 17, 34), K_S1)                       # its clutch
+    hl.fill(im, (14, 12, 17, 13), K_S1)                       # the clip
+    hl.stamp(im, hl.pixmap(K_MIC, {'h': K_S5, 'm': K_MESH, 'g': K_S3, 'd': K_S2, 'k': K_S0, 'c': K_CYAN}), 9, 3)
+    hl.fill(im, (9, 56, 22, 57), K_S3)                        # the round base
+    hl.fill(im, (8, 58, 23, 59), K_S2)
+    hl.fill(im, (9, 60, 22, 60), K_S1)
+    px = im.load()
+    for x, y in [(18, 12), (19, 13), (20, 14), (20, 15), (21, 16)]:
+        px[x, y] = K_N2                                       # the lead, off down the pole
+    hl.outline(im)
+    return im
+
+
+K_WOOFER = ['....rrrrrr....',
+          '..rrccccccrr..',
+          '.rcccccccccdr.',
+          '.rccccccccccr.',
+          'rcccchhhcccccr',
+          'rccchppphccccr',
+          'rccchppphccccr',
+          'rccchppphccccr',
+          'rcccchhhcccccr',
+          'rccccccccccccr',
+          '.rccccccccccr.',
+          '.rdcccccccccr.',
+          '..rrccccccrr..',
+          '....rrrrrr....']
+
+
+def karaoke_speaker():
+    im = hl.canvas(32, 64)
+    hl.scanlines(im, (6, 8, 25, 57), K_S0, K_N2)
+    hl.bevel(im, (6, 8, 25, 57), (K_S0, K_S1, K_N0, K_N0))
+    hl.fill(im, (13, 12, 18, 17), K_S2)                       # the tweeter
+    hl.fill(im, (14, 13, 17, 16), K_N2)
+    hl.fill(im, (15, 14, 16, 15), K_S3)
+    cone = {'r': K_S2, 'c': K_N2, 'd': K_S1, 'h': K_S1, 'p': K_S3}
+    hl.stamp(im, hl.pixmap(K_WOOFER, cone), 9, 22)
+    hl.stamp(im, hl.pixmap(K_WOOFER, cone), 9, 39)
+    px = im.load()
+    px[22, 55] = K_NEON                                       # it is on
+    hl.fill(im, (8, 58, 10, 59), K_S1)
+    hl.fill(im, (21, 58, 23, 59), K_S1)
+    hl.outline(im)
+    return im
+
+
+def karaoke_sofa():
+    im = hl.canvas(64, 32)
+    hl.shade(im, (2, 5, 61, 25), K_FRONT)
+    hl.fill(im, (2, 5, 61, 5), K_P4)
+    for x in (16, 31, 46):
+        hl.fill(im, (x, 7, x, 25), K_P1)
+    hl.fill(im, (2, 9, 5, 25), K_P2)                          # the arms, from behind
+    hl.fill(im, (58, 9, 61, 25), K_P2)
+    hl.fill(im, (2, 9, 5, 9), K_P3)
+    hl.fill(im, (58, 9, 61, 9), K_P3)
+    hl.fill(im, (5, 26, 8, 28), K_S0)
+    hl.fill(im, (55, 26, 58, 28), K_S0)
+    hl.fill(im, (9, 26, 54, 26), K_N2)
+    hl.outline(im)
+    return im
+
+
+K_TAMBOURINE = ['..gggggg..',
+              '.gwwwwwwg.',
+              'jwwwwwwwwj',
+              'gwwwwwwwwg',
+              'gwwwwwwwwg',
+              'jwwwwwwwwj',
+              '.gwwwwwwg.',
+              '..gggggg..']
+
+
+def karaoke_table():
+    im = hl.canvas(64, 32)
+    hl.scanlines(im, (3, 7, 60, 17), K_S1, K_S0)
+    hl.fill(im, (3, 7, 60, 7), K_S2)
+    hl.fill(im, (3, 18, 60, 18), K_GOLD_LO)
+    hl.fill(im, (3, 19, 60, 20), K_S0)
+    hl.fill(im, (5, 21, 7, 27), K_S0)
+    hl.fill(im, (56, 21, 58, 27), K_S0)
+    hl.fill(im, (5, 21, 5, 27), K_S1)
+    hl.fill(im, (56, 21, 56, 27), K_S1)
+    # the song book
+    hl.fill(im, (7, 9, 19, 15), K_CREAM)
+    hl.fill(im, (7, 9, 19, 10), K_NEON)
+    hl.fill(im, (9, 12, 17, 12), hl.rgb('be9e8c'))
+    hl.fill(im, (9, 14, 15, 14), hl.rgb('be9e8c'))
+    hl.stamp(im, hl.pixmap(K_TAMBOURINE, {'g': K_GOLD, 'w': K_WHITE, 'j': K_S5}), 24, 8)
+    # the remote, its screen lit
+    hl.fill(im, (39, 9, 50, 15), K_N2)
+    hl.fill(im, (40, 10, 46, 14), K_CYAN)
+    hl.fill(im, (41, 11, 45, 11), K_CYAN_HI)
+    hl.fill(im, (48, 11, 49, 11), K_NEON)
+    hl.fill(im, (48, 13, 49, 13), K_S4)
+    # a glass
+    hl.fill(im, (54, 10, 56, 14), K_GOLD)
+    hl.fill(im, (54, 10, 56, 10), K_CYAN_HI)
+    hl.outline(im)
+    return im
+
+
+def karaoke_mat():
+    im = hl.canvas(32, 32)
+    hl.scanlines(im, (4, 8, 27, 24), K_NEON_DK, hl.rgb('8a3a22'))
+    hl.bevel(im, (4, 8, 27, 24), (K_NEON_DK, K_NEON_LO, K_P0, K_P0))
+    hl.bevel(im, (6, 10, 25, 22), (K_NEON_DK, K_NEON_LO, K_NEON_LO, K_P0))
+    hl.outline(im)
+    return im
+
+
 SPRITES = {      # key: (builder, tileNames label)
     'home-tatami-green_w': (tatami('green', 'w'), 'home-tatami'),
     'home-tatami-green_e': (tatami('green', 'e'), 'home-tatami'),
@@ -1225,6 +1570,18 @@ SPRITES = {      # key: (builder, tileNames label)
     'lobby-sofa-back_0_0': (lobby_sofa(True), 'lobby-sofa'),
     'lobby-table_0_0': (lobby_table, 'lobby-table'),
     'lobby-plant_0_0': (lobby_plant, 'lobby-plant'),
+    'karaoke-in-floor-a_0_0': (karaoke_floor('a'), 'karaoke-in-floor'),
+    'karaoke-in-floor-b_0_0': (karaoke_floor('b'), 'karaoke-in-floor'),
+    'karaoke-in-mat_0_0': (karaoke_mat, 'karaoke-in-mat'),
+    'karaoke-in-wall_0_0': (karaoke_wall, 'karaoke-in-wall'),
+    'karaoke-in-wall-bottles_0_0': (karaoke_bottles, 'karaoke-in-wall-bottles'),
+    'karaoke-in-wall-screen_0_0': (karaoke_screen, 'karaoke-in-wall-screen'),
+    'karaoke-in-bar_0_0': (karaoke_bar, 'karaoke-in-bar'),
+    'karaoke-in-stool_0_0': (karaoke_stool, 'karaoke-in-stool'),
+    'karaoke-in-mic_0_0': (karaoke_mic, 'karaoke-in-mic'),
+    'karaoke-in-speaker_0_0': (karaoke_speaker, 'karaoke-in-speaker'),
+    'karaoke-in-sofa_0_0': (karaoke_sofa, 'karaoke-in-sofa'),
+    'karaoke-in-table_0_0': (karaoke_table, 'karaoke-in-table'),
     'omiyage-in-wall_0_0': (omiyage_wall, 'omiyage-in-wall'),
     'omiyage-in-sign_0_0': (omiyage_sign, 'omiyage-in-sign'),
     'omiyage-in-rack_0_0': (omiyage_rack, 'omiyage-in-rack'),
@@ -1257,7 +1614,7 @@ def main():
         cfg['spriteMetadata'][key] = {'frameCount': 1, 'anchorX': 32 / im.width, 'anchorY': 32 / im.height}
         cfg.setdefault('tileNames', {})[key] = label
     json.dump(cfg, open('config.json', 'w'), indent=2, sort_keys=True)
-    print(f'{len(built)} home, lobby and shop sprites written')
+    print(f'{len(built)} home, lobby, bar and shop sprites written')
 
     if '--preview' in sys.argv:
         out = sys.argv[sys.argv.index('--preview') + 1]

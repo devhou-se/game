@@ -606,12 +606,12 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
         const lobby = cfg.rooms.LobbySapporo3;
         assert.deepStrictEqual(lobby.lobby, { host: 'Sapporo', door: [35, 46], doors: [[35, 46]] });
         assert.ok(lobby.interior === true && lobby.shopEnabled === false);
-        // the karaoke bar: the shop floor, its counter a bar
+        // the karaoke bar: its own bar (#372)
         const bar = cfg.rooms.ShopSapporo4;
         assert.strictEqual(bar.name, 'Karaoke bar · Sapporo');
         assert.deepStrictEqual(bar.shop, { host: 'Sapporo', door: [40, 46], type: 'bar' });
         assert.ok(bar.interior === true && bar.shopEnabled === false && bar.shopMenu === 'bar');
-        assert.deepStrictEqual({ ...I.match('office-counter2_0_0', bar, { bar: {} }) }, { kind: 'bar', group: 'shop', footprint: true });
+        assert.deepStrictEqual({ ...I.match('karaoke-in-bar_0_0', bar, { bar: {} }) }, { kind: 'bar', group: 'shop', footprint: true });
         assert.ok(list('bar').includes('highball') && list('bar').includes('nama-beer'));
         for (const [key, r, x, y] of [['LobbySapporo3', lobby, 35, 46], ['ShopSapporo4', bar, 40, 46]]) {
             const d = doorAt(x, y);

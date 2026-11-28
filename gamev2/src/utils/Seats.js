@@ -43,6 +43,9 @@ const Seats = {
         // seen from behind: its back is drawn over the player
         { kind: 'sofa', pattern: /^lobby-sofa-back_/, pose: { face: 'up', dy: -22, cover: [0, 0, 128, 64] } },
         { kind: 'sofa', pattern: /^devhouse-sofa_/, pose: { face: 'right' } },
+        // Susukino's karaoke bar (issue #372): a stool at the bar, and the sofa seen from behind, facing the screen
+        { kind: 'stool', pattern: /^karaoke-in-stool_/, pose: { face: 'up', dy: -10 } },
+        { kind: 'sofa', pattern: /^karaoke-in-sofa_/, pose: { face: 'up', dy: -28, cover: [0, 0, 128, 64] } },
         { kind: 'bench', pattern: /^station-bench_/, pose: { face: 'down', dy: -20 } },
         // the bench with its back to you is drawn on the cells you walk on
         { kind: 'bench', pattern: /^station-bench-back_/, open: true, pose: { face: 'up', dy: 6 } },

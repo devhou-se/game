@@ -797,8 +797,8 @@ pipeline has placed someone there.
   down to it, meet it). Everything stands with its feet on row 46 and faces the tram street; the strip behind
   (row 43 up to the arcade's back wall) is closed. East of the station avenue, on its corner, the **neon
   building** with the fox board (`susukino-neon-corner` at (33,40), door (35,46): a lobby, `LobbySapporo3`) and
-  the **karaoke bar** (`susukino-karaoke` at (39,42), door (40,46): a shop floor, `ShopSapporo4`, whose counter
-  is a bar), a pole of neon signs (`susukino-neon-lanterns`) after each. West of it the **ramen alley**: three
+  the **karaoke bar** (`susukino-karaoke` at (39,42), door (40,46): its own bar interior, `ShopSapporo4`, see
+  Shop floors), a pole of neon signs (`susukino-neon-lanterns`) after each. West of it the **ramen alley**: three
   counters under noren (`susukino-ramen-stall-a` / `-b` at columns 18, 21 and 24, feet on row 44) against the
   arcade's back wall, the alley itself one row (45) behind a ploughed bank with lantern posts
   (`ramen-alley-lanterns`), entered under the ramen gate (`susukino-ramen-gate` at (27,44)) from the street. A
@@ -1183,6 +1183,15 @@ are `ShopKaruizawa1..3` (see Karuizawa).
   and a sale basket in each front corner. Their twelve sprites (`omiyage-in-*`, `drugstore-in-*`) are
   `tools/generate_house_art.py`'s, in the house look; their counters open the list, and the sign, racks, boxes,
   shelves and baskets say a line (`Interactions.js`).
+- **A room of its own** (`SHOP_BUILDERS`: sprite family -> builder, used instead of `build_shop`). Susukino's
+  karaoke bar (`susukino-karaoke`, issue #372) is `BAR`, built by `build_bar`: a dark bar with a two-row back wall
+  (a wall of bottles, padded wall, a karaoke screen), a bar with the beer tap, drinks and the till, a stool, a
+  microphone stand, a speaker, a low table and a sofa seen from behind, on a carpet chequer. It keeps the shop
+  floor's size, origin and door column, so the host's door and the arrival cell do not change. Its
+  `karaoke-in-*` art is drawn by `generate_house_art.py` in the house look (sheet colours, ink outline, no lit
+  yellow). The bar is the till (the `venue` rule of `Interactions.js`); the screen and the microphone each say a
+  line; the stool and the sofa are seats (`Seats.js`), and up from the stool opens the list. A further shopfront
+  gets a room of its own the same way: a layout, a builder and a row in `SHOP_BUILDERS`.
 - **Named by what the front sells** (`SHOP_TYPES`: sprite family -> label, list, shelves): `Souvenirs · Sapporo`,
   `Crab shop · Sapporo`, `Drugstore · Sapporo`, `Karaoke bar · Sapporo` (numbered only where a town has several
   of one type).

@@ -78,6 +78,8 @@ named by what the front sells (SHOP_TYPES: 'Souvenirs · Sapporo'), its shelves
 are that type's, and a bump on the counter opens the shop list of that type
 (`shopMenu`, a row of Shop.VENUES: a short list of things it sells). It is not
 a store: `shopEnabled: false`, so no stamp, and the shelves are only to look at.
+One shopfront has a room of its own instead (SHOP_BUILDERS): Susukino's karaoke bar is BAR (issue #372), a dark
+bar on the same floor and door, its `karaoke-in-*` art drawn by generate_house_art.py.
 
 Art: tools/extract_house_interior.py (floorboards, a house plant) and
 tools/generate_house_art.py (everything else, the lobby's too). Run both first.
@@ -253,6 +255,23 @@ SHOP_TYPES = {
     'karuizawa-shop-lounge': ('Lounge', 'lounge', 'office-shelf-drinks_0_0'),
 }
 SHOP_FLAVOUR = ('office-counter2', 'omiyage-in-counter', 'drugstore-in-counter')   # every till is reached from below
+# Susukino's karaoke bar (issue #372): a room of its own on the shop's floor (SW x SH, the same door column):
+#   wall:  Bbb the wall of bottles (3x2)   Ss the karaoke screen (2x2)   w padded wall
+#   floor: . free   Ccc the bar (3x1: tap, glasses, the till)   T a stool (a seat)   M the microphone stand   K a speaker
+#          (both 1x2: they stand on this cell, their top over the row above)   Ll the low table   Ff the sofa, from behind (a seat)
+BAR = dict(wall='BbbwSsw',
+           floor=['Ccc...K',
+                  '.T..M..',
+                  '.......',
+                  '....Ll.',
+                  '....Ff.'],
+           door=3)
+BAR_WALL = {'B': ('karaoke-in-wall-bottles_0_0', 3), 'w': ('karaoke-in-wall_0_0', 1), 'S': ('karaoke-in-wall-screen_0_0', 2)}
+BAR_FURNITURE = {'C': ('karaoke-in-bar_0_0', 3), 'T': ('karaoke-in-stool_0_0', 1), 'L': ('karaoke-in-table_0_0', 2),
+                 'F': ('karaoke-in-sofa_0_0', 2)}
+BAR_STANDS = {'K': 'karaoke-in-speaker_0_0', 'M': 'karaoke-in-mic_0_0'}
+# the microphone answers a bump too, but it stands on the floor: play.js lint (flavour-no-front) holds its front
+BAR_FLAVOUR = ('karaoke-in-bar', 'karaoke-in-wall-screen')
 
 # The kinds of building this generator opens: the room-key prefix, the key
 # on the interior that marks it (and holds its host and door), the sprites that
@@ -409,6 +428,32 @@ def build_shop(name, host, front, family):
     return room, arrive
 
 
+def build_bar(name, host, front, family):
+    """(room, arrival cell) for the karaoke bar: the layout BAR, on the shop's floor."""
+    _, menu, _ = SHOP_TYPES[family]
+    it = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
+    it.floor(lambda c, r: f"karaoke-in-floor-{'ab'[(c + r) % 2]}_0_0")
+    assert len(BAR['wall']) == SW and len(BAR['floor']) == SH, 'the bar does not fit its floor'
+    it.back_wall([(c, *BAR_WALL[ch]) for c, ch in enumerate(BAR['wall']) if ch in BAR_WALL], 2, view=True)
+    for r, row in enumerate(BAR['floor']):
+        assert len(row) == SW, row
+        for c, ch in enumerate(row):
+            if ch in BAR_FURNITURE:
+                key, w = BAR_FURNITURE[ch]
+                it.prop(key, c, r, w)
+            elif ch in BAR_STANDS:
+                it.stand(BAR_STANDS[ch], c, r)
+    (arrive,) = it.doorway(BAR['door'], host, front, n=1, mat='karaoke-in-floor-a_0_0')
+    it.put('Over Floor', BAR['door'], SH, 'karaoke-in-mat_0_0')
+    room = it.room(name, shopEnabled=False, shopMenu=menu)
+    check_interior(name, it, flavour=BAR_FLAVOUR, wide=('karaoke-in-wall-screen',))
+    return room, arrive
+
+
+# a shopfront with a room of its own: the sprite family -> what builds it instead of build_shop
+SHOP_BUILDERS = {'susukino-karaoke': build_bar}
+
+
 def check_interior(name, it, flavour=FLAVOUR, wide=('home-kotatsu', 'home-irori')):
     """Every flavour object of a finished home (lobby, shop) can be bumped from the
     cell in front of it, or from a stool there that is got on from a cell in front of
@@ -563,7 +608,8 @@ def apply(cfg, host, kind='house'):
             interior[marker] = {'host': host, 'door': list(h['door']), 'layout': h['layout']}
             said = f"the {h['layout']} room"
         elif kind == 'shop':
-            interior, arrive = build_shop(h['name'], host, h['front'], h['family'])
+            build = SHOP_BUILDERS.get(h['family'], build_shop)
+            interior, arrive = build(h['name'], host, h['front'], h['family'])
             interior[marker] = {'host': host, 'door': list(h['door']), 'type': SHOP_TYPES[h['family']][1]}
             said = f"the {SHOP_TYPES[h['family']][1]} shop floor"
         else:
