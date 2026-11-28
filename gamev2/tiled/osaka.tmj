@@ -10,7 +10,7 @@
  "tileheight": 64,
  "infinite": false,
  "nextlayerid": 12,
- "nextobjectid": 98,
+ "nextobjectid": 99,
  "properties": [
   {
    "name": "gv2room",
@@ -764,12 +764,6 @@
      "imageheight": 256
     },
     {
-     "id": 166,
-     "image": "../assets/sprites/osaka-sign-tower-a_0_0.png",
-     "imagewidth": 192,
-     "imageheight": 448
-    },
-    {
      "id": 167,
      "image": "../assets/sprites/osaka-tachinomi_0_0.png",
      "imagewidth": 192,
@@ -780,6 +774,12 @@
      "image": "../assets/sprites/osaka-tsutenkaku_0_0.png",
      "imagewidth": 512,
      "imageheight": 832
+    },
+    {
+     "id": 169,
+     "image": "../assets/sprites/mos-front_0_0.png",
+     "imagewidth": 192,
+     "imageheight": 256
     }
    ],
    "wangsets": [
@@ -11512,7 +11512,7 @@
     0,
     0,
     0,
-    0,
+    99,
     0,
     0,
     0,
@@ -13907,12 +13907,12 @@
     },
     {
      "id": 62,
-     "gid": 167,
-     "name": "osaka-sign-tower-a_0_0",
+     "gid": 170,
+     "name": "mos-front_0_0",
      "x": 2880,
-     "y": 640,
+     "y": 832,
      "width": 192,
-     "height": 448,
+     "height": 256,
      "visible": true
     },
     {
@@ -19380,7 +19380,7 @@
     0,
     0,
     0,
-    0,
+    38,
     0,
     38,
     38,
@@ -19479,9 +19479,9 @@
     0,
     0,
     0,
-    38,
-    38,
-    38,
+    0,
+    0,
+    0,
     38,
     38,
     38,
@@ -19529,9 +19529,9 @@
     0,
     0,
     0,
-    38,
-    38,
-    38,
+    0,
+    0,
+    0,
     38,
     38,
     38,
@@ -19680,7 +19680,7 @@
     0,
     0,
     38,
-    38,
+    0,
     38,
     38,
     38,
@@ -21683,6 +21683,43 @@
     },
     {
      "id": 97,
+     "name": "transporter",
+     "point": true,
+     "x": 2976.0,
+     "y": 1056.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "MosOsaka1"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 98,
      "name": "boundary",
      "x": 0,
      "y": 0,

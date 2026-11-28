@@ -480,6 +480,13 @@ back wall (plain, with the menu strips, with the clock), the back bar, the bar, 
 re-run is identical; it writes each sprite's `spriteMetadata` and `tileNames` and `generate_izakaya.py`
 appends the keys to the palette as it places them. Needs Pillow.
 
+`tools/generate_mos_art.py [--sheet out.png]` draws MOS Burger in Osaka (issue #377) in the house look, with
+pack ramps only: the front on the street (`mos-front`, 3x4) and the 14 `mos-in-*` sprites of its room (the
+tile floor, the frame and thresholds, the back wall plain and with the menu boards, the counter with the
+staff's aisle, the table, the two chairs, the plant). The front and the menu boards have night glows in their
+`spriteMetadata`. `tools/generate_mos.py` builds `MosOsaka1` from them and wires the front's door
+(`roomgen.MOS_DOORS`); both are in `check_generators.py`. Needs Pillow.
+
 `tools/generate_seven_eleven_art.py [--preview out.png]` draws `seven-eleven_0_0`, the 7-Eleven on the
 street (issue #89): 3x4 cells, a one-storey store drawn in the manner of the GuttyKreum city pack - the flat
 roof seen from above with two condensers on it, the white fascia with the orange / green / red stripes and

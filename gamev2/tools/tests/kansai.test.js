@@ -75,11 +75,13 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         const pairs = DISTRICTS.flatMap((r) => seams(r).map((t) => [r, t]));
         assert.strictEqual(pairs.length, 6 * 5 + 4, 'the five avenue cells Osaka<->Himeji, Himeji<->Okayama and Osaka<->Nara, and the two towpath cells Nara<->Lake Biwa, each way');
         // Osaka's west five first, where they were before Nara was built, then its east five: the row order of
-        // kansai.py's JOINS, which generate_osaka.py writes as it is. They are the last ten of its transporters
+        // kansai.py's JOINS, which generate_osaka.py writes as it is: ten in a row from the first into Himeji (the
+        // doors their interiors' generators wire, MOS Burger's (#377), come after them)
         const OSAKA = O_AVENUE.map((y) => [0, y]).concat(O_AVENUE.map((y) => [size('Osaka')[0] - 1, y]));
         assert.deepStrictEqual(seams('Osaka').map((t) => [t.gridX, t.gridY]), OSAKA);
         assert.deepStrictEqual(seams('Osaka').map((t) => t.targetRoom), Array(5).fill('Himeji').concat(Array(5).fill('Nara')));
-        assert.deepStrictEqual(cfg.rooms.Osaka.transporters.slice(-10).map((t) => [t.gridX, t.gridY]), OSAKA);
+        const first = cfg.rooms.Osaka.transporters.findIndex((t) => t.targetRoom === 'Himeji');
+        assert.deepStrictEqual(cfg.rooms.Osaka.transporters.slice(first, first + 10).map((t) => [t.gridX, t.gridY]), OSAKA);
         assert.deepStrictEqual(seams('Nara').map((t) => [t.gridX, t.gridY]), N_AVENUE.map((y) => [0, y]).concat([[23, 0], [24, 0]]));
         assert.deepStrictEqual(seams('Nara').map((t) => t.targetRoom), Array(5).fill('Osaka').concat(['LakeBiwa', 'LakeBiwa']));
         assert.deepStrictEqual(seams('LakeBiwa').map((t) => [t.gridX, t.gridY, t.targetRoom]), [[9, 35, 'Nara'], [10, 35, 'Nara']]);

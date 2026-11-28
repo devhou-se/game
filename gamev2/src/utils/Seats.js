@@ -32,11 +32,12 @@ const Seats = {
         // a ramen counter's middle stool (issue #367): its outer stools are drawn too far off their cells to sit on
         { kind: 'stool', pattern: /^(susukino-ramen-stall-[ab]|yatai-ramen)_/, at: [[1, 2]], pose: { face: 'up', dy: -6 } },
         { kind: 'stool', pattern: /^(izakaya-stool|devhouse-stool|devhouse-garden-seat)_/, pose: { dy: -14 } },
-        // a dining chair is named for the side of the table it stands on, and faces the table
+        // a dining chair is named for the side of the table it stands on, and faces the table (the Devhouses',
+        // and MOS Burger's in Osaka, issue #377)
         { kind: 'chair', pattern: /^devhouse-chair-n_/, pose: { face: 'down', dy: -10 } },
         { kind: 'chair', pattern: /^devhouse-chair-s_/, pose: { face: 'up', dy: -12, cover: [0, 0, 64, 64] } },
-        { kind: 'chair', pattern: /^devhouse-chair-w_/, pose: { face: 'right', dy: -10 } },
-        { kind: 'chair', pattern: /^devhouse-chair-e_/, pose: { face: 'left', dy: -10 } },
+        { kind: 'chair', pattern: /^(devhouse|mos-in)-chair-w_/, pose: { face: 'right', dy: -10 } },
+        { kind: 'chair', pattern: /^(devhouse|mos-in)-chair-e_/, pose: { face: 'left', dy: -10 } },
         { kind: 'armchair', pattern: /^devhouse-armchair_/, pose: { face: 'down', dy: -8 } },
         { kind: 'toilet', pattern: /^devhouse-toilet_/, pose: { face: 'down', dy: -8 } },
         { kind: 'sofa', pattern: /^lobby-sofa_/, pose: { face: 'down', dy: -12 } },

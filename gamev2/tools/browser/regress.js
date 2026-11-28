@@ -1797,6 +1797,63 @@ async function desktop(shared) {
             }
         });
 
+        // 10d -------------------------------------------------------------- a burger at a table in MOS Burger, Osaka (issue #377)
+        await cleanly('mos', async () => {
+            const kept = await page.evaluate(() => {
+                const sh = __t.s.shop, k = { money: sh.money, energy: sh.energy, effects: Object.assign({}, sh.effects), used: Object.assign({}, sh.used) };
+                sh.money = 5000; sh.energy = 0; sh.effects = {}; sh.save(); __t.s.updateHUD();
+                return k;
+            });
+            try {
+                // the boardwalk below the door, then two steps north and in
+                await page.evaluate('__t.place("Osaka", 46, 18)');
+                await idle(page);
+                await page.screenshot({ path: path.join(SHOTS, 'regress_mos_front.png') });
+                await step(page, 0, -1);
+                await step(page, 0, -1);
+                need(await until(page, '__t.idle() && __t.pos().room === "MosOsaka1"', 3000), { notInside: await page.evaluate('__t.pos()') });
+                const inside = await page.evaluate('__t.pos()');
+                need(inside.x === 9 && inside.y === 9, { arrivedAt: inside });
+                // from the floor east of a table, a step west sits on its chair, facing the table
+                await page.evaluate('__t.place("MosOsaka1", 9, 6)');
+                await idle(page);
+                await step(page, -1, 0);
+                need(await until(page, '__t.idle() && __t.s.player.lift !== 0', 1500), { notOnTheChair: await page.evaluate('__t.seated()') });
+                const sat = await page.evaluate('__t.seated()');
+                need(sat.pos.x === 8 && sat.pos.y === 6 && sat.seat && sat.seat.kind === 'chair' && sat.lift === sat.seat.dy && sat.lift < 0 &&
+                    sat.facing.join() === '-1,0', { pose: sat });
+                await page.screenshot({ path: path.join(SHOTS, 'regress_mos_seat.png') });
+                // towards the table: the list opens with you still seated
+                const opened = await press(page, 'ArrowLeft', '__t.s.shop.visible');
+                const list = await page.evaluate(() => {
+                    const sh = __t.s.shop;
+                    return { kind: sh.kind, first: sh.stock[0] && sh.stock[0].id, ids: sh.stock.map(i => i.id), selected: sh.selected,
+                        eat: sh.useNowText && sh.useNowText.text, buy: sh.buyText && sh.buyText.text, pos: __t.pos(), lift: __t.s.player.lift };
+                });
+                need(opened && list.kind === 'mos' && list.first === 'mos-burger' && list.selected === 0 && list.eat === '[ order & eat ]' &&
+                    list.buy === '' && list.pos.x === 8 && list.pos.y === 6 && list.lift < 0 &&
+                    list.ids.join() === 'mos-burger,teriyaki-burger,rice-burger,green-tea,canned-coffee', { list });
+                await page.screenshot({ path: path.join(SHOTS, 'regress_mos_list.png') });
+                const ate = await press(page, 'Enter', '__t.s.shop.money === 5000 - 480');
+                const after = await page.evaluate(() => {
+                    const sh = __t.s.shop, saved = JSON.parse(localStorage.getItem('gamev2_shop'));
+                    return { money: sh.money, energy: sh.energy, carried: sh.items['mos-burger'] || 0, saved: saved.items['mos-burger'] || 0,
+                        food: sh.effects.food && sh.effects.food.id, toast: sh.toastText(), open: sh.visible };
+                });
+                // (the meter drains while the check runs)
+                need(ate && after.energy > 79 && after.energy <= 80 && !after.carried && !after.saved && after.food === 'mos-burger' &&
+                    /^MOS Burger: /.test(after.toast || '') && after.open, { didNotEat: after });
+                await press(page, 'Escape', '!__t.s.shop.isVisible()');
+            } finally {
+                await page.evaluate((k) => {
+                    const sh = __t.s.shop;
+                    Object.assign(sh, k); sh.save(); __t.s.updateHUD();
+                    __t.home();
+                }, kept);
+                await idle(page);
+            }
+        });
+
         // 11 --------------------------------------------------------------- night
         await cleanly('night', async () => {
             await boot(page, url(`${QUIET}&tod=night`));
@@ -2179,6 +2236,58 @@ async function phones() {
             await page.screenshot({ path: path.join(SHOTS, 'regress_phone_seat.png') });
             need(await until(page, '!Object.values(__t.s.touchControls.state).some(Boolean)', 1500), 'the d-pad stayed held after the touch ended');
             need(errors.length === 0, { errors });
+        });
+
+        // MOS Burger on the d-pad (issue #377): ◀ sits you on a chair, ◀ again opens the list at the table, a tap on A eats
+        await cleanly('phone-landscape-mos', async () => {
+            const kept = await page.evaluate(() => {
+                const sh = __t.s.shop, k = { money: sh.money, energy: sh.energy, effects: Object.assign({}, sh.effects), used: Object.assign({}, sh.used) };
+                sh.money = 5000; sh.energy = 0; sh.effects = {}; sh.save(); __t.s.updateHUD();
+                return k;
+            });
+            try {
+                await page.evaluate('__t.place("MosOsaka1", 9, 6)');
+                await idle(page);
+                const st = await page.evaluate(() => {
+                    const left = [...document.querySelectorAll('#touch-controls .tc-padzone .tc-pad')].find(q => q.textContent === '◀'), l = left && left.getBoundingClientRect();
+                    const a = document.querySelector('#touch-controls .tc-a'), ar = a && a.getBoundingClientRect();
+                    return { left: l && { x: Math.round(l.left + l.width / 2), y: Math.round(l.top + l.height / 2) },
+                        a: ar && { x: Math.round(ar.left + ar.width / 2), y: Math.round(ar.top + ar.height / 2) } };
+                });
+                need(st.left && st.a, { noControls: st });
+                const cdp = await context.newCDPSession(page);
+                const lifted = () => until(page, '!Object.values(__t.s.touchControls.state).some(Boolean)', 1500);
+                await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [st.left] });
+                const there = await until(page, '__t.at(8, 6) && __t.idle() && __t.s.player.lift !== 0', 2500);
+                await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+                const sat = await page.evaluate('__t.seated()');
+                need(there && await lifted() && sat.seat && sat.seat.kind === 'chair' && sat.facing.join() === '-1,0' && sat.screen.visible && sat.screen.inWindow,
+                    { dpadDidNotSitThePlayerDown: sat });
+                await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [st.left] });
+                const opened = await until(page, '__t.s.shop.visible', 2000);
+                await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+                need(opened && await lifted(), { dpadDidNotOpenTheList: await page.evaluate('__t.overlays()') });
+                const list = await page.evaluate(() => {
+                    const { s } = __t, sh = s.shop, cam = s.cameras.main;
+                    const texts = sh.objs.filter(o => o.type === 'Text' && o.visible && o.text);
+                    return { kind: sh.kind, first: sh.stock[0] && sh.stock[0].id, pos: __t.pos(), lift: s.player.lift, screen: __t.onScreen(),
+                        inWindow: texts.length > 0 && texts.every(o => { const b = o.getBounds(); return b.x >= 0 && b.right <= cam.width && b.y >= 0 && b.bottom <= cam.height; }) };
+                });
+                need(list.kind === 'mos' && list.first === 'mos-burger' && list.pos.x === 8 && list.pos.y === 6 && list.lift < 0 && list.inWindow &&
+                    list.screen.visible && list.screen.inWindow, { list });
+                need(await tap(page, st.a, '__t.s.shop.money === 5000 - 480'), { aDidNotEat: await page.evaluate('({ money: __t.s.shop.money, items: __t.s.shop.items })') });
+                const after = await page.evaluate('({ food: __t.s.shop.effects.food && __t.s.shop.effects.food.id, carried: __t.s.shop.items["mos-burger"] || 0, open: __t.s.shop.visible })');
+                need(after.food === 'mos-burger' && !after.carried && after.open, { after });
+                await page.screenshot({ path: path.join(SHOTS, 'regress_phone_mos.png') });
+            } finally {
+                await page.evaluate((k) => {
+                    const sh = __t.s.shop;
+                    if (sh.isVisible()) sh.hide();
+                    Object.assign(sh, k); sh.save(); __t.s.updateHUD();
+                    __t.home();
+                }, kept);
+                await idle(page);
+            }
         });
 
         // a back wall taller than the phone's view shows (issue #258): up to Canal City's wall on the d-pad, and the

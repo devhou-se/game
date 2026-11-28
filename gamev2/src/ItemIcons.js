@@ -508,6 +508,25 @@ ItemIcons.SHAPES = {
         '.....oeeeeo.....',
         '.....oooooo.....',
     ],
+    // a burger (issue #377): a the bun with d its seeds, c the lettuce or sauce, b the patty
+    burger: [
+        '................',
+        '................',
+        '.....oooooo.....',
+        '...ooaadaaaoo...',
+        '..oaaaaaaadaao..',
+        '.oadaaaaaaaaaao.',
+        '.oaaaadaaaaaaao.',
+        '.occcccccccccco.',
+        '.obbbbbbbbbbbbo.',
+        '.obbbbbbbbbbbbo.',
+        '.ocococccocccco.',
+        '.oaaaaaaaaaaaao.',
+        '.oaaaaaaaaaaaao.',
+        '..oaaaaaaaaaao..',
+        '...oooooooooo...',
+        '................',
+    ],
     // a crate, for gear with no icon of its own
     box: [
         '................',

@@ -166,6 +166,9 @@ PREFABS = {
     'midrise-apartment':  building(5, 6, door=2),
     # the discount store ("Don Quijote"): generated parody sign over the facade
     'discount-store':     building(5, 8, door=2),
+    # MOS Burger in Osaka (issue #377; art: tools/generate_mos_art.py): the parapet and the roof
+    # sign are walked behind, the glass door is the middle of the bottom row (tools/generate_mos.py)
+    'mos-front':          building(3, 4, door=1, roof=1),
     # Kyoto-style two-storey townhouses: the main roof (rows 0-1) is overhead,
     # the upper wall, pent roof and shopfront (rows 2-4) are solid.
     'machiya-black':      building(5, 5, door=2),

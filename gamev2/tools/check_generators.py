@@ -68,6 +68,7 @@ GENERATORS = [
     'generate_izakaya', 'generate_houses', 'generate_shrines', 'generate_palace', 'generate_chikagai',
     'generate_temple', 'generate_pagodas', 'generate_devhouses',
     'generate_pub', 'generate_distillery', 'generate_mall', 'generate_tower_deck', 'generate_flinders',
+    'generate_mos',
 ]
 GENERATORS += ['generate_kanazawa', 'generate_shirakawago', 'generate_toyama']     # Hokuriku (issue #68)
 GENERATORS += ['generate_himeji']            # Kansai: Himeji, stitched to Osaka (issue #255; generate_osaka is above)
@@ -116,6 +117,7 @@ ART_TOOLS += ['generate_izakaya_art']        # the Izakaya's interior in Tokyo, 
 ART_TOOLS += ['generate_osaka_art']          # Osaka's own art (issue #219, stage E): registers the ground families (#396) and the fronts and props it places, with LOOK_UP (#397)
 ART_TOOLS += ['generate_sendai_town_art']    # Sendai's own town pieces and ground families (issues #219, #393)
 ART_TOOLS += ['generate_fukuoka_town_art']   # Fukuoka's own town pieces and ground families (issues #219, #362)
+ART_TOOLS += ['generate_mos_art']            # MOS Burger in Osaka: the front and its interior kit (issue #377)
 # make_worldmap.py: assets/map/world-map.png and .json, the overworld drawn from the committed maps and
 # sprites. Last: it makes no art of its own, it shows what the tools above made (issue #270)
 WORLDMAP = 'make_worldmap'

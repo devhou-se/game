@@ -23,6 +23,8 @@ const Interactions = {
         { kind: 'ramen', group: 'shop', pattern: /^susukino-ramen-stall/, footprint: true },
         // Fukuoka's ramen yatai (issue #367): the same, with its own bowl (the yakitori and oden carts sell nothing)
         { kind: 'yatai', group: 'shop', pattern: /^yatai-ramen/, footprint: true },
+        // MOS Burger in Osaka (issue #377): its counter, and every table - pressed towards from a chair
+        { kind: 'mos', group: 'shop', pattern: /^mos-in-(counter|table)/, footprint: true },
         { kind: 'drinks', group: 'shop', pattern: /^(office-(shelf-drinks|shelf-glass|fridge|freezer)|konbini-coffee)/, footprint: true, room: 'konbini' },
         { kind: 'snacks', group: 'shop', pattern: /^(office-shelf-snacks|konbini-(chiller|gondola-(snacks|noodles|bread)))/, footprint: true, room: 'konbini' },
         { kind: 'venue', group: 'shop', pattern: /^(office-counter2|izakaya-in-bar|karaoke-in-bar|crabshop-counter|don-takote-till)/, footprint: true, room: 'venue' },

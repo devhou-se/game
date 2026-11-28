@@ -117,7 +117,8 @@ were on it. Which furniture, and how, is one table, `Seats.RULES` in `src/utils/
 - **The pose** is `{ face, dy, cover }`, or one per footprint row for furniture you lie in. `dy` is the lift:
   `Character.setLift` moves the sprite's origin, so the sprite's `x`/`y` (and with them the camera, Occlusion's
   samples and the grid) stay on the cell; it slides from the old cell's lift to the new one's during the step
-  (`Seats.dyAt`). `face` turns the player once they stop (a dining chair faces its table). The name label
+  (`Seats.dyAt`). `face` turns the player once they stop (a dining chair faces its table: the Devhouses' and
+MOS Burger's, whose `mos-in-chair-w` / `-e` share the `devhouse-chair-w` / `-e` rows, issue #377). The name label
   follows the lift.
 - **Layering** (`src/systems/Seating.js`, run from `GameScene.update` after `updateCharacterDepths()` and
   before `occlusion.update()`): on solid furniture the player sorts at the furniture's foot row

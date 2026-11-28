@@ -25,7 +25,6 @@ module.exports = ({ test, assert, game, realConfig }) => {
     // front, its stamp cell, its size and its door (the bottom row): every one is sealed until #398
     const FRONTS = [
         ['osaka-okonomiyaki-front', 18, 13, 3, 4, 19], ['osaka-crab-restaurant', 29, 12, 4, 5, 30],
-        ['osaka-sign-tower-a', 45, 10, 3, 7, 46],
         ['osaka-oni-kushikatsu', 4, 33, 4, 5, 6], ['osaka-shogi-parlour', 9, 34, 3, 4, 10],
         ['osaka-gyoza-izakaya', 14, 33, 4, 5, 15], ['osaka-retro-arcade', 32, 33, 4, 5, 34],
         ['osaka-tachinomi', 40, 34, 3, 4, 41], ['osaka-dragon-ramen', 44, 33, 4, 5, 45],

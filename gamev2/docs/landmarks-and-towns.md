@@ -83,13 +83,14 @@ them over the player, see `occlusion.md`.)
   Nara from its east edge):
   station house -> arch over the main street -> boardwalk -> the canal bridge -> the crossing on Canal-side
   Avenue -> Tsutenkaku, with the ferris wheel on the north bank (a gondola at its foot is boarded for one turn and the view:
-  see "A turn on the Dotonbori wheel", issue #242). The Dotonbori canal (rows 20-22) runs the whole width of
+  see "A turn on the Dotonbori wheel", issue #242) and MOS Burger at the bank's east end (see "MOS Burger in
+  Osaka", issue #377). The Dotonbori canal (rows 20-22) runs the whole width of
   the map under the bridge and carries the ambient boats (issue #61, see Ambient Traffic); the avenue is
   its one road and the main street meets it at a signalled crossing (#396, see Street accessories); the
   ground is banded - grey brick to row 16, boardwalk on rows 17-19 and the quay on row 23, retro paving on
   rows 29-43 (#396). On it (#397): the north bank's fronts with their feet on row 16 (the office block, the
   Devhouse with a neon pole either side, Don Takote, the okonomiyaki front (18,13), the arch, the crab
-  restaurant (29,12), the wheel, sign tower A (45,10)); on the boardwalk the boat pier (11,17), whose sign row
+  restaurant (29,12), the wheel, MOS Burger (45,13)); on the boardwalk the boat pier (11,17), whose sign row
   is the one way west to the Devhouse and the office block's doors, and a canal rail on row 19, open at the
   pier's gate, the deck and under the wheel (columns 32-44); the Shinsekai gate (22,25) at the south end of
   the crossing; in Shinsekai a row of fronts with feet on row 37 either side of the tower (kushikatsu, shogi,
@@ -622,7 +623,7 @@ design may shift it by blockout, but not change what it is or which side of what
 
   Part 2 (#397, `docs/workshop/397-osaka-fronts-tsutenkaku-labels-districts.md`) placed them, and where the
   ground of #396 and Stage E's cells disagreed: the gyoza izakaya and dragon ramen join Shinsekai's row, sign
-  tower A ends the north bank, and the sprinter billboard and sign tower B stay unplaced; no takoyaki stand
+  tower A is left unplaced (MOS Burger, #377, takes its lot at (45,13)), and the sprinter billboard and sign tower B stay unplaced; no takoyaki stand
   (the wheel's box can spare no cell); the pier at (11,17), its label stand (14,18); the rail's gap is
   columns 32-44, column 32 being the way east past the gondola; the gate's label stands at (20,29), in
   Shinsekai; the districts split at rows 28/29, where the paving changes (`dotonbori` (2,9,47,28) stand
@@ -1685,6 +1686,28 @@ sit behind another building of the distillery, that is one row in `DISTILLERY_DO
 - **Build order**: `generate_distillery_art.py`, `generate_distillery.py`,
   `config_to_tiled.py DistillerySendai1 Sendai`, `play.js lint DistillerySendai1 Sendai`. Tests:
   `tools/tests/distillery.test.js` (on `tools/tests/interiors.js`).
+
+### MOS Burger in Osaka (issue #377)
+
+**On the map.** One sprite, `mos-front_0_0` (3x4, prefab `mos-front`: the top row, the parapet and roof sign,
+is walked behind), stamped by `generate_osaka.py` at (45,13), at the east end of Dotonbori's north bank beside
+the wheel. Its glass door (the sprite's cell + (1,3): `Osaka` 46,16) leads into `MosOsaka1` (HUD: `MOS Burger`,
+the Map footer `MOS Burger (in Osaka)`); you step in from the boardwalk (46,17), and the lamp that stood on
+(46,18) is on (47,18). As the pub's, the door is found by sprite (`roomgen.MOS_DOORS`, a row of
+`OWNED_DOORS`), so `generate_osaka.py` knows nothing of it; if the front moves, run `generate_mos.py`, then
+`config_to_tiled.py MosOsaka1 Osaka`.
+
+- **`tools/generate_mos.py`** builds the room on `interiors.Interior`: a 12x7 tiled floor, the counter (4x2,
+  the staff's aisle behind it) in the north-west corner under three menu boards, five tables with a red chair
+  either side, a plant. No NPCs of its own, no `lanternLight` (lit at any hour, as a konbini).
+- **Ordering**: the counter and every table are `Shop.VENUES.mos` (`Interactions.js`); the chairs are seats
+  (`Seats.js`, the dining-chair rows), so sit and press towards the table to order and eat there (#367's
+  eat-in items). See `shop-and-economy.md`.
+- **Art**: `tools/generate_mos_art.py`, in the house look: the front and the `mos-in-*` kit (14 sprites). The
+  roof sign, the windows, the door and the menu boards glow at night (`glow` in `spriteMetadata`).
+- **Build order**: `generate_mos_art.py`, `make_prefabs.py`, `generate_osaka.py`, `generate_mos.py`,
+  `config_to_tiled.py MosOsaka1 Osaka`, `make_worldmap.py --pil`. Tests: `tools/tests/mos.test.js` (on
+  `tools/tests/interiors.js`); the browser checks `mos` and `phone-landscape-mos`.
 
 ### Canal City's atrium (issue #217)
 

@@ -107,7 +107,7 @@ import art_register                                                             
 SPR = 'assets/sprites'
 # what generate_osaka.py places (issues #396, #397), and so what main() registers in config.json
 PLACED = ('osaka-boardwalk-autotile', 'osaka-retro-paving-autotile',
-          'osaka-crab-restaurant', 'osaka-okonomiyaki-front', 'osaka-sign-tower-a',
+          'osaka-crab-restaurant', 'osaka-okonomiyaki-front',
           'osaka-gyoza-izakaya', 'osaka-dragon-ramen', 'osaka-oni-kushikatsu', 'osaka-retro-arcade',
           'osaka-shogi-parlour', 'osaka-shooting-gallery', 'osaka-tachinomi', 'osaka-shinsekai-arch',
           'osaka-tsutenkaku', 'osaka-boat-pier', 'osaka-canal-rail', 'osaka-canal-rail-post',

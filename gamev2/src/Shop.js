@@ -985,6 +985,8 @@ Shop.VENUES = {
     // `yatai-ramen`): each its own bowl, eaten at the counter (issue #367) - no stamp
     ramenya:   { title: 'RAMEN SHOP',  sells: i => i.where === 'ramenya' || ['karaage', 'nama-beer'].includes(i.id) },
     yatai:     { title: 'YATAI',       sells: i => i.where === 'yatai' || ['edamame', 'nama-beer'].includes(i.id) },
+    // the MOS Burger in Osaka (issue #377; a bump on its counter or on the table you sit at): eaten in - no stamp
+    mos:       { title: 'MOS BURGER',  sells: i => i.where === 'mos' || ['green-tea', 'canned-coffee'].includes(i.id) },
     // Sapporo's Don Takote (issue #373; the room's `shopMenu`, tools/generate_discount_stores.py): the discount
     // store's own short list over its checkout. Still a store: a purchase stamps the card, and it buys fish
     discount: { title: 'DON TAKOTE', sells: i => i.where === 'discount' || ['green-tea', 'canned-coffee', 'melon-pan', 'fishing-rod'].includes(i.id), buys: true },
@@ -1049,6 +1051,16 @@ Shop.DEFAULT_ITEMS = [
       icon: { shape: 'bowl', colors: { a: '#efe3c8', b: '#1f1f2a', c: '#fff6da', d: '#d8423a' } },
       desc: 'lines the stomach: no wobble, showdown winnings +50%. 5 min.',
       effect: { steady: true, prizeBonus: 1.5, secs: 300 } },
+    // --- MOS Burger (issue #377): `eatIn`, as the ramen is - eaten in the shop in Osaka, never carried ---
+    { id: 'mos-burger',      name: 'MOS Burger',      price: 480, where: 'mos', category: 'food', energy: 80, eatIn: true,
+      icon: { shape: 'burger', colors: { a: '#d99a4e', b: '#7a4322', c: '#c9402e', d: '#f3e9c8' } },
+      desc: 'meat sauce to the wrists. speed +15% for 4 min, with any drink.', effect: { speed: 1.15, secs: 240 } },
+    { id: 'teriyaki-burger', name: 'Teriyaki Burger', price: 460, where: 'mos', category: 'food', energy: 80, eatIn: true,
+      icon: { shape: 'burger', colors: { a: '#d99a4e', b: '#5c2f16', c: '#7fbf4a', d: '#f6f1dc' } },
+      desc: 'sweet soy and lettuce: 6s more on the work clock. 4 min.', effect: { focus: 6, secs: 240 } },
+    { id: 'rice-burger',     name: 'Rice Burger',     price: 520, where: 'mos', category: 'food', energy: 90, eatIn: true,
+      icon: { shape: 'burger', colors: { a: '#f4efe0', b: '#7a4322', c: '#2f5a2a', d: '#d9d2bc' } },
+      desc: 'a bun of grilled rice. it sits well: no wobble for 4 min.', effect: { steady: true, secs: 240 } },
     // --- drinks ---
     { id: 'zone-energy',   name: 'Zone Energy',   price: 300, where: 'vending', category: 'drink', energy: 30,
       icon: { shape: 'can', colors: { a: '#7b4dff', b: '#4a2bb0', c: '#35218a', d: '#ffe14a' } },

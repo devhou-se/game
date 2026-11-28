@@ -24,7 +24,8 @@ From the station you walk south down the main street:
           (issue #242: bump it for one turn and the view, src/ViewRide.js).
           Osaka's own fronts (issue #397) fill the rest of the row: neon
           poles by the Devhouse, the okonomiyaki front, the crab restaurant,
-          a sign tower of bars at the east end; on the boardwalk the river
+          MOS BURGER (issue #377) at the east end, whose door opens into a
+          restaurant of its own (tools/generate_mos.py); on the boardwalk the river
           cruise's BOAT PIER and a low canal rail, open under the wheel
   middle  the Dotonbori CANAL (issue #61): three rows of water from one edge
           of the map to the other, under the street's bridge. It is declared
@@ -70,6 +71,7 @@ Run from gamev2/:
     python3 tools/make_bridge_tiles.py            # the bridge's parapet + shadow (Pillow)
     python3 tools/generate_discount_art.py        # the discount store's interior signage
     python3 tools/generate_osaka_art.py           # the fronts, props and ground (Pillow)
+    python3 tools/generate_mos_art.py             # MOS Burger's front and its kit (Pillow)
     python3 tools/make_prefabs.py
     python3 tools/generate_osaka.py
     python3 tools/generate_houses.py Osaka
@@ -77,6 +79,7 @@ Run from gamev2/:
     python3 tools/districts.py
     python3 tools/generate_discount_stores.py Osaka   # DonTakoteOsaka (the door is wired here)
     python3 tools/generate_stations.py            # builds OsakaStation + registry
+    python3 tools/generate_mos.py                 # MOS Burger's room (the door is wired there)
     python3 tools/config_to_tiled.py Osaka OsakaStation DonTakoteOsaka   # and those interiors
     node tools/play.js lint Osaka OsakaStation DonTakoteOsaka            # and those interiors
     python3 tools/make_worldmap.py --pil
@@ -187,7 +190,8 @@ b.prop('wheel-boarding_0_0', *BOARDING, 2, 2)
 # the crab restaurant between the arch and the wheel, and a tenant tower of bars at the
 # east end of the row; feet on row 16 like the rest of the north bank
 b.stamp('osaka-crab-restaurant', 29, 12)           # door (30, 16)
-b.stamp('osaka-sign-tower-a', 45, 10)              # door (46, 16)
+b.stamp('shrub-small', 46, 10)
+b.stamp('mos-front', 45, 13)                       # MOS Burger (issue #377): door (46, 16)
 
 # ---- the boardwalk (rows 17-19): blue lamps at either end (none between the crab and
 #      the wheel: (32, 17-19) is the boardwalk's way east past the gondola), menu

@@ -24,6 +24,7 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
 | a counter of Susukino's ramen alley in Sapporo (`susukino-ramen-stall-a*` / `-b*`, any cell of the counter, bumped from the alley or from its middle stool, issue #219, #367) | `ramen` — RAMEN ALLEY: Miso Ramen (eaten there), Nama Beer, Edamame, Karaage; no stamp, buys no fish |
 | the counter of Asahikawa's ramen shop (`ShopAsahikawa4`, `"shopMenu": "ramenya"`, reached from one of its stools, issue #367) | `ramenya` — RAMEN SHOP: Shoyu Ramen (eaten there), Nama Beer, Karaage; no stamp, buys no fish |
 | a ramen yatai on Fukuoka's river street (`yatai-ramen*`, any cell of it, bumped from the promenade or from its middle stool, issue #367; the yakitori and oden carts sell nothing) | `yatai` — YATAI: Tonkotsu Ramen (eaten there), Nama Beer, Edamame; no stamp, buys no fish |
+| the counter of MOS Burger in Osaka, or any of its five tables, bumped from the floor or from the chair you sit on (`mos-in-counter*` / `mos-in-table*`; `tools/generate_mos.py`, issue #377) | `mos` — MOS BURGER: MOS Burger, Teriyaki Burger, Rice Burger (eaten there), Green Tea, Canned Coffee; no stamp, buys no fish |
 | the checkout of Sapporo's Don Takote (`don-takote-till*`, `"shopMenu": "discount"`, issue #373) | `discount` — DON TAKOTE: Green Tea, Canned Coffee, Melon Pan, Dagashi (sold nowhere else), Fishing Rod; still a store, so a purchase stamps the card, and it buys fish. Its gondolas (`don-takote-goods-*`), bargain wagons (`don-takote-wagon`) and pallets (`don-takote-pallet`) say a line; the baskets do nothing |
 | three shopfronts of an underground arcade (`chika-shop-bakery*` / `-kissa*` / `-bar*`, any cell of the front, `tools/generate_chikagai.py`) | `bakery` — BAKERY: Melon Pan, Nikuman, Canned Coffee; `kissa` — KISSATEN: Canned Coffee, Green Tea, Melon Pan; `standbar` — STAND BAR: Highball, Nama Beer, Edamame, Karaage; no stamp, buys no fish |
 | a 7-Eleven's drinks coolers (`office-fridge`) and coffee machine (`konbini-coffee`); `office-shelf-drinks` / `-shelf-glass` / `office-freezer` in Market's and Osaka's Don Takote | `drinks` — the drinks only |
@@ -142,7 +143,17 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
   | `shoyu-ramen` | `ramenya` (Asahikawa's ramen shop) | ¥900 | speed +15%, work clock +8s |
   | `tonkotsu-ramen` | `yatai` (Fukuoka's ramen yatai) | ¥850 | steady, showdown winnings +50% |
 
-  All three are food with `energy: 100` and the `bowl` icon shape. A new eat-in item (#376, #377)
+  All three are food with `energy: 100` and the `bowl` icon shape. MOS Burger's three (issue #377) come
+  next, all sold at `mos` only and eaten in, with the `burger` icon shape and a 4 min effect:
+
+  | id | where | price | energy | effect (4 min) |
+  |---|---|---|---|---|
+  | `mos-burger` | `mos` (MOS Burger, Osaka) | ¥480 | 80 | speed +15% |
+  | `teriyaki-burger` | `mos` | ¥460 | 80 | work clock +6s |
+  | `rice-burger` | `mos` | ¥520 | 90 | steady |
+
+  The restaurant's chairs are seats (`Seats.js`), so you sit, press towards the table and order there.
+  A new eat-in item (#376)
   needs only the flag, a venue that lists it and, if it is eaten sitting, seats in front of what
   opens the venue (a `Seats` row with `at`, or a `SHOP_LAYOUTS` entry for a generated shop floor).
 - **Icons** (`src/ItemIcons.js`, issue #82): every item has a 16x16 pixel icon, shown
@@ -224,8 +235,8 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
   — the wallet is never changed by loading.
   `used` counts consumption and feeds two achievements in
   `AchievementManager.consumptionProgress()`: **Taste Tester** (use every
-  consumable: 19 of them since the bowls of ramen, issue #367, which need Sapporo, Asahikawa and Fukuoka, and
-  Tanukikoji's tonic and three sweets, issue #371) and **Regular Customer** (25 uses), both listed in the Achievements
+  consumable: 22 of them since the bowls of ramen, issue #367, which need Sapporo, Asahikawa and Fukuoka,
+  Tanukikoji's tonic and three sweets, issue #371, and MOS Burger's three, issue #377, which need Osaka) and **Regular Customer** (25 uses), both listed in the Achievements
   overlay.
 - Test hook: `scene.shop.clockOffset` (ms) fast-forwards the shop's clock so a
   test can expire a buff without waiting.
@@ -371,7 +382,7 @@ draws the meter and pays the rewards; tests are `tools/tests/energy.test.js`.
   | Item | energy | | Item | energy |
   |---|---|---|---|---|
   | a bowl of ramen (all three), Kaisen Don | 100 | | | |
-  | Crab Bento | 90 | | | |
+  | Crab Bento, Rice Burger | 90 | | MOS Burger, Teriyaki Burger | 80 |
   | Sushi | 55 | | | |
   | Nikuman, Karaage | 60 | | Zone Energy | 30 |
   | a grilled fish, Grilled Squid | 50 | | Canned Coffee, Ramune | 20 |

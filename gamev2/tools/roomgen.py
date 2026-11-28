@@ -112,6 +112,10 @@ FLINDERS_PREFIX = 'Flinders'          # rooms.Flinders<Host><n>
 # them is the game's (RoomManager.liftFor): a door into a room carrying `deck`.
 DECK_DOORS = {'fukuoka-tower_0_0': [(1, 11), (2, 11)]}
 DECK_PREFIX = 'Deck'                  # rooms.Deck<Host><n>
+# MOS Burger in Osaka (issue #377, tools/generate_mos.py): the front's one sprite
+# -> the glass door in the middle of its bottom row.
+MOS_DOORS = {'mos-front_0_0': [(1, 3)]}
+MOS_PREFIX = 'Mos'                    # rooms.Mos<Host><n>
 # A pagoda (issue #214, tools/generate_pagodas.py): the sprite its ground floor
 # is -> its door cells. `pagoda-floor` is the five-storey pagoda's foot and has
 # one door; `red-pagoda-small-base` is the whole foot of a small red pagoda and
@@ -142,7 +146,8 @@ OWNED_DOORS = {HOUSE_PREFIX: ('house', {k: [v] for k, v in HOUSE_DOORS.items()})
                DISTILLERY_PREFIX: ('distillery', DISTILLERY_DOORS),
                MALL_PREFIX: ('mall', MALL_DOORS),
                FLINDERS_PREFIX: ('flinders', FLINDERS_DOORS),
-               DECK_PREFIX: ('deck', DECK_DOORS)}
+               DECK_PREFIX: ('deck', DECK_DOORS),
+               MOS_PREFIX: ('mos', MOS_DOORS)}
 DOOR_LAYERS = ('Collidables', 'Over Floor')   # where a door sprite is laid (a tower's foot is on Over Floor)
 _house_doors = {}           # room -> its transporters as loaded, when any leads into an OWNED_DOORS interior
 _rooms_loaded = set()       # the room keys load_config read: save_config deletes the map of each it no longer saves
