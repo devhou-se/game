@@ -130,4 +130,70 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         assert.ok(/ART_TOOLS \+= \['generate_tokyo_art'\]/.test(check), 'generate_tokyo_art is not in ART_TOOLS');
         assert.ok(/'generate_tsutenkaku'/.test(check), 'generate_tsutenkaku is not in ART_TOOLS');
     });
+
+    // every opaque colour of the GuttyKreum sheets (the previews are screenshots, not the art)
+    const hex = (d, i) => [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
+    let sheetColours = null;
+    const sheets = () => {
+        if (sheetColours) return sheetColours;
+        sheetColours = new Set();
+        const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+            const p = path.join(dir, e.name);
+            if (e.isDirectory()) walk(p);
+            else if (e.name.endsWith('.png') && !e.name.startsWith('preview')) {
+                const { data } = png.decode(fs.readFileSync(p));
+                for (let i = 0; i < data.length; i += 4) if (data[i + 3] === 255) sheetColours.add(hex(data, i));
+            }
+        });
+        walk(path.join(GV2, '..', 'art-source', 'GuttyKreum'));
+        return sheetColours;
+    };
+
+    test('landmark placeholders: Tokyo Tower and Tokyo Station are in the house look (#308)', () => {
+        const known = sheets();
+        // the colours of a box of a picture, {hex: pixels}, opaque only
+        const box = (im, x0, y0, x1, y1) => {
+            const n = {};
+            for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+                const i = (y * im.width + x) * 4;
+                if (im.data[i + 3] === 255) n[hex(im.data, i)] = (n[hex(im.data, i)] || 0) + 1;
+            }
+            return n;
+        };
+        for (const key of ['tokyo-tower_0_0', 'tokyo-tower-feet', 'tokyo-station_0_0']) {
+            const im = image(key), { width: w, height: h, data } = im;
+            const count = box(im, 0, 0, w, h), total = Object.values(count).reduce((a, b) => a + b, 0);
+            const off = Object.keys(count).filter((c) => !known.has(c));
+            assert.deepStrictEqual(off, [], `${key}: colours in no GuttyKreum sheet`);
+            assert.ok(!count.f6dc8c, `${key}: a window is still lamplit (f6dc8c)`);
+            for (const [c, n] of Object.entries(count)) assert.ok(n <= total / 4, `${key}: ${c} covers ${(100 * n / total).toFixed(1)}% of it`);
+            let edge = 0, ink = 0;
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+                const i = (y * w + x) * 4;
+                if (y % 2 === 0 && x % 2 === 0) {
+                    for (const j of [i + 4, i + w * 4, i + w * 4 + 4]) {
+                        for (let k = 0; k < 4; k++) assert.strictEqual(data[j + k], data[i + k], `${key}: (${x},${y}) is not pixel-doubled`);
+                    }
+                }
+                if (data[i + 3] !== 255) continue;
+                const clear = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
+                    const nx = x + dx, ny = y + dy;
+                    return nx >= 0 && ny >= 0 && nx < w && ny < h && data[(ny * w + nx) * 4 + 3] === 0;
+                });
+                if (clear) { edge++; if (hex(data, i) === '0a1627') ink++; }
+            }
+            assert.ok(ink >= 0.99 * edge, `${key}: only ${ink} of the ${edge} pixels on its outline are the pack's ink 0a1627`);
+        }
+        const station = image('tokyo-station_0_0'), tower = image('tokyo-tower_0_0');
+        const roof = Object.keys(box(station, 856, 160, 900, 240));
+        assert.ok(roof.length >= 4, `the station's roof is ${roof.length} flat tones, not the pack's kawara`);
+        for (const c of roof) assert.ok(['0a1627', '172459', '2e4040', '395050', '434857'].includes(c), `the station's roof has ${c}, which is not the kawara`);
+        const brick = box(station, 860, 290, 900, 300);
+        assert.ok(brick.aa4d31 && brick['904a37'], 'the station\'s brick has no courses (aa4d31 with its joint 904a37)');
+        const glazing = box(tower, 200, 490, 460, 530);
+        for (const c of Object.keys(glazing)) assert.ok(['2c2d51', '3c396d', '4b6396', '0a1627'].includes(c), `the tower's glazed band has ${c}`);
+        assert.strictEqual(Object.keys(glazing).sort((a, b) => glazing[b] - glazing[a])[0], '2c2d51', 'the tower\'s glazed band is not mostly the pack\'s dark pane');
+        assert.ok(glazing['4b6396'], 'the tower\'s glazed band has no glare');
+        assert.ok(box(tower, 0, 0, tower.width, tower.height)['5b6c79'], 'the tower\'s decks show no roof (5b6c79)');
+    });
 };

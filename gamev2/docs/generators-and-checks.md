@@ -342,6 +342,12 @@ kawara or slate seen from above, the glass dark with a slanted glare and gold on
 They are held to it by `tools/tests/sendai-town-art.test.js`, which also checks that the tool still draws
 every committed PNG it owns (the tool is not in `check_generators.ART_TOOLS`).
 
+A sprite painted from a line drawing (`tools/line_art.py`) gets the pack's glass, tile and courses through
+`line_art.paint(glass=, texture=)`: `glass` is the material a pane becomes, `texture` a `{material: f(x, y)}`
+that replaces a material's base tone inside its bevels. `tools/generate_tokyo_art.py` is the worked example
+(#308): `generate_sendai_art.roof_tile` as the roof's texture, bed joints every third row on the brick, a
+slanted glare on the glass; `tools/tests/landmark-placeholders.test.js` holds it to the sheets.
+
 All 21 sprites of `tools/generate_hokuriku_art.py` (Kanazawa, Shirakawa-go and Toyama; #304, part of #290)
 are drawn by it too, the two `kanazawa-chaya` teahouses first as the model, and held to it, and the chaya
 to their pixels, by `tools/tests/hokuriku-art.test.js`; it borrows #385's castle and shopfront helpers from

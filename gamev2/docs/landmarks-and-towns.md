@@ -11,8 +11,8 @@ solid at the base, walk-behind above), each wrapped in a prefab so generators ca
 
 | Landmark | Room | Sprite key | Art |
 |---|---|---|---|
-| Tokyo Tower | Palace (feet continue into Park) | `tokyo-tower_0_0` (`tokyo-tower-feet`: its bottom three rows, Park's copy) | the team's line drawing (`art-source/line-art/`) painted by `tools/generate_tokyo_art.py`; the team's art is still wanted (#70) |
-| Tokyo Station | Palace | `tokyo-station_0_0` | the team's line drawing (`art-source/line-art/`) painted by `tools/generate_tokyo_art.py`; the team's art is still wanted (#70) |
+| Tokyo Tower | Palace (feet continue into Park) | `tokyo-tower_0_0` (`tokyo-tower-feet`: its bottom three rows, Park's copy) | the team's line drawing (`art-source/line-art/`) painted in the GuttyKreum house look by `tools/generate_tokyo_art.py` (#308); the team's art is still wanted (#70) |
+| Tokyo Station | Palace | `tokyo-station_0_0` | the team's line drawing (`art-source/line-art/`) painted in the GuttyKreum house look by `tools/generate_tokyo_art.py` (#308); the team's art is still wanted (#70) |
 | Tsutenkaku Tower | Osaka | `tsutenkaku_0_0` | the line drawing (`art-source/line-art/`) painted by `tools/generate_tsutenkaku.py`; the team's art is still wanted (#70) |
 | Dotonbori entrance arch | Osaka | `dotonbori-arch_0_0` | GuttyKreum Dotonbori pack via `tools/extract_dotonbori.py` |
 | Dotonbori ferris wheel | Osaka | `dotonbori-wheel_0_0` | GuttyKreum Dotonbori pack via `tools/extract_dotonbori.py` |
@@ -49,7 +49,10 @@ The three placeholders are line drawings with colour laid on (#271): the drawing
 `../art-source/line-art/`, `tools/line_art.py` paints it by rule (regions of the drawing take a material, small
 ones on a wall become window panes, the lines take a shade of what they cross; its docstring has the rules) and
 the two tools only say which part is which material. The outline and every line are the drawing's own, and the
-test below fails if a sprite's alpha differs from its drawing's by a pixel: to change a shape, change the drawing.
+test below fails if a sprite's alpha differs from its drawing's by a pixel: to change a shape, change the drawing. The
+two Tokyo ones bring the pack's materials (#308) and pass `paint` the pack's glass and a `texture` per
+material, so the station's roof is kawara, its brick has courses and every window is dark glass with a glare;
+Tsutenkaku is still in the old house palette until #296.
 
 The three placeholders (and the team's art, when it replaces them: a PNG of the same size needs no map or code
 change) have to fit a map that is not theirs to move, and `tools/tests/landmark-placeholders.test.js` holds them

@@ -19,18 +19,22 @@ half-size grid (one pixel = one pixel of a 32px tile):
               that cut across a lattice). `Plan` is a zone made of boxes and
               polygons
   4 panes     a region of at most `pane` pixels whose material is in `walls`
-              is a window pane: GLAZED, or LAMPLIT where `lit(x, y)` says so
+              is a window pane: `glass[0]`, or `glass[1]` where `lit(x, y)` says so
               (it is asked once for a window, with its top-left pixel; panes
               with at most `bar` pixels of line between them are one window)
   5 fill      a material is (base, hi, lo, line). A fill pixel is `hi` where
               the pixel to its left or above it is a line and `lo` where the
               pixel to its right or below it is one (`lo` wins): the light
               comes from the top left, as in the rest of the art. A region
-              of at most `pane` pixels is flat
+              of at most `pane` pixels is flat. A material in `texture`
+              takes `texture[m](x, y)` in place of its base (the bevels are
+              kept): a tile, brick courses, a glare across glass
   6 lines     a line pixel is INK where it touches clear or the picture's
               edge (4 neighbours), the window-frame colour where it touches
-              glass (8 neighbours: a pane, or a region zoned GLAZED or
-              LAMPLIT), INK where it separates two materials or touches no
+              glass (8 neighbours: a pane, or a region zoned one of the
+              `glass` pair; where the glass has a texture and the line
+              touches nothing else, the texture's colour wherever it is not
+              the glass's base, so a glare runs across the glazing bars), INK where it separates two materials or touches no
               fill at all, and otherwise the `line` shade of the one
               material round it: brick courses read as joints, not as black
               bars
@@ -40,8 +44,10 @@ half-size grid (one pixel = one pixel of a 32px tile):
 Pillow pixel access only: no numpy, and none of Pillow's polygon, ellipse or
 line drawing in the output path (Plan fills its own shapes, by scanlines), so
 every Pillow paints the same pixels. Importing this
-has no side effects and nothing here writes a file. The colours are the house
-palette's (generate_hokkaido, generate_sapporo_art, generate_osaka_art).
+has no side effects and nothing here writes a file. The materials below are
+the old house palette's (generate_hokkaido, generate_sapporo_art,
+generate_osaka_art); a caller may bring its own, and its own `glass` pair
+(generate_tokyo_art.py brings the GuttyKreum pack's, #308).
 """
 import os
 import sys
@@ -149,8 +155,10 @@ def windows(label, members, panes, bar):
     return {i: find(i) for i in panes}
 
 
-def paint(tpl, zone, by_region=True, pane=0, walls=(), lit=None, bar=0):
+def paint(tpl, zone, by_region=True, pane=0, walls=(), lit=None, bar=0, glass=(GLAZED, LAMPLIT), texture=None):
     """The template painted: rules 1 to 7 of the module's docstring."""
+    glazed, lamplit = glass
+    texture = texture or {}
     w, h = tpl.size
     src = tpl.load()
     label, members = regions(tpl)
@@ -171,7 +179,7 @@ def paint(tpl, zone, by_region=True, pane=0, walls=(), lit=None, bar=0):
     window = windows(label, members, panes, bar)
     for i in sorted(panes):
         x, y = members[window[i]][0]
-        of[i] = LAMPLIT if lit and lit(x, y) else GLAZED
+        of[i] = lamplit if lit and lit(x, y) else glazed
     flat = {i for i, cells in enumerate(members) if len(cells) <= pane}
 
     def material(x, y):
@@ -190,15 +198,14 @@ def paint(tpl, zone, by_region=True, pane=0, walls=(), lit=None, bar=0):
             if i is None:
                 continue
             if i >= 0:                                           # ---- 5: fill
-                base, hi, lo, _ = material(x, y)
-                if i in flat:
-                    px[x, y] = base
-                elif kind(x + 1, y) == -1 or kind(x, y + 1) == -1:
+                m = material(x, y)
+                base, hi, lo, _ = m
+                if i not in flat and (kind(x + 1, y) == -1 or kind(x, y + 1) == -1):
                     px[x, y] = lo
-                elif kind(x - 1, y) == -1 or kind(x, y - 1) == -1:
+                elif i not in flat and (kind(x - 1, y) == -1 or kind(x, y - 1) == -1):
                     px[x, y] = hi
                 else:
-                    px[x, y] = base
+                    px[x, y] = texture[m](x, y) if m in texture else base
                 continue
             # ---- 6: line
             if any(kind(nx, ny) is None for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))):
@@ -211,11 +218,15 @@ def paint(tpl, zone, by_region=True, pane=0, walls=(), lit=None, bar=0):
                     if j is None or j == -1:
                         continue
                     m = material(nx, ny)
-                    if m in (GLAZED, LAMPLIT):
-                        frame = m[3]
+                    if m in glass:
+                        frame = m                                # the glass, not yet its line tone
                     elif m not in round_it:
                         round_it.append(m)
-            px[x, y] = frame or (round_it[0][3] if len(round_it) == 1 else INK)
+            if frame:
+                c = texture[frame](x, y) if frame in texture and not round_it else frame[0]
+                px[x, y] = c if c != frame[0] else frame[3]
+            else:
+                px[x, y] = round_it[0][3] if len(round_it) == 1 else INK
     # ---- 7 ---------------------------------------------------------------------------
     assert out.getchannel('A').tobytes() == tpl.getchannel('A').tobytes(), 'the painted picture is not the drawing'
     return out

@@ -1,31 +1,37 @@
 #!/usr/bin/env python3
-"""generate_tokyo_art.py — paint Tokyo Tower and Tokyo Station (issues #70, #271).
+"""generate_tokyo_art.py — paint Tokyo Tower and Tokyo Station (issues #70, #271, #308).
 
 The two Tokyo landmarks came over from the Godot game as the team's white line
 drawings, which clashed with the GuttyKreum buildings round them. They are
 those drawings still, with colour laid on: the line art is kept as source in
 ../art-source/line-art/ and painted by rule (tools/line_art.py: its docstring
 has the rules), at half size (one pixel = one pixel of a 32px tile) and
-pixel-doubled, lit from the top left, in the house palette. Nothing is redrawn:
+pixel-doubled, lit from the top left, in the GuttyKreum house look (#308:
+only colours the pack's sheets use, roofs that show, dark glass with a slanted
+glare and no window lit, the pack's navy ink). Nothing is redrawn:
 this tool only says which part of a drawing is which material. THESE ARE
 PLACEHOLDERS STILL (#70 waits on the team's art): a PNG of the same size
 dropped over one of them needs no code or map change (and this tool then stops
 being run for it).
 
   tokyo-tower_0_0     8x15  Tokyo Tower: the drawing's lattice in the real
-                            tower's bands of vermilion and white, brighter on
-                            the drawing's centre panel (the face turned to us)
-                            and in shade to its right; the mast and the decks
-                            white, their grid cells glass; concrete footings
+                            tower's bands of the pack's orange and white,
+                            brighter on the drawing's centre panel (the face
+                            turned to us) and in shade to its right; the mast
+                            and the decks' walls white, each deck's roof seen
+                            from above in slate with the shaft's shade across
+                            it, the glazed bands dark glass; granite footings
                             under the legs
   tokyo-tower-feet    8x3   the bottom three rows of that picture, cut from it
                             here: Park's copy of the feet (the stitched city
                             drops it, `?stitch=0` shows it)
-  tokyo-station_0_0   41x8  Tokyo Station's Marunouchi front: red brick banded
-                            in stone under slate roofs, copper on the caps, the
-                            dormers, the crest and the porch, granite at the
-                            foot; every pane of the drawing is glass, about one
-                            window in ten lamplit
+  tokyo-station_0_0   41x8  Tokyo Station's Marunouchi front: red brick in
+                            courses, banded in stone, under the pack's kawara
+                            (generate_sendai_art.roof_tile) in three faces,
+                            copper on the caps, the dormers, the crest and the
+                            porch, granite at the foot; every pane of the
+                            drawing, and the dome's oculus, is dark glass with
+                            a glare, none lit
 
 The one hard rule: a sprite's alpha is its drawing's, pixel for pixel
 (line_art.paint asserts it, tools/tests/landmark-placeholders.test.js checks
@@ -39,7 +45,7 @@ the drawing in ../art-source/line-art/, which then has to fit the map.
 Deterministic and idempotent: rewrites the three PNGs in assets/sprites/ and
 nothing else (the keys are registered already: no config.json write). Needs
 Pillow and its sibling tools, which it imports: line_art, generate_hokkaido,
-generate_sapporo_art. Run from gamev2/:
+generate_sendai_art. Run from gamev2/:
     python3 tools/generate_tokyo_art.py [--sheet sheet.png]
 """
 import os
@@ -47,11 +53,9 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from generate_hokkaido import rgb, WHITE, SNOW, SNOW_LO, STONE_LO, STONE_DK, GLASS_DK    # noqa: E402
-from generate_sapporo_art import BRICK, BRICK_HI, BRICK_DK, SLATE, SNOW_SH, DARK         # noqa: E402
-from line_art import (template, paint, Plan,                                             # noqa: E402
-                      BRICKWORK, BRICK_SHADE, STONEWORK, STONE_SHADE, SLATES, SLATE_SHADE,
-                      WHITE_STEEL, WHITE_SHADE, COPPER, COPPER_SHADE, CONCRETE, SHADOW, GLAZED, LAMPLIT)
+from generate_hokkaido import rgb                                                        # noqa: E402
+from generate_sendai_art import roof_tile, ROOF_LIT, ROOF_SHADE                          # noqa: E402
+from line_art import template, paint, Plan                                               # noqa: E402
 
 SPR = 'assets/sprites'
 C = 32                                   # one cell, in drawn (half-size) pixels
@@ -60,26 +64,75 @@ C = 32                                   # one cell, in drawn (half-size) pixels
 # ==============================================================================
 # Tokyo Tower
 # ==============================================================================
-# the tower's paint: the palette's red a step towards orange, to stand off the station's brick
-VERM, VERM_HI, VERM_LO, VERM_DK = rgb('e06a45'), rgb('f59470'), rgb('b84d2e'), rgb('8f3a26')
-VERMILION = (VERM, VERM_HI, VERM_LO, VERM_DK)
-VERM_LIT = (VERM_HI, rgb('ffb597'), VERM, VERM_DK)           # the face turned to us
-VERM_SHADE = (VERM_LO, VERM, VERM_DK, rgb('5e2a22'))
-PAINT_LIT = (WHITE, WHITE, SNOW, STONE_LO)                   # the white bands (WHITE_STEEL) on that face
-DECK = (SNOW, WHITE, SNOW_LO, STONE_DK)                      # the mast and the decks: white too, but another
-DECK_SHADE = (SNOW_LO, SNOW, SNOW_SH, STONE_DK)              # material, so only their grid cells are panes
-RED_BANDS = ((126, 156), (190, 237), (268, 312), (346, 378), (414, 469))   # rows; edges on the drawing's members
+# ---- the pack's colours: a material is line_art's (base, hi, lo, line) -----------
+T_INK = rgb('0a1627')
+T_BRICK = (rgb('aa4d31'), rgb('d16b56'), rgb('8a3a22'), rgb('5b283b'))
+T_BRICK_LIT = (rgb('d16b56'), rgb('e78d7b'), rgb('aa4d31'), rgb('8a3a22'))     # a face turned to the light
+T_BRICK_SHADE = (rgb('8a3a22'), rgb('aa4d31'), rgb('5b283b'), rgb('2a2636'))   # and one turned from it
+T_STONE = (rgb('e4cecc'), rgb('fafcfd'), rgb('be9e8c'), rgb('8e7366'))
+T_STONE_SHADE = (rgb('be9e8c'), rgb('e4cecc'), rgb('8e7366'), rgb('7c5d56'))
+T_COPPER = (rgb('6c8e7f'), rgb('93c297'), rgb('506b6b'), rgb('395050'))        # verdigris
+T_COPPER_SHADE = (rgb('506b6b'), rgb('6c8e7f'), rgb('395050'), rgb('2e4040'))
+T_GRANITE = (rgb('a4b0b5'), rgb('dae2e4'), rgb('848295'), rgb('575f79'))
+T_HOLLOW = (rgb('191c2a'), rgb('191c2a'), rgb('191c2a'), T_INK)                # an unlit opening
+T_CLOCK = (rgb('fafcfd'), rgb('fafcfd'), rgb('dae2e4'), rgb('2a2636'))         # a clock's face; its hands are the lines on it
+T_GLASS = (rgb('2c2d51'), rgb('2c2d51'), rgb('2c2d51'), rgb('3c396d'))         # the pack's dark pane; glare() is its texture
+T_GLARE = rgb('4b6396')
+# the pack's kawara, as generate_sendai_art.roof_tile lays it: a tuple's base is a stand-in, the tile its texture
+T_ROOF = (rgb('395050'), rgb('53596d'), rgb('2e4040'), T_INK)
+T_ROOF_LIT = (rgb('434857'), rgb('646e86'), rgb('395050'), T_INK)
+T_ROOF_SHADE = (rgb('293038'), rgb('2e4040'), rgb('21272d'), rgb('080d16'))
+
+
+def glare(step):
+    """The texture of T_GLASS: a glare slanting up across the dark pane every `step` pixels."""
+    return lambda x, y: T_GLARE if (x + y) % step == 0 else T_GLASS[0]
+
+
+def courses(m, joint):
+    """The texture of a brick face: every third row is a bed joint, a tone down."""
+    return lambda x, y: joint if y % 3 == 2 else m[0]
+
+
+# ==============================================================================
+# Tokyo Tower
+# ==============================================================================
+# the tower's paint: the pack's orange, a step off the station's brick
+VERMILION = (rgb('ce6a42'), rgb('f6a583'), rgb('aa4d31'), rgb('904a37'))
+VERM_LIT = (rgb('f6a583'), rgb('ffe2e0'), rgb('ce6a42'), rgb('904a37'))        # the face turned to us
+VERM_SHADE = (rgb('aa4d31'), rgb('ce6a42'), rgb('904a37'), rgb('5b283b'))
+WHITE_STEEL = (rgb('dae2e4'), rgb('fafcfd'), rgb('bcc7cc'), rgb('848295'))     # the white bands
+PAINT_LIT = (rgb('fafcfd'), rgb('fafcfd'), rgb('dae2e4'), rgb('a4b0b5'))       # and on that face
+WHITE_SHADE = (rgb('bcc7cc'), rgb('dae2e4'), rgb('a4b0b5'), rgb('646e86'))
+DECK = (rgb('d1e2eb'), rgb('fafcfd'), rgb('a4b0b5'), rgb('646e86'))            # the mast and the decks' walls
+DECK_SHADE = (rgb('a4b0b5'), rgb('d1e2eb'), rgb('848295'), rgb('575f79'))
+DECK_ROOF = (rgb('5b6c79'), rgb('698592'), rgb('444f5e'), rgb('293038'))       # a deck's roof, seen from above
+DECK_ROOF_SHADE = (rgb('444f5e'), rgb('5b6c79'), rgb('293038'), rgb('21272d'))
+CONCRETE = T_GRANITE
+RED_BANDS = ((126, 156), (190, 234), (268, 312), (346, 378), (414, 469))   # rows; edges on the drawing's members
 FOOTING = 470                            # the legs' last rows: what they stand on
 PANEL = 114                              # where the drawing's red panel starts: left of it is lit, right in shade
+# a drum's top face ends on its front arc: (the last full row, {row: half the face's width there}), about x 128
+ARCS = ((70, {71: 14, 72: 11, 73: 7}), (118, {119: 17, 120: 14, 121: 11, 122: 8}))
 
 
 def tower_zone(x, y, accent):
     """The material of a fill pixel of the tower; `accent` is the drawing's red panel."""
-    lattice = 97 <= x <= 165 and y <= 237                        # the shaft, standing on the main deck's roof
-    if y < 126 or 205 <= y <= 267 and not lattice:
-        if 113 <= x <= 143 and 100 <= y <= 118:
-            return GLAZED                                        # the top deck's windows
+    lattice = 97 <= x <= 165 and y <= 234                        # the shaft, standing on the main deck's roof
+    if y < 126:
+        if 113 <= x <= 143 and 100 <= y <= 114:
+            return T_GLASS                                       # the top deck's windows
+        if 123 <= x <= 132 and y <= 61:
+            return DECK                                          # the mast's foot
+        top = 55 <= y <= 67 and 112 <= x <= 144 or 99 <= y <= 118 or any(
+            full < y and abs(x - 128) <= arc.get(y, -1) for full, arc in ARCS)
+        if top:
+            return DECK_ROOF_SHADE if x > 132 and y < 99 else DECK_ROOF     # seen from above; the mast's shade
         return DECK_SHADE if x > 140 else DECK
+    if 205 <= y <= 241 and not lattice:
+        return DECK_ROOF_SHADE if x > 165 else DECK_ROOF         # the main deck's roof, the shaft's shade across it
+    if 242 <= y <= 268:
+        return T_GLASS                                           # and its two glazed storeys
     if y >= FOOTING:
         return CONCRETE
     red = any(a <= y <= b for a, b in RED_BANDS)
@@ -92,30 +145,26 @@ def tower_zone(x, y, accent):
 
 def tower():
     tpl = template('tokyo-tower_0_0')    # 256 x 480
-    # by the pixel: the bands cut across the lattice's triangles. The decks' cells are 8 to 12 pixels
-    return paint(tpl, tower_zone, by_region=False, pane=12, walls=(DECK, DECK_SHADE),
-                 lit=lambda x, y: (x // 3 + y // 14 * 5) % 7 == 0)
+    # by the pixel: the bands cut across the lattice's triangles. pane=12 keeps the small cells flat;
+    # no `walls`: the glass is zoned, so nothing becomes a pane by its size
+    return paint(tpl, tower_zone, by_region=False, pane=12,
+                 glass=(T_GLASS, T_GLASS), texture={T_GLASS: glare(13)})
 
 
 # ==============================================================================
 # Tokyo Station
 # ==============================================================================
 SW = 41 * C                              # 1312: the drawing is mirrored about x 655 / 656
-BRICK_LIT = (BRICK_HI, BRICK_HI, BRICK, BRICK_DK)            # a face turned to the light
-SLATE_LIT = (STONE_LO, STONE_LO, SLATE, GLASS_DK)
-CLOCK = (WHITE, WHITE, SNOW_LO, DARK)                        # a clock's face; its hands are the lines on it
 FACES = {                                # a material as it faces us, the light (<) and away from it (>)
-    'brick': (BRICK_LIT, BRICKWORK, BRICK_SHADE),
-    'stone': (STONEWORK, STONEWORK, STONE_SHADE),
-    'slate': (SLATE_LIT, SLATES, SLATE_SHADE),
-    'copper': (COPPER, COPPER, COPPER_SHADE),
-    'granite': (CONCRETE, CONCRETE, CONCRETE),
-    'dark': (SHADOW, SHADOW, SHADOW),
-    'glass': (GLAZED, GLAZED, GLAZED),
-    'lit': (LAMPLIT, LAMPLIT, LAMPLIT),
-    'clock': (CLOCK, CLOCK, CLOCK),
+    'brick': (T_BRICK_LIT, T_BRICK, T_BRICK_SHADE),
+    'stone': (T_STONE, T_STONE, T_STONE_SHADE),
+    'slate': (T_ROOF_LIT, T_ROOF, T_ROOF_SHADE),
+    'copper': (T_COPPER, T_COPPER, T_COPPER_SHADE),
+    'granite': (T_GRANITE, T_GRANITE, T_GRANITE),
+    'dark': (T_HOLLOW, T_HOLLOW, T_HOLLOW),
+    'glass': (T_GLASS, T_GLASS, T_GLASS),
+    'clock': (T_CLOCK, T_CLOCK, T_CLOCK),
 }
-
 
 def station_plan():
     """The west half of the station, by material."""
@@ -167,7 +216,7 @@ def station_plan():
     p.box('slate>', 177, 28, 260, 150)
     p.poly('slate', (167, 30), (185, 30), (199, 78), (153, 78))  # the dome's face to us
     p.box('copper', 168, 18, 184, 31)                            # its cap
-    p.box('glass', 145, 54, 153, 64); p.box('lit', 171, 57, 181, 68); p.box('glass', 199, 54, 207, 64)
+    p.box('glass', 145, 54, 153, 64); p.box('glass', 171, 57, 181, 68); p.box('glass', 199, 54, 207, 64)
     p.box('brick<', 139, 66, 151, 98)                            # the drum
     p.box('brick', 152, 76, 199, 97)
     p.box('brick>', 200, 66, 213, 98)
@@ -222,13 +271,15 @@ def station():
         turn = {'<': 0, '>': 2}.get(name[-1], 1)
         return FACES[name.rstrip('<>')][2 - turn if x >= SW // 2 else turn]
 
-    def lit(x, y):
-        """About one window in ten, and none on a face that is turned away: its panes are slivers."""
-        return name_at(x, y)[-1] not in '<>' and (x * 7 + y * 13) % 10 == 0
-
     walls = {m for name in ('brick', 'stone') for m in FACES[name]}
-    return paint(tpl, zone, pane=6, walls=walls, bar=2, lit=lit)
-
+    texture = {T_GLASS: glare(9),
+               T_BRICK: courses(T_BRICK, rgb('904a37')),
+               T_BRICK_LIT: courses(T_BRICK_LIT, rgb('ce6a42')),
+               T_BRICK_SHADE: courses(T_BRICK_SHADE, rgb('83374f')),
+               T_ROOF: roof_tile,
+               T_ROOF_LIT: lambda x, y: roof_tile(x, y, ROOF_LIT),
+               T_ROOF_SHADE: lambda x, y: roof_tile(x, y, ROOF_SHADE)}
+    return paint(tpl, zone, pane=6, walls=walls, bar=2, glass=(T_GLASS, T_GLASS), texture=texture)
 
 # ------------------------------------------------------------------------------
 def build():
@@ -243,7 +294,7 @@ def build():
 def sheet(built, out):
     """The pictures on one paving-coloured sheet (a preview, not part of the game)."""
     keys = ('tokyo-station_0_0', 'tokyo-tower_0_0', 'tokyo-tower-feet')
-    im = Image.new('RGBA', (built[keys[0]].width + 48, sum(built[k].height for k in keys) + 24 * 4), rgb('9aa6b4'))
+    im = Image.new('RGBA', (built[keys[0]].width + 48, sum(built[k].height for k in keys) + 24 * 4), rgb('a4b0b5'))
     y = 24
     for k in keys:
         im.alpha_composite(built[k], (24, y)); y += built[k].height + 24
