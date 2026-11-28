@@ -53,6 +53,9 @@ python3 tools/check_generators.py       # generators still rebuild the committed
 python3 tools/sync_cities.py --check    # config `cities` and devhouse.world agree
 ```
 
+- `node tools/test_game.js <text> [<text> ...]` runs only the tests whose file name or test name contains one of
+  the texts (`node tools/test_game.js trips shop`): use it for the area you are changing. Run the full suite,
+  `node tools/test_game.js` with no text, once before committing.
 - Plain `python3` has no Pillow: `check_generators.py` lists the art tools as `skip` without it. Use
   `/Library/Developer/CommandLineTools/usr/bin/python3` to cover them, and for any imaging tool. Elsewhere a venv with
   `pip install -r tools/requirements-art.txt` (the Pillow the Checks workflow uses, and the one Workshop's agent image has already; any 11.2 or newer works): PNGs are compared by pixels, not bytes (`docs/generators-and-checks.md`).

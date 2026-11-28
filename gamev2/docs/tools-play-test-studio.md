@@ -31,6 +31,15 @@ station parks, the departures board's order and scrolling, room display names, t
 touch buttons cancelling their touch, which post a dialogue line is captioned with, the default game date,
 trips (which NPCs exist on a date, where a player starts, what the intro says, Time Travel's trip jump).
 When a fix lives in a Phaser-side class, pull the decision into a static function there and add a case.
+
+`node tools/test_game.js <text> [<text> ...]` runs only the tests whose file name or test name contains one of
+the texts (`node tools/test_game.js trips shop`), and says how many ran and how many were left out. Use it
+while working on an area; run the full suite, `node tools/test_game.js` with no text, once before committing.
+`--reverse` runs the files and tests backwards, to show that no test leans on another. Every run ends with the
+five slowest tests and the run's total time; a test that has become slow should be narrowed, not left slow.
+The exit code is 0 when every test that ran passed, and 1 for a failure or when no test file or name contains
+any of the texts.
+
 The tests live in `tools/tests/<area>.test.js` (`test_game.js` is only the runner and its shared helpers): add a
 `test('name', () => { ... })` to the file for its area, or start a new `*.test.js` there — it is found by name,
 no other file needs an edit, and a name already used anywhere is an error.

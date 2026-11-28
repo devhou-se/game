@@ -120,6 +120,11 @@ python3 tools/sync_cities.py --check    # config cities and devhouse.world agree
 /Library/Developer/CommandLineTools/usr/bin/python3 tools/check_generators.py   # needs Pillow
 ```
 
+- While working, run only the unit tests for the area you are changing: `node tools/test_game.js <text> [<text> ...]`
+  runs the tests whose file name or test name contains one of the texts (`node tools/test_game.js trips shop`).
+  Run the whole suite, `node tools/test_game.js` with no text, once before committing or pushing.
+- Every run ends with the five slowest tests and the total time. Look at that list on the full run: a test that
+  has become slow should be narrowed (fewer rooms, dates or cases, or a smaller world) rather than left slow.
 - Plain `python3` may have no Pillow; without it `check_generators.py` skips the art tools. Use an interpreter
   that has it and make sure the run reports `0 skipped`. Where there is none: a venv with
   `pip install -r tools/requirements-art.txt` (PNGs are compared by their pixels, so the art check runs on any
