@@ -1197,118 +1197,184 @@ def motsunabe_shop():
     return im
 
 
-def leaded(d, x0, y0, x1, y1, frame):
-    """A pub window: small leaded panes, lamplight, bottle-glass roundels."""
-    d.rectangle([x0, y0, x1, y1], fill=frame)
-    d.rectangle([x0 + 1, y0 + 1, x1 - 1, y1 - 1], fill=LIT)
-    d.rectangle([x0 + 1, y0 + 1, x1 - 1, y0 + 3], fill=WARM)
-    for x in range(x0 + 1, x1):
-        for y in range(y0 + 1, y1):
-            if (x - x0) % 5 == 0 or (y - y0) % 5 == 0:
-                d.point((x, y), fill=rgb('8a6a34'))
-    for x in range(x0 + 3, x1 - 1, 10):
-        d.point((x, y0 + 8), fill=rgb('7fb8a0')); d.point((x + 5, y0 + 13), fill=rgb('e08a5a'))
+from generate_sendai_art import pane  # noqa: E402
+
+N_SHADE = rgb('2a3151', 90)
+N_SLATE_HI, N_SLATE, N_SLATE_LO, N_SLATE_DK = rgb('698592'), rgb('5b6c79'), rgb('444f5e'), rgb('2a3151')
+N_STONE_HI, N_STEEL_HI, N_STEEL, N_STEEL_LO, N_IRON, N_IRON_LO = (
+    rgb(c) for c in ('dae2e4', 'a4b0b5', '848295', '575f79', '47485d', '2a2636'))
+N_BRICK_HI, N_BRICK, N_BRICK_LO = rgb('d16b56'), rgb('aa4d31'), rgb('8a3a22')
+N_PLASTER, N_PLASTER_LO, N_PLASTER_DK = rgb('fafcfd'), rgb('e4cecc'), rgb('be9e8c')
+N_GREEN_HI, N_GREEN, N_GREEN_LO, N_GREEN_DK = rgb('6c8e7f'), rgb('506b6b'), rgb('395050'), rgb('2e4040')
+N_GOLD_HI, N_GOLD, N_GOLD_LO = rgb('f3d890'), rgb('c6a663'), rgb('a7843b')
+N_OX, N_OX_LO = rgb('83374f'), rgb('5b283b')
+N_WOOD, N_LEAF = rgb('86624f'), rgb('93c297')
+N_PINK, N_PINK_DK = rgb('ff9b92'), rgb('83374f')
+N_CYAN, N_CYAN_LO = rgb('7db9fa'), rgb('314b8e')
+N_NIGHT, N_NIGHT_HI = rgb('191c2a'), rgb('2c2d51')
+
+
+def _n_slant(d, x0, y0, x1, y1, w, c):
+    """A slanted timber w px wide, stepped as one-row rectangles (no d.line)."""
+    steps = max(abs(x1 - x0), abs(y1 - y0))
+    for n in range(steps + 1):
+        x, y = x0 + (x1 - x0) * n // steps, y0 + (y1 - y0) * n // steps
+        d.rectangle([x, y, x + w - 1, y], fill=c)
+
+
+def _n_shadow(px, x0, x1, y0, insets):
+    """The pack's shadow on the ground, one row per inset, only where nothing is drawn."""
+    for y, inset in enumerate(insets, y0):
+        for x in range(x0 + inset, x1 - inset + 1):
+            if px[x, y][3] == 0:
+                px[x, y] = N_SHADE
+
+
+def leaded(d, x0, y0, x1, y1, nx, ny, bar=None):
+    """A pub window: dark glass in an iron frame, leaded into nx by ny lights;
+    bar=(colour, row0, row1) is a bar counter seen through its bottom."""
+    d.rectangle([x0, y0, x1, y1], fill=N_IRON_LO)
+    pane(d, x0 + 1, y0 + 1, x1 - 1, y1 - 1)
+    if bar:
+        d.rectangle([x0 + 1, bar[1], x1 - 1, bar[2]], fill=bar[0])
+    for i in range(1, nx):
+        x = x0 + (x1 - x0) * i // nx
+        d.rectangle([x, y0 + 1, x, y1 - 1], fill=N_IRON_LO)
+    for j in range(1, ny):
+        y = y0 + (y1 - y0) * j // ny
+        d.rectangle([x0 + 1, y, x1 - 1, y], fill=N_IRON_LO)
 
 
 def pub():
-    """The fake British pub: black-and-white half-timber over a bottle-green
-    front in gold letters. Not Sendai's red-fascia pub."""
+    """The fake British pub: a slate roof seen from above with a brick stack,
+    a black-and-white half-timbered gable and upper storey over a bottle-green
+    front in gold letters, leaded windows of dark glass. Not Sendai's red-fascia pub."""
     im, d = canvas(4, 4)                 # 128 x 128
-    # ---- the roof: slate, a centre gable, a chimney ------------------------------------
-    slate = (rgb('5c6272'), rgb('434858'), rgb('868c9c'), rgb('2f3340'))
-    bar(d, 100, 2, 111, 22, rgb('8a4a3c'), rgb('aa6650'), rgb('643428'))
-    d.rectangle([98, 0, 113, 3], fill=rgb('643428')); d.line([(98, 0), (113, 0)], fill=rgb('aa6650'))
-    for (y, x0, x1) in curve_rows(12, 36, (14, 113), (2, 125), 1.0):
-        for x in range(x0, x1 + 1):
-            c = slate[1] if (y - 12) % 4 == 3 or (x + ((y - 12) // 4) * 3) % 6 == 0 else (slate[0] if x < 84 else slate[1])
-            d.point((x, y), fill=c)
-        d.point((x0, y), fill=slate[2]); d.point((x1, y), fill=slate[3])
-    d.rectangle([12, 9, 115, 12], fill=slate[1]); d.line([(12, 9), (115, 9)], fill=slate[2])
-    d.rectangle([2, 37, 125, 38], fill=slate[3])
-    # the gable: plaster, black timbers, a little window
-    for y in range(6, 40):
-        half = round((y - 4) * 26 / 36)
-        d.line([(64 - half, y), (64 + half, y)], fill=PLASTER if y > 8 else SOOT)
-    for k in range(4):
-        d.line([(64, 3 + k), (36, 39 + k)], fill=SOOT if k else rgb('55525c'))
-        d.line([(64, 3 + k), (92, 39 + k)], fill=SOOT)
-    d.line([(64, 8), (64, 39)], fill=SOOT); d.line([(50, 28), (78, 28)], fill=SOOT)
-    d.line([(52, 39), (64, 28)], fill=SOOT); d.line([(76, 39), (64, 28)], fill=SOOT)
-    lit_window(d, 59, 14, 69, 25, SOOT, (1, 1))
-    # ---- the upper storey: half-timber ----------------------------------------------------
-    d.rectangle([6, 40, 121, 72], fill=PLASTER)
-    d.rectangle([110, 40, 121, 72], fill=PLASTER_LO)
+    # ---- the roof, seen from above: a ridge cap, coursed slates, the eaves -------------------
+    darker = {N_SLATE_HI: N_SLATE, N_SLATE: N_SLATE_LO, N_SLATE_LO: N_SLATE_DK,
+              N_STEEL_HI: N_STEEL, N_STEEL: N_STEEL_LO, N_STEEL_LO: N_IRON}
+    for y in range(1, 39):
+        for x in range(2, 126):
+            if y <= 3:
+                c = (N_STEEL_HI, N_STEEL, N_STEEL_LO)[y - 1]
+            elif y <= 34:
+                k, j = (y - 4) % 4, (x + ((y - 4) // 4) * 3) % 6
+                c = N_SLATE_LO if k == 3 or j == 0 else (N_SLATE_HI if k == 0 and j == 1 else N_SLATE)
+            else:
+                c = N_SLATE_LO if y <= 36 else N_SLATE_DK
+            d.point((x, y), fill=darker.get(c, c) if x >= 120 else c)
+    d.rectangle([62, 2, 65, 8], fill=N_STEEL)                     # the cross ridge to the gable
+    d.rectangle([62, 2, 62, 8], fill=N_STEEL_HI); d.rectangle([65, 2, 65, 8], fill=N_STEEL_LO)
+    # the brick stack and its shadow on the slates
+    d.rectangle([101, 9, 114, 23], fill=N_SLATE_LO)
+    d.rectangle([98, 6, 111, 20], fill=N_BRICK)
+    for y in range(9, 21, 3):
+        d.rectangle([98, y, 111, y], fill=N_BRICK_LO)
+        for x in range(100 + (y // 3 % 2) * 3, 111, 6):
+            d.rectangle([x, y - 2, x, y - 1], fill=N_BRICK_LO)
+    d.rectangle([98, 6, 98, 20], fill=N_BRICK_HI)
+    d.rectangle([97, 4, 112, 6], fill=N_STEEL)
+    d.rectangle([97, 4, 112, 4], fill=N_STEEL_HI); d.rectangle([97, 6, 112, 6], fill=N_STEEL_LO)
+    d.rectangle([100, 1, 102, 3], fill=N_IRON_LO); d.rectangle([106, 1, 108, 3], fill=N_IRON_LO)
+    # ---- the gable, standing in front of the roof: plaster, black timbers, a little window ---
+    for y in range(5, 40):
+        half = max(y - 6, 0) * 26 // 34
+        if y >= 8:
+            d.rectangle([64 - half, y, 64 + half, y], fill=N_PLASTER)
+        d.rectangle([64 - half, y, 64 - half + 3, y], fill=N_IRON)
+        d.point((64 - half, y), fill=N_STEEL_LO)
+        d.rectangle([64 + half - 3, y, 64 + half, y], fill=N_IRON_LO)
+    d.rectangle([63, 8, 64, 39], fill=N_IRON_LO)                  # king post
+    for y in (28, 29, 30):                                        # the collar, its shade under it
+        half = (y - 6) * 26 // 34
+        d.rectangle([64 - half + 4, y, 64 + half - 4, y], fill=N_PLASTER_LO if y == 30 else N_IRON_LO)
+    _n_slant(d, 62, 30, 52, 39, 2, N_IRON_LO); _n_slant(d, 65, 30, 75, 39, 2, N_IRON_LO)
+    leaded(d, 58, 14, 69, 25, 2, 2)
+    # ---- the upper storey: half-timber --------------------------------------------------------
+    d.rectangle([6, 40, 121, 73], fill=N_PLASTER)
+    d.rectangle([110, 40, 121, 73], fill=N_PLASTER_LO)
+    d.rectangle([6, 43, 121, 43], fill=N_PLASTER_LO)
     for x in (6, 30, 54, 73, 97, 119):
-        d.rectangle([x, 40, x + 2, 72], fill=SOOT)
-    d.rectangle([6, 40, 121, 42], fill=SOOT); d.rectangle([6, 70, 121, 73], fill=SOOT)
-    d.line([(6, 40), (121, 40)], fill=rgb('55525c'))
-    for x0 in (9, 100):                                           # braces
-        d.line([(x0, 69), (x0 + 19, 43)], fill=SOOT, width=2)
-    for x0 in (33, 76):
-        d.line([(x0, 43), (x0 + 19, 69)], fill=SOOT, width=2)
-    for x0 in (12, 79):                                           # windows with flower boxes
-        leaded(d, x0 + 22 if x0 == 12 else x0, 46, (x0 + 22 if x0 == 12 else x0) + 15, 62, SOOT)
-    for x0 in (34, 79):
-        d.rectangle([x0 - 1, 63, x0 + 17, 66], fill=PUBG_LO)
-        for x in range(x0, x0 + 17, 3):
-            d.point((x, 62), fill=(XRED_HI, rgb('ffd84a'), rgb('e07ab0'))[x % 3]); d.point((x + 1, 63), fill=FIR_HI)
+        d.rectangle([x, 40, x + 2, 73], fill=N_IRON_LO); d.rectangle([x, 43, x, 69], fill=N_IRON)
+        if x + 3 <= 121:
+            d.rectangle([x + 3, 43, x + 3, 69], fill=N_PLASTER_LO)
+    d.rectangle([6, 40, 121, 42], fill=N_IRON_LO); d.rectangle([6, 70, 121, 73], fill=N_IRON_LO)
+    d.rectangle([6, 40, 121, 40], fill=N_IRON); d.rectangle([6, 70, 121, 70], fill=N_IRON)
+    for x0, y0, x1, y1 in ((9, 69, 28, 43), (100, 69, 119, 43), (33, 43, 52, 69), (76, 43, 95, 69)):
+        _n_slant(d, x0, y0, x1, y1, 2, N_IRON_LO)
+    for x0 in (34, 79):                                           # windows with flower boxes
+        leaded(d, x0, 46, x0 + 15, 62, 3, 3)
+        d.rectangle([x0 - 1, 63, x0 + 16, 64], fill=N_GREEN_LO); d.rectangle([x0 - 1, 65, x0 + 16, 66], fill=N_GREEN_DK)
+        for x in range(x0, x0 + 16, 3):
+            d.point((x, 63), fill=(N_BRICK_HI, N_GOLD_HI)[(x - x0) // 3 % 2]); d.point((x + 1, 63), fill=N_LEAF)
     # the hanging sign on its bracket: an oak
-    d.line([(58, 46), (70, 46)], fill=SOOT); d.line([(64, 46), (64, 49)], fill=SOOT)
-    bar(d, 57, 49, 71, 67, rgb('1f3f36'), PUBG_HI, PUBG_LO)
-    d.rectangle([57, 49, 71, 67], outline=GOLD)
-    d.ellipse([60, 52, 68, 60], fill=rgb('6fa262')); d.ellipse([60, 52, 65, 57], fill=rgb('9cc87a'))
-    d.rectangle([63, 59, 64, 64], fill=rgb('8a6650'))
-    # ---- the front: bottle green, gold letters -----------------------------------------------
-    bar(d, 4, 74, 123, 88, PUBG, PUBG_HI, PUBG_LO)
-    d.rectangle([4, 74, 123, 75], fill=PUBG_HI); d.line([(4, 88), (123, 88)], fill=INK)
-    d.rectangle([8, 77, 119, 86], outline=GOLD)
-    ctext(d, 'THE OLD OAK', 64, 78, rgb('f0d98c'))
-    d.rectangle([6, 89, 121, 122], fill=PUBG_LO)
-    for x in (6, 60, 92, 118):                                    # pilasters
-        bar(d, x, 89, x + 3, 122, PUBG, PUBG_HI, rgb('16302a'))
-        d.rectangle([x, 89, x + 3, 91], fill=GOLD)
-    leaded(d, 11, 93, 58, 111, rgb('16302a'))
-    d.line([(34, 93), (34, 111)], fill=rgb('16302a')); d.line([(35, 93), (35, 111)], fill=rgb('16302a'))
-    d.rectangle([10, 112, 59, 122], fill=PUBG); d.rectangle([13, 114, 33, 120], outline=PUBG_HI)
-    d.rectangle([37, 114, 56, 120], outline=PUBG_HI)
+    d.rectangle([58, 46, 70, 46], fill=N_IRON_LO); d.rectangle([64, 46, 64, 48], fill=N_IRON_LO)
+    d.rectangle([57, 49, 71, 67], fill=N_GOLD)
+    d.rectangle([71, 49, 71, 67], fill=N_GOLD_LO); d.rectangle([57, 67, 71, 67], fill=N_GOLD_LO)
+    d.rectangle([58, 50, 70, 66], fill=N_GREEN_LO)
+    d.rectangle([63, 60, 64, 64], fill=N_WOOD)
+    for dy in range(-4, 5):
+        for dx in range(-4, 5):
+            if dx * dx + dy * dy <= 17:
+                d.point((64 + dx, 56 + dy), fill=N_LEAF if dx + dy < -1 else N_GREEN_HI)
+    # ---- the fascia: bottle green, gold letters ------------------------------------------------
+    d.rectangle([4, 74, 123, 88], fill=N_GREEN_LO)
+    d.rectangle([4, 74, 123, 74], fill=N_GREEN_HI); d.rectangle([4, 75, 123, 75], fill=N_GREEN)
+    d.rectangle([4, 87, 123, 88], fill=N_GREEN_DK); d.rectangle([118, 74, 123, 88], fill=N_GREEN_DK)
+    d.rectangle([8, 77, 117, 77], fill=N_GOLD_LO); d.rectangle([8, 85, 117, 85], fill=N_GOLD_LO)
+    ctext(d, 'THE OLD OAK', 64, 78, N_GOLD_HI)
+    # ---- the front: pilasters, two leaded bar windows, stall risers -----------------------------
+    d.rectangle([6, 89, 121, 122], fill=N_GREEN_LO); d.rectangle([6, 89, 121, 90], fill=N_GREEN_DK)
+    for x0, x1 in ((13, 32), (37, 56), (99, 114)):              # recessed riser panels
+        d.rectangle([x0, 114, x1, 120], fill=N_GREEN)
+        d.rectangle([x0, 114, x1, 114], fill=N_GREEN_DK); d.rectangle([x0, 114, x0, 120], fill=N_GREEN_DK)
+        d.rectangle([x0 + 1, 115, x1, 119], fill=N_GREEN_LO)
+    for x in (6, 60, 92, 118):
+        for i, c in enumerate((N_GREEN_HI, N_GREEN, N_GREEN, N_GREEN_DK)):
+            d.rectangle([x + i, 89, x + i, 122], fill=c)
+        d.rectangle([x, 89, x + 3, 91], fill=N_GOLD); d.rectangle([x, 91, x + 3, 91], fill=N_GOLD_LO)
+    leaded(d, 11, 93, 58, 111, 6, 2, bar=(N_WOOD, 108, 110))
+    d.rectangle([34, 93, 35, 111], fill=N_IRON_LO)
+    leaded(d, 97, 93, 116, 111, 3, 2, bar=(N_WOOD, 108, 110))
     # the door (cell 2): oxblood, brass, a fanlight
-    d.rectangle([65, 91, 90, 122], fill=rgb('16302a'))
-    bar(d, 67, 99, 88, 122, rgb('7a2a30'), rgb('9c4448'), rgb('561c24'))
-    d.rectangle([70, 102, 76, 110], outline=rgb('561c24')); d.rectangle([79, 102, 85, 110], outline=rgb('561c24'))
-    d.rectangle([70, 113, 76, 119], outline=rgb('561c24')); d.rectangle([79, 113, 85, 119], outline=rgb('561c24'))
-    d.rectangle([85, 111, 86, 112], fill=rgb('f0d98c')); d.rectangle([75, 120, 80, 121], fill=rgb('c6a663'))
-    d.rectangle([67, 92, 88, 97], fill=LIT); d.line([(67, 92), (88, 92)], fill=WARM)
-    for x in (72, 77, 83):
-        d.line([(x, 92), (x, 97)], fill=rgb('16302a'))
-    leaded(d, 97, 93, 116, 111, rgb('16302a'))
-    d.rectangle([96, 112, 117, 122], fill=PUBG); d.rectangle([99, 114, 114, 120], outline=PUBG_HI)
-    # brass lamps, a chalk board
-    for x in (62, 93):
-        d.rectangle([x - 1, 92, x + 1, 97], fill=rgb('fff2b0')); d.rectangle([x - 2, 91, x + 2, 91], fill=GOLD)
-        d.point((x, 98), fill=GOLD)
-    bar(d, 44, 108, 56, 123, rgb('2b2a30'), None, None); d.rectangle([44, 108, 56, 123], outline=rgb('8a6650'))
-    text(d, 'ALE', 46, 110, rgb('f3ead2'))
-    d.line([(46, 119), (54, 119)], fill=rgb('ffd84a'))
-    footing(d, 4, 123, 122, 4)
-    outline(im)
+    d.rectangle([65, 91, 90, 122], fill=N_GREEN_DK)
+    leaded(d, 66, 91, 89, 98, 4, 1)
+    d.rectangle([67, 99, 88, 122], fill=N_OX); d.rectangle([88, 99, 88, 122], fill=N_OX_LO)
+    for x0, y0 in ((70, 102), (79, 102), (70, 113), (79, 113)):
+        d.rectangle([x0, y0, x0 + 6, y0 + (8 if y0 == 102 else 6)], outline=N_OX_LO)
+    d.rectangle([86, 110, 87, 111], fill=N_GOLD_HI); d.rectangle([70, 121, 85, 122], fill=N_GOLD)
+    for x in (62, 93):                                            # brass lamps
+        d.rectangle([x - 2, 91, x + 2, 92], fill=N_IRON_LO)
+        d.rectangle([x - 1, 93, x + 1, 97], fill=N_GOLD); d.rectangle([x, 94, x, 96], fill=N_GOLD_HI)
+        d.point((x, 98), fill=N_IRON_LO)
+    # the step
+    d.rectangle([4, 123, 123, 125], fill=N_STEEL_HI); d.rectangle([4, 125, 123, 125], fill=N_STEEL)
+    for x in range(4 + 15, 124, 16):
+        d.rectangle([x, 123, x, 125], fill=N_STEEL)
+    # the ALE board on the step
+    d.rectangle([44, 108, 56, 123], fill=N_WOOD); d.rectangle([45, 109, 55, 122], fill=N_SLATE_DK)
+    text(d, 'ALE', 46, 111, N_PLASTER_LO)
+    d.rectangle([46, 119, 54, 119], fill=N_GOLD)
+    outline(im, NAVY)
+    _n_shadow(im.load(), 3, 124, 126, (0, 2))
     return im
 
 
 def rail_run(d, y, x0=0, x1=31):
-    """The riverside railing standing on y+19: a round top rail, pickets, a
-    stone kerb. Its west post is at x0 (a run's posts fall on cell edges)."""
-    iron, iron_hi, iron_lo = rgb('3d4656'), rgb('6a768c'), rgb('262c3a')
-    d.rectangle([x0, y + 15, x1, y + 19], fill=GRAN); d.line([(x0, y + 15), (x1, y + 15)], fill=GRAN_HI)
-    d.line([(x0, y + 19), (x1, y + 19)], fill=GRAN_DK)
-    for x in range(x0, x1 + 1):
-        if (x - x0) % 16 == 15:
-            d.point((x, y + 17), fill=GRAN_LO); d.point((x, y + 16), fill=GRAN_LO)
-    for x in range(x0 + 4, x1, 4):
-        d.line([(x, y + 3), (x, y + 14)], fill=iron if (x // 4) % 2 else iron_lo)
-    d.rectangle([x0, y + 1, x1, y + 2], fill=iron); d.line([(x0, y), (x1, y)], fill=iron_hi)
-    d.line([(x0, y + 11), (x1, y + 11)], fill=iron_lo)
-    d.rectangle([x0, y - 1, x0 + 1, y + 14], fill=iron); d.line([(x0, y - 1), (x0, y + 14)], fill=iron_hi)
-    d.rectangle([x0 - 0, y - 2, x0 + 1, y - 2], fill=iron_hi)
+    """The riverside railing standing on y+19: a round top rail, steel
+    balusters, a granite kerb. Its west post is at x0 (a run's posts fall on
+    cell edges); rails and kerb run the full width so cells join."""
+    d.rectangle([x0, y + 15, x1, y + 19], fill=N_STEEL_HI)
+    d.rectangle([x0, y + 15, x1, y + 15], fill=N_STONE_HI); d.rectangle([x0, y + 19, x1, y + 19], fill=N_STEEL)
+    for x in range(x0 + 15, x1 + 1, 16):
+        d.rectangle([x, y + 16, x, y + 18], fill=N_STEEL)
+    for x in range(x0 + 8, x1, 8):
+        d.rectangle([x, y + 3, x, y + 14], fill=N_STEEL_LO); d.rectangle([x + 1, y + 3, x + 1, y + 14], fill=N_IRON)
+    d.rectangle([x0, y + 11, x1, y + 11], fill=N_IRON)
+    for i, c in enumerate((N_STEEL, N_STEEL_LO, N_IRON)):
+        d.rectangle([x0, y + i, x1, y + i], fill=c)
+    d.rectangle([x0, y - 1, x0, y + 14], fill=N_STEEL); d.rectangle([x0 + 1, y - 1, x0 + 1, y + 14], fill=N_STEEL_LO)
+    d.rectangle([x0, y - 2, x0 + 1, y - 2], fill=N_STEEL_HI)
 
 
 def river_rail(lanterns=False):
@@ -1316,65 +1382,84 @@ def river_rail(lanterns=False):
     oy = 32 if lanterns else 0
     rail_run(d, oy + 11)
     if lanterns:
-        iron, iron_hi = rgb('3d4656'), rgb('6a768c')
-        d.rectangle([15, 10, 17, oy + 25], fill=iron); d.line([(15, 10), (15, oy + 25)], fill=iron_hi)
-        d.rectangle([14, oy + 22, 18, oy + 26], fill=iron)
-        d.rectangle([3, 12, 29, 13], fill=iron); d.line([(3, 12), (29, 12)], fill=iron_hi)
-        d.rectangle([14, 7, 18, 9], fill=iron); d.point((16, 6), fill=GOLD)
-        d.line([(8, 14), (15, 20)], fill=iron); d.line([(24, 14), (17, 20)], fill=iron)
-        # two paper lanterns: red with a white band, white with a red mark
-        for x, body, hi, lo, mark in ((3, XRED, XRED_HI, XRED_LO, WHITE), (20, PAPER, WHITE, PAPER_LO, XRED)):
-            d.line([(x + 4, 14), (x + 4, 15)], fill=SOOT)
-            d.rectangle([x + 2, 16, x + 6, 17], fill=SOOT)
+        for x, c in ((15, N_STEEL), (16, N_STEEL_LO), (17, N_IRON)):     # the standard
+            d.rectangle([x, 10, x, oy + 25], fill=c)
+        d.rectangle([14, oy + 22, 18, oy + 26], fill=N_IRON); d.rectangle([14, oy + 22, 18, oy + 22], fill=N_STEEL)
+        for i, c in enumerate((N_STEEL, N_STEEL_LO, N_IRON)):             # the cross arm
+            d.rectangle([3, 11 + i, 29, 11 + i], fill=c)
+        d.rectangle([14, 7, 18, 9], fill=N_STEEL)
+        d.rectangle([14, 7, 18, 7], fill=N_STEEL_HI); d.rectangle([18, 8, 18, 9], fill=N_IRON)
+        d.rectangle([16, 5, 16, 6], fill=N_GOLD)
+        for k in range(6):
+            d.point((9 + k, 14 + k), fill=N_IRON); d.point((23 - k, 14 + k), fill=N_IRON)
+        # two paper lanterns lit dim gold: red, and cream with a red mark
+        for x, body, hi, lo, mark in ((3, N_BRICK_HI, rgb('e78d7b'), N_BRICK, N_PLASTER),
+                                      (20, N_PLASTER_LO, N_PLASTER, N_PLASTER_DK, N_BRICK_HI)):
+            d.rectangle([x + 4, 14, x + 4, 15], fill=N_IRON_LO)
+            d.rectangle([x + 2, 16, x + 6, 17], fill=N_IRON_LO)
             d.rectangle([x, 18, x + 8, 31], fill=body)
-            d.line([(x, 18), (x, 31)], fill=hi); d.line([(x + 8, 18), (x + 8, 31)], fill=lo)
-            d.point((x, 18), fill=CLEAR); d.point((x + 8, 18), fill=CLEAR); d.point((x, 31), fill=CLEAR); d.point((x + 8, 31), fill=CLEAR)
-            for yy in range(20, 31, 2):
-                d.line([(x + 1, yy), (x + 7, yy)], fill=lo)
-            d.rectangle([x + 3, 21, x + 5, 28], fill=mark)
-            d.rectangle([x + 2, 32, x + 6, 33], fill=SOOT)
-            d.line([(x + 4, 34), (x + 4, 36)], fill=GOLD)
-    outline(im)
+            for yy in (20, 30):
+                d.rectangle([x + 1, yy, x + 7, yy], fill=lo)
+            d.rectangle([x + 1, 21, x + 7, 28], fill=N_GOLD); d.rectangle([x + 3, 23, x + 5, 25], fill=N_GOLD_HI)
+            d.rectangle([x + 4, 26, x + 4, 27], fill=mark)
+            d.rectangle([x, 18, x, 31], fill=hi); d.rectangle([x + 8, 18, x + 8, 31], fill=lo)
+            for cx, cy in ((x, 18), (x + 8, 18), (x, 31), (x + 8, 31)):
+                d.point((cx, cy), fill=CLEAR)
+            d.rectangle([x + 2, 32, x + 6, 33], fill=N_IRON_LO)
+            d.rectangle([x + 4, 34, x + 4, 36], fill=N_GOLD)
+    outline(im, NAVY)
     return im
 
 
 def nakasu_gate():
-    """The district's gate sign: steel posts wound with lights, a marquee arc
-    of bulbs, NAKASU in kana as pink tube. Not Sapporo's red ramen gate."""
+    """The district's gate sign: steel posts wound with pink and blue lights, a
+    marquee arc of gold bulbs, NAKASU in kana as pink tube on a dark board. Not
+    Sapporo's red ramen gate."""
     im, d = canvas(4, 4)                 # 128 x 128
-    steel, steel_hi, steel_lo = rgb('4a5266'), rgb('8a94aa'), rgb('2e3444')
     for x0 in (7, 113):
-        bar(d, x0, 30, x0 + 7, 122, steel, steel_hi, steel_lo)
-        d.rectangle([x0 + 5, 30, x0 + 7, 122], fill=steel_lo)
-        d.rectangle([x0 - 3, 118, x0 + 10, 125], fill=steel_lo); d.line([(x0 - 3, 118), (x0 + 10, 118)], fill=steel_hi)
+        d.rectangle([x0, 30, x0 + 7, 122], fill=N_STEEL_LO)
+        d.rectangle([x0, 30, x0 + 1, 122], fill=N_STEEL); d.rectangle([x0 + 5, 30, x0 + 7, 122], fill=N_IRON)
+        d.rectangle([x0 - 3, 118, x0 + 10, 125], fill=N_IRON)
+        d.rectangle([x0 - 3, 118, x0 + 10, 118], fill=N_STEEL); d.rectangle([x0 + 8, 119, x0 + 10, 125], fill=N_IRON_LO)
         for y in range(62, 118):                                  # a spiral of lights
-            k = (y - 62) % 8
-            d.point((x0 + k, y), fill=(NEON_PK, NEON_CY)[((y - 62) // 8) % 2] if k < 8 else steel)
-    # the marquee arc
-    for a in range(0, 181, 1):
-        r = math.radians(a)
-        for rr in range(54, 61):
-            x, y = 64 - rr * math.cos(r), 62 - rr * 0.92 * math.sin(r)
-            d.point((round(x), round(y)), fill=steel_hi if rr == 60 else (steel_lo if rr == 54 else steel))
-    for a in range(4, 180, 7):
-        r = math.radians(a)
-        x, y = 64 - 57 * math.cos(r), 62 - 57 * 0.92 * math.sin(r)
-        d.rectangle([round(x), round(y), round(x) + 1, round(y) + 1], fill=NEON_YL if (a // 7) % 2 else rgb('fff8d8'))
-    # the board
-    d.rectangle([10, 30, 117, 62], fill=rgb('15122a'))
-    d.rectangle([10, 30, 117, 62], outline=steel_hi)
-    d.rectangle([12, 32, 115, 60], outline=dim(NEON_CY))
-    d.rectangle([12, 32, 115, 32], fill=NEON_CY); d.rectangle([12, 60, 115, 60], fill=NEON_CY)
-    neon(d, lambda dx, dy, c: kana(d, ['na', 'ka', 'su'], 30 + dx, 36 + dy, c, 3), NEON_PK, dim(NEON_PK))
+            d.point((x0 + (y - 62) % 8, y), fill=(N_PINK, N_CYAN)[((y - 62) // 8) % 2])
+
+    def band(x, y):
+        dx, dy = x - 64, y - 62
+        return dx * dx * 3025 + dy * dy * 3600 <= 3600 * 3025 and dx * dx * 2401 + dy * dy * 2916 > 2916 * 2401
+    for y in range(6, 31):                                        # the marquee arc
+        for x in range(128):
+            if band(x, y):
+                d.point((x, y), fill=N_STEEL if not band(x, y - 1) else (N_IRON if not band(x, y + 1) else N_STEEL_LO))
+    for i, x in enumerate(range(16, 113, 8)):                     # its bulbs
+        top = next(y for y in range(6, 63) if band(x, y))
+        if top + 3 < 30:
+            d.rectangle([x, top + 2, x + 1, top + 3], fill=(N_GOLD, N_GOLD_HI)[i % 2])
+
+    def board(x0, y0, x1, y1):
+        d.rectangle([x0, y0, x1, y1], fill=N_IRON)
+        d.rectangle([x0, y0, x1, y0], fill=N_STEEL_HI); d.rectangle([x0, y0 + 1, x0, y1 - 1], fill=N_STEEL)
+        for y in range(y0 + 1, y1):
+            d.rectangle([x0 + 1, y, x1 - 1, y], fill=(N_NIGHT, N_NIGHT_HI)[y % 2])
+    board(10, 30, 117, 62)
+    d.rectangle([12, 32, 115, 60], outline=N_CYAN_LO)
+    d.rectangle([12, 32, 115, 32], fill=N_CYAN); d.rectangle([12, 60, 115, 60], fill=N_CYAN)
+    neon(d, lambda dx, dy, c: kana(d, ['na', 'ka', 'su'], 30 + dx, 36 + dy, c, 3), N_PINK, N_PINK_DK)
     # a crescent moon and stars in the head of the arc
-    d.ellipse([56, 10, 72, 26], fill=NEON_YL); d.ellipse([61, 8, 77, 24], fill=CLEAR)
-    star(d, 78, 16, 3, NEON_CY); star(d, 46, 20, 2, NEON_PK); star(d, 88, 24, 2, NEON_YL)
-    # the under-board: NAKASU in cyan, hanging on chains
-    d.line([(34, 63), (34, 66)], fill=steel_lo); d.line([(93, 63), (93, 66)], fill=steel_lo)
-    d.rectangle([30, 67, 97, 78], fill=rgb('15122a')); d.rectangle([30, 67, 97, 78], outline=steel)
-    neon(d, lambda dx, dy, c: ctext(d, 'NAKASU', 64 + dx, 69 + dy, c), NEON_CY, dim(NEON_CY))
-    outline(im)
-    return grounded(im, rects=[(4, 124, 18, 127, 70), (110, 124, 124, 127, 70)])
+    for y in range(9, 28):
+        for x in range(54, 75):
+            if (x - 64) ** 2 + (y - 18) ** 2 <= 68 and (x - 69) ** 2 + (y - 16) ** 2 > 62:
+                d.point((x, y), fill=N_GOLD_HI if (x - 64) + (y - 18) < 2 else N_GOLD)
+    for x, y, c in ((79, 17, N_CYAN), (46, 21, N_PINK), (89, 25, N_GOLD_HI)):
+        d.rectangle([x - 2, y, x + 2, y], fill=c); d.rectangle([x, y - 2, x, y + 2], fill=c)
+    # the under-board: NAKASU in blue, hanging on chains
+    d.rectangle([34, 63, 34, 66], fill=N_IRON); d.rectangle([93, 63, 93, 66], fill=N_IRON)
+    board(30, 67, 97, 78)
+    neon(d, lambda dx, dy, c: ctext(d, 'NAKASU', 64 + dx, 69 + dy, c), N_CYAN, N_CYAN_LO)
+    outline(im, NAVY)
+    px = im.load()
+    _n_shadow(px, 3, 18, 126, (0, 2)); _n_shadow(px, 109, 124, 126, (0, 2))
+    return im
 
 
 # ==============================================================================
@@ -3368,24 +3453,25 @@ PIECES = [
         door=[[2, 3]], solid=rows(4, 2, 3),
         lit=[[1.05, 3.2, WARM_C, 1.1, 0.8], [3.3, 3.2, WARM_C, 0.8, 0.8], [2.4, 2.95, WARM_C, 0.6, 0.75],
              [1.3, 1.7, WARM_C, 0.7, 0.65], [2.7, 1.7, WARM_C, 0.7, 0.65], [2.0, 0.6, WARM_C, 0.5, 0.6]]),
-     'The fake British pub from the posts: black-and-white half-timber over a bottle-green front, THE OLD '
-     'OAK in gold on the fascia (an invented name), a slate roof with a timbered gable and a brick chimney, '
-     'leaded windows lit amber with flower boxes, a hanging sign with an oak, an oxblood door with brass '
-     "and a fanlight (third cell), brass lamps and an ALE chalk board. Not Sendai's red-fascia pub."),
+     'The fake British pub from the posts: a slate roof seen from above with a brick stack, a black-and-white '
+     'half-timbered gable standing in front of it and a half-timbered upper storey over a bottle-green front, '
+     'THE OLD OAK in gold on the fascia (an invented name), leaded windows of dark glass with flower boxes, a '
+     'hanging sign with an oak, an oxblood door with brass under a fanlight (third cell), brass lamps and an '
+     "ALE chalk board. Not Sendai's red-fascia pub."),
     ('fukuoka-river-rail_0_0', river_rail, (1, 1), NK, dict(solid=[[0, 0]]),
-     'The riverside railing: dark iron pickets under a round top rail on a granite kerb, a post at each '
+     'The riverside railing: steel balusters under a round top rail on a granite kerb, a post at each '
      "cell's west edge. Tiles east-west along the bank; solid."),
     ('fukuoka-river-rail-lanterns_0_0', lambda: river_rail(True), (1, 2), NK, dict(solid=[[0, 1]]),
-     'The same railing with a lantern post: an iron standard with a cross arm and two paper lanterns (red '
-     'with a white band, white with a red mark). Its key holds `-lanterns`, so DayNight gives it the lamp '
-     'halo. Every third or fourth cell of a run.'),
+     'The same railing with a lantern post: a steel standard with a cross arm and two paper lanterns lit dim '
+     'gold through the middle (red, and cream paper with a red mark). Its key holds `-lanterns`, so DayNight '
+     'gives it the lamp halo. Every third or fourth cell of a run.'),
     ('fukuoka-nakasu-gate_0_0', nakasu_gate, (4, 4), NK, dict(
         solid=[[0, 3], [3, 3]], walk=[[1, 3], [2, 3]],
         lit=[[2.0, 1.45, PINK_C, 1.7, 0.8], [2.0, 2.3, CYAN_C, 1.0, 0.5], [2.0, 0.55, GOLD_C, 0.8, 0.6],
              [0.35, 2.8, PINK_C, 0.6, 0.4], [3.65, 2.8, CYAN_C, 0.6, 0.4]]),
-     "Nakasu's gate sign: two steel posts wound with pink and cyan lights carrying a marquee arc of bulbs "
+     "Nakasu's gate sign: two steel posts wound with pink and blue lights carrying a marquee arc of gold bulbs "
      'with a neon crescent moon and stars in its head, a dark board lettered na-ka-su in big pink tube kana '
-     'between cyan lines, and NAKASU in cyan on a hanging under-board. Walk through the two middle cells.'),
+     'between blue lines, and NAKASU in blue on a hanging under-board. Walk through the two middle cells.'),
     ('fukuoka-canal_0_0', canal, (1, 2), CC, dict(solid=rows(1, 0, 1), layer='ground'),
      "A strip of Canal City's canal, tiling east-west: a quay of cream setts, a red coping, the red brick "
      "wall down to the water and its shadow, teal water (not the river's blue), the near coping and quay. Opaque; "
