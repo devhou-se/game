@@ -1,4 +1,4 @@
-module.exports = ({ test, assert, game, realConfig }) => {
+module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWith }) => {
     // Osaka on the ground of #396 with its own fronts, the Shinsekai gate and the house-look Tsutenkaku (#397)
     const osaka = () => {
         const cfg = realConfig();
@@ -22,13 +22,21 @@ module.exports = ({ test, assert, game, realConfig }) => {
         };
         return { cfg, name, layer, floor, colliders, open, reach };
     };
-    // front, its stamp cell, its size and its door (the bottom row): every one is sealed until #398
+    // front, its stamp cell, its size and its door (the bottom row): sealed, but for the four with a shop room (#398)
     const FRONTS = [
         ['osaka-okonomiyaki-front', 18, 13, 3, 4, 19], ['osaka-crab-restaurant', 29, 12, 4, 5, 30],
         ['osaka-oni-kushikatsu', 4, 33, 4, 5, 6], ['osaka-shogi-parlour', 9, 34, 3, 4, 10],
         ['osaka-gyoza-izakaya', 14, 33, 4, 5, 15], ['osaka-retro-arcade', 32, 33, 4, 5, 34],
         ['osaka-tachinomi', 40, 34, 3, 4, 41], ['osaka-dragon-ramen', 44, 33, 4, 5, 45],
     ];
+    // the four fronts you can walk into: the room, its front, its door, its name, what its till sells and the till
+    const SHOPS = {
+        ShopOsaka1: ['osaka-crab-restaurant', 30, 16, 'Crab house · Osaka', 'crab', 'crabshop-counter_0_0'],
+        ShopOsaka2: ['osaka-oni-kushikatsu', 6, 37, 'Kushikatsu · Osaka', 'kushikatsu', 'office-counter2_0_0'],
+        ShopOsaka3: ['osaka-tachinomi', 41, 37, 'Stand bar · Osaka', 'standbar', 'office-counter2_0_0'],
+        ShopOsaka4: ['osaka-dragon-ramen', 45, 37, 'Ramen · Osaka', 'ramenya', 'office-counter2_0_0'],
+    };
+    const OPEN = Object.values(SHOPS).map(([, x, y]) => `${x},${y}`);
 
     test('Osaka: no road but the avenue, no sakura, no house or pruned piece, and the house-look Tsutenkaku (#397)', () => {
         const { cfg, name, layer } = osaka();
@@ -44,14 +52,14 @@ module.exports = ({ test, assert, game, realConfig }) => {
         assert.strictEqual(cfg.game.lookUp.sprites['osaka-tsutenkaku'], 0, 'you can look up at it');
     });
 
-    test('Osaka: the fronts stand on their rows with their doors sealed (#397)', () => {
+    test('Osaka: the fronts stand on their rows, their doors sealed but the four shops\' (#397, #398)', () => {
         const { name, layer, colliders } = osaka();
         const coll = layer('Collidables');
         for (const [key, x, y, , h, door] of FRONTS) {
             assert.strictEqual(name(coll[`${x},${y}`]), `${key}_0_0`, `${key} at ${x},${y}`);
             const feet = y + h - 1;
             assert.strictEqual(feet, y < 30 ? 16 : 37, `${key}'s feet on the row of its block`);
-            assert.ok(`${door},${feet}` in colliders, `${key}'s door ${door},${feet} is sealed`);
+            assert.strictEqual(`${door},${feet}` in colliders, !OPEN.includes(`${door},${feet}`), `${key}'s door ${door},${feet}`);
         }
         assert.strictEqual(name(coll['22,25']), 'osaka-shinsekai-arch_0_0', 'the Shinsekai gate at the foot of the crossing');
         assert.strictEqual(name(coll['11,17']), 'osaka-boat-pier_0_0', 'the boat pier on the west boardwalk');
@@ -76,6 +84,7 @@ module.exports = ({ test, assert, game, realConfig }) => {
         for (let x = 23; x <= 25; x++) assert.ok(open(`${x},28`), `the gateway ${x},28 is open`);
         for (const [key, x, y, w, h] of FRONTS) {
             for (let dx = 0; dx < w; dx++) for (let dy = 2; dy < h; dy++) {
+                if (OPEN.includes(`${x + dx},${y + dy}`)) continue;     // a shop's door (#398)
                 assert.ok(`${x + dx},${y + dy}` in colliders, `${key}: ${x + dx},${y + dy} below its two-row roof is solid`);
             }
         }
@@ -113,5 +122,66 @@ module.exports = ({ test, assert, game, realConfig }) => {
         assert.deepStrictEqual([...ds.dotonbori.spots].sort(), ['the Don Takote discount store', 'the Dotonbori arch',
             'the Dotonbori boat pier', 'the Dotonbori ferris wheel', 'the crab sign']);
         assert.deepStrictEqual([...ds.shinsekai.spots].sort(), ['Tsutenkaku Tower', 'the Shinsekai gate']);
+    });
+
+    test('Osaka: four fronts are shops you walk into - the crab house, the kushikatsu counter, the stand bar and the ramen shop (#398)', () => {
+        const { name, colliders } = osaka();
+        const cfg = JSON.parse(JSON.stringify(realConfig()));      // out of the game's realm
+        if (game('typeof Interactions') === 'undefined') load('utils/Interactions.js');
+        const Interactions = game('Interactions'), venues = game('Shop.VENUES'), items = Array.from(game('Shop.DEFAULT_ITEMS'));
+        const keys = (re) => Object.keys(cfg.rooms).filter((k) => re.test(k)).sort();
+        assert.deepStrictEqual(keys(/^ShopOsaka/), Object.keys(SHOPS));
+        assert.deepStrictEqual(keys(/^(House|Lobby|Konbini|Shrine)Osaka/), ['LobbyOsaka1'], 'one lobby, no house: the rest were pruned (#396)');
+        const stood = new Set(cfg.rooms.Osaka.npcs.flatMap((n) => [n, ...Object.values(n.states || {})].map((st) => `${st.gridX},${st.gridY}`)));
+        for (const [key, [, x, y, title, menu, till]] of Object.entries(SHOPS)) {
+            const r = cfg.rooms[key], d = cfg.rooms.Osaka.transporters.find((t) => t.gridX === x && t.gridY === y);
+            assert.ok(d && d.targetRoom === key && d.hidden && !(`${x},${y}` in colliders), `${key}: its door at ${x},${y}`);
+            assert.deepStrictEqual(r.transporters.map((t) => [t.targetRoom, t.targetX, t.targetY]), [['Osaka', x, y + 1]], key);
+            assert.deepStrictEqual([d.targetX, d.targetY], [r.transporters[0].gridX, r.transporters[0].gridY - 1], `${key}: you land one above the way out`);
+            assert.ok(!stood.has(`${x},${y}`) && !stood.has(`${x},${y + 1}`), `${key}: somebody stands in its doorway`);
+            assert.strictEqual(r.name, title);
+            assert.ok(r.interior === true && r.shopEnabled === false && r.shopMenu === menu, key);
+            assert.deepStrictEqual(JSON.parse(JSON.stringify(r.shop)), { host: 'Osaka', door: [x, y], type: menu });
+            assert.deepStrictEqual({ ...Interactions.match(till, r, venues) }, { kind: menu, group: 'shop', footprint: true }, `${key}: a bump on the till opens its list`);
+        }
+        // the kushikatsu counter is the one new list: fried things and what is drunk with them, all in the catalogue already
+        const sells = (kind) => items.filter((i) => venues[kind].sells(i)).map((i) => i.id).sort();
+        assert.deepStrictEqual(sells('kushikatsu'), ['edamame', 'highball', 'karaage', 'nama-beer']);
+        assert.strictEqual(game('Shop.titleFor')('kushikatsu', cfg.rooms.ShopOsaka2), 'KUSHIKATSU');
+        assert.ok(!venues.kushikatsu.buys && !venues.kushikatsu.grills, 'it buys no fish and grills none');
+        // the ramen shop is the counter you sit at (#367): six stools under it
+        const r4 = cfg.rooms.ShopOsaka4, coll = (r4.layers.find((l) => l.name === 'Collidables') || {}).tiles || {};
+        const stools = Object.keys(coll).filter((xy) => name(coll[xy]) === 'izakaya-stool_0_0').sort();
+        assert.deepStrictEqual(stools, ['10,7', '11,7', '6,7', '7,7', '8,7', '9,7']);
+        // walking it: from the station's door front through the gate to each door, in and out, stitched and not
+        for (const stitch of [true, false]) {
+            const { world } = worldWith(stitch);
+            const rm = world.roomManager, tag = stitch ? 'stitched' : '?stitch=0';
+            const here = () => [world.here().room, world.here().x, world.here().y];
+            world.enter('Osaka', 24, 10);
+            for (const [key, [, x, y]] of Object.entries(SHOPS)) {
+                const to = rm.resolve('Osaka', x, y + 1);
+                const route = world.path(to.x, to.y);
+                assert.ok(route, `${tag}: no way on foot to ${key}'s door from ${here()}`);
+                for (const dir of route) assert.ok(world.step(dir).moved, `${tag}: blocked on the way to ${key}`);
+                assert.deepStrictEqual(here(), ['Osaka', x, y + 1], tag);
+                const into = world.step('n');
+                assert.ok(into.moved && into.transported, `${tag}: ${key}'s door does not take you in`);
+                assert.deepStrictEqual(here(), [key, 9, 9], tag);
+                const out = world.step('s');
+                assert.ok(out.moved && out.transported, `${tag}: ${key}'s mat does not take you out`);
+                assert.deepStrictEqual(here(), ['Osaka', x, y + 1], tag);
+            }
+        }
+        // the two tables the shop generator opens the doors from, and the fronts that stay shut have no row
+        const doors = fs.readFileSync(path.join(GV2, 'tools', 'roomgen.py'), 'utf8'), types = fs.readFileSync(path.join(GV2, 'tools', 'generate_houses.py'), 'utf8');
+        for (const [front, x, y] of Object.values(SHOPS)) {
+            const [, fx, fy] = FRONTS.find(([k]) => k === front);
+            assert.ok(doors.includes(`'${front}_0_0': [(${x - fx}, ${y - fy})]`), `roomgen.SHOP_DOORS has no ${front}`);
+            assert.ok(types.includes(`'${front}': ('`), `generate_houses.SHOP_TYPES has no ${front}`);
+        }
+        for (const [front] of FRONTS.filter(([k]) => !Object.values(SHOPS).some(([f]) => f === k))) {
+            assert.ok(!doors.includes(`'${front}_0_0'`) && !types.includes(`'${front}'`), `${front} keeps a sealed door`);
+        }
     });
 };

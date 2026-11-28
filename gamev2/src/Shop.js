@@ -970,21 +970,24 @@ Shop.VENUES = {
     // a tonic. `souvenirs` is the other towns' souvenir shops' (Asahikawa's woodcraft, Karuizawa's jam).
     souvenirs: { title: 'OMIYAGE',    sells: i => ['melon-pan', 'ramune', 'green-tea'].includes(i.id) },
     omiyage:   { title: 'SAPPORO OMIYAGE', sells: i => i.where === 'omiyage' },
-    // the crab shop's own seafood (issue #370)
+    // the crab shop's own seafood (issue #370), sold too in Osaka's crab house (ShopOsaka1, issue #398)
     crab:      { title: 'CRAB SHOP',  sells: i => i.where === 'crab' },
     drugstore: { title: 'DRUGSTORE',  sells: i => i.where === 'drugstore' || ['zone-energy', 'canned-coffee', 'green-tea'].includes(i.id) },
     // an underground arcade's three counters (tools/generate_chikagai.py): short lists off the catalogue; no stamp, no fish bought
     bakery:   { title: 'BAKERY',    sells: i => ['melon-pan', 'nikuman', 'canned-coffee'].includes(i.id) },
     kissa:    { title: 'KISSATEN',  sells: i => ['canned-coffee', 'green-tea', 'melon-pan'].includes(i.id) },
+    // the stand bar: Asahikawa's sake bar and Osaka's tachinomi (ShopOsaka3, issue #398) too
     standbar: { title: 'STAND BAR', sells: i => ['highball', 'nama-beer', 'edamame', 'karaage'].includes(i.id) },
     // Susukino (issue #219, stage 4): the karaoke bar's counter (a Shop<Town><n> room, as the three above)
     // and the ramen alley's counters (a bump on a `susukino-ramen-stall*`, as the hot-drinks tent) - no stamp
     bar:       { title: 'KARAOKE BAR', sells: i => ['highball', 'nama-beer', 'edamame'].includes(i.id) },
     ramen:     { title: 'RAMEN ALLEY', sells: i => i.where === 'ramen' || ['karaage', 'edamame', 'nama-beer'].includes(i.id) },
-    // the ramen shop in Asahikawa (a Shop<Town><n> room's `shopMenu`) and Fukuoka's ramen yatai (a bump on a
+    // the ramen shops in Asahikawa and Osaka (ShopOsaka4, #398; a Shop<Town><n> room's `shopMenu`) and Fukuoka's ramen yatai (a bump on a
     // `yatai-ramen`): each its own bowl, eaten at the counter (issue #367) - no stamp
     ramenya:   { title: 'RAMEN SHOP',  sells: i => i.where === 'ramenya' || ['karaage', 'nama-beer'].includes(i.id) },
     yatai:     { title: 'YATAI',       sells: i => i.where === 'yatai' || ['edamame', 'nama-beer'].includes(i.id) },
+    // Shinsekai's kushikatsu counter (ShopOsaka2, a Shop<Town><n> room's `shopMenu`, issue #398): no stamp, no fish bought
+    kushikatsu: { title: 'KUSHIKATSU', sells: i => ['karaage', 'edamame', 'nama-beer', 'highball'].includes(i.id) },
     // CoCo Ichibanya in Osaka (issue #376; tools/generate_coco.py, the room's `shopMenu`): its three curries,
     // eaten at the counter as the ramen is - no stamp
     curry:     { title: 'COCO ICHIBANYA', sells: i => i.where === 'curry' },

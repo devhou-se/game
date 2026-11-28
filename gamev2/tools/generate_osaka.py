@@ -79,6 +79,7 @@ Run from gamev2/:
     python3 tools/generate_osaka.py
     python3 tools/generate_houses.py Osaka
     python3 tools/generate_houses.py --lobbies Osaka   # prints the interiors to re-seed and lint below
+    python3 tools/generate_houses.py --shops Osaka     # ShopOsaka1..4 (issue #398), likewise
     python3 tools/districts.py
     python3 tools/generate_discount_stores.py Osaka   # DonTakoteOsaka (the door is wired here)
     python3 tools/generate_coco.py                # CoCo Ichibanya's room (and the door into it)
@@ -181,7 +182,10 @@ b.stamp('highrise-blue', 3, 7); b.stamp('devhouse-osaka', 9, 10)
 store_door = b.stamp('discount-store', 13, 9, seal=False)[0]
 # Osaka's own fronts (issue #397; art by tools/generate_osaka_art.py): a pole of neon
 # signs either side of the Devhouse, the okonomiyaki front between the store and the
-# arch. Every front's door is sealed here; the shop rooms behind them are #398's.
+# arch. Every front's door is sealed here; four are opened, and kept through a
+# rebuild, by `generate_houses.py --shops Osaka` (issue #398): the crab house
+# (ShopOsaka1), the kushikatsu counter, the stand bar and the dragon ramen shop
+# (ShopOsaka2..4, in Shinsekai). The others stay shut.
 for x in (8, 12):
     b.stamp('osaka-neon-lanterns', x, 14)          # feet on row 16
 b.stamp('osaka-okonomiyaki-front', 18, 13)         # door (19, 16)
@@ -267,7 +271,9 @@ b.stamp('osaka-shinsekai-arch', *GATE)
 
 # ---- Shinsekai's fronts, feet on row 37, either side of the tower's walks (columns
 #      18-21 and 28-31): the west block on columns 4-18, the east block on 32-47.
-#      Doors sealed (the shop rooms are #398's). The plaza (rows 38-43) is open, lit
+#      Doors sealed here; the kushikatsu counter's, the tachinomi's and the dragon
+#      ramen shop's are opened by `generate_houses.py --shops Osaka` (ShopOsaka2..4,
+#      issue #398), the rest stay shut. The plaza (rows 38-43) is open, lit
 #      by paper lanterns, with the lucky idol and the pufferfish in it. -------------
 FEET = 37
 def front(name, x, h):

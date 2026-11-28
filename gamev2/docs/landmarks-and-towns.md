@@ -95,7 +95,16 @@ them over the player, see `occlusion.md`.)
   pier's gate, the deck and under the wheel (columns 32-44); the Shinsekai gate (22,25) at the south end of
   the crossing; in Shinsekai a row of fronts with feet on row 37 either side of the tower (kushikatsu, shogi,
   gacha, gyoza on columns 4-18; arcade, gacha, shooting gallery, standing bar, ramen on 32-47) over the
-  lantern-lit plaza, every front's door sealed until #398 - and the discount store by the arch opens into `DonTakoteOsaka` (issue #91, see Shop); CoCo Ichibanya, east of the arch in the station row, opens into `CocoOsaka1` (issue #376, see "CoCo Ichibanya in Osaka"). The tower stands on the street's axis, so a shrub garden fills the ground behind
+  lantern-lit plaza (rows 38-43). The fronts' doors are sealed but for four that open into shop floors
+  (#398, `generate_houses.py --shops Osaka`, see Shop floors): the crab house (30,16) into `ShopOsaka1`, and in
+  Shinsekai the kushikatsu counter (6,37), the tachinomi (41,37) and the dragon ramen shop (45,37) into
+  `ShopOsaka2..4`; the okonomiyaki front, sign tower A, the shogi parlour, the gyoza izakaya and the arcade stay
+  shut, and the shooting gallery has no door. No takoyaki stand (the wheel's box can spare no cell), and the
+  sprinter billboard, sign tower B and the wheel mall are drawn but not placed. Two districts, split at rows
+  28/29 where the paving changes: `dotonbori` (2,9)-(47,28), its label stand (31,18), and `shinsekai`
+  (2,29)-(47,44), stand (20,40); the boat pier's label stands at (14,18) and the gate's at (20,29), in
+  Shinsekai. One lobby, `LobbyOsaka1` "Lobby · Osaka", and no house room (#396). The discount store by the
+  arch opens into `DonTakoteOsaka` (issue #91, see Shop). The tower stands on the street's axis, so a shrub garden fills the ground behind
   it and you walk round it (otherwise the player walks hidden behind the sprite for ten cells); the
   platform-edge fence and the continuous border hedges keep the player off the ballast and out from behind
   the fences. `OsakaStation` is registered in `tools/generate_stations.py`
@@ -328,7 +337,8 @@ walk to Himeji from Osaka, west along Canal-side Avenue, and on along the same a
 ends; east along it the other way to Nara, where it ends below the Nandaimon; and from Nara north up the
 towpath to Lake Biwa. Devhouse 2's Damian was in
 Okayama on 12 November 2025 (post 745), in Himeji on the 13th (post 754) and in Nara on the 14th (post 764).
-All four are to be rebuilt to one plan, one at a time (Himeji is, by #275): see "Kansai: one plan for Osaka,
+All four are to be rebuilt to one plan, one at a time (Himeji is, by #275, Okayama by #276 and Osaka by
+#396, #397 and #398): see "Kansai: one plan for Osaka,
 Himeji and Okayama" below.
 
 - **Layout** (`tools/kansai.py`, the one place the generators agree on it; city cells, the union's top-left
@@ -373,7 +383,7 @@ Himeji and Okayama" below.
   rows 18-22) and the canal runs on as Nara's **river** (rows 14-16), with the same seam pieces and five
   hidden transporters each way. Osaka's ten are its west five, then its east five: the row order of
   `JOINS`, which `generate_osaka.py` writes as it is (it does not call `kept_order`), so keep Osaka's west
-  row first there. Its fingerposts are a third key, **`nara-fingerpost`**: Osaka (47,28), Nara (3,22).
+  row first there; the doors of its shop floors (#398) follow the ten in the list. Its fingerposts are a third key, **`nara-fingerpost`**: Osaka (47,28), Nara (3,22).
 - **Osaka** changed only at its two edges: no bushes cap the rail corridor on (0, 3..5) or (49, 3..5) - the
   line carries on west and east - the pavement's seam pieces on (0,24), (0,28), (49,24) and (49,28), the
   fingerposts at (2,28) and (47,28), and the ten seam transporters. A later Osaka must keep the avenue on
@@ -610,31 +620,6 @@ design may shift it by blockout, but not change what it is or which side of what
   - `check_distinct.py`: no ticket leaves Kansai worse than `tools/distinct_baseline.json`. It is "most
     like Sendai" through the `sendai-*` trees, lantern and wall: no ticket adds another `sendai-*` kind.
 
-- **Osaka (#277): a browse.** `docs/workshop/219-city-redesign-plan-from-the-210-audit-ne.md`, "Stage E -
-  Osaka", with its fixed cells, row bands for rows 0-22, interiors, labels and tests, and three amendments:
-  1. **The avenue stays**: rows 24-28 from edge to edge (pavement, three road rows, pavement), open at
-     x=0 and, once Nara is built, at x=49. Stage E's "the border closes the old avenue's ends" and "no
-     road tile, traffic light" do not apply to it. The north-south main street (columns 23-26) does lose
-     its asphalt, and meets the avenue at one crossing with the lights.
-  2. **South of the canal**: row 23 is a one-row south quay of boardwalk. Stage E's south-bank row of
-     fronts (rows 25-30) has no site. Shinsekai is rows 29-44 on `osaka-retro-paving-autotile`: the
-     Shinsekai arch over the street south of the avenue, one row of fronts either side of the tower, the
-     plaza on rows 38-43. #277's design picks which south-side sprites fit; the rest stay unplaced.
-
-  Part 2 (#397, `docs/workshop/397-osaka-fronts-tsutenkaku-labels-districts.md`) placed them, and where the
-  ground of #396 and Stage E's cells disagreed: the gyoza izakaya and dragon ramen join Shinsekai's row, sign
-  tower A is left unplaced (MOS Burger, #377, takes its lot at (45,13)), and the sprinter billboard and sign tower B stay unplaced; no takoyaki stand
-  (the wheel's box can spare no cell); the pier at (11,17), its label stand (14,18); the rail's gap is
-  columns 32-44, column 32 being the way east past the gondola; the gate's label stands at (20,29), in
-  Shinsekai; the districts split at rows 28/29, where the paving changes (`dotonbori` (2,9,47,28) stand
-  (31,18), `shinsekai` (2,29,47,44) stand (20,40), the old (22,40) being one of the tower's colliders); the
-  wheel mall is not placed. The sign tower and the arcade keep the two-row roof, not their art's deeper one.
-  3. **The canal** keeps rows 20-22 as water to both edges (`from 0` to `W-1`) and is `pond-autotile` on
-     its edge cells, as the seam test asks.
-
-  *On arrival* by train: out under the station's glass roof, the arch ahead down a street of fronts, the
-  wheel to the north-east, then boardwalk, canal and bridge. *From Himeji*: the hedge opens onto the quay
-  to the north and Shinsekai's fronts to the south, with Tsutenkaku ahead.
 - **Along the seams.** *Osaka-Himeji*: the road and the water cross unchanged and everything else turns
   over within two columns - quay to rock rim, fronts to a white wall, paving to verge; the railway carries
   on west in the backdrop above Himeji, which has no track. *Himeji-Okayama*: only the road crosses, wood
@@ -654,14 +639,10 @@ design may shift it by blockout, but not change what it is or which side of what
   to end and the checks green.
   1. **#275 Himeji** - room `Himeji` only. **Built**: see the Himeji bullet in the section above.
   2. **#276 Okayama** - room `Okayama` only. **Built**: see the Okayama bullet in the section above.
-  3. **#277 Osaka**, after both - room `Osaka` and its interiors (`LobbyOsaka1` kept, `LobbyOsaka2`,
-     `LobbyOsaka3`, `HouseOsaka1`, `HouseOsaka2` pruned, the shop rooms Stage E adds; the doors of
-     `OsakaStation`, `DonTakoteOsaka` and `DevhouseOsaka1F` keep their cells). **Not while #268 (Nara) is
-     being built**: both rebuild `Osaka`. Whichever is second runs `generate_osaka.py` on the other's.
-     Part 1 (#396) built: the ground, the road and the seams; the four Shinsekai interiors are already pruned.
-     Part 2 (#397) built: the fronts, the gate, Tsutenkaku, the labels, the districts and the two re-homed
-     posts. Part 3 (#398) opens the sealed doors: okonomiyaki (19,16), crab (30,16), sign tower (46,16),
-     kushikatsu (6,37), shogi (10,37), gyoza (15,37), arcade (34,37), tachinomi (41,37), ramen (45,37).
+  3. **#277 Osaka** (#396, #397, #398) - room `Osaka` and its interiors. **Built**: see the Osaka bullet
+     in "Featured locations" above. #396 the ground, the road and the seams, and the pruned lobbies and
+     houses; #397 the fronts, the gate, Tsutenkaku, the labels, the districts and the two re-homed posts;
+     #398 the shop floors `ShopOsaka1..4` behind four of the fronts.
 
   Each ticket: its generator, `config.json` (`rooms.<Room>`, its `districts`), its `LANDMARKS` rows,
   `tiled/<Room>.tmj`, its tests in `kansai.test.js` (for Osaka, the files Stage E lists),
@@ -1216,6 +1197,11 @@ alley's shoyu counter (`Ramen · Asahikawa`, list `ramenya`) is `ShopAsahikawa4`
 **And to Karuizawa** (issue #261): Kyu-Karuizawa Ginza's bakery (`Bakery · Karuizawa`, list `bakery`), jam
 shop (`Souvenirs · Karuizawa`, list `souvenirs`) and cocktail lounge (`Lounge · Karuizawa`, list `lounge`)
 are `ShopKaruizawa1..3` (see Karuizawa).
+**And to Osaka** (#398): the crab house on the boardwalk (`Crab house · Osaka`, list `crab`, the CRAB floor) is
+`ShopOsaka1`, and Shinsekai's kushikatsu counter (`Kushikatsu · Osaka`, list `kushikatsu`), tachinomi
+(`Stand bar · Osaka`, list `standbar`) and dragon ramen shop (`Ramen · Osaka`, list `ramenya`, the RAMEN floor)
+are `ShopOsaka2..4`. The ramen shop sells `ramenya`, not `ramen`: that is Susukino's stall list, and a ramen room
+sits you at its counter (as Asahikawa's).
 
 - **A few layouts**. `SHOP`, for most: a white back wall with two posters, two shelves either side against it, seven
   by five cells of floor, a counter with a till, a plant in each front corner, the mat below the middle. `RAMEN`,

@@ -61,7 +61,8 @@ or on a lift says one line. Nobody works there yet.
 
 A THIRD KIND, THE SHOP (issue #219, `--shops`): a shopfront in
 roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukino's
-karaoke bar, four in Asahikawa, Kyu-Karuizawa Ginza's three) gets a
+karaoke bar, four in Asahikawa, Kyu-Karuizawa Ginza's three, Osaka's crab
+house, kushikatsu counter, stand bar and ramen shop) gets a
 door into a `Shop<Town><n>` room, by the same rules. THE SHOP FLOOR is
 one of a few layouts. SHOP, for most: a white back wall with posters, shelves
 against it, seven by five cells of floor, a counter with a till, a plant in
@@ -268,6 +269,11 @@ SHOP_TYPES = {
     'karuizawa-shop-bakery': ('Bakery', 'bakery', 'office-shelf-snacks_0_0'),
     'karuizawa-shop-jam': ('Souvenirs', 'souvenirs', 'office-shelf-glass_0_0'),
     'karuizawa-shop-lounge': ('Lounge', 'lounge', 'office-shelf-drinks_0_0'),
+    # Osaka (issue #398): the crab house on the boardwalk, and Shinsekai's kushikatsu counter, stand bar and ramen shop
+    'osaka-crab-restaurant': ('Crab house', 'crab', 'office-freezer_0_0'),
+    'osaka-oni-kushikatsu': ('Kushikatsu', 'kushikatsu', 'office-shelf-drinks_0_0'),
+    'osaka-tachinomi': ('Stand bar', 'standbar', 'office-shelf-drinks_0_0'),
+    'osaka-dragon-ramen': ('Ramen', 'ramenya', 'office-shelf-drinks_0_0'),
 }
 SHOP_FLAVOUR = ('office-counter2', 'omiyage-in-counter', 'drugstore-in-counter', 'crabshop-counter', 'crabshop-tank', 'crabshop-ice')   # every till is reached from below
 # Susukino's karaoke bar (issue #372): a room of its own on the shop's floor (SW x SH, the same door column):
