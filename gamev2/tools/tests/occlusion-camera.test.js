@@ -4,13 +4,22 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         const Interactions = run('Interactions'), Shop = run('Shop');
         const opts = { sizeOf: (key) => world.cells(key), venues: Shop.VENUES };
         let cells = 0, hits = 0;
+        const allOf = Interactions.all;
         for (const key of ['TokyoCity', 'KonbiniMarket1', 'Izakaya', 'KansaiCity', 'Sendai']) {
             const room = world.roomManager.rooms[key], roomConfig = world.config.rooms[key] || {};
+            Interactions.all = allOf;
             const index = Interactions.index(room, roomConfig, opts);
             // find() scans every tile of the room per call: use it as written for the small rooms and
             // around every interaction; elsewhere compare against its definition (the first of all()
-            // covering the cell)
+            // covering the cell). With the index built, all() is the same list for the same room and
+            // group every time, so find() is handed each group's scan of this room once
             const all = Interactions.all(room, roomConfig, opts);
+            const scans = new Map();
+            Interactions.all = function (r, c, o) {
+                assert.ok(r === room && c === roomConfig && o.sizeOf === opts.sizeOf && o.venues === opts.venues);
+                if (!scans.has(o.group)) scans.set(o.group, allOf.call(this, r, c, o));
+                return scans.get(o.group);
+            };
             const small = room.worldWidth * room.worldHeight < 64 * 64 * 800;
             for (let y = 0; y < room.worldHeight / 64; y++) {
                 for (let x = 0; x < room.worldWidth / 64; x++) {
@@ -27,6 +36,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
                 }
             }
         }
+        Interactions.all = allOf;
         assert.ok(cells > 15000 && hits > 100, `${hits} interactions over ${cells} cells`);
 
         // RoomManager.interactionAt: built on the first bump, kept until the room's tiles are reloaded

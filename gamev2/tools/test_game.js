@@ -109,6 +109,22 @@ const showdownWith = (money, player, bonus) => {
 // The world as tools/play.js and /studio/ model it (tools/world-model.js), in a context of its own:
 // config.json + the .tmj maps, stitched like the game unless `stitch` is false. `edit(config)` may
 // change the decoded config first.
+// The sprites it sees are the shipped ones, which no test changes: each is looked up on disk once per
+// run, not once per tile per world (a city's tile index asks for every tile of the city).
+const spriteFound = new Map(), spriteCells = new Map();
+const exists = (key) => {
+    if (!spriteFound.has(key)) spriteFound.set(key, fs.existsSync(path.join(GV2, 'assets', 'sprites', key + '.png')));
+    return spriteFound.get(key);
+};
+const sizeOf = (key) => {
+    if (!spriteCells.has(key)) {
+        const b = Buffer.alloc(24), fd = fs.openSync(path.join(GV2, 'assets', 'sprites', key + '.png'), 'r');
+        fs.readSync(fd, b, 0, 24, 0);
+        fs.closeSync(fd);
+        spriteCells.set(key, [Math.max(1, Math.round(b.readUInt32BE(16) / 64)), Math.max(1, Math.round(b.readUInt32BE(20) / 64))]);
+    }
+    return spriteCells.get(key).slice();
+};
 const worldWith = (stitch, edit) => {
     const w = vm.createContext({ console, URLSearchParams, location: { search: '' } });
     for (const f of ['utils/ConfigCodec.js', 'utils/Trips.js', 'utils/NpcStates.js', 'utils/Interactions.js', 'utils/Seats.js', 'systems/TiledAdapter.js',
@@ -123,13 +139,6 @@ const worldWith = (stitch, edit) => {
         return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
     });
     if (edit) edit(config);
-    const exists = (key) => fs.existsSync(path.join(GV2, 'assets', 'sprites', key + '.png'));
-    const sizeOf = (key) => {
-        const b = Buffer.alloc(24), fd = fs.openSync(path.join(GV2, 'assets', 'sprites', key + '.png'), 'r');
-        fs.readSync(fd, b, 0, 24, 0);
-        fs.closeSync(fd);
-        return [Math.max(1, Math.round(b.readUInt32BE(16) / 64)), Math.max(1, Math.round(b.readUInt32BE(20) / 64))];
-    };
     const world = new (run('WorldModel'))(config, { exists, sizeOf }, { date: '2025-11-11' }, { stitch });
     return { world, run, config };
 };

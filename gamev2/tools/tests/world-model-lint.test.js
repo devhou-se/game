@@ -89,22 +89,33 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, require }) => 
     test('play.js check exits 1 when it lists problems, 0 when the world is clean (#188)', () => {
         const { spawnSync } = require('child_process');
         const os = require('os');
-        const run = (gv2) => spawnSync(process.execPath, [path.join(gv2, 'tools', 'play.js'), 'check'], { encoding: 'utf8' });
-        const clean = run(GV2);
+        // the shipped world, once: it is clean
+        const clean = spawnSync(process.execPath, [path.join(GV2, 'tools', 'play.js'), 'check'], { encoding: 'utf8' });
         assert.strictEqual(clean.stdout.trim(), 'no problems found');
         assert.strictEqual(clean.status, 0);
-        // a copy of the model (play.js reads the world next to itself) whose player.start drifted off the first trip's home
+        // then a two-room world through --config, clean and with its player.start drifted off the first
+        // trip's home; play.js keeps that config's session in the temp directory, so give it a scratch one
         const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gamev2-check-'));
+        const room = (name, to) => ({ name, objects: [], npcs: [], layers: [], transporters: [{ gridX: 0, gridY: 0, targetRoom: to, targetX: 1, targetY: 1 }] });
+        const run = (startX) => {
+            const file = path.join(tmp, `config-${startX}.json`);
+            fs.writeFileSync(file, JSON.stringify({
+                game: { gridSize: 64, worldWidth: 256, worldHeight: 192 },
+                player: { startRoom: 'CheckNorth', startX, startY: 1, sprite: 'bailey_front' },
+                rooms: { CheckNorth: room('CheckNorth', 'CheckSouth'), CheckSouth: room('CheckSouth', 'CheckNorth') },
+                trips: [{ id: 't', start: '2031-01-01', end: '2031-01-03', members: [], home: { room: 'CheckNorth', x: 1, y: 1 },
+                    stays: [{ from: '2031-01-01', room: 'CheckNorth', x: 1, y: 1 }] }],
+            }));
+            return spawnSync(process.execPath, [path.join(GV2, 'tools', 'play.js'), '--config=' + file, 'check'],
+                { encoding: 'utf8', env: { ...process.env, TMPDIR: tmp, TMP: tmp, TEMP: tmp } });
+        };
         try {
-            fs.cpSync(path.join(GV2, 'src'), path.join(tmp, 'src'), { recursive: true });
-            fs.mkdirSync(path.join(tmp, 'tools'));
-            for (const f of ['play.js', 'png.js', 'world-model.js']) fs.copyFileSync(path.join(GV2, 'tools', f), path.join(tmp, 'tools', f));
-            fs.symlinkSync(path.join(GV2, 'assets'), path.join(tmp, 'assets'));
-            const config = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
-            config.player.startX += 1;
-            fs.writeFileSync(path.join(tmp, 'config.json'), JSON.stringify(config));
-            const broken = run(tmp);
+            const small = run(1);
+            assert.strictEqual(small.stdout.trim(), 'no problems found', small.stdout + small.stderr);
+            assert.strictEqual(small.status, 0);
+            const broken = run(2);
             assert.ok(/^error: [^]*\n\d+ problems\n$/.test(broken.stdout), broken.stdout + broken.stderr);
+            assert.ok(/is not player\.start/.test(broken.stdout), broken.stdout);
             assert.strictEqual(broken.status, 1);
         } finally {
             fs.rmSync(tmp, { recursive: true, force: true });
