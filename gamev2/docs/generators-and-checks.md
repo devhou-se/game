@@ -331,6 +331,10 @@ above in the pack's tile, and held by the same test file. Kenrokuen's lanterns, 
 and path tiles (#386) are drawn the same way; the ground tiles and the bridge are flat, and `2a3151` at alpha 90
 is their only translucent colour.
 
+Sendai's distillery-yard pieces in `tools/generate_sendai_town_art.py` (the still house, the cask rack, the red
+maple and Yamadera; #344, part of #339) are drawn in the look with `house_look` and `generate_sendai_art`'s
+`roof_tile` / `foliage`, and held by `tools/tests/sendai-distillery-yard-art.test.js`.
+
 Sendai's seven downtown pieces in `tools/generate_sendai_town_art.py` (the two keyaki, the Jozenji bronze,
 the gyutan grill, the zunda shop, the izakaya and the mid-rise; #343, part of #288) are drawn by the recipe:
 the trees' foliage in autumn ramps that run gold or russet into green, teal, blue and purple, the roofs
