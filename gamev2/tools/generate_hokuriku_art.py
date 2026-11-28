@@ -2,26 +2,29 @@
 """generate_hokuriku_art.py — draw the Hokuriku sprites (issue #68, stage 3):
 Kanazawa, Shirakawa-go and Toyama.
 
-No asset pack has them, so they are drawn here the way
-tools/generate_sendai_art.py draws Sendai (it imports that file's palette and
-helpers): shaded pixel art in the GuttyKreum palette, at half size and
-pixel-doubled, with a 1px ink outline. Nothing here is a white line-art
-placeholder.
+No asset pack has them, so they are drawn here in the GuttyKreum house look
+(docs/generators-and-checks.md, "House look: GuttyKreum"), as the chaya
+teahouses were first (#290): only the sheets' colours, a navy ink silhouette,
+roofs seen from above or as the pack's kawara, dark glass with a slanted glare
+and unlit paper, lamps in the pack's dim gold, foliage as ragged clumps. At half
+size and pixel-doubled; rectangles and pixel access only, integers only.
+tools/tests/hokuriku-art.test.js holds every sprite to it.
 
 Kanazawa
-  kanazawa-ishikawa-gate_0_0   8x4  Kanazawa Castle's Ishikawa gate: a two-storey
-                                    turret, white plaster over a stone base, lead
-                                    tiles, and a roofed gateway two cells wide
+  kanazawa-ishikawa-gate_0_0   8x4  Kanazawa Castle's Ishikawa gate: a turret on its
+                                    stone base, the roofed gateway two cells wide
+                                    and the long wall, under hipped lead roofs
   kanazawa-kotoji_0_0          2x2  Kenrokuen's two-legged Kotoji stone lantern
   kanazawa-chaya-a/-b_0_0      4x4  Higashi Chaya teahouses: bengara lattice,
                                     bamboo blinds, a noren and a paper lantern
-  kanazawa-whisky-bar_0_0      4x4  the whisky bar: a dark front, amber windows
+  kanazawa-whisky-bar_0_0      4x4  the whisky bar: its roof from above, black
+                                    boards, bottles behind dark glass
   kanazawa-canal-bridge_0_0    2x4  a stone slab bridge over the Nagamachi canal
                                     (flat: Non-Collidables + depthBias, walked ON)
   hokuriku-ginkgo_0_0          2x3  a ginkgo in November gold
 Shirakawa-go
-  shirakawa-gassho_0_0         5x5  a gassho-zukuri farmhouse, gable on: the steep
-                                    thatch, three tiers of paper windows
+  shirakawa-gassho_0_0         5x5  a gassho-zukuri farmhouse, gable on: the combed
+                                    thatch seen from above, tiers of paper windows
   shirakawa-gassho-small_0_0   4x4  a smaller one
   shirakawa-paddy_0_0          1x1  a harvested rice paddy (a Floor tile)
   shirakawa-hasa_0_0           3x2  sheaves drying on a rack
@@ -32,74 +35,43 @@ Shirakawa-go
   shirakawa-peak_0_0           6x4  a mountain: snow on the peak, autumn below
   shirakawa-bear-sign_0_0      1x2  the bear warning
 Toyama
-  toyama-glass-museum_0_0      6x6  the Glass Art Museum: a facade of glass, stone
-                                    and aluminium strips round a cedar atrium
-  toyama-tram_0_0              5x2  a low-floor tram at its stop
+  toyama-glass-museum_0_0      6x6  the Glass Art Museum: its roof from above, a
+                                    facade of glass and steel strips round a cedar
+                                    atrium
+  toyama-tram_0_0              5x2  a low-floor tram at its stop, heading west
   toyama-tram-rail_0_0         1x1  tram rails set in the asphalt (a Floor tile)
   toyama-tram-stop_0_0         3x2  the stop's shelter
-  toyama-ramen_0_0             4x4  the black-ramen shop: seven stools at a counter
+  toyama-ramen_0_0             4x4  the black-ramen shop: kawara roofs, black
+                                    boards, a counter behind dark glass
   toyama-port-tower_0_0        3x7  the port observation tower, built like a
                                     harbour lantern
 
-Deterministic and idempotent: rewrites the PNGs in assets/sprites/, registers
-them in config.json spriteMetadata + tileNames, and asks the camera to look up
-at the port tower (game.lookUp.sprites). Needs Pillow.
+Deterministic and idempotent: writes the PNGs in assets/sprites/ whose pixels
+changed, registers them in config.json spriteMetadata + tileNames, and asks the
+camera to look up at the port tower (game.lookUp.sprites). Needs Pillow.
 
 Run from gamev2/ BEFORE make_prefabs.py and the three generators:
     python3 tools/generate_hokuriku_art.py [--preview out.png]
 """
 import json
+import math
 import sys
 from PIL import Image
 
-from generate_hokkaido import (rgb, canvas, outline, tiles, GLYPHS,
-                               INK, RED, RED_HI, RED_LO, RED_DK, CREAM, CREAM_LO, CREAM_DK,
-                               WHITE, GLASS, GLASS_HI, GLASS_DK, WOOD, WOOD_LO, WOOD_DK,
-                               STONE, STONE_LO, STONE_DK, GREEN, GREEN_LO, GREEN_HI, GOLD, AMBER)
-from generate_sendai_art import (roof_rows, tiled_roof, blob, trunk, lit_window, roof_tile,
-                                 LACQUER, LACQUER_HI, LACQUER_LO, GOLD_HI, GOLD_LO,
-                                 SLATE, SLATE_HI, SLATE_LO, PINE, PINE_HI, PINE_LO,
-                                 MAPLE, MAPLE_HI, MAPLE_OR, BARK, BARK_LO, LIT, LIT_HI, FONT as _FONT)
+from generate_hokkaido import rgb, canvas, outline, CREAM, WHITE, STONE, STONE_LO
+from generate_sendai_art import (roof_tile, foliage, stem, limb, ground_shade, speck, pane,
+                                 NEEDLE, AUTUMN)
+import house_look as hl
 
-LEAD, LEAD_HI, LEAD_LO = rgb('b9c3ca'), rgb('e3e9ed'), rgb('8c97a3')            # Kanazawa's lead roof tiles
+SPR = 'assets/sprites'
+
+# The old look's colours. generate_kansai_art.py imports masonry and these (and the
+# T_NOREN keys below use BENGARA and INDIGO): they stay until that tool is redrawn.
 PLASTER, PLASTER_LO = rgb('f4f1ea'), rgb('d3cdc2')
-BENGARA, BENGARA_HI, BENGARA_LO, BENGARA_DK = rgb('8f4a3a'), rgb('ad6049'), rgb('6e3830'), rgb('4c2a28')
-BLIND, BLIND_LO = rgb('d9c58a'), rgb('b39c62')
+BENGARA = rgb('8f4a3a')
 INDIGO, INDIGO_HI = rgb('2c3d6a'), rgb('4b6396')
-THATCH, THATCH_HI, THATCH_LO, THATCH_DK = rgb('8a7256'), rgb('ab9272'), rgb('6b5744'), rgb('4b3d33')
 BOARD, BOARD_LO = rgb('6e5444'), rgb('4f3c33')
-GINKGO, GINKGO_HI, GINKGO_LO = rgb('e8b93a'), rgb('f6dc74'), rgb('b98a2a')
-ROCKY, ROCKY_HI, ROCKY_LO = rgb('7c8ba0'), rgb('a3b0c2'), rgb('596a82')
-SNOW, SNOW_LO = rgb('f2f5fb'), rgb('c9d6ea')
 SOOT, SOOT_HI, SOOT_LO = rgb('2b2a30'), rgb('45444d'), rgb('1a191e')
-TEAL, TEAL_HI, TEAL_LO = rgb('3f9a8f'), rgb('6cc4b4'), rgb('2a6e6a')
-ALU, ALU_LO = rgb('dfe6ec'), rgb('a9b6c4')
-
-FONT = dict(_FONT)
-FONT.update({
-    'A': ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
-    'R': ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
-    'G': ['.####', '#....', '#....', '#.###', '#...#', '#...#', '.###.'],
-    'L': ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
-})
-
-
-def text(d, s, x, y, fill, gap=1):
-    for ch in s:
-        for gy, row in enumerate(FONT[ch]):
-            for gx, c in enumerate(row):
-                if c == '#':
-                    d.point((x + gx, y + gy), fill=fill)
-        x += 5 + gap
-    return x
-
-
-def text_width(s, gap=1):
-    return len(s) * (5 + gap) - gap
-
-
-def lead_roof(d, rows):
-    tiled_roof(d, rows, LEAD, LEAD_LO, LEAD_HI)
 
 
 def masonry(d, x0, y0, x1, y1, seed=0):
@@ -115,108 +87,15 @@ def masonry(d, x0, y0, x1, y1, seed=0):
     d.rectangle([x0, y1 - 2, x1, y1], fill=STONE_LO)
 
 
-def namako(d, x0, y0, x1, y1):
-    """Namako-kabe: dark flat tiles in a grid of raised white joints."""
-    d.rectangle([x0, y0, x1, y1], fill=SLATE)
-    for x in range(x0, x1 + 1, 7):
-        d.line([(x, y0), (x, y1)], fill=PLASTER)
-    for y in range(y0, y1 + 1, 7):
-        d.line([(x0, y), (x1, y)], fill=PLASTER)
+def _ka():
+    """generate_kanazawa_art's castle and shopfront helpers. Imported when a builder
+    runs, not at the top: that file imports kawara and bars from this one."""
+    import generate_kanazawa_art
+    return generate_kanazawa_art
 
 
-# ---------------------------------------------------------------- Kanazawa
-def ishikawa_gate():
-    im, d = canvas(8, 4)                 # 256 x 128; the gateway is columns 3-4 (x 96-159)
-    # ---- the long wall either side of the gate: stone base, white plaster, lead coping
-    for x0, x1, s in ((84, 95, 1), (160, 255, 2)):
-        masonry(d, x0, 96, x1, 127, s)
-        d.rectangle([x0, 70, x1, 95], fill=PLASTER)
-        namako(d, x0, 84, x1, 95)
-        d.line([(x0, 83), (x1, 83)], fill=PLASTER_LO)
-        lead_roof(d, [(y, x0, x1) for y in range(58, 70)])
-        d.line([(x0, 57), (x1, 57)], fill=LEAD_HI); d.line([(x0, 70), (x1, 70)], fill=LEAD_LO)
-    for x in range(176, 250, 22):                                 # loopholes
-        d.rectangle([x, 74, x + 3, 79], fill=SLATE_LO)
-    # ---- the gate: posts, a lintel, the leaves folded back, a lead-tiled roof
-    for x0 in (92, 156):
-        d.rectangle([x0, 56, x0 + 7, 127], fill=WOOD_LO)
-        d.line([(x0, 56), (x0, 127)], fill=WOOD); d.line([(x0 + 7, 56), (x0 + 7, 127)], fill=WOOD_DK)
-        for y in (72, 96, 118):
-            d.rectangle([x0, y, x0 + 7, y + 2], fill=LACQUER_LO)   # iron bands
-        d.rectangle([x0 - 1, 122, x0 + 8, 127], fill=STONE_LO)
-    d.rectangle([88, 54, 167, 64], fill=WOOD_LO); d.line([(88, 54), (167, 54)], fill=WOOD)
-    d.line([(88, 64), (167, 64)], fill=WOOD_DK)
-    for x in range(94, 166, 9):
-        d.rectangle([x, 58, x + 1, 60], fill=LACQUER_LO)          # nail heads
-    for x0, x1 in ((100, 105), (150, 155)):
-        d.rectangle([x0, 65, x1, 125], fill=WOOD_DK)
-        d.line([(x0 + 2, 67), (x0 + 2, 124)], fill=WOOD_LO)
-        for y in (76, 100):
-            d.point((x0 + 4, y), fill=GOLD)
-    rows = roof_rows(34, 52, (96, 159), (80, 175))
-    lead_roof(d, rows)
-    d.rectangle([80, 52, 175, 54], fill=LEAD_LO)
-    for x in range(82, 175, 4):
-        d.point((x, 54), fill=LEAD_HI)
-    d.rectangle([94, 29, 161, 34], fill=LEAD_LO); d.line([(94, 29), (161, 29)], fill=LEAD_HI)
-    for x0 in (90, 160):
-        d.rectangle([x0, 26, x0 + 5, 34], fill=LEAD); d.point((x0 + 1, 27), fill=LEAD_HI)
-    # ---- the turret on the left: a taller base, two white storeys, a hipped roof
-    masonry(d, 4, 84, 83, 127, 3)
-    d.rectangle([8, 44, 79, 83], fill=PLASTER)
-    d.line([(8, 44), (8, 83)], fill=WHITE); d.rectangle([75, 44, 79, 83], fill=PLASTER_LO)
-    namako(d, 8, 70, 79, 83)
-    d.line([(8, 69), (79, 69)], fill=PLASTER_LO)
-    # the bay window under its curved gable
-    d.rectangle([32, 50, 55, 68], fill=PLASTER_LO)
-    d.rectangle([34, 54, 53, 67], fill=SLATE_LO)
-    for x in range(37, 53, 4):
-        d.line([(x, 54), (x, 67)], fill=PLASTER)
-    d.pieslice([28, 40, 59, 62], 180, 360, fill=LEAD)
-    d.arc([28, 40, 59, 62], 180, 360, fill=LEAD_HI)
-    d.line([(28, 51), (59, 51)], fill=LEAD_LO)
-    d.ellipse([41, 44, 46, 49], fill=GOLD)
-    for x in (14, 64):
-        d.rectangle([x, 52, x + 9, 64], fill=SLATE_LO)
-        d.line([(x + 3, 52), (x + 3, 64)], fill=PLASTER); d.line([(x + 6, 52), (x + 6, 64)], fill=PLASTER)
-    rows = roof_rows(14, 42, (22, 65), (0, 87))
-    lead_roof(d, rows)
-    d.rectangle([0, 42, 87, 44], fill=LEAD_LO)
-    for x in range(2, 87, 4):
-        d.point((x, 44), fill=LEAD_HI)
-    d.rectangle([20, 8, 67, 14], fill=LEAD_LO); d.line([(20, 8), (67, 8)], fill=LEAD_HI)
-    for x0 in (16, 66):                                           # ridge-end ornaments
-        d.polygon([(x0, 14), (x0 + 6, 14), (x0 + 6, 4), (x0 + 3, 1), (x0, 6)], fill=LEAD)
-        d.point((x0 + 2, 4), fill=LEAD_HI)
-    outline(im)
-    return im
-
-
-def kotoji():
-    im, d = canvas(2, 2)                 # 64 x 64
-    d.ellipse([6, 54, 58, 63], fill=rgb('3a5f66', 150))
-    d.polygon([(34, 50), (58, 50), (62, 62), (30, 62)], fill=STONE_LO)        # the rock the short leg stands on
-    d.line([(34, 50), (58, 50)], fill=STONE); d.point((40, 55), fill=STONE_DK); d.point((52, 58), fill=STONE_DK)
-    d.line([(26, 36), (20, 46), (16, 61)], fill=STONE, width=4)               # the long leg
-    d.line([(28, 37), (22, 47), (18, 61)], fill=STONE_LO)
-    d.line([(38, 36), (44, 44), (47, 50)], fill=STONE, width=4)               # the short one
-    d.line([(40, 36), (46, 44), (49, 50)], fill=STONE_LO)
-    d.rectangle([20, 32, 44, 36], fill=STONE); d.line([(20, 36), (44, 36)], fill=STONE_DK)
-    d.rectangle([23, 20, 41, 32], fill=STONE_LO)
-    d.rectangle([26, 22, 38, 30], fill=LIT); d.rectangle([27, 23, 31, 26], fill=LIT_HI)
-    d.line([(32, 22), (32, 30)], fill=STONE_DK)
-    d.polygon([(14, 20), (50, 20), (40, 10), (24, 10)], fill=STONE)
-    d.line([(24, 10), (14, 20)], fill=WHITE); d.line([(40, 10), (50, 20)], fill=STONE_LO)
-    d.line([(14, 20), (50, 20)], fill=STONE_DK)
-    d.rectangle([29, 5, 35, 10], fill=STONE); d.rectangle([31, 2, 33, 5], fill=STONE_LO)
-    outline(im)
-    return im
-
-
-def lattice(d, x0, y0, x1, y1, a, b, step=3):
-    d.rectangle([x0, y0, x1, y1], fill=b)
-    for x in range(x0, x1 + 1, step):
-        d.line([(x, y0), (x, y1)], fill=a)
+def R(im, x0, y0, x1, y1, c):
+    hl.fill(im, (x0, y0, x1, y1), c)
 
 
 # The teahouses are drawn in the manner of the GuttyKreum pack's machiya: its
@@ -297,525 +176,903 @@ def chaya(noren, blinds):
     return build
 
 
+
+
+# ---- the house look's colours: every one a GuttyKreum sheet colour -----------------------
+K_INK = rgb('0a1627')
+K_GINKGO = [rgb(c) for c in ('ffecb8', 'f3d890', 'c6a663', 'a7843b', '86624f', '5b283b')]
+K_THATCH = [rgb(c) for c in ('be9e8c', 'a68777', '8e7366', '775d4e', '6b5241', '584a43')]
+K_TB, K_TB_HI, K_TB_LO, K_TB_DK = rgb('71412a'), rgb('aa775f'), rgb('5a3827'), rgb('3f210f')
+K_STRAW = [rgb(c) for c in ('f3da98', 'e3c587', 'c6aa71', 'a7843b', '86624f')]
+K_BLACK, K_IRON, K_SOOT = rgb('47485d'), rgb('2a2636'), rgb('191c2a')       # black boards, iron, cable
+K_ROCK = [rgb(c) for c in ('a4b0b5', '848295', '575f79', '53596d', '47485d')]
+K_JOINT = rgb('2e4040')
+K_SNOW = [rgb(c) for c in ('fafcfd', 'dae2e4', 'a4b0b5', '949bb2')]
+K_EARTH = [rgb(c) for c in ('a68777', '968576', '8e7366', '775d4e')]
+K_WATER, K_WATER_LO = rgb('d3f4ff'), rgb('a0bbc2')
+K_TEAL = [rgb(c) for c in ('8fb2b0', '4a9488', '508582', '357570')]
+K_MGLASS = [rgb(c) for c in ('bbe9ff', '7db9fa', '5a86de', '314b8e')]
+K_STEEL = [rgb(c) for c in ('d1e2eb', 'bcc7cc', '949bb2', '646e86')]
+K_RED_HI, K_RED, K_RED_LO = rgb('d16b56'), rgb('aa4d31'), rgb('8a3a22')
+K_PAPER_HI, K_PAPER, K_PAPER_LO = rgb('fafcfd'), rgb('e4cecc'), rgb('be9e8c')
+K_LAMP, K_LAMP_HI = rgb('c6a663'), rgb('f3d890')
+K_GLASS, K_GLASS_LO, K_GLARE = rgb('2c2d51'), rgb('2a3151'), rgb('4b6396')
+K_STONE, K_STONE_LO = rgb('848295'), rgb('53596d')
+
+
+def stepped(x0, y0, x1, y1, y):
+    """x on the line (x0, y0)-(x1, y1) at row y, in integers: a slope as stepped runs."""
+    return x0 + (x1 - x0) * (y - y0) // (y1 - y0)
+
+
+def timber_post(im, x0, y0, x1, y1):
+    """An upright: lit west column, shaded east column."""
+    R(im, x0, y0, x1, y1, K_TB)
+    R(im, x0, y0, x0, y1, K_TB_HI)
+    R(im, x1, y0, x1, y1, K_TB_LO)
+
+
+def timber_rail(im, x0, y0, x1, y1):
+    """A rail: lit top row, shaded bottom row."""
+    R(im, x0, y0, x1, y1, K_TB)
+    R(im, x0, y0, x1, y0, K_TB_HI)
+    R(im, x0, y1, x1, y1, K_TB_LO)
+
+
+# ---------------------------------------------------------------- Kanazawa
+def ishikawa_gate():
+    ka = _ka()
+    im, d = canvas(8, 4)                 # 256 x 128; the gateway is columns 3-4 (x 96-159)
+    # ---- the long wall either side of the gate: stone base, namako, plaster, a lead coping
+    for x0, x1, s in ((84, 95, 1), (160, 255, 2)):
+        ka.stonework(im, x0, 96, x1, 127, s)
+        ka.namako(im, x0, 84, x1, 95)
+        ka.plaster(im, x0, 66, x1, 83, east=0)
+        ka.lead_band(im, x0, 56, x1, 65)
+    for x in range(176, 250, 22):                                 # loopholes, dark
+        R(im, x - 1, 71, x + 4, 78, ka.C_PL_SH)
+        R(im, x, 72, x + 3, 77, K_GLASS)
+        R(im, x, 72, x + 3, 72, K_GLASS_LO)
+        R(im, x - 1, 78, x + 4, 78, ka.C_PL)
+    # ---- the gate: its own hipped roof, a lintel, iron-bound posts, the leaves folded back
+    ka.lead_hip(im, 82, 173, 30, 45, 18, 6)
+    ka.sill_beam(im, 88, 49, 167, 57)
+    for x in range(94, 166, 9):
+        R(im, x, 52, x + 1, 54, ka.C_IRON)
+        R(im, x, 52, x, 52, ka.C_IRON_HI)
+    for x0 in (92, 156):
+        ka.iron_post(im, x0, 58, x0 + 7, 127, (72, 96, 118))
+    for x0 in (100, 150):
+        R(im, x0, 58, x0 + 5, 126, K_TB_DK)
+        R(im, x0 + 2, 60, x0 + 2, 125, K_TB_LO)
+        for y in range(64, 124, 8):
+            R(im, x0 + 4, y, x0 + 4, y, ka.C_IRON_HI)
+    R(im, 106, 58, 149, 60, ka.C_SOFFIT)                          # the passage's ceiling: opaque
+    R(im, 106, 58, 149, 58, ka.C_IRON)
+    # ---- the turret on the left: a taller base, the sill, namako, a plaster storey, a hipped roof
+    ka.stonework(im, 4, 84, 83, 127, 3)
+    ka.sill_beam(im, 6, 80, 81, 83)
+    ka.namako(im, 8, 68, 79, 79, shade_from=73)
+    ka.plaster(im, 8, 40, 79, 67, east=6)
+    ka.musha(im, 15, 49, 28, 59)
+    ka.musha(im, 36, 49, 51, 59)
+    ka.musha(im, 59, 49, 72, 59)
+    ka.lead_hip(im, 0, 87, 12, 35, 22, 8)
+    hl.outline(im)
+    return im
+
+
+def kotoji():
+    im, d = canvas(2, 2)                 # 64 x 64
+    hi, base, lo, dk, deep = K_ROCK
+    # the rock the short leg stands on, stepped
+    for y0, y1, x0, x1 in ((50, 52, 37, 55), (53, 57, 34, 58), (58, 62, 31, 61)):
+        R(im, x0, y0, x1, y1, base)
+        R(im, x0, y0, x1, y0, hi)
+        R(im, x1 - 4, y0 + 1, x1, y1, lo)
+    R(im, 44, 55, 46, 55, dk); R(im, 51, 60, 53, 60, dk)
+    # the long leg to the west and the short one to the east, each a stepped run
+    for y in range(37, 62):
+        x = stepped(26, 37, 16, 61, y)
+        R(im, x, y, x + 3, y, base); R(im, x, y, x, y, hi); R(im, x + 3, y, x + 3, y, lo)
+    for y in range(37, 51):
+        x = stepped(37, 37, 46, 50, y)
+        R(im, x, y, x + 3, y, base); R(im, x, y, x, y, hi); R(im, x + 3, y, x + 3, y, lo)
+    # the platform, the fire box (dark, a dim core), the cap and its jewel
+    R(im, 19, 32, 45, 36, base); R(im, 19, 32, 45, 32, hi); R(im, 19, 36, 45, 36, dk)
+    R(im, 41, 33, 45, 35, lo)
+    R(im, 23, 20, 41, 31, base); R(im, 23, 20, 23, 31, hi); R(im, 39, 20, 41, 31, lo)
+    R(im, 26, 22, 38, 30, K_GLASS); R(im, 26, 22, 38, 22, K_GLASS_LO)
+    R(im, 31, 25, 32, 26, K_LAMP)
+    R(im, 32, 22, 32, 24, deep); R(im, 32, 27, 32, 30, deep)
+    for i in range(10):                                           # the cap: a wide hat, stepped
+        y, w = 10 + i, 7 + i * 19 // 10
+        R(im, 32 - w, y, 31 + w, y, base)
+        R(im, 32 - w, y, 33 - w, y, hi)
+        R(im, 28 + w, y, 31 + w, y, lo)
+    R(im, 15, 10, 48, 10, hi)
+    R(im, 13, 20, 50, 20, dk)
+    R(im, 22, 19, 41, 19, deep)
+    R(im, 29, 5, 35, 9, base); R(im, 29, 5, 29, 9, hi); R(im, 34, 5, 35, 9, lo)
+    R(im, 31, 2, 33, 4, base); R(im, 31, 2, 31, 4, hi)
+    hl.outline(im)
+    return im
+
+
 def whisky_bar():
-    im, d = canvas(4, 4)                 # 128 x 128; the door is column 1
-    # a flat parapet roof, dark render above, timber below
-    d.rectangle([2, 14, 125, 22], fill=SOOT_HI); d.line([(2, 14), (125, 14)], fill=STONE_LO)
-    d.rectangle([4, 22, 123, 78], fill=SOOT)
-    for y in range(28, 78, 7):
-        d.line([(4, y), (123, y)], fill=SOOT_LO)
-    d.line([(4, 22), (4, 78)], fill=SOOT_HI); d.rectangle([119, 22, 123, 78], fill=SOOT_LO)
-    for x0 in (12, 92):                                           # two narrow lit windows upstairs
-        lit_window(d, x0, 34, x0 + 22, 62, SOOT_LO)
-    # the sign: an amber box, lettered
-    d.rectangle([40, 34, 87, 60], fill=GOLD_LO)
-    d.rectangle([42, 36, 85, 58], fill=LIT)
-    d.rectangle([42, 36, 85, 38], fill=LIT_HI)
-    text(d, 'BAR', 64 - text_width('BAR', 4) // 2, 44, SOOT_LO, gap=4)
-    d.rectangle([60, 28, 67, 33], fill=SOOT_LO)
-    # the awning band
-    d.rectangle([0, 78, 127, 86], fill=BENGARA_LO); d.line([(0, 78), (127, 78)], fill=BENGARA)
-    d.line([(0, 86), (127, 86)], fill=BENGARA_DK)
-    # the ground floor
-    d.rectangle([4, 87, 123, 123], fill=BOARD)
-    for x in range(8, 123, 6):
-        d.line([(x, 87), (x, 123)], fill=BOARD_LO)
-    d.rectangle([68, 92, 119, 116], fill=SOOT_LO)                 # the window: bottles against the light
-    d.rectangle([70, 94, 117, 114], fill=LIT)
-    d.rectangle([70, 94, 117, 96], fill=LIT_HI)
-    for i, x in enumerate(range(73, 115, 5)):
-        h = (9, 12, 7, 11, 8, 13, 9, 10, 12)[i % 9]
-        d.rectangle([x, 114 - h, x + 2, 114], fill=(BENGARA_DK, GREEN_LO, SOOT, GOLD_LO)[i % 4])
-        d.point((x + 1, 113 - h), fill=SOOT_LO)
-    d.line([(70, 108), (117, 108)], fill=BOARD_LO)
-    d.rectangle([34, 88, 61, 123], fill=SOOT_LO)                  # the door
-    d.rectangle([36, 90, 59, 123], fill=BENGARA_DK)
-    d.rectangle([40, 94, 55, 106], fill=LIT); d.line([(47, 94), (47, 106)], fill=BENGARA_DK)
-    d.rectangle([56, 108, 57, 114], fill=GOLD_HI)
-    d.rectangle([28, 92, 31, 100], fill=SOOT_LO); d.rectangle([29, 93, 30, 99], fill=LIT_HI)   # a lamp
-    # a cask by the door
-    d.ellipse([8, 100, 28, 123], fill=WOOD_LO); d.ellipse([10, 102, 26, 121], fill=WOOD)
-    d.ellipse([8, 100, 28, 123], outline=SOOT_LO)
-    for dx in (14, 18, 22):
-        d.line([(dx, 104), (dx, 119)], fill=WOOD_LO)
-    d.rectangle([0, 124, 127, 127], fill=STONE_LO); d.line([(0, 124), (127, 124)], fill=STONE)
-    outline(im)
+    ka = _ka()
+    im, d = canvas(4, 4)                 # 128 x 128; the door is column 1 (x 32-63)
+    # ---- the roof from above: a water tank and a flue standing on it, each with its shadow
+    ka.roof_plan(im, 1, 2, 126, 36)
+    ka.disc(d, 33, 22, 8, ka.H_SLATE_LO)
+    ka.disc(d, 30, 19, 8, K_STONE)
+    for dy in range(-8, 9):
+        w = math.isqrt(64 - dy * dy)
+        R(im, 30 - w, 19 + dy, 31 - w, 19 + dy, ka.H_COPING_HI)
+        R(im, 29 + w, 19 + dy, 30 + w, 19 + dy, ka.H_SLATE_JOINT)
+    ka.disc(d, 30, 19, 2, ka.H_SLATE_JOINT)
+    R(im, 90, 15, 100, 25, ka.H_SLATE_LO)                        # the flue, a square stack
+    R(im, 88, 13, 97, 22, ka.H_SLATE_JOINT)
+    R(im, 88, 13, 97, 13, ka.H_COPING_HI); R(im, 88, 13, 88, 22, ka.H_COPING_HI)
+    R(im, 90, 15, 95, 20, K_SOOT)
+    # ---- the upper floor: black boards, two windows with bottles behind them, the board
+    R(im, 3, 37, 124, 78, K_BLACK)
+    for x in range(8, 124, 6):
+        R(im, x, 40, x, 78, K_IRON)
+    R(im, 3, 37, 124, 39, K_SOOT)                                 # the coping's shadow
+    R(im, 120, 40, 124, 78, K_IRON)
+    for x in (10, 96):
+        R(im, x - 1, 44, x + 22, 70, K_TB_DK)
+        pane(d, x, 45, x + 21, 69, step=8)
+        R(im, x + 10, 45, x + 11, 69, K_TB_DK)
+        ka.bottles(d, x + 2, x + 20, 58, x)
+        R(im, x - 2, 71, x + 23, 72, K_TB); R(im, x - 2, 71, x + 23, 71, K_TB_HI)
+    R(im, 39, 45, 88, 66, K_TB_DK)                                # the board, unlit
+    R(im, 40, 46, 87, 65, K_IRON)
+    R(im, 40, 46, 87, 46, K_BLACK)
+    w, h = hl.text_size('BAR')
+    hl.text(im, 64 - w // 2, 51, 'BAR', K_LAMP, shadow=K_SOOT)
+    R(im, 60, 40, 67, 44, K_TB_DK)
+    # ---- the canopy over the pavement, its shadow on the timber
+    R(im, 0, 79, 127, 86, ka.H_SLATE)
+    for y in range(80, 86, 2):
+        R(im, 0, y, 127, y, ka.H_SLATE_HI)
+    R(im, 0, 79, 127, 79, ka.H_COPING_HI)
+    R(im, 0, 86, 127, 86, K_JOINT)
+    # ---- the ground floor: timber, the door, the bottle window, a cask, a lamp
+    R(im, 4, 87, 123, 123, K_TB)
+    for x in range(9, 123, 6):
+        R(im, x, 87, x, 123, K_TB_LO)
+    R(im, 4, 87, 4, 123, K_TB_HI)
+    R(im, 119, 87, 123, 123, K_TB_LO)
+    R(im, 4, 87, 123, 89, K_TB_DK)
+    ka.lattice_doors(d, 34, 90, 61, 123, K_TB_DK, K_TB_LO)
+    R(im, 70, 92, 117, 116, K_TB_DK)
+    pane(d, 71, 93, 116, 115)
+    ka.bottles(d, 73, 115, 104, 3)
+    ka.bottles(d, 73, 115, 114, 1)
+    for k, inset in enumerate((3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2)):
+        y = 102 + k                                               # a cask on end
+        R(im, 8 + inset, y, 28 - inset, y, K_TB_DK)
+        R(im, 9 + inset, y, 27 - inset, y, K_TB_HI)
+        R(im, 19, y, 27 - inset, y, K_TB_LO)
+    for y in (106, 117):
+        R(im, 9, y, 27, y, K_SOOT)
+    R(im, 14, 103, 14, 123, K_TB); R(im, 23, 103, 23, 123, K_TB_DK)
+    R(im, 64, 90, 67, 90, K_SOOT); R(im, 66, 91, 66, 93, K_SOOT)  # the lamp on its bracket
+    R(im, 64, 94, 68, 103, K_LAMP)
+    R(im, 64, 94, 68, 94, K_SOOT); R(im, 64, 103, 68, 103, K_SOOT)
+    R(im, 65, 97, 66, 98, K_LAMP_HI)
+    R(im, 68, 95, 68, 102, ka.H_GOLD_LO)
+    ka.stone_foot(d, 0, 127)
+    hl.outline(im)
     return im
 
 
 def canal_bridge():
     im, d = canvas(2, 4)                 # 64 x 128, walked north-south
-    d.rectangle([4, 2, 59, 125], fill=STONE)
-    for i, y in enumerate(range(2, 126, 12)):                     # the slabs
-        d.line([(4, y), (59, y)], fill=STONE_LO)
-        d.point((14 + (i * 17) % 34, y + 5), fill=WHITE); d.point((40 - (i * 11) % 28, y + 8), fill=STONE_LO)
-    for x0 in (2, 56):                                            # low parapets
-        d.rectangle([x0, 0, x0 + 5, 127], fill=STONE_LO)
-        d.line([(x0, 0), (x0, 127)], fill=STONE)
-        for y in range(6, 126, 20):
-            d.rectangle([x0 - 1, y, x0 + 6, y + 5], fill=STONE); d.line([(x0 - 1, y), (x0 + 6, y)], fill=WHITE)
-    outline(im)
+    tones = (K_STEEL[1], K_ROCK[0], K_STEEL[2])
+    px = im.load()
+    for col, (x0, x1) in enumerate(((8, 23), (24, 39), (40, 55))):   # slabs three across, staggered
+        off = (0, 8, 4)[col]
+        for y in range(128):
+            slab, v = (y + off) // 16, (y + off) % 16
+            base = tones[speck(col, slab, 3) % 3]
+            for x in range(x0, x1 + 1):
+                if x == x0 or v == 15:
+                    c = K_STONE_LO
+                elif v == 0:
+                    c = K_SNOW[1]
+                elif v == 14 or x == x1:
+                    c = K_ROCK[2] if v == 14 else K_STEEL[3]
+                else:
+                    c = base
+                    s = speck(x, y, slab * 3 + col)
+                    if s < 9:
+                        c = K_STEEL[3] if base != K_STEEL[2] else K_STEEL[1]
+                    elif s > 94:
+                        c = K_SNOW[1]
+                px[x, y] = c
+    for x0 in (2, 56):                                            # the kerbs, capstones every 16 rows
+        for y in range(128):
+            v = y % 16
+            for x in range(x0, x0 + 6):
+                c = K_STONE if 0 < x - x0 < 5 else (K_ROCK[0] if x == x0 else K_ROCK[2])
+                if v == 15:
+                    c = K_STONE_LO
+                elif v == 0:
+                    c = K_SNOW[1]
+                elif v == 14:
+                    c = K_ROCK[2]
+                px[x, y] = c
+    hl.outline(im)
     return im
 
 
 def ginkgo():
     im, d = canvas(2, 3)                 # 64 x 96
-    d.ellipse([16, 86, 50, 94], fill=rgb('3a5f66', 150))
-    trunk(d, [(32, 92), (32, 56)], 5)
-    trunk(d, [(32, 66), (23, 54)], 3); trunk(d, [(33, 64), (43, 52)], 3)
-    for cx, cy, rx, ry, s, (a, b, c) in (
-            (21, 50, 13, 12, 1, (GINKGO, GINKGO_HI, GINKGO_LO)), (44, 48, 13, 12, 2, (GINKGO, GINKGO_HI, GINKGO_LO)),
-            (32, 32, 17, 16, 3, (GINKGO, GINKGO_HI, GINKGO_LO)), (32, 14, 11, 11, 4, (GINKGO_HI, GINKGO_HI, GINKGO))):
-        blob(d, cx, cy, rx, ry, a, b, c, s)
-    for i in range(22):
-        x, y = 10 + (i * 13) % 44, 8 + (i * 29) % 50
-        if im.getpixel((x, y))[3]:
-            d.point((x, y), fill=(GINKGO_HI, GINKGO_LO, AMBER)[i % 3])
-    for x, y in ((12, 90), (20, 93), (44, 91), (52, 93), (38, 94)):   # fallen leaves
-        d.point((x, y), fill=GINKGO)
-    outline(im)
+    ground_shade(d, 33, 88, 16)
+    stem(d, 30, 58, 92, 5)
+    limb(d, 31, 70, 22, 58); limb(d, 33, 68, 43, 56)
+    foliage(im, [(21, 54, 12, 10), (44, 52, 12, 10), (32, 44, 16, 11), (24, 33, 13, 10), (41, 31, 13, 10),
+                 (32, 22, 12, 10), (32, 11, 8, 8)], K_GINKGO, 4)
+    px = im.load()
+    for x, y in ((20, 90), (25, 92), (41, 90), (46, 92), (38, 91)):   # fallen leaves, on the shade
+        px[x, y] = K_GINKGO[1]; px[x + 1, y] = K_GINKGO[3]
+    hl.outline(im)
     return im
 
 
 # ---------------------------------------------------------------- Shirakawa-go
+def thatch(im, cw, ch):
+    """A gassho roof seen from above and in front: the ridge runs back `depth` rows from
+    the gable, the west slope lit and the east in shade, the thatch combed down each, its
+    thick cut edge over the gable and along the eaves. Returns (g0, eave, half): the
+    gable's peak row, the eave row and the half-width at the eave."""
+    px = im.load()
+    W, H = cw * 32, ch * 32
+    cx, half, depth = W // 2, W // 2 - 2, 22 + 2 * cw
+    apex, eave = 5, H - 42
+    g0, rise = apex + depth, eave - apex - depth
+    T = K_THATCH
+    for y in range(apex, eave + 1):
+        wo = min(half, (y - apex) * half // rise)                  # the silhouette's half-width
+        wi = (y - g0) * half // rise if y >= g0 else -1            # the gable's
+        for x in range(cx - wo, cx + wo):
+            west = x < cx
+            dx = cx - 1 - x if west else x - cx                    # columns out from the ridge
+            if dx < wi:
+                continue                                           # the gable wall, below
+            k = wo - dx                                            # columns in from the verge
+            if west:
+                c = T[0] if k < 2 or (k % 6 == 0 and speck(x, y // 3, 1) < 45) else (T[2] if k % 6 == 5 else T[1])
+            else:
+                c = T[4] if k < 2 or k % 6 == 5 else (T[2] if k % 6 == 2 and speck(x, y // 3, 2) < 35 else T[3])
+            if 0 <= dx - wi < 5 and wi >= 0:                       # the cut edge over the gable, in layers
+                j = dx - wi
+                c = T[5] if j in (0, 4) or (y + j) % 4 == 0 else (T[2] if west and j == 2 and y % 4 == 2 else
+                                                                 T[3] if west and j == 2 else T[4])
+            px[x, y] = c
+    for y in range(eave + 1, eave + 7):                            # the eaves' cut ends
+        for x in list(range(cx - half, cx - half + 14)) + list(range(cx + half - 14, cx + half)):
+            px[x, y] = T[5] if y >= eave + 5 or (x + y) % 3 == 0 else T[4]
+    R(im, cx - 4, apex - 3, cx + 3, g0 + 2, T[2])                  # the ridge, and the bundles lashed over it
+    R(im, cx - 4, apex - 3, cx - 3, g0 + 2, T[0]); R(im, cx + 2, apex - 3, cx + 3, g0 + 2, T[4])
+    for y in range(apex, g0 + 1, 5):
+        R(im, cx - 6, y, cx + 5, y + 1, T[1]); R(im, cx - 6, y + 2, cx + 5, y + 2, T[5])
+        R(im, cx - 6, y, cx - 5, y + 1, T[0]); R(im, cx + 4, y, cx + 5, y + 1, T[3])
+    for y in range(g0 + 1, eave + 1):                              # the gable's boards
+        w = (y - g0) * half // rise
+        for x in range(cx - w, cx + w):
+            px[x, y] = K_TB_DK if x < cx - w + 3 else (K_TB_LO if (x - cx) % 5 == 0 or x >= cx + w - 3 else K_TB)
+    return g0, eave, half
+
+
+def shoji(im, x0, y0, x1, y1, pitch=5):
+    """A paper screen, unlit: a dark frame, the paper's lit left column and shaded top row,
+    a mullion every `pitch` columns and a transom."""
+    R(im, x0, y0, x1, y1, K_TB_DK)
+    R(im, x0 + 1, y0 + 1, x1 - 1, y1 - 1, K_PAPER)
+    R(im, x0 + 1, y0 + 1, x1 - 1, y0 + 1, K_PAPER_LO)
+    R(im, x0 + 1, y0 + 2, x0 + 1, y1 - 1, K_PAPER_HI)
+    for x in range(x0 + pitch, x1, pitch):
+        R(im, x, y0 + 1, x, y1 - 1, K_TB_LO)
+    R(im, x0 + 1, (y0 + y1) // 2, x1 - 1, (y0 + y1) // 2, K_TB_LO)
+
+
 def gassho(cw, ch):
     def build():
         im, d = canvas(cw, ch)
         W, H = cw * 32, ch * 32
         cx = W // 2
-        eave = H - 44                                             # where the thatch ends
-        apex = 8
-        half = cx - 3
-        # the gable wall inside the thatch: dark boards
-        for y in range(apex + 8, eave + 1):
-            w = (y - apex) * half // (eave - apex) - 9
-            if w > 0:
-                d.line([(cx - w, y), (cx + w - 1, y)], fill=BOARD)
-        for y in range(apex + 30, eave, 22):                      # the floors inside show as beams
-            w = (y - apex) * half // (eave - apex) - 9
-            d.line([(cx - w, y), (cx + w - 1, y)], fill=BOARD_LO)
-            d.line([(cx - w, y + 1), (cx + w - 1, y + 1)], fill=THATCH_DK)
-        # paper windows, tier by tier
-        tiers = [(apex + 16, 1), (apex + 36, 2), (apex + 58, 3), (apex + 80, 4)]
-        for y, n in tiers:
-            if y + 14 > eave - 4:
+        eave = H - 42
+        # the ground floor: boards under the eave's shadow, lit west, shaded east
+        R(im, 14, eave + 1, W - 15, H - 6, K_TB)
+        for x in range(16, W - 15, 5):
+            R(im, x, eave + 1, x, H - 6, K_TB_LO)
+        R(im, 14, eave + 1, 14, H - 6, K_TB_HI)
+        R(im, W - 18, eave + 1, W - 15, H - 6, K_TB_LO)
+        R(im, 14, eave + 1, W - 15, eave + 3, K_TB_DK)
+        g0, eave, half = thatch(im, cw, ch)
+        rise = eave - g0
+        # the gable's tiers of paper windows, a beam over each
+        for n, y in ((1, g0 + 14), (2, g0 + 33), (3, g0 + 52), (4, g0 + 71)):
+            if y + 13 > eave - 3:
                 continue
+            w = (y - 4 - g0) * half // rise - 5
+            R(im, cx - w, y - 4, cx + w - 1, y - 2, K_TB_DK)
+            R(im, cx - w, y - 4, cx + w - 1, y - 4, K_TB_HI)
             span = n * 13 - 3
             for i in range(n):
                 x0 = cx - span // 2 + i * 13
-                d.rectangle([x0, y, x0 + 9, y + 13], fill=BOARD_LO)
-                d.rectangle([x0 + 1, y + 1, x0 + 8, y + 12], fill=PLASTER)
-                d.line([(x0 + 4, y + 1), (x0 + 4, y + 12)], fill=BOARD_LO)
-                d.line([(x0 + 5, y + 1), (x0 + 5, y + 12)], fill=PLASTER_LO)
-                d.line([(x0 + 1, y + 6), (x0 + 8, y + 6)], fill=BOARD_LO)
-        # the thatch: a thick band down each slope, cut ends showing in layers
-        for y in range(apex, eave + 9):
-            w = (y - apex) * half // (eave - apex)
-            for side in (-1, 1):
-                x_out = cx + side * (w + 2) - (1 if side > 0 else 0)
-                for k in range(11):
-                    x = x_out - side * k
-                    if side * (x - cx) < 0 and y > apex + 4:
-                        continue
-                    col = THATCH_HI if (k < 2 and side < 0) else THATCH_LO if (k < 3 and side > 0) else THATCH
-                    if (y + k * 2) % 6 == 0 and 2 <= k <= 9:
-                        col = THATCH_DK if (y // 6 + k) % 2 else THATCH_LO
-                    if 0 <= x < W:
-                        d.point((x, y), fill=col)
-        d.rectangle([1, eave + 6, 13, eave + 9], fill=THATCH_DK); d.rectangle([W - 14, eave + 6, W - 2, eave + 9], fill=THATCH_DK)
-        # the ridge: straw bundles lashed over the top
-        d.rectangle([cx - 9, apex - 5, cx + 8, apex + 3], fill=THATCH_HI)
-        d.line([(cx - 9, apex + 3), (cx + 8, apex + 3)], fill=THATCH_DK)
-        for x in range(cx - 7, cx + 8, 5):
-            d.line([(x, apex - 5), (x, apex + 3)], fill=THATCH_LO)
-        d.rectangle([cx - 12, apex - 2, cx - 10, apex + 1], fill=BOARD_LO); d.rectangle([cx + 9, apex - 2, cx + 11, apex + 1], fill=BOARD_LO)
-        # the ground floor: boards, sliding doors, a paper screen
-        y0 = eave + 2
-        d.rectangle([14, y0, W - 15, H - 5], fill=BOARD)
-        for x in range(16, W - 15, 5):
-            d.line([(x, y0), (x, H - 5)], fill=BOARD_LO)
-        d.line([(14, y0), (W - 15, y0)], fill=THATCH_DK)
-        d.rectangle([cx - 13, y0 + 6, cx + 12, H - 5], fill=SOOT_LO)          # the doorway
-        d.rectangle([cx - 11, y0 + 8, cx - 1, H - 5], fill=BOARD_LO); d.rectangle([cx + 1, y0 + 8, cx + 10, H - 5], fill=BOARD_LO)
-        d.point((cx - 2, H - 20), fill=GOLD); d.point((cx + 2, H - 20), fill=GOLD)
-        for x0 in (20, W - 20 - 22):
-            d.rectangle([x0, y0 + 8, x0 + 21, H - 14], fill=BOARD_LO)
-            d.rectangle([x0 + 1, y0 + 9, x0 + 20, H - 15], fill=PLASTER)
-            for x in range(x0 + 5, x0 + 20, 5):
-                d.line([(x, y0 + 9), (x, H - 15)], fill=BOARD_LO)
-            d.line([(x0 + 1, y0 + 9 + (H - 24 - y0) // 2), (x0 + 20, y0 + 9 + (H - 24 - y0) // 2)], fill=BOARD_LO)
-        d.rectangle([12, H - 5, W - 13, H - 1], fill=STONE_LO); d.line([(12, H - 5), (W - 13, H - 5)], fill=STONE)
-        outline(im)
+                R(im, x0, y, x0 + 9, y + 12, K_TB_DK)
+                R(im, x0 + 1, y + 1, x0 + 8, y + 11, K_PAPER)
+                R(im, x0 + 1, y + 1, x0 + 8, y + 1, K_PAPER_LO)
+                R(im, x0 + 1, y + 2, x0 + 1, y + 11, K_PAPER_HI)
+                R(im, x0 + 4, y + 1, x0 + 5, y + 11, K_TB_LO)
+                R(im, x0 + 1, y + 6, x0 + 8, y + 6, K_TB_LO)
+        # the doorway: dark behind two barred leaves over their kick boards
+        R(im, cx - 13, eave + 7, cx + 12, H - 6, K_TB_DK)
+        R(im, cx - 12, eave + 8, cx + 11, H - 6, K_GLASS)
+        R(im, cx - 12, eave + 8, cx + 11, eave + 9, K_GLASS_LO)
+        for a, b in ((cx - 11, cx - 1), (cx + 1, cx + 10)):
+            bars(d, a, eave + 10, b, H - 12, K_TB_LO, K_GLASS, 3)
+            R(im, a, H - 11, b, H - 6, K_TB)
+            R(im, a, H - 11, b, H - 11, K_TB_HI)
+        for x0 in (20, W - 42):                                   # two paper screens
+            shoji(im, x0, eave + 9, x0 + 21, H - 14)
+        R(im, 12, H - 5, W - 13, H - 1, K_STONE_LO)               # the stone foot
+        R(im, 12, H - 5, W - 13, H - 5, K_STONE)
+        for x in range(18, W - 13, 12):
+            R(im, x, H - 4, x, H - 1, K_JOINT)
+        hl.outline(im)
         return im
     return build
 
 
 def paddy():
-    """A harvested paddy: wet earth, rows of cut stubble, the sky in a puddle. Full bleed."""
-    im = Image.new('RGBA', (32, 32), rgb('9c8a60'))
+    """A harvested paddy: furrows of wet earth, a row of cut stubble on each, the sky
+    in a puddle. Full bleed; every row and column wraps, so it tiles both ways."""
+    im = hl.canvas(32, 32)
     px = im.load()
+    hi, mid, lo, dk = K_EARTH
     for y in range(32):
+        v = y % 8
         for x in range(32):
-            if (x * 7 + y * 13) % 17 == 0:
-                px[x, y] = rgb('8a7a55')
-            if (x * 5 + y * 3) % 29 == 0:
-                px[x, y] = rgb('ad9c6e')
-    for row, y in enumerate(range(3, 32, 8)):                     # stubble, four rows a cell
-        for x in range(2 + (row % 2) * 2, 32, 4):
-            px[x, y] = rgb('e0cc86'); px[x, y + 1] = rgb('c2aa62'); px[x, (y + 2) % 32] = rgb('6f6247')
-    for x, y, n in ((6, 15, 5), (19, 23, 6), (22, 7, 4)):         # standing water
+            if v == 7:
+                c = dk                                             # the furrow's shadowed side
+            elif v < 4:
+                c = mid if speck(x, y, 11) > 12 else lo
+            else:
+                c = hi if speck(x, y, 12) > 10 else mid
+            px[x, y] = c
+    for band in range(4):                                          # the stubble: 1x2 tufts
+        y = band * 8 + 4
+        for x in range(32):
+            if (x + band * 2) % 3 == 0 and speck(x, band, 13) < 70:
+                top = K_STRAW[0] if speck(x, band, 14) < 50 else K_STRAW[1]
+                px[x, y] = top
+                px[x, y + 1] = K_STRAW[2]
+                px[x, y + 2] = lo
+    for x0, y, n in ((5, 2, 5), (19, 10, 6), (23, 26, 4), (9, 18, 5)):   # standing water
         for i in range(n):
-            px[x + i, y] = rgb('b9c9cf')
-        px[x + 1, y] = rgb('e6eef0')
+            px[(x0 + i) % 32, y] = K_WATER_LO
+        px[(x0 + 1) % 32, y] = K_WATER
+        for i in range(1, n - 1):
+            px[(x0 + i) % 32, y + 1] = K_WATER_LO
     return im
 
 
 def hasa():
     im, d = canvas(3, 2)                 # 96 x 64
-    d.ellipse([6, 55, 90, 63], fill=rgb('3a5f66', 150))
-    for x in (8, 47, 86):                                         # posts, braced
-        d.rectangle([x - 1, 8, x + 1, 60], fill=BOARD)
-        d.line([(x + 1, 8), (x + 1, 60)], fill=BOARD_LO)
-    for y in (14, 36):                                            # two rails of sheaves
-        d.rectangle([4, y, 91, y + 1], fill=BOARD_LO)
-        for i, x in enumerate(range(6, 88, 6)):
-            d.polygon([(x, y + 1), (x + 5, y + 1), (x + 6, y + 18), (x - 1, y + 18)], fill=GINKGO if i % 3 else THATCH_HI)
-            d.line([(x, y + 2), (x - 1, y + 18)], fill=GINKGO_HI)
-            d.line([(x + 5, y + 2), (x + 6, y + 18)], fill=GINKGO_LO)
-            d.line([(x, y + 5), (x + 5, y + 5)], fill=THATCH_LO)
-            d.point((x + 2, y + 17), fill=THATCH_LO); d.point((x + 4, y + 16), fill=THATCH_LO)
-    outline(im)
+    for x in (7, 46, 85):                                         # posts
+        timber_post(im, x, 6, x + 2, 61)
+        R(im, x, 6, x + 2, 6, K_TB_HI)
+    for y in (13, 35):                                            # rails
+        timber_rail(im, 3, y, 92, y + 1)
+    S = K_STRAW
+    px = im.load()
+    for row, y in enumerate((15, 37)):                            # sheaves, the lower row over the upper rail
+        for i, x in enumerate(range(5, 88, 6)):
+            old = (i + row) % 3 == 0
+            ramp = S[1:] if old else S[:4]
+            for r in range(18):
+                yy = y + r - 2
+                if r < 5:
+                    x0, x1 = x + 1, x + 4                          # the tie: narrow
+                else:
+                    f = min(2, (r - 5) // 4)                       # the skirt flares in steps
+                    x0, x1 = x + 1 - f, x + 4 + f
+                for xx in range(x0, x1 + 1):
+                    k = xx - x0
+                    c = ramp[0] if k == 0 else (ramp[1] if k < (x1 - x0) // 2 + 1 else ramp[2])
+                    if xx == x1:
+                        c = ramp[3]
+                    if r == 17 and (xx + i) % 2:
+                        c = S[4]
+                    px[xx, yy] = c
+            R(im, x + 1, y + 3, x + 4, y + 3, S[4])                 # the binding
+            R(im, x + 1, y + 3, x + 1, y + 3, S[3])
+    hl.outline(im)
     return im
 
 
 def suspension_bridge():
     im, d = canvas(8, 2)                 # 256 x 64: row 0 the far cable, row 1 the deck you walk on
-    sag = lambda x: round(3 * (1 - ((x - 128) / 120) ** 2))       # the deck hangs a little in the middle
-    # the deck: planks, with a rope rail along each edge
+    SAG = [(3 * 2 * (14400 - (x - 128) ** 2) + 14400) // 28800 for x in range(256)]   # 0..3, deepest mid-span
+    CABLE = [6 + (22 * 2 * (13924 - (x - 128) ** 2) + 13924) // 27848 for x in range(256)]
+    px = im.load()
+    # the deck: planks across it, a joint every 6 columns, the lit top row
     for x in range(8, 248):
-        y = 36 + sag(x)
-        d.line([(x, y), (x, y + 21)], fill=WOOD if x % 6 else WOOD_LO)
-        d.point((x, y), fill=rgb('d8ae94')); d.point((x, y + 21), fill=WOOD_DK); d.point((x, y + 22), fill=WOOD_DK)
-        if x % 6 == 3:
-            d.point((x, y + 5 + (x // 6) % 3 * 5), fill=WOOD_DK)
-    for x in range(8, 248):                                       # the rails
-        d.point((x, 33 + sag(x)), fill=STONE_DK)
-        d.point((x, 60 + sag(x)), fill=SOOT_LO)
+        y = 36 + SAG[x]
+        plank = x // 6
+        base = (K_TB, K_TB_LO, K_TB, K_TB_HI, K_TB_LO, K_TB)[speck(plank, 0, 21) % 6]
+        for yy in range(y, y + 23):
+            v = yy - y
+            if v == 0:
+                c = K_TB_HI
+            elif v >= 21 or x % 6 == 5:
+                c = K_TB_DK
+            elif v == 20:
+                c = K_TB_LO
+            else:
+                c = base
+                if x % 6 == 2 and v in (4, 16):
+                    c = K_TB_DK                                    # the nails
+            px[x, yy] = c
+    for x in range(8, 248):                                       # the rope rails, stanchions every 12
+        px[x, 33 + SAG[x]] = K_THATCH[2]
+        px[x, 60 + SAG[x]] = K_THATCH[2]
     for x in range(14, 246, 12):
-        d.line([(x, 33 + sag(x)), (x, 36 + sag(x))], fill=STONE_DK)
-        d.line([(x, 58 + sag(x)), (x, 60 + sag(x))], fill=SOOT_LO)
-    # the far cable from tower to tower, and its hangers down to the deck
-    cable = lambda x: round(6 + 22 * (1 - ((x - 128) / 118) ** 2))
+        R(im, x, 34 + SAG[x], x, 35 + SAG[x], K_THATCH[3])
+        R(im, x, 58 + SAG[x], x, 59 + SAG[x], K_THATCH[3])
+    # the far cable from tower to tower, and its hangers down to the rail
     for x in range(10, 246):
-        d.point((x, cable(x)), fill=SOOT_HI); d.point((x, cable(x) + 1), fill=SOOT_LO)
+        px[x, CABLE[x]] = K_BLACK
+        px[x, CABLE[x] + 1] = K_IRON
     for x in range(22, 240, 12):
-        d.line([(x, cable(x) + 2), (x, 33 + sag(x))], fill=STONE_LO)
-    # the towers at each bank
+        R(im, x, CABLE[x] + 2, x, 32 + SAG[x], K_IRON)
+    # the towers at each bank: red, lit west, a dark cap and band, on stone
     for x0 in (2, 246):
-        d.rectangle([x0, 2, x0 + 7, 61], fill=BENGARA)
-        d.line([(x0, 2), (x0, 61)], fill=BENGARA_HI); d.line([(x0 + 7, 2), (x0 + 7, 61)], fill=BENGARA_DK)
-        d.rectangle([x0 - 1, 2, x0 + 8, 5], fill=BENGARA_DK)
-        d.rectangle([x0 - 1, 30, x0 + 8, 32], fill=BENGARA_DK)
-        d.rectangle([x0 - 1, 58, x0 + 8, 62], fill=STONE_LO)
-    outline(im)
+        R(im, x0, 2, x0 + 7, 61, K_RED)
+        R(im, x0, 2, x0, 61, K_RED_HI)
+        R(im, x0 + 6, 2, x0 + 7, 61, K_RED_LO)
+        R(im, x0 - 1, 2, x0 + 8, 5, K_IRON); R(im, x0 - 1, 2, x0 + 8, 2, K_BLACK)
+        R(im, x0 - 1, 30, x0 + 8, 32, K_IRON)
+        R(im, x0 - 1, 58, x0 + 8, 62, K_STONE_LO); R(im, x0 - 1, 58, x0 + 8, 58, K_STONE)
+    hl.outline(im)
     return im
+
+
+SIGN_PICTURE = (                         # the viewpoint's board: the peaks and a gassho roof
+    'ssssssssssssssssssss',
+    'sssssssswsssssssssss',
+    'ssssssswwwssssssssss',
+    'sssssswwrwwsssswssss',
+    'sssssswrrrwssswwwsss',
+    'ssssswrrrrrlswwrwsss',
+    'sssssrrrrrrllwrrrlss',
+    'ssssrrrrrrrrllrrrrls',
+    'sssrrrrrtrrrrlrrrrll',
+    'ssrrrrrtTtrrrllrrrrl',
+    'sgggggtTTTtggggggggg',
+    'gggggtTTTTTtgggggggg',
+    'GGGGGbbbbbbbGGGGGGGG',
+)
 
 
 def lookout():
     im, d = canvas(4, 1)                 # 128 x 32
     for x in (2, 34, 66, 98, 122):                                # posts
-        d.rectangle([x, 8, x + 3, 30], fill=BOARD); d.line([(x + 3, 8), (x + 3, 30)], fill=BOARD_LO)
-        d.point((x, 8), fill=WOOD)
+        timber_post(im, x, 8, x + 3, 30)
     for y in (11, 20):                                            # rails
-        d.rectangle([2, y, 125, y + 2], fill=WOOD_LO); d.line([(2, y), (125, y)], fill=WOOD)
+        timber_rail(im, 2, y, 125, y + 2)
     # the signboard: the village and its peaks
-    d.rectangle([40, 1, 63, 19], fill=BOARD_LO)
-    d.rectangle([41, 2, 62, 18], fill=CREAM)
-    d.polygon([(43, 17), (50, 6), (57, 17)], fill=ROCKY); d.polygon([(48, 9), (50, 6), (52, 9)], fill=SNOW)
-    d.polygon([(52, 17), (57, 10), (61, 17)], fill=ROCKY_LO)
-    d.line([(42, 17), (61, 17)], fill=MAPLE)
-    outline(im)
+    R(im, 40, 1, 63, 17, K_TB_DK)
+    R(im, 41, 2, 62, 16, K_TB)
+    R(im, 41, 2, 62, 2, K_TB_HI)
+    timber_post(im, 50, 17, 53, 21)
+    pic = hl.pixmap(SIGN_PICTURE, {'s': K_PAPER, 'w': K_PAPER_HI, 'r': K_ROCK[1], 'l': K_ROCK[2],
+                                   't': K_THATCH[1], 'T': K_THATCH[3], 'b': K_TB_DK,
+                                   'g': rgb('6c8e7f'), 'G': rgb('506b6b')})
+    hl.stamp(im, pic, 42, 3)
+    hl.outline(im)
     return im
+
+
+RIDGE = [(0, 122), (14, 100), (30, 84), (44, 58), (58, 44), (72, 22), (88, 6), (100, 16),
+         (112, 12), (126, 36), (142, 52), (156, 78), (172, 96), (191, 120)]
+
+
+def ridge_top(x):
+    for (x0, y0), (x1, y1) in zip(RIDGE, RIDGE[1:]):
+        if x0 <= x <= x1:
+            return y0 + ((y1 - y0) * (x - x0) * 2 + (x1 - x0)) // (2 * (x1 - x0))
+    return 127
 
 
 def peak():
     im, d = canvas(6, 4)                 # 192 x 128
-    ridge = [(0, 122), (14, 100), (30, 84), (44, 58), (58, 44), (72, 22), (88, 6), (100, 16),
-             (112, 12), (126, 36), (142, 52), (156, 78), (172, 96), (191, 120)]
+    px = im.load()
+    S, K = K_SNOW, K_ROCK
+    top = [ridge_top(x) for x in range(192)]
 
-    def top(x):
-        for (x0, y0), (x1, y1) in zip(ridge, ridge[1:]):
-            if x0 <= x <= x1:
-                return round(y0 + (y1 - y0) * (x - x0) / max(1, x1 - x0))
-        return 127
+    def face(x, y):
+        """0 a lit west face, 1 a shaded east one, by the spurs falling from the two summits."""
+        a, v, b = 88 + (y - 6) // 5, 100 + (y - 16) // 4, 112 + (y - 12) // 3
+        return 0 if x < a or v <= x < b else 1
+
+    def treeline(x):
+        return min(top[x] + 55, max(top[x] + 7, 80)) + speck(x // 4, 0, 31) % 5
 
     for x in range(192):
-        t = top(x)
-        for y in range(t, 128):
-            h = y - t
-            lit = x < 96 + (y - 6) // 6
-            snowline = 30 + ((x * 7) % 11) + (8 if (x // 9) % 2 else 0)
-            treeline = 78 + ((x * 5) % 9) - (6 if (x // 13) % 2 else 0)
-            if y < snowline and h < 40:
-                col = SNOW if lit else SNOW_LO
-            elif y < treeline:
-                col = ROCKY_HI if (lit and h < 3) else ROCKY if lit else ROCKY_LO
-                if (x * 3 + y * 5) % 23 == 0:
-                    col = SNOW_LO if y < snowline + 16 else ROCKY_LO
+        snow = 30 + speck(x // 3, 0, 32) % 9 + (6 if (x // 7) % 2 else 0)
+        for y in range(top[x], 128):
+            sh = face(x, y)
+            h = y - top[x]
+            if y < snow and h < 44:
+                c = (S[1] if h > 6 and y > snow - 4 else S[0]) if not sh else (S[3] if y > snow - 5 else S[2])
+                if h < 2:
+                    c = S[0] if not sh else S[2]
             else:
-                bx, by = (x + (y // 3) % 2 * 2) // 4, y // 3          # clumps of foliage, not single pixels
-                k = (((bx * 73856093) ^ (by * 19349663)) >> 4) % 16
-                col = (PINE_LO, PINE, MAPLE, PINE, MAPLE_OR, PINE_LO, GINKGO_LO, PINE,
-                       PINE, PINE_LO, PINE, GINKGO_LO, MAPLE, PINE, PINE_LO, PINE_HI)[k]
-                if not lit and col in (MAPLE_OR, GINKGO, MAPLE_HI, PINE_HI):
-                    col = PINE_LO
-            d.point((x, y), fill=col)
-    for x0, y0, x1, y1 in ((88, 6, 76, 44), (112, 12, 122, 50), (58, 44, 50, 74), (142, 52, 150, 80)):   # gullies
-        d.line([(x0, y0 + 4), (x1, y1)], fill=ROCKY_LO)
-    outline(im)
+                stratum = (y + (x // 8) * 2) // 6                  # strata stepping down eastward
+                v = (y + (x // 8) * 2) % 6
+                if not sh:
+                    c = K[1] if stratum % 3 else K[0]
+                    if v == 5:
+                        c = K[2]
+                else:
+                    c = K[3] if stratum % 3 else K[2]
+                    if v == 5:
+                        c = K[4]
+                if y < snow + 3:
+                    c = S[2] if not sh else S[3]                   # the snow's lower edge, thinned
+            px[x, y] = c
+    for x0, y0, x1, y1 in ((88, 10, 76, 44), (112, 16, 122, 50), (58, 48, 50, 74), (142, 56, 150, 80)):
+        for y in range(y0, y1 + 1):                               # gullies, 1px stepped runs
+            x = stepped(x0, y0, x1, y1, y)
+            if px[x, y][3]:
+                px[x, y] = K[4] if face(x, y) else K[2]
+    # the forest: clumps drawn on their own image, kept only on the mountain below the tree line
+    trees = hl.canvas(192, 128)
+    ramps = (NEEDLE, AUTUMN, NEEDLE, K_GINKGO[2:], NEEDLE, AUTUMN)
+    n = 0
+    for row, y in enumerate(range(62, 134, 7)):
+        for x in range(-4 + (row % 2) * 6, 198, 12):
+            if y + 4 < treeline(max(0, min(191, x))):
+                continue
+            ramp = ramps[(speck(x, row, 33) + row) % len(ramps)]
+            foliage(trees, [(x, y, 7 + speck(x, y, 34) % 3, 5)], ramp, 40 + n)
+            n += 1
+    tp = trees.load()
+    for x in range(192):
+        t = treeline(x)
+        for y in range(top[x], 128):
+            if y >= t - 3 and tp[x, y][3] and (y >= t or speck(x, y, 35) < 50):
+                px[x, y] = tp[x, y]
+    hl.outline(im)
     return im
+
+
+BEAR = (
+    '.##......##.',
+    '####....####',
+    '############',
+    '.##########.',
+    '.##o####o##.',
+    '.##########.',
+    '..###mm###..',
+    '..##mmmm##..',
+    '...##nn##...',
+    '....####....',
+)
 
 
 def bear_sign():
     im, d = canvas(1, 2)                 # 32 x 64
-    d.rectangle([14, 30, 17, 61], fill=BOARD); d.line([(17, 30), (17, 61)], fill=BOARD_LO)
-    d.rectangle([11, 59, 20, 62], fill=STONE_LO)
-    d.rectangle([3, 6, 28, 32], fill=AMBER)
-    d.rectangle([3, 6, 28, 8], fill=rgb('fbe07a')); d.rectangle([3, 30, 28, 32], fill=GOLD_LO)
-    d.rectangle([3, 6, 28, 11], fill=RED); d.line([(7, 8), (24, 8)], fill=WHITE)
-    # the bear: head, ears, a muzzle
-    d.ellipse([9, 15, 22, 28], fill=SOOT_LO)
-    d.ellipse([8, 13, 12, 17], fill=SOOT_LO); d.ellipse([19, 13, 23, 17], fill=SOOT_LO)
-    d.ellipse([13, 21, 18, 26], fill=BOARD); d.point((15, 22), fill=SOOT_LO)
-    d.point((12, 19), fill=WHITE); d.point((19, 19), fill=WHITE)
-    outline(im)
+    timber_post(im, 14, 33, 17, 60)
+    R(im, 11, 59, 20, 62, K_STONE_LO); R(im, 11, 59, 20, 59, K_STONE)
+    R(im, 3, 6, 28, 32, K_STRAW[0])                               # the board
+    R(im, 3, 6, 28, 6, K_GINKGO[0])
+    R(im, 3, 30, 28, 32, K_STRAW[2]); R(im, 27, 7, 28, 32, K_STRAW[2])
+    R(im, 3, 7, 28, 11, K_RED)
+    R(im, 3, 7, 28, 7, K_RED_HI); R(im, 3, 11, 28, 11, K_RED_LO)
+    R(im, 7, 9, 24, 9, K_PAPER_HI)
+    bear = hl.pixmap(BEAR, {'#': K_IRON, 'o': K_PAPER_HI, 'm': K_STRAW[2], 'n': K_IRON})
+    hl.stamp(im, bear, 10, 16)
+    hl.outline(im)
     return im
 
 
 # ---------------------------------------------------------------- Toyama
 def glass_museum():
+    ka = _ka()
     im, d = canvas(6, 6)                 # 192 x 192; the doors are columns 2-3 (x 64-127)
-    d.rectangle([6, 12, 185, 187], fill=ALU)
-    # the facade: tall strips of glass, granite and aluminium set at different angles
-    strip = (GLASS_HI, ALU, WHITE, STONE, GLASS, ALU, rgb('a9c4dc'), WHITE, STONE_LO, GLASS_HI, ALU_LO)
-    for i, x in enumerate(range(6, 186, 5)):
-        y = 12
-        k = i * 7
-        while y < 150:
-            h = 14 + (k * 5) % 23
-            col = strip[k % len(strip)]
-            d.rectangle([x, y, x + 4, min(149, y + h)], fill=col)
-            d.line([(x, y), (x, min(149, y + h))], fill=WHITE if col in (GLASS_HI, GLASS, ALU) else ALU)
-            d.line([(x + 4, y), (x + 4, min(149, y + h))], fill=ALU_LO)
-            if col in (GLASS, GLASS_HI) and h > 16:
-                d.point((x + 2, y + 3), fill=WHITE); d.point((x + 1, y + 4), fill=WHITE)
-            y += h + 1
-            k += 3
-    # the cedar atrium, seen through a tall slot of clear glass
-    d.rectangle([80, 30, 111, 149], fill=GLASS_DK)
-    for i, y in enumerate(range(34, 148, 7)):
-        x0 = 82 + (i * 5) % 9
-        d.line([(x0, y), (x0 + 18, y)], fill=WOOD); d.line([(x0, y + 1), (x0 + 18, y + 1)], fill=WOOD_LO)
-        d.point((x0 + 4, y), fill=rgb('e8c9a0'))
-    d.line([(80, 30), (80, 149)], fill=GLASS_HI); d.line([(111, 30), (111, 149)], fill=GLASS_DK)
-    d.rectangle([4, 8, 187, 12], fill=ALU_LO); d.line([(4, 8), (187, 8)], fill=WHITE)
-    d.rectangle([182, 12, 185, 187], fill=ALU_LO)
-    # the ground floor: a glass wall under a canopy, the name on the fascia
-    d.rectangle([2, 150, 189, 160], fill=STONE_DK); d.line([(2, 150), (189, 150)], fill=STONE_LO)
-    text(d, 'GLASS', 96 - text_width('GLASS', 2) // 2, 152, WHITE, gap=2)
-    d.rectangle([6, 161, 185, 187], fill=GLASS)
-    d.rectangle([6, 161, 185, 163], fill=GLASS_HI)
-    for x in range(6, 186, 15):
-        d.line([(x, 161), (x, 187)], fill=ALU_LO)
-    for x, y in ((14, 170), (44, 176), (148, 168), (170, 178)):   # things that glitter inside
-        d.point((x, y), fill=WHITE); d.point((x + 1, y + 1), fill=GLASS_HI)
-        d.ellipse([x + 5, y + 2, x + 9, y + 8], fill=(TEAL_HI, AMBER, RED_HI, GLASS_HI)[(x // 7) % 4])
-    d.rectangle([66, 162, 125, 187], fill=GLASS_DK)               # the doors
-    for x0 in (68, 97):
-        d.rectangle([x0, 164, x0 + 27, 187], fill=rgb('6f8fc4'))
-        d.line([(x0, 164), (x0 + 27, 164)], fill=GLASS_HI); d.line([(x0 + 13, 165), (x0 + 13, 187)], fill=GLASS_DK)
-    d.rectangle([2, 188, 189, 191], fill=STONE_LO); d.line([(2, 188), (189, 188)], fill=STONE)
-    outline(im)
+    px = im.load()
+    # ---- the roof from above, two rooflights over the atrium
+    ka.roof_plan(im, 2, 2, 189, 40)
+    for x0 in (70, 100):
+        R(im, x0, 10, x0 + 21, 30, K_STEEL[3])
+        R(im, x0 + 1, 11, x0 + 20, 29, K_MGLASS[3])
+        for x in range(x0 + 1, x0 + 21):
+            for y in range(11, 30):
+                if (x - x0 + 29 - y) % 9 in (0, 1):
+                    px[x, y] = K_MGLASS[2]
+        R(im, x0 + 1, 11, x0 + 20, 11, K_GLASS_LO)
+        R(im, x0 + 11, 11, x0 + 11, 29, K_STEEL[3])
+    # ---- the facade: tall strips of glass and steel in runs of unequal width
+    x, i = 6, 0
+    while x <= 185:
+        w = 3 + speck(i, 0, 41) % 5
+        x1 = min(185, x + w - 1)
+        glass = i % 2 == 0
+        y = 41
+        k = 0
+        while y <= 149:
+            h = 12 + speck(i, k, 42) % 18
+            y1 = min(149, y + h - 1)
+            for xx in range(x, x1 + 1):
+                for yy in range(y, y1 + 1):
+                    if glass:
+                        tone = K_MGLASS[2] if speck(i, k, 43) % 3 else K_MGLASS[1]
+                        if yy - y < 2:
+                            c = K_MGLASS[3]                        # each pane's dark head
+                        elif (xx - x + y1 - yy) % 11 in (0, 1):
+                            c = K_MGLASS[0] if tone == K_MGLASS[1] else K_MGLASS[1]   # the glare, slanted
+                        else:
+                            c = tone
+                    else:
+                        tone = K_STEEL[1] if speck(i, k, 44) % 3 else K_STEEL[0]
+                        c = K_STEEL[0] if xx == x else (K_STEEL[2] if xx == x1 else tone)
+                        if yy == y1:
+                            c = K_STEEL[3]
+                    px[xx, yy] = c
+            y, k = y1 + 1, k + 1
+        x, i = x1 + 1, i + 1
+    R(im, 4, 41, 187, 43, K_STEEL[3])                             # the coping's shadow
+    R(im, 182, 44, 185, 149, K_STEEL[2])
+    # ---- the cedar atrium, seen through a tall slot over the doors
+    R(im, 78, 48, 113, 149, K_STEEL[3])
+    R(im, 80, 50, 111, 149, K_GLASS)
+    for j, y in enumerate(range(53, 149, 6)):
+        x0 = 82 + (j * 5) % 7
+        R(im, x0, y, x0 + 22, y, K_TB_HI)
+        R(im, x0, y + 1, x0 + 22, y + 2, K_TB)
+        R(im, x0, y + 3, x0 + 22, y + 3, K_TB_LO)
+    R(im, 80, 50, 111, 51, K_GLASS_LO)
+    # ---- the fascia and its name, the glass ground floor, the doors
+    R(im, 2, 150, 189, 160, K_STEEL[3])
+    R(im, 2, 150, 189, 150, K_STEEL[0])
+    R(im, 2, 160, 189, 160, K_JOINT)
+    w, h = hl.text_size('GLASS')
+    hl.text(im, 96 - w // 2, 151, 'GLASS', K_STEEL[0], shadow=K_JOINT)
+    R(im, 6, 161, 185, 187, K_STEEL[2])
+    for x0 in (7, 22, 37, 52, 129, 144, 159, 174):
+        pane(d, x0, 162, min(184, x0 + 13) if x0 != 52 else 62, 187)
+    R(im, 64, 161, 127, 187, K_STEEL[3])
+    for x0 in (66, 96):
+        pane(d, x0, 163, x0 + 29, 187, step=8)
+        R(im, x0 + 14, 163, x0 + 15, 187, K_STEEL[3])
+        R(im, x0 + 12, 174, x0 + 12, 179, K_STEEL[0]); R(im, x0 + 17, 174, x0 + 17, 179, K_STEEL[0])
+    R(im, 6, 161, 185, 161, K_STEEL[3])
+    ka.stone_foot(d, 2, 189, 188, 191)
+    hl.outline(im)
     return im
 
 
 def tram():
-    im, d = canvas(5, 2)                 # 160 x 64
-    d.ellipse([8, 54, 152, 63], fill=rgb('1f2a3a', 120))
-    # the body: two low cars and a short middle section, rounded ends
-    d.rounded_rectangle([4, 18, 155, 58], radius=9, fill=WHITE)
-    d.rectangle([4, 46, 155, 58], fill=TEAL)
-    d.rounded_rectangle([4, 46, 155, 58], radius=6, fill=TEAL)
-    d.rectangle([10, 46, 149, 50], fill=TEAL)
-    d.line([(8, 46), (151, 46)], fill=TEAL_HI); d.rectangle([10, 55, 149, 58], fill=TEAL_LO)
-    d.line([(12, 18), (147, 18)], fill=WHITE); d.rectangle([10, 19, 149, 21], fill=ALU)
+    ka = _ka()
+    im, d = canvas(5, 2)                 # 160 x 64, heading west: the head lamp is at the west end
+    T = K_TEAL
+    # ---- the roof from above: teal, three cars, the equipment boxes and the pantograph
+    for i, (xa, xb) in enumerate(((10, 149), (7, 152), (5, 154), (4, 155))):
+        R(im, xa, 9 + i, xb, 9 + i, T[0] if i < 2 else T[2])
+    R(im, 4, 13, 155, 19, T[0])
+    R(im, 4, 13, 155, 13, K_STEEL[0])
+    R(im, 4, 19, 155, 19, T[2])
+    for x0, x1 in ((18, 46), (112, 140)):
+        R(im, x0, 11, x1, 16, K_STEEL[1]); R(im, x0, 11, x1, 11, K_STEEL[0])
+        R(im, x0, 16, x1, 16, K_STEEL[3]); R(im, x1 - 1, 11, x1, 16, K_STEEL[2])
+        for x in range(x0 + 4, x1, 6):
+            R(im, x, 13, x + 1, 14, K_STEEL[3])
+    R(im, 72, 8, 88, 12, K_IRON)                                  # the pantograph, stepped
+    for k in range(6):
+        R(im, 75 + k, 7 - k, 76 + k, 7 - k, K_IRON)
+        R(im, 85 - k, 7 - k, 86 - k, 7 - k, K_IRON)
+    R(im, 74, 1, 87, 1, K_BLACK)
+    # ---- the body: a pale band, the window band, the teal skirt, stepped ends
+    R(im, 4, 20, 155, 56, K_STEEL[0])
+    R(im, 4, 20, 155, 21, K_STEEL[1])
+    R(im, 4, 44, 155, 56, T[1])
+    R(im, 4, 44, 155, 44, T[0])
+    R(im, 4, 52, 155, 56, T[3])
+    R(im, 4, 56, 155, 56, K_JOINT)
+    R(im, 150, 22, 155, 56, K_STEEL[1])                           # the east end turned from the light
+    R(im, 150, 44, 155, 56, T[3])
     for x0, x1 in ((10, 66), (74, 86), (94, 149)):                # the window band
-        d.rectangle([x0, 24, x1, 42], fill=GLASS_DK)
-        d.rectangle([x0 + 1, 25, x1 - 1, 41], fill=GLASS)
-        d.line([(x0 + 1, 25), (x1 - 1, 25)], fill=GLASS_HI)
+        R(im, x0, 24, x1, 41, K_STEEL[3])
+        pane(d, x0 + 1, 25, x1 - 1, 40)
     for x in (24, 38, 52, 108, 122, 136):
-        d.line([(x, 25), (x, 41)], fill=GLASS_DK)
-    for x0 in (28, 112):                                          # doors
-        d.rectangle([x0, 24, x0 + 19, 54], fill=ALU_LO)
-        d.rectangle([x0 + 1, 26, x0 + 9, 52], fill=GLASS); d.rectangle([x0 + 11, 26, x0 + 18, 52], fill=GLASS)
-        d.line([(x0 + 1, 26), (x0 + 9, 26)], fill=GLASS_HI); d.line([(x0 + 11, 26), (x0 + 18, 26)], fill=GLASS_HI)
-    for x in (70, 90):
-        d.rectangle([x, 20, x + 2, 56], fill=SOOT_HI)             # the joints between the cars
-    d.rectangle([6, 34, 8, 40], fill=AMBER); d.rectangle([151, 34, 153, 40], fill=RED)   # head and tail lamps
-    for x in (22, 56, 104, 138):                                  # wheels under the skirts
-        d.ellipse([x - 4, 55, x + 4, 62], fill=SOOT); d.point((x, 58), fill=STONE_LO)
-    # the pantograph
-    d.rectangle([70, 14, 92, 17], fill=SOOT_HI)
-    d.line([(74, 14), (84, 4), (90, 14)], fill=SOOT_LO)
-    d.line([(76, 3), (92, 3)], fill=SOOT_LO, width=2)
-    outline(im)
+        R(im, x, 25, x, 40, K_STEEL[3])
+    for x0 in (28, 112):                                          # doors, dark glass
+        R(im, x0, 24, x0 + 19, 54, K_STEEL[3])
+        pane(d, x0 + 1, 26, x0 + 9, 52, step=6)
+        pane(d, x0 + 11, 26, x0 + 18, 52, step=6)
+    for x in (70, 90):                                            # the joints between the cars
+        R(im, x, 20, x + 2, 56, K_IRON); R(im, x + 1, 20, x + 1, 56, K_BLACK)
+    for y, inset in ((20, 4), (21, 2), (22, 1), (23, 0), (53, 0), (54, 1), (55, 2), (56, 4)):
+        R(im, 4, y, 3 + inset, y, (0, 0, 0, 0))                    # the rounded ends, stepped
+        R(im, 156 - inset, y, 155, y, (0, 0, 0, 0))
+    R(im, 5, 32, 7, 38, K_LAMP); R(im, 5, 32, 7, 32, K_LAMP_HI)   # the head lamp west, the tail east
+    R(im, 152, 32, 154, 38, K_RED); R(im, 152, 32, 154, 32, K_RED_HI)
+    for x in (22, 56, 104, 138):                                  # wheels under the skirt
+        ka.disc(d, x, 58, 4, K_IRON)
+        R(im, x - 1, 57, x, 58, K_STONE)
+    hl.outline(im)
     return im
 
 
 def tram_rail():
     """road-plain with a pair of rails let into it, running east-west. Full bleed."""
-    im = Image.open('assets/sprites/road-plain_0_0.png').convert('RGBA')
+    im = Image.open(f'{SPR}/road-plain_0_0.png').convert('RGBA')
     px = im.load()
     for y0 in (18, 44):
         for x in range(64):
-            px[x, y0] = rgb('3a3f4a'); px[x, y0 + 1] = rgb('c9d1d6')
-            px[x, y0 + 2] = rgb('8c97a3'); px[x, y0 + 3] = rgb('3a3f4a')
+            px[x, y0] = K_IRON; px[x, y0 + 1] = K_SNOW[1]
+            px[x, y0 + 2] = K_STONE; px[x, y0 + 3] = K_IRON
     return im
 
 
 def tram_stop():
     im, d = canvas(3, 2)                 # 96 x 64
-    d.rectangle([2, 54, 93, 62], fill=STONE); d.line([(2, 54), (93, 54)], fill=WHITE)   # the platform
-    d.rectangle([2, 60, 93, 62], fill=STONE_LO)
-    for x in range(4, 93, 6):
-        d.point((x, 55), fill=AMBER); d.point((x + 1, 55), fill=AMBER)   # the tactile strip
-    for x in (10, 82):                                            # the shelter
-        d.rectangle([x, 12, x + 2, 54], fill=ALU_LO); d.line([(x, 12), (x, 54)], fill=WHITE)
-    d.rectangle([4, 6, 91, 12], fill=TEAL); d.line([(4, 6), (91, 6)], fill=TEAL_HI)
-    d.line([(4, 12), (91, 12)], fill=TEAL_LO)
-    d.rectangle([14, 16, 80, 40], fill=rgb('7db9fa', 110))        # the glass back
-    d.line([(14, 16), (80, 16)], fill=WHITE); d.line([(47, 16), (47, 40)], fill=ALU_LO)
-    d.rectangle([22, 44, 60, 47], fill=WOOD); d.line([(22, 44), (60, 44)], fill=rgb('d8ae94'))   # a bench
-    d.rectangle([24, 48, 25, 53], fill=SOOT_HI); d.rectangle([57, 48, 58, 53], fill=SOOT_HI)
-    d.rectangle([66, 20, 78, 38], fill=WHITE); d.rectangle([66, 20, 78, 23], fill=TEAL)          # the timetable
+    T = K_TEAL
+    # the platform, stone, its pale edge and the tactile strip
+    R(im, 2, 54, 93, 62, K_ROCK[0])
+    R(im, 2, 54, 93, 54, K_SNOW[1])
+    R(im, 2, 58, 93, 62, K_STONE)
+    R(im, 2, 61, 93, 62, K_STONE_LO)
+    for x in range(5, 92, 6):
+        R(im, x, 56, x + 2, 56, K_LAMP)
+    for x in range(14, 93, 16):
+        R(im, x, 58, x, 60, K_STONE_LO)
+    # the back: an opaque pane, a timetable, the bench in front
+    R(im, 13, 15, 81, 41, K_STEEL[3])
+    pane(d, 14, 16, 80, 40)
+    R(im, 47, 16, 47, 40, K_STEEL[3])
+    R(im, 64, 19, 77, 38, K_IRON)
+    R(im, 65, 20, 76, 37, K_PAPER_HI)
+    R(im, 65, 20, 76, 23, T[1])
+    R(im, 76, 24, 76, 37, K_PAPER)
     for y in range(26, 37, 3):
-        d.line([(68, y), (76, y)], fill=STONE_LO)
-    outline(im)
+        R(im, 67, y, 74, y, K_IRON)
+    for x in (10, 82):                                            # posts
+        R(im, x, 12, x + 2, 54, K_STEEL[2])
+        R(im, x, 12, x, 54, K_STEEL[0])
+    R(im, 22, 44, 60, 47, K_TB); R(im, 22, 44, 60, 44, K_TB_HI); R(im, 22, 47, 60, 47, K_TB_LO)
+    R(im, 24, 48, 25, 53, K_IRON); R(im, 57, 48, 58, 53, K_IRON)
+    # the shelter's roof seen from above: teal, lit west edge, dark east, its front edge
+    R(im, 3, 3, 92, 11, T[0])
+    for y in range(4, 11, 2):
+        R(im, 6, y, 89, y, T[2])
+    R(im, 3, 3, 4, 11, K_STEEL[0])
+    R(im, 89, 3, 92, 11, T[3])
+    R(im, 3, 3, 92, 3, K_STEEL[0])
+    R(im, 3, 12, 92, 13, T[3]); R(im, 3, 13, 92, 13, K_JOINT)
+    hl.outline(im)
     return im
 
 
 def ramen_shop():
-    im, d = canvas(4, 4)                 # 128 x 128; the door is column 1
-    rows = roof_rows(10, 32, (10, 117), (0, 127))
-    tiled_roof(d, rows, SOOT_HI, SOOT_LO, STONE_DK)
-    d.rectangle([8, 5, 119, 10], fill=SOOT_LO); d.line([(8, 5), (119, 5)], fill=STONE_DK)
-    d.rectangle([0, 32, 127, 34], fill=SOOT_LO)
-    # the upper wall: black-stained boards and the shop's board
-    d.rectangle([3, 35, 124, 76], fill=SOOT)
-    for x in range(6, 124, 6):
-        d.line([(x, 35), (x, 76)], fill=SOOT_LO)
-    d.line([(3, 35), (3, 76)], fill=SOOT_HI)
-    d.rectangle([18, 42, 85, 68], fill=BOARD_LO)
-    d.rectangle([20, 44, 83, 66], fill=CREAM)
-    # ラ ー メ ン, left to right (the long mark lies flat in horizontal text)
-    x = 24
-    for name in ('ra', 'bar', 'me', 'n'):
-        g = GLYPHS[name]
-        if name == 'bar':
-            d.line([(x, 54), (x + 8, 54)], fill=SOOT_LO); d.line([(x, 55), (x + 8, 55)], fill=SOOT_LO)
-        else:
-            for gy, row in enumerate(g):
-                for gx, c in enumerate(row):
-                    if c == '#':
-                        d.point((x + gx, 50 + gy), fill=SOOT_LO)
-        x += 15
-    d.ellipse([94, 42, 118, 66], fill=SOOT_LO)                    # a black bowl on a red disc
-    d.ellipse([96, 44, 116, 64], fill=RED)
-    d.pieslice([99, 46, 113, 62], 0, 180, fill=SOOT_LO)
-    d.line([(99, 54), (113, 54)], fill=SOOT_HI)
-    for sx in (103, 106, 109):
-        d.line([(sx, 48), (sx + 1, 52)], fill=WHITE)              # steam
-    # the pent roof
-    rows = roof_rows(77, 86, (4, 123), (0, 127))
-    tiled_roof(d, rows, SOOT_HI, SOOT_LO, STONE_DK)
-    d.rectangle([0, 86, 127, 88], fill=SOOT_LO)
-    # the ground floor: the lit counter and its seven stools, the door under a black noren
-    d.rectangle([3, 89, 124, 123], fill=SOOT)
-    for x in range(6, 124, 6):
-        d.line([(x, 89), (x, 123)], fill=SOOT_LO)
-    d.rectangle([66, 92, 121, 118], fill=SOOT_LO)
-    d.rectangle([68, 94, 119, 116], fill=LIT)
-    d.rectangle([68, 94, 119, 96], fill=LIT_HI)
-    d.rectangle([68, 106, 119, 108], fill=BOARD)
-    for x in range(71, 118, 7):
-        d.rectangle([x, 109, x + 3, 110], fill=RED_LO); d.line([(x + 1, 111), (x + 1, 116)], fill=SOOT_LO)
-        d.ellipse([x, 100, x + 4, 104], fill=SOOT)                # a bowl at each place
-    d.rectangle([34, 90, 61, 123], fill=SOOT_LO)
-    d.rectangle([36, 104, 59, 123], fill=LIT)
-    d.line([(47, 104), (47, 123)], fill=SOOT_LO)
-    d.rectangle([34, 90, 61, 104], fill=SOOT_HI)
-    for x in (43, 52):
-        d.line([(x, 93), (x, 104)], fill=SOOT_LO)
-    for x in (38, 47, 56):
-        d.ellipse([x - 2, 95, x + 2, 99], outline=WHITE)
-    d.rectangle([8, 96, 24, 118], fill=RED)                       # the red lantern
-    d.rectangle([8, 96, 24, 98], fill=SOOT_LO); d.rectangle([8, 116, 24, 118], fill=SOOT_LO)
-    d.line([(8, 99), (8, 115)], fill=RED_HI); d.rectangle([21, 99, 24, 115], fill=RED_LO)
-    for y in range(102, 114, 4):
-        d.line([(9, y), (23, y)], fill=RED_LO)
-    d.rectangle([15, 92, 17, 95], fill=SOOT_LO)
-    d.rectangle([0, 124, 127, 127], fill=STONE_LO); d.line([(0, 124), (127, 124)], fill=STONE)
-    outline(im)
+    ka = _ka()
+    im, d = canvas(4, 4)                 # 128 x 128; the door is column 1 (x 32-63)
+    kawara(im, d, 0, 3, 127, 36)                                  # the main roof
+    # ---- the upper floor: black-stained boards, barred windows, the bowl sign
+    R(im, 2, 37, 125, 70, K_BLACK)
+    for x in range(7, 124, 6):
+        R(im, x, 40, x, 70, K_IRON)
+    R(im, 2, 37, 125, 39, K_SOOT)
+    R(im, 121, 40, 125, 70, K_IRON)
+    for x0 in (9, 47):
+        R(im, x0 - 1, 43, x0 + 28, 66, K_SOOT)
+        bars(d, x0, 44, x0 + 27, 65, K_BLACK, K_GLASS)
+        R(im, x0, 44, x0 + 27, 44, K_GLASS_LO)
+        R(im, x0 - 1, 67, x0 + 28, 68, K_TB_DK)
+    ka.disc(d, 103, 55, 12, K_SOOT)                               # the sign: a black bowl on a red disc
+    ka.disc(d, 103, 55, 11, K_RED)
+    for dy in range(-11, 12):
+        w = math.isqrt(121 - dy * dy)
+        R(im, 103 - w, 55 + dy, 104 - w, 55 + dy, K_RED_HI)
+        R(im, 102 + w, 55 + dy, 103 + w, 55 + dy, K_RED_LO)
+    for k, (a, b) in enumerate(((95, 111), (95, 111), (96, 110), (97, 109), (99, 107))):
+        R(im, a, 55 + k, b, 55 + k, K_IRON)
+    R(im, 95, 54, 111, 54, K_BLACK)
+    for sx in (99, 103, 107):
+        R(im, sx, 47, sx, 48, K_PAPER_HI); R(im, sx + 1, 49, sx + 1, 51, K_PAPER_HI)
+    kawara(im, d, 0, 71, 127, 85)                                 # the pent roof
+    # ---- the ground floor: black boards, the counter window, the door under its noren
+    R(im, 2, 86, 125, 123, K_BLACK)
+    for x in range(7, 124, 6):
+        R(im, x, 89, x, 123, K_IRON)
+    R(im, 2, 86, 125, 88, K_SOOT)
+    R(im, 121, 89, 125, 123, K_IRON)
+    R(im, 65, 91, 122, 118, K_TB_DK)
+    pane(d, 66, 92, 121, 117)
+    for x in range(69, 118, 7):                                   # bowls on the counter, stools below
+        R(im, x, 103, x + 4, 104, K_SOOT); R(im, x + 1, 105, x + 3, 105, K_SOOT)
+        R(im, x, 111, x + 3, 112, K_SOOT); R(im, x + 1, 113, x + 2, 117, K_SOOT)
+    R(im, 66, 106, 121, 108, K_TB); R(im, 66, 106, 121, 106, K_TB_HI); R(im, 66, 108, 121, 108, K_TB_LO)
+    ka.lattice_doors(d, 34, 89, 61, 123, K_TB_DK, K_TB_LO)
+    ka.noren_h(d, 34, 90, 61, 104, K_IRON, K_BLACK, K_SOOT, slits=2, pole=K_TB_DK)
+    R(im, 46, 94, 49, 99, K_PAPER)                               # the noren's mark
+    R(im, 47, 95, 48, 98, K_IRON)
+    # the standing board beside the door, ラーメン down it, and the red lantern
+    R(im, 17, 74, 31, 123, K_TB_DK)
+    R(im, 18, 75, 30, 121, K_PAPER)
+    R(im, 18, 75, 18, 121, K_PAPER_HI)
+    R(im, 18, 120, 30, 121, K_PAPER_LO)
+    w, h = hl.text_size('ラーメン', vertical=True, pitch=11)
+    hl.text(im, 24 - w // 2, 78, 'ラーメン', K_IRON, vertical=True, pitch=11)
+    ka.lantern_h(d, 4, 91, 11, 20, K_RED, K_RED_HI, K_RED_LO, mark=K_IRON)
+    ka.stone_foot(d, 0, 127)
+    hl.outline(im)
     return im
 
 
 def port_tower():
+    ka = _ka()
     im, d = canvas(3, 7)                 # 96 x 224
+    px = im.load()
     cx = 48
-    # the stone podium
-    for y in range(190, 222):
-        w = 30 + (y - 190) * 10 // 32
-        d.line([(cx - w, y), (cx + w - 1, y)], fill=STONE)
-        d.point((cx - w, y), fill=WHITE); d.line([(cx + w - 6, y), (cx + w - 1, y)], fill=STONE_LO)
-    for y in range(198, 222, 8):
-        d.line([(cx - 38, y), (cx + 37, y)], fill=STONE_LO)
-    d.rectangle([cx - 8, 200, cx + 7, 221], fill=SOOT_LO)          # the entrance
-    d.rectangle([cx - 6, 202, cx + 5, 221], fill=GLASS); d.line([(cx - 6, 202), (cx + 5, 202)], fill=GLASS_HI)
-    d.line([(cx, 202), (cx, 221)], fill=SOOT_LO)
-    d.rectangle([cx - 42, 221, cx + 41, 223], fill=STONE_LO)
-    # the shaft: white, tapering, a slit window on each floor
-    for y in range(74, 190):
-        w = 13 + (y - 74) * 12 // 116
-        d.line([(cx - w, y), (cx + w - 1, y)], fill=PLASTER)
-        d.line([(cx - w, y), (cx - w + 1, y)], fill=WHITE)
-        d.line([(cx + w - 5, y), (cx + w - 1, y)], fill=PLASTER_LO)
-    for y in range(92, 186, 24):
-        d.rectangle([cx - 2, y, cx + 1, y + 10], fill=GLASS_DK); d.point((cx - 2, y), fill=GLASS_HI)
-        w = 13 + (y + 16 - 74) * 12 // 116
-        d.line([(cx - w, y + 16), (cx + w - 1, y + 16)], fill=PLASTER_LO)
-    # the gallery brackets, the observation room, its balcony
-    for i in range(8):
-        d.line([(cx - 14 - i * 2, 74 - i), (cx + 13 + i * 2, 74 - i)], fill=PLASTER_LO if i % 2 else PLASTER)
-    d.rectangle([cx - 31, 62, cx + 30, 66], fill=STONE_LO); d.line([(cx - 31, 62), (cx + 30, 62)], fill=WHITE)
+    # ---- the stone podium in three steps, the door at its centre
+    for x0, x1, y0, y1, s in ((10, 85, 190, 203, 1), (6, 89, 204, 213, 2), (2, 93, 214, 221, 3)):
+        ka.stonework(im, x0, y0, x1, y1, s)
+        R(im, x0, y0, x1, y0, ka.C_ST_HI)
+    R(im, 2, 222, 93, 223, ka.C_ST_DK)
+    R(im, cx - 9, 199, cx + 8, 221, K_IRON)
+    pane(d, cx - 8, 200, cx + 7, 221, step=7)
+    R(im, cx, 200, cx, 221, K_IRON)
+    # ---- the shaft: plaster, tapering in steps, its east third in shade, a course every 8 rows
+    for y in range(76, 190):
+        hw = 13 + (y - 76) // 8
+        R(im, cx - hw, y, cx + hw - 1, y, K_PAPER_HI)
+        R(im, cx + hw * 1 // 3, y, cx + hw - 1, y, K_PAPER)
+        if (y - 76) % 8 == 7:
+            R(im, cx - hw, y, cx + hw - 1, y, K_PAPER_LO)
+    for y in range(90, 186, 24):                                  # a slit on each floor, dark
+        R(im, cx - 3, y, cx + 2, y + 10, K_PAPER_LO)
+        R(im, cx - 2, y + 1, cx + 1, y + 9, K_GLASS)
+        R(im, cx - 2, y + 1, cx + 1, y + 1, K_GLASS_LO)
+        px[cx - 1, y + 7] = K_GLARE; px[cx, y + 6] = K_GLARE
+    # ---- the gallery: stepped brackets, a slab, its rail
+    for i in range(6):
+        R(im, cx - 14 - i * 2, 75 - i, cx + 13 + i * 2, 75 - i, K_PAPER_LO if i % 2 else K_PAPER)
+    R(im, cx - 30, 65, cx + 29, 69, K_STONE); R(im, cx - 30, 65, cx + 29, 65, K_ROCK[0])
+    R(im, cx - 30, 69, cx + 29, 69, K_STONE_LO)
+    R(im, cx - 30, 56, cx + 29, 57, K_IRON); R(im, cx - 30, 56, cx + 29, 56, K_BLACK)
     for x in range(cx - 30, cx + 30, 4):
-        d.line([(x, 54), (x, 62)], fill=STONE_DK)                 # the rail
-    d.line([(cx - 31, 54), (cx + 30, 54)], fill=STONE_DK)
-    d.rectangle([cx - 24, 34, cx + 23, 61], fill=PLASTER)
-    d.rectangle([cx - 22, 38, cx + 21, 56], fill=GLASS_DK)
-    d.rectangle([cx - 21, 39, cx + 20, 55], fill=GLASS)
-    d.line([(cx - 21, 39), (cx + 20, 39)], fill=GLASS_HI)
+        R(im, x, 58, x, 64, K_IRON)
+    R(im, cx + 29, 58, cx + 29, 64, K_IRON)
+    # ---- the lamp room: dark glass with its glare, plaster corners
+    R(im, cx - 24, 36, cx + 23, 64, K_PAPER_HI)
+    R(im, cx + 18, 36, cx + 23, 64, K_PAPER)
+    pane(d, cx - 21, 39, cx + 20, 61, step=10)
     for x in range(cx - 14, cx + 20, 7):
-        d.line([(x, 39), (x, 55)], fill=PLASTER)
-    d.rectangle([cx + 19, 34, cx + 23, 61], fill=PLASTER_LO)
-    # the lantern roof and its finial
-    rows = roof_rows(14, 32, (cx - 8, cx + 7), (cx - 34, cx + 33))
-    tiled_roof(d, rows)
-    d.rectangle([cx - 35, 32, cx + 34, 34], fill=SLATE_LO)
-    for sx, x in ((1, cx - 35), (-1, cx + 34)):
-        d.polygon([(x, 33), (x + sx * 7, 33), (x, 26)], fill=SLATE)
-    d.rectangle([cx - 4, 8, cx + 3, 14], fill=SLATE_LO)
-    d.ellipse([cx - 4, 1, cx + 3, 8], fill=GOLD); d.point((cx - 2, 3), fill=GOLD_HI)
-    outline(im)
+        R(im, x, 39, x, 61, K_PAPER)
+    R(im, cx - 24, 62, cx + 23, 64, K_PAPER_LO)
+    # ---- the cap: kawara stepped in, an eave, a finial in the pack's dim gold
+    for i, y0 in enumerate(range(32, 13, -3)):
+        hw = 34 - i * 5
+        for y in range(y0 - 2, y0 + 1):
+            for x in range(cx - hw, cx + hw):
+                px[x, y] = roof_tile(x, y)
+        R(im, cx - hw, y0 - 2, cx - hw + 1, y0, T_RIDGE_HI)
+        R(im, cx - hw, y0, cx + hw - 1, y0, T_EAVE)
+    R(im, cx - 35, 33, cx + 34, 35, T_EAVE)
+    R(im, cx - 35, 33, cx + 34, 33, T_RIDGE_HI)
+    R(im, cx - 1, 6, cx, 12, K_IRON)
+    ka.disc(d, cx, 5, 3, K_LAMP)
+    R(im, cx - 2, 3, cx - 1, 4, K_LAMP_HI)
+    hl.outline(im)
     return im
 
 
@@ -857,7 +1114,7 @@ def main():
         im = fn()
         if scale != 1:
             im = im.resize((im.width * scale, im.height * scale), Image.NEAREST)
-        im.save(f'assets/sprites/{key}.png')
+        _ka().save_png(im, f'{SPR}/{key}.png')
         built[key] = im
         print(f'{key}: {im.width}x{im.height}px ({im.width // 64}x{im.height // 64} cells)')
 

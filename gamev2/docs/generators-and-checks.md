@@ -342,6 +342,11 @@ kawara or slate seen from above, the glass dark with a slanted glare and gold on
 They are held to it by `tools/tests/sendai-town-art.test.js`, which also checks that the tool still draws
 every committed PNG it owns (the tool is not in `check_generators.ART_TOOLS`).
 
+All 21 sprites of `tools/generate_hokuriku_art.py` (Kanazawa, Shirakawa-go and Toyama; #304, part of #290)
+are drawn by it too, the two `kanazawa-chaya` teahouses first as the model, and held to it, and the chaya
+to their pixels, by `tools/tests/hokuriku-art.test.js`; it borrows #385's castle and shopfront helpers from
+`generate_kanazawa_art.py` through a lazy import, since that file imports `kawara` and `bars` from it.
+
 The station interior kit in `tools/generate_station_art.py` (walls, concourse, gates, machines, kiosk, signs,
 lockers and the name boards; #327, part of #294) is drawn the same way and held to it by the #327 test in
 `tools/tests/station-interior.test.js`.
