@@ -323,6 +323,18 @@ clear; a steel housing, its lip `dae2e4` lightest, the bottom and right darkest,
 shadow on the face; a lit face in scanlines or a painted one shaded, the text on it, the sub on a band along
 the bottom.
 
+Ground and recoloured pack tiles (`make_snow_tiles.py`, #357): an exact swap of pack colours to sheet
+colours, not a luminance ramp and no noise. Each listed colour of the source tile becomes one tone, mostly of
+the `snow` ramp (`a0bbc2 bfd2db d1e2eb ecfaff fafcfd`; the ground is `ecfaff`, the ice `bcd3de`, a tree's
+shadow `949bb2`); every other colour stays the pack's own pixel, so the texture, the ink, the pond's rocks,
+the indigo shadows and the trunk are kept as drawn. A centre is flat where the pack's is flat (the grass and
+pond centres are one colour each). The shrubs, which a swap would leave a white disc, get a lit cap with a
+shaded crescent on the lower right and one dithered band between. `generate_hokkaido.SNOW_FRINGE` swaps the
+dirt and gravel fringes to the same tones, its lightest the ground's, and `generate_sapporo_art.py` and
+`generate_asahikawa_art.py` build on `snow-autotile_center`, so after a change run `make_snow_tiles.py`,
+`generate_hokkaido.py`, `generate_sapporo_art.py`, `generate_asahikawa_art.py` and `make_worldmap.py --pil`,
+in that order. `tools/tests/snow-tiles.test.js` holds the tiles to this.
+
 Kanazawa's ten building fronts in `tools/generate_kanazawa_art.py` (the three `chaya-front`s, the gold-leaf
 shop, the phonograph museum, Katamachi's four bars and the samurai house; #307, part of #290) are drawn by it
 and held to it by `tools/tests/kanazawa-art.test.js`. The castle's gate, turret, storehouse and five wall

@@ -412,8 +412,8 @@ FLAT = {'asahikawa-bridge_0_0': -200}
 # dirt-outside-autotile's and gravel-autotile's grass fringe -> snow bank (exact
 # palette swaps — both families share the fringe colours; the dirt, the gravel
 # pebbles, the shadow and the ink line are kept)
-SNOW_FRINGE = {(131, 175, 111): (232, 240, 249), (80, 133, 130): (196, 208, 224),
-               (66, 95, 170): (160, 176, 200)}
+SNOW_FRINGE = {(131, 175, 111): (0xec, 0xfa, 0xff), (80, 133, 130): (0xbf, 0xd2, 0xdb),
+               (66, 95, 170): (0xa0, 0xbb, 0xc2)}
 DIRT_ROLES = ('center', 'edge-n', 'edge-s', 'edge-e', 'edge-w',
               'corner-ne', 'corner-nw', 'corner-se', 'corner-sw')
 

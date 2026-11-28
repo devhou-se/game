@@ -862,7 +862,8 @@ pipeline has placed someone there.
   at the 2x scale of the building crops. They are not line-art placeholders. The LimeZu `Tileset_53_MV`
   clock tower was rejected (16px art - pixels twice the size - and more saturated). `--preview out.png`
   writes a contact sheet. It also derives the `dirt-snow-autotile` family (9 roles) from
-  `dirt-outside-autotile` by swapping the green grass fringe for a snow bank - use it for dirt paths on
+  `dirt-outside-autotile` by swapping the green grass fringe for a snow bank (`SNOW_FRINGE`: the
+  `house_look` `snow` ramp's tones, its lightest the snow ground's colour, so the two join) - use it for dirt paths on
   snow ground (Asahikawa does, #105) - and `gravel-snow-autotile` from
   `gravel-autotile` the same way (`SNOW_FAMILIES`), which the rail corridors of Sapporo and
   Asahikawa use (#125). `test_game.js` fails a snow-ground room that lays either grass-fringed family.

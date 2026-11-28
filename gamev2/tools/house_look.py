@@ -50,6 +50,7 @@ RAMPS = {name: [rgb(t) for t in tones.split()] for name, tones in {
     'steel':  '2a2636 47485d 575f79 848295 a4b0b5 dae2e4',
     'cream':  '8e7366 be9e8c e4cecc fafcfd',
     'night':  '080d16 0a1627 191c2a 2c2d51 444679',
+    'snow':   'a0bbc2 bfd2db d1e2eb ecfaff fafcfd',     # shade, drift, soft, lying snow, lit
 }.items()}
 
 
