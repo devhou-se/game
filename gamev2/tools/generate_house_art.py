@@ -54,6 +54,21 @@ a colour of this file's sprites in SWAP, not in the constant.
     lobby-table_0_0             2x1  a glass coffee table with magazines
     lobby-plant_0_0             1x1  a potted palm
 
+  Tanukikoji's souvenir shop and drugstore (issue #371; tools/generate_houses.py OMIYAGE, DRUGSTORE),
+  drawn with tools/house_look.py in sheet colours that SWAP leaves alone
+    omiyage-in-wall_0_0         1x1  a timber beam, pink-cream plaster, a timber wainscot (tiles sideways)
+    omiyage-in-sign_0_0         3x1  北海道みやげ on a cream board, an unlit lantern at each end
+    omiyage-in-rack_0_0         2x1  a stepped timber rack of boxed sweets, price cards
+    omiyage-in-counter_0_0      2x1  the timber counter: a sample tray, a wrapped box, an old till
+    omiyage-in-crates_0_0       1x1  two wooden crates, a star stamp, the top one open
+    omiyage-in-boxes_0_0        1x1  cardboard cartons under two gift boxes
+    drugstore-in-sign_0_0       3x1  クスリ on a dim gold panel, a green cross each side, a red band
+    drugstore-in-cabinet_0_0    3x1  the dispensary: small drawers, dark-glass doors, a green cross
+    drugstore-in-counter_0_0    3x1  the pharmacy counter: a green band, a cross plate, a till, a medicine bag
+    drugstore-in-shelf-drinks_0_0 1x1  tonics, cans and bottles, a pink sale card
+    drugstore-in-shelf-aid_0_0  1x1  boxed medicine, bandages, blue bottles, tissue packs
+    drugstore-in-basket_0_0     1x1  a wire sale basket heaped with packs
+
 Deterministic and idempotent (no source image, no font): rewrites the PNGs in
 assets/sprites/ and registers them in config.json spriteMetadata + tileNames.
 Needs Pillow. Run from gamev2/ BEFORE generate_houses.py:
@@ -67,6 +82,7 @@ from generate_hokkaido import (C, rgb, canvas, outline, INK, RED, RED_HI, RED_LO
                                CREAM_DK, WHITE, GLASS, GLASS_HI, GLASS_DK, WOOD, WOOD_LO, WOOD_DK,
                                STONE, STONE_LO, STONE_DK, GREEN, GREEN_LO, GREEN_HI, GOLD, AMBER, NAVY)
 from generate_sendai_art import repaint, pane
+import house_look as hl
 
 # These keep their values: generate_devhouse_art.py draws with them too. This
 # file's sprites reach the pack's colours through SWAP, at save.
@@ -749,6 +765,398 @@ def lobby_plant():
 
 LAMP, LAMP_HI, LAMP_LO = GOLD, rgb('f3d890'), rgb('a7843b')
 
+# ---- shop floors (issue #371): Tanukikoji's souvenir shop and drugstore ---------------
+# Drawn in the house look with tools/house_look.py's helpers, rectangles and single pixels only: every
+# colour a tone of house_look.RAMPS or the Izakaya's timber (none of them a SWAP key, so the save leaves
+# them as they are), lit from the upper left, nothing lit yellow, the dark glass with a slanted glare.
+TIMBER = [hl.rgb(t) for t in '3f210f 5a3827 71412a 7f513b aa775f bb8971'.split()]
+CR, PK, RD, OR, GD, GN, BL, PU, ST, NT = (hl.RAMPS[r] for r in (
+    'cream', 'pink', 'red', 'orange', 'gold', 'green', 'blue', 'purple', 'steel', 'night'))
+GLARE = hl.rgb('4b6396')
+f = hl.fill
+
+
+def dot(im, x, y, c):
+    im.putpixel((x, y), c)
+
+
+def lit(im, x0, y0, x1, y1, base, hi, lo):
+    """A face lit from the upper left: `hi` along its top and left, `lo` along its bottom and right."""
+    f(im, (x0, y0, x1, y1), base)
+    f(im, (x0, y0, x1, y0), hi)
+    f(im, (x0, y0, x0, y1), hi)
+    f(im, (x0, y1, x1, y1), lo)
+    f(im, (x1, y0, x1, y1), lo)
+
+
+def glass(im, x0, y0, x1, y1):
+    """The pack's dark glass, a slanted glare across it."""
+    f(im, (x0, y0, x1, y1), NT[3])
+    for i in range(0, min(x1 - x0, y1 - y0) + 1):
+        for g in (0, 1):
+            x, y = x0 + 2 + i + g, y1 - i
+            if x0 <= x <= x1 and y0 <= y <= y1:
+                dot(im, x, y, GLARE)
+
+
+def cross(im, x, y, c, hi):
+    """A 7x7 cross, lit on its upper left arms."""
+    f(im, (x + 2, y, x + 4, y + 6), c)
+    f(im, (x, y + 2, x + 6, y + 4), c)
+    f(im, (x + 2, y, x + 3, y), hi)
+    f(im, (x, y + 2, x + 1, y + 2), hi)
+
+
+def gift(im, x0, y0, x1, y1, base, hi, lo, band):
+    """A boxed sweet seen from the front, lit, a band of `band` round it."""
+    lit(im, x0, y0, x1, y1, base, hi, lo)
+    if band:
+        f(im, (x0 + 1, y0 + (y1 - y0) // 2, x1 - 1, y0 + (y1 - y0) // 2), band)
+
+
+# the three sweets' boxes: (base, hi, lo, band)
+SWEETS = ((CR[3], CR[3], CR[2], BL[2]), (RD[2], RD[3], RD[1], GD[2]), (OR[2], OR[3], OR[1], GN[3]))
+
+
+def omiyage_wall():
+    """The souvenir shop's wall, as its front: a timber beam, pink-cream plaster, a timber wainscot.
+    Tiles sideways and fills its cell."""
+    im = hl.canvas(32, 32)
+    W = TIMBER
+    f(im, (0, 0, 31, 4), W[2])                  # the beam
+    f(im, (0, 0, 31, 0), W[4])
+    f(im, (0, 1, 31, 1), W[3])
+    f(im, (0, 4, 31, 4), W[0])
+    f(im, (0, 5, 31, 19), PK[3])                # the plaster, in the beam's shadow at the top
+    f(im, (0, 5, 31, 6), CR[2])
+    for x in range(0, 32, 2):
+        dot(im, x + 1, 7, CR[2])
+        dot(im, x, 18, CR[2])
+    f(im, (0, 19, 31, 19), CR[2])
+    for x, y in ((5, 11), (20, 14), (27, 9), (12, 16)):
+        dot(im, x, y, CR[2])
+    f(im, (0, 20, 31, 21), W[4])                # the rail
+    f(im, (0, 20, 31, 20), W[5])
+    f(im, (0, 21, 31, 21), W[3])
+    f(im, (0, 22, 31, 31), W[2])                # the boards of the wainscot
+    f(im, (0, 22, 31, 22), W[1])
+    for x in range(0, 32, 8):
+        f(im, (x, 23, x, 30), W[1])
+        f(im, (x + 1, 23, x + 1, 30), W[3])
+    f(im, (0, 30, 31, 31), W[0])
+    f(im, (0, 0, 2, 19), W[2])                  # a post at the seam, and its shade on the plaster
+    f(im, (0, 0, 0, 19), W[4])
+    f(im, (2, 2, 2, 19), W[1])
+    f(im, (3, 7, 3, 19), CR[2])
+    return im
+
+
+def omiyage_lantern(im, x):
+    """An unlit dark-red lantern hung on the board's end, 8 wide."""
+    f(im, (x + 3, 2, x + 4, 4), TIMBER[0])
+    f(im, (x + 1, 5, x + 6, 5), TIMBER[1])
+    f(im, (x, 6, x + 7, 21), RD[0])
+    f(im, (x + 1, 6, x + 2, 21), RD[1])
+    f(im, (x + 7, 6, x + 7, 21), PK[0])
+    for y in (9, 13, 17):
+        f(im, (x, y, x + 7, y), PK[0])
+    f(im, (x + 1, 22, x + 6, 22), TIMBER[1])
+    f(im, (x + 3, 23, x + 4, 25), GD[1])
+
+
+def omiyage_sign():
+    """3x1: a cream board in a timber frame, 北海道みやげ, a dark-red lantern at each end."""
+    im = hl.canvas(96, 32)
+    W = TIMBER
+    f(im, (9, 5, 86, 24), W[2])                 # the frame
+    f(im, (9, 5, 86, 5), W[4])
+    f(im, (9, 5, 9, 24), W[4])
+    f(im, (86, 5, 86, 24), W[0])
+    f(im, (9, 24, 86, 24), W[0])
+    f(im, (11, 7, 84, 22), CR[3])               # the board
+    f(im, (83, 8, 84, 22), CR[2])
+    f(im, (11, 21, 84, 22), CR[2])
+    f(im, (11, 7, 84, 7), CR[1])                # in the frame's shadow
+    hl.text(im, 12, 9, '北海道みやげ', RD[0])
+    omiyage_lantern(im, 0)
+    omiyage_lantern(im, 88)
+    hl.outline(im, NAVY)
+    return im
+
+
+def omiyage_rack():
+    """2x1: a stepped timber rack of boxed sweets, a cream price card on each step."""
+    im = hl.canvas(64, 32)
+    W = TIMBER
+    f(im, (2, 1, 61, 29), W[0])                 # the back of the rack
+    for x0 in (2, 58):                          # the uprights
+        f(im, (x0, 1, x0 + 3, 30), W[3])
+        f(im, (x0, 1, x0, 30), W[5])
+        f(im, (x0 + 3, 1, x0 + 3, 30), W[1])
+    steps = ((10, 6, 54), (19, 5, 56), (28, 4, 58))      # (board row, x0, x1): each step deeper than the last
+    for i, (y, x0, x1) in enumerate(steps):
+        f(im, (x0, y, x1, y + 2), W[4])
+        f(im, (x0, y, x1, y), W[5])
+        f(im, (x0, y + 2, x1, y + 2), W[2])
+        f(im, (x0, y + 3, x1, y + 3), W[1])
+        x = x0 + 2
+        n = 0
+        while x + 7 < x1 - 3:
+            base, hi, lo, band = SWEETS[(n + i) % 3]
+            h = 6 if (n + i) % 2 else 5
+            gift(im, x, y - h - 1, x + 6, y - 1, base, hi, lo, band)
+            x += 9
+            n += 1
+        cx = x0 + 18 + 8 * i                    # the price card, hung on the board's edge
+        f(im, (cx, y + 1, cx + 5, y + 4), CR[3])
+        f(im, (cx + 5, y + 1, cx + 5, y + 4), CR[1])
+        f(im, (cx + 1, y + 2, cx + 3, y + 2), RD[0])
+    hl.outline(im, NAVY)
+    return im
+
+
+def omiyage_counter():
+    """2x1: the timber counter: a sample tray and a wrapped box on the left, an old till on the right."""
+    im = hl.canvas(64, 32)
+    W = TIMBER
+    f(im, (1, 12, 62, 17), W[4])                # the top, and its grain
+    f(im, (1, 12, 62, 12), W[5])
+    for x, y, n in ((6, 14, 7), (30, 15, 9), (48, 14, 6)):
+        f(im, (x, y, x + n, y), W[3])
+    f(im, (1, 17, 62, 17), W[3])
+    f(im, (1, 18, 62, 29), W[2])                # the front, in boards
+    f(im, (1, 18, 62, 18), W[1])
+    for x in range(1, 62, 10):
+        f(im, (x, 19, x, 28), W[1])
+        f(im, (x + 1, 19, x + 1, 28), W[3])
+    f(im, (1, 28, 62, 29), W[0])
+    f(im, (62, 18, 62, 29), W[0])
+    f(im, (3, 9, 16, 13), CR[2])                # the sample tray, and the biscuits on it
+    f(im, (3, 9, 16, 9), CR[3])
+    f(im, (3, 13, 16, 13), CR[1])
+    for x in (5, 9, 13):
+        f(im, (x, 10, x + 1, 11), GD[2])
+        dot(im, x + 1, 11, GD[1])
+    lit(im, 19, 4, 28, 13, PK[2], PK[3], PK[1])    # a box wrapped in pink, its ribbon
+    f(im, (23, 4, 24, 13), RD[1])
+    f(im, (19, 8, 28, 8), RD[1])
+    f(im, (22, 2, 25, 3), RD[2])
+    lit(im, 38, 3, 59, 13, ST[2], ST[3], ST[1])    # the old till: a dark window, the keys
+    glass(im, 41, 4, 51, 7)
+    for kx in range(41, 57, 3):
+        for ky in (9, 11):
+            dot(im, kx, ky, CR[2])
+    f(im, (53, 4, 57, 7), ST[4])
+    dot(im, 53, 4, ST[5])
+    hl.outline(im, NAVY)
+    return im
+
+
+def omiyage_crates():
+    """1x1: two wooden crates, stacked, a red star stamp on the lower, the upper one open."""
+    im = hl.canvas(32, 32)
+    W = TIMBER
+    lit(im, 2, 15, 29, 29, W[4], W[5], W[2])    # the lower crate, in planks
+    for y in (19, 24):
+        f(im, (3, y, 28, y), W[2])
+        f(im, (3, y + 1, 28, y + 1), W[5])
+    f(im, (5, 16, 6, 28), W[3])
+    f(im, (25, 16, 26, 28), W[3])
+    for x, y in ((15, 18), (14, 19), (15, 19), (16, 19), (12, 20), (13, 20), (14, 20), (15, 20), (16, 20),
+                 (17, 20), (18, 20), (13, 21), (14, 21), (15, 21), (16, 21), (17, 21), (13, 22), (14, 22),
+                 (16, 22), (17, 22), (12, 23), (18, 23)):
+        dot(im, x, y, RD[1])                    # the star stamp
+    lit(im, 5, 5, 26, 14, W[4], W[5], W[2])     # the upper crate, open: its inside, and boxes in it
+    f(im, (6, 3, 25, 6), W[0])
+    f(im, (6, 3, 25, 3), W[1])
+    lit(im, 8, 1, 13, 5, CR[3], CR[3], CR[1])
+    f(im, (9, 3, 12, 3), BL[2])
+    lit(im, 15, 2, 22, 5, OR[2], OR[3], OR[1])
+    f(im, (16, 2, 21, 2), GN[3])
+    f(im, (6, 10, 25, 10), W[2])
+    f(im, (6, 11, 25, 11), W[5])
+    hl.outline(im, NAVY)
+    return im
+
+
+def omiyage_boxes():
+    """1x1: cardboard cartons, a blue-and-white and a pink gift box on top, as by the front's door."""
+    im = hl.canvas(32, 32)
+    W = TIMBER
+    lit(im, 2, 18, 17, 29, W[5], CR[1], W[3])  # two cartons, taped
+    f(im, (9, 18, 10, 29), CR[2])
+    lit(im, 18, 14, 29, 29, W[4], W[5], W[2])
+    f(im, (18, 20, 29, 21), CR[2])
+    f(im, (18, 21, 29, 21), CR[1])
+    lit(im, 4, 9, 15, 17, CR[3], CR[3], CR[1])  # the blue-and-white gift box
+    f(im, (4, 9, 15, 10), BL[2])
+    f(im, (4, 10, 15, 10), BL[1])
+    f(im, (9, 11, 10, 17), BL[3])
+    f(im, (10, 11, 10, 17), BL[1])
+    lit(im, 19, 5, 28, 13, PK[2], PK[3], PK[1])  # the pink one, its ribbon
+    f(im, (23, 5, 24, 13), RD[1])
+    f(im, (21, 3, 22, 4), RD[2])
+    f(im, (25, 3, 26, 4), RD[2])
+    hl.outline(im, NAVY)
+    return im
+
+
+def drugstore_sign():
+    """3x1: the front's sign: a dim gold panel, クスリ, a green cross each side, a red band under, in steel."""
+    im = hl.canvas(96, 32)
+    lit(im, 1, 3, 94, 28, ST[2], ST[3], ST[1])   # the housing
+    lit(im, 3, 5, 92, 19, GD[1], GD[2], GD[0])   # the panel
+    f(im, (4, 6, 91, 6), GD[2])
+    hl.text(im, 33, 7, 'クスリ', RD[0])
+    for x in (12, 77):
+        f(im, (x - 1, 8, x + 7, 16), GN[1])
+        cross(im, x, 8, GN[3], GN[4])
+    lit(im, 3, 20, 92, 26, RD[2], RD[3], RD[1])  # the red band
+    hl.outline(im, NAVY)
+    return im
+
+
+def drugstore_cabinet():
+    """3x1: the dispensary cabinet: rows of small drawers, dark-glass doors, a green cross."""
+    im = hl.canvas(96, 32)
+    lit(im, 1, 1, 94, 29, ST[5], CR[3], ST[3])   # the carcass
+    f(im, (1, 2, 94, 2), ST[4])
+    for x0 in (4, 64):                          # a wall of drawers either side, each with its pull
+        for row in range(4):
+            for col in range(4):
+                x, y = x0 + 7 * col, 5 + 6 * row
+                lit(im, x, y, x + 5, y + 4, ST[4], ST[5], ST[3])
+                dot(im, x + 2, y + 2, ST[1])
+                dot(im, x + 3, y + 2, ST[1])
+    lit(im, 34, 9, 61, 28, ST[4], ST[5], ST[3])  # the dark-glass doors
+    glass(im, 36, 11, 47, 27)
+    glass(im, 49, 11, 59, 27)
+    f(im, (46, 18, 46, 21), ST[5])
+    f(im, (49, 18, 49, 21), ST[5])
+    f(im, (44, 3, 52, 8), CR[3])                # the cross plate
+    f(im, (52, 3, 52, 8), ST[3])
+    f(im, (47, 3, 49, 8), GN[3])
+    f(im, (45, 5, 51, 6), GN[3])
+    dot(im, 47, 3, GN[4])
+    hl.outline(im, NAVY)
+    return im
+
+
+def drugstore_counter():
+    """3x1: the white counter, a green band and a cross plate on its front, a till on the right,
+    a tray and a paper medicine bag on the left."""
+    im = hl.canvas(96, 32)
+    f(im, (1, 13, 94, 17), ST[5])               # the top
+    f(im, (1, 13, 94, 13), CR[3])
+    f(im, (1, 17, 94, 17), ST[4])
+    lit(im, 1, 18, 94, 29, ST[5], CR[3], ST[3])  # the front, its green band
+    f(im, (2, 21, 93, 23), GN[3])
+    f(im, (2, 21, 93, 21), GN[4])
+    f(im, (2, 23, 93, 23), GN[2])
+    f(im, (2, 28, 93, 28), ST[4])
+    f(im, (42, 19, 53, 27), CR[3])              # the cross plate
+    f(im, (53, 19, 53, 27), ST[3])
+    f(im, (42, 27, 53, 27), ST[3])
+    cross(im, 44, 20, RD[2], RD[3])
+    f(im, (6, 11, 21, 14), ST[4])               # the tray
+    f(im, (6, 11, 21, 11), ST[5])
+    f(im, (7, 12, 9, 12), PK[2])
+    f(im, (12, 12, 14, 12), BL[3])
+    f(im, (17, 12, 19, 12), GN[4])
+    lit(im, 25, 3, 34, 14, CR[3], CR[3], CR[1])  # the paper medicine bag, folded over, a green cross on it
+    f(im, (25, 3, 34, 5), CR[2])
+    f(im, (28, 8, 30, 12), GN[3])
+    f(im, (27, 9, 31, 11), GN[3])
+    lit(im, 70, 3, 91, 14, ST[2], ST[3], ST[1])  # the till
+    glass(im, 73, 4, 83, 8)
+    for kx in range(73, 89, 3):
+        dot(im, kx, 11, ST[5])
+    f(im, (85, 4, 89, 8), ST[4])
+    hl.outline(im, NAVY)
+    return im
+
+
+def shelf_frame(im):
+    """A white shop shelf, 1x1: its sides, its back, three boards. Returns the boards' rows."""
+    lit(im, 2, 1, 29, 30, ST[5], CR[3], ST[3])
+    f(im, (4, 3, 27, 28), ST[4])
+    boards = (11, 19, 27)
+    for y in boards:
+        f(im, (4, y, 27, y + 1), ST[5])
+        f(im, (4, y, 27, y), CR[3])
+    return boards
+
+
+def drugstore_drinks():
+    """1x1: white shelves of drinks: brown tonic bottles, purple cans, brown cans, green bottles, a pink sale card."""
+    im = hl.canvas(32, 32)
+    W = TIMBER
+    a, b, c = shelf_frame(im)
+    for x in range(5, 26, 4):                   # the tonics: small brown bottles
+        f(im, (x + 1, a - 7, x + 1, a - 6), W[4])
+        lit(im, x, a - 5, x + 2, a - 1, W[2], W[4], W[1])
+    for x in range(5, 16, 4):                   # purple cans, then brown ones
+        lit(im, x, b - 6, x + 2, b - 1, PU[3], PU[4], PU[2])
+    for x in range(17, 26, 4):
+        lit(im, x, b - 5, x + 2, b - 1, W[1], W[2], NAVY)
+    for x in range(5, 26, 4):                   # green bottles
+        f(im, (x + 1, c - 7, x + 1, c - 6), GN[2])
+        lit(im, x, c - 5, x + 2, c - 1, GN[3], GN[4], GN[2])
+    lit(im, 17, 13, 26, 18, PK[2], PK[3], ST[3])  # the sale card
+    f(im, (19, 15, 24, 15), CR[3])
+    hl.outline(im, NAVY)
+    return im
+
+
+def drugstore_aid():
+    """1x1: white shelves of first aid: boxes with red and green crosses, bandage rolls, blue bottles,
+    tissue packs, a dim-gold price card."""
+    im = hl.canvas(32, 32)
+    a, b, c = shelf_frame(im)
+    for x, colour in ((5, RD[2]), (12, GN[3]), (19, RD[2])):     # boxed medicine
+        lit(im, x, a - 7, x + 5, a - 1, CR[3], CR[3], ST[3])
+        f(im, (x + 2, a - 6, x + 3, a - 2), colour)
+        f(im, (x + 1, a - 5, x + 4, a - 4), colour)
+    for x in (5, 10):                           # bandage rolls
+        lit(im, x, b - 4, x + 3, b - 1, OR[3], CR[3], ST[3])
+    for x in (16, 20, 24):                      # blue bottles
+        f(im, (x, b - 7, x + 1, b - 6), CR[3])
+        lit(im, x - 1, b - 5, x + 2, b - 1, BL[2], BL[3], BL[1])
+    for x in (5, 13):                           # tissue packs
+        lit(im, x, c - 4, x + 6, c - 1, BL[4], BL[5], BL[3])
+        f(im, (x + 2, c - 3, x + 4, c - 3), CR[3])
+    lit(im, 21, c - 6, 26, c - 1, CR[3], CR[3], ST[3])
+    f(im, (23, c - 5, 24, c - 2), GN[3])
+    f(im, (9, a + 2, 14, a + 5), GD[2])         # the price card on the board's edge
+    f(im, (14, a + 2, 14, a + 5), GD[1])
+    f(im, (10, a + 3, 12, a + 3), RD[0])
+    hl.outline(im, NAVY)
+    return im
+
+
+def drugstore_basket():
+    """1x1: the front's wire basket heaped with pink, cyan and green packs, a pink sale card."""
+    im = hl.canvas(32, 32)
+    packs = ((5, 12, PK[2], PK[3], PK[1]), (12, 10, BL[4], BL[5], BL[3]), (19, 12, GN[4], GN[4], GN[3]),
+             (8, 7, BL[4], BL[5], BL[3]), (15, 6, PK[2], PK[3], PK[1]))
+    for x, y, base, hi, lo in packs:            # the heap, back to front
+        lit(im, x, y, x + 7, y + 8, base, hi, lo)
+    f(im, (3, 16, 28, 29), ST[2])               # the wire basket
+    for x in range(3, 29, 3):
+        f(im, (x, 16, x, 29), ST[4])
+    for y in range(16, 30, 4):
+        f(im, (3, y, 28, y), ST[4])
+    f(im, (3, 16, 28, 16), ST[5])
+    f(im, (3, 29, 28, 29), ST[1])
+    f(im, (28, 17, 28, 29), ST[3])
+    f(im, (23, 1, 23, 9), ST[3])                # the sale card on its stick
+    lit(im, 19, 1, 29, 7, PK[2], PK[3], PK[1])
+    f(im, (21, 3, 26, 3), CR[3])
+    f(im, (21, 5, 24, 5), CR[3])
+    hl.outline(im, NAVY)
+    return im
+
+
 # this file's own colours, and the sheet colour each becomes as a sprite is saved
 SWAP = {rgb(a): rgb(b) for a, b in (pair.split('>') for pair in """
     d7a98c>ebbca2 c99a80>c18e75 a87861>aa775f e6bfa3>ebbca2
@@ -817,6 +1225,18 @@ SPRITES = {      # key: (builder, tileNames label)
     'lobby-sofa-back_0_0': (lobby_sofa(True), 'lobby-sofa'),
     'lobby-table_0_0': (lobby_table, 'lobby-table'),
     'lobby-plant_0_0': (lobby_plant, 'lobby-plant'),
+    'omiyage-in-wall_0_0': (omiyage_wall, 'omiyage-in-wall'),
+    'omiyage-in-sign_0_0': (omiyage_sign, 'omiyage-in-sign'),
+    'omiyage-in-rack_0_0': (omiyage_rack, 'omiyage-in-rack'),
+    'omiyage-in-counter_0_0': (omiyage_counter, 'omiyage-in-counter'),
+    'omiyage-in-crates_0_0': (omiyage_crates, 'omiyage-in-crates'),
+    'omiyage-in-boxes_0_0': (omiyage_boxes, 'omiyage-in-boxes'),
+    'drugstore-in-sign_0_0': (drugstore_sign, 'drugstore-in-sign'),
+    'drugstore-in-cabinet_0_0': (drugstore_cabinet, 'drugstore-in-cabinet'),
+    'drugstore-in-counter_0_0': (drugstore_counter, 'drugstore-in-counter'),
+    'drugstore-in-shelf-drinks_0_0': (drugstore_drinks, 'drugstore-in-shelf-drinks'),
+    'drugstore-in-shelf-aid_0_0': (drugstore_aid, 'drugstore-in-shelf-aid'),
+    'drugstore-in-basket_0_0': (drugstore_basket, 'drugstore-in-basket'),
 }
 
 
@@ -837,7 +1257,7 @@ def main():
         cfg['spriteMetadata'][key] = {'frameCount': 1, 'anchorX': 32 / im.width, 'anchorY': 32 / im.height}
         cfg.setdefault('tileNames', {})[key] = label
     json.dump(cfg, open('config.json', 'w'), indent=2, sort_keys=True)
-    print(f'{len(built)} home and lobby sprites written')
+    print(f'{len(built)} home, lobby and shop sprites written')
 
     if '--preview' in sys.argv:
         out = sys.argv[sys.argv.index('--preview') + 1]

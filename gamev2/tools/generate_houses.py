@@ -63,17 +63,21 @@ A THIRD KIND, THE SHOP (issue #219, `--shops`): a shopfront in
 roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukino's
 karaoke bar, four in Asahikawa, Kyu-Karuizawa Ginza's three) gets a
 door into a `Shop<Town><n>` room, by the same rules. THE SHOP FLOOR is
-one of two layouts. SHOP, for most: a white back wall with posters, shelves
+one of a few layouts. SHOP, for most: a white back wall with posters, shelves
 against it, seven by five cells of floor, a counter with a till, a plant in
 each front corner and the mat below the middle. RAMEN, for a ramen shop
 (SHOP_LAYOUTS, issue #367): shelves wall to wall, a counter the width of the
-room and a row of stools in front of it, so you order sitting down. Both reuse
-the konbini's furniture (and the Izakaya's stools). The room is named
-by what the front sells (SHOP_TYPES: 'Souvenirs · Sapporo'), its shelves are
-that type's, and a bump on the counter opens the shop list of that type
-(`shopMenu`, a row of Shop.VENUES: two or three things from the existing
-catalogue). It is not a store: `shopEnabled: false`, so no stamp, and the
-shelves are only to look at.
+room and a row of stools in front of it, so you order sitting down. Those two
+reuse the konbini's furniture (and the Izakaya's stools). A layout may bring
+its own floor, wall and furniture (`ground`, `back`, `kit`, issue #371):
+OMIYAGE, Tanukikoji's souvenir shop, on boards under a plaster-and-timber
+wall, with racks of boxed sweets, a counter, crates and gift boxes; DRUGSTORE,
+Tanukikoji's drugstore, on pale tile, a dispensary cabinet under its sign,
+drinks and first-aid shelves, a pharmacy counter and sale baskets. The room is
+named by what the front sells (SHOP_TYPES: 'Souvenirs · Sapporo'), its shelves
+are that type's, and a bump on the counter opens the shop list of that type
+(`shopMenu`, a row of Shop.VENUES: a short list of things it sells). It is not
+a store: `shopEnabled: false`, so no stamp, and the shelves are only to look at.
 
 Art: tools/extract_house_interior.py (floorboards, a house plant) and
 tools/generate_house_art.py (everything else, the lobby's too). Run both first.
@@ -190,6 +194,9 @@ LOBBY_FLAVOUR = ('lobby-directory', 'lobby-lift')
 #   wall:  w white wall   p a poster on it
 #   floor: . free   S a shelf (the type's own, against the wall)   Cc the counter (2x1, the till on its
 #          right half)   Bb a length of counter (2x1, no till)   T a stool (a seat: src/utils/Seats.js)   P a plant
+# A layout may also bring (issue #371) `ground`, key_of(c, r) for the floor; `back`, the wall tile; and `kit`,
+# a character -> (sprite, cells wide) of its own pieces: on `wall` hung on the wall, on `floor` a prop. A
+# lower-case letter only shows the cells a wide piece covers and places nothing.
 SW, SH = 7, 5
 SX, SY = (ROOM_W - SW) // 2, 5
 SHOP = dict(wall='wpwwwpw',
@@ -207,10 +214,31 @@ RAMEN = dict(wall='wpwwwpw',
                     '.......',
                     'P.....P'],
              door=3)
-SHOP_LAYOUTS = {'ramenya': RAMEN}      # Shop.VENUES id -> layout; every other shop floor is SHOP
+# Tanukikoji's souvenir shop (issue #371): racks of boxed sweets, the counter, crates and gift boxes on boards
+OMIYAGE = dict(wall='wwNnnww',
+               floor=['Rr...Rr',
+                      '.......',
+                      '.Kk.XY.',
+                      '.......',
+                      'Y.....X'],
+               door=3, ground=lambda c, r: 'home-wood-floor_0_0', back='omiyage-in-wall_0_0',
+               kit={'N': ('omiyage-in-sign_0_0', 3), 'R': ('omiyage-in-rack_0_0', 2), 'K': ('omiyage-in-counter_0_0', 2),
+                    'X': ('omiyage-in-crates_0_0', 1), 'Y': ('omiyage-in-boxes_0_0', 1)})
+# Tanukikoji's drugstore (issue #371): the dispensary behind a pharmacy counter, drinks and first-aid shelves
+DRUGSTORE = dict(wall='wwNnnww',
+                 floor=['DDMmmAA',
+                        '..Kkk..',
+                        '.......',
+                        '.......',
+                        'G.....G'],
+                 door=3, ground=lambda c, r: f"konbini-floor-{'ab'[(c + r) % 2]}_0_0",
+                 kit={'N': ('drugstore-in-sign_0_0', 3), 'D': ('drugstore-in-shelf-drinks_0_0', 1),
+                      'A': ('drugstore-in-shelf-aid_0_0', 1), 'M': ('drugstore-in-cabinet_0_0', 3),
+                      'K': ('drugstore-in-counter_0_0', 3), 'G': ('drugstore-in-basket_0_0', 1)})
+SHOP_LAYOUTS = {'ramenya': RAMEN, 'omiyage': OMIYAGE, 'drugstore': DRUGSTORE}   # Shop.VENUES id -> layout; every other shop floor is SHOP
 # what a shopfront sells: the sprite family -> (room label, Shop.VENUES id, its shelves)
 SHOP_TYPES = {
-    'tanukikoji-shop-souvenir': ('Souvenirs', 'souvenirs', 'office-shelf-snacks_0_0'),
+    'tanukikoji-shop-souvenir': ('Souvenirs', 'omiyage', 'office-shelf-snacks_0_0'),    # its layout has no S
     'tanukikoji-shop-crab': ('Crab shop', 'crab', 'office-freezer_0_0'),
     'tanukikoji-shop-drug': ('Drugstore', 'drugstore', 'office-shelf-glass_0_0'),
     'susukino-karaoke': ('Karaoke bar', 'bar', 'office-shelf-drinks_0_0'),      # Susukino (stage 4): the bar sells over the counter
@@ -224,7 +252,7 @@ SHOP_TYPES = {
     'karuizawa-shop-jam': ('Souvenirs', 'souvenirs', 'office-shelf-glass_0_0'),
     'karuizawa-shop-lounge': ('Lounge', 'lounge', 'office-shelf-drinks_0_0'),
 }
-SHOP_FLAVOUR = ('office-counter2',)
+SHOP_FLAVOUR = ('office-counter2', 'omiyage-in-counter', 'drugstore-in-counter')   # every till is reached from below
 
 # The kinds of building this generator opens: the room-key prefix, the key
 # on the interior that marks it (and holds its host and door), the sprites that
@@ -343,17 +371,23 @@ def build_shop(name, host, front, family):
     _, menu, shelf = SHOP_TYPES[family]
     layout = SHOP_LAYOUTS.get(menu, SHOP)
     it = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
-    it.floor(lambda c, r: 'office-warm-autotile_center')
+    ground = layout.get('ground', lambda c, r: 'office-warm-autotile_center')
+    kit = layout.get('kit', {})
+    it.floor(ground)
     assert len(layout['wall']) == SW and len(layout['floor']) == SH, 'the shop does not fit its floor'
     posters = ['office-poster-menu_0_0', 'office-poster-photo_0_0']
-    it.back_wall([(c, 'office-wall-white_0_0', 1) for c in range(SW)], 1)      # one row of it, as a konbini's
+    it.back_wall([(c, layout.get('back', 'office-wall-white_0_0'), 1) for c in range(SW)], 1)      # one row of it, as a konbini's
     for c, ch in enumerate(layout['wall']):
         if ch == 'p':
             it.put('Other', c, -1, posters.pop(0))
+        elif ch in kit:
+            it.put('Other', c, -1, kit[ch][0])
     for r, row in enumerate(layout['floor']):
         assert len(row) == SW, row
         for c, ch in enumerate(row):
-            if ch == 'S':
+            if ch in kit:
+                it.prop(kit[ch][0], c, r, kit[ch][1])
+            elif ch == 'S':
                 it.prop(shelf, c, r)
             elif ch == 'P':
                 it.prop('office-plant-a_0_0', c, r)
@@ -366,7 +400,7 @@ def build_shop(name, host, front, family):
                 it.prop('izakaya-stool_0_0', c, r)
 
     # the way out: one cell below the floor, the mat on it
-    (arrive,) = it.doorway(layout['door'], host, front, n=1, mat='office-warm-autotile_center')
+    (arrive,) = it.doorway(layout['door'], host, front, n=1, mat=ground)
     it.put('Over Floor', layout['door'], SH, 'lobby-mat_0_0')
     room = it.room(name,
                    shopEnabled=False,                # not a store: no stamp, and the shelves are only to look at...

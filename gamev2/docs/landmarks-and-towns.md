@@ -786,6 +786,8 @@ pipeline has placed someone there.
   backs of the next street's shops: the top row is roof only and overhangs the street's southern row (walked
   under; Occlusion fades the module), the two rows below are solid and stand where the south fence did. The
   three shops open into shop floors (`ShopSapporo1..3`, see Shop floors) - no building of the arcade is sealed.
+  The souvenir shop and the drugstore have floors and lists of their own (issue #371: `OMIYAGE`, list
+  `omiyage`, SAPPORO OMIYAGE; `DRUGSTORE`, list `drugstore`).
   The six townhouses that stood here are gone and so are `HouseSapporo1..6`: Sapporo has no House interior.
   The gate and the shops' windows glow at night (`Glows.SPRITES`). **Susukino** (stage 4, the neon crossing,
   south of the arcade's back row; the room grew eight rows south for it, 56x43 to 56x51, and its
@@ -1158,18 +1160,29 @@ alley's shoyu counter (`Ramen · Asahikawa`, list `ramenya`) is `ShopAsahikawa4`
 shop (`Souvenirs · Karuizawa`, list `souvenirs`) and cocktail lounge (`Lounge · Karuizawa`, list `lounge`)
 are `ShopKaruizawa1..3` (see Karuizawa).
 
-- **Two layouts**. `SHOP`, for most: a white back wall with two posters, two shelves either side against it, seven
+- **A few layouts**. `SHOP`, for most: a white back wall with two posters, two shelves either side against it, seven
   by five cells of floor, a counter with a till, a plant in each front corner, the mat below the middle. `RAMEN`,
   for a list in `SHOP_LAYOUTS` (`ramenya`, issue #367): shelves wall to wall, a counter the width of the room (three
   lengths of `office-counter2`, the till on the last, closed by a plant) and a row of six `izakaya-stool` seats in
   front of it, so the counter is only reached from a stool (`check_interior` and `play.js lint` allow that). All of
-  it is the konbini's furniture (`office-*`), the Izakaya's stools and the lobby's mat; no new art.
+  it is the konbini's furniture (`office-*`), the Izakaya's stools and the lobby's mat. A `SHOP_LAYOUTS` row may
+  also bring its own floor, wall and furniture (issue #371): `ground` (`key_of(c, r)`, the floor and the doorway's
+  cell), `back` (the wall tile) and `kit` (a layout character -> (sprite, cells wide): on `wall` hung on the wall,
+  on `floor` a prop; a lower-case letter only shows the cells a wide piece covers). `OMIYAGE`, Tanukikoji's
+  souvenir shop: `home-wood-floor` boards, the `omiyage-in-wall` plaster-and-timber wall, the `北海道みやげ` sign
+  over the open middle, a rack of boxed sweets in each back corner, the counter left of centre, crates and gift
+  boxes. `DRUGSTORE`, Tanukikoji's drugstore: the konbini's pale chequer, the white wall, the `クスリ` sign over a
+  dispensary cabinet, two drinks shelves and two first-aid shelves, a pharmacy counter in front of the cabinet
+  and a sale basket in each front corner. Their twelve sprites (`omiyage-in-*`, `drugstore-in-*`) are
+  `tools/generate_house_art.py`'s, in the house look; their counters open the list, and the sign, racks, boxes,
+  shelves and baskets say a line (`Interactions.js`).
 - **Named by what the front sells** (`SHOP_TYPES`: sprite family -> label, list, shelves): `Souvenirs · Sapporo`,
   `Crab shop · Sapporo`, `Drugstore · Sapporo`, `Karaoke bar · Sapporo` (numbered only where a town has several
   of one type).
 - **It sells**: the room is `interior`, `shopEnabled: false` (not a store: no stamp, no Konbini Pilgrim, the
-  shelves are only to look at) and `shopMenu: souvenirs | crab | drugstore | bar | standbar | bakery | ramenya | lounge`, so a bump on the counter opens that
-  row of `Shop.VENUES` - two or three things off the existing catalogue (see Shop). The room's `shop` marker is
+  shelves are only to look at) and `shopMenu: souvenirs | omiyage | crab | drugstore | bar | standbar | bakery | ramenya | lounge`, so a bump on the counter opens that
+  row of `Shop.VENUES` - a short list, mostly off the existing catalogue; `omiyage` (Tanukikoji's souvenir
+  shop, issue #371) sells three Hokkaido sweets of its own and the drugstore adds Ukon Tonic (see Shop). The room's `shop` marker is
   `{host, door, type}`.
 - A new shopfront elsewhere is a row in `roomgen.SHOP_DOORS` and one in `SHOP_TYPES` (and a `Shop.VENUES` row
   if it sells something else).

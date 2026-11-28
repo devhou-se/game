@@ -3,7 +3,7 @@
 // the streetcar, in eight rows the room grew by. All of it is data the
 // generators write (tools/generate_sapporo.py, generate_sapporo_art.py, make_prefabs.py, generate_stations.py,
 // generate_konbinis.py, generate_houses.py --lobbies / --shops).
-module.exports = ({ test, assert, fs, path, GV2 }) => {
+module.exports = ({ test, assert, fs, path, GV2, game }) => {
     const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
     const name = (t) => (typeof t === 'number' ? cfg.tilePalette[t] : t) || '';
     const room = cfg.rooms.Sapporo;
@@ -388,7 +388,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
     });
 
     test('Tanukikoji: no sealed building - each shop opens into a shop floor that sells, the konbini is on the arcade (#219)', () => {
-        const shops = { ShopSapporo1: [19, 37, 'Souvenirs · Sapporo', 'souvenirs'], ShopSapporo2: [26, 37, 'Crab shop · Sapporo', 'crab'],
+        const shops = { ShopSapporo1: [19, 37, 'Souvenirs · Sapporo', 'omiyage'], ShopSapporo2: [26, 37, 'Crab shop · Sapporo', 'crab'],
             ShopSapporo3: [36, 37, 'Drugstore · Sapporo', 'drugstore'] };
         // (ShopSapporo4 is Susukino's karaoke bar, stage 4: tested with Susukino below)
         assert.deepStrictEqual(Object.keys(cfg.rooms).filter((k) => /^ShopSapporo/.test(k)).sort(), [...Object.keys(shops), 'ShopSapporo4']);
@@ -396,6 +396,8 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         require('vm').runInContext(fs.readFileSync(path.join(GV2, 'src', 'utils', 'Interactions.js'), 'utf8') + '\nthis.Interactions = Interactions;', ctx);
         const src = fs.readFileSync(path.join(GV2, 'src', 'Shop.js'), 'utf8');
         const catalogue = new Set([...src.matchAll(/\{ id: '([a-z-]+)',\s+name:/g)].map((m) => m[1]));
+        // the souvenir shop and the drugstore have a floor and stock of their own (#371): their own counter sprite
+        const tills = { ShopSapporo1: 'omiyage-in-counter_0_0', ShopSapporo3: 'drugstore-in-counter_0_0' };
         for (const [key, [x, y, title, menu]] of Object.entries(shops)) {
             const r = cfg.rooms[key];
             // the door pairs both ways: in to the cell above the mat, out to the street cell in front of the door
@@ -408,22 +410,28 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
             assert.strictEqual(r.name, title);
             assert.ok(r.interior === true && r.shopEnabled === false && r.shopMenu === menu, key);
             assert.deepStrictEqual(r.shop, { host: 'Sapporo', door: [x, y], type: menu });
-            const hit = ctx.Interactions.match('office-counter2_0_0', r, { [menu]: {} });
+            const till = tills[key] || 'office-counter2_0_0';
+            const hit = ctx.Interactions.match(till, r, { [menu]: {} });
             assert.deepStrictEqual({ ...hit }, { kind: menu, group: 'shop', footprint: true }, `${key}: a bump on the counter opens its list`);
             assert.strictEqual(ctx.Interactions.match('office-shelf-snacks_0_0', r, { [menu]: {} }), null, 'the shelves are only to look at');
-            // one layout: a counter with a till, four shelves at the back wall, the mat
+            // a counter with a till (one), the mat
             const keys = Object.values(layer('Collidables', r)).map(name).concat(Object.values(layer('Tops', r)).map(name), Object.values(layer('Over Floor', r)).map(name));
-            assert.strictEqual(keys.filter((k) => k === 'office-counter2_0_0').length, 1, key);
-            assert.ok(keys.includes('office-register_0_0') && keys.includes('lobby-mat_0_0'), key);
+            assert.strictEqual(keys.filter((k) => k === till).length, 1, key);
+            assert.ok(keys.includes('lobby-mat_0_0'), key);
+            if (tills[key]) {
+                assert.ok(!keys.includes('office-counter2_0_0') && !keys.includes('office-register_0_0'), key);
+                // its list, through the venue's own filter: three or four things, every one of them in the catalogue
+                const ids = Array.from(game('Shop.DEFAULT_ITEMS')).filter(game(`Shop.VENUES.${menu}.sells`)).map((i) => i.id);
+                assert.ok(ids.length >= 3 && ids.length <= 4 && ids.every((id) => catalogue.has(id)), `${menu}: ${ids}`);
+                continue;
+            }
+            assert.ok(keys.includes('office-register_0_0'), key);
             // its list: two or three things, every one of them in the catalogue
             const row = new RegExp(`${menu}:\\s*\\{ title: '[A-Z ]+',\\s*sells: i => \\[([^\\]]+)\\]\\.includes\\(i\\.id\\) \\}`).exec(src);
             assert.ok(row, `Shop.VENUES.${menu}`);
             const ids = row[1].split(',').map((s) => s.trim().replace(/'/g, ''));
             assert.ok(ids.length >= 2 && ids.length <= 3 && ids.every((id) => catalogue.has(id)), `${menu}: ${ids}`);
         }
-        // the same floor plan in all three (one layout): only the shelves differ
-        const plan = (k) => JSON.stringify(Object.keys(layer('Colliders', cfg.rooms[k])).sort());
-        assert.ok(plan('ShopSapporo1') === plan('ShopSapporo2') && plan('ShopSapporo2') === plan('ShopSapporo3'));
         // the 7-Eleven: on the arcade, same room key and name (the Stamp Card's), its door pairs both ways
         const k = cfg.rooms.KonbiniSapporo1, kd = doorAt(39, 37);
         assert.strictEqual(k.name, '7-Eleven · Sapporo');

@@ -20,7 +20,7 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
 | the bar of the pub in Sendai (`pub-in-bar*`, any cell of it, bumped from the stools' side; `tools/generate_pub.py`, issue #217) | `taproom` — THE PUB: Highball, Nama Beer, Edamame, Karaage (the izakaya's list); buys no fish, no stamp. `pub` is the airport's bar, so each keeps its own title |
 | the tasting counter of the Nikka distillery in Sendai (`distillery-in-counter*`, any cell of it, bumped from the stools' side; `tools/generate_distillery.py`, issue #217) | `tasting` — TASTING BAR: a Highball and nothing else; buys no fish, no stamp |
 | the hot-drinks tent in Sapporo's Odori Park (`snowfest-stall-drinks*`, any cell of the tent, issue #219) | `stall` — Canned Coffee and Green Tea, titled HOT DRINKS; no stamp |
-| the counter (`office-counter2*`) of a shop floor (`Shop<Town><n>`, `"shopMenu": "souvenirs"` / `"crab"` / `"drugstore"` / `"bar"`, issue #219; `"lounge"`, issue #261) | that list — OMIYAGE: Green Tea, Ramune, Melon Pan; CRAB SHOP: Onigiri, Nikuman; DRUGSTORE: Zone Energy, Green Tea, Canned Coffee; KARAOKE BAR (Susukino's karaoke bar): Highball, Nama Beer, Edamame; LOUNGE (Kyu-Karuizawa Ginza's cocktail lounge): Highball, Vodka Redbull, Nama Beer; no stamp, buys no fish |
+| the counter (`office-counter2*`, or Tanukikoji's own `omiyage-in-counter` / `drugstore-in-counter`, issue #371) of a shop floor (`Shop<Town><n>`, `"shopMenu": "souvenirs"` / `"crab"` / `"drugstore"` / `"bar"`, issue #219; `"lounge"`, issue #261; `"omiyage"`, issue #371) | that list — OMIYAGE (Asahikawa's woodcraft and Karuizawa's jam shop): Green Tea, Ramune, Melon Pan; SAPPORO OMIYAGE (Tanukikoji's souvenir shop): Shiroi Biscuit, Butter Sand, Melon Jelly; CRAB SHOP: Onigiri, Nikuman; DRUGSTORE: Zone Energy, Green Tea, Canned Coffee, Ukon Tonic; KARAOKE BAR (Susukino's karaoke bar): Highball, Nama Beer, Edamame; LOUNGE (Kyu-Karuizawa Ginza's cocktail lounge): Highball, Vodka Redbull, Nama Beer; no stamp, buys no fish |
 | a counter of Susukino's ramen alley in Sapporo (`susukino-ramen-stall-a*` / `-b*`, any cell of the counter, bumped from the alley or from its middle stool, issue #219, #367) | `ramen` — RAMEN ALLEY: Miso Ramen (eaten there), Nama Beer, Edamame, Karaage; no stamp, buys no fish |
 | the counter of Asahikawa's ramen shop (`ShopAsahikawa4`, `"shopMenu": "ramenya"`, reached from one of its stools, issue #367) | `ramenya` — RAMEN SHOP: Shoyu Ramen (eaten there), Nama Beer, Karaage; no stamp, buys no fish |
 | a ramen yatai on Fukuoka's river street (`yatai-ramen*`, any cell of it, bumped from the promenade or from its middle stool, issue #367; the yakitori and oden carts sell nothing) | `yatai` — YATAI: Tonkotsu Ramen (eaten there), Nama Beer, Edamame; no stamp, buys no fish |
@@ -148,7 +148,8 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
   `ItemIcons.ensure()` only draws what is missing (see `assets/items/README.md`).
   `node tools/test_game.js` checks every item has a distinct, well-formed icon; look
   at new ones in a list before shipping them — the panels are dark, which is what
-  the slot square is for.
+  the slot square is for. Tanukikoji's four (issue #371) brought `biscuit` (Shiroi Biscuit), `jelly`
+  (Melon Jelly) and `tonic` (Ukon Tonic); Butter Sand is the first item drawn with `box`.
 - **Effects are additive buffs only** (the energy meter below is separate, and the only
   thing it ever takes away is the sprint). The keys an `effect` may carry are listed in `Shop.EFFECT_KINDS`:
   `speed`, `scramble`, `steady` (read by `InputHandler` via `movementModifier()`),
@@ -214,7 +215,8 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
   — the wallet is never changed by loading.
   `used` counts consumption and feeds two achievements in
   `AchievementManager.consumptionProgress()`: **Taste Tester** (use every
-  consumable: 15 of them since the bowls of ramen, issue #367, which need Sapporo, Asahikawa and Fukuoka) and **Regular Customer** (25 uses), both listed in the Achievements
+  consumable: 19 of them since the bowls of ramen, issue #367, which need Sapporo, Asahikawa and Fukuoka, and
+  Tanukikoji's tonic and three sweets, issue #371) and **Regular Customer** (25 uses), both listed in the Achievements
   overlay.
 - Test hook: `scene.shop.clockOffset` (ms) fast-forwards the shop's clock so a
   test can expire a buff without waiting.
@@ -362,9 +364,10 @@ draws the meter and pays the rewards; tests are `tools/tests/energy.test.js`.
   | a bowl of ramen (all three) | 100 | | | |
   | Nikuman, Karaage | 60 | | Zone Energy | 30 |
   | a grilled fish | 50 | | Canned Coffee, Ramune | 20 |
-  | Onigiri | 45 | | Green Tea | 15 |
+  | Onigiri, Butter Sand | 45 | | Green Tea, Ukon Tonic | 15 |
   | Melon Pan | 40 | | Vodka Redbull | 10 |
-  | Edamame | 30 | | Highball, Nama Beer | 5 |
+  | Shiroi Biscuit | 35 | | Highball, Nama Beer | 5 |
+  | Edamame, Melon Jelly | 30 | | | |
 
   An item in a config catalogue with no `energy` gets `Energy.DEFAULTS[category]`. Gear gives none.
   Buying does not fill the meter; eating does (so SHIFT+ENTER "buy & use now" is the quick way).

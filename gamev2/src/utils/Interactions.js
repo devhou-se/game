@@ -26,6 +26,7 @@ const Interactions = {
         { kind: 'drinks', group: 'shop', pattern: /^(office-(shelf-drinks|shelf-glass|fridge|freezer)|konbini-coffee)/, footprint: true, room: 'konbini' },
         { kind: 'snacks', group: 'shop', pattern: /^(office-shelf-snacks|konbini-(chiller|gondola-(snacks|noodles|bread)))/, footprint: true, room: 'konbini' },
         { kind: 'venue', group: 'shop', pattern: /^(office-counter2|izakaya-in-bar)/, footprint: true, room: 'venue' },
+        { kind: 'venue', group: 'shop', pattern: /^(omiyage|drugstore)-in-counter/, footprint: true, room: 'venue' },
         { kind: 'water', group: 'water', pattern: /^(office-watercooler|konbini-water)/, footprint: true, room: 'konbini' },
         // inside a shrine's worship hall (tools/generate_shrines.py; src/ShrineVisit.js)
         { kind: 'offering', group: 'shrine', pattern: /^shrine-in-saisen/, footprint: true },
@@ -50,6 +51,13 @@ const Interactions = {
         { kind: 'stove', group: 'flavour', pattern: /^home-stove/, footprint: true, say: 'the stove ticks. the kettle on it is nearly boiling' },
         { kind: 'television', group: 'flavour', pattern: /^home-tv/, footprint: true, say: 'the weather: snow in the north, and more tomorrow' },
         { kind: 'bookshelf', group: 'flavour', pattern: /^home-bookshelf/, footprint: true, say: 'paperbacks, a road atlas, and manga read to pieces' },
+        // Tanukikoji's souvenir shop and drugstore (issue #371)
+        { kind: 'omiyage-sign', group: 'flavour', pattern: /^omiyage-in-sign/, footprint: true, say: 'hokkaido omiyage: one box for the office, one for the neighbours, one for the train' },
+        { kind: 'omiyage-rack', group: 'flavour', pattern: /^omiyage-in-rack/, footprint: true, say: 'every box says hokkaido only. so does every box in every shop in hokkaido' },
+        { kind: 'omiyage-boxes', group: 'flavour', pattern: /^omiyage-in-(crates|boxes)/, footprint: true, say: 'boxes packed for the flight home. somebody has drawn a bear on the top one' },
+        { kind: 'tonics', group: 'flavour', pattern: /^drugstore-in-shelf-drinks/, footprint: true, say: 'small brown bottles, each promising to fix a different part of tomorrow morning' },
+        { kind: 'first-aid', group: 'flavour', pattern: /^drugstore-in-shelf-aid/, footprint: true, say: 'plasters, eye drops, heat packs for your pockets. sapporo in february, sorted' },
+        { kind: 'sale-basket', group: 'flavour', pattern: /^drugstore-in-basket/, footprint: true, say: 'the sale basket. everything in it is 10% off something' },
         // a tower's lobby (issue #216, the same generator): the directory board says a line...
         { kind: 'directory', group: 'flavour', pattern: /^lobby-directory/, footprint: true, say: 'engineering is hiring, the directory says. ask at the desk' },
         // ...and the reception desk and the lifts are the job (issue #226; src/Career.js): the desk

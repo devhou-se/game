@@ -965,10 +965,13 @@ Shop.VENUES = {
     // Odori Park's hot-drinks tent (issue #219): the two warm ones off the machine's list
     stall:   { title: 'HOT DRINKS',      sells: i => i.id === 'canned-coffee' || i.id === 'green-tea' },
     // Tanukikoji's three shops (issue #219; a Shop<Town><n> room's `shopMenu`, tools/generate_houses.py
-    // --shops): a short list each off the existing catalogue, over the counter; no stamp, no fish bought
+    // --shops): a short list each, over the counter; no stamp, no fish bought. The souvenir shop and the
+    // drugstore have stock of their own (issue #371): `omiyage` is Hokkaido's sweets, and the drugstore adds
+    // a tonic. `souvenirs` is the other towns' souvenir shops' (Asahikawa's woodcraft, Karuizawa's jam).
     souvenirs: { title: 'OMIYAGE',    sells: i => ['melon-pan', 'ramune', 'green-tea'].includes(i.id) },
+    omiyage:   { title: 'SAPPORO OMIYAGE', sells: i => i.where === 'omiyage' },
     crab:      { title: 'CRAB SHOP',  sells: i => ['onigiri', 'nikuman'].includes(i.id) },
-    drugstore: { title: 'DRUGSTORE',  sells: i => ['zone-energy', 'canned-coffee', 'green-tea'].includes(i.id) },
+    drugstore: { title: 'DRUGSTORE',  sells: i => i.where === 'drugstore' || ['zone-energy', 'canned-coffee', 'green-tea'].includes(i.id) },
     // an underground arcade's three counters (tools/generate_chikagai.py): short lists off the catalogue; no stamp, no fish bought
     bakery:   { title: 'BAKERY',    sells: i => ['melon-pan', 'nikuman', 'canned-coffee'].includes(i.id) },
     kissa:    { title: 'KISSATEN',  sells: i => ['canned-coffee', 'green-tea', 'melon-pan'].includes(i.id) },
@@ -1055,6 +1058,9 @@ Shop.DEFAULT_ITEMS = [
     { id: 'canned-coffee', name: 'Canned Coffee', price: 220, where: 'vending', category: 'drink', energy: 20,
       icon: { shape: 'can-short', colors: { a: '#8a5630', b: '#5c371d', c: '#f1dfb0', d: '#8a5630' } },
       desc: 'the long haul: speed +30% and 5s more on the work clock, for 90s.', effect: { speed: 1.3, secs: 90, focus: 5 } },
+    { id: 'ukon-tonic',    name: 'Ukon Tonic',    price: 350, where: 'drugstore', category: 'drink', energy: 15,
+      icon: { shape: 'tonic', colors: { a: '#8a5630', b: '#5c371d', c: '#f1dfb0', d: '#e2b23a' } },
+      desc: 'turmeric, for the liver: nomikai showdown winnings +30%. 3 min.', effect: { prizeBonus: 1.3, secs: 180 } },
     { id: 'ramune',        name: 'Ramune',        price: 240, where: 'counter', category: 'drink', energy: 20,
       icon: { shape: 'ramune', colors: { a: '#9fe3f2', b: '#5fb5cc', c: '#2a7fd0', d: '#ffffff' } },
       desc: 'steady hands: fishing strike window +80% for 2 min.', effect: { fishWindow: 1.8, secs: 120 } },
@@ -1080,6 +1086,16 @@ Shop.DEFAULT_ITEMS = [
     { id: 'karaage',       name: 'Karaage',       price: 450, where: 'izakaya', category: 'food', energy: 60,
       icon: { shape: 'nuggets', colors: { a: '#c9772e', b: '#8f4d1a', c: '#eaa85a' } },
       desc: 'fried courage: nomikai showdown winnings +50% for 3 min.', effect: { prizeBonus: 1.5, secs: 180 } },
+    // Tanukikoji's souvenir shop (issue #371): Hokkaido's sweets, sold nowhere else
+    { id: 'shiroi-biscuit', name: 'Shiroi Biscuit', price: 360, where: 'omiyage', category: 'food', energy: 35,
+      icon: { shape: 'biscuit', colors: { a: '#e3b877', b: '#b5802c', c: '#f6dca6' } },
+      desc: 'omiyage for the office: 8s more on the work clock. 3 min.', effect: { focus: 8, secs: 180 } },
+    { id: 'butter-sand',   name: 'Butter Sand',   price: 380, where: 'omiyage', category: 'food', energy: 45,
+      icon: { shape: 'box', colors: { a: '#c8402f', b: '#8f2a20', c: '#e9c46a' } },
+      desc: 'raisins and butter cream: speed +10% for 4 min, over any drink.', effect: { speed: 1.1, secs: 240 } },
+    { id: 'melon-jelly',   name: 'Melon Jelly',   price: 420, where: 'omiyage', category: 'food', energy: 30,
+      icon: { shape: 'jelly', colors: { a: '#f2a24a', b: '#cf7a2a', c: '#f3f7e6', d: '#5f9a35' } },
+      desc: 'yubari melon: no old boots, triple the rare fish. 90s.', effect: { fishLuck: 3, secs: 90 } },
     // --- gear ---
     { id: 'fishing-rod',   name: 'Fishing Rod',   price: 1200, where: 'counter', category: 'gear',
       icon: { shape: 'rod', colors: { a: '#c98f4a', b: '#7a4a22', d: '#e23a3a' } },
