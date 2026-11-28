@@ -14,8 +14,16 @@ Sendai's look is the Date clan's: BLACK LACQUER AND GOLD under verdigris copper
 and thatch, on cut grey stone. Nothing here is Kanazawa's white plaster, ochre
 earth, straw mats or dark-red lattice.
 
+The station front, the deck, the arcade's gate, roof and two shops and the
+tanabata poles are redrawn in the house look (#336, part of #288): the
+GuttyKreum sheets' own colours only (their SA_ palette), rectangles and
+pixels, dark glass with a slanted glare where they were lit yellow (their
+glow spots light them at night), roofs seen from above on the station and
+the shops, ground shade laid after the outline.
+
 Station front
-  sendai-station-front_0_0     9x5  the long cream station: arched windows, a
+  sendai-station-front_0_0     9x5  the long pale-tile station under flat roofs
+                                    seen from above: arched windows, a
                                     stained-glass window over the doors (the
                                     meeting spot), the deck's rail along it
   sendai-deck-span_0_0         3x3  the elevated pedestrian deck, east-west: its
@@ -93,14 +101,14 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from generate_hokkaido import (rgb, canvas, outline, CLEAR, INK, NAVY,                     # noqa: E402
-                               RED, RED_HI, RED_LO, RED_DK, CREAM, CREAM_LO, CREAM_DK,
+                               RED, RED_LO, RED_DK, CREAM, CREAM_LO, CREAM_DK,
                                WHITE, GLASS, GLASS_HI, GLASS_DK,
                                WOOD, WOOD_LO, WOOD_DK, STONE, STONE_LO, STONE_DK,
-                               GREEN, GREEN_LO, GREEN_HI, GOLD, AMBER)
+                               GREEN_LO, GREEN_HI, GOLD, AMBER)
 from generate_sendai_art import (blob, trunk, rock, SLATE, SLATE_HI, SLATE_LO, PINE, PINE_HI, PINE_LO,   # noqa: E402
                                  PINE_DK, BARK, BARK_LO, LACQUER, LACQUER_HI, LACQUER_LO,
                                  GOLD_HI, GOLD_LO, ROCK, ROCK_HI, ROCK_LO, ROCK_DK,
-                                 BRONZE, BRONZE_HI, BRONZE_LO)
+                                 BRONZE, BRONZE_HI, BRONZE_LO, pane, roof_tile)
 from generate_sapporo_art import brick, glass_door, lantern, BRICK, BRICK_HI, BRICK_LO, BRICK_DK   # noqa: E402
 from generate_kanazawa_art import text, kana, text_w, h3, shade, curve_rows, night, roof, save_png     # noqa: E402
 from generate_sendai_art import foliage, roof_tile, ground_shade, speck, pane as dark_pane                 # noqa: E402
@@ -122,7 +130,6 @@ KEY, KEY_HI, KEY_LO, KEY_DK = rgb('e0a63a'), rgb('f6d66a'), rgb('b8792c'), rgb('
 RUS, RUS_HI, RUS_LO = rgb('d0853a'), rgb('eeb054'), rgb('a05c2a')                             # and in russet
 MAP, MAP_HI, MAP_LO, MAP_DK = rgb('c23a3c'), rgb('e8684a'), rgb('8e2a36'), rgb('641f2e')     # maple red
 ZBARK, ZBARK_HI, ZBARK_LO = rgb('8a8078'), rgb('ada39a'), rgb('5f5753')                       # keyaki's grey bark
-STN, STN_HI, STN_LO, STN_DK = rgb('ead9a8'), rgb('f8eecb'), rgb('cdb77f'), rgb('a38c5c')     # the station's tile
 UMBER, UMBER_LO = rgb('6e4a3a'), rgb('4c332c')
 ZUN, ZUN_HI, ZUN_LO, ZUN_DK = rgb('bcd3ac'), rgb('dde9d0'), rgb('95b189'), rgb('5f8763')     # zunda green
 CU, CU_HI, CU_LO, CU_DK = rgb('c9793f'), rgb('f4bd7c'), rgb('96502e'), rgb('63351f')         # polished copper
@@ -364,202 +371,393 @@ def arch_window(d, x, y0, y1, w, glass=GLASS, hi=GLASS_HI, frame=UMBER, bars=Tru
             d.line([(x + 1, y), (x + w - 1, y)], fill=frame)
 
 
-def kusudama(d, cx, y, cols, r=7, length=44, n=7):
-    """A tanabata decoration: a paper flower ball and its fall of streamers
-    (cols: ball, ball lit, ball shade, then the streamer colours)."""
-    ball, hi, lo = cols[0], cols[1], cols[2]
-    strips = cols[3:]
-    top = y + 2 * r - 1
-    w = 2
-    x0 = cx - (n * (w + 1) - 1) // 2
-    for i in range(n):                                            # the streamers: long paper strips
-        x = x0 + i * (w + 1)
-        ln = length - ((i * 5 + 2) % 7) - abs(i - n // 2)
-        c = strips[i % len(strips)]
-        for yy in range(top, top + ln):
-            d.line([(x, yy), (x + w, yy)], fill=c)                # a strip and its neighbour's edge: no gaps
-            if (yy - top) % 7 == 3 + i % 3:                       # the printed pattern on the paper
-                d.point((x + (yy // 7) % 2, yy), fill=WHITE)
-        d.point((x, top + ln), fill=c)
-    d.rectangle([cx - r + 2, top - 1, cx + r - 2, top + 1], fill=lo)          # the hoop the strips hang from
-    d.ellipse([cx - r, y, cx + r, y + 2 * r], fill=ball)
-    d.chord([cx - r, y, cx + r, y + 2 * r], 20, 160, fill=lo)
-    for k in range(8):                                            # folded paper flowers
-        a = math.radians(k * 45 + 20)
-        px, py = cx + round((r - 3) * math.cos(a)), y + r + round((r - 3) * math.sin(a))
-        d.point((px, py), fill=hi); d.point((px + 1, py), fill=WHITE if k % 2 else hi)
-    d.rectangle([cx - 1, y + r - 1, cx + 1, y + r + 1], fill=hi)
-    d.point((cx - r + 2, y + 2), fill=WHITE)
-
-
 # ==============================================================================
 # Station front
 # ==============================================================================
-STAINED = (rgb('3f6fd0'), rgb('e0503c'), rgb('f2c12e'), rgb('3fa46a'), rgb('8a4fc0'), rgb('f08a3c'),
-           rgb('63c5e8'), rgb('f4f1e4'))
+# ---- station, deck and arcade in the house look (#336) ----
+# The fourteen station, deck, arcade and tanabata pieces are drawn in the GuttyKreum house look (#288): only
+# the sheets' colours, rectangles and pixels, an ink silhouette, light from the upper left, dark glass with a
+# slanted glare where the old art was lit yellow. The module's own GLASS, GOLD, STONE and the rest are the
+# old colours the other sprites still use, so these carry their own SA_ names.
+SA_INK, SA_NAVY = rgb('0a1627'), rgb('172459')
+SA_WHITE, SA_STEEL_HI, SA_STEEL = rgb('fafcfd'), rgb('dae2e4'), rgb('a4b0b5')
+SA_STEEL_LO, SA_STEEL_DK, SA_STEEL_DEEP = rgb('848295'), rgb('575f79'), rgb('47485d')
+SA_TILE_HI, SA_TILE, SA_TILE_LO, SA_TILE_DK = rgb('ffe2e0'), rgb('e4cecc'), rgb('be9e8c'), rgb('8e7366')
+SA_GLASS, SA_GLASS_LO, SA_GLARE = rgb('2c2d51'), rgb('2a3151'), rgb('4b6396')
+SA_SLATE, SA_SLATE_LO = rgb('5b6c79'), rgb('2e4040')
+SA_KAWARA_HI = rgb('434857')
+SA_PAVE_HI, SA_PAVE, SA_PAVE_J = rgb('d2d2d2'), rgb('bebaba'), rgb('aaaaaa')
+SA_GOLD_HI, SA_GOLD, SA_GOLD_LO = rgb('f3d890'), rgb('c6a663'), rgb('a7843b')
+SA_RED_HI, SA_RED, SA_RED_LO = rgb('d16b56'), rgb('aa4d31'), rgb('8a3a22')
+SA_BLUE_DK, SA_BLUE, SA_BLUE_HI = rgb('314b8e'), rgb('425faa'), rgb('5a86de')
+SA_BLUE_PALE, SA_BLUE_ICE = rgb('7db9fa'), rgb('bbe9ff')
+SA_MOSS_HI, SA_MOSS, SA_MOSS_LO, SA_MOSS_DK = rgb('93c297'), rgb('6c8e7f'), rgb('506b6b'), rgb('395050')
+SA_WOOD_HI, SA_WOOD, SA_WOOD_LO = rgb('a68777'), rgb('7f513b'), rgb('594b45')
+SA_IND_HI, SA_IND, SA_IND_LO = rgb('444679'), rgb('3c396d'), rgb('2e2f54')
+SA_BAM_HI, SA_BAM, SA_BAM_LO, SA_BAM_DK = rgb('b0c276'), rgb('83af6f'), rgb('678e57'), rgb('506d33')
+SA_PINK, SA_PINK_LO, SA_PINK_DK = rgb('ff9b92'), rgb('bb6479'), rgb('83374f')
+SA_SKIN = rgb('ffd4b9')
+SA_SHADE = rgb('2a3151')                 # only ever translucent: the shade on the ground
+SA_KUSU_PINK = ((SA_TILE_HI, SA_PINK, SA_PINK_LO, SA_PINK_DK),
+                ((SA_PINK, SA_PINK_LO), (SA_GOLD, SA_GOLD_LO), (SA_TILE_HI, SA_PINK), (SA_RED_HI, SA_RED)))
+SA_KUSU_BLUE = ((SA_BLUE_ICE, SA_BLUE_PALE, SA_BLUE_HI, SA_BLUE),
+                ((SA_BLUE_PALE, SA_BLUE_HI), (SA_WHITE, SA_STEEL), (SA_BLUE_HI, SA_BLUE), (SA_BLUE_ICE, SA_BLUE_PALE)))
+SA_KUSU_MOSS = ((SA_BAM_HI, SA_MOSS_HI, SA_MOSS, SA_MOSS_LO),
+                ((SA_MOSS_HI, SA_MOSS), (SA_GOLD, SA_GOLD_LO), (SA_WHITE, SA_STEEL), (SA_MOSS, SA_MOSS_LO)))
+SA_HILL = (0, 1, 2, 3, 4, 5, 5, 6, 6, 6, 5, 5, 4, 3, 2, 1, 0, -1, -2, -3, -3, -4, -4, -4, -3, -3, -2, -1)
+SA_WAVE = (0, 0, 1, 1, 2, 2, 1, 1, 0, 0, -1, -1, -2, -2, -1, -1)
+SA_RING = ['..###..', '.#...#.', '#.....#', '#.....#', '#.....#', '.#...#.', '..###..']
+SA_CAKE = ['..###.....', '.#######..', '##########', '.#######..', '..###.....']      # a bamboo leaf
+SA_LEAF = ['...##...', '..####..', '.######.', '########', '.######.', '..####..', '...##...']
 
 
-def stained_glass(d, x0, y0, x1, y1):
-    """The meeting spot: a wide leaded window in a few big fields of strong
-    colour - a sun in its ring over a blue sky, green hills, a river at the
-    foot - with heavy leading between the fields and three stout mullions."""
-    d.rectangle([x0, y0, x1, y1], fill=SOOT)
+def sa_face(d, x0, y0, x1, y1, base, hi=None, lo=None):
+    """A lit block: base, its west column hi, its east column lo."""
+    d.rectangle([x0, y0, x1, y1], fill=base)
+    if hi:
+        d.rectangle([x0, y0, x0, y1], fill=hi)
+    if lo:
+        d.rectangle([x1, y0, x1, y1], fill=lo)
+
+
+def sa_seg(x0, y0, x1, y1):
+    """The cells of a stepped line from (x0, y0) to (x1, y1), whole numbers only."""
+    dx, dy = x1 - x0, y1 - y0
+    n = max(abs(dx), abs(dy), 1)
+    return [(x0 + (dx * 2 * k + n) // (2 * n), y0 + (dy * 2 * k + n) // (2 * n)) for k in range(n + 1)]
+
+
+def sa_cast(im, rects, checker=()):
+    """Shade on the ground, laid after the outline on pixels still clear: (x0, y0, x1, y1, alpha) each;
+    a checker rect shades every other pixel."""
+    px = im.load()
+    for boxes, odd in ((rects, False), (checker, True)):
+        for x0, y0, x1, y1, a in boxes:
+            for y in range(max(0, y0), min(im.height - 1, y1) + 1):
+                for x in range(max(0, x0), min(im.width - 1, x1) + 1):
+                    if px[x, y][3] == 0 and not (odd and (x + y) % 2):
+                        px[x, y] = SA_SHADE[:3] + (a,)
+
+
+def sa_label(d, s, x, y, fill, shadow, scale=2):
+    """Lettering lighter than its ground, with a shadow one pixel down and right."""
+    text(d, s, x + 1, y + 1, shadow, scale=scale)
+    text(d, s, x, y, fill, scale=scale)
+
+
+def sa_kawara(d, x0, y0, x1, y1):
+    """The pack's roof tiles, by pixel, their courses counted from y0."""
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            d.point((x, y), fill=roof_tile(x, y - y0))
+
+
+def sa_flat_roof(d, x0, y0, x1, y1):
+    """A flat roof seen from above: slate in a steel coping, edged in navy, the coping's shade on the slate."""
+    d.rectangle([x0, y0, x1, y1], fill=SA_NAVY)
+    d.rectangle([x0 + 1, y0 + 1, x1 - 1, y1 - 1], fill=SA_STEEL)
+    d.rectangle([x0 + 1, y0 + 1, x1 - 1, y0 + 1], fill=SA_STEEL_HI)
+    d.rectangle([x0 + 1, y0 + 1, x0 + 1, y1 - 1], fill=SA_STEEL_HI)
+    d.rectangle([x0 + 1, y1 - 1, x1 - 1, y1 - 1], fill=SA_STEEL_LO)
+    a, b = x0 + 3, y0 + 3
+    for y in range(b, y1 - 2):
+        for x in range(a, x1 - 2):
+            joint = (y - b) % 9 == 8 or (x - a + ((y - b) // 9) * 7) % 14 == 13
+            d.point((x, y), fill=SA_SLATE_LO if joint or x == a or y == b else SA_SLATE)
+
+
+def sa_roof_unit(d, x, y):
+    """Roof plant, 14 x 8, casting its shade down and east."""
+    d.rectangle([x + 2, y + 2, x + 15, y + 9], fill=SA_SLATE_LO)
+    d.rectangle([x, y, x + 13, y + 7], fill=SA_STEEL_LO)
+    d.rectangle([x + 1, y + 1, x + 12, y + 6], fill=SA_STEEL)
+    d.rectangle([x + 1, y + 1, x + 12, y + 1], fill=SA_STEEL_HI)
+    d.rectangle([x + 3, y + 3, x + 8, y + 5], fill=SA_STEEL_DEEP)
+    for yy in (y + 3, y + 5):
+        d.rectangle([x + 10, yy, x + 11, yy], fill=SA_STEEL_DEEP)
+
+
+def sa_arch(d, x, y0, y1):
+    """A tall round-headed window, 11 wide: dark glass in a tile frame, a mullion and transoms."""
+    for k, inset in enumerate((3, 2, 1)):
+        d.rectangle([x + inset, y0 + k, x + 10 - inset, y0 + k], fill=SA_TILE_DK)
+    d.rectangle([x, y0 + 3, x + 10, y1], fill=SA_TILE_DK)
+    pane(d, x + 1, y0 + 4, x + 9, y1 - 1)
+    d.rectangle([x + 3, y0 + 1, x + 7, y0 + 1], fill=SA_GLASS_LO)
+    d.rectangle([x + 2, y0 + 2, x + 8, y0 + 3], fill=SA_GLASS_LO)
+    d.rectangle([x + 5, y0 + 1, x + 5, y1 - 1], fill=SA_TILE_DK)
+    for y in range(y0 + 13, y1 - 1, 13):
+        d.rectangle([x + 1, y, x + 9, y], fill=SA_TILE_DK)
+
+
+def sa_stained(d, x0, y0, x1, y1):
+    """The meeting spot: a sun in its ring over a sky, hills and a river, in dark pack tones leaded in ink."""
+    d.rectangle([x0, y0, x1, y1], fill=SA_INK)
     cx, cy = (x0 + x1) // 2, y1 - 22
 
     def field(x, y):
-        if y > y1 - 9 + round(2 * math.sin((x - x0) / 9.0)):
+        if y > y1 - 9 + SA_WAVE[(x - x0) // 3 % 16]:
             return 4                                              # the river
-        if y > y1 - 19 - round(6 * math.sin((x - x0) / 13.0 + 0.6)):
-            return 3                                              # green hills
-        r = math.hypot(x - cx, (y - cy) * 1.1)
-        return 2 if r < 15 else (1 if r < 22 else 0)              # the sun, its ring, the sky
+        if y > y1 - 19 - SA_HILL[(x - x0) // 3 % 28]:
+            return 3                                              # the hills
+        r2 = 100 * (x - cx) ** 2 + 121 * (y - cy) ** 2
+        return 2 if r2 < 22500 else (1 if r2 < 48400 else 0)      # the sun, its ring, the sky
 
-    cols = ((rgb('3f6fd0'), rgb('5584e2')), (rgb('f08a3c'), rgb('f39a4c')), (rgb('f9cf3e'), rgb('fbdc62')),
-            (rgb('3fa46a'), rgb('2f8f5a')), (rgb('63c5e8'), rgb('7fd4f0')))
-    w = x1 - x0
-    bars = [x0 + round(w * k / 4) for k in (1, 2, 3)]
+    tones = ((SA_BLUE_DK, SA_BLUE), (SA_RED, SA_RED_HI), (SA_GOLD_LO, SA_GOLD), (SA_MOSS_LO, SA_MOSS),
+             (SA_BLUE, SA_BLUE_HI))
+    bars = set()
+    for k in (1, 2, 3):
+        b = x0 + (x1 - x0) * k // 4
+        bars |= {b, b + 1}
     for y in range(y0 + 2, y1 - 1):
         for x in range(x0 + 2, x1 - 1):
             f = field(x, y)
-            lead = any(abs(x - b) < 1.5 for b in bars) or any(
-                field(x + dx, y + dy) != f for dx, dy in ((1, 0), (0, 1), (2, 0), (0, 2)))
-            pane = sum(x > b for b in bars)
-            d.point((x, y), fill=SOOT if lead else cols[f][pane % 2])
-    for x, y in ((x0 + 6, y0 + 5), (x0 + 7, y0 + 6), (bars[1] + 5, y0 + 5), (bars[2] + 6, y0 + 7)):
-        d.point((x, y), fill=WHITE)                               # the daylight coming through
+            if x in bars or field(x + 1, y) != f or field(x, y + 1) != f:
+                continue                                          # the leading stays ink
+            d.point((x, y), fill=tones[f][1 if (x + y) % 13 == 0 else 0])
+    for y in (y0 + 2, y0 + 3):
+        for x in range(x0 + 2, x1 - 1):
+            if x not in bars:
+                d.point((x, y), fill=SA_GLASS_LO)
 
 
-# ---- the pedestrian deck: one rail, slab and paving for the station and every piece ----
-DECK_GLASS, DECK_GLASS_HI, SOFFIT = rgb('9cc4ea'), rgb('e6f0fa'), rgb('3a3c52')
-DPAVE, DPAVE_J, DPAVE_HI = rgb('cfc6b8'), rgb('b3a999'), rgb('ddd6ca')
-TREAD = rgb('d6d9de')
-
-
-def deck_px(x, y):
+# the pedestrian deck: one rail, slab and paving for the station and every piece
+def sa_deck_px(x, y):
     """The deck's paving seen from above (period 8 both ways, so pieces join)."""
     if y % 8 == 0 or (x + (y // 8) * 4) % 8 == 0:
-        return DPAVE_J
-    return DPAVE_HI if h3(x % 32, y % 32, 4) < 8 else DPAVE
+        return SA_PAVE_J
+    return SA_PAVE_HI if h3(x % 32, y % 32, 4) < 8 else SA_PAVE
 
 
-def deck_paving(d, x0, y0, x1, y1, strip=None):
+def sa_paving(d, x0, y0, x1, y1, strip=None):
     for y in range(y0, y1 + 1):
         for x in range(x0, x1 + 1):
-            d.point((x, y), fill=deck_px(x, y))
+            d.point((x, y), fill=sa_deck_px(x, y))
     if strip is not None:                                         # the tactile strip along it
         for x in range(x0, x1 + 1):
             if x % 16 < 10:
-                d.line([(x, strip), (x, strip + 2)], fill=AMBER)
-                d.point((x, strip + 3), fill=rgb('c8982c'))
+                d.rectangle([x, strip, x, strip + 2], fill=SA_GOLD)
+                d.point((x, strip + 3), fill=SA_GOLD_LO)
 
 
-def deck_rail(d, x0, x1, y):
-    """The deck's glass rail seen from the south: 6px, its top at y, posts
-    every 8px. It stands on the slab at y + 6."""
-    d.rectangle([x0, y + 1, x1, y + 5], fill=DECK_GLASS)
-    d.line([(x0, y), (x1, y)], fill=STONE_DK)
+def sa_rail(d, x0, x1, y):
+    """The deck's glass rail seen from the south: 6px, its top at y, posts every 8px, a slanted glare."""
+    d.rectangle([x0, y, x1, y], fill=SA_STEEL_HI)
+    d.rectangle([x0, y + 1, x1, y + 5], fill=SA_GLASS)
+    d.rectangle([x0, y + 1, x1, y + 1], fill=SA_GLASS_LO)
     for x in range(x0, x1 + 1):
         if x % 8 == 0:
-            d.line([(x, y), (x, y + 5)], fill=STONE_DK)
-        elif x % 8 == 3:
-            d.point((x, y + 2), fill=WHITE)
+            d.rectangle([x, y + 1, x, y + 5], fill=SA_STEEL_LO)
+        elif x % 8 in (3, 4, 5):
+            d.point((x, y + 7 - x % 8), fill=SA_GLARE)
 
 
-def deck_back_rail(d, x0, x1, y):
+def sa_back_rail(d, x0, x1, y):
     """The far rail, over the paving's north edge: 4px."""
-    d.rectangle([x0, y + 1, x1, y + 3], fill=DECK_GLASS)
-    d.line([(x0, y), (x1, y)], fill=STONE_DK)
+    d.rectangle([x0, y, x1, y], fill=SA_STEEL_HI)
+    d.rectangle([x0, y + 1, x1, y + 3], fill=SA_GLASS)
+    d.rectangle([x0, y + 1, x1, y + 1], fill=SA_GLASS_LO)
     for x in range(x0, x1 + 1):
         if x % 8 == 0:
-            d.line([(x, y), (x, y + 3)], fill=STONE_DK)
+            d.rectangle([x, y + 1, x, y + 3], fill=SA_STEEL_LO)
+        elif x % 8 in (4, 5):
+            d.point((x, y + 7 - x % 8), fill=SA_GLARE)
 
 
-def deck_slab(d, x0, x1, y):
+def sa_slab(d, x0, x1, y):
     """The slab's south edge (7px) and the soffit under it (4px)."""
-    d.rectangle([x0, y, x1, y + 4], fill=STONE)
-    d.line([(x0, y), (x1, y)], fill=WHITE)
-    d.rectangle([x0, y + 5, x1, y + 6], fill=STONE_LO)
-    d.rectangle([x0, y + 7, x1, y + 10], fill=SOFFIT)
+    d.rectangle([x0, y, x1, y + 4], fill=SA_STEEL)
+    d.rectangle([x0, y, x1, y], fill=SA_STEEL_HI)
+    d.rectangle([x0, y + 5, x1, y + 6], fill=SA_STEEL_LO)
+    d.rectangle([x0, y + 7, x1, y + 10], fill=SA_STEEL_DEEP)
 
 
-def deck_pier(d, cx, y0, y1):
-    """A pair of round concrete columns under a cross head."""
-    d.rectangle([cx - 14, y0, cx + 13, y0 + 5], fill=STONE_LO)
-    d.line([(cx - 14, y0), (cx + 13, y0)], fill=STONE); d.line([(cx - 14, y0 + 5), (cx + 13, y0 + 5)], fill=STONE_DK)
+def sa_pier(d, cx, y0, y1):
+    """A pair of concrete columns under a cross head."""
+    d.rectangle([cx - 14, y0, cx + 13, y0 + 5], fill=SA_STEEL_LO)
+    d.rectangle([cx - 14, y0, cx + 13, y0], fill=SA_STEEL)
+    d.rectangle([cx - 14, y0 + 5, cx + 13, y0 + 5], fill=SA_STEEL_DK)
     for x in (cx - 11, cx + 4):
-        bar(d, x, y0 + 6, x + 6, y1 - 3, STONE, WHITE, STONE_LO)
-        d.line([(x + 5, y0 + 6), (x + 5, y1 - 3)], fill=STONE_LO)
-        d.line([(x + 1, y0 + 6), (x + 1, y0 + 8)], fill=STONE_LO)                # the head's shadow on it
-        d.rectangle([x - 2, y1 - 3, x + 8, y1], fill=STONE_LO)
-        d.line([(x - 2, y1 - 3), (x + 8, y1 - 3)], fill=STONE)
+        sa_face(d, x, y0 + 6, x + 6, y1 - 3, SA_STEEL, SA_STEEL_HI, SA_STEEL_LO)
+        d.rectangle([x + 5, y0 + 6, x + 5, y1 - 3], fill=SA_STEEL_LO)
+        d.rectangle([x, y0 + 6, x + 6, y0 + 7], fill=SA_STEEL_LO)              # the head's shadow on it
+        d.rectangle([x - 2, y1 - 3, x + 8, y1], fill=SA_STEEL_LO)
+        d.rectangle([x - 2, y1 - 3, x + 8, y1 - 3], fill=SA_STEEL)
 
 
-def deck_shade(x0, x1):
-    """The dark under a length of deck: deepest up under the slab, then the
-    deck's own shadow lying on the ground as far as its south edge."""
-    return [(x0, 51, x1, 58, 150), (x0, 59, x1, 93, 100), (x0, 94, x1, 95, 45)]
+def sa_rail_above(d, x, y0, y1, west):
+    """A side rail seen from above, 3 columns, a post across it every 8 rows."""
+    for k, c in enumerate((SA_STEEL_DK, SA_STEEL_HI, SA_STEEL_LO) if west else (SA_STEEL, SA_STEEL_HI, SA_STEEL_DK)):
+        d.rectangle([x + k, y0, x + k, y1], fill=c)
+    for y in range(y0, y1 + 1):
+        if y % 8 == 0:
+            d.rectangle([x, y, x + 2, y], fill=SA_STEEL_DK)
+
+
+def sa_deck_shade(im, x0, x1):
+    """The dark under a length of deck: deepest up under the slab, then its shadow on the ground."""
+    sa_cast(im, [(x0, 51, x1, 58, 140), (x0, 59, x1, 93, 90)], [(x0, 94, x1, 95, 90)])
+
+
+def sa_kusudama(d, cx, y, cols, r=7, length=44, n=7):
+    """A tanabata decoration: a paper flower ball on a hoop and its fall of folded paper strips.
+    cols = ((hi, base, lo, line), strips), strips pairs of (paper, fold)."""
+    (hi, base, lo, line), strips = cols
+    top = y + 2 * r - 1
+    x0 = cx - (n * 3 - 1) // 2
+    for i in range(n):                                            # the streamers
+        x = x0 + i * 3
+        ln = length - ((i * 5 + 2) % 7) - abs(i - n // 2)
+        paper, fold = strips[i % len(strips)]
+        d.rectangle([x, top, x + 1, top + ln], fill=paper)
+        d.rectangle([x + 2, top, x + 2, top + ln - 1], fill=fold)
+        for yy in range(top + 3 + i % 3, top + ln, 7):            # the printed pattern on the paper
+            d.point((x + (yy // 7) % 2, yy), fill=fold)
+    d.rectangle([cx - r + 2, top - 1, cx + r - 2, top + 1], fill=line)        # the hoop the strips hang from
+    for dy in range(-r, r + 1):                                   # the ball, lit from the upper left
+        half = math.isqrt(r * r + r - dy * dy)
+        for dx in range(-half, half + 1):
+            t = dx + dy
+            c = hi if t < -r + 2 else (lo if t > r - 3 else base)
+            if (2 * dx + 3 * dy) % 5 == 0 and abs(t) < r:         # the folded paper flowers
+                c = hi if c == base else (base if c == hi else c)
+            d.point((cx + dx, y + r + dy), fill=c)
+
+
+def sa_doll(d, x, y, band, s=1, body=SA_TILE, body_lo=SA_TILE_LO, ink=False):
+    """A kokeshi doll: a round head with a black fringe on a plain turned body, banded in colour.
+    6 x 13 at s=1 (x, y its top-left)."""
+    w = 6 * s
+    if ink:
+        d.rectangle([x - 1, y - 1, x + w, y + 5 * s], fill=SA_INK)
+        d.rectangle([x + s - 1, y + 5 * s, x + w - s, y + 13 * s], fill=SA_INK)
+    d.rectangle([x, y + s, x + w - 1, y + 5 * s - 1], fill=SA_SKIN)
+    d.rectangle([x + s, y, x + w - 1 - s, y + s - 1], fill=SA_INK)                     # hair
+    d.rectangle([x, y + s, x + w - 1, y + s], fill=SA_INK)
+    d.rectangle([x + s, y + 3 * s, x + 2 * s - 1, y + 4 * s - 1], fill=SA_INK)         # eyes
+    d.rectangle([x + w - 2 * s, y + 3 * s, x + w - s - 1, y + 4 * s - 1], fill=SA_INK)
+    d.rectangle([x + s, y + 5 * s, x + w - 1 - s, y + 13 * s - 1], fill=body)          # the body
+    d.rectangle([x + w - 1 - s, y + 5 * s, x + w - 1 - s, y + 13 * s - 1], fill=body_lo)
+    for yy in (6, 11):
+        d.rectangle([x + s, y + yy * s, x + w - 1 - s, y + yy * s + s - 1], fill=band)
+    d.rectangle([x + 2 * s, y + 8 * s, x + 3 * s - 1, y + 9 * s - 1], fill=band)       # a painted flower
+    d.rectangle([x + 3 * s, y + 9 * s, x + 4 * s - 1, y + 10 * s - 1], fill=SA_MOSS_LO)
+
+
+def sa_shop_roof(d):
+    """A shop's kawara roof seen from above, over its top rows."""
+    sa_kawara(d, 2, 2, 93, 16)
+    d.rectangle([2, 2, 93, 2], fill=SA_KAWARA_HI)
+
+
+def sa_posts(d, xs, y0):
+    for x in xs:
+        for k, c in enumerate((SA_WOOD_HI, SA_WOOD, SA_WOOD_LO)):
+            d.rectangle([x + k, y0, x + k, 90], fill=c)
+
+
+def sa_foot(d):
+    d.rectangle([3, 90, 92, 94], fill=SA_STEEL)
+    d.rectangle([3, 90, 92, 90], fill=SA_STEEL_HI)
+    d.rectangle([3, 94, 92, 94], fill=SA_STEEL_LO)
+
+
+def sa_door_pair(d, x0, y0, x1, y1, frame):
+    """A pair of glazed doors: a pane each side of the middle column, a handle either side of it."""
+    d.rectangle([x0, y0, x1, y1], fill=frame)
+    mid = (x0 + x1) // 2
+    pane(d, x0 + 1, y0 + 1, mid - 1, y1 - 1)
+    pane(d, mid + 1, y0 + 1, x1 - 1, y1 - 1)
+    for x in (mid - 2, mid + 2):
+        d.point((x, (y0 + y1) // 2), fill=SA_GOLD)
+
+
+def sa_bitmap(d, rows, x, y, fill):
+    for gy, row in enumerate(rows):
+        for gx, ch in enumerate(row):
+            if ch == '#':
+                d.point((x + gx, y + gy), fill=fill)
+
+
+def sa_cake(d, x, y):
+    """A sasa-kamaboko: a bamboo-leaf fish cake, toasted, on a skewer."""
+    sa_bitmap(d, SA_CAKE, x, y, SA_TILE)
+    sa_bitmap(d, [SA_CAKE[3]], x, y + 3, SA_TILE_LO)
+    for p in ((x + 3, y + 2), (x + 5, y + 1), (x + 6, y + 3)):
+        d.point(p, fill=SA_WOOD_HI)
+    d.rectangle([x + 10, y + 2, x + 12, y + 2], fill=SA_WOOD)
 
 
 def station_front():
     im, d = canvas(9, 5)                 # 288 x 160
-    # ---- the long body: cream tile over a recessed ground floor ----------------
-    bar(d, 4, 34, 283, 152, STN)
-    d.rectangle([270, 34, 283, 152], fill=STN_LO)                 # the east return, in shade
-    for y in range(40, 104, 8):                                   # the tile courses
-        d.line([(4, y), (283, y)], fill=STN_LO if y % 16 else STN_DK)
+    # ---- the long body: pale tile, the wings and the raised centre -----------------
+    d.rectangle([4, 36, 91, 97], fill=SA_TILE); d.rectangle([196, 36, 283, 97], fill=SA_TILE)
+    d.rectangle([92, 13, 195, 102], fill=SA_TILE)
+    for y in range(40, 98, 8):                                    # the tile courses
+        d.rectangle([4, y, 283, y], fill=SA_TILE_LO)
+    for y in (16, 24):
+        d.rectangle([92, y, 195, y], fill=SA_TILE_LO)
     for x in range(4, 284, 16):
-        for y in range(34, 104):
+        for y in range(37, 98):
             if (y // 8) % 2 == (x // 16) % 2 and y % 8:
-                d.point((x, y), fill=STN_LO)
-    d.line([(4, 34), (4, 152)], fill=STN_HI); d.line([(5, 34), (5, 152)], fill=STN_HI)
-    # ---- the parapet and the raised centre with the name ------------------------
-    d.rectangle([2, 28, 285, 34], fill=UMBER)
-    d.line([(2, 28), (285, 28)], fill=rgb('93705a')); d.line([(2, 34), (285, 34)], fill=UMBER_LO)
-    bar(d, 92, 8, 195, 30, STN, STN_HI, STN_LO)
-    d.rectangle([90, 4, 197, 9], fill=UMBER); d.line([(90, 4), (197, 4)], fill=rgb('93705a'))
-    d.line([(90, 9), (197, 9)], fill=UMBER_LO)
-    d.rectangle([104, 12, 183, 28], fill=NAVY); d.rectangle([105, 13, 182, 27], fill=rgb('24377a'))
-    d.line([(105, 13), (182, 13)], fill=rgb('3a5fb0'))
-    text(d, 'SENDAI', 144 - (text_w('SENDAI') * 2) // 2, 14, WHITE, scale=2)
-    for x in (20, 60, 228, 262):                                  # roof plant on the wings
-        bar(d, x, 20, x + 14, 27, STONE_LO, STONE, STONE_DK)
-        d.line([(x + 2, 23), (x + 12, 23)], fill=STONE_DK)
-    d.rectangle([44, 14, 45, 27], fill=STONE_DK); d.line([(41, 17), (48, 17)], fill=STONE_DK)
-    # ---- the wings' tall arched windows ------------------------------------------
-    for i, x in enumerate(list(range(12, 92, 16)) + list(range(200, 268, 16))):
-        lit = i in (1, 6)
-        arch_window(d, x, 44, 96, 11, glass=WARM if lit else GLASS, hi=WHITE if lit else GLASS_HI)
-        d.line([(x - 1, 97), (x + 12, 97)], fill=STN_HI)          # the sill
-        d.line([(x - 1, 98), (x + 12, 98)], fill=STN_DK)
-    # ---- the centre: the stained glass in a stone frame ---------------------------
-    bar(d, 98, 36, 189, 102, CREAM, WHITE, CREAM_LO)
-    stained_glass(d, 103, 40, 184, 97)
-    d.line([(98, 102), (189, 102)], fill=CREAM_DK)
-    # ---- the pedestrian deck where it meets the station: a rail, a slab -----------
-    deck_slab(d, 0, 287, 104)                                     # the same rail and slab the deck pieces carry
-    deck_rail(d, 0, 287, 98)
-    # ---- the ground floor under the deck: columns, lit shops, the doors -----------
-    d.rectangle([4, 115, 283, 152], fill=GLASS_DK)
+                d.point((x, y), fill=SA_TILE_LO)
+    d.rectangle([4, 36, 91, 36], fill=SA_TILE_LO); d.rectangle([196, 36, 283, 36], fill=SA_TILE_LO)
+    d.rectangle([4, 37, 5, 97], fill=SA_WHITE); d.rectangle([92, 13, 93, 35], fill=SA_WHITE)
+    d.rectangle([281, 36, 283, 97], fill=SA_TILE_LO); d.rectangle([283, 36, 283, 97], fill=SA_TILE_DK)
+    d.rectangle([194, 13, 195, 35], fill=SA_TILE_LO)
+    # ---- the roofs, seen from above ---------------------------------------------------
+    sa_flat_roof(d, 2, 14, 91, 35); sa_flat_roof(d, 196, 14, 285, 35); sa_flat_roof(d, 90, 2, 197, 12)
+    d.rectangle([199, 17, 203, 32], fill=SA_SLATE_LO)            # the centre's shade on the east roof
+    for x in (18, 58, 222, 258):
+        sa_roof_unit(d, x, 19)
+    # ---- the name board ------------------------------------------------------------------
+    d.rectangle([104, 15, 183, 31], fill=SA_NAVY); d.rectangle([105, 16, 182, 30], fill=SA_BLUE_DK)
+    d.rectangle([105, 16, 182, 16], fill=SA_BLUE)
+    sa_label(d, 'SENDAI', 144 - text_w('SENDAI'), 17, SA_WHITE, SA_NAVY)
+    # ---- the wings' tall arched windows ------------------------------------------------
+    for x in list(range(12, 92, 16)) + list(range(200, 268, 16)):
+        sa_arch(d, x, 44, 96)
+        d.rectangle([x - 1, 97, x + 11, 97], fill=SA_WHITE)       # the sill
+    # ---- the centre: the stained glass in a steel frame -----------------------------------
+    sa_face(d, 98, 36, 189, 102, SA_STEEL_HI, SA_WHITE, SA_STEEL)
+    d.rectangle([98, 36, 189, 36], fill=SA_WHITE); d.rectangle([98, 102, 189, 102], fill=SA_STEEL_LO)
+    sa_stained(d, 103, 40, 184, 97)
+    # ---- the pedestrian deck where it meets the station: a rail, a slab -----------------
+    sa_slab(d, 0, 287, 104)                                       # the same rail and slab the deck pieces carry
+    sa_rail(d, 0, 287, 98)
+    # ---- the ground floor under the deck: columns, shops, the doors ---------------------
+    d.rectangle([4, 115, 283, 151], fill=SA_GLASS)
+    fascia = ((SA_RED, SA_RED_HI), (SA_MOSS_LO, SA_MOSS), (SA_BLUE_DK, SA_BLUE))
+    goods = (SA_RED_HI, SA_WHITE, SA_MOSS, SA_GOLD, SA_BLUE_HI)
     for i, x0 in enumerate((10, 40, 70, 196, 226, 256)):          # shop windows
-        d.rectangle([x0, 120, x0 + 24, 150], fill=WARM)
-        d.line([(x0, 120), (x0 + 24, 120)], fill=WHITE)
-        d.rectangle([x0, 120, x0 + 24, 125], fill=(RED, GREEN, NAVY, rgb('f08a3c'), GREEN, RED)[i])   # fascia
-        for k in range(4):                                        # goods on shelves
-            d.rectangle([x0 + 2 + k * 6, 134, x0 + 5 + k * 6, 139],
-                        fill=(RED_HI, AMBER, GLASS_HI, GREEN_HI)[(k + i) % 4])
-            d.rectangle([x0 + 2 + k * 6, 143, x0 + 5 + k * 6, 148],
-                        fill=(CREAM, RED, AMBER, CREAM_LO)[(k + i) % 4])
-        d.line([(x0, 141), (x0 + 24, 141)], fill=CREAM_DK)
-        d.line([(x0 + 12, 126), (x0 + 12, 150)], fill=CREAM_DK)
+        c, up = fascia[i % 3]
+        d.rectangle([x0, 120, x0 + 24, 125], fill=c); d.rectangle([x0, 120, x0 + 24, 120], fill=up)
+        pane(d, x0, 126, x0 + 24, 150)
+        for shelf in (139, 148):
+            d.rectangle([x0, shelf, x0 + 24, shelf], fill=SA_STEEL_LO)
+            for k in range(7):                                    # goods on the shelves
+                gx = x0 + 2 + k * 3
+                d.rectangle([gx, shelf - 3 - (k + i) % 2, gx + 1, shelf - 1], fill=goods[(k + i + shelf) % 5])
+        d.rectangle([x0 + 12, 126, x0 + 12, 150], fill=SA_STEEL_LO)
     for k in range(3):                                            # three pairs of doors (cells 3-5, row 4)
-        glass_door(d, 99 + k * 31, 120, 99 + k * 31 + 27, 152)
-    d.rectangle([97, 115, 190, 119], fill=AMBER)                  # the lit sign band over the doors
-    d.line([(97, 115), (190, 115)], fill=WHITE)
+        x0 = 99 + k * 31
+        d.rectangle([x0, 120, x0 + 27, 151], fill=SA_STEEL); d.rectangle([x0, 120, x0 + 27, 120], fill=SA_STEEL_HI)
+        for lx in (x0 + 1, x0 + 15):
+            d.rectangle([lx, 122, lx + 11, 151], fill=SA_BLUE_DK)
+            for j, p in enumerate(sa_seg(lx, 151, lx + 11, 124)):
+                if j % 9 != 8:
+                    d.point(p, fill=SA_BLUE_HI)
+            d.rectangle([lx, 122, lx + 11, 123], fill=SA_NAVY)
+        d.point((x0 + 11, 137), fill=SA_GOLD); d.point((x0 + 16, 137), fill=SA_GOLD)
+    d.rectangle([97, 115, 190, 119], fill=SA_GOLD)               # the sign band over the doors
+    d.rectangle([97, 119, 190, 119], fill=SA_TILE_DK)
     for x in range(102, 188, 10):
-        d.rectangle([x, 117, x + 5, 117], fill=UMBER)
+        d.rectangle([x, 117, x + 5, 117], fill=SA_TILE_DK)
     for x in (4, 34, 64, 93, 189, 220, 250, 278):                 # the deck's columns
-        bar(d, x, 111, x + 5, 152, STONE, WHITE, STONE_LO)
-    d.rectangle([2, 152, 285, 157], fill=STONE_LO); d.line([(2, 152), (285, 152)], fill=STONE)
+        sa_face(d, x, 111, x + 5, 151, SA_STEEL_HI, SA_WHITE, SA_STEEL)
+        d.rectangle([x + 4, 111, x + 4, 151], fill=SA_STEEL); d.rectangle([x, 111, x + 5, 114], fill=SA_STEEL)
+    d.rectangle([2, 152, 285, 157], fill=SA_STEEL); d.rectangle([2, 152, 285, 152], fill=SA_STEEL_HI)
+    d.rectangle([2, 156, 285, 157], fill=SA_STEEL_LO)
     outline(im)
     return im
 
@@ -570,32 +768,29 @@ def deck_span():
     height of the station front's own, so a run joins it), then the dark
     under it: a pier of two columns in the middle cell, shadow on the ground."""
     im, d = canvas(3, 3)                 # 96 x 96
-    deck_back_rail(d, 0, 95, 4)
-    deck_paving(d, 0, 8, 95, 33, strip=19)
-    deck_rail(d, 0, 95, 34); deck_slab(d, 0, 95, 40)
+    sa_back_rail(d, 0, 95, 4)
+    sa_paving(d, 0, 8, 95, 33, strip=19)
+    sa_rail(d, 0, 95, 34); sa_slab(d, 0, 95, 40)
     for x in (10, 78):                                            # lights under the deck
-        d.rectangle([x, 49, x + 7, 50], fill=WARM)
-    deck_pier(d, 48, 51, 93)
+        d.rectangle([x, 49, x + 7, 50], fill=SA_GOLD); d.rectangle([x + 2, 49, x + 5, 49], fill=SA_GOLD_HI)
+    sa_pier(d, 48, 51, 93)
     outline(im)
-    return grounded(im, rects=deck_shade(0, 95))
+    sa_deck_shade(im, 0, 95)
+    return im
 
 
 def deck_end(east):
     """The deck's end, 1x3: the rail returns across it over a last pier."""
     im, d = canvas(1, 3)                 # 32 x 96
     a, b = (0, 22) if east else (9, 31)
-    deck_back_rail(d, a, b, 4)
-    deck_paving(d, a, 8, b, 33, strip=19)
-    deck_rail(d, a, b, 34); deck_slab(d, a, b, 40)
-    edge, step = (b, -1) if east else (a, 1)                      # the end rail, seen from above
-    d.line([(edge, 4), (edge, 39)], fill=STONE_DK)
-    d.line([(edge + step, 5), (edge + step, 39)], fill=DECK_GLASS)
-    d.line([(edge + 2 * step, 8), (edge + 2 * step, 33)], fill=DECK_GLASS_HI)
-    for y in range(8, 40, 8):
-        d.line([(edge, y), (edge + 2 * step, y)], fill=STONE_DK)
-    deck_pier(d, 11 if east else 20, 51, 93)
+    sa_back_rail(d, a, b, 4)
+    sa_paving(d, a, 8, b, 33, strip=19)
+    sa_rail(d, a, b, 34); sa_slab(d, a, b, 40)
+    sa_rail_above(d, b - 2 if east else a, 4, 39, west=not east)  # the end rail, seen from above
+    sa_pier(d, 11 if east else 20, 51, 93)
     outline(im)
-    return grounded(im, rects=deck_shade(0, 25) if east else deck_shade(6, 31))
+    sa_deck_shade(im, *((0, 25) if east else (6, 31)))
+    return im
 
 
 def deck_span_v():
@@ -604,36 +799,30 @@ def deck_span_v():
     slab's edge and its shadow. Each piece's paving covers the end of the one
     north of it, so only the last shows an end."""
     im, d = canvas(1, 3)                 # 32 x 96
-    deck_paving(d, 3, 0, 28, 39)
+    sa_paving(d, 3, 0, 28, 39)
     for y in range(0, 40):
         if y % 16 < 10:
-            d.line([(14, y), (16, y)], fill=AMBER); d.point((17, y), fill=rgb('c8982c'))
-    for x0, cols in ((0, (STONE_DK, DECK_GLASS, DECK_GLASS_HI)), (29, (DECK_GLASS_HI, DECK_GLASS, STONE_DK))):
-        for k, c in enumerate(cols):
-            d.line([(x0 + k, 0), (x0 + k, 39)], fill=c)
-        for y in range(0, 40, 8):
-            d.line([(x0, y), (x0 + 2, y)], fill=STONE_DK)
-    deck_slab(d, 0, 31, 40)
+            d.rectangle([14, y, 16, y], fill=SA_GOLD); d.point((17, y), fill=SA_GOLD_LO)
+    sa_rail_above(d, 0, 0, 39, west=True); sa_rail_above(d, 29, 0, 39, west=False)
+    sa_slab(d, 0, 31, 40)
     outline(im)
-    return grounded(im, rects=deck_shade(0, 31))
+    sa_deck_shade(im, 0, 31)
+    return im
 
 
 def deck_end_s():
     """The south end of a north-south run, 1x3: the rail across it, a pier."""
     im, d = canvas(1, 3)                 # 32 x 96
-    deck_paving(d, 3, 0, 28, 33)
+    sa_paving(d, 3, 0, 28, 33)
     for y in range(0, 26):
         if y % 16 < 10:
-            d.line([(14, y), (16, y)], fill=AMBER); d.point((17, y), fill=rgb('c8982c'))
-    for x0, cols in ((0, (STONE_DK, DECK_GLASS, DECK_GLASS_HI)), (29, (DECK_GLASS_HI, DECK_GLASS, STONE_DK))):
-        for k, c in enumerate(cols):
-            d.line([(x0 + k, 0), (x0 + k, 33)], fill=c)
-        for y in range(0, 34, 8):
-            d.line([(x0, y), (x0 + 2, y)], fill=STONE_DK)
-    deck_rail(d, 0, 31, 34); deck_slab(d, 0, 31, 40)
-    deck_pier(d, 16, 51, 93)
+            d.rectangle([14, y, 16, y], fill=SA_GOLD); d.point((17, y), fill=SA_GOLD_LO)
+    sa_rail_above(d, 0, 0, 33, west=True); sa_rail_above(d, 29, 0, 33, west=False)
+    sa_rail(d, 0, 31, 34); sa_slab(d, 0, 31, 40)
+    sa_pier(d, 16, 51, 93)
     outline(im)
-    return grounded(im, rects=deck_shade(0, 31))
+    sa_deck_shade(im, 0, 31)
+    return im
 
 
 def deck_stair(east):
@@ -644,99 +833,101 @@ def deck_stair(east):
     im, d = canvas(3, 3)                 # 96 x 96
     fx = (lambda x: x) if east else (lambda x: 95 - x)
     la, lb = (0, 19) if east else (76, 95)
-    deck_back_rail(d, la, lb, 4)
-    deck_paving(d, la, 8, lb, 33)
-    deck_rail(d, la, lb, 34); deck_slab(d, la, lb, 40)
+    sa_back_rail(d, la, lb, 4)
+    sa_paving(d, la, 8, lb, 33)
+    sa_rail(d, la, lb, 34); sa_slab(d, la, lb, 40)
     for x in (16, 18):                                            # the warning strip at the stair's head
         for y in range(9, 33, 2):
-            d.point((fx(x), y), fill=AMBER)
-    deck_pier(d, 10 if east else 85, 51, 93)
+            d.point((fx(x), y), fill=SA_GOLD)
+    sa_pier(d, 10 if east else 85, 51, 93)
     prop = fx(54)
-    bar(d, prop - 3, 80, prop + 3, 90, STONE, WHITE, STONE_LO)    # the prop under the flight
-    d.rectangle([prop - 5, 90, prop + 5, 93], fill=STONE_LO); d.line([(prop - 5, 90), (prop + 5, 90)], fill=STONE)
+    sa_face(d, prop - 3, 80, prop + 3, 90, SA_STEEL, SA_STEEL_HI, SA_STEEL_LO)    # the prop under the flight
+    d.rectangle([prop - 5, 90, prop + 5, 93], fill=SA_STEEL_LO); d.rectangle([prop - 5, 90, prop + 5, 90], fill=SA_STEEL)
 
     def col(x, y0, y1, c):
         if y0 <= 93:
-            d.line([(x, y0), (x, min(93, y1))], fill=c)
+            d.rectangle([x, y0, x, min(93, y1)], fill=c)
 
+    riser = SA_STEEL_LO if east else SA_PAVE_J
+    flight = []
     for i in range(13):
         drop = 4 * (i + 1) + (1 if i == 12 else 0)
-        for k in range(5):
+        for k in range(5):                                        # k = 0 at the uphill side
             x = fx(20 + 5 * i + k)
             post = (i % 3 == 0 and k == 0)
-            col(x, 4 + drop, 4 + drop, STONE_DK)                  # the far balustrade
-            col(x, 5 + drop, 7 + drop, STONE_DK if post else DECK_GLASS)
-            col(x, 8 + drop, 33 + drop, WHITE if k == 0 else (STONE_LO if k == 4 else TREAD))   # the tread
-            if k == 0:
-                col(x, 8 + drop, 10 + drop, AMBER); col(x, 31 + drop, 33 + drop, AMBER)
-            col(x, 34 + drop, 34 + drop, STONE_DK)                # the near balustrade
-            col(x, 35 + drop, 39 + drop, STONE_DK if post else DECK_GLASS)
-            if k == 2 and not post:
-                col(x, 36 + drop, 36 + drop, WHITE)
-            col(x, 40 + drop, 40 + drop, WHITE)                   # the stringer
-            col(x, 41 + drop, 44 + drop, STONE)
-            col(x, 45 + drop, 46 + drop, STONE_LO)
-            col(x, 47 + drop, 48 + drop, SOFFIT)
+            col(x, 4 + drop, 4 + drop, SA_STEEL_HI)               # the far balustrade
+            col(x, 5 + drop, 7 + drop, SA_STEEL_LO if post else SA_GLASS)
+            col(x, 8 + drop, 33 + drop, riser if k == 0 else (SA_PAVE_HI if k == 4 else SA_PAVE))   # the tread
+            if k == 4:                                            # the nosing, gold at each end
+                col(x, 8 + drop, 10 + drop, SA_GOLD); col(x, 31 + drop, 33 + drop, SA_GOLD)
+            elif k:
+                col(x, 21 + drop, 21 + drop, SA_PAVE_J)
+            col(x, 34 + drop, 34 + drop, SA_STEEL_HI)             # the near balustrade
+            col(x, 35 + drop, 39 + drop, SA_STEEL_LO if post else SA_GLASS)
+            if not post and k in (2, 3):
+                col(x, 39 - k + drop, 39 - k + drop, SA_GLARE)
+            col(x, 40 + drop, 40 + drop, SA_STEEL_HI)             # the stringer
+            col(x, 41 + drop, 44 + drop, SA_STEEL)
+            col(x, 45 + drop, 46 + drop, SA_STEEL_LO)
+            col(x, 47 + drop, 48 + drop, SA_STEEL_DEEP)
+            flight.append((x, 49 + drop, x, 93, 90))
     for x in (85, 86):                                            # newel posts at the foot
-        col(fx(x), 55, 60, STONE_DK); col(fx(x), 85, 93, STONE_DK)
+        col(fx(x), 55, 60, SA_STEEL_DK); col(fx(x), 85, 93, SA_STEEL_DK)
     for x in range(88, 94):                                       # the tactile mat on the ground
         for y in range(63, 91):
-            if (x + y) % 2 == 0:
-                d.point((fx(x), y), fill=AMBER)
-            else:
-                d.point((fx(x), y), fill=rgb('c8982c'))
+            d.point((fx(x), y), fill=SA_GOLD_LO if x % 2 == 0 and y % 2 else SA_GOLD)
     outline(im)
-    under = [([(fx(20), 51), (fx(20), 93), (fx(84), 93), (fx(84), 92)], 100)]
-    return grounded(im, rects=deck_shade(la, lb + 1) if east else deck_shade(la - 1, lb), polys=under)
-
-
-BAMBOO, BAMBOO_HI, BAMBOO_LO = rgb('8fa85a'), rgb('c0d27e'), rgb('5f7a44')
-KUSU_A = (rgb('f0669e'), rgb('fbb4d0'), rgb('c0447a'), rgb('f0669e'), rgb('f9c22e'), WHITE, rgb('e0503c'),
-          rgb('fbb4d0'), rgb('f08a3c'))
-KUSU_B = (rgb('4b8fe0'), rgb('a8d4fa'), rgb('2f5fae'), rgb('4b8fe0'), WHITE, rgb('63c5e8'), rgb('8a4fc0'),
-          rgb('a8d4fa'))
-KUSU_C = (rgb('5fb86a'), rgb('b6e6a0'), rgb('3a8450'), rgb('5fb86a'), rgb('f9c22e'), WHITE, rgb('f08a3c'),
-          rgb('b6e6a0'))
-
-
-def bamboo(d, pts, w=3):
-    d.line(pts, fill=BAMBOO, width=w)
-    d.line([(x - 1, y) for x, y in pts], fill=BAMBOO_HI)
-    d.line([(x + 1, y) for x, y in pts], fill=BAMBOO_LO)
+    sa_deck_shade(im, *((la, lb + 1) if east else (la - 1, lb)))
+    sa_cast(im, flight)
+    return im
 
 
 def tanabata(variant):
     if variant == 'a':
         im, d = canvas(1, 3)             # 32 x 96
-        sh = (2, 88, 22, 94)
-        bamboo(d, [(6, 92), (6, 10)])
-        for y in range(18, 92, 13):
-            d.line([(5, y), (7, y)], fill=BAMBOO_LO)              # nodes
-        d.line([(6, 10), (10, 5), (18, 4)], fill=BAMBOO, width=2)             # the tip, bent by the weight
-        for x, y in ((9, 3), (12, 1), (3, 8), (2, 14)):           # leaves
-            d.line([(x, y), (x + 3, y + 1)], fill=BAMBOO_LO)
-        d.line([(18, 4), (18, 8)], fill=CREAM_DK)                 # the string
-        kusudama(d, 18, 8, KUSU_A, r=7, length=58, n=7)
-        d.rectangle([2, 90, 10, 93], fill=STONE_LO); d.line([(2, 90), (10, 90)], fill=STONE)
+        sh = (12, 10)
+        pole, nodes = (6, 10), range(18, 92, 13)
     else:
         im, d = canvas(3, 3)             # 96 x 96: a pair on a cross pole; the pole stands in the middle cell
-        sh = (36, 88, 60, 94)
-        bamboo(d, [(48, 92), (48, 6)])
-        for y in range(16, 92, 13):
-            d.line([(47, y), (49, y)], fill=BAMBOO_LO)
-        d.line([(12, 10), (84, 7)], fill=BAMBOO, width=2)         # the cross pole
-        d.line([(12, 9), (84, 6)], fill=BAMBOO_HI)
-        for x, y in ((51, 2), (43, 3), (9, 7), (84, 4)):
-            d.line([(x, y), (x + 3, y + 1)], fill=BAMBOO_LO)
-        d.line([(22, 10), (22, 13)], fill=CREAM_DK); d.line([(74, 8), (74, 14)], fill=CREAM_DK)
-        kusudama(d, 22, 13, KUSU_B, r=7, length=52, n=7)
-        kusudama(d, 74, 14, KUSU_C, r=7, length=46, n=7)
+        sh = (48, 12)
+        pole, nodes = (48, 6), range(16, 92, 13)
+    px_, top = pole
+    for k, c in enumerate((SA_BAM_HI, SA_BAM, SA_BAM_LO)):        # the bamboo pole
+        d.rectangle([px_ - 1 + k, top, px_ - 1 + k, 92], fill=c)
+    for y in nodes:
+        d.rectangle([px_ - 1, y, px_ + 1, y], fill=SA_BAM_DK)
+    if variant == 'a':
+        tip = sa_seg(6, 10, 10, 5) + sa_seg(10, 5, 18, 4)        # the tip, bent by the weight
+        for x, y in tip:
+            d.point((x, y - 1), fill=SA_BAM_HI)
+        for x, y in tip:
+            d.rectangle([x, y, x, y + 1], fill=SA_BAM)
+        leaves = ((9, 2), (12, 0), (2, 7), (1, 13))
+    else:
+        for x, y in sa_seg(12, 10, 84, 7):                        # the cross pole
+            d.point((x, y - 1), fill=SA_BAM_HI); d.point((x, y), fill=SA_BAM); d.point((x, y + 1), fill=SA_BAM_LO)
+        leaves = ((51, 2), (42, 3), (8, 6), (84, 3))
+    for x, y in leaves:
+        d.rectangle([x, y, x + 1, y], fill=SA_BAM_LO); d.rectangle([x + 2, y + 1, x + 3, y + 1], fill=SA_BAM_DK)
+    if variant == 'a':
+        d.rectangle([18, 4, 18, 8], fill=SA_TILE_LO)              # the string
+        sa_kusudama(d, 18, 8, SA_KUSU_PINK, r=7, length=58, n=7)
+        d.rectangle([2, 90, 10, 93], fill=SA_STEEL_LO); d.rectangle([2, 90, 10, 90], fill=SA_STEEL)
+    else:
+        d.rectangle([22, 10, 22, 13], fill=SA_TILE_LO); d.rectangle([74, 8, 74, 14], fill=SA_TILE_LO)
+        sa_kusudama(d, 22, 13, SA_KUSU_BLUE, length=52)
+        sa_kusudama(d, 74, 14, SA_KUSU_MOSS, length=46)
+        wishes = ((SA_WHITE, SA_STEEL), (SA_GOLD, SA_GOLD_LO), (SA_PINK, SA_PINK_LO), (SA_WHITE, SA_STEEL))
         for i, x in enumerate(range(36, 62, 4)):                  # paper strips of wishes on the pole
             if x != 48:
-                d.rectangle([x, 12 + i % 2 * 3, x + 1, 22 + i % 3 * 3], fill=(WHITE, AMBER, RED_HI, WHITE)[i % 4])
-        d.rectangle([43, 90, 53, 93], fill=STONE_LO); d.line([(43, 90), (53, 90)], fill=STONE)
+                paper, fold = wishes[i % 4]
+                y0, y1 = 12 + i % 2 * 3, 22 + i % 3 * 3
+                d.rectangle([x, y0, x, y1], fill=paper); d.rectangle([x + 1, y0, x + 1, y1], fill=fold)
+        d.rectangle([43, 90, 53, 93], fill=SA_STEEL_LO); d.rectangle([43, 90, 53, 90], fill=SA_STEEL)
     outline(im)
-    return grounded(im, [sh])
+    cx, hw = sh
+    sa_cast(im, [(cx - hw + inset, 88 + j, cx + hw - inset, 88 + j, 90) for j, inset in enumerate((4, 1, 0, 0, 1, 4))])
+    return im
 
 
 # ==============================================================================
@@ -1071,10 +1262,6 @@ def zunda():
     return im
 
 
-PANES = (rgb('a9d4f6'), rgb('7fb2e6'), rgb('8fc0ee'), rgb('6a9cd6'))          # lit pair, shaded pair
-RAFTER = rgb('f4f8fc')
-
-
 def arcade_gate():
     """The mouth of the covered street: two tall clad pylons carrying the
     gable end of a pitched glass roof, the name board right across between
@@ -1082,97 +1269,108 @@ def arcade_gate():
     rectangular portal, not an arch."""
     im, d = canvas(4, 5)                 # 128 x 160
     cx = 64
-    # ---- the glazed gable ------------------------------------------------------------
+    # ---- the glazed gable: dark glass with a slanted glare ------------------------------
     for y in range(6, 41):
-        half = round((y - 5) * 62 / 35)
-        for x in range(cx - half, cx + half):
-            u = x - cx
-            west = u < 0
-            if half - abs(u + 0.5) < 3.5:
-                c = WHITE if west else STONE                      # the rake
-            elif (u % 14) in (0, 13) or (40 - y) % 12 == 0:
-                c = WHITE if west else STONE                      # mullions and transoms
+        half = ((y - 5) * 124 + 35) // 70
+        for u in range(-half, half):
+            x, west = cx + u, u < 0
+            if 2 * half - abs(2 * u + 1) < 7:
+                c = SA_WHITE if west else SA_STEEL                # the rake
+            elif u % 14 in (0, 13) or (40 - y) % 12 == 0:
+                c = SA_STEEL_HI if west else SA_STEEL_LO          # mullions and transoms
+            elif (40 - y) % 12 == 11:
+                c = SA_GLASS_LO
             else:
-                k = (u // 14 + (40 - y) // 12) % 2
-                c = PANES[k] if west else PANES[2 + k]
+                c = SA_GLARE if (x + y) % 11 == 0 else SA_GLASS
             d.point((x, y), fill=c)
-    d.rectangle([61, 2, 66, 7], fill=WHITE); d.rectangle([64, 2, 66, 7], fill=STONE)
-    d.rectangle([62, 0, 65, 1], fill=KEY); d.point((62, 0), fill=KEY_HI)
-    d.rectangle([0, 40, 127, 45], fill=WHITE)                     # the tie beam the roof springs from
-    d.line([(0, 44), (127, 44)], fill=STONE); d.line([(0, 45), (127, 45)], fill=STONE_LO)
+    d.rectangle([61, 2, 66, 7], fill=SA_STEEL_HI); d.rectangle([64, 2, 66, 7], fill=SA_STEEL)
+    d.rectangle([62, 0, 65, 1], fill=SA_GOLD)
+    d.rectangle([0, 40, 127, 45], fill=SA_STEEL_HI)               # the tie beam the roof springs from
+    d.rectangle([0, 40, 127, 40], fill=SA_WHITE)
+    d.rectangle([0, 44, 127, 44], fill=SA_STEEL); d.rectangle([0, 45, 127, 45], fill=SA_STEEL_LO)
     for x in range(6, 124, 10):
-        d.point((x, 42), fill=STONE_LO)
+        d.point((x, 42), fill=SA_STEEL_LO)
     # ---- the pylons -------------------------------------------------------------------
     for x0 in (3, 110):
-        bar(d, x0, 46, x0 + 14, 152, rgb('eef1f5'), WHITE, STONE)
-        d.rectangle([x0 + 11, 46, x0 + 14, 152], fill=STONE)
+        sa_face(d, x0, 46, x0 + 14, 152, SA_STEEL_HI, SA_WHITE, SA_STEEL_LO)
+        d.rectangle([x0 + 11, 46, x0 + 13, 152], fill=SA_STEEL)
+        d.rectangle([x0, 46, x0 + 14, 46], fill=SA_STEEL)
         for y in range(64, 150, 22):
-            d.line([(x0 + 1, y), (x0 + 14, y)], fill=STONE_LO)
+            d.rectangle([x0 + 1, y, x0 + 14, y], fill=SA_STEEL_LO)
         for y in (50, 144):
-            d.rectangle([x0, y, x0 + 14, y + 2], fill=KEY); d.line([(x0, y), (x0 + 14, y)], fill=KEY_HI)
-        d.rectangle([x0 + 3, 98, x0 + 10, 126], fill=NAVY)        # a poster case
-        d.rectangle([x0 + 4, 99, x0 + 9, 110], fill=KEY_HI); d.rectangle([x0 + 4, 113, x0 + 9, 125], fill=RED_HI)
-        d.line([(x0 + 5, 103), (x0 + 8, 103)], fill=RUS); d.line([(x0 + 5, 118), (x0 + 8, 118)], fill=WHITE)
-        d.rectangle([x0 - 2, 150, x0 + 16, 155], fill=STONE_LO); d.line([(x0 - 2, 150), (x0 + 16, 150)], fill=STONE)
+            d.rectangle([x0, y, x0 + 14, y + 1], fill=SA_GOLD); d.rectangle([x0, y + 2, x0 + 14, y + 2], fill=SA_GOLD_LO)
+        d.rectangle([x0 + 3, 98, x0 + 10, 126], fill=SA_NAVY)     # a poster case
+        d.rectangle([x0 + 4, 99, x0 + 9, 110], fill=SA_GOLD); d.rectangle([x0 + 4, 113, x0 + 9, 125], fill=SA_RED)
+        for y in (103, 106):
+            d.rectangle([x0 + 5, y, x0 + 8, y], fill=SA_GOLD_LO)
+        for y in (118, 121):
+            d.rectangle([x0 + 5, y, x0 + 8, y], fill=SA_RED_LO)
+        d.rectangle([x0 - 2, 150, x0 + 16, 155], fill=SA_STEEL_LO); d.rectangle([x0 - 2, 150, x0 + 16, 150], fill=SA_STEEL)
     # ---- the name board right across, gold on indigo ------------------------------------
-    d.rectangle([18, 46, 109, 71], fill=rgb('24305e'))
-    d.rectangle([18, 46, 109, 71], outline=KEY)
-    d.line([(19, 47), (108, 47)], fill=rgb('3a4c8e'))
-    text(d, 'KEYAKI', cx - 35, 52, KEY_HI, scale=2)
-    for x in (24, 103):                                           # a keyaki leaf roundel each side
-        d.ellipse([x - 4, 54, x + 4, 62], fill=KEY)
-        d.ellipse([x - 2, 56, x + 2, 60], fill=rgb('24305e'))
-        d.point((x, 58), fill=KEY_HI)
-    d.rectangle([18, 72, 109, 74], fill=STONE_LO); d.line([(18, 72), (109, 72)], fill=WHITE)
+    d.rectangle([18, 46, 109, 71], fill=SA_GOLD_LO)
+    d.rectangle([19, 47, 108, 70], fill=SA_IND_LO)
+    d.rectangle([19, 47, 108, 48], fill=SA_NAVY)                  # the beam's shade
+    d.rectangle([19, 69, 108, 70], fill=SA_IND)
+    sa_label(d, 'KEYAKI', 29, 52, SA_GOLD, SA_NAVY)
+    for x in (24, 103):                                           # a diamond mark each side
+        for dy in range(-3, 4):
+            for dx in range(-3, 4):
+                if 0 < abs(dx) + abs(dy) <= 3:
+                    d.point((x + dx, 58 + dy), fill=SA_GOLD)
+    d.rectangle([18, 72, 109, 74], fill=SA_STEEL_LO); d.rectangle([18, 72, 109, 72], fill=SA_STEEL_HI)
     for x in range(21, 108, 6):                                   # bulbs along the board's foot
-        d.point((x, 73), fill=WARM)
+        d.point((x, 73), fill=SA_GOLD)
     # ---- what hangs in the head of the opening -------------------------------------------
-    for i, x in enumerate((22, 36, 84, 98)):
-        c, hi = ((RUS, RUS_HI), (MAP, MAP_HI), (rgb('3f7a4a'), GREEN_HI), (KEY, KEY_HI))[i]
-        d.rectangle([x, 75, x + 7, 99], fill=c)
-        d.line([(x, 75), (x, 99)], fill=hi)
+    banners = ((SA_RED, SA_RED_HI, SA_RED_LO), (SA_GOLD, SA_GOLD_HI, SA_GOLD_LO),
+               (SA_MOSS_LO, SA_MOSS, SA_MOSS_DK), (SA_RED, SA_RED_HI, SA_RED_LO))
+    for (c, hi, lo), x in zip(banners, (22, 36, 84, 98)):
+        d.rectangle([x, 75, x + 7, 101], fill=c)
+        d.rectangle([x, 102, x + 2, 102], fill=c); d.rectangle([x + 5, 102, x + 7, 102], fill=c)   # the notched tail
+        d.rectangle([x, 103, x + 1, 104], fill=c); d.rectangle([x + 6, 103, x + 7, 104], fill=c)
+        d.rectangle([x, 75, x, 104], fill=hi); d.rectangle([x + 7, 75, x + 7, 104], fill=lo)
         for y in (79, 85, 91):
-            d.rectangle([x + 2, y, x + 5, y + 3], fill=WHITE)
-        d.polygon([(x, 100), (x + 7, 100), (x + 3, 103)], fill=c)
-    kusudama(d, cx, 75, KUSU_A, r=7, length=36, n=9)
+            d.rectangle([x + 2, y, x + 5, y + 3], fill=SA_TILE_HI)
+    sa_kusudama(d, cx, 75, SA_KUSU_PINK, r=7, length=36, n=9)
     outline(im)
     return im
 
 
 def arcade_roof():
-    """A length of the arcade's pitched glass roof, 4x4, on a short white
+    """A length of the arcade's pitched glass roof, 4x4, on a short steel
     post each side: the two falls seen from above and the south (the west one
-    lit), a ridge and rafters in white steel, like a station canopy. Its
+    lit), a ridge and rafters in pale steel, like a station canopy. Its
     glass is nearly clear, so the floor and whoever walks on it show. It is drawn two cells above the ground
     (the height of the deck), over its own row and the row south of it, so
     pieces stand every second row behind the gate and make one roof."""
     im, d = canvas(4, 4)                 # 128 x 128
     for x0 in (2, 120):                                           # the posts
-        bar(d, x0, 91, x0 + 5, 120, rgb('eef1f5'), WHITE, STONE)
-        d.rectangle([x0 + 4, 91, x0 + 5, 120], fill=STONE)
-        d.rectangle([x0 - 1, 119, x0 + 6, 123], fill=STONE_LO); d.line([(x0 - 1, 119), (x0 + 6, 119)], fill=STONE)
-        d.rectangle([x0, 100, x0 + 5, 101], fill=KEY)
+        sa_face(d, x0, 91, x0 + 5, 120, SA_STEEL_HI, SA_WHITE, SA_STEEL_LO)
+        d.rectangle([x0 + 4, 91, x0 + 4, 120], fill=SA_STEEL)
+        d.rectangle([x0 - 1, 119, x0 + 6, 123], fill=SA_STEEL_LO); d.rectangle([x0 - 1, 119, x0 + 6, 119], fill=SA_STEEL)
+        d.rectangle([x0, 100, x0 + 5, 101], fill=SA_GOLD)
+    west_pane, east_pane, glare = SA_BLUE_ICE[:3] + (70,), SA_BLUE_PALE[:3] + (95,), SA_WHITE[:3] + (130,)
     edge = {}
     for x in range(2, 126):
-        u = abs(x - 63.5)
-        ys = 91 - round(14 * (1 - u / 61.5))                      # the roof's south edge at this x: a low pitch
+        ys = 77 + (28 * abs(2 * x - 127) + 123) // 246            # the roof's south edge at this x: a low pitch
         edge[x] = ys
         west = x < 64
-        frame, shade_ = (WHITE, STONE) if west else (STONE, STONE_LO)
         for y in range(ys - 64, ys):
             v = y - (ys - 64)
-            if x < 6 or x > 121:
-                c = frame if (x not in (5, 122)) else shade_      # the eave beam the posts carry
+            if x < 6:
+                c = SA_STEEL if x == 5 else SA_STEEL_HI           # the eave beams the posts carry
+            elif x > 121:
+                c = SA_STEEL_LO if x == 122 else SA_STEEL
             elif 61 <= x <= 66:
-                c = WHITE if x < 63 else (STONE if x < 65 else STONE_LO)      # the ridge
+                c = SA_WHITE if x < 63 else (SA_STEEL if x < 65 else SA_STEEL_LO)      # the ridge
             elif v % 16 == 0 or x in (33, 94):
-                c = RAFTER                                        # rafters across each fall, one purlin
+                c = SA_STEEL_HI if west else SA_STEEL             # rafters across each fall, one purlin
+            elif (x + v) % 16 == 5 and v % 16 not in (1, 15):
+                c = glare                                         # the panes stay see-through
             else:
-                k = (v // 16) % 2
-                c = PANES[k] if west else PANES[2 + k]
+                c = west_pane if west else east_pane
             d.point((x, y), fill=c)
     for x in (20, 46, 80, 106):                                   # lamps hung under the rafters
-        d.rectangle([x, edge[x] - 2, x + 3, edge[x] - 1], fill=WARM)
+        d.rectangle([x, edge[x] - 2, x + 3, edge[x] - 1], fill=SA_GOLD)
     outline(im)
     px = im.load()
     for x in range(1, 127):                                       # no ink where the next piece north joins
@@ -1180,12 +1378,6 @@ def arcade_roof():
         for y in (ys - 65, ys - 66):
             if 0 <= y and px[x, y] == INK and 6 <= x <= 121:
                 px[x, y] = CLEAR
-    for y in range(im.height):                                    # the glass is see-through
-        for x in range(im.width):
-            if px[x, y] in PANES:
-                px[x, y] = px[x, y][:3] + (70 if px[x, y] in PANES[:2] else 95,)
-            elif px[x, y] == RAFTER:
-                px[x, y] = RAFTER[:3] + (200,)
     return im
 
 
@@ -2254,122 +2446,113 @@ def bay_lamp():
 # More of Sendai's own fronts: the arcade's shops, an izakaya, a mid-rise
 # ==============================================================================
 KANA_SA = ['.#...#.', '#######', '.#...#.', '.#...#.', '.....#.', '....#..', '..##...']      # サ, hand-set
-SKIN = rgb('f3dcc0')
-
-
-def kokeshi(d, x, y, body=VERM, s=1):
-    """A kokeshi doll: a round head with a black fringe on a plain turned
-    body, banded in colour. 6 x 13 at s=1 (x, y its top-left)."""
-    w = 6 * s
-    d.rectangle([x, y + s, x + w - 1, y + 5 * s - 1], fill=SKIN)
-    d.rectangle([x + s, y, x + w - 1 - s, y + s - 1], fill=INK)   # hair
-    d.line([(x, y + s), (x + w - 1, y + s)], fill=INK)
-    d.rectangle([x + s, y + 3 * s, x + 2 * s - 1, y + 3 * s + s - 1], fill=INK)             # eyes
-    d.rectangle([x + w - 2 * s, y + 3 * s, x + w - s - 1, y + 3 * s + s - 1], fill=INK)
-    d.rectangle([x + s, y + 5 * s, x + w - 1 - s, y + 13 * s - 1], fill=rgb('f1e0b8'))      # the body
-    d.line([(x + w - 1 - s, y + 5 * s), (x + w - 1 - s, y + 13 * s - 1)], fill=rgb('cfb98a'))
-    for yy in (6, 11):
-        d.rectangle([x + s, y + yy * s, x + w - 1 - s, y + yy * s + s - 1], fill=body)
-    d.rectangle([x + 2 * s, y + 8 * s, x + 3 * s - 1, y + 9 * s - 1], fill=body)            # a painted flower
-    d.rectangle([x + 3 * s, y + 9 * s, x + 4 * s - 1, y + 10 * s - 1], fill=rgb('3f7a4a'))
 
 
 def kokeshi_shop():
     im, d = canvas(3, 3)                 # 96 x 96
-    bar(d, 5, 12, 90, 90, PAPER, WHITE, PAPER_LO)                 # plaster
-    d.rectangle([84, 12, 90, 90], fill=PAPER_LO)
-    d.rectangle([3, 7, 92, 12], fill=UMBER); d.line([(3, 7), (92, 7)], fill=rgb('93705a'))
-    d.line([(3, 12), (92, 12)], fill=UMBER_LO)
-    bar(d, 6, 15, 89, 34, VERM, VERM_HI, VERM_LO)                 # the board
-    d.rectangle([6, 15, 89, 34], outline=rgb('7a2a20'))
-    text(d, 'KOKESHI', 7, 18, WHITE, scale=2)
-    d.rectangle([3, 37, 92, 41], fill=UMBER); d.line([(3, 37), (92, 37)], fill=rgb('93705a'))
-    d.line([(3, 41), (92, 41)], fill=UMBER_LO)
-    # the window (cells 0-1): two shelves of dolls
-    d.rectangle([9, 44, 43, 85], fill=UMBER_LO)
-    d.rectangle([10, 45, 42, 84], fill=WARM); d.line([(10, 45), (42, 45)], fill=WHITE)
+    sa_shop_roof(d)                                               # the roof, seen from above
+    sa_face(d, 5, 17, 90, 90, SA_TILE, SA_WHITE, SA_TILE_LO)      # plaster
+    d.rectangle([88, 17, 90, 90], fill=SA_TILE_LO); d.rectangle([5, 17, 90, 17], fill=SA_TILE_LO)
+    d.rectangle([6, 19, 89, 36], fill=SA_RED_LO)                  # the board
+    d.rectangle([7, 20, 88, 35], fill=SA_RED)
+    d.rectangle([7, 20, 88, 20], fill=SA_RED_HI); d.rectangle([7, 20, 7, 35], fill=SA_RED_HI)
+    sa_label(d, 'KOKESHI', 7, 21, SA_WHITE, SA_RED_LO)
+    d.rectangle([3, 38, 92, 41], fill=SA_WOOD_LO); d.rectangle([3, 38, 92, 38], fill=SA_WOOD)
+    # the window (cells 0-1): two shelves of dolls behind dark glass
+    d.rectangle([9, 44, 43, 85], fill=SA_WOOD_LO)
+    pane(d, 10, 45, 42, 84)
+    bands = (SA_RED, SA_MOSS_LO, SA_RED_HI)
     for row, y in enumerate((49, 69)):
-        d.rectangle([10, y + 13, 42, y + 14], fill=WOOD); d.line([(10, y + 15), (42, y + 15)], fill=WOOD_DK)
+        d.rectangle([10, y + 13, 42, y + 14], fill=SA_WOOD); d.rectangle([10, y + 15, 42, y + 15], fill=SA_WOOD_LO)
         for i in range(4):
-            kokeshi(d, 12 + i * 8, y, (VERM, rgb('3f7a4a'), NAVY, rgb('8a4fc0'), VERM)[(i + row * 2) % 5])
-    # the shop's great doll standing out front, between window and door
-    kokeshi(d, 46, 51, VERM, 2)
-    d.rectangle([45, 77, 58, 89], fill=rgb('f1e0b8')); d.line([(57, 77), (57, 89)], fill=rgb('cfb98a'))
-    d.rectangle([47, 80, 56, 81], fill=VERM); d.rectangle([47, 85, 56, 86], fill=rgb('3f7a4a'))
+            sa_doll(d, 12 + i * 8, y, bands[(i + row) % 3])
+    # the shop's great doll standing out front, between window and door, on its stand
+    sa_doll(d, 46, 51, SA_RED, 2, SA_WHITE, SA_STEEL_HI, ink=True)
+    d.rectangle([44, 77, 59, 89], fill=SA_INK)
+    d.rectangle([45, 78, 58, 88], fill=SA_WOOD); d.rectangle([45, 78, 58, 78], fill=SA_WOOD_HI)
+    d.rectangle([57, 79, 58, 88], fill=SA_WOOD_LO)
+    for y in (82, 85):
+        d.rectangle([46, y, 56, y], fill=SA_WOOD_LO)
     # the door (cell 2): glass under a vermilion noren with a white ring
-    d.rectangle([62, 44, 86, 90], fill=UMBER_LO)
-    glass_door(d, 63, 54, 85, 90, frame=UMBER_LO)
-    d.rectangle([62, 44, 86, 56], fill=VERM); d.line([(62, 44), (86, 44)], fill=VERM_HI)
+    d.rectangle([62, 44, 86, 90], fill=SA_WOOD_LO)
+    sa_door_pair(d, 63, 54, 85, 90, SA_WOOD_LO)
+    d.rectangle([62, 44, 86, 56], fill=SA_RED); d.rectangle([62, 44, 86, 44], fill=SA_RED_HI)
+    d.rectangle([62, 56, 86, 56], fill=SA_RED_LO)
     for x in (70, 78):
-        d.line([(x, 44), (x, 57)], fill=VERM_LO)
-    d.ellipse([71, 46, 77, 52], outline=WHITE)
-    for x in (5, 59, 87):                                         # timber posts
-        bar(d, x, 42, x + 2, 90, UMBER, rgb('93705a'), UMBER_LO)
-    d.rectangle([9, 86, 43, 90], fill=PAPER); d.line([(9, 86), (43, 86)], fill=PAPER_LO)
+        d.rectangle([x, 45, x, 57], fill=SA_RED_LO)
+    sa_bitmap(d, SA_RING, 71, 46, SA_WHITE)
+    sa_posts(d, (5, 59, 87), 42)                                  # timber posts
+    d.rectangle([9, 86, 43, 90], fill=SA_TILE); d.rectangle([9, 86, 43, 86], fill=SA_TILE_LO)
     for x in range(12, 42, 5):
-        d.point((x, 88), fill=VERM)
-    d.rectangle([3, 90, 92, 94], fill=ASH_LO); d.line([(3, 90), (92, 90)], fill=ASH_HI)
+        d.point((x, 88), fill=SA_RED)
+    sa_foot(d)
     outline(im)
     return im
 
 
+
 INDIGO_S, INDIGO_S_HI, INDIGO_S_LO = rgb('2c3d6a'), rgb('4b6396'), rgb('1e2a4c')
-CAKE, CAKE_LO, TOAST = rgb('f3e6c4'), rgb('d9c69a'), rgb('b8792c')
-
-
-def sasa_cake(d, x, y):
-    """A sasa-kamaboko: a bamboo-leaf-shaped fish cake, toasted, on a skewer."""
-    d.polygon([(x, y + 2), (x + 3, y), (x + 9, y + 2), (x + 3, y + 4)], fill=CAKE)
-    d.line([(x + 2, y + 4), (x + 8, y + 3)], fill=CAKE_LO)
-    d.point((x + 3, y + 2), fill=TOAST); d.point((x + 5, y + 1), fill=TOAST); d.point((x + 6, y + 3), fill=TOAST)
-    d.line([(x + 9, y + 2), (x + 12, y + 2)], fill=WOOD_LO)
 
 
 def sasakama_shop():
     im, d = canvas(3, 3)                 # 96 x 96
+    sa_shop_roof(d)                                               # the roof, seen from above
     for x in range(5, 91):                                        # the upper wall: indigo-stained boards
-        for y in range(12, 38):
-            k = (x - 5) % 6
-            d.point((x, y), fill=INDIGO_S_LO if k == 5 else (INDIGO_S_HI if k == 0 else INDIGO_S))
-    d.rectangle([84, 12, 90, 38], fill=INDIGO_S_LO)
-    d.rectangle([3, 7, 92, 12], fill=SOOT); d.line([(3, 7), (92, 7)], fill=rgb('55525c'))
-    bar(d, 12, 15, 83, 34, PAPER, WHITE, PAPER_LO)                # the board: sa-sa-ka-ma in kana
-    d.rectangle([12, 15, 83, 34], outline=INDIGO_S_LO)
-    glyph(d, KANA_SA, 17, 18, INDIGO_S, 2); glyph(d, KANA_SA, 33, 18, INDIGO_S, 2)
-    kana(d, ['ka'], 49, 18, INDIGO_S, 2); kana(d, ['ma'], 65, 18, INDIGO_S, 2)
-    roof(d, 38, 44, (5, 90), (2, 93), TILE_P, ridge=False, step=3, p=1.0)     # a tiled pent over the front
-    d.rectangle([5, 48, 90, 90], fill=WOOD_LO)
+        k = (x - 5) % 6
+        d.rectangle([x, 17, x, 37], fill=SA_IND_LO if k == 5 else (SA_IND_HI if k == 0 else SA_IND))
+    d.rectangle([5, 17, 90, 17], fill=SA_IND_LO)
+    d.rectangle([12, 19, 83, 36], fill=SA_IND_LO)                 # the board: sa-sa-ka-ma in kana
+    d.rectangle([13, 20, 82, 35], fill=SA_TILE)
+    d.rectangle([13, 20, 82, 20], fill=SA_WHITE); d.rectangle([13, 35, 82, 35], fill=SA_TILE_LO)
+    glyph(d, KANA_SA, 17, 21, SA_IND, 2); glyph(d, KANA_SA, 33, 21, SA_IND, 2)
+    kana(d, ['ka'], 49, 21, SA_IND, 2); kana(d, ['ma'], 65, 21, SA_IND, 2)
+    sa_kawara(d, 4, 38, 91, 39); sa_kawara(d, 2, 40, 93, 47)     # a tiled pent over the front
+    d.rectangle([4, 38, 91, 38], fill=SA_KAWARA_HI)
+    d.rectangle([5, 48, 90, 90], fill=SA_WOOD_LO); d.rectangle([5, 48, 90, 48], fill=SA_INK)
     # the grill window (cells 0-1): cakes toasting on skewers over charcoal, a cook
-    d.rectangle([9, 50, 57, 80], fill=rgb('40282a'))
-    d.rectangle([9, 50, 57, 52], fill=WARM)
-    d.rectangle([36, 55, 45, 66], fill=rgb('e8b99a'))             # the cook: a white kerchief, an indigo apron
-    d.rectangle([35, 53, 46, 56], fill=WHITE); d.point((38, 60), fill=INK); d.point((43, 60), fill=INK)
-    d.rectangle([33, 65, 48, 73], fill=INDIGO_S); d.line([(33, 65), (48, 65)], fill=INDIGO_S_HI)
-    d.line([(33, 68), (27, 71)], fill=rgb('e8b99a'), width=2)
-    coals(d, 11, 75, 55, 79)
-    d.line([(11, 74), (55, 74)], fill=STONE_DK)
+    d.rectangle([9, 50, 57, 80], fill=SA_GLASS)
+    d.rectangle([9, 50, 57, 51], fill=SA_GLASS_LO); d.rectangle([9, 52, 57, 52], fill=SA_GOLD)
+    d.rectangle([36, 55, 45, 66], fill=SA_SKIN)                   # the cook: a white kerchief, an indigo apron
+    d.rectangle([35, 53, 46, 56], fill=SA_WHITE); d.point((38, 60), fill=SA_INK); d.point((43, 60), fill=SA_INK)
+    d.rectangle([33, 65, 48, 73], fill=SA_IND); d.rectangle([33, 65, 48, 65], fill=SA_IND_HI)
+    for x, y in sa_seg(33, 68, 27, 71):
+        d.rectangle([x, y, x, y + 1], fill=SA_SKIN)
+    for y in range(75, 80):                                       # the charcoal
+        for x in range(11, 56):
+            k = h3(x, y, 8)
+            d.point((x, y), fill=SA_RED if k < 30 else (SA_RED_HI if k < 48 else (SA_GOLD if k < 60 else SA_INK)))
+    d.rectangle([11, 74, 55, 74], fill=SA_STEEL_LO)
     for i, x in enumerate((11, 24, 37)):
-        sasa_cake(d, x, 68 + i % 2)
+        sa_cake(d, x, 68 + i % 2)
     for x in (13, 22):                                            # a stack ready on a tray
-        sasa_cake(d, x, 58); sasa_cake(d, x + 1, 61)
-    d.rectangle([11, 64, 30, 65], fill=WOOD)
-    d.rectangle([7, 80, 59, 83], fill=WOOD); d.line([(7, 80), (59, 80)], fill=rgb('d2a58c'))
-    d.line([(7, 83), (59, 83)], fill=WOOD_DK)
+        sa_cake(d, x, 58); sa_cake(d, x + 1, 61)
+    d.rectangle([11, 64, 30, 65], fill=SA_WOOD)
+    for k, dx in enumerate((0, 0, 1, 1, 0, 0, -1, -1, 0, 0, 1, 0)):   # a wisp of smoke inside the hatch
+        d.point((51 + dx, 72 - k), fill=SA_STEEL if k % 4 == 3 else SA_STEEL_LO)
+    d.rectangle([7, 80, 59, 83], fill=SA_WOOD); d.rectangle([7, 80, 59, 80], fill=SA_WOOD_HI)
+    d.rectangle([7, 83, 59, 83], fill=SA_INK)
     for x in range(8, 58):                                        # a bamboo-leaf frieze under the counter
-        d.point((x, 86 + (x // 3) % 2), fill=rgb('3f7a4a') if x % 6 < 4 else rgb('6fae6a'))
-    # the door (cell 2): a timber lattice under an indigo noren with a bamboo leaf
-    d.rectangle([63, 50, 86, 90], fill=WOOD_DK)
-    shoji(d, 64, 60, 74, 89, lit=True, cw=3, chh=6); shoji(d, 75, 60, 85, 89, lit=True, cw=3, chh=6)
-    d.rectangle([62, 49, 87, 61], fill=INDIGO_S); d.line([(62, 49), (87, 49)], fill=INDIGO_S_HI)
+        if x % 6 < 4:
+            d.point((x, 86 + (x // 3) % 2), fill=SA_BAM_LO)
+    # the door (cell 2): paper and lattice under an indigo noren with a bamboo leaf
+    d.rectangle([63, 50, 86, 90], fill=SA_WOOD_LO)
+    for x0, x1 in ((64, 74), (75, 85)):
+        y0, y1 = 60, 89
+        d.rectangle([x0 + 1, y0 + 1, x1 - 1, y1 - 1], fill=SA_TILE)
+        d.rectangle([x0 + 1, y1 - 9, x1 - 1, y1 - 1], fill=SA_TILE_LO)
+        for x in range(x0 + 4, x1, 4):
+            d.rectangle([x, y0 + 1, x, y1 - 1], fill=SA_WOOD)
+        for y in range(y0 + 7, y1, 7):
+            d.rectangle([x0 + 1, y, x1 - 1, y], fill=SA_WOOD)
+    d.rectangle([62, 49, 87, 61], fill=SA_IND); d.rectangle([62, 49, 87, 49], fill=SA_IND_HI)
+    d.rectangle([62, 61, 87, 61], fill=SA_IND_LO)
     for x in (70, 79):
-        d.line([(x, 49), (x, 62)], fill=INDIGO_S_LO)
-    d.polygon([(71, 55), (74, 52), (78, 55), (74, 58)], fill=rgb('8fd07a'))
-    d.line([(72, 55), (77, 55)], fill=rgb('3f7a4a'))
-    for x in (5, 60, 88):
-        bar(d, x, 48, x + 2, 90, WOOD, rgb('d2a58c'), WOOD_DK)
-    d.rectangle([3, 90, 92, 94], fill=ASH_LO); d.line([(3, 90), (92, 90)], fill=ASH_HI)
+        d.rectangle([x, 50, x, 62], fill=SA_IND_LO)
+    sa_bitmap(d, SA_LEAF, 71, 52, SA_BAM_LO)
+    d.rectangle([72, 55, 77, 55], fill=SA_IND_LO)
+    sa_posts(d, (5, 60, 88), 48)
+    sa_foot(d)
     outline(im)
-    puff(im, 18, 62, 3, a=70); puff(im, 44, 49, 3, a=60)
     return im
 
 
@@ -2854,18 +3037,19 @@ PIECES = [
         lit=[[0.7, 4.2, WARM_HEX, 0.8], [1.65, 4.2, WARM_HEX, 0.8], [2.6, 4.2, WARM_HEX, 0.8], [6.5, 4.2, WARM_HEX, 0.8],
              [7.45, 4.2, WARM_HEX, 0.8], [8.4, 4.2, WARM_HEX, 0.8], [4.5, 3.7, '#f9c22e', 1.3, 0.6],
              [4.5, 2.15, '#fff0c0', 2.0, 0.9], [3.6, 2.2, '#7fa6ff', 1.0, 0.5], [5.4, 2.2, '#ffb040', 1.0, 0.5]]),
-     "Sendai Station's long front: three storeys of cream tile under a brown parapet, tall arched windows "
-     'down both wings, a raised centre with SENDAI on a navy board, and under it the stained-glass window '
-     '(the meeting spot): a sun in its ring over blue sky, green hills and a river, in a few big fields of '
-     'colour with heavy leading; at night it is the brightest thing on the building. The pedestrian deck '
-     "meets it at first-floor height (the deck pieces' own glass rail and slab right across), with lit shops "
-     'and three pairs of glass doors between the deck columns below. Doors are the three middle cells.'),
+     "Sendai Station's long front: pale tile under flat slate roofs seen from above (steel copings, roof "
+     'plant), tall arched windows of dark glass down both wings, a raised centre with SENDAI on a navy board, '
+     'and under it the stained-glass window (the meeting spot): a sun in its ring over a sky, hills and a '
+     'river, in a few big fields of dark glass leaded in ink; its glow spot makes it the brightest thing on '
+     "the building at night. The pedestrian deck meets it at first-floor height (the deck pieces' own glass "
+     'rail and slab right across), with shops behind dark glass and three pairs of glass doors between the '
+     'deck columns below. Doors are the three middle cells.'),
     (f'{DECK}-span_0_0', deck_span, (3, 3), ST, dict(
         solid=[[1, 2]], walk=[[0, 2], [2, 2]], lit=[[0.45, 1.6, WARM_HEX, 0.7], [2.55, 1.6, WARM_HEX, 0.7]]),
      'A length of the elevated pedestrian deck, running east-west: the far rail, paving with a tactile '
      'strip seen from above, the near glass rail and the slab edge - drawn at the height of the station '
      "front's own rail and slab, so a run stood on the station's base row joins the building - and under "
-     'it the dark: a soffit with lights, a pier of two concrete columns in the middle cell, the deck\'s '
+     'it the dark: a soffit with lamps, a pier of two concrete columns in the middle cell, the deck\'s '
      'shadow on the ground. Tiles left-right; you walk UNDER it in the two outer cells of its bottom row '
      '(the middle one is the pier). The deck itself is scenery: nothing in the game climbs it.'),
     (f'{DECK}-span-v_0_0', deck_span_v, (1, 3), ST, dict(walk=[[0, 2]]),
@@ -2881,7 +3065,7 @@ PIECES = [
      'The south end of a north-south deck run: the rail across it, a pier under it.'),
     (f'{DECK}-stair-e_0_0', lambda: deck_stair(True), (3, 3), ST, dict(solid=rows(3, 2, 2)),
      'The stair from the deck down to the street, seen from its side and falling away EAST: a landing '
-     'level with the deck over a pier (west cell, joins a span to its west), thirteen treads with yellow '
+     'level with the deck over a pier (west cell, joins a span to its west), thirteen treads with gold-ended '
      'nosings between two glass balustrades on sloping stringers, a prop under the flight, newel posts '
      'and a tactile mat at the foot. Stands on the same base row as the spans. Scenery: solid, not climbed.'),
     (f'{DECK}-stair-w_0_0', lambda: deck_stair(False), (3, 3), ST, dict(solid=rows(3, 2, 2)),
@@ -2889,11 +3073,11 @@ PIECES = [
     ('sendai-tanabata-a_0_0', lambda: tanabata('a'), (1, 3), 'any (Station front, the arcade)', dict(
         solid=[[0, 2]], lit=[[0.56, 0.5, PINK_HEX, 0.7, 0.4]]),
      "The city's signature street prop: a bamboo pole bent over by one great tanabata kusudama (a pink paper "
-     'flower ball) and its long fall of pink, gold, white and red paper streamers. The festival is in '
+     'flower ball, in the pack\'s pinks) and its long fall of pink, gold, pale and red paper streamers. The festival is in '
      'August: in late October keep these to the station and the arcade, where they hang all year.'),
     ('sendai-tanabata-b_0_0', lambda: tanabata('b'), (3, 3), 'any (Station front, the arcade)', dict(
         solid=[[1, 2]], lit=[[0.69, 0.62, BLUE_HEX, 0.7, 0.4], [2.31, 0.66, LEAF_HEX, 0.7, 0.4]]),
-     'A pair of kusudama (blue and green) on a bamboo cross pole, paper wish strips tied to it. Three cells '
+     'A pair of kusudama (blue and moss green, in the pack\'s colours) on a bamboo cross pole, paper wish strips tied to it. Three cells '
      'wide; the pole stands in the middle one and the streamers hang over the cells either side.'),
     ('sendai-zelkova-a_0_0', lambda: zelkova('a'), (3, 4), DT, dict(
         solid=[[1, 3]]),
@@ -2942,28 +3126,29 @@ PIECES = [
         solid=[[0, 4], [3, 4]], walk=[[1, 4], [2, 4]],
         lit=[[2.0, 1.85, '#ffd24a', 1.6, 0.7], [2.0, 2.75, PINK_HEX, 0.7, 0.4], [2.0, 0.8, COOL_HEX, 1.4, 0.35]]),
      "The mouth of the covered shopping street: a tall RECTANGULAR portal - two clad pylons with gold "
-     'bands and poster cases carrying the glazed gable end of a pitched glass roof - with an indigo board '
+     'bands and poster cases carrying the gable end of a pitched roof of dark glass - with an indigo board '
      "lettered KEYAKI in gold (an invented name) right across, autumn banners and one kusudama in the head "
      "of the opening. Not Sapporo's arch. Walk through the two middle cells."),
     ('sendai-arcade-roof_0_0', arcade_roof, (4, 4), AR, dict(
         solid=[[0, 3], [3, 3]], walk=[[1, 3], [2, 3]],
         lit=[[1.0, 2.5, WARM_HEX, 1.0, 0.35], [3.0, 2.5, WARM_HEX, 1.0, 0.35]]),
-     "A length of the arcade's pitched glass roof on a short white post each side: the two falls seen "
-     'from above (the west one lit), a ridge and rafters in white steel, lamps under it. The panes are '
+     "A length of the arcade's pitched glass roof on a short steel post each side: the two falls seen "
+     'from above (the west one lit), a ridge and rafters in pale steel, a slanted glare on the glass, lamps under it. The panes are '
      'nearly CLEAR (alpha 70 west, 95 east), so the floor and the player show under them. It is drawn two '
      "cells above the ground (the deck's height; lower than the gate, whose portal you see it through) "
      'and roofs its own row and the row south of it: stand one on the row behind the gate and then on '
      'every second row north, and they make one continuous roof up the map.'),
     ('sendai-kokeshi-shop_0_0', kokeshi_shop, (3, 3), AR, dict(
         door=[[2, 2]], solid=rows(3, 1, 2), lit=[[0.8, 2.0, WARM_HEX, 1.0], [1.5, 0.75, '#ff8a6a', 1.2, 0.3]]),
-     'A kokeshi doll shop for the arcade: white plaster and dark timber, a vermilion board lettered '
-     'KOKESHI, a lit window with two shelves of dolls, a doll as tall as the door standing out front, and '
-     'a glass door under a vermilion noren with a white ring.'),
+     'A kokeshi doll shop for the arcade under a tiled roof seen from above: pale plaster and dark timber, a '
+     'vermilion board lettered KOKESHI, a dark-glass window with two shelves of dolls, a doll as tall as the '
+     'door standing out front on its stand, and glass doors under a vermilion noren with a white ring.'),
     ('sendai-sasakama-shop_0_0', sasakama_shop, (3, 3), AR, dict(
         door=[[2, 2]], solid=rows(3, 1, 2), lit=[[1.0, 2.4, COAL_HEX, 0.9, 0.55], [2.35, 2.3, WARM_HEX, 0.7]]),
      'A sasa-kamaboko (bamboo-leaf fish cake) shop for the arcade: indigo-stained boards, a cream board '
-     'reading sa-sa-ka-ma in kana, a tiled pent, a grill window where a cook toasts the leaf-shaped cakes '
-     'on skewers over charcoal, a bamboo-leaf frieze, lit lattice doors under an indigo noren with a leaf.'),
+     'reading sa-sa-ka-ma in kana, a tiled roof seen from above and a tiled pent, a dark grill window where '
+     'a cook toasts the leaf-shaped cakes on skewers over charcoal, a bamboo-leaf frieze, paper lattice doors '
+     'under an indigo noren with a leaf.'),
     ('sendai-samurai-gate_0_0', samurai_gate, (4, 3), SQ, dict(
         solid=[[0, 2], [3, 2]], walk=[[1, 2], [2, 2]]),
      "A samurai residence's gate in the Date colours: a verdigris copper roof with gilt ridge ends, a "
