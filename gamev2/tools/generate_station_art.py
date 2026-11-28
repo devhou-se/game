@@ -42,6 +42,7 @@ Needs Pillow. Registers the sprites in config.json spriteMetadata + tileNames.
 import ast
 import json
 import math
+import os
 import random
 import sys
 
@@ -657,6 +658,17 @@ def sprites():
     return out
 
 
+def save_png(im, path):
+    """Write im unless the file already holds these pixels, so a rerun leaves the
+    committed PNGs byte for byte as they are whatever Pillow's encoder does (#404, as #390)."""
+    if os.path.exists(path):
+        with Image.open(path) as old:
+            if old.size == im.size and old.convert('RGBA').tobytes() == im.convert('RGBA').tobytes():
+                return False
+    im.save(path)
+    return True
+
+
 def main():
     built = {}
     for name, fn in sprites().items():
@@ -665,7 +677,7 @@ def main():
     cfg = json.load(open('config.json'))
     for name, im in built.items():
         key = f'{name}_0_0'
-        im.save(f'assets/sprites/{key}.png')
+        save_png(im, f'assets/sprites/{key}.png')
         cfg['spriteMetadata'][key] = {'frameCount': 1, 'anchorX': 32 / im.width, 'anchorY': 32 / im.height}
         cfg.setdefault('tileNames', {})[key] = name
         print(f'{name}: {im.width // 64}x{im.height // 64} cells')
