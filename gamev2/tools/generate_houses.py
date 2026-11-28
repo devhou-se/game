@@ -73,10 +73,14 @@ its own floor, wall and furniture (`ground`, `back`, `kit`, issue #371):
 OMIYAGE, Tanukikoji's souvenir shop, on boards under a plaster-and-timber
 wall, with racks of boxed sweets, a counter, crates and gift boxes; DRUGSTORE,
 Tanukikoji's drugstore, on pale tile, a dispensary cabinet under its sign,
-drinks and first-aid shelves, a pharmacy counter and sale baskets. The room is
+drinks and first-aid shelves, a pharmacy counter and sale baskets; CRAB,
+Tanukikoji's crab shop (issue #370), on pale steel tile under a tiled wall and a
+かに noren, with crab tanks, an ice display, a seafood counter that is the till,
+and crates (the tanks and the ice say a line). The room is
 named by what the front sells (SHOP_TYPES: 'Souvenirs · Sapporo'), its shelves
 are that type's, and a bump on the counter opens the shop list of that type
-(`shopMenu`, a row of Shop.VENUES: a short list of things it sells). It is not
+(`shopMenu`, a row of Shop.VENUES: a short list of things it sells, or the crab
+shop's own seafood). It is not
 a store: `shopEnabled: false`, so no stamp, and the shelves are only to look at.
 One shopfront has a room of its own instead (SHOP_BUILDERS): Susukino's karaoke bar is BAR (issue #372), a dark
 bar on the same floor and door, its `karaoke-in-*` art drawn by generate_house_art.py.
@@ -237,7 +241,18 @@ DRUGSTORE = dict(wall='wwNnnww',
                  kit={'N': ('drugstore-in-sign_0_0', 3), 'D': ('drugstore-in-shelf-drinks_0_0', 1),
                       'A': ('drugstore-in-shelf-aid_0_0', 1), 'M': ('drugstore-in-cabinet_0_0', 3),
                       'K': ('drugstore-in-counter_0_0', 3), 'G': ('drugstore-in-basket_0_0', 1)})
-SHOP_LAYOUTS = {'ramenya': RAMEN, 'omiyage': OMIYAGE, 'drugstore': DRUGSTORE}   # Shop.VENUES id -> layout; every other shop floor is SHOP
+# Tanukikoji's crab shop (issue #370): a tiled wall under a かに noren, a crab tank in each back corner, the
+# seafood counter (the till) and an ice display in the middle row, styrofoam crates in the front corners
+CRAB = dict(wall='wwNnnww',
+            floor=['Vv...Vv',
+                   '.......',
+                   '.Kk.Ii.',
+                   '.......',
+                   'X.....X'],
+            door=3, ground=lambda c, r: 'crabshop-floor_0_0', back='crabshop-wall_0_0',
+            kit={'N': ('crabshop-noren_0_0', 3), 'V': ('crabshop-tank_0_0', 2), 'K': ('crabshop-counter_0_0', 2),
+                 'I': ('crabshop-ice_0_0', 2), 'X': ('crabshop-crates_0_0', 1)})
+SHOP_LAYOUTS = {'ramenya': RAMEN, 'omiyage': OMIYAGE, 'drugstore': DRUGSTORE, 'crab': CRAB}   # Shop.VENUES id -> layout; every other shop floor is SHOP
 # what a shopfront sells: the sprite family -> (room label, Shop.VENUES id, its shelves)
 SHOP_TYPES = {
     'tanukikoji-shop-souvenir': ('Souvenirs', 'omiyage', 'office-shelf-snacks_0_0'),    # its layout has no S
@@ -254,7 +269,7 @@ SHOP_TYPES = {
     'karuizawa-shop-jam': ('Souvenirs', 'souvenirs', 'office-shelf-glass_0_0'),
     'karuizawa-shop-lounge': ('Lounge', 'lounge', 'office-shelf-drinks_0_0'),
 }
-SHOP_FLAVOUR = ('office-counter2', 'omiyage-in-counter', 'drugstore-in-counter')   # every till is reached from below
+SHOP_FLAVOUR = ('office-counter2', 'omiyage-in-counter', 'drugstore-in-counter', 'crabshop-counter', 'crabshop-tank', 'crabshop-ice')   # every till is reached from below
 # Susukino's karaoke bar (issue #372): a room of its own on the shop's floor (SW x SH, the same door column):
 #   wall:  Bbb the wall of bottles (3x2)   Ss the karaoke screen (2x2)   w padded wall
 #   floor: . free   Ccc the bar (3x1: tap, glasses, the till)   T a stool (a seat)   M the microphone stand   K a speaker

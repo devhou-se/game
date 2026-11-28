@@ -25,7 +25,7 @@ const Interactions = {
         { kind: 'yatai', group: 'shop', pattern: /^yatai-ramen/, footprint: true },
         { kind: 'drinks', group: 'shop', pattern: /^(office-(shelf-drinks|shelf-glass|fridge|freezer)|konbini-coffee)/, footprint: true, room: 'konbini' },
         { kind: 'snacks', group: 'shop', pattern: /^(office-shelf-snacks|konbini-(chiller|gondola-(snacks|noodles|bread)))/, footprint: true, room: 'konbini' },
-        { kind: 'venue', group: 'shop', pattern: /^(office-counter2|izakaya-in-bar|karaoke-in-bar)/, footprint: true, room: 'venue' },
+        { kind: 'venue', group: 'shop', pattern: /^(office-counter2|izakaya-in-bar|karaoke-in-bar|crabshop-counter)/, footprint: true, room: 'venue' },
         { kind: 'venue', group: 'shop', pattern: /^(omiyage|drugstore)-in-counter/, footprint: true, room: 'venue' },
         { kind: 'water', group: 'water', pattern: /^(office-watercooler|konbini-water)/, footprint: true, room: 'konbini' },
         // inside a shrine's worship hall (tools/generate_shrines.py; src/ShrineVisit.js)
@@ -94,6 +94,9 @@ const Interactions = {
         { kind: 'mall-okonomiyaki', group: 'flavour', pattern: /^mall-in-front-okonomiyaki/, footprint: true, say: 'okonomiyaki, made in front of you. the queue says it is good. opinions differ' },
         { kind: 'mall-cafe', group: 'flavour', pattern: /^mall-in-front-cafe/, footprint: true, say: 'the cafe has a queue for the queue' },
         { kind: 'mall-ramen', group: 'flavour', pattern: /^mall-in-front-ramen/, footprint: true, say: 'the ramen stadium is five floors up. the escalator is part of the wall' },
+        // the crab shop of Tanukikoji in Sapporo (issue #370): the crab tanks and the ice display say a line
+        { kind: 'crab-tank', group: 'flavour', pattern: /^crabshop-tank/, footprint: true, say: 'hairy crabs, stacked three deep. one of them has seen you' },
+        { kind: 'ice-display', group: 'flavour', pattern: /^crabshop-ice/, footprint: true, say: 'crab, squid and silver fish on crushed ice. the prices are by the hundred grams' },
         // the station with the clocks in San Franbourne (issue #246, tools/generate_flinders.py): the clocks on the
         // gate line are a clock (Time Travel), the departures board and the ticket machines say a line
         { kind: 'clock', group: 'clock', pattern: /^flinders-in-clocks/, footprint: true },

@@ -20,7 +20,7 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
 | the bar of the pub in Sendai (`pub-in-bar*`, any cell of it, bumped from the stools' side; `tools/generate_pub.py`, issue #217) | `taproom` — THE PUB: Highball, Nama Beer, Edamame, Karaage (the izakaya's list); buys no fish, no stamp. `pub` is the airport's bar, so each keeps its own title |
 | the tasting counter of the Nikka distillery in Sendai (`distillery-in-counter*`, any cell of it, bumped from the stools' side; `tools/generate_distillery.py`, issue #217) | `tasting` — TASTING BAR: a Highball and nothing else; buys no fish, no stamp |
 | the hot-drinks tent in Sapporo's Odori Park (`snowfest-stall-drinks*`, any cell of the tent, issue #219) | `stall` — Canned Coffee and Green Tea, titled HOT DRINKS; no stamp |
-| the counter (`office-counter2*`, `karaoke-in-bar*` in the karaoke bar, or Tanukikoji's own `omiyage-in-counter` / `drugstore-in-counter`, issue #371) of a shop floor (`Shop<Town><n>`, `"shopMenu": "souvenirs"` / `"crab"` / `"drugstore"` / `"bar"`, issue #219; `"lounge"`, issue #261; `"omiyage"`, issue #371) | that list — OMIYAGE (Asahikawa's woodcraft and Karuizawa's jam shop): Green Tea, Ramune, Melon Pan; SAPPORO OMIYAGE (Tanukikoji's souvenir shop): Shiroi Biscuit, Butter Sand, Melon Jelly; CRAB SHOP: Onigiri, Nikuman; DRUGSTORE: Zone Energy, Green Tea, Canned Coffee, Ukon Tonic; KARAOKE BAR (Susukino's karaoke bar): Highball, Nama Beer, Edamame; LOUNGE (Kyu-Karuizawa Ginza's cocktail lounge): Highball, Vodka Redbull, Nama Beer; no stamp, buys no fish |
+| the counter (`office-counter2*`, `karaoke-in-bar*` in the karaoke bar, or Tanukikoji's own `omiyage-in-counter` / `drugstore-in-counter`, issue #371, and `crabshop-counter`, issue #370) of a shop floor (`Shop<Town><n>`, `"shopMenu": "souvenirs"` / `"crab"` / `"drugstore"` / `"bar"`, issue #219; `"lounge"`, issue #261; `"omiyage"`, issue #371) | that list — OMIYAGE (Asahikawa's woodcraft and Karuizawa's jam shop): Green Tea, Ramune, Melon Pan; SAPPORO OMIYAGE (Tanukikoji's souvenir shop): Shiroi Biscuit, Butter Sand, Melon Jelly; CRAB SHOP: its own seafood, items with `where: 'crab'` (Crab Bento ¥880, Sushi ¥560, Grilled Squid ¥420, Kaisen Don ¥1100, issue #370); DRUGSTORE: Zone Energy, Green Tea, Canned Coffee, Ukon Tonic; KARAOKE BAR (Susukino's karaoke bar): Highball, Nama Beer, Edamame; LOUNGE (Kyu-Karuizawa Ginza's cocktail lounge): Highball, Vodka Redbull, Nama Beer; no stamp, buys no fish |
 | a counter of Susukino's ramen alley in Sapporo (`susukino-ramen-stall-a*` / `-b*`, any cell of the counter, bumped from the alley or from its middle stool, issue #219, #367) | `ramen` — RAMEN ALLEY: Miso Ramen (eaten there), Nama Beer, Edamame, Karaage; no stamp, buys no fish |
 | the counter of Asahikawa's ramen shop (`ShopAsahikawa4`, `"shopMenu": "ramenya"`, reached from one of its stools, issue #367) | `ramenya` — RAMEN SHOP: Shoyu Ramen (eaten there), Nama Beer, Karaage; no stamp, buys no fish |
 | a ramen yatai on Fukuoka's river street (`yatai-ramen*`, any cell of it, bumped from the promenade or from its middle stool, issue #367; the yakitori and oden carts sell nothing) | `yatai` — YATAI: Tonkotsu Ramen (eaten there), Nama Beer, Edamame; no stamp, buys no fish |
@@ -114,7 +114,7 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
   `config_to_tiled.py` for the store room and the host.
 - **Catalogue**: `Shop.DEFAULT_ITEMS` (or `config.json` `shop.items`, which replaces
   it wholesale). Each item: `id` (a save-file key — don't rename), `name`, `price`,
-  `where`, `category` (`drink` | `food` | `gear`), `desc`, `icon`, and `effect` or
+  `where` (`vending`, `counter`, or a venue id: `izakaya`, `crab`, `omiyage`, `drugstore`), `category` (`drink` | `food` | `gear`), `desc`, `icon`, and `effect` or
   `permanent`, and optionally `eatIn: true` (below). Keep `desc` truthful (and at most 66
   characters, the width of the panel: `career.test.js` holds it) — the use toast is generated from the `effect`
   numbers by `effectSummary()`, so the two are read side by side. The fish
@@ -361,9 +361,11 @@ draws the meter and pays the rewards; tests are `tools/tests/energy.test.js`.
 
   | Item | energy | | Item | energy |
   |---|---|---|---|---|
-  | a bowl of ramen (all three) | 100 | | | |
+  | a bowl of ramen (all three), Kaisen Don | 100 | | | |
+  | Crab Bento | 90 | | | |
+  | Sushi | 55 | | | |
   | Nikuman, Karaage | 60 | | Zone Energy | 30 |
-  | a grilled fish | 50 | | Canned Coffee, Ramune | 20 |
+  | a grilled fish, Grilled Squid | 50 | | Canned Coffee, Ramune | 20 |
   | Onigiri, Butter Sand | 45 | | Green Tea, Ukon Tonic | 15 |
   | Melon Pan | 40 | | Vodka Redbull | 10 |
   | Shiroi Biscuit | 35 | | Highball, Nama Beer | 5 |

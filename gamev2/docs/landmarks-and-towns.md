@@ -1182,7 +1182,12 @@ are `ShopKaruizawa1..3` (see Karuizawa).
   over the open middle, a rack of boxed sweets in each back corner, the counter left of centre, crates and gift
   boxes. `DRUGSTORE`, Tanukikoji's drugstore: the konbini's pale chequer, the white wall, the `クスリ` sign over a
   dispensary cabinet, two drinks shelves and two first-aid shelves, a pharmacy counter in front of the cabinet
-  and a sale basket in each front corner. Their twelve sprites (`omiyage-in-*`, `drugstore-in-*`) are
+  and a sale basket in each front corner. `CRAB`, Tanukikoji's crab shop (issue #370): `crabshop-floor` steel tile, a
+  tiled `crabshop-wall` with a かに noren over the way to the back, a crab tank in each back corner, the seafood counter
+  (`crabshop-counter`, the till: the `venue` rule takes it as it takes `office-counter2`) and an ice display in the
+  middle row, styrofoam crates in the front corners; the tank and the ice display each say a line (`crab-tank`,
+  `ice-display`), and it has no menu poster, so no Time Travel clock. Its seven `crabshop-*` sprites are in the house
+  look too. The twelve sprites (`omiyage-in-*`, `drugstore-in-*`) are
   `tools/generate_house_art.py`'s, in the house look; their counters open the list, and the sign, racks, boxes,
   shelves and baskets say a line (`Interactions.js`).
 - **A room of its own** (`SHOP_BUILDERS`: sprite family -> builder, used instead of `build_shop`). Susukino's
@@ -1199,7 +1204,7 @@ are `ShopKaruizawa1..3` (see Karuizawa).
   of one type).
 - **It sells**: the room is `interior`, `shopEnabled: false` (not a store: no stamp, no Konbini Pilgrim, the
   shelves are only to look at) and `shopMenu: souvenirs | omiyage | crab | drugstore | bar | standbar | bakery | ramenya | lounge`, so a bump on the counter opens that
-  row of `Shop.VENUES` - a short list, mostly off the existing catalogue; `omiyage` (Tanukikoji's souvenir
+  row of `Shop.VENUES` - a short list, mostly off the existing catalogue; `crab` sells four seafood foods of its own (issue #370); `omiyage` (Tanukikoji's souvenir
   shop, issue #371) sells three Hokkaido sweets of its own and the drugstore adds Ukon Tonic (see Shop). The room's `shop` marker is
   `{host, door, type}`.
 - A new shopfront elsewhere is a row in `roomgen.SHOP_DOORS` and one in `SHOP_TYPES` (and a `Shop.VENUES` row

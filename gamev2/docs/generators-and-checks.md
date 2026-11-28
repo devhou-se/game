@@ -388,6 +388,11 @@ to their pixels, by `tools/tests/hokuriku-art.test.js`; it borrows #385's castle
 The station interior kit in `tools/generate_station_art.py` (walls, concourse, gates, machines, kiosk, signs,
 lockers and the name boards; #327, part of #294) is drawn the same way and held to it by the #327 test in
 `tools/tests/station-interior.test.js`.
+The crab shop of Tanukikoji (issue #370) is drawn in this look by the last section of
+`generate_house_art.py` (`crabshop-*`: floor, wall, noren, tank, ice display, counter, crates), which imports
+`house_look` and nothing from `generate_hokkaido`; the noren's かに and the counter card's 蟹 are PixelMplus12,
+so that tool now reads `fonts/PixelMplus12-Grid.ttf` and is run from `gamev2/`.
+`tools/tests/crab-shop.test.js` holds the seven sprites to the ramps, the ink silhouette and the colour counts.
 
 ## Asset Generation
 

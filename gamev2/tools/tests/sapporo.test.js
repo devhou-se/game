@@ -397,7 +397,7 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
         const src = fs.readFileSync(path.join(GV2, 'src', 'Shop.js'), 'utf8');
         const catalogue = new Set([...src.matchAll(/\{ id: '([a-z-]+)',\s+name:/g)].map((m) => m[1]));
         // the souvenir shop and the drugstore have a floor and stock of their own (#371): their own counter sprite
-        const tills = { ShopSapporo1: 'omiyage-in-counter_0_0', ShopSapporo3: 'drugstore-in-counter_0_0' };
+        const tills = { ShopSapporo1: 'omiyage-in-counter_0_0', ShopSapporo2: 'crabshop-counter_0_0', ShopSapporo3: 'drugstore-in-counter_0_0' };
         for (const [key, [x, y, title, menu]] of Object.entries(shops)) {
             const r = cfg.rooms[key];
             // the door pairs both ways: in to the cell above the mat, out to the street cell in front of the door

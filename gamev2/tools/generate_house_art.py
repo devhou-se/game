@@ -54,6 +54,16 @@ a colour of this file's sprites in SWAP, not in the constant.
     lobby-table_0_0             2x1  a glass coffee table with magazines
     lobby-plant_0_0             1x1  a potted palm
 
+  the crab shop of Tanukikoji, Sapporo (issue #370), in the GuttyKreum house look (tools/house_look.py)
+    crabshop-floor_0_0          1x1  pale steel tiles, laid as a chequer
+    crabshop-wall_0_0           1x1  white tiles over a blue wave band and a steel skirting (solid)
+    crabshop-noren_0_0          3x1  on the wall: the way to the back under a かに noren
+    crabshop-tank_0_0           2x1  a crab tank on its cabinet
+    crabshop-ice_0_0            2x1  crab, fish and squid on crushed ice, with price cards
+    crabshop-counter_0_0        2x1  the seafood counter (the till): scales, bento, a till, a 蟹 card
+    crabshop-crates_0_0         1x1  two styrofoam boxes
+
+Deterministic and idempotent (no source image): rewrites the PNGs in
   the karaoke bar (issue #372): house_look.py's helpers and ink outline, sheet
   colours as drawn (nothing of it goes through SWAP)
     karaoke-in-floor-a / -b_0_0          1x1  the carpet, laid as a chequer
@@ -86,7 +96,8 @@ a colour of this file's sprites in SWAP, not in the constant.
 Deterministic and idempotent (no source image; the karaoke screen's lyric is set in the game's own
 fonts/PixelMplus12-Grid.ttf through house_look): rewrites the PNGs in
 assets/sprites/ and registers them in config.json spriteMetadata + tileNames.
-Needs Pillow. Run from gamev2/ BEFORE generate_houses.py:
+Needs Pillow; the crab shop's sprites also need fonts/PixelMplus12-Grid.ttf,
+read from gamev2/. Run from gamev2/ BEFORE generate_houses.py:
     python3 tools/generate_house_art.py [--preview out.png]
 """
 import json
@@ -1524,6 +1535,178 @@ def karaoke_mat():
     return im
 
 
+# ---- the crab shop of Tanukikoji (issue #370): the house look, tools/house_look.py ----
+# Ramp tones and the ink only, rectangles, pixel access and 1-bit PixelMplus12 (the noren's かに, the card's 蟹).
+import house_look as hl
+
+_T = lambda ramp, i: hl.tone(ramp, i)
+CRAB = ['r.r.....r.r',
+        '.rr.rrr.rr.',
+        '..rhrrrhr..',
+        '.rrrrrrrrr.',
+        'r.rdrrrdr.r',
+        '..d.d.d.d..']
+FISH = ['..bbbbbb..b',
+        'bkbbbbbbbbb',
+        '.wwwwwwb..b']
+SQUID = ['..pp....',
+         '.pppppp.',
+         'ppppqppq',
+         '.pppppp.',
+         '..pp....']
+
+
+def _crab():
+    return hl.pixmap(CRAB, {'r': _T('red', 2), 'h': _T('red', 3), 'd': _T('red', 0)})
+
+
+def crab_floor():
+    im = hl.canvas(32, 32)
+    for ty in range(2):
+        for tx in range(2):
+            a, b = (_T('steel', 4), _T('steel', 5)) if (tx + ty) % 2 == 0 else (_T('steel', 5), _T('cream', 3))
+            x, y = tx * 16, ty * 16
+            hl.fill(im, (x, y, x + 15, y + 15), a)
+            hl.fill(im, (x, y, x + 15, y), b)
+            hl.fill(im, (x, y, x, y + 15), b)
+            hl.fill(im, (x, y + 15, x + 15, y + 15), _T('steel', 3))
+            hl.fill(im, (x + 15, y, x + 15, y + 15), _T('steel', 3))
+    return im
+
+
+def crab_wall():
+    im = hl.canvas(32, 32)
+    hl.fill(im, (0, 0, 31, 31), _T('cream', 3))
+    for y in range(0, 28, 8):
+        hl.fill(im, (0, y + 7, 31, y + 7), _T('steel', 5))
+    for x in range(0, 32, 8):
+        hl.fill(im, (x + 7, 0, x + 7, 27), _T('steel', 5))
+    hl.fill(im, (0, 0, 31, 0), _T('steel', 3))
+    hl.fill(im, (0, 1, 31, 1), _T('steel', 4))
+    hl.fill(im, (0, 8, 31, 8), _T('blue', 4))
+    hl.fill(im, (0, 9, 31, 11), _T('blue', 2))
+    for x in range(0, 32, 8):      # a wave along the band
+        hl.fill(im, (x + 1, 10, x + 3, 10), _T('blue', 4))
+        hl.fill(im, (x + 4, 9, x + 6, 9), _T('blue', 4))
+    hl.fill(im, (0, 12, 31, 12), _T('blue', 1))
+    hl.fill(im, (0, 26, 31, 26), _T('steel', 4))
+    hl.scanlines(im, (0, 27, 31, 31), _T('steel', 2), _T('steel', 1))
+    hl.fill(im, (0, 27, 31, 27), _T('steel', 3))
+    return im
+
+
+def crab_noren():
+    im = hl.canvas(96, 32)
+    hl.scanlines(im, (16, 2, 79, 31), _T('night', 2), _T('night', 3))          # the way through to the back
+    hl.fill(im, (14, 0, 81, 1), _T('gold', 1)); hl.fill(im, (14, 0, 81, 0), _T('gold', 2))
+    hl.fill(im, (14, 2, 15, 31), _T('gold', 1)); hl.fill(im, (80, 2, 81, 31), _T('gold', 0))
+    hl.fill(im, (12, 4, 83, 5), _T('gold', 2)); hl.fill(im, (12, 4, 83, 4), _T('gold', 3))   # the pole
+    hl.fill(im, (12, 6, 83, 6), _T('night', 1))
+    for i in range(4):
+        x = 17 + i * 16
+        hl.shade(im, (x, 6, x + 13, 23), hl.material('blue', 1))
+        hl.fill(im, (x + 13, 6, x + 13, 23), _T('blue', 0))
+        hl.fill(im, (x, 6, x + 13, 6), _T('blue', 2))
+    hl.stamp(im, _crab(), 18, 11)
+    hl.text(im, 34, 9, 'か', _T('cream', 3), _T('blue', 0))
+    hl.text(im, 50, 9, 'に', _T('cream', 3), _T('blue', 0))
+    hl.stamp(im, _crab(), 66, 11)
+    return im
+
+
+def crab_tank():
+    im = hl.canvas(64, 32)
+    hl.fill(im, (1, 1, 62, 23), _T('steel', 4))                      # the frame
+    hl.fill(im, (1, 1, 62, 1), _T('steel', 5)); hl.fill(im, (62, 1, 62, 23), _T('steel', 2))
+    hl.shade(im, (3, 3, 60, 21), hl.material('blue', 1))
+    hl.fill(im, (3, 3, 60, 3), _T('blue', 4)); hl.fill(im, (3, 4, 60, 4), _T('blue', 3))
+    hl.fill(im, (31, 1, 32, 23), _T('steel', 3))                     # a mullion
+    for x in range(3, 61):
+        if x not in (31, 32):
+            im.putpixel((x, 21), _T('cream', 1) if x % 2 else _T('cream', 0))
+    for x in (6, 19, 36, 48):
+        hl.stamp(im, _crab(), x, 15)
+    for x, y in ((10, 9), (11, 7), (25, 11), (40, 8), (41, 6), (55, 10)):
+        im.putpixel((x, y), _T('blue', 5))
+    for i in range(5):                                               # glare
+        im.putpixel((8 + i, 12 - i), _T('blue', 3)); im.putpixel((44 + i, 13 - i), _T('blue', 3))
+    hl.shade(im, (1, 24, 62, 30), hl.material('steel', 2))
+    hl.fill(im, (1, 24, 62, 24), _T('steel', 1))
+    hl.fill(im, (30, 26, 33, 27), _T('steel', 4))
+    hl.outline(im)
+    return im
+
+
+def crab_ice():
+    im = hl.canvas(64, 32)
+    hl.fill(im, (1, 2, 62, 3), _T('steel', 4)); hl.fill(im, (1, 2, 62, 2), _T('steel', 5))
+    hl.fill(im, (1, 4, 62, 17), _T('cream', 3))
+    px = im.load()
+    for y in range(4, 18):
+        for x in range(1, 63):
+            k = (x * 7 + y * 13) % 11
+            if k == 0: px[x, y] = _T('blue', 5)
+            elif k in (3, 8): px[x, y] = _T('steel', 5)
+    hl.fill(im, (1, 17, 62, 17), _T('steel', 4))
+    hl.stamp(im, _crab(), 4, 6); hl.stamp(im, _crab(), 18, 9)
+    fish = hl.pixmap(FISH, {'b': _T('blue', 3), 'w': _T('steel', 5), 'k': hl.INK})
+    for x, y in ((33, 5), (36, 9), (34, 13)):
+        hl.stamp(im, fish, x, y)
+    hl.stamp(im, hl.pixmap(SQUID, {'p': _T('pink', 2), 'q': _T('pink', 1)}), 49, 6)
+    hl.stamp(im, hl.pixmap(SQUID, {'p': _T('pink', 2), 'q': _T('pink', 1)}), 51, 12)
+    hl.fill(im, (1, 18, 62, 19), _T('gold', 2)); hl.fill(im, (1, 18, 62, 18), _T('gold', 3))
+    hl.scanlines(im, (1, 20, 62, 30), _T('gold', 1), _T('gold', 0))
+    hl.fill(im, (1, 20, 62, 20), _T('gold', 0))
+    for x in (12, 44):                                               # price cards
+        hl.fill(im, (x, 21, x + 8, 27), _T('cream', 3)); hl.fill(im, (x, 27, x + 8, 27), _T('steel', 4))
+        hl.fill(im, (x + 2, 23, x + 6, 23), _T('red', 1)); hl.fill(im, (x + 2, 25, x + 5, 25), _T('blue', 3))
+    hl.outline(im)
+    return im
+
+
+def crab_counter():
+    im = hl.canvas(64, 32)
+    hl.fill(im, (1, 8, 62, 13), _T('gold', 2)); hl.fill(im, (1, 8, 62, 8), _T('gold', 3))
+    hl.fill(im, (1, 13, 62, 13), _T('gold', 1))
+    hl.scanlines(im, (2, 14, 61, 30), _T('gold', 1), _T('gold', 0))
+    hl.fill(im, (2, 14, 61, 14), _T('gold', 0))
+    for x in range(9, 61, 10):
+        hl.fill(im, (x, 15, x, 30), _T('gold', 0))
+    # the scales
+    hl.fill(im, (5, 2, 19, 2), _T('steel', 5)); hl.fill(im, (6, 3, 18, 3), _T('steel', 4))
+    hl.fill(im, (11, 4, 13, 4), _T('steel', 2))
+    hl.fill(im, (7, 5, 17, 9), _T('steel', 2)); hl.fill(im, (7, 5, 17, 5), _T('steel', 3))
+    hl.fill(im, (10, 6, 14, 8), _T('cream', 3)); hl.fill(im, (12, 6, 12, 7), _T('red', 0))
+    # bento boxes
+    for y in (2, 5):
+        hl.fill(im, (24, y, 35, y + 2), _T('red', 1)); hl.fill(im, (24, y, 35, y), _T('red', 2)); hl.fill(im, (29, y, 30, y + 2), _T('gold', 3))
+    hl.fill(im, (24, 8, 35, 9), _T('red', 0))
+    # the till
+    hl.fill(im, (42, 1, 56, 9), _T('steel', 2)); hl.fill(im, (42, 1, 56, 1), _T('steel', 4)); hl.fill(im, (56, 1, 56, 9), _T('night', 3))
+    hl.fill(im, (44, 3, 50, 5), _T('night', 3)); im.putpixel((45, 4), _T('cream', 3)); im.putpixel((47, 4), _T('cream', 3))
+    for x in (52, 54):
+        for y in (3, 5, 7):
+            im.putpixel((x, y), _T('steel', 5))
+    hl.fill(im, (44, 7, 50, 8), _T('steel', 3))
+    # the card on the front
+    hl.fill(im, (25, 16, 39, 30), _T('cream', 3)); hl.fill(im, (25, 30, 39, 30), _T('cream', 2)); hl.fill(im, (39, 16, 39, 30), _T('cream', 2))
+    hl.text(im, 27, 18, '蟹', _T('red', 0))
+    hl.outline(im)
+    return im
+
+
+def crab_crates():
+    im = hl.canvas(32, 32)
+    for (x0, y0, x1, y1) in ((3, 17, 28, 30), (5, 6, 26, 16)):
+        hl.shade(im, (x0, y0, x1, y1), (_T('cream', 3), _T('cream', 3), _T('steel', 5), _T('steel', 4)))
+        hl.fill(im, (x0, y0, x1, y0 + 1), _T('steel', 5)); hl.fill(im, (x0, y0 + 2, x1, y0 + 2), _T('steel', 4))
+        hl.fill(im, (x1, y0, x1, y1), _T('steel', 4))
+        hl.fill(im, (x0, y0 + 6, x1, y0 + 7), _T('blue', 2)); hl.fill(im, (x0, y0 + 6, x1, y0 + 6), _T('blue', 3))
+    hl.stamp(im, _crab(), 10, 24)
+    hl.outline(im)
+    return im
+
+
 SPRITES = {      # key: (builder, tileNames label)
     'home-tatami-green_w': (tatami('green', 'w'), 'home-tatami'),
     'home-tatami-green_e': (tatami('green', 'e'), 'home-tatami'),
@@ -1594,6 +1777,13 @@ SPRITES = {      # key: (builder, tileNames label)
     'drugstore-in-shelf-drinks_0_0': (drugstore_drinks, 'drugstore-in-shelf-drinks'),
     'drugstore-in-shelf-aid_0_0': (drugstore_aid, 'drugstore-in-shelf-aid'),
     'drugstore-in-basket_0_0': (drugstore_basket, 'drugstore-in-basket'),
+    'crabshop-floor_0_0': (crab_floor, 'crabshop-floor'),
+    'crabshop-wall_0_0': (crab_wall, 'crabshop-wall'),
+    'crabshop-noren_0_0': (crab_noren, 'crabshop-noren'),
+    'crabshop-tank_0_0': (crab_tank, 'crabshop-tank'),
+    'crabshop-ice_0_0': (crab_ice, 'crabshop-ice'),
+    'crabshop-counter_0_0': (crab_counter, 'crabshop-counter'),
+    'crabshop-crates_0_0': (crab_crates, 'crabshop-crates'),
 }
 
 

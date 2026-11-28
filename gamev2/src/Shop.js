@@ -970,7 +970,8 @@ Shop.VENUES = {
     // a tonic. `souvenirs` is the other towns' souvenir shops' (Asahikawa's woodcraft, Karuizawa's jam).
     souvenirs: { title: 'OMIYAGE',    sells: i => ['melon-pan', 'ramune', 'green-tea'].includes(i.id) },
     omiyage:   { title: 'SAPPORO OMIYAGE', sells: i => i.where === 'omiyage' },
-    crab:      { title: 'CRAB SHOP',  sells: i => ['onigiri', 'nikuman'].includes(i.id) },
+    // the crab shop's own seafood (issue #370)
+    crab:      { title: 'CRAB SHOP',  sells: i => i.where === 'crab' },
     drugstore: { title: 'DRUGSTORE',  sells: i => i.where === 'drugstore' || ['zone-energy', 'canned-coffee', 'green-tea'].includes(i.id) },
     // an underground arcade's three counters (tools/generate_chikagai.py): short lists off the catalogue; no stamp, no fish bought
     bakery:   { title: 'BAKERY',    sells: i => ['melon-pan', 'nikuman', 'canned-coffee'].includes(i.id) },
@@ -1086,6 +1087,19 @@ Shop.DEFAULT_ITEMS = [
     { id: 'karaage',       name: 'Karaage',       price: 450, where: 'izakaya', category: 'food', energy: 60,
       icon: { shape: 'nuggets', colors: { a: '#c9772e', b: '#8f4d1a', c: '#eaa85a' } },
       desc: 'fried courage: nomikai showdown winnings +50% for 3 min.', effect: { prizeBonus: 1.5, secs: 180 } },
+    // --- seafood: the crab shop of Tanukikoji (issue #370) ---
+    { id: 'kani-bento',    name: 'Crab Bento',    price: 880, where: 'crab', category: 'food', energy: 90,
+      icon: { shape: 'bento', colors: { a: '#d9563a', b: '#3a2226', d: '#5f9a35' } },
+      desc: 'crab legs on rice: no old boots, double the rare fish. 4 min.', effect: { fishLuck: 2, secs: 240 } },
+    { id: 'sushi',         name: 'Sushi',         price: 560, where: 'crab', category: 'food', energy: 55,
+      icon: { shape: 'sushi', colors: { a: '#f08a4b', c: '#f7c9a0', b: '#c8323c', d: '#e26a6a' } },
+      desc: 'six pieces of nigiri: fish bite twice as fast for 4 min.', effect: { fishBite: 0.5, secs: 240 } },
+    { id: 'ika-yaki',      name: 'Grilled Squid', price: 420, where: 'crab', category: 'food', energy: 50,
+      icon: { shape: 'squid', colors: { a: '#d98b5a', b: '#8f4d2a', d: '#efb58a', c: '#c9a36a' } },
+      desc: 'on a stick, to eat walking: speed +20% for 3 min.', effect: { speed: 1.2, secs: 180 } },
+    { id: 'kaisen-don',    name: 'Kaisen Don',    price: 1100, where: 'crab', category: 'food', energy: 100,
+      icon: { shape: 'don', colors: { b: '#27324f', c: '#4a5b8a', a: '#f0703a', d: '#c8323c' } },
+      desc: 'a bowl of the whole sea: drinks cannot make you wobble for 5 min.', effect: { steady: true, secs: 300 } },
     // Tanukikoji's souvenir shop (issue #371): Hokkaido's sweets, sold nowhere else
     { id: 'shiroi-biscuit', name: 'Shiroi Biscuit', price: 360, where: 'omiyage', category: 'food', energy: 35,
       icon: { shape: 'biscuit', colors: { a: '#e3b877', b: '#b5802c', c: '#f6dca6' } },
