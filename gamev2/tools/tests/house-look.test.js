@@ -76,6 +76,59 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         }
     });
 
+    test('Sapporo: the station front, the Akarenga, the konbini and the streetcar are in the sheets\' colours, dark glass and ink, at the sizes the map places them by (#289)', () => {
+        const known = sheets();
+        const SPRITES = path.join(GV2, 'assets', 'sprites');
+        const want = {
+            'sapporo-station-front_0_0': { cells: [10, 7], bounds: [0, 0, 639, 447] },
+            'sapporo-akarenga_0_0': { cells: [7, 6], bounds: [6, 0, 441, 383], star: [224, 166] },
+            'sapporo-konbini_0_0': { cells: [4, 3] },
+            'sapporo-streetcar_0_0': { cells: [5, 3], bounds: [0, 22, 319, 189], star: [158, 150] },
+        };
+        for (const [key, { cells, bounds, star }] of Object.entries(want)) {
+            const { width: w, height: h, data } = png.decode(fs.readFileSync(path.join(SPRITES, `${key}.png`)));
+            assert.deepStrictEqual([w, h], [cells[0] * 64, cells[1] * 64], `${key}: size`);
+            const at = (x, y) => (y * w + x) * 4;
+            const clear = (x, y) => data[at(x, y) + 3] === 0;
+            for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+                const c = data.readUInt32BE(at(x, y));
+                assert.ok([[1, 0], [0, 1], [1, 1]].every(([dx, dy]) => data.readUInt32BE(at(x + dx, y + dy)) === c), `${key}: (${x},${y}) is not a 2x2 block`);
+            }
+            const counts = new Map();
+            let opaque = 0, x0 = w, y0 = h, x1 = -1, y1 = -1;
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+                const a = data[at(x, y) + 3];
+                if (!a) continue;
+                assert.strictEqual(a, 255, `${key}: a half-clear pixel at (${x},${y})`);
+                opaque++;
+                const c = hex(data, at(x, y));
+                counts.set(c, (counts.get(c) || 0) + 1);
+                x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+                const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
+                    const nx = x + dx, ny = y + dy;
+                    return nx >= 0 && ny >= 0 && nx < w && ny < h && clear(nx, ny);
+                });
+                if (edge) assert.strictEqual(c, '0a1627', `${key}: (${x},${y}) is on the silhouette and not ink`);
+            }
+            assert.ok(counts.size <= 40, `${key}: ${counts.size} colours`);
+            for (const [c, n] of counts) {
+                assert.ok(known.has(c), `${key}: ${c} is in no GuttyKreum sheet`);
+                assert.ok(n * 2 <= opaque, `${key}: ${c} covers ${n} of ${opaque} pixels`);
+            }
+            for (const c of ['0a1627', '2c2d51', '4b6396']) assert.ok(counts.has(c), `${key}: no ${c} (ink, dark glass, glare)`);
+            assert.ok(!counts.has('f6dc8c'), `${key}: a window lit yellow`);
+            if (bounds) assert.deepStrictEqual([x0, y0, x1, y1], bounds, `${key}: drawn bounds`);
+            if (star) assert.strictEqual(hex(data, at(...star)), 'd16b56', `${key}: the red pioneer star`);
+            if (key === 'sapporo-akarenga_0_0') {
+                let dome = false;
+                for (let y = 26; y <= 85 && !dome; y++) for (let x = 0; x < w; x++) {
+                    if (['506b6b', '6c8e7f'].includes(hex(data, at(x, y)))) { dome = true; break; }
+                }
+                assert.ok(dome, 'the Akarenga keeps its copper dome');
+            }
+        }
+    });
+
     test('house_look: the ramps are the sheets\' colours, the helpers draw by the recipe, generate_ads rebuilds the pool (#279)', () => {
         const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'house-look-'));
         try {

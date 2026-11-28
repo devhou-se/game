@@ -884,6 +884,9 @@ pipeline has placed someone there.
   `odori_finish`, which shades the snow onto the pack's blues (`form()`), swaps every off-pack colour
   (`O_SWAP`) and inks with the pack's `080d16` (#302); the shared snow helpers (`snow_cap`, `drift`, the
   `SNOW*` colours) are untouched until #285, so they still draw the old whites elsewhere.
+  The station front, the Akarenga, the konbini and the streetcar are in the house look too (#289): redrawn
+  from the pack ramps `S_*` and ending in `s_finish` (the snow by `form()`, the ink `0a1627`), every window
+  dark glass with a slanted glare, never lit yellow, drawn with rectangles and integer tests only.
 - **Flat sprites over water**: `Over Floor` and `Water` share one fixed depth, so a multi-cell sprite on
   `Over Floor` is drawn UNDER water tiles. The bridge therefore sits on `Non-Collidables` with
   `spriteMetadata.depthBias: -200` (written by `generate_hokkaido.py`'s `FLAT` table): above every ground

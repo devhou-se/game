@@ -23,6 +23,10 @@ Station front
                                     rooftop board (KITA, the red star)
   sapporo-konbini_0_0          4x3  a konbini front in this style (drawn when the
                                     town's 7-Eleven tile was bare line art)
+  The station front, the Akarenga, the konbini and the streetcar are in the
+  house look: the pack's colours (the S_* ramps), every window dark glass
+  with a slanted glare and never lit yellow, drawn with rectangles and
+  integer tests, ending in s_finish (the snow shaded by form(), the ink).
 Tanukikoji (the covered arcade)
   tanukikoji-gate_0_0          4x4  the arcade's arch: a tanuki medallion over
                                     a red board, bulbs under the arch; you walk
@@ -976,6 +980,8 @@ def karaoke():
 
 
 from generate_sendai_art import repaint, P_INK        # noqa: E402   (draws nothing on import)
+from generate_sendai_art import pane as dark_pane     # noqa: E402
+import house_look as hl                               # noqa: E402
 
 # The house look for Odori's pieces: the pack's colours, light to dark
 O_SNOW = [rgb(c) for c in ('fafcfd', 'ecfaff', 'd1e2eb', 'b7c3e3', '99a1ca', '8085b1')]
@@ -1233,49 +1239,68 @@ def stall(kind):
 # ==============================================================================
 def streetcar():
     im, d = canvas(5, 3)                 # 160 x 96
+    ST, CR, BR, CU = S_STONE, S_CREAM, S_BRICK, S_COPPER
     # ---- the pantograph ------------------------------------------------------------
-    d.line([(66, 12), (94, 12)], fill=STONE_DK, width=2)
-    d.line([(70, 13), (88, 34)], fill=STONE_DK); d.line([(90, 13), (72, 34)], fill=STONE_DK)
-    d.rectangle([68, 33, 92, 35], fill=STONE_LO)
+    d.rectangle([66, 12, 94, 13], fill=ST[5]); d.rectangle([66, 12, 94, 12], fill=ST[4])
+    for t in range(19):
+        d.point((70 + t, 14 + t), fill=ST[6]); d.point((90 - t, 14 + t), fill=ST[5])
+    d.rectangle([68, 33, 92, 35], fill=ST[4]); d.rectangle([68, 33, 92, 33], fill=ST[3])
     # ---- the body: cream over green, rounded ends ----------------------------------
-    d.rounded_rectangle([3, 36, 156, 86], radius=7, fill=CREAM)
-    d.rectangle([3, 64, 156, 86], fill=TRAM)
-    d.rounded_rectangle([3, 70, 156, 86], radius=5, fill=TRAM)
-    d.line([(4, 64), (155, 64)], fill=TRAM_HI)
-    d.rectangle([3, 66, 156, 67], fill=WHITE)                     # the waist stripe
-    d.rectangle([4, 80, 155, 86], fill=TRAM_LO)
-    d.rounded_rectangle([5, 34, 154, 42], radius=4, fill=STONE)   # the roof
-    d.line([(8, 34), (151, 34)], fill=WHITE)
-    d.rectangle([30, 30, 60, 34], fill=STONE_LO); d.rectangle([100, 30, 130, 34], fill=STONE_LO)   # roof boxes
+    inset = dict(zip(range(36, 43), (5, 3, 2, 1, 1, 0, 0)))
+    inset.update(zip(range(81, 87), (0, 0, 1, 1, 2, 3)))
+    for y in range(36, 87):
+        if y <= 63:
+            c = CR[2] if y >= 62 else CR[1]
+        else:
+            c = {64: CU[1], 65: CU[2], 66: S_WHITE, 67: S_WHITE, 68: CU[5]}.get(
+                y, CU[2] if y <= 75 else (CU[3] if y <= 79 else CU[5]))
+        i = inset.get(y, 0)
+        d.rectangle([3 + i, y, 156 - i, y], fill=c)
+    for y in range(43, 81):                                       # the far end, turned from the light
+        d.rectangle([150, y, 156, y], fill=CR[2] if y <= 63 else (ST[1] if y in (66, 67) else CU[5]))
+    d.rectangle([3, 43, 3, 63], fill=S_WHITE)                     # the lit end
+    # the roof
+    for k, y in enumerate(range(34, 43)):
+        i = (4, 2, 1, 1, 0, 0, 0, 0, 0)[k]
+        d.rectangle([5 + i, y, 154 - i, y], fill=ST[4] if y >= 41 else ST[3])
+    d.rectangle([9, 34, 150, 34], fill=ST[1]); d.rectangle([5, 42, 154, 42], fill=ST[5])
+    for x in range(14, 150, 8):
+        d.rectangle([x, 36, x, 40], fill=ST[4])
+    box(d, 30, 30, 60, 34, (ST[2], ST[4], ST[5])); box(d, 100, 30, 130, 34, (ST[2], ST[4], ST[5]))   # roof boxes
     snow_cap(d, 30, 60, 27, 3, seed=1); snow_cap(d, 100, 130, 27, 3, seed=5)
     snow_cap(d, 8, 28, 31, 3, seed=2); snow_cap(d, 132, 151, 31, 3, seed=6)
     # ---- windows and the two folding doors ------------------------------------------
     for x in (30, 48, 66, 84, 102, 120):
-        d.rectangle([x, 46, x + 14, 61], fill=GLASS_DK)
-        d.rectangle([x + 1, 47, x + 13, 60], fill=GLASS)
-        d.line([(x + 1, 47), (x + 13, 47)], fill=GLASS_HI)
-        d.line([(x + 2, 49), (x + 5, 49)], fill=GLASS_HI)
-        d.line([(x + 1, 52), (x + 13, 52)], fill=GLASS_DK)
+        d.rectangle([x, 46, x + 14, 61], fill=NAVY)
+        dark_pane(d, x + 1, 47, x + 13, 60, step=8)
+        d.rectangle([x + 1, 52, x + 13, 52], fill=NAVY)
+        d.rectangle([x, 62, x + 14, 62], fill=CR[3])
     for x in (14, 138):
-        d.rectangle([x, 45, x + 11, 82], fill=TRAM_LO)
-        d.rectangle([x + 1, 47, x + 5, 66], fill=GLASS); d.rectangle([x + 7, 47, x + 10, 66], fill=GLASS)
-        d.line([(x + 1, 47), (x + 5, 47)], fill=GLASS_HI); d.line([(x + 7, 47), (x + 10, 47)], fill=GLASS_HI)
-        d.rectangle([x + 1, 69, x + 10, 81], fill=TRAM)
-    d.rectangle([5, 47, 10, 61], fill=GLASS); d.line([(5, 47), (10, 47)], fill=GLASS_HI)      # the cab windows
-    d.rectangle([150, 47, 154, 61], fill=GLASS_DK)
-    d.rectangle([58, 43, 101, 45], fill=INK)                      # the destination blind
-    d.rectangle([4, 72, 6, 75], fill=WARM); d.rectangle([154, 72, 155, 75], fill=RED)        # lamps
-    d.ellipse([73, 69, 86, 82], fill=WHITE)                       # the pioneers' red star on the side
-    star(d, 79.5, 75.5, 5, RED, RED_LO)
+        d.rectangle([x, 45, x + 11, 82], fill=CU[5])
+        dark_pane(d, x + 1, 47, x + 5, 66, step=7); dark_pane(d, x + 7, 47, x + 10, 66, step=7)
+        d.rectangle([x + 1, 69, x + 10, 81], fill=CU[3]); d.rectangle([x + 1, 69, x + 10, 69], fill=CU[2])
+        d.rectangle([x + 6, 69, x + 6, 81], fill=CU[5]); d.rectangle([x + 1, 81, x + 10, 81], fill=CU[5])
+    dark_pane(d, 5, 47, 10, 61, step=7)                           # the cab windows
+    d.rectangle([150, 47, 154, 61], fill=S_GLASS_LO)
+    d.rectangle([58, 43, 101, 45], fill=rgb('191c2a'))            # the destination blind
+    for x in range(66, 94, 3):
+        d.point((x, 44), fill=S_GOLD[1])
+    d.rectangle([4, 72, 6, 75], fill=S_GOLD[1]); d.point((4, 72), fill=S_GOLD[0])            # lamps
+    d.rectangle([4, 75, 6, 75], fill=S_GOLD[2])
+    d.rectangle([154, 72, 155, 75], fill=BR[1]); d.rectangle([154, 75, 155, 75], fill=BR[3])
+    disc(d, 160, 152, 14, S_WHITE)                                # the pioneers' red star on the side
+    disc(d, 160, 152, 14, ST[1], test=lambda u, v: u + v >= 12)
+    s_star(d, 160, 152, 5, BR[1], BR[3])
     # ---- skirts, bogies, the fender -------------------------------------------------
-    d.rectangle([10, 86, 149, 89], fill=DARK)
+    d.rectangle([10, 86, 149, 89], fill=S_DARK)
     for x in (22, 40, 112, 130):
-        d.ellipse([x, 84, x + 9, 93], fill=STONE_DK)
-        d.ellipse([x + 3, 87, x + 6, 90], fill=STONE_LO)
-    d.rectangle([20, 88, 52, 89], fill=STONE_DK); d.rectangle([110, 88, 142, 89], fill=STONE_DK)
-    d.rectangle([1, 84, 8, 86], fill=STONE_LO); d.rectangle([151, 84, 158, 86], fill=STONE_DK)
-    outline(im)
-    return im
+        disc(d, 2 * x + 10, 178, 10, ST[6])
+        disc(d, 2 * x + 10, 178, 10, S_DARK, test=lambda u, v: u + v >= 6)
+        disc(d, 2 * x + 10, 178, 4, ST[4])
+    d.rectangle([20, 88, 52, 89], fill=ST[6]); d.rectangle([110, 88, 142, 89], fill=ST[6])
+    d.rectangle([1, 84, 8, 86], fill=ST[4]); d.rectangle([1, 84, 8, 84], fill=ST[2])
+    d.rectangle([151, 84, 158, 86], fill=ST[6])
+    return s_finish(im)
 
 
 # ==============================================================================
@@ -1332,115 +1357,290 @@ def arcade_brick(role):
     return im
 
 
+# The house look for the station front, the Akarenga, the konbini and the streetcar: the pack's colours, light to dark
+S_WHITE = rgb('fafcfd')
+S_STONE = [rgb(c) for c in ('fafcfd', 'd1e2eb', 'bcc7cc', '94a2a8', '848295', '575f79', '47485d')]
+S_CREAM = [rgb(c) for c in ('fafcfd', 'e4cecc', 'be9e8c', '8e7366')]
+S_BRICK = [rgb(c) for c in ('e78d7b', 'd16b56', 'c66347', 'aa4d31', '904a37', '8a3a22')]
+S_SLATE = [rgb(c) for c in ('698592', '5b6c79', '444f5e', '434857', '2e4040')]
+S_COPPER = [rgb(c) for c in ('93c297', '6c8e7f', '508582', '506b6b', '4a6262', '395050', '2e4040')]
+S_BLUE = [rgb(c) for c in ('7db9fa', '588cc6', '425faa', '314b8e', '172459')]
+S_GOLD = [rgb(c) for c in ('f3d890', 'c6a663', 'a7843b')]
+S_WOOD = [rgb(c) for c in ('bb8971', '86624f', '594b45')]
+S_ORANGE = [rgb(c) for c in ('f6a583', 'ce6a42', 'aa4d31')]
+S_GLASS, S_GLASS_LO, S_GLARE, S_BAR, S_SHELF = rgb('2c2d51'), rgb('2a3151'), rgb('4b6396'), rgb('444679'), rgb('8689a6')
+S_DARK = rgb('2a2636')
+S_GOODS = [rgb(c) for c in ('e78d7b', '588cc6', 'fafcfd', '508582', 'aa4d31', 'c6a663')]
+# used once, literally: 'dae2e4' (fascia in shade), 'a4b0b5' (the konbini's riser and step), '191c2a' (the tram's blind)
+
+
+def box(d, x0, y0, x1, y1, tones):
+    """A face lit from the upper left: tones (hi, base, lo) - base, its top row and left column hi,
+    its bottom row and right column lo."""
+    hi, base, lo = tones
+    d.rectangle([x0, y0, x1, y1], fill=base)
+    d.rectangle([x0, y0, x1, y0], fill=hi); d.rectangle([x0, y0, x0, y1], fill=hi)
+    d.rectangle([x0, y1, x1, y1], fill=lo); d.rectangle([x1, y0, x1, y1], fill=lo)
+
+
+def s_brick(d, x0, y0, x1, y1, shade=False):
+    """brick()'s running bond in the pack's reds; `shade` for a face turned from the light."""
+    base, hi, lo, dk = ((S_BRICK[3], S_BRICK[3], S_BRICK[5], S_BRICK[4]) if shade
+                        else (S_BRICK[2], S_BRICK[1], S_BRICK[3], S_BRICK[3]))
+    for y in range(y0, y1 + 1):
+        course = (y - y0) // 3
+        for x in range(x0, x1 + 1):
+            if (y - y0) % 3 == 2 or (x + course * 4) % 8 == 0:
+                c = lo
+            else:
+                k = ((x + course * 4) // 8 * 7 + course * 13) % 11
+                c = hi if k == 0 else (dk if k == 5 else base)
+            d.point((x, y), fill=c)
+
+
+def curtain(d, x0, y0, x1, y1, cw, ch, step=24):
+    """A wall of dark glass: one slanted glare across all of it, three pixels wide every `step`,
+    then the bars of its grid."""
+    d.rectangle([x0, y0, x1, y1], fill=S_GLASS)
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            k = (x - x0 + y1 - y) % step            # runs up to the right
+            if k < 3:
+                d.point((x, y), fill=S_GLARE)
+            elif k == 6:
+                d.point((x, y), fill=S_BAR)
+    for y in range(y0, y1 + 1, ch):
+        d.rectangle([x0, y, x1, y], fill=S_BAR)
+        if y + 1 <= y1:
+            d.rectangle([x0, y + 1, x1, y + 1], fill=S_GLASS_LO)
+    for x in range(x0, x1 + 1, cw):
+        d.rectangle([x, y0, x, y1], fill=S_BAR)
+    d.rectangle([x1, y0, x1, y1], fill=S_BAR); d.rectangle([x0, y1, x1, y1], fill=S_BAR)
+
+
+def disc(d, cx2, cy2, r2, colour, test=None):
+    """A filled circle by integer test, in doubled coordinates: centre (cx2/2, cy2/2), radius r2/2;
+    `test(u, v)` keeps a part of it (a shaded crescent)."""
+    for y in range((cy2 - r2) // 2 - 1, (cy2 + r2) // 2 + 2):
+        for x in range((cx2 - r2) // 2 - 1, (cx2 + r2) // 2 + 2):
+            u, v = 2 * x + 1 - cx2, 2 * y + 1 - cy2
+            if u * u + v * v <= r2 * r2 and (test is None or test(u, v)):
+                d.point((x, y), fill=colour)
+
+
+def s_star(d, cx2, cy2, r, fill, lo, edge=None):
+    """A five-pointed star by integer test (no polygon), centre (cx2/2, cy2/2): the half turned from
+    the light in `lo`, its rim in `edge` if one is given."""
+    pts = []
+    for k in range(10):
+        a = math.radians(-90 + k * 36)
+        rr = 2 * r if k % 2 == 0 else 2 * r * 0.42
+        pts.append((round(cx2 + rr * math.cos(a)), round(cy2 + rr * math.sin(a))))
+    inside = set()
+    for y in range((cy2 - 2 * r) // 2 - 1, (cy2 + 2 * r) // 2 + 2):
+        for x in range((cx2 - 2 * r) // 2 - 1, (cx2 + 2 * r) // 2 + 2):
+            px, py, n = 2 * x + 1, 2 * y + 1, 0
+            for i in range(10):
+                (ax, ay), (bx, by) = pts[i], pts[(i + 1) % 10]
+                if (ay > py) != (by > py) and ((px - ax) * (by - ay) < (py - ay) * (bx - ax)) == (by > ay):
+                    n += 1
+            if n % 2:
+                inside.add((x, y))
+    for x, y in sorted(inside):
+        c = lo if 2 * x + 1 - cx2 + 2 * y + 1 - cy2 > 0 else fill
+        if edge and any(q not in inside for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))):
+            c = edge
+        d.point((x, y), fill=c)
+
+
+def s_door(d, x0, y0, x1, y1):
+    """One sliding leaf: a steel frame, blue glass with a streak of light, a dark head, a kick rail."""
+    d.rectangle([x0, y0, x1, y1], fill=S_STONE[3])
+    d.rectangle([x0, y0, x0, y1], fill=S_STONE[1])
+    d.rectangle([x0 + 1, y0 + 1, x1 - 1, y1 - 3], fill=S_BLUE[2])
+    d.rectangle([x0 + 1, y0 + 1, x1 - 1, y0 + 2], fill=S_GLASS)
+    for t in range(y1 - 5 - (y0 + 3) + 1):
+        x, y = x0 + 2 + t // 3, y1 - 5 - t
+        if x <= x1 - 3:
+            d.point((x, y), fill=S_BLUE[1]); d.point((x + 1, y), fill=S_BLUE[0])
+    d.rectangle([x0 + 1, y1 - 2, x1 - 1, y1], fill=S_STONE[5])
+
+
+def shop_window(d, x0, y0, x1, y1, shelves, step=11, seed=0):
+    """Dark glass in a navy frame, goods on shelves showing through, the glare over them."""
+    d.rectangle([x0 - 1, y0 - 1, x1 + 1, y1 + 1], fill=NAVY)
+    d.rectangle([x0, y0, x1, y1], fill=S_GLASS)
+    for row, sy in enumerate(shelves):
+        d.rectangle([x0 + 1, sy, x1 - 1, sy], fill=S_SHELF)
+        for n, x in enumerate(range(x0 + 2, x1 - 1, 3)):
+            d.rectangle([x, sy - 4 + (n + row + seed) % 2, x + 1, sy - 1],
+                        fill=S_GOODS[(n * 3 + row * 5 + seed) % len(S_GOODS)])
+    for k in range(-(y1 - y0), x1 - x0 + 1, step):
+        for t in range(y1 - y0 + 1):
+            x, y = x0 + k + t, y1 - t
+            if x0 <= x <= x1:
+                d.point((x, y), fill=S_GLARE)
+                if x + 1 <= x1:
+                    d.point((x + 1, y), fill=S_GLASS_LO)
+    d.rectangle([x0, y0, x1, y0 + 1], fill=S_GLASS_LO)
+
+
+def slate(d, rows, shade=False):
+    """tiles() in the pack's slate; `shade` for a slope turned from the light."""
+    a, b = (S_SLATE[3], S_SLATE[4]) if shade else (S_SLATE[1], S_SLATE[2])
+    tiles(d, rows, a, b, step=3)
+
+
+def s_finish(im):
+    """The snow shaded onto the pack's blues, then the ink silhouette."""
+    form(im, O_SNOW, O_SNOW_OLD); outline(im)
+    return im
+
+
 # ==============================================================================
 # Station front (second pass): the station itself, the red-brick Akarenga, a konbini
 # ==============================================================================
 def station_front():
     im, d = canvas(10, 7)                # 320 x 224
     cx = 160
+    ST = S_STONE
     # ---- the tower behind the east wing (a stub of it: the rest is off the top) --
-    d.rectangle([222, 16, 291, 110], fill=STONE)
-    d.line([(222, 16), (222, 110)], fill=WHITE)
-    d.rectangle([284, 17, 291, 110], fill=STONE_LO)
-    glazing(d, 227, 22, 281, 108, cw=6, ch=10, lit={(2, 3), (6, 5), (4, 1), (1, 6), (7, 2)})
+    d.rectangle([222, 16, 291, 110], fill=ST[2])
+    d.rectangle([222, 16, 222, 110], fill=ST[0])
+    d.rectangle([284, 17, 291, 110], fill=ST[4])
+    curtain(d, 227, 22, 281, 108, cw=6, ch=10, step=20)
     for x in (238, 250, 262, 274):                                # stone fins up the glass
-        d.line([(x, 22), (x, 108)], fill=STONE)
-    d.rectangle([220, 12, 293, 17], fill=WHITE)                   # its crown
-    d.line([(220, 17), (293, 17)], fill=STONE_LO)
-    d.rectangle([286, 13, 293, 17], fill=STONE)
-    d.rectangle([256, 2, 257, 11], fill=STONE_DK)                 # a mast
-    d.point((256, 1), fill=RED); d.point((257, 1), fill=RED)
+        d.rectangle([x, 22, x, 108], fill=ST[2]); d.rectangle([x + 1, 22, x + 1, 108], fill=ST[4])
+    d.rectangle([220, 12, 293, 17], fill=ST[1])                   # its crown
+    d.rectangle([220, 12, 293, 12], fill=ST[0]); d.rectangle([220, 17, 293, 17], fill=ST[4])
+    d.rectangle([286, 13, 293, 16], fill=ST[3])
+    d.rectangle([256, 2, 257, 11], fill=ST[6])                    # a mast
+    d.rectangle([256, 1, 257, 1], fill=S_BRICK[1])
     snow_cap(d, 220, 293, 8, 4, seed=5)
     # ---- the two stone wings ------------------------------------------------------
-    d.rectangle([6, 100, 313, 218], fill=STONE)
-    for y in range(104, 170, 11):                                 # the cladding's courses
-        d.line([(6, y), (313, y)], fill=rgb('a9b4bb'))
+    d.rectangle([6, 100, 313, 218], fill=ST[2])
+    courses = range(104, 170, 11)
+    for y in courses:                                             # the cladding's courses
+        d.rectangle([6, y, 313, y], fill=ST[3])
     for x in range(6, 314, 20):
-        d.line([(x, 100), (x, 170)], fill=rgb('a9b4bb'))
-    d.rectangle([4, 96, 315, 100], fill=WHITE)                    # the parapet
-    d.line([(4, 100), (315, 100)], fill=STONE_LO)
-    d.rectangle([306, 101, 313, 218], fill=STONE_LO)              # the shaded east end
+        d.rectangle([x, 100, x, 170], fill=ST[3])
+    d.rectangle([4, 96, 315, 100], fill=ST[1])                    # the parapet
+    d.rectangle([4, 96, 315, 96], fill=ST[0]); d.rectangle([4, 100, 315, 100], fill=ST[4])
+    d.rectangle([308, 97, 315, 99], fill=ST[3])
+    d.rectangle([306, 101, 313, 218], fill=ST[4])                 # the shaded east end
+    for y in courses:
+        d.rectangle([306, y, 313, y], fill=ST[5])
+    d.rectangle([6, 101, 305, 101], fill=ST[3])                   # the parapet's shadow
     for x0, x1 in ((14, 103), (216, 301)):                        # three ribbons of windows a side
-        for k, y0 in enumerate((106, 128, 150)):
-            glazing(d, x0, y0, x1, y0 + 13, cw=8, ch=13,
-                    lit=({(2, 0), (7, 0)}, {(4, 0)}, {(1, 0), (5, 0), (9, 0)})[k])
-            d.line([(x0, y0 + 14), (x1, y0 + 14)], fill=STONE_LO)
+        for y0 in (106, 128, 150):
+            d.rectangle([x0 - 1, y0 - 1, x1 + 1, y0 + 14], fill=ST[6])
+            dark_pane(d, x0, y0, x1, y0 + 13, step=12)
+            for x in range(x0 + 8, x1, 9):
+                d.rectangle([x, y0, x, y0 + 13], fill=ST[4])
+            d.rectangle([x0 - 1, y0 + 15, x1 + 1, y0 + 15], fill=ST[1])
+            d.rectangle([x0 - 1, y0 + 16, x1 + 1, y0 + 16], fill=ST[4])
     # ---- the glazed hall, four storeys of glass, with the star clock --------------
-    d.rectangle([110, 44, 209, 218], fill=STONE)
-    d.rectangle([110, 44, 209, 48], fill=WHITE)
-    d.rectangle([110, 44, 114, 218], fill=WHITE)                  # lit pier
-    d.rectangle([205, 49, 209, 218], fill=STONE_LO)               # shaded pier
-    glazing(d, 115, 49, 204, 170, cw=9, ch=10, frame=GLASS_DK)
-    d.ellipse([cx - 28, 53, cx + 27, 108], fill=INK)              # the clock: navy ring,
-    d.ellipse([cx - 26, 55, cx + 25, 106], fill=NAVY)             # white dial, the blue
-    d.ellipse([cx - 22, 59, cx + 21, 102], fill=WHITE)            # star at its centre
-    d.ellipse([cx - 22, 59, cx + 21, 102], outline=SNOW_LO)
-    star(d, cx - 0.5, 80.5, 15, rgb('3a5fb0'), NAVY)
-    for h in range(12):
-        a = math.radians(h * 30)
-        hx, hy = round(cx - 0.5 + 19 * math.sin(a)), round(80.5 - 19 * math.cos(a))
-        d.rectangle([hx, hy, hx + (h % 3 == 0), hy + (h % 3 == 0)], fill=INK)
-    d.line([(cx, 80), (cx - 9, 73)], fill=INK, width=2)           # ten past ten
-    d.line([(cx, 80), (cx + 6, 64)], fill=INK)
-    d.rectangle([cx - 1, 79, cx, 80], fill=AMBER)
-    d.rectangle([116, 116, 203, 137], fill=NAVY)                  # the name board
-    d.rectangle([116, 116, 203, 117], fill=rgb('3a5fb0'))
-    text(d, 'SAPPORO', cx - text_w('SAPPORO', 2) // 2, 120, WHITE, scale=2)
+    d.rectangle([110, 44, 209, 218], fill=ST[2])
+    d.rectangle([110, 44, 114, 218], fill=ST[1])                  # lit pier
+    d.rectangle([110, 44, 110, 218], fill=ST[0])
+    d.rectangle([205, 49, 209, 218], fill=ST[4])                  # shaded pier
+    d.rectangle([110, 44, 209, 48], fill=ST[1])
+    d.rectangle([110, 44, 209, 44], fill=ST[0]); d.rectangle([115, 48, 204, 48], fill=ST[4])
+    curtain(d, 115, 49, 204, 170, cw=9, ch=10, step=28)
+    disc(d, 2 * cx, 161, 56, INK)                                 # the clock: a navy ring,
+    disc(d, 2 * cx, 161, 52, NAVY)                                # a white dial, the blue
+    disc(d, 2 * cx, 161, 52, S_BLUE[3], test=lambda u, v: u + v < -24)       # star at its centre
+    disc(d, 2 * cx, 161, 44, ST[1])
+    disc(d, 2 * cx, 161, 42, S_WHITE)
+    disc(d, 2 * cx, 161, 42, ST[1], test=lambda u, v: u + v > 34)
+    s_star(d, 2 * cx, 161, 15, S_BLUE[1], S_BLUE[2], edge=S_BLUE[3])
+    for h, (hx, hy) in enumerate(((160, 62), (169, 64), (176, 71), (178, 80), (176, 90), (169, 97),
+                                  (160, 100), (150, 97), (143, 90), (140, 80), (143, 71), (150, 64))):
+        e = h % 3 == 0
+        d.rectangle([hx, hy, hx + e, hy + e], fill=NAVY)
+    for t in range(10):                                           # ten past ten
+        d.rectangle([cx - t, 80 - t * 7 // 9, cx - t + 1, 80 - t * 7 // 9], fill=INK)
+    for t in range(17):
+        d.point((cx + t * 6 // 16, 80 - t), fill=INK)
+    d.rectangle([cx - 1, 79, cx, 80], fill=S_GOLD[1])
+    d.rectangle([116, 116, 203, 137], fill=INK)                   # the name board
+    d.rectangle([117, 117, 202, 136], fill=NAVY)
+    d.rectangle([117, 117, 202, 117], fill=S_BLUE[3]); d.rectangle([117, 117, 117, 136], fill=S_BLUE[3])
+    x = cx - 71 // 2
+    for i, ch in enumerate('SAPPORO'):
+        hl.text(im, x + i * 11 + (5 - hl.text_size(ch)[0]) // 2, 122, ch, S_WHITE, shadow=INK)
+    d.rectangle([124, 133, 195, 133], fill=S_GOLD[1])
     # ---- the long canopy, snow lying on it ----------------------------------------
-    d.rectangle([0, 172, 319, 178], fill=STONE_LO)
-    d.line([(0, 172), (319, 172)], fill=WHITE)
-    d.rectangle([0, 177, 319, 178], fill=STONE_DK)
+    d.rectangle([0, 172, 319, 178], fill=ST[3])
+    d.rectangle([0, 172, 319, 172], fill=ST[1]); d.rectangle([0, 177, 319, 178], fill=ST[5])
     snow_cap(d, 0, 319, 168, 4, seed=7)
-    # ---- the ground floor behind it: lit shop windows, four doors in the middle --
-    d.rectangle([6, 179, 313, 218], fill=GLASS_DK)
-    d.rectangle([6, 179, 313, 182], fill=DARK)                    # the canopy's shadow
+    # ---- the ground floor behind it: shop windows, four doors in the middle ------
+    d.rectangle([6, 179, 313, 218], fill=ST[4])
+    d.rectangle([6, 179, 313, 182], fill=ST[6])                   # the canopy's shadow
+    d.rectangle([6, 183, 313, 183], fill=ST[5])
     for i, x in enumerate(range(16, 296, 22)):
         if 120 <= x + 9 <= 200:
             continue
-        on = i % 3 != 1
-        d.rectangle([x, 186, x + 17, 213], fill=WARM if on else GLASS)
-        d.line([(x, 186), (x + 17, 186)], fill=WHITE if on else GLASS_HI)
-        d.line([(x + 8, 186), (x + 8, 213)], fill=GLASS_DK)
-        d.rectangle([x, 206, x + 17, 213], fill=CREAM_LO if on else GLASS_DK)
-        if on:                                                    # goods in the window
-            for k in range(3):
-                d.rectangle([x + 2 + k * 5, 200, x + 4 + k * 5, 205], fill=(RED, GREEN_HI, rgb('3a5fb0'))[(i + k) % 3])
-    for x in (131, 146, 161, 176):                                # the doors (cells 4,6 and 5,6)
-        glass_door(d, x, 184, x + 13, 218)
+        shop_window(d, x, 186, x + 17, 205, shelves=(197, 204) if i % 3 != 1 else (), step=9, seed=i)
+        d.rectangle([x + 8, 186, x + 8, 205], fill=NAVY)
+        d.rectangle([x - 1, 207, x + 18, 213], fill=ST[3])
+        d.rectangle([x - 1, 207, x + 18, 207], fill=ST[1]); d.rectangle([x - 1, 213, x + 18, 213], fill=ST[5])
+    d.rectangle([129, 183, 191, 218], fill=NAVY)                  # the doors (cells 4,6 and 5,6)
+    d.rectangle([130, 184, 190, 187], fill=ST[5])
+    for x in (131, 146, 161, 176):
+        s_door(d, x, 188, x + 6, 218); s_door(d, x + 7, 188, x + 13, 218)
+        d.rectangle([x + 5, 201, x + 5, 205], fill=ST[0]); d.rectangle([x + 8, 201, x + 8, 205], fill=ST[0])
     for x in (10, 54, 98, 124, 193, 219, 263, 307):               # the canopy's columns
-        d.rectangle([x, 179, x + 2, 218], fill=STONE)
-        d.line([(x + 2, 179), (x + 2, 218)], fill=STONE_DK)
-    d.rectangle([4, 218, 315, 222], fill=STONE_LO)
-    d.line([(4, 218), (315, 218)], fill=STONE)
+        d.rectangle([x, 179, x, 218], fill=ST[1])
+        d.rectangle([x + 1, 179, x + 1, 218], fill=ST[2])
+        d.rectangle([x + 2, 179, x + 2, 218], fill=ST[5])
+    d.rectangle([4, 218, 315, 222], fill=ST[3])
+    d.rectangle([4, 218, 315, 218], fill=ST[1]); d.rectangle([4, 222, 315, 222], fill=ST[5])
     # ---- snow on the roofs ----------------------------------------------------------
     snow_cap(d, 4, 109, 92, 4, seed=1); snow_cap(d, 210, 315, 92, 4, seed=2)
     snow_cap(d, 110, 209, 40, 4, seed=3)
     drift(d, 3, 30, 222, 5, seed=1); drift(d, 288, 317, 222, 5, seed=4)
-    outline(im)
-    return im
+    return s_finish(im)
 
 
 SLATE, SLATE_LO = rgb('5f6a80'), rgb('434b60')
 
 
-def arched(d, x, y0, y1, w=9, lit=False):
-    """A tall round-headed window in a white stone surround."""
-    d.rectangle([x - 1, y0 + w // 2, x + w, y1 + 1], fill=CREAM)
-    d.pieslice([x - 1, y0 - 1, x + w, y0 + w], 180, 360, fill=CREAM)
-    g = WARM if lit else GLASS
-    d.rectangle([x, y0 + w // 2, x + w - 1, y1], fill=g)
-    d.pieslice([x, y0, x + w - 1, y0 + w - 1], 180, 360, fill=g)
-    d.line([(x + w // 2, y0 + 1), (x + w // 2, y1)], fill=CREAM)
-    d.line([(x, y0 + w // 2 + 4), (x + w - 1, y0 + w // 2 + 4)], fill=CREAM)
-    d.line([(x, y0 + w // 2), (x + w // 2 - 1, y0 + w // 2)], fill=WHITE if lit else GLASS_HI)
-    d.line([(x - 1, y1 + 2), (x + w, y1 + 2)], fill=BRICK_DK)
+def arched(d, x, y0, y1, w=9):
+    """A tall round-headed window in a white stone surround: dark glass, a glare, white sash bars."""
+    def inset(r, w_):
+        dy = w_ - 1 - 2 * r
+        return (w_ - math.isqrt(w_ * w_ - dy * dy)) // 2 if dy > 0 else 0
+    for r in range(y1 - y0 + 3):                    # the surround, one pixel outside the glass
+        y, i = y0 - 1 + r, inset(r, w + 2)
+        d.rectangle([x - 1 + i, y, x + w - i, y], fill=S_CREAM[1])
+        d.point((x - 1 + i, y), fill=S_CREAM[0]); d.point((x + w - i, y), fill=S_CREAM[2])
+    for r in range(y1 - y0 + 1):
+        y, i = y0 + r, inset(r, w)
+        for gx in range(x + i, x + w - i):
+            k = (gx - x + y1 - y) % 9
+            d.point((gx, y), fill=S_GLARE if k == 4 else (S_GLASS_LO if r < 2 or k == 5 else S_GLASS))
+    d.rectangle([x + w // 2, y0 + 1, x + w // 2, y1], fill=S_CREAM[1])
+    d.rectangle([x, y0 + w // 2 + 4, x + w - 1, y0 + w // 2 + 4], fill=S_CREAM[1])
+    d.rectangle([x - 1, y1 + 1, x + w, y1 + 1], fill=S_CREAM[0])       # the sill
+    d.rectangle([x - 1, y1 + 2, x + w, y1 + 2], fill=S_BRICK[5])       # and its shadow
 
 
 def pioneer_star(d, cx, cy, r=5):
-    """The red five-pointed star of the Hokkaido pioneers, on a white roundel
-    (as on the Clock Tower's gable)."""
-    d.ellipse([cx - r - 2, cy - r - 2, cx + r + 2, cy + r + 2], fill=WHITE)
-    star(d, cx, cy, r, RED, RED_LO)
+    """Hokkaido's red pioneer star on a white roundel (as on the Clock Tower's gable)."""
+    disc(d, 2 * cx + 1, 2 * cy + 1, 2 * r + 5, S_WHITE)
+    disc(d, 2 * cx + 1, 2 * cy + 1, 2 * r + 5, S_STONE[1], test=lambda u, v: u + v >= 2 * r + 4)
+    s_star(d, 2 * cx + 1, 2 * cy + 1, r, S_BRICK[1], S_BRICK[3])
+
+
+def arch_rows(d, x0, y0, w, fill):
+    """The round head of an opening w wide, its top row at y0: one row per call to `fill(x, y)`
+    for every pixel in it."""
+    for r in range(w // 2):
+        dy = w - 1 - 2 * r
+        i = (w - math.isqrt(w * w - dy * dy)) // 2
+        for x in range(x0 + i, x0 + w - i):
+            fill(x, y0 + r)
 
 
 def akarenga():
@@ -1448,107 +1648,151 @@ def akarenga():
     green copper dome on its octagonal drum, red stars."""
     im, d = canvas(7, 6)                 # 224 x 192
     cx = 112
+    ST, CR, BR, CU = S_STONE, S_CREAM, S_BRICK, S_COPPER
     # ---- the dome on its drum, behind the centre gable ---------------------------
-    d.rectangle([96, 46, 127, 74], fill=BRICK)
-    d.rectangle([118, 46, 127, 74], fill=BRICK_LO)
-    d.line([(96, 46), (96, 74)], fill=BRICK_HI)
+    s_brick(d, 96, 46, 127, 74)
+    s_brick(d, 118, 46, 127, 74, shade=True)
+    d.rectangle([96, 46, 96, 74], fill=BR[1]); d.rectangle([96, 47, 127, 47], fill=BR[5])
     for x in (100, 108, 116):
-        d.rectangle([x, 54, x + 4, 66], fill=CREAM); d.rectangle([x + 1, 55, x + 3, 65], fill=GLASS)
-        d.point((x + 1, 55), fill=GLASS_HI)
-    d.rectangle([93, 43, 130, 46], fill=CREAM); d.line([(93, 43), (130, 43)], fill=WHITE)
-    d.line([(93, 46), (130, 46)], fill=CREAM_DK)
-    d.pieslice([94, 13, 129, 73], 180, 360, fill=GREEN)
-    d.pieslice([94, 13, 129, 73], 305, 360, fill=GREEN_LO)
-    for x, c in ((100, GREEN_HI), (106, GREEN_LO), (117, INK), (123, INK)):     # the dome's ribs
-        t = (x - 111.5) / 17.5
-        d.line([(x, int(43 - 30 * math.sqrt(1 - t * t)) + 1), (x, 42)], fill=c if c != INK else rgb('2c3f40'))
-    d.rectangle([107, 8, 116, 15], fill=CREAM); d.rectangle([113, 8, 116, 15], fill=CREAM_LO)   # the lantern
-    d.rectangle([109, 10, 110, 14], fill=GLASS); d.rectangle([105, 6, 118, 8], fill=GREEN)
-    d.rectangle([111, 0, 112, 5], fill=STONE_DK)
+        d.rectangle([x, 54, x + 4, 66], fill=CR[1]); d.rectangle([x + 4, 54, x + 4, 66], fill=CR[2])
+        d.rectangle([x + 1, 55, x + 3, 65], fill=S_GLASS); d.rectangle([x + 1, 55, x + 3, 56], fill=S_GLASS_LO)
+        for p in ((x + 1, 62), (x + 2, 61), (x + 3, 60)):
+            d.point(p, fill=S_GLARE)
+    d.rectangle([93, 43, 130, 46], fill=CR[1]); d.rectangle([93, 43, 130, 43], fill=CR[0])
+    d.rectangle([93, 46, 130, 46], fill=CR[2]); d.rectangle([124, 44, 130, 45], fill=CR[2])
+    half = lambda y: math.isqrt(1225 * (900 - (43 - y) ** 2)) // 60          # the dome's half width on row y
+    for y in range(13, 43):                                       # copper gores, ribs between them
+        hw = half(y)
+        if not hw:
+            continue
+        xa, prev = cx - hw, None
+        for x in range(xa, cx + hw):
+            gi = (x - xa) * 5 // (2 * hw)
+            if prev is not None and gi != prev:
+                c = CU[0] if gi <= 2 else CU[6]
+            else:
+                c = CU[min(6, 2 + gi)] if y >= 40 else CU[1 + gi]
+            d.point((x, y), fill=c)
+            prev = gi
+    d.rectangle([107, 8, 116, 15], fill=CR[1]); d.rectangle([107, 8, 107, 15], fill=CR[0])   # the lantern
+    d.rectangle([113, 8, 116, 15], fill=CR[2])
+    d.rectangle([109, 10, 110, 14], fill=S_GLASS)
+    d.rectangle([105, 6, 118, 8], fill=CU[3])
+    d.rectangle([105, 6, 118, 6], fill=CU[1]); d.rectangle([105, 8, 118, 8], fill=CU[5])
+    d.rectangle([111, 0, 112, 5], fill=ST[6])
     for x in range(99, 125):                                      # snow lying on the dome's crown
-        t = (x - 111.5) / 17.5
-        top = int(43 - 30 * math.sqrt(1 - t * t))
+        top = next(y for y in range(13, 43) if cx - half(y) <= x < cx + half(y))
         if x not in range(105, 119):
-            d.line([(x, top), (x, top + 2 + (x % 3 == 0))], fill=SNOW)
+            d.rectangle([x, top, x, top + 2 + (x % 3 == 0)], fill=SNOW)
     snow_cap(d, 105, 118, 4, 2, seed=2)
     # ---- the slate roof, two ventilator turrets, snow ------------------------------
     rows = [(y, 8 + (97 - y) // 2, 215 - (97 - y) // 2) for y in range(78, 98)]
-    tiles(d, rows, SLATE, SLATE_LO, step=3)
+    slate(d, rows)
+    for y, a, b in rows:                                          # lit at the west end, shaded at the east
+        d.rectangle([a, y, a + 1, y], fill=S_SLATE[0])
+        d.rectangle([b - 9, y, b, y], fill=S_SLATE[4] if y % 3 == 2 else S_SLATE[3])
     snow_cap(d, 42, 82, 93, 2, seed=6); snow_cap(d, 142, 182, 93, 2, seed=8)    # snow caught at the eaves
     for x in (52, 160):
-        d.rectangle([x, 64, x + 11, 80], fill=BRICK); d.rectangle([x + 8, 64, x + 11, 80], fill=BRICK_LO)
-        d.rectangle([x + 3, 68, x + 6, 76], fill=GLASS_DK)
-        d.rectangle([x - 2, 61, x + 13, 64], fill=GREEN); d.line([(x - 2, 61), (x + 13, 61)], fill=GREEN_HI)
+        s_brick(d, x, 64, x + 11, 80); s_brick(d, x + 8, 64, x + 11, 80, shade=True)
+        d.rectangle([x, 64, x, 80], fill=BR[1])
+        d.rectangle([x + 3, 68, x + 6, 76], fill=S_GLASS); d.rectangle([x + 3, 68, x + 6, 69], fill=S_GLASS_LO)
+        d.rectangle([x + 3, 72, x + 6, 72], fill=S_BAR)
+        d.rectangle([x - 2, 61, x + 13, 64], fill=CU[3])
+        d.rectangle([x - 2, 61, x + 13, 61], fill=CU[1]); d.rectangle([x - 2, 64, x + 13, 64], fill=CU[5])
+        d.rectangle([x + 10, 62, x + 13, 63], fill=CU[4])
         snow_cap(d, x - 2, x + 13, 58, 2, seed=x)
     snow_cap(d, 18, 205, 74, 4, seed=3)
     # ---- the brick front: two storeys of arched windows over a stone basement -----
-    brick(d, 8, 98, 215, 183)
-    brick(d, 208, 98, 215, 183, shade=True)
-    d.rectangle([6, 96, 217, 99], fill=CREAM)
-    d.line([(6, 96), (217, 96)], fill=WHITE); d.line([(6, 99), (217, 99)], fill=CREAM_DK)
-    d.rectangle([8, 137, 215, 138], fill=CREAM); d.line([(8, 139), (215, 139)], fill=BRICK_DK)
-    d.rectangle([8, 172, 215, 183], fill=STONE)
-    d.line([(8, 172), (215, 172)], fill=WHITE)
+    s_brick(d, 8, 98, 215, 183)
+    s_brick(d, 208, 98, 215, 183, shade=True)
+    d.rectangle([8, 100, 207, 100], fill=BR[4])                   # the cornice's shadow
+    d.rectangle([6, 96, 217, 99], fill=CR[1])
+    d.rectangle([6, 96, 217, 96], fill=CR[0]); d.rectangle([6, 99, 217, 99], fill=CR[2])
+    d.rectangle([8, 137, 215, 138], fill=CR[1]); d.rectangle([8, 137, 215, 137], fill=CR[0])     # string course
+    d.rectangle([208, 137, 215, 138], fill=CR[2]); d.rectangle([8, 139, 215, 139], fill=BR[5])
+    d.rectangle([8, 172, 215, 183], fill=ST[2])
+    d.rectangle([8, 172, 215, 172], fill=ST[0])
     for x in range(14, 214, 12):
-        d.line([(x, 173), (x, 183)], fill=STONE_LO)
-    d.rectangle([208, 173, 215, 183], fill=STONE_LO)
-    for i, x in enumerate((13, 27, 46, 60, 74, 141, 155, 169, 188, 202)):
-        arched(d, x, 106, 128, lit=i in (3, 8))
-        arched(d, x, 145, 166, lit=i in (1, 5))
+        d.rectangle([x, 173, x, 183], fill=ST[3])
+    d.rectangle([8, 178, 215, 178], fill=ST[3])
+    d.rectangle([8, 183, 215, 183], fill=ST[4]); d.rectangle([208, 173, 215, 183], fill=ST[4])
+    for x in (13, 27, 46, 60, 74, 141, 155, 169, 188, 202):
+        arched(d, x, 106, 128)
+        arched(d, x, 145, 166)
     for x0, x1 in ((8, 40), (183, 215), (86, 137)):               # stone quoins: end pavilions, centre bay
         for y in range(101, 172, 6):
-            d.rectangle([x0, y, x0 + 2, y + 2], fill=CREAM)
-            d.rectangle([x1 - 2, y, x1, y + 2], fill=CREAM if x1 != 215 else CREAM_LO)
+            d.rectangle([x0, y, x0 + 2, y + 2], fill=CR[1]); d.rectangle([x0, y + 2, x0 + 2, y + 2], fill=CR[2])
+            hi, lo = (CR[2], CR[3]) if x1 == 215 else (CR[1], CR[2])
+            d.rectangle([x1 - 2, y, x1, y + 2], fill=hi); d.rectangle([x1 - 2, y + 2, x1, y + 2], fill=lo)
     # ---- end pavilions under their own steep roofs ----------------------------------
     for px0 in (8, 183):
         pc = px0 + 16
         rows = [(y, pc - (y - 60) * 18 // 37, pc + (y - 60) * 18 // 37) for y in range(60, 98)]
-        tiles(d, rows, SLATE, SLATE_LO, step=3)
+        slate(d, rows)
+        slate(d, [(y, pc + 1, b) for y, a, b in rows if b > pc], shade=True)
         for y, a, b in rows:
-            d.point((a, y), fill=SNOW); d.point((a + 1, y), fill=SNOW)          # snow on the lit slope
+            d.rectangle([a, y, a + 1, y], fill=SNOW)              # snow on the lit slope
             if y < 72:
-                d.line([(a, y), (pc, y)], fill=SNOW)
-            d.line([(pc + (b - pc) // 2, y), (b, y)], fill=SLATE_LO)
-        d.rectangle([pc, 52, pc + 1, 60], fill=STONE_DK)
-        d.rectangle([px0 - 2, 96, px0 + 34, 99], fill=CREAM); d.line([(px0 - 2, 96), (px0 + 34, 96)], fill=WHITE)
+                d.rectangle([a, y, pc, y], fill=SNOW)
+        d.rectangle([pc, 52, pc + 1, 60], fill=ST[6])
+        d.rectangle([px0 - 2, 96, px0 + 34, 99], fill=CR[1])
+        d.rectangle([px0 - 2, 96, px0 + 34, 96], fill=CR[0]); d.rectangle([px0 - 2, 99, px0 + 34, 99], fill=CR[2])
     # ---- the centre bay: a brick gable with the star, the porch and its steps -----
     for y in range(64, 97):
         w = (y - 64) * 27 // 32
-        d.line([(cx - w, y), (cx + w - 1, y)], fill=BRICK)
-        d.line([(cx + w // 2, y), (cx + w - 1, y)], fill=BRICK_LO)
-        d.rectangle([cx - w - 2, y, cx - w, y], fill=CREAM)
-        d.rectangle([cx + w - 1, y, cx + w + 1, y], fill=CREAM_LO)
+        course = (y - 64) // 3
+        for x in range(cx - w, cx + w):
+            joint = (y - 64) % 3 == 2 or (x + course * 4) % 8 == 0
+            if x >= cx + w // 2:
+                c = BR[5] if joint else BR[3]
+            else:
+                c = BR[3] if joint else BR[2]
+            d.point((x, y), fill=c)
+        d.rectangle([cx - w - 2, y, cx - w, y], fill=CR[1]); d.point((cx - w - 2, y), fill=CR[0])
+        d.rectangle([cx + w - 1, y, cx + w + 1, y], fill=CR[2])
     for x in range(cx - 27, cx + 28):                             # snow on the gable's rakes
         y = 64 + abs(x - cx) * 32 // 27
         if abs(x - cx) > 2:
-            d.line([(x, y - 3), (x, y - 1)], fill=SNOW)
-    d.rectangle([cx - 3, 58, cx + 2, 66], fill=CREAM); snow_cap(d, cx - 3, cx + 2, 55, 2, seed=1)
+            d.rectangle([x, y - 3, x, y - 1], fill=SNOW)
+    d.rectangle([cx - 3, 58, cx + 2, 66], fill=CR[1]); d.rectangle([cx + 1, 58, cx + 2, 66], fill=CR[2])
+    snow_cap(d, cx - 3, cx + 2, 55, 2, seed=1)
     pioneer_star(d, cx, 83, 6)
-    d.rectangle([86, 96, 137, 99], fill=CREAM); d.line([(86, 96), (137, 96)], fill=WHITE)
+    d.rectangle([86, 96, 137, 99], fill=CR[1])
+    d.rectangle([86, 96, 137, 96], fill=CR[0]); d.rectangle([86, 99, 137, 99], fill=CR[2])
     arched(d, 92, 106, 128); arched(d, 123, 106, 128)
-    arched(d, 107, 104, 128, w=11, lit=True)
-    d.rectangle([94, 142, 129, 183], fill=CREAM)                  # the stone porch
-    d.rectangle([124, 143, 129, 183], fill=CREAM_LO)
-    d.line([(94, 142), (129, 142)], fill=WHITE)
-    d.rectangle([91, 139, 132, 142], fill=CREAM); d.line([(91, 139), (132, 139)], fill=WHITE)
+    arched(d, 107, 104, 128, w=11)
+    d.rectangle([94, 142, 129, 183], fill=CR[1])                  # the stone porch
+    d.rectangle([94, 142, 94, 183], fill=CR[0]); d.rectangle([124, 143, 129, 183], fill=CR[2])
+    d.rectangle([91, 139, 132, 142], fill=CR[1])
+    d.rectangle([91, 139, 132, 139], fill=CR[0]); d.rectangle([91, 142, 132, 142], fill=CR[2])
+    d.rectangle([95, 143, 123, 143], fill=CR[2])
     snow_cap(d, 91, 132, 136, 2, seed=4)
-    d.rectangle([100, 156, 123, 183], fill=WOOD_DK)               # the doors (cell 3,5)
-    d.pieslice([100, 145, 123, 168], 180, 360, fill=WOOD_DK)
-    d.pieslice([102, 147, 121, 166], 180, 360, fill=WARM)
-    d.line([(111, 147), (111, 156)], fill=WOOD_DK)
-    d.rectangle([102, 158, 110, 183], fill=WOOD_LO); d.rectangle([113, 158, 121, 183], fill=WOOD_LO)
-    d.line([(102, 158), (110, 158)], fill=WOOD); d.line([(113, 158), (121, 158)], fill=WOOD)
-    d.rectangle([104, 161, 108, 170], fill=GLASS); d.rectangle([115, 161, 119, 170], fill=GLASS)
-    d.point((110, 172), fill=GOLD); d.point((113, 172), fill=GOLD)
+    d.rectangle([100, 157, 123, 183], fill=S_WOOD[2])             # the doors (cell 3,5)
+    arch_rows(d, 100, 145, 24, lambda x, y: d.point((x, y), fill=S_WOOD[2]))
+
+    def fan(x, y):
+        k = (x - 102 + 156 - y) % 9
+        d.point((x, y), fill=S_GLARE if k == 4 else (S_GLASS_LO if y < 149 or k == 5 else S_GLASS))
+    arch_rows(d, 102, 147, 20, fan)                               # the fanlight
+    d.rectangle([111, 147, 112, 156], fill=S_WOOD[2])
+    d.rectangle([105, 150, 105, 156], fill=S_WOOD[2]); d.rectangle([118, 150, 118, 156], fill=S_WOOD[2])
+    for x0 in (102, 113):
+        d.rectangle([x0, 158, x0 + 8, 183], fill=S_WOOD[1])
+        d.rectangle([x0, 158, x0 + 8, 158], fill=S_WOOD[0]); d.rectangle([x0, 158, x0, 183], fill=S_WOOD[0])
+        d.rectangle([x0 + 2, 161, x0 + 6, 170], fill=S_GLASS); d.rectangle([x0 + 2, 161, x0 + 6, 161], fill=S_GLASS_LO)
+        for p in ((x0 + 3, 168), (x0 + 4, 167), (x0 + 5, 166)):
+            d.point(p, fill=S_GLARE)
+        d.rectangle([x0 + 2, 174, x0 + 6, 180], fill=S_WOOD[2]); d.rectangle([x0 + 3, 175, x0 + 6, 180], fill=S_WOOD[1])
+    d.point((110, 172), fill=S_GOLD[1]); d.point((113, 172), fill=S_GOLD[1])
     for i, y in enumerate((184, 186, 188)):                       # steps
-        d.rectangle([92 - i * 2, y, 131 + i * 2, y + 1], fill=WHITE if i == 0 else STONE)
-        d.line([(92 - i * 2, y + 1), (131 + i * 2, y + 1)], fill=STONE_LO)
-    d.rectangle([6, 184, 87, 189], fill=STONE_LO); d.rectangle([136, 184, 217, 189], fill=STONE_LO)
-    d.line([(6, 184), (87, 184)], fill=STONE); d.line([(136, 184), (217, 184)], fill=STONE)
+        d.rectangle([92 - i * 2, y, 131 + i * 2, y + 1], fill=ST[1] if i == 0 else ST[2])
+        d.rectangle([92 - i * 2, y + 1, 131 + i * 2, y + 1], fill=ST[4])
+    for x0, x1 in ((6, 87), (136, 217)):                          # the plinths
+        d.rectangle([x0, 184, x1, 189], fill=ST[4])
+        d.rectangle([x0, 184, x1, 184], fill=ST[2]); d.rectangle([x0, 189, x1, 189], fill=ST[5])
     drift(d, 4, 30, 190, 5, seed=2); drift(d, 60, 84, 190, 3, seed=5)
     drift(d, 140, 166, 190, 3, seed=7); drift(d, 192, 219, 190, 5, seed=3)
-    outline(im)
-    return im
+    return s_finish(im)
 
 
 ORANGE = rgb('f08a3c')
@@ -1556,55 +1800,77 @@ ORANGE = rgb('f08a3c')
 
 def konbini():
     """A corner-shop front in the house style (drawn when the town's 7-Eleven
-    tile was bare line art): a white fascia with an orange and a teal stripe,
-    a lit glass front, automatic doors."""
+    tile was bare line art): the flat roof seen from above, a white fascia with
+    an orange and a teal stripe, dark glass with the shelves showing through,
+    automatic doors."""
     im, d = canvas(4, 3)                 # 128 x 96
-    d.rectangle([4, 24, 123, 91], fill=WHITE)
-    d.rectangle([2, 20, 125, 24], fill=STONE_LO); d.line([(2, 20), (125, 20)], fill=STONE)
-    d.rectangle([86, 9, 108, 19], fill=STONE_DK); d.rectangle([86, 9, 90, 19], fill=STONE_LO)   # roof plant
-    for x in range(93, 107, 3):
-        d.line([(x, 11), (x, 17)], fill=INK)
+    ST, CR, BR, CU, OR = S_STONE, S_CREAM, S_BRICK, S_COPPER, S_ORANGE
+    # ---- the flat roof, seen from above, and the plant on it ----------------------
+    d.rectangle([2, 7, 125, 23], fill=ST[3])
+    d.rectangle([2, 7, 125, 7], fill=ST[1]); d.rectangle([2, 7, 2, 23], fill=ST[1])
+    d.rectangle([5, 10, 122, 20], fill=NAVY)
+    d.rectangle([6, 11, 121, 19], fill=S_SLATE[1])
+    for n, x in enumerate(range(6, 121, 9)):                      # the membrane's sheets
+        d.rectangle([x, 11, x, 19], fill=S_SLATE[2])
+        d.rectangle([x + 1, 11, min(x + 8, 121), 11], fill=S_SLATE[0])
+        y = 13 + n % 3 * 2
+        d.rectangle([x + 1, y, min(x + 8, 121), y], fill=S_SLATE[2])
+    d.rectangle([6, 19, 121, 19], fill=S_SLATE[3]); d.rectangle([119, 11, 121, 19], fill=S_SLATE[3])
+    d.rectangle([2, 22, 125, 22], fill=ST[4]); d.rectangle([2, 23, 125, 23], fill=ST[5])     # the coping
+    d.rectangle([86, 9, 108, 19], fill=INK)                       # the condenser
+    d.rectangle([87, 10, 107, 18], fill=ST[3]); d.rectangle([87, 10, 107, 10], fill=ST[1])
+    d.rectangle([89, 12, 99, 17], fill=ST[5]); d.rectangle([91, 13, 97, 16], fill=S_DARK)
+    d.rectangle([102, 12, 104, 13], fill=S_GLASS); d.rectangle([102, 15, 104, 16], fill=S_GLASS)
+    d.rectangle([88, 20, 109, 20], fill=S_SLATE[4])
     snow_cap(d, 86, 108, 6, 3, seed=2)
-    snow_cap(d, 2, 125, 16, 4, seed=9)
+    snow_cap(d, 2, 80, 4, 4, seed=9); snow_cap(d, 112, 125, 4, 4, seed=4)
     # ---- the fascia ------------------------------------------------------------------
-    d.rectangle([4, 25, 123, 44], fill=WHITE)
-    d.rectangle([4, 26, 123, 28], fill=ORANGE)
-    d.rectangle([4, 40, 123, 42], fill=CYAN_LO)
-    d.line([(4, 44), (123, 44)], fill=STONE_LO)
-    d.rectangle([116, 25, 123, 44], fill=SNOW_LO)
-    d.rectangle([116, 26, 123, 28], fill=rgb('c96f2c')); d.rectangle([116, 40, 123, 42], fill=rgb('1f6f80'))
-    kana(d, ('ko', 'n', 'bi', 'ni'), 64 - kana_w(4) // 2, 31, NAVY)
-    d.rectangle([12, 30, 21, 38], fill=ORANGE)                    # an invented mark: a snow crystal
-    d.line([(16, 31), (16, 37)], fill=WHITE); d.line([(13, 34), (20, 34)], fill=WHITE)
-    d.point((14, 32), fill=WHITE); d.point((19, 32), fill=WHITE); d.point((14, 36), fill=WHITE); d.point((19, 36), fill=WHITE)
+    d.rectangle([4, 24, 123, 91], fill=S_WHITE)
+    d.rectangle([4, 24, 123, 24], fill=NAVY)
+    d.rectangle([4, 43, 123, 44], fill=rgb('dae2e4'))
+    d.rectangle([4, 26, 123, 28], fill=OR[1]); d.rectangle([4, 28, 123, 28], fill=OR[2])
+    d.rectangle([4, 40, 123, 42], fill=CU[2]); d.rectangle([4, 42, 123, 42], fill=CU[4])
+    d.rectangle([116, 25, 123, 44], fill=ST[1])                   # the end turned from the light
+    d.rectangle([116, 26, 123, 28], fill=OR[2]); d.rectangle([116, 40, 123, 42], fill=CU[4])
+    w, _ = hl.text_size('コンビニ')
+    hl.text(im, 68 - w // 2, 29, 'コンビニ', NAVY)
+    d.rectangle([11, 29, 22, 39], fill=NAVY)                      # an invented mark: a snow crystal
+    d.rectangle([12, 30, 21, 38], fill=OR[1])
+    d.rectangle([12, 30, 21, 30], fill=OR[0]); d.rectangle([12, 38, 21, 38], fill=OR[2])
+    d.rectangle([16, 31, 16, 37], fill=S_WHITE); d.rectangle([13, 34, 20, 34], fill=S_WHITE)
+    for p in ((14, 32), (19, 32), (14, 36), (19, 36)):
+        d.point(p, fill=S_WHITE)
     # ---- the glass front ---------------------------------------------------------------
-    d.rectangle([4, 45, 123, 90], fill=GLASS_DK)
+    d.rectangle([4, 45, 123, 90], fill=CR[1])
+    d.rectangle([4, 45, 123, 45], fill=NAVY); d.rectangle([4, 46, 123, 47], fill=CR[2])
     for x0, x1 in ((7, 30), (65, 120)):
-        d.rectangle([x0, 48, x1, 84], fill=WARM)
-        d.line([(x0, 48), (x1, 48)], fill=WHITE)
-        for sy in (60, 71, 82):                                   # shelves
-            d.line([(x0, sy), (x1, sy)], fill=CREAM_LO)
-            for k, bx in enumerate(range(x0 + 2, x1 - 2, 4)):
-                c = (RED, CYAN_LO, WHITE, GREEN_HI, ORANGE, rgb('3a5fb0'), PINK)[(k * 3 + sy) % 7]
-                d.rectangle([bx, sy - 5 + (k + sy) % 2, bx + 2, sy - 1], fill=c)
+        shop_window(d, x0, 48, x1, 84, shelves=(60, 71, 82), step=11, seed=x0)
         for x in range(x0 + 18, x1, 19):
-            d.line([(x, 48), (x, 84)], fill=GLASS_DK)
-        d.rectangle([x0, 85, x1, 90], fill=STONE)
-    d.rectangle([68, 50, 80, 60], fill=WHITE); d.rectangle([68, 50, 80, 52], fill=RED)        # posters on the glass
-    d.line([(70, 55), (78, 55)], fill=STONE_LO); d.line([(70, 57), (76, 57)], fill=STONE_LO)
-    d.rectangle([104, 50, 117, 62], fill=CYAN_LO); d.rectangle([107, 53, 114, 59], fill=WHITE)
-    glass_door(d, 34, 48, 47, 90, frame=STONE_LO); glass_door(d, 48, 48, 61, 90, frame=STONE_LO)   # doors (cell 1,2)
-    d.rectangle([34, 46, 61, 48], fill=ORANGE)
-    d.rectangle([2, 91, 125, 94], fill=STONE_LO); d.line([(2, 91), (125, 91)], fill=STONE)
-    d.rectangle([34, 91, 61, 94], fill=STONE_DK)                  # the door mat
-    # a nobori by the door and the ash-grey newspaper rack
-    d.rectangle([24, 52, 25, 92], fill=STONE_LO)
-    d.rectangle([13, 54, 23, 78], fill=RED); d.line([(13, 54), (13, 78)], fill=RED_HI)
+            d.rectangle([x, 48, x, 84], fill=NAVY)
+        d.rectangle([x0 - 1, 86, x1 + 1, 90], fill=rgb('a4b0b5'))
+        d.rectangle([x0 - 1, 86, x1 + 1, 86], fill=ST[1]); d.rectangle([x0 - 1, 89, x1 + 1, 90], fill=ST[5])
+    d.rectangle([68, 50, 80, 60], fill=S_WHITE); d.rectangle([68, 50, 80, 52], fill=BR[1])    # posters on the glass
+    d.rectangle([70, 55, 78, 55], fill=ST[4]); d.rectangle([70, 57, 76, 57], fill=ST[4])
+    d.rectangle([104, 50, 117, 62], fill=CU[2]); d.rectangle([107, 53, 114, 59], fill=S_WHITE)
+    d.rectangle([104, 62, 117, 62], fill=CU[4])
+    d.rectangle([4, 45, 5, 90], fill=S_WHITE); d.rectangle([122, 45, 123, 90], fill=ST[1])   # end piers
+    d.rectangle([33, 45, 62, 90], fill=NAVY)                      # the doors (cell 1,2)
+    d.rectangle([34, 46, 61, 48], fill=OR[1]); d.rectangle([34, 48, 61, 48], fill=OR[2])
+    s_door(d, 34, 49, 47, 90); s_door(d, 48, 49, 61, 90)
+    d.rectangle([47, 49, 48, 90], fill=INK)
+    d.rectangle([45, 66, 46, 71], fill=ST[1]); d.rectangle([49, 66, 50, 71], fill=ST[1])
+    d.rectangle([2, 91, 125, 94], fill=rgb('a4b0b5'))             # the step
+    d.rectangle([2, 91, 125, 91], fill=ST[1]); d.rectangle([2, 93, 125, 94], fill=ST[5])
+    d.rectangle([34, 91, 61, 94], fill=ST[6]); d.rectangle([34, 91, 61, 91], fill=ST[5])     # the door mat
+    # a nobori by the door
+    d.rectangle([24, 52, 24, 92], fill=ST[2]); d.rectangle([25, 52, 25, 92], fill=ST[5])
+    d.rectangle([12, 53, 23, 79], fill=NAVY)
+    d.rectangle([13, 54, 23, 78], fill=BR[1]); d.rectangle([13, 54, 13, 78], fill=BR[0])
+    d.rectangle([22, 54, 23, 78], fill=BR[3])
     for y in (59, 65, 71):
-        d.rectangle([16, y, 20, y + 3], fill=WHITE)
+        d.rectangle([16, y, 20, y + 3], fill=S_WHITE)
     drift(d, 2, 22, 95, 4, seed=3); drift(d, 100, 126, 95, 5, seed=6)
-    outline(im)
-    return im
+    return s_finish(im)
 
 
 # ==============================================================================
@@ -2132,7 +2398,8 @@ PIECES = [
     ('sapporo-station-front_0_0', station_front, (10, 7), 'Station front', dict(
         door=[[4, 6], [5, 6]], solid=rows(10, 4, 6)),
      'Sapporo Station: a four-storey glazed hall with the big star clock and a SAPPORO board, three-storey '
-     'stone wings, a long snow-covered canopy over lit shop windows, a stub of the station tower behind the '
+     'stone wings, a long snow-covered canopy over shop windows (dark glass, goods behind it), a stub of the '
+     'station tower behind the '
      'east wing. Four doors under the clock (two cells).'),
     ('sapporo-akarenga_0_0', akarenga, (7, 6), 'Station front', dict(
         door=[[3, 5]], solid=rows(7, 3, 5)),
@@ -2151,8 +2418,8 @@ PIECES = [
     ('sapporo-konbini_0_0', konbini, (4, 3), 'any (drawn for the Clock Tower block)', dict(
         door=[[1, 2]], solid=rows(4, 1, 2)),
      'A konbini front in the house style, to stand where the seven-eleven_0_0 tile cannot: white '
-     'fascia with an orange and a teal stripe and konbini in kana (an invented mark, no brand), lit glass '
-     'front with shelves, automatic doors, a nobori. Note it is 4x3; seven-eleven_0_0 is 3x4.'),
+     'fascia with an orange and a teal stripe and konbini in kana (an invented mark, no brand), dark glass '
+     'front with shelves showing through, automatic doors, a nobori. Note it is 4x3; seven-eleven_0_0 is 3x4.'),
     ('tanukikoji-gate_0_0', tanuki_gate, (4, 4), 'Tanukikoji', dict(
         solid=[[0, 3], [3, 3]], walk=[[1, 3], [2, 3]]),
      "The arcade's main arch, facing south: tanuki medallion on a red curved board reading TANUKI KOJI, "
