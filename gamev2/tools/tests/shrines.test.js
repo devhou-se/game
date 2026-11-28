@@ -516,4 +516,44 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
             assert.ok(width % 64 === 0 && height % 64 === 0, `${k}: ${width}x${height}`);
         }
     });
+
+    test('the worship halls are drawn in the GuttyKreum pack\'s colours, with dim lamps (#314)', () => {
+        const c = cfg(), png = require(path.join(GV2, 'tools', 'png'));
+        // every colour of a fully opaque pixel on any of the pack's sheets, but pure black and white
+        const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory()
+            ? walk(path.join(d, e.name)) : /\.png$/i.test(e.name) ? [path.join(d, e.name)] : []);
+        const hex = (d, i) => ((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]).toString(16).padStart(6, '0');
+        const pack = new Set();
+        for (const f of walk(path.join(GV2, '..', 'art-source', 'GuttyKreum'))) {
+            const { data } = png.decode(fs.readFileSync(f));
+            for (let i = 0; i < data.length; i += 4) if (data[i + 3] === 255) pack.add(hex(data, i));
+        }
+        pack.delete('000000');
+        pack.delete('ffffff');
+        // the sanctuary and the runner are #299's, still in the old colours: drop them from this exclusion when it lands
+        const keys = Object.keys(c.spriteMetadata).filter((k) => k.startsWith('shrine-in-')
+            && !/^shrine-in-(honden|runner-[lr])-(red|blue)_0_0$/.test(k));
+        assert.strictEqual(keys.length, 41);   // the tool's 40 and the pack's rope
+        let outlined = 0;
+        for (const k of keys) {
+            const { data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', k + '.png')));
+            const n = {};
+            let shown = 0;
+            for (let i = 0; i < data.length; i += 4) {
+                if (!data[i + 3]) continue;
+                const h = hex(data, i);
+                assert.ok(pack.has(h), `${k}: #${h} is not a colour of the pack's sheets`);
+                // no lit yellow: nothing brighter than the lamp's small core
+                if (data[i] >= 0xf3 && data[i + 1] >= 0xd0 && data[i + 2] < 0xc8) assert.strictEqual(h, 'f3d890', `${k}: lit yellow #${h}`);
+                n[h] = (n[h] || 0) + 1;
+                shown++;
+            }
+            assert.ok((n.f3d890 || 0) <= 0.04 * shown, `${k}: the lamp core is ${n.f3d890} of ${shown} pixels`);
+            if (k === 'shrine-in-lanterns-floor_0_0') {
+                assert.ok((n.c6a663 || 0) > (n.f3d890 || 0), `${k}: more core than the pack's dim gold`);
+            }
+            if (n['1f1f3b']) outlined++;
+        }
+        assert.ok(outlined >= 30, `the navy outline is in ${outlined} sprites`);
+    });
 };

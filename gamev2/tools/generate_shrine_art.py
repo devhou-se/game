@@ -5,20 +5,25 @@ so the interior is drawn here; tools/extract_shrine.py cuts the one piece the
 pack does have, the thin garland rope with its paper streamers
 (shrine-in-rope).
 
-Shaded pixel art with a 1px ink outline, drawn at half size (32px a cell) and
-pixel-doubled like tools/generate_station_art.py. Nothing is line art. The
-only text is set in the game's own fonts (fonts/PixelMplus12-Grid.ttf), so a
-re-run is byte-identical on any machine.
+Shaded pixel art in the GuttyKreum pack's colours only (PACK; settle() holds
+every pixel to it, tools/tests/shrines.test.js checks it against the sheets),
+with a 1px outline in the temple sheets' navy, drawn at half size (32px a
+cell) and pixel-doubled like tools/generate_station_art.py. Nothing is lit:
+the standing lamp is the pack's dim gold with a small core, and the night
+glow is DayNight's lantern halo. Nothing is line art. The only text is set in
+the game's own fonts (fonts/PixelMplus12-Grid.ttf), so a re-run is
+byte-identical on any machine. The sanctuary (honden) and the runner are
+#299's and are still drawn in this tool's colours from before #314.
 
 Two looks, picked by the hall's roof (tools/generate_shrines.py):
-  red   vermilion lacquer and gilt fittings on a warm, dark floor
+  red   the pack's shrine red and unlit gold fittings on a warm, dark floor
   blue  bare cypress, white plaster and indigo cloth on a cool, dark floor
 
 Per look (shrine-in-<piece>-<look>):
   floor-a / floor-b     polished floorboards, two joint patterns
   wall                  back wall, 1x2: beam, plaster bay, wainscot
   wall-curtain          the same bay hung with the shrine's curtain
-  wall-shoji            the same bay with a lit paper screen
+  wall-shoji            the same bay with a paper screen
   wall-front, side-w/-e the front wall's top from inside; the side walls
   pillar                1x3 column: only its foot is solid, walk behind it
   honden                6x3 inner sanctuary: doors open on the mirror, on a
@@ -47,6 +52,7 @@ Run from gamev2/:  python3 tools/generate_shrine_art.py [--preview out.png]
 Needs Pillow. Registers the sprites in config.json spriteMetadata + tileNames.
 """
 import json
+import os
 import random
 import sys
 
@@ -54,44 +60,64 @@ from PIL import Image, ImageDraw, ImageFont
 
 C = 32      # canvas px per cell (doubled on save)
 
-INK = (38, 43, 68)
-VOID = (16, 18, 30)
-WHITE, PAPER, PAPER_SH = (250, 250, 246), (240, 238, 226), (206, 208, 220)
-STRAW, STRAW_HI, STRAW_DK = (214, 186, 120), (240, 220, 160), (164, 132, 82)
-GOLD, GOLD_HI, GOLD_DK = (232, 184, 74), (252, 228, 138), (168, 118, 52)
-WOOD, WOOD_HI, WOOD_DK = (176, 128, 84), (212, 168, 116), (124, 84, 62)
-PALE, PALE_HI, PALE_DK = (222, 190, 138), (244, 222, 172), (170, 134, 96)
-DARK, DARK_HI, DARK_DK = (92, 60, 52), (124, 84, 68), (62, 40, 42)
-RED, RED_HI, RED_DK = (204, 62, 50), (236, 104, 72), (146, 40, 46)
-GREEN, GREEN_HI, GREEN_DK = (62, 112, 74), (102, 152, 92), (40, 74, 62)
-TATAMI, TATAMI_HI, TATAMI_DK = (176, 180, 112), (198, 202, 136), (146, 152, 96)
-HERI = (50, 72, 66)
-STONE, STONE_HI, STONE_DK = (150, 158, 178), (198, 203, 216), (104, 113, 140)
-GLOW, GLOW_HI = (255, 214, 130), (255, 244, 200)
-PURPLE, PURPLE_HI, PURPLE_DK = (116, 76, 148), (156, 116, 186), (80, 50, 108)
+def rgb(h):
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
+
+
+# Every colour is one the GuttyKreum sheets use (art-source/GuttyKreum; shrines.test.js checks it).
+INK = rgb('1f1f3b')                      # the temple sheets' outline navy
+VOID = rgb('080d16')
+SHADE = rgb('080d16')                    # shadows on the floor, with alpha
+DAY = rgb('e4cecc')                      # daylight and what it falls on: the doorway, a drum's head
+WHITE, PAPER, PAPER_SH, PAPER_WARM = rgb('fafcfd'), rgb('e4cecc'), rgb('bcc7cc'), rgb('d7b6ab')
+LAMP, LAMP_SH, LAMP_HI = rgb('c6a663'), rgb('a7843b'), rgb('f3d890')   # a paper lamp's pane; its small core
+STRAW, STRAW_HI, STRAW_DK, STRAW_LAY = rgb('c6aa71'), rgb('e3c587'), rgb('a7843b'), rgb('86624f')
+GOLD, GOLD_HI, GOLD_DK = rgb('c6a663'), rgb('e3c587'), rgb('a7843b')
+WOOD, WOOD_HI, WOOD_DK = rgb('aa775f'), rgb('bb8971'), rgb('86624f')
+PALE, PALE_HI, PALE_DK = rgb('e3c587'), rgb('d7d0ba'), rgb('c6aa71')              # bare cypress
+PLAQUE = rgb('d7b6ab')
+DARK, DARK_HI, DARK_DK = rgb('5a3827'), rgb('86624f'), rgb('322b38')
+RED, RED_HI, RED_DK = rgb('aa4d31'), rgb('d16b56'), rgb('8a3a22')                 # the pack's shrine red
+GREEN, GREEN_HI, GREEN_DK = rgb('678e57'), rgb('83af6f'), rgb('506b6b')
+TATAMI, TATAMI_HI, TATAMI_DK = rgb('b2ad73'), rgb('b0c276'), rgb('b2a168')
+HERI = rgb('2e4040')
+STONE, STONE_HI, STONE_DK = rgb('949bb2'), rgb('bcc7cc'), rgb('656e92')
+PURPLE, PURPLE_HI, PURPLE_DK = rgb('5c527d'), rgb('8f72b6'), rgb('3f3651')
+BLUE = rgb('425faa')
+ROOF, ROOF_HI, ROOF_DK = rgb('53596d'), rgb('8689a6'), rgb('3c3a4c')              # the plaque rack's little roof
+SKIN, HAIR, SLOT = rgb('ebbca2'), rgb('2a2636'), rgb('2a2636')
 
 LOOKS = {
     'red': dict(
-        floor=(88, 54, 46), floor_alt=(98, 62, 50), floor_hi=(132, 88, 66), floor_dk=(64, 40, 40),
-        post=RED, post_hi=RED_HI, post_dk=RED_DK,
+        floor=rgb('5a3827'), floor_alt=rgb('68422d'), floor_hi=rgb('86624f'), floor_dk=rgb('3f210f'),
+        post=RED, post_hi=RED_HI, post_dk=RED_DK, shine=rgb('e78d7b'),
         trim=GOLD, trim_hi=GOLD_HI, trim_dk=GOLD_DK,
-        plaster=(238, 226, 200), plaster_sh=(212, 196, 170),
-        board=(104, 64, 52), board_hi=(136, 90, 68), board_dk=(72, 44, 42),
+        plaster=rgb('e4cecc'), plaster_sh=rgb('d7b6ab'),
+        board=rgb('71412a'), board_hi=rgb('86624f'), board_dk=rgb('4d3326'),
         cloth=PURPLE, cloth_hi=PURPLE_HI, cloth_dk=PURPLE_DK, crest=GOLD_HI,
-        lamp=(226, 70, 54), lamp_hi=(255, 150, 96), lamp_dk=(160, 44, 48), lamp_mark=(60, 30, 40),
-        deep=(40, 22, 34), deep_hi=(74, 36, 44),
+        lamp=rgb('d16b56'), lamp_hi=rgb('e78d7b'), lamp_dk=rgb('aa4d31'), lamp_mark=rgb('322b38'),
     ),
     'blue': dict(
-        floor=(70, 64, 78), floor_alt=(80, 72, 86), floor_hi=(112, 104, 122), floor_dk=(50, 46, 62),
-        post=PALE, post_hi=PALE_HI, post_dk=PALE_DK,
-        trim=(150, 158, 178), trim_hi=(214, 220, 232), trim_dk=(96, 104, 132),
-        plaster=(236, 238, 240), plaster_sh=(204, 210, 222),
-        board=(86, 78, 92), board_hi=(120, 110, 126), board_dk=(58, 52, 70),
-        cloth=(54, 76, 136), cloth_hi=(92, 118, 178), cloth_dk=(36, 50, 96), crest=WHITE,
-        lamp=(244, 240, 224), lamp_hi=(255, 250, 220), lamp_dk=(196, 190, 180), lamp_mark=(54, 76, 136),
-        deep=(24, 28, 52), deep_hi=(44, 54, 92),
+        floor=rgb('443d4a'), floor_alt=rgb('4c4754'), floor_hi=rgb('655d6d'), floor_dk=rgb('322b38'),
+        post=PALE, post_hi=PALE_HI, post_dk=PALE_DK, shine=WHITE,
+        trim=rgb('949bb2'), trim_hi=rgb('d1e2eb'), trim_dk=rgb('656e92'),
+        plaster=rgb('e1e9ec'), plaster_sh=rgb('bcc7cc'),
+        board=rgb('554e62'), board_hi=rgb('78768a'), board_dk=rgb('3c3a4c'),
+        cloth=rgb('314b8e'), cloth_hi=rgb('425faa'), cloth_dk=rgb('172459'), crest=WHITE,
+        lamp=rgb('e1e9ec'), lamp_hi=rgb('fafcfd'), lamp_dk=rgb('bcc7cc'), lamp_mark=rgb('314b8e'),
     ),
 }
+
+# the closed list settle() moves every pixel onto: the constants above and the two looks, in order
+PACK = list(dict.fromkeys([
+    INK, VOID, SHADE, DAY, WHITE, PAPER, PAPER_SH, PAPER_WARM, LAMP, LAMP_SH, LAMP_HI,
+    STRAW, STRAW_HI, STRAW_DK, STRAW_LAY, GOLD, GOLD_HI, GOLD_DK, WOOD, WOOD_HI, WOOD_DK,
+    PALE, PALE_HI, PALE_DK, PLAQUE, DARK, DARK_HI, DARK_DK, RED, RED_HI, RED_DK,
+    GREEN, GREEN_HI, GREEN_DK, TATAMI, TATAMI_HI, TATAMI_DK, HERI, STONE, STONE_HI, STONE_DK,
+    PURPLE, PURPLE_HI, PURPLE_DK, BLUE, ROOF, ROOF_HI, ROOF_DK, SKIN, HAIR, SLOT,
+] + [c for P in LOOKS.values() for c in P.values()]))
+PACK_SET = set(PACK)
+
 
 _FONTS = {}
 
@@ -293,10 +319,8 @@ def wall_shoji(look):
 
     def draw():
         im, d = _wall_bay(P)
-        d.rectangle([6, 12, 30, 58], fill=GLOW_HI)          # a lit paper screen
-        for y in range(12, 58):
-            t = abs(y - 34) / 24
-            d.line([7, y, 29, y], fill=mix(GLOW_HI, PAPER, min(1, t)))
+        d.rectangle([6, 12, 30, 58], fill=P['plaster'])     # a paper screen, daylight behind it
+        d.rectangle([7, 21, 29, 35], fill=WHITE)
         for x in (12, 18, 24):                              # the lattice
             d.line([x, 13, x, 46], fill=P['board'])
         for y in (20, 28, 36, 46):
@@ -350,15 +374,13 @@ def threshold(look, side):
 
     def draw():
         im, d = new(C, C)
-        for y in range(32):
-            d.line([0, y, 31, y], fill=mix(GLOW_HI, WHITE, y / 31))
-        for y in range(0, 6):
-            d.line([0, y, 31, y], fill=mix(P['floor_hi'], GLOW_HI, y / 5))
+        d.rectangle([0, 0, 31, 31], fill=WHITE)
+        for y, col in enumerate((P['floor_hi'], P['floor_hi'], PAPER_WARM, PAPER_WARM, DAY, DAY)):
+            d.line([0, y, 31, y], fill=col)
         d.line([0, 6, 31, 6], fill=STONE_HI)
-        d.line([0, 20, 31, 20], fill=(236, 226, 190))
-        d.line([0, 21, 31, 21], fill=WHITE)
-        d.line([16 if side == 'w' else 8, 7, 16 if side == 'w' else 8, 19], fill=(236, 226, 190))
-        d.line([10 if side == 'w' else 22, 22, 10 if side == 'w' else 22, 31], fill=(240, 232, 204))
+        d.line([0, 20, 31, 20], fill=DAY)
+        d.line([16 if side == 'w' else 8, 7, 16 if side == 'w' else 8, 19], fill=DAY)
+        d.line([10 if side == 'w' else 22, 22, 10 if side == 'w' else 22, 31], fill=DAY)
         x0 = 0 if side == 'w' else 26                       # the jamb
         post(d, x0, 0, x0 + 5, 31, P['post'], P['post_hi'], P['post_dk'])
         return im
@@ -382,7 +404,7 @@ def doorlight():
                 a *= 0.6
             a = round(a * 16) / 16                          # stepped, so it stays pixel art
             if a > 0:
-                px[x, y] = (255, 232, 170, int(a * 255))
+                px[x, y] = DAY + (int(a * 255),)
     return im
 
 
@@ -426,7 +448,7 @@ def pillar(look):
             t = (x - 9) / 13
             col = P['post_hi'] if t < 0.22 else P['post'] if t < 0.68 else P['post_dk']
             d.line([x, 10, x, 87], fill=col)
-        d.line([12, 12, 12, 84], fill=mix(P['post_hi'], WHITE, 0.35))        # the lacquer's shine
+        d.line([12, 12, 12, 84], fill=P['shine'])                             # the lacquer's shine
         d.line([8, 10, 8, 87], fill=INK)
         d.line([23, 10, 23, 87], fill=INK)
         d.line([9, 88, 22, 88], fill=INK)
@@ -458,7 +480,7 @@ def lattice(look):
         post(d, 0, 22, 4, 62, P['post'], P['post_hi'], P['post_dk'])           # the post
         d.rectangle([0, 19, 4, 22], fill=P['trim'], outline=INK)               # its cap
         d.point((1, 20), fill=P['trim_hi'])
-        d.line([0, 63, 31, 63], fill=(0, 0, 0, 70))
+        d.line([0, 63, 31, 63], fill=SHADE + (70,))
         return im
     return draw
 
@@ -637,13 +659,13 @@ def sakaki():
 def saisen():
     """The offering box: slatted top, the dedication in gold on its face."""
     im, d = new(2 * C, 2 * C)
-    d.ellipse([3, 56, 60, 63], fill=(0, 0, 0, 70))                             # its shadow on the floor
+    d.ellipse([3, 56, 60, 63], fill=SHADE + (70,))                             # its shadow on the floor
     d.polygon([(8, 24), (55, 24), (60, 38), (3, 38)], fill=WOOD_DK, outline=INK)   # the top, seen from above
     for i in range(7):                                                         # the slats the coins fall through
         xt, xb = 12 + i * 6, 8 + i * 7
         d.line([xt, 26, xb, 36], fill=WOOD_HI)
         d.line([xt + 1, 26, xb + 1, 36], fill=WOOD)
-        d.line([xt + 3, 26, xb + 4, 36], fill=(36, 26, 34))
+        d.line([xt + 3, 26, xb + 4, 36], fill=SLOT)
     d.line([8, 24, 55, 24], fill=INK)
     d.line([9, 25, 54, 25], fill=WOOD_HI)
     box(d, 3, 38, 60, 59, WOOD, INK)                                           # the face
@@ -680,18 +702,13 @@ def bell():
     d.point((cx - 5, 17), fill=INK)
     d.point((cx + 4, 17), fill=INK)
     # the rope: three strands, red, white and purple, wound round each other
-    strands = (RED, WHITE, PURPLE)
+    strands = ((RED_HI, RED, RED_DK), (WHITE, WHITE, PAPER_SH), (PURPLE_HI, PURPLE, PURPLE_DK))
     for y in range(22, 58):
         sway = round(1.5 * ((y - 22) / 36) ** 2)
         x0 = cx - 4 + sway
         for k in range(7):
             band = ((y + k) // 3) % 3
-            col = strands[band]
-            if k == 0:
-                col = mix(col, WHITE, 0.35)
-            elif k >= 5:
-                col = mix(col, INK, 0.35)
-            d.point((x0 + k, y), fill=col)
+            d.point((x0 + k, y), fill=strands[band][0 if k == 0 else 2 if k >= 5 else 1])
         d.point((x0 - 1, y), fill=INK)
         d.point((x0 + 7, y), fill=INK)
     x0 = cx - 4 + 2
@@ -718,14 +735,12 @@ def hanging_lantern(look):
             for x in range(16 - half, 16 + half):
                 u = (x - (16 - half)) / max(1, 2 * half - 1)
                 glow = max(0.0, 1 - ((u - 0.4) ** 2 + (t - 0.45) ** 2) * 5)
-                col = mix(P['lamp'], P['lamp_hi'], glow)
-                if u > 0.82:
-                    col = mix(col, P['lamp_dk'], 0.7)
+                col = P['lamp_dk'] if u > 0.82 else P['lamp_hi'] if glow > 0.6 else P['lamp']
                 d.point((x, y), fill=col)
             d.point((16 - half - 1, y), fill=INK)
             d.point((16 + half, y), fill=INK)
             if y % 5 == 1:                                                     # the ribs
-                d.line([16 - half + 1, y, 16 + half - 2, y], fill=mix(P['lamp'], P['lamp_dk'], 0.6))
+                d.line([16 - half + 1, y, 16 + half - 2, y], fill=P['lamp_dk'])
         # the brushed mark on its face
         d.line([13, 24, 19, 24], fill=P['lamp_mark'])
         d.line([16, 22, 16, 36], fill=P['lamp_mark'])
@@ -745,14 +760,13 @@ def hanging_lantern(look):
 def floor_lantern():
     """A standing paper lamp (andon): a lit paper box in a dark frame, on legs."""
     im, d = new(C, 2 * C)
-    d.ellipse([6, 56, 25, 63], fill=(0, 0, 0, 70))
+    d.ellipse([6, 56, 25, 63], fill=SHADE + (70,))
     for x in (9, 21):                                                          # legs
         d.rectangle([x, 20, x + 1, 60], fill=DARK, outline=INK)
-    box(d, 8, 24, 23, 48, GLOW_HI, INK)                                        # the paper
-    for y in range(25, 48):
-        t = abs(y - 38) / 12
-        d.line([9, y, 22, y], fill=mix(WHITE, GLOW, min(1, t * 0.9)))
-    d.ellipse([13, 33, 18, 42], fill=WHITE)                                    # the flame behind it
+    box(d, 8, 24, 23, 48, LAMP, INK)                                           # the paper, unlit gold
+    d.rectangle([9, 25, 22, 27], fill=LAMP_SH)
+    d.rectangle([9, 45, 22, 47], fill=LAMP_SH)
+    d.rectangle([14, 34, 17, 40], fill=LAMP_HI)                                # the flame behind it
     d.line([15, 25, 15, 47], fill=DARK)
     d.line([16, 25, 16, 47], fill=DARK_HI)
     d.line([9, 36, 22, 36], fill=DARK)
@@ -768,33 +782,33 @@ def ema():
     """A roofed rack hung thick with wooden wishing plaques."""
     im, d = new(3 * C, 2 * C)
     rnd = random.Random(212)
-    d.ellipse([4, 57, 91, 63], fill=(0, 0, 0, 70))
+    d.ellipse([4, 57, 91, 63], fill=SHADE + (70,))
     for x in (8, 84):                                                          # posts
         post(d, x, 12, x + 4, 60, DARK, DARK_HI, DARK_DK)
-    box(d, 12, 16, 84, 52, (70, 48, 50), INK)                                  # the board behind
+    box(d, 12, 16, 84, 52, DARK_DK, INK)                                  # the board behind
     bar(d, 6, 22, 90, 25, DARK, DARK_HI, DARK_DK)                              # the two rails
     bar(d, 6, 38, 90, 41, DARK, DARK_HI, DARK_DK)
-    woods = ((226, 190, 132), (212, 172, 116), (238, 206, 150))
+    woods = ((PALE, PALE_HI), (STRAW, PALE), (PLAQUE, PALE_HI))
     for row, y0 in enumerate((24, 40)):
         x = 13
         while x < 80:
-            w, col = 9, rnd.choice(woods)
+            w, (col, lit) = 9, rnd.choice(woods)
             y = y0 + rnd.randint(0, 3)
             d.line([x + 4, y0, x + 4, y], fill=RED)                            # its cord
             d.polygon([(x, y + 3), (x + 4, y), (x + 8, y + 3), (x + 8, y + 10), (x, y + 10)],
                       fill=col, outline=INK)
-            d.line([x + 1, y + 4, x + 7, y + 4], fill=mix(col, WHITE, 0.4))
+            d.line([x + 1, y + 4, x + 7, y + 4], fill=lit)
             for k in range(2):                                                 # somebody's wish
                 yy = y + 6 + k * 2
-                d.line([x + 2, yy, x + 2 + rnd.randint(2, 4), yy], fill=mix(col, INK, 0.65))
+                d.line([x + 2, yy, x + 2 + rnd.randint(2, 4), yy], fill=DARK)
             if rnd.random() < 0.3:
                 d.point((x + 6, y + 6), fill=RED)
             x += rnd.randint(7, 9)
     # the little roof over it
-    d.polygon([(2, 12), (10, 3), (86, 3), (94, 12)], fill=(74, 84, 110), outline=INK)
+    d.polygon([(2, 12), (10, 3), (86, 3), (94, 12)], fill=ROOF, outline=INK)
     for x in range(12, 86, 6):
-        d.line([x, 4, x - 3 + (x - 48) // 10, 11], fill=(52, 60, 86))
-    d.line([10, 4, 86, 4], fill=(120, 132, 160))
+        d.line([x, 4, x - 3 + (x - 48) // 10, 11], fill=ROOF_DK)
+    d.line([10, 4, 86, 4], fill=ROOF_HI)
     bar(d, 2, 11, 94, 14, DARK, DARK_HI, DARK_DK)
     box(d, 5, 58, 16, 62, DARK_DK, INK)
     box(d, 80, 58, 91, 62, DARK_DK, INK)
@@ -805,7 +819,7 @@ def omikuji():
     """The fortune stand: a signboard, the six-sided shaker, and the drawers
     the numbered slips are kept in."""
     im, d = new(2 * C, 2 * C)
-    d.ellipse([3, 57, 60, 63], fill=(0, 0, 0, 70))
+    d.ellipse([3, 57, 60, 63], fill=SHADE + (70,))
     f = kana()
     box(d, 6, 1, 57, 17, RED, INK)                                             # the signboard
     d.rectangle([7, 2, 56, 3], fill=RED_HI)
@@ -845,7 +859,7 @@ def omikuji_rail():
     """Paper fortunes tied to the lines of a rail: leave the bad luck behind."""
     im, d = new(2 * C, 2 * C)
     rnd = random.Random(1212)
-    d.ellipse([2, 57, 61, 63], fill=(0, 0, 0, 70))
+    d.ellipse([2, 57, 61, 63], fill=SHADE + (70,))
     for x in (4, 56):
         post(d, x, 8, x + 3, 61, RED, RED_HI, RED_DK)
         d.rectangle([x - 1, 5, x + 4, 8], fill=DARK, outline=INK)
@@ -867,9 +881,9 @@ def omikuji_rail():
 def counter():
     """The miko's counter: charms laid out in trays, and the miko behind it."""
     im, d = new(3 * C, 2 * C)
-    d.ellipse([2, 57, 93, 63], fill=(0, 0, 0, 70))
+    d.ellipse([2, 57, 93, 63], fill=SHADE + (70,))
     # the back of the booth
-    box(d, 4, 2, 91, 30, (232, 222, 200), INK)
+    box(d, 4, 2, 91, 30, DAY, INK)
     bar(d, 2, 0, 93, 5, DARK, DARK_HI, DARK_DK)
     for x in (4, 87):
         post(d, x, 5, x + 4, 30, DARK, DARK_HI, DARK_DK)
@@ -882,20 +896,20 @@ def counter():
     d.polygon([(44, 18), (48, 24), (52, 18)], fill=RED)
     d.line([43, 20, 43, 29], fill=PAPER_SH)
     d.line([53, 20, 53, 29], fill=PAPER_SH)
-    d.rectangle([42, 8, 53, 19], fill=(40, 34, 48), outline=INK)               # hair
-    d.rectangle([44, 11, 51, 18], fill=(246, 214, 186))                        # face
-    d.rectangle([44, 10, 51, 11], fill=(40, 34, 48))
+    d.rectangle([42, 8, 53, 19], fill=HAIR, outline=INK)               # hair
+    d.rectangle([44, 11, 51, 18], fill=SKIN)                        # face
+    d.rectangle([44, 10, 51, 11], fill=HAIR)
     d.point((46, 14), fill=INK)
     d.point((49, 14), fill=INK)
-    d.line([47, 17, 48, 17], fill=(204, 110, 100))
-    d.rectangle([54, 13, 55, 22], fill=(40, 34, 48))
+    d.line([47, 17, 48, 17], fill=RED_HI)
+    d.rectangle([54, 13, 55, 22], fill=HAIR)
     d.point((54, 12), fill=RED)
     # shelves of boxed charms behind her
     for x0 in (11, 62):
         for r, y in enumerate((16, 23)):
             box(d, x0, y, x0 + 22, y + 5, PALE_HI, PALE_DK)
             for c in range(4):
-                col = (RED, GOLD, PURPLE, GREEN, (72, 116, 196))[(c + r * 2 + x0) % 5]
+                col = (RED, GOLD, PURPLE, GREEN, BLUE)[(c + r * 2 + x0) % 5]
                 d.rectangle([x0 + 2 + c * 5, y + 1, x0 + 4 + c * 5, y + 4], fill=col)
     # the counter: pale top, boarded front
     box(d, 1, 30, 94, 40, PALE_HI, INK)
@@ -907,7 +921,7 @@ def counter():
         d.line([x + 1, 41, x + 1, 59], fill=PALE_HI)
     d.rectangle([3, 57, 92, 59], fill=PALE_DK)
     # trays of charms on the counter top
-    cols = (RED, GOLD, PURPLE, GREEN, (72, 116, 196), WHITE)
+    cols = (RED, GOLD, PURPLE, GREEN, BLUE, WHITE)
     for i, x0 in enumerate((6, 28, 62)):
         box(d, x0, 32, x0 + 18, 38, DARK, INK)
         for c in range(4):
@@ -927,21 +941,21 @@ def counter():
 def drum():
     """A taiko on its stand, the head towards you."""
     im, d = new(2 * C, 2 * C)
-    d.ellipse([6, 56, 57, 63], fill=(0, 0, 0, 70))
+    d.ellipse([6, 56, 57, 63], fill=SHADE + (70,))
     for x0, x1 in ((12, 22), (51, 41)):                                        # the stand's legs
         d.line([x0, 61, x1, 30], fill=INK, width=5)
         d.line([x0, 61, x1, 30], fill=DARK, width=3)
     bar(d, 10, 50, 53, 54, DARK, DARK_HI, DARK_DK)
-    d.ellipse([8, 2, 55, 49], fill=(150, 60, 48), outline=INK)                 # the body's rim
-    d.ellipse([11, 5, 52, 46], fill=(120, 44, 44))
+    d.ellipse([8, 2, 55, 49], fill=RED, outline=INK)                 # the body's rim
+    d.ellipse([11, 5, 52, 46], fill=RED_DK)
     for i in range(16):                                                        # the studs that pin the head
         import math
         a = i * math.pi / 8
         x, y = 31.5 + 21.5 * math.cos(a), 25.5 + 21.5 * math.sin(a)
         d.rectangle([round(x) - 1, round(y) - 1, round(x), round(y)], fill=GOLD)
-    d.ellipse([14, 8, 49, 43], fill=(240, 228, 196), outline=INK)             # the head
-    d.ellipse([16, 10, 40, 34], fill=(250, 242, 216))
-    d.arc([15, 9, 48, 42], 20, 120, fill=(206, 190, 160))
+    d.ellipse([14, 8, 49, 43], fill=DAY, outline=INK)             # the head
+    d.ellipse([16, 10, 40, 34], fill=WHITE)
+    d.arc([15, 9, 48, 42], 20, 120, fill=PAPER_WARM)
     # the three-comma crest
     import math
     for k in range(3):
@@ -968,7 +982,7 @@ def shimenawa():
             twist = ((x + (y - y0) * 2) // 4) % 2                              # the lay of the strands
             col = STRAW_HI if u < 0.3 else STRAW if u < 0.7 else STRAW_DK
             if twist and 0.15 < u < 0.9:
-                col = mix(col, STRAW_DK, 0.55)
+                col = STRAW_DK if u < 0.7 else STRAW_LAY
             d.point((x, y), fill=col)
     outline_alpha(im)
     d = ImageDraw.Draw(im)
@@ -1000,11 +1014,11 @@ def sprites():
         out[f'shrine-in-threshold-w-{look}'] = threshold(look, 'w')
         out[f'shrine-in-threshold-e-{look}'] = threshold(look, 'e')
         out[f'shrine-in-pillar-{look}'] = pillar(look)
-        out[f'shrine-in-honden-{look}'] = honden(look)
+        out[f'shrine-in-honden-{look}'] = before_314(honden, look)
         out[f'shrine-in-lattice-{look}'] = lattice(look)
         out[f'shrine-in-lanterns-{look}'] = hanging_lantern(look)
-        out[f'shrine-in-runner-l-{look}'] = runner(look, 'l')
-        out[f'shrine-in-runner-r-{look}'] = runner(look, 'r')
+        out[f'shrine-in-runner-l-{look}'] = before_314(runner, look, 'l')
+        out[f'shrine-in-runner-r-{look}'] = before_314(runner, look, 'r')
     out.update({
         'shrine-in-tatami-l': tatami('l'),
         'shrine-in-tatami-r': tatami('r'),
@@ -1030,15 +1044,91 @@ def sprites():
 DEPTH_BIAS = {'shrine-in-shimenawa': 20, 'shrine-in-bell': 10, 'shrine-in-doorlight': -40}
 
 
+# ---- the six sprites #299 redraws ----
+# The sanctuary and the runner, in both looks, are left exactly as they were: #299
+# redraws them. Until it does they are drawn in the colours this tool had before #314
+# and are not settled; honden(), runner() and _sanbo() above are untouched. When #299
+# lands: delete BEFORE_314, before_314(), KEPT and their uses.
+BEFORE_314 = dict(
+    INK=(38, 43, 68), WHITE=(250, 250, 246), PAPER=(240, 238, 226), PAPER_SH=(206, 208, 220),
+    GOLD=(232, 184, 74), GOLD_HI=(252, 228, 138), GOLD_DK=(168, 118, 52),
+    PALE=(222, 190, 138), PALE_HI=(244, 222, 172), PALE_DK=(170, 134, 96),
+    DARK=(92, 60, 52), DARK_HI=(124, 84, 68), DARK_DK=(62, 40, 42),
+    RED=(204, 62, 50), RED_HI=(236, 104, 72), RED_DK=(146, 40, 46),
+    GLOW=(255, 214, 130), GLOW_HI=(255, 244, 200),
+    LOOKS={
+        'red': dict(
+            floor=(88, 54, 46), floor_hi=(132, 88, 66), floor_dk=(64, 40, 40),
+            post=(204, 62, 50), post_hi=(236, 104, 72), post_dk=(146, 40, 46),
+            trim=(232, 184, 74), trim_hi=(252, 228, 138), trim_dk=(168, 118, 52),
+            plaster_sh=(212, 196, 170),
+            board=(104, 64, 52), board_hi=(136, 90, 68), board_dk=(72, 44, 42),
+            cloth=(116, 76, 148), cloth_hi=(156, 116, 186), cloth_dk=(80, 50, 108),
+            deep=(40, 22, 34), deep_hi=(74, 36, 44),
+        ),
+        'blue': dict(
+            floor=(70, 64, 78), floor_hi=(112, 104, 122), floor_dk=(50, 46, 62),
+            post=(222, 190, 138), post_hi=(244, 222, 172), post_dk=(170, 134, 96),
+            trim=(150, 158, 178), trim_hi=(214, 220, 232), trim_dk=(96, 104, 132),
+            plaster_sh=(204, 210, 222),
+            board=(86, 78, 92), board_hi=(120, 110, 126), board_dk=(58, 52, 70),
+            cloth=(54, 76, 136), cloth_hi=(92, 118, 178), cloth_dk=(36, 50, 96),
+            deep=(24, 28, 52), deep_hi=(44, 54, 92),
+        ),
+    },
+)
+KEPT = {f'shrine-in-{piece}-{look}' for piece in ('honden', 'runner-l', 'runner-r') for look in LOOKS}
+
+
+def before_314(factory, *args):
+    """factory(*args)'s sprite, drawn with the module's colours set back to BEFORE_314."""
+    def draw():
+        now = {k: v for k, v in globals().items() if k in BEFORE_314}
+        globals().update(BEFORE_314)
+        try:
+            return factory(*args)()
+        finally:
+            for k in BEFORE_314:
+                del globals()[k]
+            globals().update(now)
+    return draw
+
+
+def settle(im):
+    """Move every pixel that is not a PACK colour to the nearest one that is; alpha is kept."""
+    px, memo = im.load(), {}
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if a == 0 or (r, g, b) in PACK_SET:
+                continue
+            k = (r, g, b)
+            if k not in memo:
+                memo[k] = min(PACK, key=lambda c: 2 * (c[0] - r) ** 2 + 4 * (c[1] - g) ** 2 + 3 * (c[2] - b) ** 2)
+            px[x, y] = memo[k] + (a,)
+    return im
+
+
+def save_png(im, path):
+    """Write im unless the file already holds these pixels, so a rerun leaves the
+    committed PNGs byte for byte as they are whatever Pillow's encoder does."""
+    if os.path.exists(path):
+        with Image.open(path) as old:
+            if old.size == im.size and old.convert('RGBA').tobytes() == im.convert('RGBA').tobytes():
+                return False
+    im.save(path)
+    return True
+
+
 def main():
     built = {}
     for name, fn in sprites().items():
-        im = fn()
+        im = fn() if name in KEPT else settle(fn())
         built[name] = im.resize((im.width * 2, im.height * 2), Image.NEAREST)
     cfg = json.load(open('config.json'))
     for name, im in built.items():
         key = f'{name}_0_0'
-        im.save(f'assets/sprites/{key}.png')
+        save_png(im, f'assets/sprites/{key}.png')
         cfg['spriteMetadata'][key] = {'frameCount': 1, 'anchorX': 32 / im.width, 'anchorY': 32 / im.height}
         if name in DEPTH_BIAS:
             cfg['spriteMetadata'][key]['depthBias'] = DEPTH_BIAS[name]

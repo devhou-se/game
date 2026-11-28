@@ -1315,7 +1315,11 @@ building cell `(3, 4)`, the right half of its two-wide steps, in line with the b
   or turned about it is over, so a key pressed again inside the menu is a new bump). The rule asks what is
   held and never the clock: a frame of any length with the key down is the same bump (#251).
 - **Art**: `tools/generate_shrine_art.py` (needs Pillow; `--preview out.png`) draws every piece as shaded
-  pixel art in the two looks (`shrine-in-<piece>-red|blue`, shared pieces `shrine-in-<piece>`); the temple
+  pixel art in the two looks (`shrine-in-<piece>-red|blue`, shared pieces `shrine-in-<piece>`), in the
+  GuttyKreum pack's colours only (the tool's `PACK`, enforced by `settle()` and `shrines.test.js`), outlined
+  in the temple sheets' navy `1f1f3b`, with the standing lamp in the pack's dim gold `c6a663` and the night
+  glow left to the lantern halo (#314). The sanctuary (`honden`) and the runner are still in the tool's old
+  colours until #299 redraws them; the temple
   packs are exteriors only, and `tools/extract_shrine.py` cuts the one interior piece they have, the garland.
   Both are in `check_generators.py`.
 - **Doors and blog NPCs**: the door-front cell stays clear (`NPCManager.atDoorway`; `shrines.test.js` holds
