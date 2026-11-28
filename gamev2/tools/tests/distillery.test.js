@@ -137,4 +137,38 @@ module.exports = (helpers) => {
         // the town's generator knows nothing of the door: roomgen keeps it through a rebuild
         assert.ok(!/Distillery|distillery-in/.test(I.tool('generate_sendai.py')));
     });
+
+    test('the tasting bar is drawn in the house look: pack colours only, navy outlines, dark glass in the windows, nothing lit, at the sizes the room places it by (#337)', () => {
+        const { fs, path, GV2 } = helpers, png = helpers.require('./png');
+        const SIZES = { counter: [320, 128], doorlight: [128, 192], 'lamp-hang': [64, 128], still: [192, 256], 'wall-brick': [64, 192],
+            'wall-casks': [256, 192], 'wall-shelf': [320, 192], 'wall-window': [128, 192] };
+        for (const piece of ['floor-a', 'floor-b', 'side-w', 'side-e', 'wall-front', 'threshold-w', 'threshold-e', 'stool', 'cask']) SIZES[piece] = [64, 64];
+        const PALETTE = new Set(('080d16 172459 1b1e2a 2a2636 2a3151 2c2d51 322b38 3c3a4c 47485d 493938 4b6396 4d3326 53596d 594b45 '
+            + '5a3827 5f6177 656e92 71412a 78768a 7f513b 848295 86624f 8689a6 8a3a22 904a37 93c297 a0bbc2 a2a5b2 a4b0b5 a7843b aa4d31 '
+            + 'ab7656 bcc7cc be9e8c c66347 c6a663 c6aa71 ce6a42 d1e2eb d7b6ab e3c587 e4cecc f3d890 f6a583 fafcfd ffe2e0').split(' '));
+        assert.strictEqual(Object.keys(SIZES).length, 17);
+        const counts = {};
+        for (const [piece, size] of Object.entries(SIZES)) {
+            const { width, height, data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', `distillery-in-${piece}_0_0.png`)));
+            assert.deepStrictEqual([width, height], size, `${piece}: the room places it by its size`);
+            const n = counts[piece] = {};
+            for (let p = 0; p < data.length; p += 4) {
+                const a = data[p + 3];
+                if (!a) continue;
+                const hex = data.toString('hex', p, p + 3);
+                assert.ok(PALETTE.has(hex), `${piece}: #${hex} is not one of the pack's colours`);
+                n[hex] = (n[hex] || 0) + 1;
+                if (piece === 'doorlight') {
+                    assert.ok(hex === 'e4cecc' && [28, 56, 84, 112].includes(a), `doorlight: #${hex} at ${a} is not a step of cream daylight`);
+                } else if (a < 255) {
+                    assert.ok(hex === '2a3151' && a === 90, `${piece}: #${hex} at ${a} is not a navy shadow`);
+                }
+            }
+            if (!['floor-a', 'floor-b', 'doorlight'].includes(piece)) assert.ok(n['172459'], `${piece}: outlined in the pack's navy`);
+        }
+        // the windows are dark glass with a glare, and the lamp is unlit: dim gold, its core smaller than it
+        assert.ok(counts['wall-window']['2c2d51'] > 4000 && counts['wall-window']['4b6396'], JSON.stringify(counts['wall-window']));
+        const lamp = counts['lamp-hang'];
+        assert.ok(lamp.c6a663 && (lamp.f3d890 || 0) < lamp.c6a663, JSON.stringify(lamp));
+    });
 };

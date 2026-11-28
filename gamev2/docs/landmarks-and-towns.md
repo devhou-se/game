@@ -1637,8 +1637,10 @@ sit behind another building of the distillery, that is one row in `DISTILLERY_DO
   on the floor (`flavour` rules `pot-still` and `casks` in `Interactions.js`). No new overlay, key or save
   field.
 - **Art**: `tools/generate_distillery_art.py` (needs Pillow; `--preview out.png`) draws the 17 sprites
-  (`distillery-in-<piece>`); the frame is the pub art tool's, in the kiln's own brick. It and the generator
-  are in `check_generators.py`.
+  (`distillery-in-<piece>`); the frame is the pub art tool's, in the kiln's own brick. They are in the house
+  look (#337): GuttyKreum colours only, a navy outline, dark glass in the windows, the lamps and the sign
+  unlit in the pack's dim gold `c6a663` (night light is `Glows.js`), the casks, the still and the counter
+  shaded from the upper left, held by `distillery.test.js`. It and the generator are in `check_generators.py`.
 - **Doors and blog NPCs**: no dated position or district stand cell is on the door or the cell in front of
   it, and a wanderer never steps there. The `the Nikka distillery` LANDMARK stands its visitor in the lane
   beside the door (the sprite's cell + (3,6): Damian on 29 October 2025, Julia on the 30th).
