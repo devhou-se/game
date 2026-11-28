@@ -13,7 +13,7 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
 | Bump | Opens (`Shop.VENUES`) |
 |------|-----------------------|
 | any `vending-machine*` tile, any room (bump the machine's foot from the cell in front) | `vending` — items with `where: 'vending'` |
-| the till in a konbini: a 7-Eleven's `konbini-counter*` (any cell of the counter nook, the clerk drawn into it), Don Takote's `office-counter*` | `counter` — every vending + counter item |
+| the till in a konbini: a 7-Eleven's `konbini-counter*` (any cell of the counter nook, the clerk drawn into it), Don Takote's `office-counter*` (Market's and Osaka's) | `counter` — every vending + counter item |
 | the 7-Eleven kiosk inside a station (`station-kiosk*`, any cell of the booth; see "The station interior") | `counter` — the same list |
 | the 7-Eleven kiosk in an airport hall (the same booth and rule) | `counter` — the same list; no stamp |
 | the pub's bar in an airport lounge (`airport-bar*`, issue #218) | `pub` — the izakaya's drinks and food, titled AIRPORT PUB; buys no fish, no stamp |
@@ -24,9 +24,10 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
 | a counter of Susukino's ramen alley in Sapporo (`susukino-ramen-stall-a*` / `-b*`, any cell of the counter, bumped from the alley or from its middle stool, issue #219, #367) | `ramen` — RAMEN ALLEY: Miso Ramen (eaten there), Nama Beer, Edamame, Karaage; no stamp, buys no fish |
 | the counter of Asahikawa's ramen shop (`ShopAsahikawa4`, `"shopMenu": "ramenya"`, reached from one of its stools, issue #367) | `ramenya` — RAMEN SHOP: Shoyu Ramen (eaten there), Nama Beer, Karaage; no stamp, buys no fish |
 | a ramen yatai on Fukuoka's river street (`yatai-ramen*`, any cell of it, bumped from the promenade or from its middle stool, issue #367; the yakitori and oden carts sell nothing) | `yatai` — YATAI: Tonkotsu Ramen (eaten there), Nama Beer, Edamame; no stamp, buys no fish |
+| the checkout of Sapporo's Don Takote (`don-takote-till*`, `"shopMenu": "discount"`, issue #373) | `discount` — DON TAKOTE: Green Tea, Canned Coffee, Melon Pan, Dagashi (sold nowhere else), Fishing Rod; still a store, so a purchase stamps the card, and it buys fish. Its gondolas (`don-takote-goods-*`), bargain wagons (`don-takote-wagon`) and pallets (`don-takote-pallet`) say a line; the baskets do nothing |
 | three shopfronts of an underground arcade (`chika-shop-bakery*` / `-kissa*` / `-bar*`, any cell of the front, `tools/generate_chikagai.py`) | `bakery` — BAKERY: Melon Pan, Nikuman, Canned Coffee; `kissa` — KISSATEN: Canned Coffee, Green Tea, Melon Pan; `standbar` — STAND BAR: Highball, Nama Beer, Edamame, Karaage; no stamp, buys no fish |
-| a 7-Eleven's drinks coolers (`office-fridge`) and coffee machine (`konbini-coffee`); `office-shelf-drinks` / `-shelf-glass` / `office-freezer` in Don Takote | `drinks` — the drinks only |
-| a 7-Eleven's open chillers (`konbini-chiller-a` / `-b`) and its snack, noodle and bread shelf blocks (`konbini-gondola-snacks` / `-noodles` / `-bread`); `office-shelf-snacks` in Don Takote | `snacks` — the food only |
+| a 7-Eleven's drinks coolers (`office-fridge`) and coffee machine (`konbini-coffee`); `office-shelf-drinks` / `-shelf-glass` / `office-freezer` in Market's and Osaka's Don Takote | `drinks` — the drinks only |
+| a 7-Eleven's open chillers (`konbini-chiller-a` / `-b`) and its snack, noodle and bread shelf blocks (`konbini-gondola-snacks` / `-noodles` / `-bread`); `office-shelf-snacks` in Market's and Osaka's Don Takote | `snacks` — the food only |
 | the rest of a 7-Eleven (issue #221) | the dispenser on the back wall (`konbini-water`) pours a cup of water; the wall clock (`konbini-wall-clock`, bumped from the floor under it) opens Time Travel; the cash machine, the copier, the magazine rack, the ice-cream chest and the sundries shelf block (`konbini-gondola-daily`) say a line; the baskets and the plain wall do nothing |
 | `izakaya-in-bar` (the bar, any cell of it, bumped from between the stools) in a room with `"shopMenu": "izakaya"` | `izakaya` — items with `where: 'izakaya'` |
 | the rest of the Izakaya (issue #286) | the wall clock (`izakaya-in-wall-clock`, bumped from the floor under it) opens Time Travel; the menu strips (`izakaya-in-wall-menu`) say a line; the back bar, the tables, the lanterns and the casks do nothing |
@@ -105,6 +106,14 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
   signage (`don-takote-sign` / `-wall` / `-wall-top` / `-pop-yen` / `-pop-sale`) is drawn by
   `tools/generate_discount_art.py` in the pack's colours (the house look); only the sign's lettering
   is taken from the facade sprite, as a mask (Pillow, no font needed).
+  **Sapporo's own floor** (issue #373): a host in `OWN_HOSTS` (Sapporo only) is laid by `build_own()` from
+  the text grid `OWN_FLOOR` on the same plan (box, wall, sign, mat, `ARRIVE`, boundary and door unchanged):
+  a vinyl floor, gondolas packed to the top (`don-takote-goods-snacks` / `-home` / `-toys`), pallets of tea,
+  four bargain wagons (`don-takote-wagon`: not `-bin`, which the lint reads as a rubbish bin), one checkout
+  (`don-takote-till`) and baskets by the mat, all drawn by `generate_discount_art.py` with
+  `tools/house_look.py`. The room has `shopMenu: "discount"`, so the checkout opens that list (above) and no
+  konbini shelf is left to sell drinks or snacks. Market and Osaka keep the konbini floor; adding a host to
+  `OWN_HOSTS` moves it over.
   **Doors**: `generate_osaka.py` and `generate_sapporo.py` stamp the facade with
   `seal=False` and add `don.door_transporter(host, door)` themselves, so regenerating the
   town keeps the shop open; Market is ported, so `generate_discount_stores.py` lifts the
@@ -369,7 +378,7 @@ draws the meter and pays the rewards; tests are `tools/tests/energy.test.js`.
   | Onigiri, Butter Sand | 45 | | Green Tea, Ukon Tonic | 15 |
   | Melon Pan | 40 | | Vodka Redbull | 10 |
   | Shiroi Biscuit | 35 | | Highball, Nama Beer | 5 |
-  | Edamame, Melon Jelly | 30 | | | |
+  | Edamame, Melon Jelly, Dagashi | 30 | | | |
 
   An item in a config catalogue with no `energy` gets `Energy.DEFAULTS[category]`. Gear gives none.
   Buying does not fill the meter; eating does (so SHIFT+ENTER "buy & use now" is the quick way).

@@ -9,6 +9,17 @@ shop floor with.
   don-takote-pop-yen_0_0   1x1  wall POP card: red ¥ on a gold card
   don-takote-pop-sale_0_0  1x1  wall POP card: the octopus mascot on blue
 
+and the sales floor of Sapporo's store (issue #373), drawn with
+tools/house_look.py only:
+
+  don-takote-floor_0_0     1x1  the floor tile: four vinyl tiles, steel and snow
+  don-takote-goods-snacks_0_0 / -home_0_0 / -toys_0_0
+                           1x1  a cell of gondola, packed with stock
+  don-takote-pallet_0_0    2x1  wrapped cases of tea on a pallet
+  don-takote-wagon_0_0     2x1  the bargain wagon (not `-bin`: the lint reads that as a rubbish bin)
+  don-takote-till_0_0      2x1  the checkout
+  don-takote-baskets_0_0   1x1  a stack of shopping baskets
+
 The look is the house look of the GuttyKreum pack (the approved Sendai /
 Kanazawa / Fukuoka art): every colour is one the pack's own sheets use
 (art-source/GuttyKreum), the outline is the pack's navy, not black, the light
@@ -224,13 +235,183 @@ def pop_sale():
     return double(im)
 
 
+# ---- the sales floor (issue #373): tools/house_look.py only ------------------------------
+import house_look as hl
+
+T = hl.tone
+STOCK = {
+    # what a gondola carries: its three shelves, each a run of packs, (width, ramp, tone). Two ramps a kind,
+    # so a cell stays inside the recipe's 16 colours
+    'snacks': ([(3, 'red', 2), (3, 'gold', 3), (2, 'red', 2), (4, 'gold', 3)],
+               [(4, 'gold', 3), (4, 'red', 2)],
+               [(2, 'gold', 3), (3, 'red', 2), (3, 'gold', 3), (3, 'red', 2)]),
+    'home':   ([(2, 'blue', 3), (2, 'cream', 2), (3, 'blue', 3), (2, 'cream', 2)],
+               [(4, 'cream', 2), (4, 'blue', 3)],
+               [(3, 'blue', 3), (2, 'cream', 2), (2, 'blue', 3), (3, 'cream', 2)]),
+    'toys':   ([(5, 'purple', 3), (4, 'pink', 2)],
+               [(3, 'pink', 2), (3, 'purple', 3), (2, 'pink', 2), (4, 'purple', 3)],
+               [(4, 'purple', 3), (5, 'pink', 2), (3, 'purple', 3)]),
+}
+
+
+def _carton(im, box):
+    """A cardboard carton: lit top and left, a tape line down the middle."""
+    x0, y0, x1, y1 = box
+    hl.fill(im, box, T('gold', 2))
+    hl.bevel(im, box, hl.material('gold', 2))
+    hl.fill(im, ((x0 + x1) // 2, y0, (x0 + x1) // 2, y1), T('cream', 2))
+
+
+def _run(im, x0, x1, y0, y1, run):
+    """A shelf of goods from x0 to x1: packs of the run's widths, each lit on top, a gap of the back between."""
+    hl.fill(im, (x0, y0, x1, y1), T('night', 3))
+    x, i = x0, 0
+    while x <= x1:
+        w, ramp, t = run[i % len(run)]
+        w = min(w, x1 - x + 1)
+        hl.fill(im, (x, y0 + 1, x + w - 1, y1), T(ramp, t))
+        hl.fill(im, (x, y0 + 1, x + w - 1, y0 + 1), T(ramp, t + 1))
+        if w > 1:
+            hl.fill(im, (x + w - 1, y0 + 2, x + w - 1, y1), T(ramp, t - 1))
+        x, i = x + w, i + 1
+
+
+def goods(kind):
+    """One cell of gondola, packed: cartons piled on its top, three shelves of stock behind red price rails."""
+    def draw():
+        im = hl.canvas(32, 32)
+        rows = STOCK[kind]
+        hl.fill(im, (1, 8, 30, 30), T('steel', 2))                       # the frame
+        hl.fill(im, (1, 8, 1, 30), T('steel', 4)); hl.fill(im, (30, 8, 30, 30), T('steel', 1))
+        for x0, x1, y0 in ((2, 12, 2), (14, 21, 4), (23, 29, 1)):         # the pile on top
+            _carton(im, (x0, y0, x1, 8))
+        for i, run in enumerate(rows):
+            y = 10 + i * 6
+            _run(im, 2, 29, y, y + 4, run)
+            hl.fill(im, (2, y + 5, 29, y + 5), T('red', 2))               # the price rail
+            for x in range(4, 29, 6):
+                hl.fill(im, (x, y + 5, x + 2, y + 5), T('gold', 3))
+        hl.fill(im, (1, 28, 30, 30), T('steel', 1)); hl.fill(im, (1, 28, 30, 28), T('steel', 4))
+        hl.outline(im)
+        return hl.double(im)
+    return draw
+
+
+def pallet():
+    """Cases of tea on a pallet, three high in their wrap, a price card stuck on the front."""
+    im = hl.canvas(64, 32)
+    for x in (2, 22, 42):                                               # the pallet's blocks and deck
+        hl.fill(im, (x, 27, x + 19, 30), T('gold', 0))
+    hl.fill(im, (1, 25, 62, 26), T('gold', 1)); hl.fill(im, (1, 25, 62, 25), T('gold', 2))
+    for row, y in enumerate((17, 9, 1)):
+        for col in range(4):
+            x = 2 + col * 15 + (row % 2) * 1
+            hl.shade(im, (x, y, x + 13, y + 7), hl.material('green', 3), part=4)
+            hl.fill(im, (x, y + 3, x + 13, y + 4), T('cream', 3))           # the label band
+            hl.fill(im, (x + 2, y + 3, x + 6, y + 3), T('green', 1))
+            hl.fill(im, (x + 13, y, x + 13, y + 7), T('green', 1))
+    px = im.load()
+    for i in range(7):                                                  # the wrap catches the light
+        px[6 + i, 14 - i] = T('snow', 3); px[36 + i, 20 - i] = T('snow', 3)
+    hl.fill(im, (24, 10, 39, 22), T('cream', 3)); hl.bevel(im, (24, 10, 39, 22), hl.material('cream', 2))
+    hl.text(im, 26, 11, '安', T('red', 1))
+    hl.outline(im)
+    return hl.double(im)
+
+
+def wagon():
+    """The bargain wagon: a wire cart on casters heaped with odds and ends, a card on a pole over it."""
+    im = hl.canvas(64, 32)
+    for x in (5, 56):                                                   # legs and casters
+        hl.fill(im, (x, 22, x + 1, 28), T('steel', 3))
+        hl.fill(im, (x - 1, 28, x + 2, 30), T('steel', 1)); hl.fill(im, (x, 29, x + 1, 29), T('steel', 4))
+    hl.shade(im, (2, 12, 61, 22), hl.material('red', 1))                # the bin's panel
+    hl.fill(im, (2, 11, 61, 11), T('steel', 5)); hl.fill(im, (2, 12, 61, 12), T('red', 3))
+    for x in range(6, 60, 6):                                           # its wires
+        hl.fill(im, (x, 13, x, 22), T('red', 0))
+    hl.fill(im, (18, 13, 45, 21), T('gold', 3)); hl.fill(im, (18, 21, 45, 21), T('gold', 2))   # the card on its front
+    hl.text(im, 20, 14, 'SALE', T('red', 0))
+    heap = [(3, 7, 9, 'blue', 3), (10, 5, 15, 'gold', 3), (16, 8, 21, 'red', 2), (22, 6, 28, 'blue', 3),
+            (29, 4, 34, 'gold', 3), (35, 7, 41, 'red', 2), (42, 5, 47, 'blue', 3), (48, 8, 53, 'gold', 3),
+            (54, 6, 60, 'red', 2)]
+    for x0, y0, x1, ramp, t in heap:
+        hl.fill(im, (x0, y0, x1, 10), T(ramp, t))
+        hl.fill(im, (x0, y0, x1, y0), T(ramp, t + 1)); hl.fill(im, (x1, y0 + 1, x1, 10), T(ramp, t - 1))
+    hl.outline(im)
+    return hl.double(im)
+
+
+def till():
+    """The checkout: a register and a belt on a steel top, the lane's red front with its sign."""
+    im = hl.canvas(64, 32)
+    hl.fill(im, (1, 9, 62, 14), T('steel', 4)); hl.fill(im, (1, 9, 62, 9), T('steel', 5))
+    hl.fill(im, (1, 14, 62, 14), T('steel', 2))
+    hl.scanlines(im, (26, 10, 60, 13), T('night', 3), T('night', 2))    # the belt
+    hl.fill(im, (44, 5, 57, 11), T('gold', 3)); hl.bevel(im, (44, 5, 57, 11), hl.material('gold', 2))   # a basket on it
+    for x in range(46, 57, 3):
+        hl.fill(im, (x, 7, x, 10), T('gold', 1))
+    hl.fill(im, (5, 1, 20, 10), T('steel', 2)); hl.bevel(im, (5, 1, 20, 10), hl.material('steel', 2))   # the register
+    hl.fill(im, (7, 3, 14, 6), T('night', 3)); hl.fill(im, (8, 4, 12, 4), T('blue', 4))
+    for x in (16, 18):
+        for y in (3, 5, 7):
+            im.putpixel((x, y), T('steel', 5))
+    hl.shade(im, (2, 15, 61, 30), hl.material('red', 1))                # the front
+    hl.fill(im, (2, 15, 61, 15), T('red', 0))
+    hl.fill(im, (2, 27, 61, 28), T('gold', 2)); hl.fill(im, (2, 27, 61, 27), T('gold', 3))
+    hl.text(im, 20, 16, 'レジ', T('cream', 3), T('red', 0))
+    hl.outline(im)
+    return hl.double(im)
+
+
+def baskets():
+    """The shopping baskets by the door: a stack of five, gold plastic, the top one's handles up."""
+    im = hl.canvas(32, 32)
+    for i in range(5):
+        y = 24 - i * 4
+        hl.fill(im, (5, y, 26, y + 5), T('gold', 2))
+        hl.fill(im, (4, y, 27, y), T('gold', 3)); hl.fill(im, (4, y + 1, 27, y + 1), T('gold', 1))
+        for x in range(7, 26, 3):
+            hl.fill(im, (x, y + 2, x, y + 4), T('gold', 0))
+    hl.fill(im, (6, 29, 25, 30), T('gold', 0))
+    hl.fill(im, (9, 3, 10, 7), T('steel', 3)); hl.fill(im, (21, 3, 22, 7), T('steel', 3))
+    hl.fill(im, (9, 2, 22, 3), T('steel', 4)); hl.fill(im, (9, 2, 22, 2), T('steel', 5))
+    hl.outline(im)
+    return hl.double(im)
+
+
+def floor():
+    """The sales floor: four vinyl tiles a cell, cream and grey by turns, lit top and left, a seam bottom and right."""
+    im = hl.canvas(32, 32)
+    for ty in range(2):
+        for tx in range(2):
+            a, hi, lo = ((T('steel', 5), T('snow', 3), T('steel', 4)) if (tx + ty) % 2 == 0
+                         else (T('snow', 2), T('snow', 3), T('snow', 1)))
+            x, y = tx * 16, ty * 16
+            hl.fill(im, (x, y, x + 15, y + 15), a)
+            hl.fill(im, (x, y, x + 15, y), hi); hl.fill(im, (x, y, x, y + 15), hi)
+            hl.fill(im, (x, y + 15, x + 15, y + 15), lo); hl.fill(im, (x + 15, y, x + 15, y + 15), lo)
+    return hl.double(im)
+
+
 ART = {
     'don-takote-sign': sign,
     'don-takote-wall': wall,
     'don-takote-wall-top': wall_top,
     'don-takote-pop-yen': pop_yen,
     'don-takote-pop-sale': pop_sale,
+    # the sales floor (issue #373)
+    'don-takote-floor': floor,
+    'don-takote-goods-snacks': goods('snacks'),
+    'don-takote-goods-home': goods('home'),
+    'don-takote-goods-toys': goods('toys'),
+    'don-takote-pallet': pallet,
+    'don-takote-wagon': wagon,
+    'don-takote-till': till,
+    'don-takote-baskets': baskets,
 }
+# depthBias 1: these hang ON the wall panel behind them, which Y-sorts to
+# the same depth - the bias settles the tie (see shrine-top in tiled/README.md)
+ON_WALL = {'don-takote-sign', 'don-takote-pop-yen', 'don-takote-pop-sale'}
 
 
 def main():
@@ -242,10 +423,8 @@ def main():
         assert im.width % 64 == 0 and im.height % 64 == 0, (name, im.size)
         key = f'{name}_0_0'
         im.save(f'assets/sprites/{key}.png')
-        # depthBias 1: these hang ON the wall panel behind them, which Y-sorts to
-        # the same depth - the bias settles the tie (see shrine-top in tiled/README.md)
         cfg['spriteMetadata'][key] = {'frameCount': 1, 'anchorX': 32 / im.width, 'anchorY': 32 / im.height}
-        if not name.startswith('don-takote-wall'):
+        if name in ON_WALL:
             cfg['spriteMetadata'][key]['depthBias'] = 1
         cfg.setdefault('tileNames', {})[key] = name
         out.append(im)

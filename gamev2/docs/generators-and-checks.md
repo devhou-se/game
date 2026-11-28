@@ -327,6 +327,11 @@ clear; a steel housing, its lip `dae2e4` lightest, the bottom and right darkest,
 shadow on the face; a lit face in scanlines or a painted one shaded, the text on it, the sub on a band along
 the bottom.
 
+The sales floor of Sapporo's Don Takote (`generate_discount_art.py`, issue #373) is drawn with these helpers
+only: a floor tile, three gondola cells, a pallet, a bargain wagon, a checkout and baskets, each object 8 to
+16 colours with none over half of it and an ink outline. `tools/tests/don-takote.test.js` holds them to the
+sheets' colours and the recipe.
+
 Ground and recoloured pack tiles (`make_snow_tiles.py`, #357): an exact swap of pack colours to sheet
 colours, not a luminance ramp and no noise. Each listed colour of the source tile becomes one tone, mostly of
 the `snow` ramp (`a0bbc2 bfd2db d1e2eb ecfaff fafcfd`; the ground is `ecfaff`, the ice `bcd3de`, a tree's

@@ -975,7 +975,8 @@ pipeline has placed someone there.
   being held to the floor with the wall off the top of the screen. The art is the `konbini-*` kit,
   26 sprites drawn by `tools/generate_konbini_art.py [--preview out.png]` (procedural, needs Pillow, in
   `check_generators.py`, in the house look): run it before `generate_konbinis.py` when the kit changes. The Tanukikoji
-  shop floors and Don Takote keep the `office-*` furniture. Tests: `tools/tests/konbini.test.js`.
+  shop floors and Market's and Osaka's Don Takote keep the `office-*` furniture; Sapporo's Don Takote has a
+  sales floor of its own (issue #373, see Shop). Tests: `tools/tests/konbini.test.js`.
 - **Build order**: `make_snow_tiles.py`, `generate_hokkaido.py`, `generate_sapporo_art.py`, `generate_asahikawa_art.py`, `make_prefabs.py`, `generate_sapporo.py`,
   `generate_asahikawa.py` (then `generate_konbinis.py Asahikawa`, `generate_houses.py Asahikawa` and `--shops Asahikawa`), `generate_konbinis.py Sapporo`, `generate_discount_stores.py Sapporo`,
   `generate_stations.py` (the towns fence and seal themselves - `b.finish()`; the station's way out is

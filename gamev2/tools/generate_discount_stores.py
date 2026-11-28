@@ -26,6 +26,13 @@ Hosts and their generators:
                    surgically (lifts the one collider, adds the transporter)
                    and touches nothing else. It does the same, idempotently,
                    for the generated hosts.
+Sapporo's store (issue #373; OWN_HOSTS) has a floor of its own on the same
+plan: no konbini furniture, but gondolas packed to the top, pallets, four
+bargain wagons and one checkout, all drawn by generate_discount_art.py. The
+room's `shopMenu` is `discount`, so its checkout sells Shop.VENUES.discount's
+short list (titled DON TAKOTE) and its goods are flavour; it is still a store,
+so a purchase stamps the card. Market and Osaka keep the konbini floor.
+
 A facade that is no longer on its host's map loses its room, the room's
 tiled/*.tmj and its old door on the next run (roomgen.drop_stale, issue #243).
 
@@ -65,6 +72,9 @@ KEYS = SHELVES + PLANTS + POPS + [
     'office-cabinet_0_0', 'office-counter2_0_0', 'office-register_0_0', 'office-boxes-large_0_0',
     'office-boxes-small_0_0', 'office-floor-autotile_center', 'office-warm-autotile_center',
     'office-void-autotile_center',
+    # Sapporo's own sales floor (issue #373; tools/generate_discount_art.py)
+    'don-takote-floor_0_0', 'don-takote-goods-snacks_0_0', 'don-takote-goods-home_0_0', 'don-takote-goods-toys_0_0',
+    'don-takote-pallet_0_0', 'don-takote-wagon_0_0', 'don-takote-till_0_0', 'don-takote-baskets_0_0',
 ]
 
 
@@ -139,7 +149,53 @@ def furnish(b, rng):
         put_solid(rng.choice(PLANTS), x, BOTTOM)
 
 
+# ---- a floor of its own (issue #373): hosts whose store is laid from OWN_FLOOR instead of furnish() ----
+OWN_HOSTS = {'Sapporo'}
+FLOOR = 'don-takote-floor_0_0'
+# the floor, fy 0 (against the back wall) to fy 9 (the door's row), 19 columns: a letter is a sprite's
+# first cell, `>` the second cell of a two-cell one, `.` free
+OWN_FLOOR = [
+    'sshhhttP>sP>tthhhss',
+    '...................',
+    '.sshhttss.tthhsstt.',
+    '...................',
+    '.ttss.hhh.sss.hhtt.',
+    '...................',
+    '.T>.W>.W>.W>.W>.P>.',
+    '...................',
+    'P>P>...........P>P>',
+    '.......B...B.......',
+]
+OWN_KEYS = {'s': 'don-takote-goods-snacks_0_0', 'h': 'don-takote-goods-home_0_0', 't': 'don-takote-goods-toys_0_0',
+            'P': 'don-takote-pallet_0_0', 'W': 'don-takote-wagon_0_0', 'T': 'don-takote-till_0_0',
+            'B': 'don-takote-baskets_0_0'}
+
+
+def build_own(store):
+    """The discount store's own floor (issue #373): the same box, wall, sign, mat and arrival cell."""
+    assert len(OWN_FLOOR) == BOTTOM - TOP + 1 and all(len(r) == RIGHT - LEFT + 1 for r in OWN_FLOOR)
+    it = Interior(RIGHT - LEFT + 1, BOTTOM - TOP + 1, ox=LEFT, oy=TOP, w=ROOM_W, h=ROOM_H)
+    it.floor(lambda fx, fy: FLOOR)
+    for fx in range(it.fw):
+        it.prop('don-takote-wall-top_0_0', fx, -2)
+        it.prop('don-takote-wall_0_0', fx, -1)
+    it.b.put('Other', MID - 2, Y0, 'don-takote-sign_0_0')
+    for i, x in enumerate((LEFT + 1, LEFT + 4, RIGHT - 4, RIGHT - 1)):
+        it.b.put('Other', x, Y0 + 1, POPS[i % 2])
+    for fy, row in enumerate(OWN_FLOOR):
+        for fx, ch in enumerate(row):
+            if ch in OWN_KEYS:
+                it.prop(OWN_KEYS[ch], fx, fy, *rg.sprite_cells(OWN_KEYS[ch]))
+    inside = it.doorway(MAT[0] - LEFT, store['host'], store['front'], n=len(MAT), mat=FLOOR)
+    for i, x in enumerate(MAT):
+        it.b.paver(x, MAT_Y, i)
+    assert inside[1] == ARRIVE, 'the town generators wire their door to ARRIVE'
+    return it.room(store['name'], shopTitle='DON TAKOTE', shopMenu='discount')
+
+
 def build_interior(store):
+    if store['host'] in OWN_HOSTS:
+        return build_own(store)
     rng = random.Random(interiors.seed_of(f"don:{store['host']}:{store['door']}"))
     # a dark void with the lit shop floor floating in it (as the konbini are)
     it = Interior(RIGHT - LEFT + 1, BOTTOM - TOP + 1, ox=LEFT, oy=TOP, w=ROOM_W, h=ROOM_H)

@@ -318,6 +318,25 @@ ItemIcons.SHAPES = {
         '................',
         '................',
     ],
+    // dagashi: a boiled sweet in a twist of paper (c the stripe, d the paper)
+    sweets: [
+        '................',
+        '................',
+        '................',
+        '.....oooooo.....',
+        '....oawaacao....',
+        'oo.oaaaaccaao.oo',
+        'odooaaaccaaaoodo',
+        'oddoaaccaaaboddo',
+        'oddoaccaaabboddo',
+        'odooccaaaabboodo',
+        'oo.oaaaaabbbo.oo',
+        '....oaaabbbo....',
+        '.....oooooo.....',
+        '................',
+        '................',
+        '................',
+    ],
     // a lacquer bento box from above: rice with two crab legs across it, a leaf and pickles beside
     bento: [
         '................',

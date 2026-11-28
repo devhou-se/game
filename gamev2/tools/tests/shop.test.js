@@ -105,7 +105,7 @@ module.exports = ({ test, assert, fs, path, GV2, ctx, game, shopWith, showdownWi
         assert.strictEqual(shop.buff('speed'), 1.4);
         assert.ok(/Grilled Unagi: speed \+40% for 3:00/.test(toasts.pop()));
         // fish are not part of "try every food and drink"
-        assert.strictEqual(shop.consumables().length, 23);   // 12, the three bowls of ramen (#367), Tanukikoji's tonic and three sweets (#371), the crab shop's four (#370)
+        assert.strictEqual(shop.consumables().length, 24);   // 12, the three bowls of ramen (#367), Tanukikoji's tonic and three sweets (#371), the crab shop's four (#370), Dagashi (#373)
         assert.ok(shop.consumables().every(i => !i.sell));
     });
 

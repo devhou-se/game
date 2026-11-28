@@ -985,6 +985,9 @@ Shop.VENUES = {
     // `yatai-ramen`): each its own bowl, eaten at the counter (issue #367) - no stamp
     ramenya:   { title: 'RAMEN SHOP',  sells: i => i.where === 'ramenya' || ['karaage', 'nama-beer'].includes(i.id) },
     yatai:     { title: 'YATAI',       sells: i => i.where === 'yatai' || ['edamame', 'nama-beer'].includes(i.id) },
+    // Sapporo's Don Takote (issue #373; the room's `shopMenu`, tools/generate_discount_stores.py): the discount
+    // store's own short list over its checkout. Still a store: a purchase stamps the card, and it buys fish
+    discount: { title: 'DON TAKOTE', sells: i => i.where === 'discount' || ['green-tea', 'canned-coffee', 'melon-pan', 'fishing-rod'].includes(i.id), buys: true },
     // the airport pub (issue #218): the izakaya's drinks and food, over the bar; it buys no fish
     pub:     { title: 'AIRPORT PUB',     sells: i => i.where === 'izakaya' },
     // the pub in Sendai and the distillery's tasting bar (issue #217): over the bar; no stamp, no fish bought.
@@ -1087,6 +1090,10 @@ Shop.DEFAULT_ITEMS = [
     { id: 'karaage',       name: 'Karaage',       price: 450, where: 'izakaya', category: 'food', energy: 60,
       icon: { shape: 'nuggets', colors: { a: '#c9772e', b: '#8f4d1a', c: '#eaa85a' } },
       desc: 'fried courage: nomikai showdown winnings +50% for 3 min.', effect: { prizeBonus: 1.5, secs: 180 } },
+    // --- the discount store's own (issue #373): sold at Don Takote in Sapporo and nowhere else ---
+    { id: 'dagashi',       name: 'Dagashi',       price: 120, where: 'discount', category: 'food', energy: 30,
+      icon: { shape: 'sweets', colors: { a: '#e8534a', b: '#b23a2e', c: '#ffe14a', d: '#f6efd8' } },
+      desc: 'a fistful of penny sweets. speed +10% for 60s, on top of a drink.', effect: { speed: 1.1, secs: 60 } },
     // --- seafood: the crab shop of Tanukikoji (issue #370) ---
     { id: 'kani-bento',    name: 'Crab Bento',    price: 880, where: 'crab', category: 'food', energy: 90,
       icon: { shape: 'bento', colors: { a: '#d9563a', b: '#3a2226', d: '#5f9a35' } },

@@ -25,7 +25,7 @@ const Interactions = {
         { kind: 'yatai', group: 'shop', pattern: /^yatai-ramen/, footprint: true },
         { kind: 'drinks', group: 'shop', pattern: /^(office-(shelf-drinks|shelf-glass|fridge|freezer)|konbini-coffee)/, footprint: true, room: 'konbini' },
         { kind: 'snacks', group: 'shop', pattern: /^(office-shelf-snacks|konbini-(chiller|gondola-(snacks|noodles|bread)))/, footprint: true, room: 'konbini' },
-        { kind: 'venue', group: 'shop', pattern: /^(office-counter2|izakaya-in-bar|karaoke-in-bar|crabshop-counter)/, footprint: true, room: 'venue' },
+        { kind: 'venue', group: 'shop', pattern: /^(office-counter2|izakaya-in-bar|karaoke-in-bar|crabshop-counter|don-takote-till)/, footprint: true, room: 'venue' },
         { kind: 'venue', group: 'shop', pattern: /^(omiyage|drugstore)-in-counter/, footprint: true, room: 'venue' },
         { kind: 'water', group: 'water', pattern: /^(office-watercooler|konbini-water)/, footprint: true, room: 'konbini' },
         // inside a shrine's worship hall (tools/generate_shrines.py; src/ShrineVisit.js)
@@ -171,6 +171,10 @@ const Interactions = {
         { kind: 'magazines', group: 'flavour', pattern: /^konbini-magazines/, footprint: true, say: 'this week\'s manga, thick as a brick and taped shut' },
         { kind: 'ice-cream', group: 'flavour', pattern: /^konbini-freezer/, footprint: true, say: 'ice cream, whatever the season. the lid is cold enough to stick to' },
         { kind: 'sundries', group: 'flavour', pattern: /^konbini-gondola-daily/, footprint: true, say: 'umbrellas, socks, phone chargers. everything you forgot to pack' },
+        // Sapporo's Don Takote (issue #373): the gondolas, the bargain wagons and the pallets of stock sell nothing
+        { kind: 'stacked-goods', group: 'flavour', pattern: /^don-takote-goods/, footprint: true, say: 'stacked to the ceiling: socks, rice cookers, a horse mask. somewhere in here is what you came for' },
+        { kind: 'bargain-wagon', group: 'flavour', pattern: /^don-takote-wagon/, footprint: true, say: 'the bargain wagon. everything in it is 99 yen and none of it is what you came in for' },
+        { kind: 'pallet', group: 'flavour', pattern: /^don-takote-pallet/, footprint: true, say: 'cases of tea on a pallet, still in their wrap. cheaper by the twenty-four' },
         // the Devhouses (issue #69). Not the tables or the chairs: you walk round them all day
         { kind: 'locked-door', group: 'flavour', pattern: /^devhouse-door/, footprint: true, say: 'locked. whoever lives behind it is not one of us' },
         { kind: 'bath', group: 'flavour', pattern: /^devhouse-bath/, footprint: true, say: 'the bath is full and hot. somebody has called it for after dinner' },
