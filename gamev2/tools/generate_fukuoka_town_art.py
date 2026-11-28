@@ -53,7 +53,7 @@ Dazaifu
   fukuoka-lattice-cafe_0_0        4x4  an invented cafe behind a woven timber lattice
   fukuoka-stone-lantern_0_0       1x2  the approach's stone lantern
   fukuoka-ox-statue_0_0           2x2  the shrine's bronze ox
-  fukuoka-hedge*_0_0              1x1  a clipped sasanqua hedge: straight, -v, four
+  fukuoka-hedge*_0_0              1x1  a sasanqua hedge in leafy clumps: straight, -v, four
                                        corners, four ends
 Ground (9 autotile roles each, opaque)
   fukuoka-station-plaza-autotile_*     the forecourt: pale granite, charcoal insets
@@ -82,7 +82,7 @@ from generate_sapporo_art import glyphs, glazing, glass_door, lantern, star     
 from generate_kanazawa_art import FONT as _FONT, KANA as _KANA, h3, curve_rows, night, roof, shade   # noqa: E402
 from generate_sendai_town_art import bar, glyph, puff, grounded, family                     # noqa: E402
 import house_look as hl                                                                     # noqa: E402
-from generate_sendai_art import foliage                                                     # noqa: E402
+from generate_sendai_art import foliage, LEAF                                               # noqa: E402
 from house_look import tone                                                                 # noqa: E402
 
 SPR = 'assets/sprites'
@@ -116,7 +116,6 @@ TEAL, TEAL_HI, TEAL_LO = rgb('3f9fb0'), rgb('8fdbe0'), rgb('2f7f96')          # 
 TERRA, TERRA_HI, TERRA_LO = rgb('c8674a'), rgb('e08a66'), rgb('9c4a3a')       # Canal City's red
 GRAN, GRAN_HI, GRAN_LO, GRAN_DK = rgb('a9aeb2'), rgb('d2d7da'), rgb('7c8089'), rgb('545866')
 SKIN = rgb('e8b99a')
-HEDGE, HEDGE_HI, HEDGE_LO, HEDGE_DK = rgb('3f6f4c'), rgb('5f9458'), rgb('2f5644'), rgb('213f38')
 
 FONT = dict(_FONT)
 FONT.update({
@@ -3077,48 +3076,57 @@ def ox_statue():
     return im
 
 
+# The sasanqua hedge is in the house look (#349): leafy clumps in the pack's tree colours, pale green on
+# top turning teal, blue and purple down the south face, a navy outline. A length is the same row of
+# clumps every 32px, and a piece is cut out of the lengths it joins, so its open edges are theirs.
+HEDGE_RAMPS = dict(top=[LEAF[0], LEAF[1], LEAF[1], LEAF[2], LEAF[3], LEAF[4]],     # an east-west length's lit top
+                   face=LEAF[2:] + [tone('purple', 0)],                            # its south face, down to 2a233b
+                   col=LEAF)                                                       # a north-south length
+# one 32px period of each length: (cx, cy, rx, ry, ramp)
+HEDGE_EW = [(x, 11, 6, 6, 'top') for x in (4, 12, 20, 28)] + [(x, 22, 6, 7, 'face') for x in (0, 8, 16, 24)]
+HEDGE_NS = [(16, y, 8, 6, 'col') for y in (3, 11, 19, 27)]
+HEDGE_CAP = [(13, 24, 5, 5, 'face'), (19, 24, 5, 5, 'face')]      # the south face of a north-south length's south end
+HEDGE_CUT = dict(e=12, w=20, s=11, n=19)                          # an arm to that side has the clumps centred from here on
+HEDGE_BLOOM = {0: (5, 6, 2), 2: (8, 4, 3), 3: (4, 8, 2), 10: (6, 5, 2), 12: (10, 7, 3), 13: (5, 4, 2)}   # clump -> x, y, pink tone
+_HEDGE_CLUMPS = {}
+
+
+def hedge_clump(rx, ry, ramp, k):
+    """Clump k of the hedge on its own image, so it is the same pixels wherever it is stamped."""
+    key = (rx, ry, ramp, k)
+    if key not in _HEDGE_CLUMPS:
+        im = hl.canvas(2 * rx + 3, 2 * ry + 3)
+        foliage(im, [(rx + 1, ry + 1, rx, ry)], HEDGE_RAMPS[ramp], seed=k)
+        if k in HEDGE_BLOOM:                                      # sasanqua, in flower in November
+            x, y, t = HEDGE_BLOOM[k]
+            hl.fill(im, (x, y, x + 1, y), tone('pink', t)); hl.fill(im, (x, y + 1, x, y + 1), tone('pink', 1))
+        _HEDGE_CLUMPS[key] = im
+    return _HEDGE_CLUMPS[key]
+
+
 def hedge(conn):
-    """A clipped sasanqua hedge, one cell, joining to the sides named in
-    `conn` (letters of n, e, s, w): its top from above, its south face below."""
-    im, d = canvas(1, 1)
-    top = set()
-    T0, T1 = 5, 21                       # the top's rows where it runs east-west
-    L, R = 8, 23                         # its columns where it runs north-south
-    core = [(x, y) for x in range(L, R + 1) for y in range(T0, T1 + 1)]
-    top.update(core)
-    if 'w' in conn:
-        top.update((x, y) for x in range(0, L) for y in range(T0, T1 + 1))
-    if 'e' in conn:
-        top.update((x, y) for x in range(R + 1, 32) for y in range(T0, T1 + 1))
-    if 'n' in conn:
-        top.update((x, y) for x in range(L, R + 1) for y in range(0, T0))
-    if 's' in conn:
-        top.update((x, y) for x in range(L, R + 1) for y in range(T1 + 1, 32))
-    # round the free corners of the top
-    for (x, y) in list(top):
-        for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
-            if (x + dx, y) not in top and (x, y + dy) not in top and 0 <= x + dx < 32 and 0 <= y + dy < 32:
-                top.discard((x, y))
-    face = {(x, y + k) for (x, y) in top for k in range(1, 9) if y + k < 32} - top
-    for (x, y) in face:
-        k = h3(x, y, 41)
-        d.point((x, y), fill=HEDGE_DK if k < 90 else HEDGE_LO)
-        if (x, y - 1) in top:
-            d.point((x, y), fill=HEDGE_DK)
-    for (x, y) in top:
-        k = h3(x, y, 37)
-        lit = (x - 1, y) not in top or (x, y - 1) not in top
-        c = HEDGE_HI if (lit and k < 200) or k < 34 else (HEDGE_LO if k > 214 else HEDGE)
-        if (x + 1, y) not in top and x < 31:
-            c = HEDGE_LO
-        d.point((x, y), fill=c)
-    blooms = [(x, y) for (x, y) in sorted(top) if h3(x // 3, y // 3, 5) < 16 and x % 3 == 1 and y % 3 == 1]
-    for i, (x, y) in enumerate(blooms):                           # sasanqua, in flower in November
-        c = rgb('f08aa8') if i % 3 else rgb('fbe3ea')
-        d.point((x, y), fill=c); d.point((x + 1, y), fill=c) if (x + 1, y) in top else None
-        d.point((x, y + 1), fill=rgb('c9587c')) if (x, y + 1) in top else None
-    outline(im)
-    return im
+    """A sasanqua hedge in leafy clumps, one cell, joining to the sides named in
+    `conn` (letters of n, e, s, w): its lit top from above, its south face below.
+    Drawn in the middle of a 3x3-cell plane with each arm run on through the
+    next cell, outlined there and cut out, so the leaves and the outline at an
+    open edge are the ones the neighbour has."""
+    stamps = set()
+    for cell in (-32, 0, 32):
+        for k, (cx, cy, rx, ry, ramp) in enumerate(HEDGE_EW):
+            x = cx + cell
+            if ('e' in conn and x >= HEDGE_CUT['e']) or ('w' in conn and x <= HEDGE_CUT['w']):
+                stamps.add((cy, x, rx, ry, ramp, k))
+        for k, (cx, cy, rx, ry, ramp) in enumerate(HEDGE_NS):
+            y = cy + cell
+            if ('s' in conn and y >= HEDGE_CUT['s']) or ('n' in conn and y <= HEDGE_CUT['n']):
+                stamps.add((y, cx, rx, ry, ramp, 10 + k))
+    if conn == 'n':
+        stamps.update((cy, cx, rx, ry, ramp, 20 + k) for k, (cx, cy, rx, ry, ramp) in enumerate(HEDGE_CAP))
+    im, _ = canvas(3, 3)
+    for cy, cx, rx, ry, ramp, k in sorted(stamps):                # north to south, then west to east: the same order in every piece
+        hl.stamp(im, hedge_clump(rx, ry, ramp, k), 32 + cx - rx - 1, 32 + cy - ry - 1)
+    outline(im, NAVY)
+    return im.crop((32, 32, 64, 64))
 
 
 # ==============================================================================
@@ -3959,8 +3967,8 @@ PIECES = [
      "The shrine's bronze ox (goshingyu) lying on a granite block with a plum crest: dark bronze, its head, "
      'muzzle and horn rubbed bright by visitors, a red and white rope at its neck. Faces west.'),
     ('fukuoka-hedge_0_0', lambda: hedge('ew'), (1, 1), DZ, dict(solid=[[0, 0]]),
-     'A clipped sasanqua hedge, running east-west: dark green, a few pink and white flowers (it blooms in '
-     'November), its lit top from above and its shaded south face. One cell; tiles left-right. Hedge '
+     'A clipped sasanqua hedge, running east-west: leafy clumps, pale green on top turning teal, blue and '
+     'purple down its shaded south face, a few pink and white flowers (it blooms in November). One cell; tiles left-right. Hedge '
      "Dazaifu's court with it so the way in is through the torii."),
     ('fukuoka-hedge-v_0_0', lambda: hedge('ns'), (1, 1), DZ, dict(solid=[[0, 0]]), 'The hedge running north-south.'),
     ('fukuoka-hedge-corner-nw_0_0', lambda: hedge('es'), (1, 1), DZ, dict(solid=[[0, 0]]),
