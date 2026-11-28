@@ -467,20 +467,29 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
         });
     });
 
-    test('the two Devhouses seen from the street are in the house look: sheet colours, a navy edge, dark glass, nothing lit (#319)', () => {
+    const hex = (d, i) => [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
+    const LIT = ['f2c66a', 'fbe6a4', 'f9c22e', 'f0943a', 'e8623a'];
+    // every opaque colour of the GuttyKreum sheets, read once
+    let sheetColours = null;
+    const sheets = () => {
+        if (sheetColours) return sheetColours;
         const png = need(path.join(GV2, 'tools', 'png'));
-        const hex = (d, i) => [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
-        const sheets = new Set();
+        sheetColours = new Set();
         const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
             const p = path.join(dir, e.name);
             if (e.isDirectory()) walk(p);
             else if (e.name.endsWith('.png') && !e.name.startsWith('preview')) {
                 const { data } = png.decode(fs.readFileSync(p));
-                for (let i = 0; i < data.length; i += 4) if (data[i + 3] === 255) sheets.add(hex(data, i));
+                for (let i = 0; i < data.length; i += 4) if (data[i + 3] === 255) sheetColours.add(hex(data, i));
             }
         });
         walk(path.join(GV2, '..', 'art-source', 'GuttyKreum'));
-        const LIT = ['f2c66a', 'fbe6a4', 'f9c22e', 'f0943a', 'e8623a'], GLASS = ['2c2d51', '4b6396'];
+        return sheetColours;
+    };
+
+    test('the two Devhouses seen from the street are in the house look: sheet colours, a navy edge, dark glass, nothing lit (#319)', () => {
+        const png = need(path.join(GV2, 'tools', 'png'));
+        const GLASS = ['2c2d51', '4b6396'];
         const c = cfg();
         // sprite: [width, height, a roof pixel and the tones it may be, a door pixel]
         const STREET = {
@@ -508,7 +517,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
                 if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => clear(x + dx, y + dy))) assert.strictEqual(col, '172459', `${k}: (${x},${y}) edge is not navy`);
             }
             for (const [col, n] of count) {
-                assert.ok(sheets.has(col), `${k}: ${col} is in no GuttyKreum sheet`);
+                assert.ok(sheets().has(col), `${k}: ${col} is in no GuttyKreum sheet`);
                 assert.ok(!LIT.includes(col), `${k}: ${col} is lit yellow`);
                 assert.ok(n <= opaque / 4, `${k}: ${col} covers ${n} of ${opaque} pixels`);
             }
@@ -518,6 +527,64 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
             else assert.ok(Array.from({ length: w }, (_, x) => hex(data, at(x, 96))).some((col) => tones.includes(col)), `${k}: no kawara in row 96`);
             // the door is dark glass or the hall's dark, not lit
             assert.ok(GLASS.includes(hex(data, at(...door))), `${k}: door ${door} is ${hex(data, at(...door))}`);
+        }
+    });
+
+    test('what stands in the Devhouses is in the house look: sheet colours, a navy edge, nothing lit, sizes kept (#325)', () => {
+        const png = need(path.join(GV2, 'tools', 'png'));
+        const c = cfg();
+        // key (without _0_0): [width, height] in cells; the label is the key unless LABEL says otherwise
+        const CELLS = {
+            door: [1, 2], fence: [1, 2], 'table-small': [1, 2], bunk: [1, 2], bath: [1, 2], 'clothes-rack': [1, 2],
+            'table-tall': [1, 3], sofa: [1, 3], counter: [2, 1], 'table-wide': [4, 1],
+        };
+        const ONE = ['stairs-up', 'stairs-down', 'tile', 'gravel', 'stepping-stone', 'wall-h', 'wall-v', 'wall-v-end',
+            'stairwell', 'chair-n', 'chair-s', 'chair-e', 'chair-w', 'stool', 'armchair', 'side-table', 'basin',
+            'toilet', 'shower', 'washer', 'rock', 'shrub', 'lantern', 'garden-seat', 'water-bowl'];
+        const LABEL = {
+            'table-wide': 'table', 'table-tall': 'table', 'table-small': 'table',
+            'chair-n': 'chair', 'chair-s': 'chair', 'chair-e': 'chair', 'chair-w': 'chair',
+            'stairs-up': 'stairs', 'stairs-down': 'stairs', 'wall-h': 'wall', 'wall-v': 'wall', 'wall-v-end': 'wall',
+        };
+        // floors and back-wall pieces, which have no edge of their own
+        const UNEDGED = ['stairs-up', 'stairs-down', 'stairwell', 'tile', 'gravel', 'stepping-stone', 'wall-h', 'door', 'fence'];
+        // plain surfaces whose commonest colour covers more than half of them (no new shapes in #325)
+        const FLAT = ['table-tall', 'table-small', 'table-wide', 'wall-v', 'tile', 'armchair', 'wall-h'];
+        for (const name of ONE) CELLS[name] = [1, 1];
+        assert.strictEqual(Object.keys(CELLS).length, 35);
+        const devhouse = Object.keys(c.spriteMetadata).filter((k) => k.startsWith('devhouse-'));
+        assert.deepStrictEqual(devhouse.sort(), [...Object.keys(CELLS).map((n) => `devhouse-${n}_0_0`), 'devhouse-tokyo_0_0', 'devhouse-osaka_0_0'].sort());
+        for (const [name, [cw, ch]] of Object.entries(CELLS)) {
+            const k = `devhouse-${name}_0_0`;
+            const { width: w, height: h, data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', k + '.png')));
+            assert.deepStrictEqual([w, h], [cw * 64, ch * 64], k);
+            assert.deepStrictEqual(c.spriteMetadata[k], { frameCount: 1, anchorX: 32 / w, anchorY: 32 / h }, k);
+            assert.strictEqual(c.tileNames[k], `devhouse-${LABEL[name] || name}`, k);
+            const at = (x, y) => (y * w + x) * 4;
+            const clear = (x, y) => x >= 0 && y >= 0 && x < w && y < h && data[at(x, y) + 3] === 0;
+            const count = new Map();
+            let opaque = 0;
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+                const i = at(x, y), a = data[i + 3];
+                assert.ok(a === 0 || a === 255, `${k}: (${x},${y}) alpha ${a}`);
+                if (x % 2 === 0 && y % 2 === 0) {
+                    const v = data.readUInt32BE(i);
+                    assert.ok([[1, 0], [0, 1], [1, 1]].every(([dx, dy]) => data.readUInt32BE(at(x + dx, y + dy)) === v), `${k}: (${x},${y}) is not a 2x2 block`);
+                }
+                if (a === 0) continue;
+                const col = hex(data, i);
+                opaque++; count.set(col, (count.get(col) || 0) + 1);
+                if (!UNEDGED.includes(name) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => clear(x + dx, y + dy))) {
+                    assert.strictEqual(col, '172459', `${k}: (${x},${y}) edge is not navy`);
+                }
+            }
+            for (const [col, n] of count) {
+                assert.ok(sheets().has(col), `${k}: ${col} is in no GuttyKreum sheet`);
+                assert.ok(!LIT.includes(col), `${k}: ${col} is lit yellow`);
+                if (!FLAT.includes(name)) assert.ok(n <= opaque / 2, `${k}: ${col} covers ${n} of ${opaque} pixels`);
+            }
+            // the stone lantern is dim gold by day (Glows.js lights it at night)
+            if (name === 'lantern') for (const g of ['c6a663', 'a7843b', 'f3d890']) assert.ok(count.has(g), `${k}: no ${g}`);
         }
     });
 };

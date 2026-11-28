@@ -474,5 +474,6 @@ them. Sizes are whole cells and are what the floor grids assume. Needs Pillow.
 The two buildings that stand on a street are in the house look (#319): sheet colours only (their own `S_*`
 block), a navy `172459` outline, the pack's dark glass with its slanted glare, ragged foliage and tiled
 roof, from `generate_sendai_art.py` (`pane`, `foliage`, `roof_tile`, `speck`, `LEAF`); Tokyo has a flat roof
-seen from above, Osaka its roof garden seen from above inside a kawara eave. The 35 interior sprites are
-still in the older look (#325).
+seen from above, Osaka its roof garden seen from above inside a kawara eave. The 35 interior sprites are in
+the house look too (#325): repainted at save by `SWAP` (the home kit's `SWAP` plus this file's own pairs; the
+two street sprites are skipped), a navy outline on what stands, the stone lantern dim gold and unlit.

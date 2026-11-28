@@ -7,7 +7,7 @@ a room per floor from the real floor plans, out of the home kit
 (tools/generate_house_art.py) and this one: what a home had not needed so far.
 
 Drawn the way the home kit is - shaded pixel art in the GuttyKreum palette, at
-half size (32px a cell) and pixel-doubled, a 1px ink outline on everything that
+half size (32px a cell) and pixel-doubled, a 1px navy outline on everything that
 stands - but with rectangles, points and whole-number arithmetic only (no
 Pillow ellipse, polygon or slanted line: those move by a pixel from one Pillow
 to the next, and tools/check_generators.py compares bytes).
@@ -15,7 +15,10 @@ to the next, and tools/check_generators.py compares bytes).
 The two buildings seen from the street are in the house look (#319): GuttyKreum
 sheet colours only (the S_* block), a navy outline, the pack's dark glass with
 its slanted glare in place of lit windows, ragged foliage and the pack's roof
-tile (from generate_sendai_art.py). The rest is still in the older look (#325).
+tile (from generate_sendai_art.py). The 35 interior sprites are in the house look
+too (#325): drawn in the home kit's colours and this file's own, and repainted to
+sheet colours by SWAP (the home kit's table plus this file's) as each is saved, so
+a wall here is the colour of a home-kit wall beside it; nothing is lit yellow.
 
   outside (one sprite each; prefabs in tools/make_prefabs.py)
     devhouse-tokyo_0_0    5x8   a flat roof seen from above (tank, condenser, aerial,
@@ -44,7 +47,7 @@ tile (from generate_sendai_art.py). The rest is still in the older look (#325).
     devhouse-bunk_0_0 1x2, -basin_0_0, -toilet_0_0, -shower_0_0, -bath_0_0 1x2,
     devhouse-washer_0_0, -clothes-rack_0_0 1x2
   the roof garden
-    devhouse-rock_0_0, -shrub_0_0, -lantern_0_0 (lit at night: src/utils/Glows.js),
+    devhouse-rock_0_0, -shrub_0_0, -lantern_0_0 (unlit; it glows at night: src/utils/Glows.js),
     devhouse-garden-seat_0_0, -water-bowl_0_0 (goldfish in it)
 
 What a bump on each says is in src/utils/Interactions.js. No rubbish bin in it.
@@ -63,9 +66,10 @@ from generate_hokkaido import (rgb, canvas, outline, INK, NAVY, RED, RED_HI, RED
                                STONE_DK, GREEN, GREEN_LO, GREEN_HI, GOLD, AMBER)
 from generate_house_art import (WOOD_HI, BEAM, BEAM_HI, BEAM_LO, PAPER, PAPER_LO, PAPER_DK, PLASTER, INDIGO,
                                 INDIGO_HI, INDIGO_LO, ROSE, ROSE_HI, ROSE_LO, SKY, SKY_HI, SKY_LO, STEEL,
-                                STEEL_HI, STEEL_LO, IRON, IRON_HI, LIT, LIT_HI, ORANGE, box, speckle,
-                                wall_frame, plaster)
-from generate_sendai_art import pane as glass, foliage, roof_tile, speck, LEAF
+                                STEEL_HI, STEEL_LO, IRON, IRON_HI, LAMP, LAMP_HI, LAMP_LO, ORANGE, box,
+                                speckle, wall_frame, plaster)
+from generate_house_art import SWAP as HOME_SWAP
+from generate_sendai_art import pane as glass, foliage, roof_tile, speck, repaint, LEAF
 
 GRAIN = rgb('c99a80')
 TILE, TILE_HI, TILE_LO = rgb('dfe9ee'), rgb('f1f7f9'), rgb('b7c8d2')
@@ -198,7 +202,7 @@ def stairs(up):
         for i in range(6):                                 # which way it goes, painted on the treads
             y = 11 + i if up else 20 - i
             for x in (15 - i, 16 + i):
-                R(d, x, y, x, y + 2, PAPER if up else LIT_HI)
+                R(d, x, y, x, y + 2, PAPER if up else LAMP_HI)
                 P(d, BEAM_LO, (x, y + 3 if up else y - 1))
         return im
     return draw
@@ -245,7 +249,7 @@ def wall_v(end):
             H(d, 10, 21, 13, lo)
             R(d, 10, 27, 21, 30, BEAM)
             H(d, 10, 21, 27, BEAM_HI); H(d, 10, 21, 30, BEAM_LO)
-        outline(im)
+        outline(im, NAVY)
         return im
     return draw
 
@@ -327,7 +331,7 @@ def table(cw, ch, things):
             for y in range(10, y1 - 16, 14):
                 V(d, 8 + (y * 5) % 15, y, y + 7, GRAIN)
         things(d)
-        outline(im)
+        outline(im, NAVY)
         return im
     return draw
 
@@ -384,7 +388,7 @@ def chair(side):
             R(d, 10, 22, 25, 23, WOOD_LO)
             for x in (6, 23):
                 R(d, x, 24, x + 1, 29, WOOD_DK)
-        outline(im)
+        outline(im, NAVY)
         return ImageOps.mirror(im) if side == 'e' else im
     return draw
 
@@ -397,7 +401,7 @@ def stool():
     oval(d, 6, 7, 25, 20, WOOD_LO)
     oval(d, 6, 6, 25, 17, RED)
     oval(d, 9, 7, 20, 12, RED_HI)
-    outline(im)
+    outline(im, NAVY)
     return im
 
 
@@ -414,7 +418,7 @@ def counter():
     R(d, 40, 3, 47, 12, IRON); R(d, 41, 4, 46, 7, IRON_HI); R(d, 42, 9, 45, 11, STEEL)      # the coffee machine
     P(d, RED, (46, 9))
     R(d, 52, 6, 58, 12, PAPER); H(d, 53, 57, 5, PAPER_LO); R(d, 54, 8, 56, 9, AMBER)        # the rice cooker
-    outline(im)
+    outline(im, NAVY)
     return im
 
 
@@ -432,7 +436,7 @@ def sofa():
         H(d, 12, 26, y0 + 19, INDIGO); V(d, 27, y0, y0 + 20, INDIGO)
     R(d, 14, 19, 21, 26, ROSE); H(d, 14, 21, 19, ROSE_HI); H(d, 14, 21, 26, ROSE_LO)        # a cushion
     R(d, 3, 90, 28, 93, INDIGO_LO)                         # its foot, in shadow
-    outline(im)
+    outline(im, NAVY)
     return im
 
 
@@ -449,7 +453,7 @@ def armchair():
         H(d, x0 + 1, x0 + 4, 27, RED_LO)
     for x in (5, 25):
         R(d, x, 28, x + 1, 29, WOOD_DK)
-    outline(im)
+    outline(im, NAVY)
     return im
 
 
@@ -462,7 +466,7 @@ def side_table():
     H(d, 10, 21, 9, rgb('e6bfa3'))
     mug(d, 9, 12)
     R(d, 17, 11, 23, 15, INDIGO); H(d, 17, 23, 11, INDIGO_HI); V(d, 17, 11, 15, PAPER)      # a paperback
-    outline(im)
+    outline(im, NAVY)
     return im
 
 
@@ -487,7 +491,7 @@ def bunk():
         V(d, x, 41, 61, WOOD_HI)
     for y in (46, 51, 56):
         H(d, 19, 24, y, WOOD_HI)
-    outline(im)
+    outline(im, NAVY)
     return im
 
 
@@ -503,7 +507,7 @@ def basin():
     V(d, 15, 19, 28, STEEL); V(d, 16, 19, 28, WHITE)       # the cupboard under it
     P(d, IRON, (13, 23), (18, 23))
     R(d, 22, 6, 25, 8, ROSE)                               # the soap
-    outline(im)
+    outline(im, NAVY)
     return im
 
 
@@ -517,7 +521,7 @@ def toilet():
     H(d, 12, 19, 12, WHITE)
     R(d, 13, 27, 18, 29, STEEL)
     P(d, SKY, (25, 14)); P(d, STEEL_LO, (26, 14), (26, 15))        # the washlet's panel
-    outline(im)
+    outline(im, NAVY)
     return im
 
 
@@ -534,7 +538,7 @@ def shower():
     R(d, 21, 11, 24, 13, IRON_HI); P(d, RED, (21, 12)); P(d, SKY, (24, 12))
     P(d, SKY, (14, 7), (17, 8), (15, 11), (13, 13), (18, 14), (16, 22), (12, 24))
     P(d, SKY_HI, (16, 6), (13, 9), (17, 12))
-    outline(im)
+    outline(im, NAVY)
     return im
 
 
@@ -551,8 +555,8 @@ def bath():
     R(d, 14, 3, 17, 9, STEEL_LO); H(d, 13, 18, 4, STEEL_LO); P(d, STEEL_HI, (15, 5))        # the tap
     P(d, RED, (12, 5)); P(d, SKY, (19, 5))
     P(d, WHITE, (22, 6), (24, 3), (9, 5), (7, 2))          # steam
-    R(d, 21, 44, 24, 47, AMBER); P(d, ORANGE, (22, 44)); P(d, INK, (23, 46))                # a rubber duck
-    outline(im)
+    R(d, 21, 44, 24, 47, LAMP_HI); P(d, ORANGE, (22, 44)); P(d, INK, (23, 46))                # a rubber duck
+    outline(im, NAVY)
     return im
 
 
@@ -565,7 +569,7 @@ def washer():
     oval(d, 10, 15, 21, 25, GLASS_DK)
     oval(d, 11, 18, 20, 25, SKY_LO)
     P(d, WHITE, (12, 17), (13, 16)); P(d, ROSE, (14, 21), (15, 22), (17, 20)); P(d, WHITE, (13, 23), (18, 23))
-    outline(im)
+    outline(im, NAVY)
     return im
 
 
@@ -582,7 +586,7 @@ def clothes_rack():
     R(d, 6, 36, 13, 50, ROSE); H(d, 6, 13, 36, ROSE_HI); H(d, 6, 13, 44, ROSE_LO)            # a towel
     for x, c in ((16, RED), (19, GREEN_HI), (22, AMBER)):                                    # socks
         R(d, x, 36, x + 1, 42, c); P(d, c, (x + 2, 42))
-    outline(im)
+    outline(im, NAVY)
     return im
 
 
@@ -597,7 +601,7 @@ def rock():
     for x, y in ((6, 13), (7, 12), (8, 11), (6, 15), (9, 10), (24, 22), (25, 21), (23, 24)):
         P(d, MOSS, (x, y))
     P(d, GREEN_HI, (7, 13), (24, 23))
-    outline(im)
+    outline(im, NAVY)
     return im
 
 
@@ -610,7 +614,7 @@ def shrub():
         P(d, GREEN_HI, (x, y), (x + 1, y), (x, y + 1))
     for x, y in ((12, 9), (21, 12), (8, 16), (16, 20), (24, 22), (11, 23)):                  # azalea, in flower
         P(d, ROSE_HI, (x, y), (x + 1, y)); P(d, ROSE, (x, y + 1))
-    outline(im)
+    outline(im, NAVY)
     return im
 
 
@@ -621,14 +625,14 @@ def lantern():
     R(d, 9, 5, 22, 6, STONE); R(d, 6, 7, 25, 9, STONE_LO)
     H(d, 12, 19, 3, rgb('d6dee2')); H(d, 6, 25, 9, STONE_DK)
     P(d, MOSS, (10, 5), (11, 5), (8, 7), (21, 6))
-    R(d, 10, 10, 21, 18, STONE)                            # the fire box, its window lit
-    R(d, 13, 12, 18, 17, LIT); R(d, 14, 13, 17, 15, LIT_HI)
+    R(d, 10, 10, 21, 18, STONE)                            # the fire box, its window unlit (Glows.js lights it at night)
+    R(d, 13, 12, 18, 17, LAMP); R(d, 13, 15, 18, 17, LAMP_LO); H(d, 14, 16, 13, LAMP_HI)
     V(d, 21, 10, 18, STONE_LO)
     R(d, 8, 19, 23, 20, STONE_LO); H(d, 8, 23, 19, STONE)  # the shelf it sits on
     R(d, 13, 21, 18, 26, STONE); V(d, 18, 21, 26, STONE_LO)  # the post
     R(d, 9, 27, 22, 29, STONE_LO); H(d, 9, 22, 27, STONE)  # the foot
     P(d, MOSS, (9, 28), (10, 28), (21, 29))
-    outline(im)
+    outline(im, NAVY)
     return im
 
 
@@ -642,7 +646,7 @@ def garden_seat():
         H(d, 4, 27, y, WOOD)
     H(d, 5, 26, 9, rgb('e6bfa3'))
     R(d, 4, 19, 27, 21, WOOD_LO)
-    outline(im)
+    outline(im, NAVY)
     return im
 
 
@@ -659,7 +663,7 @@ def water_bowl():
         P(d, WHITE if c == RED else AMBER, (x + 2, y))
     R(d, 19, 17, 21, 18, GREEN_HI); P(d, GREEN, (20, 17))  # a lily pad
     P(d, MOSS, (5, 16), (6, 18), (25, 19), (5, 13))
-    outline(im)
+    outline(im, NAVY)
     return im
 
 
@@ -965,6 +969,21 @@ def devhouse_osaka():
     return im
 
 
+STREET = ('devhouse-tokyo_0_0', 'devhouse-osaka_0_0')      # drawn in sheet colours already (#319)
+
+# what stands indoors is drawn in the home kit's colours and this file's own, and each becomes a
+# sheet colour as the sprite is saved: the home kit's table first, so a wall here joins a wall there
+SWAP = dict(HOME_SWAP)
+SWAP.update({rgb(a): rgb(b) for a, b in (pair.split('>') for pair in """
+    dfe9ee>e1e9ec f1f7f9>fafcfd b7c8d2>bcc7cc
+    d9d5c7>dae2e4 e9e6da>fafcfd c4bfb0>bcc7cc a9a495>a4b0b5
+    c2b872>c6aa71 ddd596>e3c587 969050>a7843b 6d6a3c>86624f
+    6f8f5a>678e57 5f8062>6c8e7f
+    8fb4dc>7db9fa 3f5f92>314b8e 5670ab>4b6396
+    26252b>2a2636 d6dee2>dae2e4 cdd6da>dae2e4 6a4a3a>6d483b e6bfa3>ffd4b9
+""".split())})
+
+
 SPRITES = {      # key: (builder, tileNames label)
     'devhouse-tokyo_0_0': (devhouse_tokyo, 'devhouse-tokyo'),
     'devhouse-osaka_0_0': (devhouse_osaka, 'devhouse-osaka'),
@@ -1010,6 +1029,8 @@ def main():
     built = {}
     for key, (fn, _) in SPRITES.items():
         im = fn()
+        if key not in STREET:
+            repaint(im, SWAP)
         im = im.resize((im.width * 2, im.height * 2), Image.NEAREST)
         im.save(f'assets/sprites/{key}.png')
         built[key] = im
