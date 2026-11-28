@@ -918,6 +918,10 @@ pipeline has placed someone there.
   `susukino-ramen-gate`, `susukino-ramen-stall-a` / `-b`, `susukino-neon-lanterns`, `ramen-alley-lanterns`,
   `tram-pole`; `tanukikoji-rib` and `sapporo-konbini` are drawn and not placed).
   `--sheet`, `--scenes` and `--manifest` write a contact sheet, mock scenes and the door / footprint table.
+  Tanukikoji's three shop modules and two south-row backs are in the house look below the eaves (#365): the
+  arcade's `T_*` tones (#364's, plus `T_WOOD`, `T_CREAM` and the goods' colours), `generate_sendai_art.pane`'s
+  dark glass with the goods seen through it, nothing lit, the props in front on a layer of their own edged in
+  ink, the crab's shell lit by `form()`; the roof band over them is `arcade_roof`'s.
   Odori's pieces (the sculptures, the two tents, now ridge tents seen from above, the fountain, the lamp,
   now a dim gold `c6a663` globe, the bench) and `ramen-alley-lanterns` are in the house look: each ends in
   `odori_finish`, which shades the snow onto the pack's blues (`form()`), swaps every off-pack colour

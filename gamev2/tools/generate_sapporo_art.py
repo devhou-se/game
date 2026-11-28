@@ -563,150 +563,250 @@ def arcade_roof(d, posts=True, w=96):
     d.line([(0, 124), (95, 124)], fill=STONE)
 
 
+# The shop modules and the south row (#365) in the arcade's tones above (T_STEEL, T_RED, T_NAVY, T_GLASS,
+# T_GLARE, T_DEEP), and these of their own: the pack's colours, light to dark
+T_WOOD = [rgb(c) for c in ('be9e8c', 'bb8971', '86624f', '594b45')]
+T_CREAM = [rgb(c) for c in ('fafcfd', 'e4cecc', 'be9e8c', 'a68777', '8e7366')]
+T_SHELF = rgb('8689a6')                                 # a shelf seen through dark glass
+T_PINK, T_GREEN, T_CYAN = rgb('ff9b92'), rgb('6c8e7f'), rgb('76cae3')
+T_GOODS = [T_STEEL[0], T_NAVY[0], T_RED[1], T_GREEN, T_PINK, rgb('c6a663')]
+T_BEAR = ('..o...oooo..',                               # a carved bear, side on (o lit, # in shade)
+          '.oooo.ooooo.',
+          'o###########',
+          '############',
+          '.###########',
+          '...########.',
+          '...##...##..',
+          '...##...##..')
+T_KUMA = ('......oo......oooooo..',                     # the wooden bear by the door, a salmon in its jaws
+          '.....o##o..oooo####oo.',
+          '....oo##oooo########o.',
+          '...o#################o',
+          '..o#k################x',
+          '.o###################x',
+          'ss####.##############x',
+          'tsst.x###############x',
+          '.ttt..x#############xx',
+          '.......###xxxxxx####x.',
+          '.......###xxxxxx####x.',
+          '.......###xxxxxx###xx.',
+          '......####xxxxxx###xx.')
+
+
+def t_mat(ramp, i):
+    """house_look's (base, hi, lo, line) from a light-to-dark ramp."""
+    t = lambda k: ramp[max(0, min(len(ramp) - 1, k))]
+    return t(i), t(i - 1), t(i + 1), t(i + 2)
+
+
+def t_box(d, x0, y0, x1, y1, base, hi, lo):
+    """A small lit box: its top row `hi`, its right column and bottom row `lo`."""
+    d.rectangle([x0, y0, x1, y1], fill=base)
+    d.line([(x0, y0), (x1, y0)], fill=hi)
+    d.line([(x1, y0 + 1), (x1, y1)], fill=lo); d.line([(x0, y1), (x1, y1)], fill=lo)
+
+
+def t_snow(d, x0, x1, y, depth=3, seed=0):
+    """snow_cap's lumps in the pack's blues: lit on top, the lower edge in shadow."""
+    for x in range(x0, x1 + 1):
+        h = depth + ((x * 7 + seed * 13) % 5 in (0, 1)) - ((x * 3 + seed) % 7 == 0)
+        d.line([(x, y), (x, y + h - 1)], fill=O_SNOW[1]); d.point((x, y), fill=O_SNOW[0])
+        d.point((x, y + h), fill=O_SNOW[3])
+
+
+def t_window(d, x0, y0, x1, y1, lit, frame, shelves=(), goods=T_GOODS, w=4, pitch=6, h=6):
+    """A window: a frame lit on its top and left, dark glass with a slanted glare, and shelves of goods
+    seen through it (`w` wide, one every `pitch`, `h` tall; every other one a pixel shorter if h < 6)."""
+    d.rectangle([x0, y0, x1, y1], fill=frame)
+    d.line([(x0, y0), (x1, y0)], fill=lit); d.line([(x0, y0), (x0, y1)], fill=lit)
+    dark_pane(d, x0 + 1, y0 + 1, x1 - 1, y1 - 1)
+    for sy in shelves:
+        d.line([(x0 + 1, sy), (x1 - 1, sy)], fill=T_SHELF)
+        for k, bx in enumerate(range(x0 + 3, x1 - w, pitch)):
+            d.rectangle([bx, sy - h + (k % 2 if h < 6 else 0), bx + w - 1, sy - 1], fill=goods[(k * 5 + sy) % len(goods)])
+
+
+def shop_frame(d):
+    """A shop module's two posts and its step, over arcade_roof's: steel lit from the left, the eaves'
+    shadow on the posts' heads, the step's lip lit and its riser in shade."""
+    for x in (0, 92):
+        for i, k in enumerate((0, 2, 2, 4)):
+            d.line([(x + i, 40), (x + i, 123)], fill=T_STEEL[k])
+            d.line([(x + i, 40), (x + i, 43)], fill=T_STEEL[5]); d.line([(x + i, 44), (x + i, 45)], fill=T_STEEL[4])
+    d.line([(0, 124), (95, 124)], fill=T_STEEL[1])
+    d.rectangle([0, 125, 95, 126], fill=T_STEEL[3])
+    d.line([(0, 127), (95, 127)], fill=T_STEEL[5])
+
 def shop_souvenir():
     im, d = canvas(3, 4)                 # 96 x 128
     arcade_roof(d)
-    d.rectangle([4, 44, 91, 60], fill=WOOD)                       # a timber sign board
-    d.line([(4, 44), (91, 44)], fill=WOOD_HI); d.rectangle([4, 59, 91, 60], fill=WOOD_DK)
+    shop_frame(d)
+    hl.shade(im, (4, 44, 91, 60), t_mat(T_WOOD, 1))               # a timber sign board
     for x in range(10, 90, 14):
-        d.line([(x, 46), (x, 58)], fill=WOOD_LO)
-    d.rectangle([22, 47, 73, 57], fill=CREAM); d.rectangle([22, 47, 73, 57], outline=WOOD_DK)
-    text(d, 'OMIYAGE', 48 - text_w('OMIYAGE') // 2, 49, RED_DK)
-    for x in (10, 80):                                            # a carved bear either side
-        d.ellipse([x - 4, 49, x + 5, 56], fill=WOOD_DK); d.rectangle([x - 6, 50, x - 3, 53], fill=WOOD_DK)
-    d.rectangle([4, 61, 91, 123], fill=CREAM)                     # the plastered front
-    d.rectangle([4, 61, 91, 63], fill=CREAM_DK)
-    for x0, x1 in ((7, 34), (61, 88)):                            # two lit windows of gift boxes
-        d.rectangle([x0, 68, x1, 108], fill=WOOD_DK)
-        d.rectangle([x0 + 1, 69, x1 - 1, 107], fill=WARM)
-        d.line([(x0 + 1, 69), (x1 - 1, 69)], fill=WHITE)
+        d.line([(x, 45), (x, 58)], fill=T_WOOD[2])
+    d.rectangle([4, 59, 91, 60], fill=T_WOOD[3])
+    d.rectangle([22, 47, 73, 57], fill=T_WOOD[3])                 # its cream plate
+    d.rectangle([23, 48, 72, 56], fill=T_CREAM[1]); d.line([(23, 48), (72, 48)], fill=T_CREAM[0])
+    text(d, 'OMIYAGE', 48 - text_w('OMIYAGE') // 2, 49, T_RED[3])
+    bear = hl.pixmap(T_BEAR, {'o': T_WOOD[2], '#': T_WOOD[3]})    # a carved bear either side, facing the plate
+    hl.stamp(im, bear, 77, 49); hl.stamp(im, bear.transpose(Image.FLIP_LEFT_RIGHT), 7, 49)
+    hl.shade(im, (4, 61, 91, 123), t_mat(T_CREAM, 1))             # the plastered front, the board's shadow on it
+    d.line([(4, 61), (91, 61)], fill=T_WOOD[2]); d.line([(4, 62), (91, 62)], fill=T_CREAM[2])
+    for x0, x1 in ((7, 34), (61, 88)):                            # two windows of gift boxes, a ribbon round each
+        t_window(d, x0, 68, x1, 108, T_WOOD[2], T_WOOD[3], shelves=(81, 94, 107))
         for sy in (81, 94, 107):
-            d.line([(x0 + 1, sy), (x1 - 1, sy)], fill=WOOD_LO)
-            for k, bx in enumerate(range(x0 + 3, x1 - 5, 6)):
-                c = (WHITE, rgb('3a5fb0'), RED, GREEN_HI, PINK_HI)[(k + sy) % 5]
-                d.rectangle([bx, sy - 6, bx + 3, sy - 1], fill=c)
-                d.line([(bx, sy - 4), (bx + 3, sy - 4)], fill=GOLD)
-        d.rectangle([x0, 109, x1, 123], fill=WOOD)
+            for bx in range(x0 + 3, x1 - 4, 6):
+                d.line([(bx, sy - 4), (bx + 3, sy - 4)], fill=T_STEEL[3])
+        hl.shade(im, (x0, 109, x1, 123), t_mat(T_WOOD, 1))        # the timber dado under them
         for x in range(x0, x1, 5):
-            d.line([(x, 109), (x, 123)], fill=WOOD_LO)
-    d.rectangle([38, 66, 57, 123], fill=DARK)                     # the open doorway (cell 1,3)
-    d.rectangle([40, 84, 55, 123], fill=rgb('5a3b34'))
-    d.rectangle([41, 100, 54, 110], fill=WOOD_LO)                 # a counter inside
-    for i, x in enumerate(range(38, 58, 5)):                      # a navy noren
-        d.rectangle([x, 66, x + 3, 80], fill=NAVY)
-        d.point((x + 1, 73), fill=WHITE); d.point((x + 2, 73), fill=WHITE)
-    d.line([(37, 65), (58, 65)], fill=WOOD_DK)
-    d.rectangle([10, 112, 22, 123], fill=WHITE)                   # boxes stacked on the step
-    d.rectangle([10, 112, 22, 114], fill=rgb('3a5fb0')); d.rectangle([14, 105, 24, 111], fill=PINK_HI)
-    d.line([(14, 108), (24, 108)], fill=RED)
-    d.rectangle([70, 108, 82, 123], fill=WOOD_DK)                 # the wooden bear by the door
-    d.ellipse([66, 96, 84, 110], fill=WOOD_LO); d.ellipse([64, 99, 72, 106], fill=WOOD_LO)
-    d.point((66, 101), fill=INK); d.line([(68, 96), (70, 96)], fill=WOOD)
-    d.rectangle([60, 102, 66, 104], fill=STONE)                   # its salmon
+            d.line([(x, 110), (x, 123)], fill=T_WOOD[2])
+        d.line([(x0, 123), (x1, 123)], fill=T_WOOD[3])
+    d.rectangle([37, 65, 58, 123], fill=T_WOOD[3])                # the open doorway (cell 1,3): dark inside,
+    d.rectangle([38, 66, 57, 123], fill=T_DEEP)                   # a counter with two boxes on it
+    t_box(d, 41, 100, 54, 112, T_WOOD[2], T_WOOD[1], T_WOOD[3])
+    d.rectangle([43, 95, 46, 99], fill=T_RED[1]); d.rectangle([49, 96, 52, 99], fill=T_STEEL[0])
+    for x in range(38, 58, 5):                                    # a navy noren
+        d.rectangle([x, 66, x + 3, 80], fill=T_NAVY[1])
+        d.line([(x, 66), (x, 80)], fill=T_NAVY[0])
+        d.point((x + 1, 73), fill=T_STEEL[0]); d.point((x + 2, 73), fill=T_STEEL[0])
+    layer, p = canvas(3, 4)              # what stands on the step, each edged in ink as the pack's objects are
+    t_box(p, 10, 112, 22, 123, T_STEEL[0], T_STEEL[0], T_STEEL[2])      # boxes stacked by the window
+    p.rectangle([10, 112, 21, 114], fill=T_NAVY[0])
+    t_box(p, 14, 105, 24, 111, T_PINK, T_STEEL[0], T_RED[1])
+    t_box(p, 66, 112, 84, 123, T_WOOD[3], T_WOOD[2], T_DEEP)            # the wooden bear by the door, on its block
+    hl.stamp(layer, hl.pixmap(T_KUMA, {'o': T_WOOD[1], '#': T_WOOD[2], 'x': T_WOOD[3], 'k': INK,
+                                       's': T_STEEL[1], 't': T_STEEL[3]}), 62, 99)
+    outline(layer)
+    im.alpha_composite(layer)
     outline(im)
     return im
 
-
-def crab(d, cx, cy, s=1.0, body=RED, lo=RED_DK, hi=RED_HI):
+def crab(d, cx, cy, s=1.0, legs=True, shell=True):
+    """A crab. Its `legs` are thin lines in the reds' dark tone, to lie on a board or on ice; its `shell`
+    (the body, the raised claws, the eye stalks) is flat RED / RED_DK / RED_HI, for form() to light."""
     w, h = int(13 * s), int(8 * s)
-    for k in range(4):                                            # legs
+    for k in range(4 if legs else 0):
         dy = int((k - 1.5) * 3 * s)
-        d.line([(cx - w + 2, cy + dy), (cx - w - int(8 * s), cy + dy + int(4 * s) + k)], fill=lo, width=max(1, int(s)))
-        d.line([(cx + w - 2, cy + dy), (cx + w + int(8 * s), cy + dy + int(4 * s) + k)], fill=lo, width=max(1, int(s)))
+        d.line([(cx - w + 2, cy + dy), (cx - w - int(8 * s), cy + dy + int(4 * s) + k)], fill=T_RED[2], width=max(1, int(s)))
+        d.line([(cx + w - 2, cy + dy), (cx + w + int(8 * s), cy + dy + int(4 * s) + k)], fill=T_RED[2], width=max(1, int(s)))
+    if not shell:
+        return
     for sx in (-1, 1):                                            # claws, raised
-        d.line([(cx + sx * (w - 3), cy - h + 2), (cx + sx * (w + int(5 * s)), cy - h - int(5 * s))], fill=body, width=max(2, int(2 * s)))
+        d.line([(cx + sx * (w - 3), cy - h + 2), (cx + sx * (w + int(5 * s)), cy - h - int(5 * s))], fill=RED, width=max(2, int(2 * s)))
         ex, ey = cx + sx * (w + int(5 * s)), cy - h - int(6 * s)
-        d.ellipse([ex - int(4 * s), ey - int(4 * s), ex + int(4 * s), ey + int(3 * s)], fill=body)
-        d.line([(ex, ey - int(2 * s)), (ex + sx * int(3 * s), ey - int(4 * s))], fill=lo)
-    d.ellipse([cx - w, cy - h, cx + w, cy + h], fill=body)
-    d.arc([cx - w + 2, cy - h + 1, cx + w - 2, cy + h - 3], 190, 350, fill=hi)
-    d.arc([cx - w, cy - h, cx + w, cy + h], 10, 170, fill=lo)
+        d.ellipse([ex - int(4 * s), ey - int(4 * s), ex + int(4 * s), ey + int(3 * s)], fill=RED)
+        d.line([(ex, ey - int(2 * s)), (ex + sx * int(3 * s), ey - int(4 * s))], fill=RED_DK)
+    d.ellipse([cx - w, cy - h, cx + w, cy + h], fill=RED)
+    d.arc([cx - w + 2, cy - h + 1, cx + w - 2, cy + h - 3], 190, 350, fill=RED_HI)
+    d.arc([cx - w, cy - h, cx + w, cy + h], 10, 170, fill=RED_DK)
     for sx in (-3, 3):
-        d.line([(cx + sx, cy - h), (cx + sx, cy - h - 2)], fill=lo)
+        d.line([(cx + sx, cy - h), (cx + sx, cy - h - 2)], fill=RED_DK)
         d.point((cx + sx, cy - h - 3), fill=INK)
 
 
 def shop_crab():
     im, d = canvas(3, 4)
     arcade_roof(d)
-    d.rectangle([4, 44, 91, 60], fill=WHITE)                      # white board, red kana
-    d.rectangle([4, 44, 91, 45], fill=RED); d.rectangle([4, 59, 91, 60], fill=RED)
-    kana(d, ('ka', 'ni'), 9, 48, RED_DK)
-    kana(d, ('ka', 'ni'), 72, 48, RED_DK)
-    d.rectangle([4, 61, 91, 123], fill=rgb('2f3f7a'))             # a blue tiled front
+    shop_frame(d)
+    hl.shade(im, (4, 44, 91, 60), t_mat(T_STEEL, 0))              # white board, red kana
+    d.line([(4, 44), (91, 44)], fill=T_RED[0]); d.line([(4, 45), (91, 45)], fill=T_RED[1])
+    d.line([(4, 59), (91, 59)], fill=T_RED[1]); d.line([(4, 60), (91, 60)], fill=T_RED[2])
+    kana(d, ('ka', 'ni'), 5, 48, T_RED[3])                        # clear of the big crab's legs
+    kana(d, ('ka', 'ni'), 76, 48, T_RED[3])
+    d.rectangle([4, 61, 91, 123], fill=T_NAVY[1])                 # a blue tiled front, each tile lit on top
     for y in range(64, 124, 6):
-        d.line([(4, y), (91, y)], fill=NAVY)
+        d.line([(4, y), (91, y)], fill=T_NAVY[2]); d.line([(4, y + 1), (91, y + 1)], fill=T_NAVY[0])
     for x in range(8, 92, 8):
-        d.line([(x, 61), (x, 123)], fill=NAVY)
-    d.rectangle([36, 64, 59, 123], fill=WOOD_DK)                  # the entrance (cell 1,3): a pair of
-    for x0 in (38, 49):                                           # timber sliding doors, lamplit paper
-        d.rectangle([x0, 66, x0 + 9, 123], fill=WOOD)             # panes, under a short noren
-        d.line([(x0, 66), (x0, 123)], fill=WOOD_HI)
-        d.rectangle([x0 + 2, 82, x0 + 7, 108], fill=WARM)
-        d.line([(x0 + 2, 82), (x0 + 7, 82)], fill=WHITE)
+        d.line([(x, 61), (x, 123)], fill=T_NAVY[2])
+    d.line([(4, 61), (91, 61)], fill=T_NAVY[2])                   # the board's shadow
+    d.rectangle([36, 64, 59, 123], fill=T_WOOD[3])                # the entrance (cell 1,3): a pair of
+    for x0 in (38, 49):                                           # timber sliding doors, paper panes,
+        d.rectangle([x0, 66, x0 + 9, 123], fill=T_WOOD[1])        # under a short noren
+        d.line([(x0, 66), (x0, 123)], fill=T_WOOD[0]); d.line([(x0 + 9, 66), (x0 + 9, 123)], fill=T_WOOD[2])
+        d.rectangle([x0 + 2, 82, x0 + 7, 108], fill=T_CREAM[1])
+        d.line([(x0 + 2, 82), (x0 + 7, 82)], fill=T_CREAM[2])     # the rail's shadow on the paper
         for y in (90, 99):
-            d.line([(x0 + 2, y), (x0 + 7, y)], fill=WOOD_LO)
-        d.line([(x0 + 4, 82), (x0 + 4, 108)], fill=WOOD_LO)
-        d.rectangle([x0 + 1, 112, x0 + 8, 121], fill=WOOD_LO)
-    d.line([(48, 66), (48, 123)], fill=WOOD_DK)
+            d.line([(x0 + 2, y), (x0 + 7, y)], fill=T_WOOD[2])
+        d.line([(x0 + 4, 82), (x0 + 4, 108)], fill=T_WOOD[2])
+        t_box(d, x0 + 1, 112, x0 + 8, 121, T_WOOD[2], T_WOOD[3], T_WOOD[1])   # a sunk panel
+    d.line([(48, 66), (48, 123)], fill=T_WOOD[3])
     d.point((46, 104), fill=INK); d.point((50, 104), fill=INK)    # the finger pulls
-    for i, x in enumerate(range(37, 59, 6)):                      # the noren: white, a red crab mark
-        d.rectangle([x, 66, x + 4, 79], fill=WHITE)
-        d.line([(x + 4, 66), (x + 4, 79)], fill=SNOW_LO)
-        d.rectangle([x + 1, 71, x + 3, 73], fill=RED); d.point((x + 1, 70), fill=RED); d.point((x + 3, 70), fill=RED)
-    d.rectangle([36, 64, 59, 65], fill=WOOD_DK)
-    for x0, x1 in ((6, 35), (60, 89)):                            # sloping trays of ice
-        d.rectangle([x0, 70, x1, 92], fill=DARK)                  # the open window over them
-        d.rectangle([x0 + 1, 71, x1 - 1, 91], fill=rgb('5a3b34'))
-        d.rectangle([x0 + 3, 73, x1 - 3, 75], fill=AMBER)         # a strip light
-        for k, px in enumerate(range(x0 + 3, x1 - 6, 9)):         # price cards hung on a line
-            d.rectangle([px, 79, px + 5, 85], fill=AMBER if k % 2 else WHITE)
-            d.line([(px + 1, 82), (px + 4, 82)], fill=RED)
+    for x in range(37, 59, 6):                                    # the noren: white, a red crab mark
+        d.rectangle([x, 66, x + 4, 79], fill=T_STEEL[0])
+        d.line([(x + 4, 66), (x + 4, 79)], fill=T_STEEL[1]); d.line([(x, 79), (x + 4, 79)], fill=T_STEEL[2])
+        d.rectangle([x + 1, 71, x + 3, 73], fill=T_RED[1]); d.point((x + 1, 70), fill=T_RED[1]); d.point((x + 3, 70), fill=T_RED[1])
+    d.rectangle([36, 64, 59, 65], fill=T_WOOD[3])
+    for x0, x1 in ((6, 35), (60, 89)):                            # a dark window over each sloping tray of ice
+        t_window(d, x0, 70, x1, 92, T_WOOD[2], T_WOOD[3])
+        d.line([(x0 + 1, 78), (x1 - 1, 78)], fill=T_STEEL[3])     # price cards hung on a line
+        for k, px in enumerate(range(x0 + 3, x1 - 6, 9)):
+            t_box(d, px, 79, px + 5, 85, *((O_GOLD[1], T_CREAM[1], T_WOOD[2]) if k % 2 else (T_STEEL[0], T_STEEL[0], T_STEEL[2])))
+            d.line([(px + 1, 82), (px + 4, 82)], fill=T_RED[1])
         for y in range(93, 113):
-            d.line([(x0 - (y - 93) // 7, y), (x1 + (y - 93) // 7, y)], fill=SNOW if (y % 3) else WHITE)
-        d.line([(x0 - 2, 112), (x1 + 2, 112)], fill=SNOW_LO)
-        d.rectangle([x0 - 2, 113, x1 + 2, 123], fill=STONE_LO)
-        d.line([(x0 - 2, 113), (x1 + 2, 113)], fill=STONE)
-        crab(d, x0 + 9, 100, 0.45); crab(d, x0 + 22, 105, 0.45, body=rgb('e0764a'), lo=RED_DK)
-        d.ellipse([x0 + 16, 95, x0 + 25, 98], fill=rgb('8fa3c0'))  # a fish
-        d.point((x0 + 17, 96), fill=INK)
-    crab(d, 48, 44, 1.25)                                         # the big crab over the door
+            w = (y - 93) // 7
+            d.line([(x0 - w, y), (x1 + w, y)], fill=T_STEEL[1] if y % 3 else T_STEEL[0])
+        d.line([(x0 - 2, 112), (x1 + 2, 112)], fill=T_STEEL[2])
+        hl.shade(im, (x0 - 2, 113, x1 + 2, 123), t_mat(T_STEEL, 3))   # the tray's steel front
+        d.line([(x0 - 2, 113), (x1 + 2, 113)], fill=T_STEEL[1])
+    layer, p = canvas(3, 4)              # the crabs and the fish on a layer of their own: lit shells, edged in ink
+    for x0 in (6, 60):                                            # two crabs and a fish on each tray
+        for cx, cy in ((x0 + 9, 100), (x0 + 22, 105)):
+            crab(d, cx, cy, 0.45, shell=False); crab(p, cx, cy, 0.45, legs=False)
+        p.rectangle([x0 + 16, 95, x0 + 23, 97], fill=T_STEEL[3]); p.line([(x0 + 16, 95), (x0 + 23, 95)], fill=T_STEEL[2])
+        p.rectangle([x0 + 24, 94, x0 + 25, 98], fill=T_STEEL[3]); p.point((x0 + 17, 96), fill=INK)
+    crab(d, 48, 44, 1.25, shell=False); crab(p, 48, 44, 1.25, legs=False)   # the big crab over the door
+    form(layer, T_RED, {RED_HI: 0, RED: 1, RED_DK: 2})
+    outline(layer)
+    im.alpha_composite(layer)
     outline(im)
     return im
-
 
 def shop_drug():
     im, d = canvas(3, 4)
     arcade_roof(d)
-    d.rectangle([4, 44, 91, 60], fill=AMBER)                      # a loud yellow board
-    d.rectangle([4, 57, 91, 60], fill=RED)
-    d.line([(4, 44), (91, 44)], fill=rgb('fde38a'))
-    kana(d, ('ku', 'su', 'ri'), 48 - kana_w(3) // 2, 47, RED_DK)
+    shop_frame(d)
+    hl.shade(im, (4, 44, 91, 56), t_mat(O_GOLD, 1))               # a gold board, a red band under it
+    d.rectangle([4, 57, 91, 59], fill=T_RED[1]); d.line([(4, 60), (91, 60)], fill=T_RED[2])
+    kana(d, ('ku', 'su', 'ri'), 48 - kana_w(3) // 2, 47, T_RED[3])
     for x in (12, 78):                                            # a green cross each side
-        d.rectangle([x, 49, x + 6, 51], fill=GREEN); d.rectangle([x + 2, 47, x + 4, 53], fill=GREEN)
-    d.rectangle([4, 61, 91, 123], fill=WHITE)                     # a bright, glazed front
-    d.rectangle([4, 61, 91, 64], fill=RED)
-    for x0, x1 in ((7, 35), (60, 88)):
-        d.rectangle([x0, 67, x1, 110], fill=STONE_LO)
-        d.rectangle([x0 + 1, 68, x1 - 1, 109], fill=rgb('f4f7ff'))
-        for sy in (80, 91, 102):                                  # shelves of bottles and boxes
-            d.line([(x0 + 1, sy), (x1 - 1, sy)], fill=STONE)
-            for k, bx in enumerate(range(x0 + 2, x1 - 2, 4)):
-                c = (PINK, CYAN, AMBER, LIME, rgb('3a5fb0'), RED)[(k * 5 + sy) % 6]
-                d.rectangle([bx, sy - 5 + (k % 2), bx + 2, sy - 1], fill=c)
-        d.rectangle([x0 + 2, 69, x0 + 13, 76], fill=PINK)         # sale posters on the glass
-        d.line([(x0 + 4, 72), (x0 + 11, 72)], fill=WHITE)
-        d.rectangle([x1 - 12, 100, x1 - 2, 108], fill=AMBER)
-        d.line([(x1 - 10, 103), (x1 - 4, 103)], fill=RED); d.line([(x1 - 10, 105), (x1 - 6, 105)], fill=RED)
-    glass_door(d, 38, 68, 57, 123, frame=STONE_LO)               # automatic doors (cell 1,3)
-    d.rectangle([38, 68, 57, 71], fill=RED)
-    for x0 in (8, 66):                                            # wire bins of tissue boxes outside
-        d.rectangle([x0, 112, x0 + 20, 123], fill=STONE)
+        d.rectangle([x, 49, x + 6, 51], fill=rgb('506b6b')); d.rectangle([x + 2, 47, x + 4, 53], fill=rgb('506b6b'))
+        d.line([(x + 2, 47), (x + 4, 47)], fill=T_GREEN); d.line([(x, 49), (x + 1, 49)], fill=T_GREEN)
+        d.line([(x + 5, 49), (x + 6, 49)], fill=T_GREEN)
+    hl.shade(im, (4, 61, 91, 123), t_mat(T_STEEL, 0))             # a white front, a red stripe along its head
+    d.line([(4, 61), (91, 61)], fill=T_RED[3]); d.rectangle([4, 62, 91, 63], fill=T_RED[1])
+    d.line([(4, 64), (91, 64)], fill=T_RED[2])
+    goods = [T_PINK, T_CYAN, O_GOLD[1], T_GREEN, T_NAVY[0], T_RED[1]]
+    for x0, x1 in ((7, 35), (60, 88)):                            # shelves of bottles and boxes, sale posters on the glass
+        t_window(d, x0, 67, x1, 110, T_NAVY[0], T_NAVY[2], shelves=(80, 91, 102), goods=goods, w=3, pitch=4, h=5)
+        t_box(d, x0 + 2, 70, x0 + 13, 77, T_PINK, T_STEEL[0], T_RED[1])
+        d.line([(x0 + 4, 73), (x0 + 10, 73)], fill=T_STEEL[0])
+        t_box(d, x1 - 12, 100, x1 - 2, 108, O_GOLD[1], O_GOLD[0], O_GOLD[2])
+        d.line([(x1 - 10, 103), (x1 - 4, 103)], fill=T_RED[1]); d.line([(x1 - 10, 105), (x1 - 6, 105)], fill=T_RED[1])
+    d.rectangle([37, 67, 58, 123], fill=T_NAVY[2])                # automatic doors (cell 1,3) under a red transom
+    d.rectangle([38, 68, 57, 71], fill=T_RED[1]); d.line([(38, 71), (57, 71)], fill=T_RED[2])
+    for x0, x1 in ((38, 46), (49, 57)):
+        d.rectangle([x0, 72, x1, 123], fill=T_STEEL[3])
+        d.rectangle([x0 + 1, 73, x1 - 1, 120], fill=T_NAVY[0])
+        d.rectangle([x0 + 1, 73, x1 - 1, 74], fill=T_GLASS[1])
+        for t in range(30):                                       # a streak of daylight up each leaf
+            x, y = x0 + 2 + t // 3, 118 - t
+            if x <= x1 - 2:
+                d.point((x, y), fill=T_GLARE)
+        d.rectangle([x0 + 1, 121, x1 - 1, 123], fill=T_STEEL[5])
+    d.rectangle([47, 72, 48, 123], fill=INK)
+    d.rectangle([45, 94, 46, 99], fill=T_STEEL[1]); d.rectangle([49, 94, 50, 99], fill=T_STEEL[1])   # the pulls
+    layer, p = canvas(3, 4)              # wire baskets of tissue boxes outside, edged in ink
+    for x0 in (8, 66):
+        p.rectangle([x0, 112, x0 + 20, 123], fill=T_STEEL[2])
         for x in range(x0, x0 + 21, 4):
-            d.line([(x, 112), (x, 123)], fill=STONE_DK)
-        d.line([(x0, 117), (x0 + 20, 117)], fill=STONE_DK)
-        for k in range(4):
-            d.rectangle([x0 + 1 + k * 5, 107, x0 + 4 + k * 5, 111], fill=(CYAN, PINK_HI, LIME, AMBER)[k])
+            p.line([(x, 113), (x, 123)], fill=T_STEEL[4])
+        p.line([(x0, 112), (x0 + 20, 112)], fill=T_STEEL[0]); p.line([(x0, 117), (x0 + 20, 117)], fill=T_STEEL[4])
+        p.line([(x0, 123), (x0 + 20, 123)], fill=T_STEEL[5])
+        for k, c in enumerate((T_CYAN, T_PINK, T_GREEN, O_GOLD[1])):
+            p.rectangle([x0 + 1 + k * 5, 107, x0 + 4 + k * 5, 111], fill=c)
+            p.line([(x0 + 1 + k * 5, 107), (x0 + 4 + k * 5, 107)], fill=T_STEEL[0])
+    outline(layer)
+    im.alpha_composite(layer)
     outline(im)
     return im
 
@@ -2137,64 +2237,73 @@ def arcade_south(variant='a'):
     """The arcade's other side: the south row of shops seen from behind - the
     same glass roof over them (it tiles with itself and overhangs the street
     row north of it), then their back wall in three bays: a service door and
-    beer crates, a lit kitchen window over two AC units, a roller shutter by
+    beer crates, a dark kitchen window over two AC units, a roller shutter by
     a steaming vent. Variant b has the bays in another order on grey render."""
     im, d = canvas(3, 3)                 # 96 x 96
     arcade_roof(d, posts=False)
-    wall, seam, top = (CREAM_LO, rgb('ab8c7c'), CREAM_DK) if variant == 'a' else (STONE, rgb('a9b4bb'), STONE_LO)
-    d.rectangle([0, 44, 95, 91], fill=wall)
+    wall = T_CREAM[1:] if variant == 'a' else T_STEEL[1:5]        # boards (a) or render (b), darker toward the ground
+    hl.shade(im, (0, 44, 95, 91), t_mat(wall, 1))
     for y in range(49, 91, 5):
-        d.line([(0, y), (95, y)], fill=seam)
-    d.rectangle([0, 44, 95, 46], fill=top)
+        d.line([(0, y), (95, y)], fill=wall[3] if y > 75 else wall[2])
+    d.rectangle([0, 44, 95, 45], fill=wall[3]); d.line([(0, 46), (95, 46)], fill=wall[2])   # the eaves' shadow
     for x in (31, 63):                                            # downpipes between the three backs
-        d.rectangle([x, 44, x + 1, 91], fill=STONE_DK)
-        d.point((x, 60), fill=STONE_LO); d.point((x, 78), fill=STONE_LO)
+        d.line([(x, 44), (x, 91)], fill=T_STEEL[4]); d.line([(x + 1, 44), (x + 1, 91)], fill=T_STEEL[5])
+        d.point((x, 60), fill=T_STEEL[2]); d.point((x, 78), fill=T_STEEL[2])
+    layer, p = canvas(3, 3)              # what stands against the wall, edged in ink as the pack's objects are
 
     def door(o):
-        d.rectangle([o + 6, 56, o + 20, 91], fill=STONE_DK)
-        d.rectangle([o + 7, 57, o + 19, 91], fill=STONE_LO); d.line([(o + 7, 57), (o + 7, 91)], fill=WHITE)
-        d.rectangle([o + 10, 61, o + 16, 68], fill=WARM); d.point((o + 17, 76), fill=INK)
-        d.rectangle([o + 4, 53, o + 22, 55], fill=RED); snow_cap(d, o + 4, o + 22, 51, 2, seed=1)
-        for i, cy_ in enumerate((82, 73, 64)):
-            c = (AMBER, RED, AMBER)[i]
-            d.rectangle([o + 23, cy_, o + 29, cy_ + 8], fill=c)
-            d.line([(o + 23, cy_ + 3), (o + 29, cy_ + 3)], fill=rgb('c98f1c') if c == AMBER else RED_DK)
-            d.line([(o + 23, cy_ + 8), (o + 29, cy_ + 8)], fill=INK)
+        d.rectangle([o + 6, 56, o + 20, 91], fill=T_STEEL[5])
+        hl.shade(im, (o + 7, 57, o + 19, 91), t_mat(T_STEEL, 3))
+        d.line([(o + 7, 57), (o + 7, 91)], fill=T_STEEL[1]); d.line([(o + 19, 57), (o + 19, 91)], fill=T_STEEL[4])
+        d.rectangle([o + 9, 60, o + 17, 69], fill=T_STEEL[5]); dark_pane(d, o + 10, 61, o + 16, 68, step=5)
+        d.point((o + 17, 76), fill=INK)
+        d.line([(o + 4, 53), (o + 22, 53)], fill=T_RED[0]); d.line([(o + 4, 54), (o + 22, 54)], fill=T_RED[1])
+        d.line([(o + 4, 55), (o + 22, 55)], fill=T_RED[2]); t_snow(d, o + 4, o + 22, 51, 2, seed=1)
+        d.line([(o + 6, 56), (o + 20, 56)], fill=T_STEEL[6])      # the awning's shadow
+        for i, cy_ in enumerate((82, 73, 64)):                    # beer crates
+            base, hi, lo = (T_RED[1], T_RED[0], T_RED[2]) if i == 1 else (O_GOLD[1], O_GOLD[0], O_GOLD[2])
+            t_box(p, o + 23, cy_, o + 29, cy_ + 8, base, hi, lo)
+            p.line([(o + 23, cy_ + 3), (o + 29, cy_ + 3)], fill=lo); p.line([(o + 23, cy_ + 8), (o + 29, cy_ + 8)], fill=INK)
 
     def window(o):
-        d.rectangle([o + 5, 52, o + 26, 66], fill=WOOD_DK)
-        d.rectangle([o + 6, 53, o + 25, 65], fill=WARM)
+        lit, frame = (T_WOOD[2], T_WOOD[3]) if variant == 'a' else (T_STEEL[4], T_STEEL[5])
+        t_window(d, o + 5, 52, o + 26, 66, lit, frame)
         for x in range(o + 9, o + 25, 4):
-            d.line([(x, 53), (x, 65)], fill=WOOD_DK)
-        d.line([(o + 4, 67), (o + 27, 67)], fill=SNOW); d.line([(o + 5, 68), (o + 26, 68)], fill=SNOW_LO)
-        for x in (o + 4, o + 17):
-            d.rectangle([x, 76, x + 10, 86], fill=STONE if variant == 'a' else WHITE)
-            d.rectangle([x, 76, x + 10, 77], fill=WHITE)
-            d.rectangle([x, 76, x + 10, 86], outline=STONE_LO)
-            d.ellipse([x + 2, 78, x + 8, 84], fill=STONE_DK); d.point((x + 5, 81), fill=STONE)
-            d.line([(x, 87), (x + 10, 87)], fill=STONE_DK)
-            d.line([(x, 75), (x + 10, 75)], fill=SNOW)
+            d.line([(x, 53), (x, 65)], fill=frame)
+        d.line([(o + 4, 67), (o + 27, 67)], fill=O_SNOW[0]); d.line([(o + 5, 68), (o + 26, 68)], fill=O_SNOW[3])
+        for x in (o + 4, o + 17):                                 # AC units, snow on them
+            t_box(p, x, 76, x + 10, 86, T_STEEL[2 if variant == 'a' else 1], T_STEEL[0], T_STEEL[4])
+            p.rectangle([x + 2, 79, x + 8, 84], fill=T_STEEL[5])
+            for y in (80, 82, 84):
+                p.line([(x + 2, y), (x + 8, y)], fill=T_STEEL[4])
+            p.line([(x + 1, 87), (x + 2, 87)], fill=T_STEEL[5]); p.line([(x + 8, 87), (x + 9, 87)], fill=T_STEEL[5])
+            p.line([(x, 75), (x + 10, 75)], fill=O_SNOW[0])
 
     def shutter(o):
-        d.rectangle([o + 4, 58, o + 22, 91], fill=STONE_LO)
-        for y in range(60, 91, 3):
-            d.line([(o + 5, y), (o + 21, y)], fill=rgb('a2a3b3'))
-        d.rectangle([o + 3, 55, o + 23, 57], fill=STONE_DK); snow_cap(d, o + 3, o + 23, 53, 2, seed=5)
-        d.rectangle([o + 25, 48, o + 27, 62], fill=STONE_LO); d.rectangle([o + 22, 47, o + 27, 49], fill=STONE_LO)
+        for y in range(58, 92):                                   # a roller shutter: each slat lit on top
+            d.line([(o + 4, y), (o + 22, y)], fill=T_STEEL[(2, 3, 4)[y % 3]])
+            d.point((o + 22, y), fill=T_STEEL[5])
+        d.rectangle([o + 3, 55, o + 23, 57], fill=T_STEEL[5]); d.line([(o + 3, 55), (o + 23, 55)], fill=T_STEEL[4])
+        t_snow(d, o + 3, o + 23, 53, 2, seed=5)
+        d.rectangle([o + 25, 48, o + 27, 62], fill=T_STEEL[3]); d.rectangle([o + 22, 47, o + 27, 49], fill=T_STEEL[3])
+        d.line([(o + 22, 47), (o + 27, 47)], fill=T_STEEL[1]); d.line([(o + 25, 50), (o + 25, 62)], fill=T_STEEL[1])
+        d.line([(o + 27, 48), (o + 27, 62)], fill=T_STEEL[4])
         for sx, sy in ((20, 44), (18, 41), (21, 38), (17, 36)):   # the vent's steam
-            d.rectangle([o + sx, sy, o + sx + 1, sy + 1], fill=WHITE)
+            d.rectangle([o + sx, sy, o + sx + 1, sy + 1], fill=T_STEEL[0])
         for x in (o + 25, o + 28):                                # gas bottles
-            d.rectangle([x, 78, x + 2, 91], fill=STONE_LO); d.point((x + 1, 77), fill=RED)
-            d.line([(x, 78), (x, 91)], fill=WHITE)
+            p.rectangle([x, 78, x + 2, 91], fill=T_STEEL[3]); p.point((x + 1, 77), fill=T_RED[1])
+            p.line([(x, 78), (x, 91)], fill=T_STEEL[1]); p.line([(x + 2, 78), (x + 2, 91)], fill=T_STEEL[4])
 
     bays = (door, window, shutter) if variant == 'a' else (shutter, door, window)
     for i, bay in enumerate(bays):
         bay(i * 32 + (1 if i else 0))
-    d.rectangle([0, 92, 95, 95], fill=STONE_LO); d.line([(0, 92), (95, 92)], fill=STONE)
+    outline(layer)
+    im.alpha_composite(layer)
+    d.line([(0, 94), (95, 94)], fill=T_STEEL[4]); d.line([(0, 95), (95, 95)], fill=T_STEEL[5])
     for x in range(0, 96):                                        # snow blown against the wall
         h = 2 + ((x * 5) % 7 in (0, 2, 3)) + (2 if 26 < (x + (0 if variant == 'a' else 30)) % 48 < 40 else 0)
-        d.line([(x, 92 - h), (x, 92)], fill=SNOW)
-        d.point((x, 93), fill=SNOW_LO)
+        d.line([(x, 92 - h), (x, 92)], fill=O_SNOW[1]); d.point((x, 92 - h), fill=O_SNOW[0])
+        d.point((x, 93), fill=O_SNOW[3])
     outline(im)
     return im
 
@@ -2652,16 +2761,16 @@ PIECES = [
      'either row, or one after another along a north-south stretch.'),
     ('tanukikoji-shop-souvenir_0_0', shop_souvenir, (3, 4), 'Tanukikoji', dict(
         door=[[1, 3]], solid=rows(3, 1, 3)),
-     'North-row shop module: OMIYAGE timber board, lit windows of gift boxes, navy noren, carved bear by the '
+     'North-row shop module: OMIYAGE timber board, dark windows of gift boxes, navy noren, carved bear by the '
      'door. The three modules tile left-right under one continuous glass arcade roof (posts meet at the seams).'),
     ('tanukikoji-shop-crab_0_0', shop_crab, (3, 4), 'Tanukikoji', dict(
         door=[[1, 3]], solid=rows(3, 1, 3)),
      'North-row shop module: seafood shop, big red crab over the door, kani kana board, blue tiled front, '
-     'trays of ice; the entrance is a pair of lamplit timber sliding doors under a white noren.'),
+     'trays of ice; the entrance is a pair of timber sliding doors with paper panes under a white noren.'),
     ('tanukikoji-shop-drug_0_0', shop_drug, (3, 4), 'Tanukikoji', dict(
         door=[[1, 3]], solid=rows(3, 1, 3)),
-     'North-row shop module: drugstore-style front, yellow kusuri board with green crosses, bright glazed '
-     'shelves, sale posters, wire bins of tissue boxes.'),
+     'North-row shop module: drugstore-style front, gold kusuri board with green crosses, shelves seen '
+     'through dark glass, sale posters, wire baskets of tissue boxes.'),
     ('tanukikoji-south-row-a_0_0', arcade_south, (3, 3), 'Tanukikoji', dict(
         solid=rows(3, 1, 2)),
      "The arcade's facing side: the south row of shops seen from behind (service door, crates, kitchen "

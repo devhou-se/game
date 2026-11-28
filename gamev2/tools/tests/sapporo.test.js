@@ -704,6 +704,43 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
         }
     });
 
+    test('Tanukikoji: the shop modules and the south row are in the pack\'s colours below the eaves - dark glass, nothing lit, the red crab - at the sizes the map places them by (#289)', () => {
+        const png = require(path.join(GV2, 'tools', 'png'));
+        const cells = {
+            'tanukikoji-shop-souvenir_0_0': [3, 4], 'tanukikoji-shop-crab_0_0': [3, 4], 'tanukikoji-shop-drug_0_0': [3, 4],
+            'tanukikoji-south-row-a_0_0': [3, 3], 'tanukikoji-south-row-b_0_0': [3, 3],
+        };
+        // every colour they are drawn in, arcade_roof's band included: all of the GuttyKreum sheets
+        const pack = new Set(('0a1627 172459 191c2a 2a2636 2a3151 2c2d51 314b8e 425faa 444679 47485d 4b6396 506b6b 594b45 6c8e7f 76cae3 '
+            + '848295 86624f 8689a6 8a3a22 8e7366 94a2a8 a68777 a7843b aa4d31 b7c3e3 bb8971 bcc7cc be9e8c c6a663 d16b56 d1e2eb e4cecc '
+            + 'e78d7b ecfaff f3d890 fafcfd ff9b92').split(' '));
+        const hex = (d, i) => [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
+        for (const [key, [cw, ch]] of Object.entries(cells)) {
+            const { width, height, data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', key + '.png')));
+            assert.deepStrictEqual([width, height], [cw * 64, ch * 64], `${key}: the map places it by ${cw}x${ch} cells`);
+            const count = {};
+            let n = 0;
+            for (let y = 0; y < height; y++) {
+                for (let x = 0; x < width; x++) {
+                    const i = (y * width + x) * 4, j = ((y & ~1) * width + (x & ~1)) * 4;
+                    assert.ok(data[i + 3] === 0 || data[i + 3] === 255, `${key}: (${x},${y}) is half clear`);
+                    assert.ok(data[i + 3] === data[j + 3] && hex(data, i) === hex(data, j), `${key}: (${x},${y}) is not pixel-doubled`);
+                    if (data[i + 3] === 0) continue;
+                    const c = hex(data, i);
+                    assert.ok(c !== 'f6dc8c' && c !== 'f9c22e', `${key}: (${x},${y}) is lit yellow`);
+                    assert.ok(pack.has(c), `${key}: ${c} at (${x},${y}) is not one of the pack's colours it is drawn in`);
+                    if (y < 88) continue;            // above: arcade_roof's band (#364), the crab's claws, the vent's steam
+                    count[c] = (count[c] || 0) + 1;
+                    n++;
+                }
+            }
+            assert.ok(Object.keys(count).length <= 24, `${key}: ${Object.keys(count).length} colours below the eaves`);
+            assert.ok(Math.max(...Object.values(count)) * 2 < n, `${key}: one colour covers half of it`);
+            for (const c of ['0a1627', '2c2d51', '4b6396', '2a3151']) assert.ok(count[c], `${key} has no ${c} (ink, dark glass, its glare, its shaded head)`);
+            if (key === 'tanukikoji-shop-crab_0_0') assert.ok(count['d16b56'] >= 1500 && count['e78d7b'] && count['aa4d31'], 'the crab is the pack\'s red, lit and shaded');
+        }
+    });
+
     test('Odori Park: its pieces are in the pack\'s colours - shaded snow, tents roofed from above, a dim gold lamp - at the sizes the map places them by (#289)', () => {
         const png = require(path.join(GV2, 'tools', 'png'));
         const cells = {
