@@ -28,7 +28,7 @@ solid at the base, walk-behind above), each wrapped in a prefab so generators ca
 | Zuihoden | Sendai | `sendai-zuihoden_0_0` | shaded pixel art drawn by `tools/generate_sendai_art.py` |
 | The pub (HUB) | Sendai | `sendai-pub_0_0` | shaded pixel art drawn by `tools/generate_sendai_art.py`; its door opens into `PubSendai1` (see "The Sendai pub") |
 | Nikka distillery kiln house | Sendai | `sendai-kiln_0_0` | shaded pixel art drawn by `tools/generate_sendai_art.py`; its door opens into `DistillerySendai1` (see "The Nikka distillery's tasting bar") |
-| Matsushima sightseeing boat, pier, islets | Sendai | `matsushima-*_0_0` | shaded pixel art drawn by `tools/generate_sendai_art.py` |
+| Matsushima sightseeing boat, pier, islets | Sendai | `matsushima-*_0_0` | drawn by `tools/generate_sendai_art.py` in the house look (#329): grey-white faceted rock in the shore boulders' tones under ragged pines, the boat in three-quarter view, the pier's boards and posts in plan |
 | Fukuoka Tower | Fukuoka | `fukuoka-tower_0_0` | shaded pixel art drawn by `tools/generate_fukuoka_art.py`; the two door leaves in its foot are a lift up to `DeckFukuoka1` (see "Fukuoka Tower's deck") |
 | Yatai stalls (ramen, yakitori, oden) and their lantern posts | Fukuoka | `yatai-ramen_0_0`, `yatai-yakitori_0_0`, `yatai-oden_0_0`, `yatai-lanterns_0_0` | shaded pixel art drawn by `tools/generate_fukuoka_art.py` |
 | Canal City and its fountain | Fukuoka | `canal-city_0_0`, `canal-fountain_0_0` | shaded pixel art drawn by `tools/generate_fukuoka_art.py`; the mall's two door leaves open into `MallFukuoka1` (see "Canal City's atrium") |
@@ -244,6 +244,10 @@ the board) and sits detached, north-north-east of Tokyo, in `devhouse.world`.
   are the only water cells left out of the colliders; the two-deck boat is moored along it. Islets (one is
   post 487's "rock with a ball on top") keep to columns 60-64; columns 66-68 are the room's one `waterways`
   entry (`axis: 'v'`, open at the south edge), which gives it ambient boats (see Ambient Traffic).
+  The islets, the ball rock, the boat and the pier are in the house look, the pack's colours only (#329); for
+  more bay rocks, pines and waterlines use `generate_sendai_art.py`'s `crag` (the pond set's boulder stone
+  in lit facets with a sea-cut notch), `bay_pine` (a wind-bent pine of `NEEDLE` pads) and `surf` (the pale
+  rim on the water, drawn after the outline). The old tan `rock` is kept only for the Godaido.
 - **Nobody under a roof**: the generator makes every building solid over its roof rows too (`building()` /
   `house()`), and the cedar groves and the walled compounds are solid throughout. The south wall stands a row
   back from the lane so its gate's roof is over the verge, not over the lane.

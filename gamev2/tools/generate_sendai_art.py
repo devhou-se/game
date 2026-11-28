@@ -27,13 +27,18 @@ outline. Nothing here is a white line-art placeholder.
                                     dark tile roofs seen from above, dark arched
                                     glass, dim gold lamps
   sendai-barrels_0_0         2x2   three whisky casks, stacked
-  matsushima-islet_0_0       3x2   a pale rock islet, undercut at the waterline,
-                                    with pines on top
+  matsushima-islet_0_0       3x2   a grey-white faceted rock islet (the shore
+                                    boulders' stone), undercut at the waterline,
+                                    with a sea cave and ragged pines on top
   matsushima-islet-small_0_0 2x2   a small one with a single pine
-  matsushima-ball-rock_0_0   2x2   "a rock with a ball on top" (post 487)
-  matsushima-ferry_0_0       5x2   the two-deck sightseeing boat, moored
-  matsushima-pier_0_0        5x1   the timber pier it is moored at (flat:
-                                    Non-Collidables + depthBias, you walk ON it)
+  matsushima-ball-rock_0_0   2x2   "a rock with a ball on top" (post 487): a
+                                    round boulder on a low crag
+  matsushima-ferry_0_0       5x2   the two-deck sightseeing boat, moored, in the
+                                    three-quarter view: awning and wheelhouse
+                                    roof seen from above
+  matsushima-pier_0_0        5x1   the timber pier it is moored at, boards and
+                                    posts in plan (flat: Non-Collidables +
+                                    depthBias, you walk ON it)
   pond-autotile_edge-w       1x1   the pond set's missing west bank (edge-e
                                     mirrored), so water can have a shore down
                                     its west side - the bay's
@@ -67,6 +72,7 @@ BARK, BARK_LO = rgb('7a5645'), rgb('513a33')
 CEDAR, CEDAR_HI, CEDAR_LO = rgb('2f5a4c'), rgb('4f8468'), rgb('1f3f3c')
 MAPLE, MAPLE_HI, MAPLE_LO, MAPLE_OR = rgb('cf5a45'), rgb('ee8a58'), rgb('9a3b33'), rgb('f0a84a')
 ROCK, ROCK_HI, ROCK_LO, ROCK_DK = rgb('d9cfba'), rgb('f0e9d8'), rgb('b3a48c'), rgb('85776a')
+BRICK, BRICK_HI, BRICK_LO = rgb('b55a40'), rgb('d07a5c'), rgb('8a4030')
 HULL, HULL_LO = rgb('f4f6fa'), rgb('c4d0e2')
 BLUE, BLUE_DK = rgb('4b6396'), rgb('2c3d6a')
 PUB_GREEN, PUB_GREEN_HI, PUB_GREEN_LO = rgb('2f4a44'), rgb('46695c'), rgb('1e302f')
@@ -917,7 +923,8 @@ def barrels():
 # ------------------------------------------------------------------------------
 def rock(d, x0, x1, y0, y1, seed=0):
     """A Matsushima islet's rock: a pale tuff crag, uneven along the top, wider
-    at the foot, banded, with the notch the sea has cut along its waterline."""
+    at the foot, banded, with the notch the sea has cut along its waterline.
+    Kept for generate_sendai_town_art.py's Godaido; the bay's islets use crag."""
     for x in range(x0, x1 + 1):
         t = (x - x0) / max(1, x1 - x0)
         edge = min(t, 1 - t)                                      # 0 at the ends
@@ -941,90 +948,236 @@ def rock(d, x0, x1, y0, y1, seed=0):
         d.point((x, y1 + 1), fill=WHITE)
 
 
-def small_pine(d, x, y, s=0):
-    """A wind-bent pine standing at (x, y)."""
-    d.line([(x, y), (x + 1, y - 9), (x - 1, y - 16)], fill=BARK, width=2)
-    blob(d, x - 4, y - 16, 8, 4, PINE, PINE_HI, PINE_LO, s)
-    blob(d, x + 4, y - 22, 7, 4, PINE, PINE_HI, PINE_LO, s + 1)
-    blob(d, x - 1, y - 27, 5, 3, PINE_HI, PINE_HI, PINE, s + 2)
+# ---- Matsushima bay, in the pack's look ---------------------------------------
+# The stone is the grey-white of the pond set's own boulders (the ones along the
+# bay's shore), lit from the upper left; the pale rim is the one that set draws
+# where stone meets water. Rectangles, points and limb() only, in whole numbers.
+BAY_STONE = [rgb(c) for c in ('ffffff', 'f2f2f2', 'e3e3e3', 'bebaba', '919191', '737373', '47485d')]
+P_FOAM = rgb('8ec2fa')
+P_DECK, P_DECK_HI, P_DECK_JOINT = rgb('967f79'), rgb('c69f96'), rgb('3c396d')
+P_TIMBER, P_TIMBER_LO = rgb('bb8971'), rgb('86624f')     # with P_PLASTER lit, P_BARK_LO dark
+P_HULL_LO, P_HULL_DK = rgb('dae2e4'), rgb('848295')    # with P_WHITE, P_GREY
+P_BOOT, P_BOOT_HI = rgb('172459'), rgb('314b8e')
+P_STRIPE, P_STRIPE_HI, P_STRIPE_LO, P_STRIPE_DK = rgb('d16b56'), rgb('e78d7b'), rgb('aa4d31'), rgb('8a3a22')
+P_STEEL_DK, P_SOOT = rgb('575f79'), rgb('2a2636')
+
+
+def crag(im, x0, x1, y0, y1, seed=0):
+    """A Matsushima islet's rock, x0..x1 wide, its top at y0 and its foot in the
+    water at y1: grey-white stone in upright facets, each with a lit west edge and
+    a crevice on its east, the whole darker to the east and toward the water,
+    broken strata across it, the notch the sea has cut under it."""
+    px = im.load()
+    w = x1 - x0
+    fx, facets = x0, []                                           # the facets: (first column, last, how far its top drops)
+    while fx <= x1:
+        fw = 5 + speck(fx, 7, seed) % 6
+        if x1 - (fx + fw) < 4:
+            fw = x1 - fx + 1
+        facets.append((fx, fx + fw - 1, speck(fx, 8, seed) % 3))
+        fx += fw
+    for i, (a, b, drop) in enumerate(facets):
+        for x in range(a, b + 1):
+            e = min(x - x0, x1 - x)                               # 0 at the ends
+            top = y0 + drop + (7 if e < 2 else 4 if e < 4 else 2 if e < 7 else 0)
+            foot = y1 - (1 if e < 3 else 0)
+            for y in range(top, foot + 1):
+                if y > y1 - 3:                                    # the notch, cut back under the rock
+                    if e < 2:
+                        continue
+                    px[x, y] = BAY_STONE[5 if (y == y1 - 2 and speck(x // 2, y, seed) < 60) else 6]
+                    continue
+                t = (a + b) // 2 - x0                             # the facet's place across the rock
+                n = 1 if t * 100 < w * 18 else 2 if t * 100 < w * 45 else 3
+                n += (i + seed) % 2 if 0 < i < len(facets) - 1 and t * 100 >= w * 22 else 0
+                if x == a and i:
+                    n -= 1                                        # its lit edge
+                elif x == b and i < len(facets) - 1:
+                    n += 2                                        # the crevice
+                elif x == b - 1 and b - a > 5:
+                    n += 1
+                if y - top < 2:
+                    n -= 1                                        # the lit top
+                if y > y1 - 4 - (y1 - y0) // 4 - speck(a, 1, seed) % 3:
+                    n += 1                                        # darker toward the water
+                if (y - y0 + drop * 2) % 6 == 5 and speck(x // 3, y, seed) >= 30 and x != a:
+                    n += 1                                        # the strata, broken
+                px[x, y] = BAY_STONE[max(0, min(5, n))]
+
+
+def surf(im, x0, x1, y):
+    """The pale rim where stone or a hull meets the water, drawn after the outline."""
+    px = im.load()
+    for x in range(x0, x1 + 1):
+        if y < im.height and px[x, y][3] == 0 and (x + y) % 7 != 0:
+            px[x, y] = P_FOAM
+        if y + 1 < im.height and px[x, y + 1][3] == 0 and x % 5 < 2:
+            px[x, y + 1] = P_FOAM
+
+
+def bay_pine(im, d, x, y, seed=0, lean=1):
+    """A wind-bent pine rooted at (x, y): a thin bent trunk and three pads of needles."""
+    limb(d, x, y, x + lean * 2, y - 8, 2); limb(d, x + lean * 2, y - 8, x - lean, y - 17, 2)
+    limb(d, x + lean * 2, y - 9, x + lean * 6, y - 13, 2)
+    foliage(im, [(x - lean * 5, y - 14, 8, 4), (x + lean * 6, y - 18, 8, 4), (x - lean, y - 23, 7, 4)], NEEDLE, seed)
+
+
+def scrub(im, x0, x1, y, seed=0):
+    """Low growth along a rock's top: a ragged run of small clumps."""
+    foliage(im, [(x, y - speck(x, 0, seed) % 2, 5, 3) for x in range(x0 + 4, x1 - 2, 7)], NEEDLE, seed)
 
 
 def islet():
     im, d = canvas(3, 2)                 # 96 x 64
-    rock(d, 12, 82, 30, 58, 1)
-    d.rectangle([14, 28, 80, 31], fill=PINE_LO)                   # scrub along the top
-    for x in range(15, 80, 3):
-        d.point((x, 27 + x % 2), fill=PINE)
-    d.rectangle([40, 48, 47, 57], fill=ROCK_DK); d.rectangle([41, 46, 46, 48], fill=ROCK_DK)   # a sea cave
-    small_pine(d, 26, 30, 1); small_pine(d, 50, 29, 3); small_pine(d, 70, 30, 5)
-    outline(im)
+    crag(im, 10, 85, 30, 57, 1)
+    px = im.load()
+    for y in range(46, 55):                                       # a sea cave
+        for x in range(40, 48):
+            if not (y < 48 and x in (40, 47)):
+                px[x, y] = BAY_STONE[6] if x > 41 and y > 47 else BAY_STONE[5]
+    scrub(im, 11, 84, 31, 4)
+    bay_pine(im, d, 24, 31, 1, -1); bay_pine(im, d, 48, 30, 3, 1); bay_pine(im, d, 70, 31, 5, 1)
+    outline(im, P_INK)
+    surf(im, 9, 86, 59)
     return im
 
 
 def islet_small():
     im, d = canvas(2, 2)                 # 64 x 64
-    rock(d, 16, 48, 32, 58, 2)
-    d.rectangle([18, 30, 46, 33], fill=PINE_LO)
-    small_pine(d, 32, 32, 2)
-    outline(im)
+    crag(im, 16, 48, 33, 57, 2)
+    scrub(im, 17, 47, 34, 6)
+    bay_pine(im, d, 32, 34, 2, 1)
+    outline(im, P_INK)
+    surf(im, 15, 49, 59)
     return im
 
 
 def ball_rock():
     im, d = canvas(2, 2)                 # 64 x 64
-    rock(d, 12, 52, 40, 58, 3)
-    d.ellipse([22, 20, 43, 41], fill=ROCK)                        # the ball
-    d.ellipse([22, 20, 39, 37], fill=ROCK_HI)
-    d.ellipse([25, 23, 43, 41], fill=ROCK)
-    d.chord([22, 20, 43, 41], 10, 150, fill=ROCK_LO)
-    d.line([(27, 30), (39, 30)], fill=ROCK_LO)
-    d.rectangle([14, 38, 20, 40], fill=PINE_LO); d.rectangle([45, 38, 50, 40], fill=PINE_LO)
-    outline(im)
+    crag(im, 11, 52, 41, 57, 3)
+    px = im.load()
+    cx, cy, r = 32, 29, 12                                        # the ball: a boulder, lit from the upper left
+    for y in range(cy - r, cy + r + 1):
+        for x in range(cx - r, cx + r + 1):
+            dx, dy = x - cx, y - cy
+            if dx * dx + dy * dy > r * r + r // 2:
+                continue
+            s = dx * 5 + dy * 7 + (speck(x // 2, y // 2, 9) - 50) * r // 40
+            n = 0 if s < -8 * r else 1 if s < -4 * r else 2 if s < 0 else 3 if s < 4 * r else 4 if s < 7 * r else 5
+            if dy in (-2, 5) and speck(x // 3, y, 9) >= 30 and n < 5:
+                n += 1                                            # two bands round it
+            px[x, y] = BAY_STONE[n]
+    for x in range(22, 44):                                       # its shade on the rock it sits on
+        for y in range(41, 44):
+            if px[x, y][3] and (x - cx) ** 2 + (y - cy) ** 2 > r * r + r // 2:
+                px[x, y] = BAY_STONE[4 if y < 43 else 3]
+    foliage(im, [(15, 42, 5, 3), (49, 42, 5, 3)], NEEDLE, 8)
+    outline(im, P_INK)
+    surf(im, 10, 53, 59)
     return im
 
 
 def ferry():
     im, d = canvas(5, 2)                 # 160 x 64, bow to the right
-    # the hull
-    d.polygon([(6, 40), (150, 40), (158, 36), (146, 56), (12, 56)], fill=HULL)
-    d.polygon([(10, 50), (148, 50), (146, 56), (12, 56)], fill=BLUE)
-    d.line([(8, 46), (152, 46)], fill=RED)                        # the boot stripe
-    d.line([(6, 40), (156, 37)], fill=WHITE)
-    d.line([(12, 56), (146, 56)], fill=BLUE_DK)
-    # the main deck saloon: a band of windows
-    d.rectangle([14, 26, 128, 40], fill=HULL)
-    d.rectangle([14, 36, 128, 40], fill=HULL_LO)
-    for x in range(18, 124, 9):
-        d.rectangle([x, 29, x + 5, 34], fill=GLASS); d.line([(x, 29), (x + 5, 29)], fill=GLASS_HI)
-    # the open upper deck: a rail, a canopy on stanchions, the wheelhouse forward
-    d.rectangle([20, 24, 104, 26], fill=HULL_LO)
-    for x in range(22, 104, 8):
-        d.line([(x, 14), (x, 24)], fill=STONE_LO)
-    d.line([(20, 20), (104, 20)], fill=STONE_LO)
-    d.rectangle([18, 11, 106, 14], fill=BLUE); d.line([(18, 11), (106, 11)], fill=GLASS_HI)
-    d.rectangle([106, 12, 126, 26], fill=HULL); d.rectangle([109, 15, 123, 21], fill=GLASS)
-    d.line([(109, 15), (123, 15)], fill=GLASS_HI); d.rectangle([104, 10, 128, 12], fill=BLUE_DK)
-    d.rectangle([60, 2, 67, 11], fill=RED); d.rectangle([60, 2, 67, 4], fill=WHITE)      # funnel
-    d.line([(134, 26), (134, 8)], fill=STONE_LO); d.polygon([(135, 8), (144, 11), (135, 14)], fill=RED)  # jack staff + flag
-    d.ellipse([30, 42, 37, 49], fill=RED_HI); d.ellipse([32, 44, 35, 47], fill=HULL)     # lifebuoys
-    d.ellipse([92, 42, 99, 49], fill=RED_HI); d.ellipse([94, 44, 97, 47], fill=HULL)
-    outline(im)
-    for x in range(8, 150, 6):                                    # its wake line on the water (after the ink)
-        d.point((x, 58), fill=WHITE); d.point((x + 2, 59), fill=rgb('ffffff', 150))
+    R = lambda x0, y0, x1, y1, c: d.rectangle([x0, y0, x1, y1], fill=c)   # noqa: E731
+    # ---- the hull's near side: white topsides, a red stripe, a navy boot, the stem raked
+    for y in range(44, 58):
+        x0 = 8 + (1 if y > 49 else 0) + (1 if y > 54 else 0)
+        x1 = 157 - (y - 44) * 11 // 13
+        c = P_WHITE if y < 48 else P_STRIPE if y == 49 else P_STRIPE_LO if y == 50 else P_HULL_LO if y < 54 \
+            else P_BOOT_HI if y == 54 else P_BOOT
+        R(x0, y, x1, y, c)
+        if 50 < y < 54:
+            R(x1 - 3, y, x1, y, P_GREY)                        # the bow turns away
+    for x in range(10, 150, 2):
+        d.point((x + 1, 53), fill=P_GREY)                      # one dithered row above the boot
+    R(8, 44, 157, 44, P_GREY)                                  # the deck's edge
+    for bx in (30, 92):                                           # lifebuoys
+        R(bx, 45, bx + 5, 48, P_STRIPE); R(bx + 1, 44, bx + 4, 49, P_STRIPE)
+        R(bx + 2, 46, bx + 3, 47, P_HULL_LO); d.point((bx + 1, 45), fill=P_STRIPE_HI)
+        d.point((bx + 4, 48), fill=P_STRIPE_LO)
+    # ---- the aft deck and the foredeck, seen from above: boards, a white bulwark
+    for x in range(8, 18):
+        for y in range(31, 44):
+            d.point((x, y), fill=P_DECK_JOINT if y % 4 == 3 else P_DECK_HI if y % 4 == 0 else P_DECK)
+    R(8, 29, 17, 30, P_WHITE); R(8, 30, 17, 30, P_GREY); R(8, 31, 9, 43, P_WHITE); R(9, 31, 9, 43, P_GREY)
+    for x in range(127, 158):
+        far = 31 + (x - 127) * 12 // 30
+        for y in range(far, 44):
+            c = P_WHITE if y < far + 2 else P_GREY if y == far + 2 else \
+                P_DECK_JOINT if y % 4 == 3 else P_DECK_HI if y % 4 == 0 else P_DECK
+            d.point((x, y), fill=c)
+    R(136, 38, 141, 41, P_HULL_DK); R(136, 38, 141, 38, P_HULL_LO); R(141, 39, 141, 41, P_STEEL_DK)   # the windlass
+    R(150, 30, 150, 40, P_HULL_DK)                                # the jack staff and its pennant
+    R(144, 29, 149, 32, P_STRIPE); R(144, 29, 149, 29, P_STRIPE_HI); R(144, 32, 145, 32, CLEAR)
+    # ---- the saloon: a white wall, a row of dark windows
+    R(16, 33, 126, 43, P_WHITE); R(16, 33, 126, 34, P_GREY)     # the shade of the deck above
+    R(16, 42, 126, 43, P_HULL_LO); R(16, 33, 16, 43, P_HULL_LO)
+    for x in range(20, 122, 9):
+        pane(d, x, 36, x + 5, 40, 5)
+    # ---- the upper deck, open under its awning: the far rail in the dark, white stanchions
+    R(18, 27, 104, 32, P_GLASS)
+    R(18, 30, 104, 30, P_HULL_DK)
+    for x in range(20, 104, 8):
+        R(x, 27, x, 32, P_WHITE)
+    R(18, 32, 104, 32, P_HULL_LO)
+    # ---- the awning, seen from above: ribbed white sheet, a red edge
+    R(16, 9, 106, 26, P_HULL_LO)
+    for x in range(19, 106, 6):
+        R(x, 10, x, 24, P_GREY); R(x + 1, 10, x + 1, 23, P_WHITE)
+    R(16, 9, 106, 9, P_WHITE); R(16, 24, 106, 24, P_GREY)
+    R(16, 25, 106, 25, P_STRIPE); R(16, 26, 106, 26, P_STRIPE_LO)
+    R(105, 10, 106, 24, P_GREY)
+    # the funnel, standing on it, and its shade
+    R(66, 13, 73, 18, P_GREY); R(68, 19, 75, 20, P_GREY)
+    R(58, 2, 67, 16, P_STRIPE); R(58, 2, 59, 16, P_STRIPE_HI); R(65, 2, 67, 16, P_STRIPE_LO)
+    R(58, 6, 67, 8, P_WHITE); R(65, 6, 67, 8, P_HULL_LO)
+    R(58, 2, 67, 3, P_SOOT); R(59, 2, 66, 2, P_HULL_DK)
+    R(58, 16, 67, 16, P_STRIPE_DK)
+    # ---- the wheelhouse forward: its roof from above, a wide dark window
+    R(106, 24, 128, 33, P_WHITE); R(127, 24, 128, 33, P_HULL_LO)
+    pane(d, 109, 26, 125, 31, 6)
+    R(104, 12, 130, 23, P_GREY); R(104, 12, 130, 12, P_WHITE); R(104, 12, 104, 22, P_WHITE)
+    R(105, 13, 129, 13, P_HULL_LO)
+    R(104, 22, 130, 23, P_HULL_DK); R(129, 13, 130, 23, P_HULL_DK)
+    R(116, 4, 117, 14, P_HULL_DK); R(111, 5, 122, 6, P_HULL_LO); R(111, 6, 122, 6, P_HULL_DK)       # the radar
+    outline(im, P_INK)
+    surf(im, 9, 147, 59)
     return im
 
 
 def pier():
     im, d = canvas(5, 1)                 # 160 x 32
-    d.rectangle([0, 4, 157, 27], fill=WOOD)
-    for x in range(0, 158, 8):                                    # planks across the walk
-        d.line([(x, 4), (x, 27)], fill=WOOD_LO)
-        d.point((x + 3, 7 + (x // 8) % 3 * 6), fill=WOOD_DK)
-    d.line([(0, 4), (157, 4)], fill=rgb('d8ae94')); d.rectangle([0, 26, 157, 28], fill=WOOD_DK)
+    for x in range(0, 158):                                       # boards laid across the walk, 8 wide
+        board, col = x // 8, x % 8
+        base = P_BARK_HI if speck(board, 0, 5) < 30 else P_TIMBER
+        for y in range(6, 24):
+            c = P_TIMBER_LO if col == 7 else P_DECK_HI if col == 0 else base
+            if y == 6 and col != 7:
+                c = P_DECK                                        # the string's shade
+            if col in (2, 5) and y in (8, 21):
+                c = P_BARK_LO                                   # nails
+            if col == 3 and y == 9 + speck(board, 1, 5) % 11 and speck(board, 2, 5) < 45:
+                c = P_TIMBER_LO                                   # a knot
+            d.point((x, y), fill=c)
+    d.rectangle([0, 3, 157, 3], fill=P_PLASTER); d.rectangle([0, 4, 157, 4], fill=P_TIMBER)     # the north string
+    d.rectangle([0, 5, 157, 5], fill=P_TIMBER_LO)
+    d.rectangle([0, 24, 157, 24], fill=P_PLASTER); d.rectangle([0, 25, 157, 25], fill=P_TIMBER)   # the south one
+    d.rectangle([0, 26, 157, 27], fill=P_TIMBER_LO); d.rectangle([0, 28, 157, 28], fill=P_BARK_LO)  # ...and its face
+    d.rectangle([156, 6, 157, 27], fill=P_TIMBER_LO); d.rectangle([156, 3, 157, 5], fill=P_TIMBER)
     for x in range(6, 158, 30):                                   # mooring posts along both edges
-        for y in (1, 24):
-            d.rectangle([x, y, x + 4, y + 6], fill=WOOD_LO); d.rectangle([x, y, x + 4, y + 1], fill=WHITE)
-    outline(im)
+        for y in (0, 22):
+            d.rectangle([x, y, x + 4, y + 7], fill=P_TIMBER)
+            d.rectangle([x, y, x + 4, y + 1], fill=P_PLASTER); d.rectangle([x, y, x, y + 7], fill=P_PLASTER)
+            d.rectangle([x + 4, y + 2, x + 4, y + 7], fill=P_TIMBER_LO); d.rectangle([x, y + 7, x + 4, y + 7], fill=P_BARK_LO)
+            d.rectangle([x + 5, y + 6, x + 6, y + 7], fill=P_TIMBER_LO)       # its shade on the boards
+        d.rectangle([x, 29, x + 4, 30], fill=P_BARK_LO)         # the pile under it
+    outline(im, P_INK)
+    px = im.load()
+    for x in range(34, 158):                                      # the deck's shade on the water
+        for y in (30, 31):
+            if px[x, y][3] == 0:
+                px[x, y] = P_SHADE
     return im
 
 

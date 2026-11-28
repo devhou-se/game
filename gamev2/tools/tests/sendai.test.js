@@ -146,6 +146,51 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         }
     });
 
+    test('Sendai: the Matsushima islets, ball rock, ferry and pier are in the pack\'s colours, at the sizes and anchors they had (#329)', () => {
+        const png = require(path.join(GV2, 'tools', 'png'));
+        const tones = (s) => s.split(' ');
+        const STONE = tones('ffffff f2f2f2 e3e3e3 bebaba 919191 737373 47485d');
+        const NEEDLE = tones('93c297 83af6f 508582 4a6262 3c396d 2a3151');
+        const HULL = tones('fafcfd dae2e4 a4b0b5 848295 575f79 2a2636');
+        const STRIPE = tones('e78d7b d16b56 aa4d31 8a3a22');
+        const TIMBER = tones('e4cecc c69f96 bb8971 a68777 967f79 86624f 594b45');
+        const PALETTE = new Set(['080d16', ...STONE, ...NEEDLE, '7f513b', '594b45', '8ec2fa', ...HULL,
+            '314b8e', '172459', '2c2d51', '4b6396', ...STRIPE, ...TIMBER, '3c396d']);
+        const sprites = {   // key: [width, height, anchorX, anchorY, depthBias, tones it must shade with]
+            'matsushima-islet_0_0': [192, 128, 1 / 6, 0.25, undefined, [[STONE, 5], [NEEDLE, 4]]],
+            'matsushima-islet-small_0_0': [128, 128, 0.25, 0.25, undefined, [[STONE, 5], [NEEDLE, 4]]],
+            'matsushima-ball-rock_0_0': [128, 128, 0.25, 0.25, undefined, [[STONE, 5], [NEEDLE, 4]]],
+            'matsushima-ferry_0_0': [320, 128, 0.1, 0.25, undefined, [[HULL, 3], [STRIPE, 3]]],
+            'matsushima-pier_0_0': [320, 64, 0.1, 0.5, -200, [[TIMBER, 5]]],
+        };
+        for (const [key, [w, h, ax, ay, bias, ramps]] of Object.entries(sprites)) {
+            const meta = cfg.spriteMetadata[key];
+            assert.deepStrictEqual([meta.frameCount, meta.anchorX, meta.anchorY, meta.depthBias], [1, ax, ay, bias], `${key} metadata`);
+            assert.strictEqual(cfg.tileNames[key], key.replace(/_0_0$/, ''));
+            const { width, height, data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', key + '.png')));
+            assert.deepStrictEqual([width, height], [w, h], `${key} size`);
+            const count = {};
+            let opaque = 0;
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const o = (y * w + x) * 4, a = data[o + 3];
+                    const hex = [0, 1, 2].map((i) => data[o + i].toString(16).padStart(2, '0')).join('');
+                    const p = ((y & ~1) * w + (x & ~1)) * 4;
+                    assert.ok(data.subarray(o, o + 4).equals(data.subarray(p, p + 4)), `${key} is not pixel-doubled at ${x},${y}`);
+                    if (a === 0) continue;
+                    if (key === 'matsushima-pier_0_0' && a === 90 && hex === '2a3151') continue;   // its shade on the water
+                    assert.ok(a === 255 && PALETTE.has(hex), `${key} has #${hex} (alpha ${a}) at ${x},${y}, not one of the pack's`);
+                    count[hex] = (count[hex] || 0) + 1; opaque++;
+                }
+            }
+            for (const [ramp, least] of ramps) {
+                const used = ramp.filter((c) => count[c]).length;
+                assert.ok(used >= least, `${key} uses ${used} of ${ramp.join(' ')}, wants ${least}: shaded, not recoloured`);
+            }
+            for (const [hex, n] of Object.entries(count)) assert.ok(n <= opaque * 0.35, `#${hex} is ${Math.round(100 * n / opaque)}% of ${key}`);
+        }
+    });
+
     test('Sendai stands clear of the stitched city and of every other town in devhouse.world (#66)', () => {
         const world = JSON.parse(fs.readFileSync(path.join(GV2, '..', 'devhouse.world'), 'utf8')).maps;
         const key = (m) => path.basename(m.fileName, '.tmj');
