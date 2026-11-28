@@ -60,9 +60,10 @@ def rgb(h):
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
 
 
-# Every colour is one the GuttyKreum sheets use (art-source/GuttyKreum; temple.test.js checks it).
+# Every colour is one the GuttyKreum sheets use (art-source/GuttyKreum; temple.test.js checks it),
+# but VOID: the shared office-void tile's own dark, so the wall pieces meet the void round the hall (#401).
 INK = rgb('1f1f3b')                      # the temple sheets' outline navy
-VOID = rgb('080d16')
+VOID = (12, 12, 17)                      # office-void-autotile: the dark round the hall
 SHADE = rgb('080d16')                    # shadows and the lattice veil, with alpha
 DAY = rgb('e4cecc')                      # daylight: slats' sun, the doorway, with alpha
 WHITE, PAPER, PAPER_SH = rgb('fafcfd'), rgb('e4cecc'), rgb('be9e8c')
@@ -90,15 +91,15 @@ PACK_MORE = [rgb(h) for h in (
     '514542 232446 2d4051 35444a c66347 d7d0ba 20212a 413130 6b5241 3a5252 b0c276 e77f6a db785c 6b7d9a '
     '949494 949bb2 6d574e 433830 1b1e2a aaaaaa adb2c2 4a6262 dedede 7f513b 3a5792 dfdfdf f27e66 95402c '
     'e6d6cd d7af9e efefef 3a3b54 726f86 dae2e4 747e93 e75d42 8fb2b0 9599bb ebebe9 201c2d 76cae3').split()]
-# the closed list settle() moves every pixel onto: the constants above, in order, then PACK_MORE
+# the closed list settle() moves every pixel onto: the constants above but VOID, in order, then PACK_MORE
 PACK = list(dict.fromkeys([
-    INK, VOID, SHADE, DAY, WHITE, PAPER, PAPER_SH, LAMP, LAMP_SH, LAMP_HI, FLAME, FLAME_HI,
+    INK, SHADE, DAY, WHITE, PAPER, PAPER_SH, LAMP, LAMP_SH, LAMP_HI, FLAME, FLAME_HI,
     LQ, LQ_HI, LQ_DK, RED, RED_HI, RED_DK, VERM, VERM_HI, VERM_DK, GOLD, GOLD_HI, GOLD_DK,
     LEAF_A, LEAF_B, LEAF_C, STONE, STONE_ALT, STONE_HI, STONE_DK, STONE_GLINT, WOOD, WOOD_HI, WOOD_DK,
     BRONZE, BRONZE_HI, BRONZE_DK, BRASS, BRASS_HI, BRASS_DK, PURPLE, PURPLE_HI, PURPLE_DK,
     TATAMI, TATAMI_HI, TATAMI_DK, SKIN, SKIN_SH, TEAL, TEAL_HI, PINK, PINK_HI, LOTUS_G, LOTUS_G_HI, SMOKE,
 ] + PACK_MORE))
-PACK_SET = set(PACK)
+PACK_SET = set(PACK) | {VOID}         # VOID is kept where it is drawn, never settled onto
 
 _FONTS = {}
 

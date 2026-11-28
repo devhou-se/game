@@ -375,6 +375,8 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
         const keys = Object.keys(c.spriteMetadata).filter((k) => k.startsWith('temple-in-'));
         assert.strictEqual(keys.length, 29);
         let outlined = 0;
+        // the wall pieces' dark is the shared void tile's, so it meets the void round the hall (#401)
+        const voidKeys = ['temple-in-side-w_0_0', 'temple-in-side-e_0_0', 'temple-in-wall-front_0_0'];
         for (const k of keys) {
             const { data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', k + '.png')));
             const n = {};
@@ -382,6 +384,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
             for (let i = 0; i < data.length; i += 4) {
                 if (!data[i + 3]) continue;
                 const h = hex(data, i);
+                if (voidKeys.includes(k) && h === '0c0c11') { shown++; continue; }   // the void tile's dark (#401)
                 assert.ok(pack.has(h), `${k}: #${h} is not a colour of the pack's sheets`);
                 // no lit yellow: nothing brighter than the lamp's small core
                 if (data[i] >= 0xf3 && data[i + 1] >= 0xd0 && data[i + 2] < 0xc8) assert.strictEqual(h, 'f3d890', `${k}: lit yellow #${h}`);
@@ -395,5 +398,22 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
             if (n['1f1f3b']) outlined++;
         }
         assert.ok(outlined >= 20, `the navy outline is in ${outlined} sprites`);
+    });
+
+    test('the hall\'s wall pieces are dark in the void tile\'s colour, not a navy of their own (#401)', () => {
+        const png = require(path.join(GV2, 'tools', 'png'));
+        const hex = (d, i) => ((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]).toString(16).padStart(6, '0');
+        const voidTile = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', 'office-void-autotile_center.png'))).data;
+        assert.strictEqual(hex(voidTile, 0) === '0c0c11' || hex(voidTile, 4) === '0c0c11', true);
+        for (const k of ['temple-in-side-w_0_0', 'temple-in-side-e_0_0', 'temple-in-wall-front_0_0']) {
+            const { width, data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', k + '.png')));
+            const n = {};
+            for (let i = 0; i < data.length; i += 4) if (data[i + 3]) n[hex(data, i)] = (n[hex(data, i)] || 0) + 1;
+            assert.ok(n['0c0c11'] > 0, `${k}: no void-tile dark`);
+            assert.ok(!n['080d16'], `${k}: ${n['080d16']} pixels of the old navy dark`);
+            // the corner away from the hall is the void's
+            const far = k === 'temple-in-side-e_0_0' ? 4 * (width * (width - 1) + width - 1) : 4 * width * (width - 1);
+            assert.strictEqual(hex(data, far), '0c0c11', k);
+        }
     });
 };
