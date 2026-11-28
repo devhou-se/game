@@ -120,8 +120,8 @@ synthesize the same keys (d-pad → WASD, A → SPACE, B → ESC, sprint pill �
     pushed Karuizawa's lit label onto a leader on 2 November 2025). One that stands clear of the town still
     counts, and so does a lit one: on 14 November 2025 Nara is lit, and Osaka's label is the one that stands
     off its dot on a phone (it still reads; the Map test of that day holds every label clear).
-    The label test lays out today's Map and the one small place still to come (Lake Biwa) from a stub
-    entry, in the one combination its ticket passes through, in the views phones really get (`viewOf`).
+    The label test lays out today's Map, with every small place in config since Lake Biwa's dot (#381),
+    in the views phones really get (`viewOf`).
   - **Size**: `UIScale.mapFit(W, H, w, h, cropped, UIScale.MAP_MAX_SCALE)` — the same fit the old
     overworld picture used, now allowed past 1:1 and stepped in halves from 2x so the pixel art stays
     even: 3x at 1280x960 and on a landscape phone, 2.5x in the portrait view. Labels are 16px through

@@ -21,23 +21,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         for (const k of HOKURIKU) delete rooms[k];
         return Object.assign({}, c, { rooms });
     };
-    // the small places walked to from a town (#68) that are not built yet: the room is a stub, the geo and
-    // label are the ones its ticket will put in config `places`. A ticket that builds one drops it from here
-    // (Himeji is built, #255, Karuizawa, #260, Okayama, #267, and Nara, #268: they are in config, and so in every Map below)
-    const SMALL = { LakeBiwa: [[136.10, 35.30], 'Lake Biwa'] };
-    const small = (keys) => {
-        const c = realConfig();
-        const rooms = Object.assign({}, c.rooms), places = Object.assign({}, c.places);
-        for (const k of keys) {
-            rooms[k] = { name: SMALL[k][1] };
-            places[k] = { geo: SMALL[k][0], label: SMALL[k][1], minor: true };
-        }
-        return Object.assign({}, c, { rooms, places });
-    };
-    // the Map as the tickets land: Lake Biwa (Himeji, Karuizawa, Okayama and Nara are there already)
-    const KANSAI = ['LakeBiwa'];
-    const STAGES = KANSAI.map((_, i) => KANSAI.slice(0, i + 1));
-    const LANDING = STAGES;
+    // the small places walked to from a town (#68) are all built (Himeji, #255, Karuizawa, #260, Okayama, #267,
+    // Nara, #268, and Lake Biwa, #380/#381): they are in config, and so in every Map below
     // dots that may touch but never hide one another: the three Hokuriku towns (35 km apart), and Nara beside Osaka
     const MAY_TOUCH = [['Kanazawa', 'Toyama'], ['Kanazawa', 'Shirakawago'], ['Shirakawago', 'Toyama'], ['Nara', 'Osaka']];
     const inside = (pts, lon, lat) => {
@@ -102,7 +87,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         const list = P.list(config);
         // (the home city is the one place overseas, #218: its label is its room's name, written nowhere else)
         const home = config.rooms.SanFranbourne.name;
-        assert.deepStrictEqual(plain(list.map(p => p.label)).sort(), ['Asahikawa', 'Fukuoka', 'Himeji', 'Kanazawa', 'Karuizawa', 'Nara', 'Okayama', 'Osaka', home, 'Sapporo', 'Sendai', 'Shirakawa-go', 'Tokyo', 'Toyama'].sort());
+        assert.deepStrictEqual(plain(list.map(p => p.label)).sort(), ['Asahikawa', 'Fukuoka', 'Himeji', 'Kanazawa', 'Karuizawa', 'Lake Biwa', 'Nara', 'Okayama', 'Osaka', home, 'Sapporo', 'Sendai', 'Shirakawa-go', 'Tokyo', 'Toyama'].sort());
         assert.deepStrictEqual(plain(list.filter(p => p.overseas).map(p => p.key)), ['SanFranbourne']);
         assert.ok(!('label' in config.places.SanFranbourne) && !JSON.stringify(config.airports).includes(home), 'the name is written once');
         // the stitched city is ONE dot, named after the city
@@ -170,7 +155,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         assert.deepStrictEqual(on('2025-11-03').filter(k => HOKURIKU.includes(k)), ['Shirakawago', 'Toyama']);
         assert.ok(rooms('2025-11-05').includes('KanazawaStation'), 'one is on the platform at Kanazawa Station');
         assert.deepStrictEqual(on('2025-11-05').filter(k => HOKURIKU.includes(k)), ['Kanazawa', 'Shirakawago']);
-        // the Lake Biwa ride has no town of its own yet: it stands on Osaka's platform, the city it set out from (#68)
+        // the Lake Biwa ride: the lake has its dot (#381), but the post still stands on Osaka's platform, the city it
+        // set out from, until it is re-homed to the lake (#382), which then lights Lake Biwa's dot instead (#68)
         assert.deepStrictEqual(on('2025-11-06'), ['Kanazawa', 'Osaka']);
         // the gold ring is the district the player stands in (as a Tokyo district is Tokyo), an interior its town
         for (const k of HOKURIKU) assert.strictEqual(P.of(config, k), k);
@@ -217,8 +203,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
             assert.deepStrictEqual(view.slice(1), [W, true, k, scale], `${view[0]}: the view the game draws`);
             views.push(view);
         }
-        const configs = [['today', realConfig()], ['before Hokuriku', before()]]
-            .concat(LANDING.map(keys => [`with ${keys.join(', ')}`, small(keys)]));
+        const configs = [['today', realConfig()], ['before Hokuriku', before()]];
         let coursesSeen = 0, coursesCut = 0;
         for (const [name, W, cropped, k, scale] of views) {
             const s = fit(W, 960, meta.width, meta.height, cropped, MAX);
@@ -247,10 +232,10 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
                         const why = `${name}, ${stage}, at ${here}, friends in ${present}`;
                         // ...in every view of today's Map: where one order of the labels left some label no
                         // spot clear of them (the narrowest portrait view, in Tokyo), the stuck label is laid
-                        // out first and they all keep clear (#68). The Maps that are not today's (before
-                        // Hokuriku, with the small places to come) are still let off in the narrowest view,
-                        // where keeping off them could leave a label no spot at all: there the dashes under a
-                        // label are not drawn (the course starts clear of it), and most of the course still is
+                        // out first and they all keep clear (#68). The Map that is not today's (before
+                        // Hokuriku) is still let off in the narrowest view, where keeping off them could
+                        // leave a label no spot at all: there the dashes under a label are not drawn (the
+                        // course starts clear of it), and most of the course still is
                         const strict = config === realConfig() || !cropped || W > game('Viewport.MIN_VISIBLE');
                         const drawn = P.uncovered(course, spots);
                         places.forEach((p, i) => {
@@ -327,13 +312,9 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
 
     test('the Map\'s labels: a small place\'s label gives way to a town\'s, and a label left with no spot is laid out first (#68)', () => {
         const hit = (a, b) => a.x1 > b.x0 && a.x0 < b.x1 && a.y1 > b.y0 && a.y0 < b.y1;
-        // a place is small where config says so: Himeji (#255), Karuizawa (#260), Okayama (#267) and Nara (#268), and the stub of the place to come
-        const MINOR = ['Himeji', 'Karuizawa', 'Nara', 'Okayama'];
+        // a place is small where config says so: Himeji (#255), Karuizawa (#260), Okayama (#267), Nara (#268) and Lake Biwa (#381)
+        const MINOR = ['Himeji', 'Karuizawa', 'LakeBiwa', 'Nara', 'Okayama'];
         assert.deepStrictEqual(plain(P.list(realConfig()).filter(p => p.minor).map(p => p.key)).sort(), MINOR, 'the minor places');
-        const all = P.list(small(Object.keys(SMALL)));
-        assert.deepStrictEqual(plain(all.filter(p => p.minor).map(p => p.key)).sort(), Object.keys(SMALL).concat(MINOR).sort());
-        assert.strictEqual(all.length, P.list(realConfig()).length + 1, 'it has a dot of its own');
-        assert.deepStrictEqual(plain(LANDING.map(keys => keys.length)), [1], 'the one Map the tickets still pass through');
 
         // two dots that want the same spot (the first choice of each, to its right): the one that is not minor
         // has it, whichever key sorts first, and the minor one stands off on a leader line and still fits
@@ -366,8 +347,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
             }
         }
         // the case it is for: Himeji's dot alone, in the narrowest portrait view, standing in Tokyo with friends
-        // in Fukuoka. One order leaves Fukuoka's label no room; laid out again, all fourteen have a spot
-        // (Himeji is built now, #255, Okayama, #267, and Nara, #268: this is today's Map)
+        // in Fukuoka. One order leaves Fukuoka's label no room; laid out again, all fifteen have a spot
+        // (Himeji is built now, #255, Okayama, #267, Nara, #268, and Lake Biwa, #381: this is today's Map)
         const config = realConfig(), places = P.list(config);
         const W = game('Viewport.MIN_VISIBLE'), k = 1.6, s = 2, font = Math.round(16 * k);
         const bounds = { x: (W - meta.width * s) / 2, y: (960 - meta.height * s) / 2 + 4, w: meta.width * s, h: meta.height * s };
@@ -379,7 +360,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         });
         const course = P.course(dots.find(d => d.key === 'SanFranbourne'), bounds, k);
         const spots = P.layout(dots, bounds, course);
-        assert.strictEqual(dots.length, 14);
+        assert.strictEqual(dots.length, 15);
         for (const d of dots) assert.ok(spots[d.key].fits, `no room for ${d.key}'s label`);
         assert.strictEqual(P.uncovered(course, spots).length, course.length, 'and none stands on the flight\'s course');
     });
@@ -440,11 +421,19 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
                                 assert.ok(!hit(at.box, { x0: o.x - o.r, y0: o.y - o.r, x1: o.x + o.r, y1: o.y + o.r }), `${why}: ${d.key}'s label covers ${o.key}'s dot`);
                             }
                         }
-                        // with you or friends there Karuizawa's label is one of the towns': on a wide view it
-                        // stands beside its dot and Tokyo's beside Tokyo's, no leader line to either
+                        // with you or friends there Karuizawa's label is one of the towns': on a wide view
+                        // Tokyo's stands beside Tokyo's dot, and on desktop Karuizawa's beside its own. On the
+                        // landscape phone (1.6x text) Lake Biwa's dot (#381) takes the spot Shirakawa-go's label
+                        // had, and Karuizawa's then stands off on a leader, never further than 65 px (#68's
+                        // Risks: a label far from its dot is the cost of the small places' dots)
                         const kz = dots.find(d => d.key === 'Karuizawa');
                         assert.strictEqual(kz.minor, !(here === 'Karuizawa' || present.includes('Karuizawa')), why);
-                        if (W === 1280 && !kz.minor) assert.ok(!spots.Karuizawa.leader && !spots.TokyoCity.leader, `${why}: a label stands off its dot`);
+                        if (W === 1280 && !kz.minor) {
+                            assert.ok(!spots.TokyoCity.leader, `${why}: Tokyo's label stands off its dot`);
+                            const b = spots.Karuizawa.box, off = Math.max(b.x0 - kz.x, kz.x - b.x1, b.y0 - kz.y, kz.y - b.y1);
+                            if (k === 1) assert.ok(!spots.Karuizawa.leader, `${why}: Karuizawa's label stands off its dot`);
+                            else assert.ok(off <= 65, `${why}: Karuizawa's label is ${off} px from its dot`);
+                        }
                         laid++;
                     }
                 }
@@ -541,11 +530,11 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
             const from = Object.keys(config.rooms).filter(k => (config.rooms[k].transporters || [])
                 .some(t => t.targetRoom === to.room && t.targetX === to.x && t.targetY === to.y));
             const served = Object.values(config.stations).some(st => p.rooms.includes(st.town));
-            // a town with a station: outside its door. Without one (Shirakawa-go, Toyama, Himeji, Okayama, Nara, Karuizawa): no station cell.
+            // a town with a station: outside its door. Without one (Shirakawa-go, Toyama, Himeji, Okayama, Nara, Karuizawa, Lake Biwa): no station cell.
             // The overseas place has no station either: outside its airport's door (#218)
             if (served) assert.ok(from.some(k => config.stations[k]), `${p.key}: ${JSON.stringify(to)} is not outside a station door`);
             else if (p.overseas) assert.ok(from.some(k => config.airports[k] && config.airports[k].serves === to.room), `${p.key}: ${JSON.stringify(to)} is not outside its airport's door`);
-            else assert.ok(from.length && (HOKURIKU.concat('Himeji', 'Okayama', 'Nara', 'Karuizawa').includes(p.key)), `${p.key}: ${JSON.stringify(to)} is not inside a door into it`);
+            else assert.ok(from.length && (HOKURIKU.concat('Himeji', 'Okayama', 'Nara', 'Karuizawa', 'LakeBiwa').includes(p.key)), `${p.key}: ${JSON.stringify(to)} is not inside a door into it`);
         }
         // a town with no station is entered as a traveller from the railhead walks in: by the door or seam
         // from the room the fewest room changes from a station. Shirakawa-go by its west road from Kanazawa
@@ -559,6 +548,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         assert.deepStrictEqual(plain(P.arrival(config, 'Okayama')), { room: 'Okayama', x: 40, y: 18 });
         // Nara (#268) by the avenue from Osaka's east end, three cells in from that seam
         assert.deepStrictEqual(plain(P.arrival(config, 'Nara')), { room: 'Nara', x: 3, y: 18 });
+        // Lake Biwa (#381) by the towpath up from Nara's north edge, three cells in from that seam
+        assert.deepStrictEqual(plain(P.arrival(config, 'LakeBiwa')), { room: 'LakeBiwa', x: 9, y: 32 });
         // ...whatever order the rooms are written in: with Toyama first in config, Shirakawa-go is still entered from Kanazawa
         const reordered = Object.assign({}, config, { rooms: Object.assign({ Toyama: config.rooms.Toyama }, config.rooms) });
         assert.deepStrictEqual(plain(P.arrival(reordered, 'Shirakawago')), { room: 'Shirakawago', x: 3, y: 10 });

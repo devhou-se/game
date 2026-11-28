@@ -1421,6 +1421,14 @@
       "label": "Karuizawa",
       "minor": true
     },
+    "LakeBiwa": {
+      "geo": [
+        136.1,
+        35.3
+      ],
+      "label": "Lake Biwa",
+      "minor": true
+    },
     "Nara": {
       "geo": [
         135.84,

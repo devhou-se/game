@@ -477,9 +477,13 @@ Himeji and Okayama" below.
   `Interactions.js`); the torii has no line, because no cell beside it can be stood on. The only open edge
   cells are the towpath's two, (9,35) and (10,35), each a hidden seam to Nara (23|24, 3); Nara's (23|24, 0)
   land on (9|10, 32). No station, no railway, no door, no bin, no building: everything standing is `biwa-`
-  art, a tree, a shrub or the rail. Until #381 the room has no `config.places` dot, so the Map names it
-  "Lake Biwa (not on this map)".
-- **The Map** has a dot each for Himeji, Okayama and Nara (`config.places.Himeji` / `.Okayama` / `.Nara`,
+  art, a tree, a shrub or the rail. On the Map it is a small place of its own (`config.places.LakeBiwa`,
+  `[136.10, 35.30]`, `"minor": true`, issue #381): the north basin between Takashima and Hikone, clear of
+  Nara's and Osaka's dots. Debug map-click travel lands on (9,32), the towpath three cells in from Nara.
+  On a landscape phone its dot takes the spot Shirakawa-go's label had, so on the two Karuizawa days
+  Karuizawa's lit label stands off its dot on a leader there (desktop keeps it beside; `japan-map.test.js`).
+- **The Map** has a dot each for Himeji, Okayama and Nara (`config.places.Himeji` / `.Okayama` / `.Nara`;
+  Lake Biwa's is above,
   `"minor": true`: a small place, whose label gives way to the towns' - `hud-input-touch.md`). Nara's geo is
   Todaiji's, so its dot touches Osaka's (`Places.order`). Debug map-click travel lands on Himeji (40,18), on
   the avenue three cells in from Osaka, on Okayama (40,18), three cells in from Himeji, and on Nara (3,18),
@@ -520,7 +524,7 @@ Himeji and Okayama" below.
   `make_worldmap.py`, `check_distinct.py` (its row is `Kansai`). Every planned district is built; a new
   one would add its generator, add the district to `AT`, `SIZE`, `JOINS`, `BUILT` and
   `cities.KansaiCity.rooms`, re-run the neighbours' generators (their edge opens) and drop its stub from
-  `japan-map.test.js` (Lake Biwa's stub there goes with its `config.places` dot, #381). In `devhouse.world` the five
+  `japan-map.test.js` (none is left: Lake Biwa's went with its `config.places` dot, #381). In `devhouse.world` the five
   rectangles are x -258..-60, y 31..107 in world cells: south-west of Hokuriku, with Fukuoka moved west and
   south to (-330,90) to stay clear and stay the westernmost map. `kansai.test.js` checks that nothing else
   stands in any of the five.
@@ -711,8 +715,9 @@ station, walked to from its town like Shirakawa-go and Toyama: it is the **fifth
   both had been on Tokyo Station's platform, which now says absent on those days. Each is there for the
   one day (the next post puts Damian in Toyama on the 2nd and Julia there on the 3rd), so the room is empty
   on every other date. On those two days Karuizawa's dot on the Map is the friends' dot and its label is laid
-  out with the towns' (not for the one being played); on a wide view it stands beside its dot, and on a
-  portrait phone it can still stand off on a leader line, as any label there (`japan-map.test.js`).
+  out with the towns' (not for the one being played); on desktop it stands beside its dot, and on a
+  phone (since Lake Biwa's dot, #381, the landscape one too) it can still stand off on a leader line, as
+  any label there (`japan-map.test.js`).
   **Bailey starts 2 November here**, at `(19, 10)` in the bay two cells from Julia: the three friends are
   one to a room that day (Julia here, Dylan in Osaka, Damian in Toyama) and Karuizawa is one room from home
   (Where the player starts in `trips-and-dates.md`). `karuizawa.test.js` pins the placements, the walk
