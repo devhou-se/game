@@ -4,6 +4,9 @@
 //
 // Issue #252: the menu checks lost a press on a slow machine. tools/browser/menu.js moves the menu's cursor;
 // it is run here against a page whose game is the real InputHandler, reading its keys once a frame.
+//
+// Issue #410: career-shift read the shift's BUILD FAILED, up for 600 ms, after letting the key go, and on a slow
+// machine it was down by then; and the shift's 20 s clock ran out before the check's presses were through.
 module.exports = ({ test, assert, fs, path, GV2 }) => {
     const { spawnSync } = require('child_process');
     const os = require('os');
@@ -194,5 +197,16 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         // no key held until the cursor is on a given row: that is what lost the press
         const held = src.split('\n').filter((l) => /\b(press|hold)\(page,/.test(l) && /menuManager\.selectedIndex|\$\{lit\}/.test(l));
         assert.deepStrictEqual(held, []);
+    });
+
+    test("browser regression: the shift's BUILD FAILED is read from the frames it was up, and its clock is stretched with the limits (#410)", () => {
+        const src = fs.readFileSync(path.join(GV2, 'tools', 'browser', 'regress.js'), 'utf8');
+        // the status line is up for 600 ms: no press, tap or wait is on what it says now
+        assert.deepStrictEqual(src.split('\n').filter((l) => /\b(press|hold|type|tap|until)\(/.test(l) && /statusText/.test(l)), []);
+        assert.ok(src.includes('T.flashed[job.statusText.text]') && src.includes('__t.flashed["BUILD FAILED"] > 0'));
+        // the shift's clock: stretched by the scale inside career-shift, and put back in the same check
+        const from = src.indexOf("cleanly('career-shift'"), to = src.indexOf("cleanly('station-concourse'");
+        const stretch = src.indexOf('Career.MIN_CLOCK_MS *= scale; Career.ARROW_MS *= scale;'), back = src.indexOf('Career.MIN_CLOCK_MS = k.min; Career.ARROW_MS = k.arrow;');
+        assert.ok(from > 0 && from < stretch && stretch < back && back < to);
     });
 };

@@ -5,7 +5,8 @@
 // Any console error or page error, on any page, is a failure (the `no-errors` check).
 // A run that has not finished after 80s (a stalled browser) fails what was in flight and exits 1, and so
 // does a check that takes more than 25s. On a slow machine REGRESS_TIME_SCALE=<n> multiplies those two
-// limits (limits.js); it changes no assertion and no wait inside a check.
+// limits (limits.js); it changes no assertion and no wait inside a check; career-shift stretches the
+// clock of the shift it plays by it as well.
 //
 // Rules this file keeps (keep them when you add a check):
 //  - expectations come from the game's own data in the page (config, Trips, roomManager, Occlusion),
@@ -76,6 +77,10 @@ function install() {
         // game frames from a movement key going down to the first overlay being up (arm() before the key);
         // counted in frames, so a slow machine does not change the answer
         frames: 0, lag: null,
+        // frames, since it was last emptied, on which the shift's status line said each thing (BUILD FAILED /
+        // MERGED). It is up for Career.FLASH_MS, less than a slow machine takes to let a key go: a check reads
+        // what a press flashed from here, never from the line itself after the press (#410)
+        flashed: {},
         arm: () => { T.lag = { key: null, open: null }; },
         lagFrames: () => (T.lag && T.lag.key !== null && T.lag.open !== null ? T.lag.open - T.lag.key : null),
         roomName: (key) => hudName((s.config.rooms[key] && s.config.rooms[key].name) || key),   // as the HUD bar writes it
@@ -191,6 +196,8 @@ function install() {
         if (s.uiScale && s.uiScale.camera && !cams.includes(s.uiScale.camera)) cams.push(s.uiScale.camera);
         if (cams.some(c => c.fadeEffect && c.fadeEffect.isRunning)) T.seen.fade++;
         T.frames++;
+        const job = s.career;
+        if (job && job.state === 'playing' && job.statusText.visible && job.statusText.text) T.flashed[job.statusText.text] = (T.flashed[job.statusText.text] || 0) + 1;
         if (T.lag) {
             const i = s.inputHandler, c = i.cursors;
             if (T.lag.key === null && [c.up, c.down, c.left, c.right, i.wKey, i.aKey, i.sKey, i.dKey].some(k => k.isDown)) T.lag.key = T.frames;
@@ -1027,13 +1034,15 @@ async function desktop(shared) {
         await cleanly('career-shift', async () => {
             // the job is saved: start unhired whatever ran before, and leave the save as it was found
             const kept = await page.evaluate(() => {
-                const { s } = __t, kept = { career: s.shop.career, money: s.shop.money };
+                const { s } = __t, kept = { career: s.shop.career, money: s.shop.money, min: Career.MIN_CLOCK_MS, arrow: Career.ARROW_MS };
                 s.shop.career = null; s.shop.save();
                 return kept;
             });
             try {
                 // the first tower that is hiring, and a free cell to bump its desk and a lift from
-                const job = await page.evaluate(() => {
+                const job = await page.evaluate((scale) => {
+                    // the shift's clock is a time limit: REGRESS_TIME_SCALE stretches it with the other two (README)
+                    Career.MIN_CLOCK_MS *= scale; Career.ARROW_MS *= scale;
                     const { s, rm } = __t, lobby = Career.where(s.config)[0];
                     if (!lobby) return null;
                     const mat = s.config.rooms[lobby.room].transporters[0];
@@ -1048,8 +1057,9 @@ async function desktop(shared) {
                     }
                     const level = Career.LEVELS[0];
                     return { room: lobby.room, pos: __t.pos(), desk: spot.desk, lift: spot.lift, tickets: Career.TICKETS,
-                        clean: Career.TICKETS * level.pay + level.bonus, hired: Career.signOn(null).line, len: level.len };
-                });
+                        clean: Career.TICKETS * level.pay + level.bonus, hired: Career.signOn(null).line, len: level.len,
+                        clock: Career.clockMs(level.len, s.shop.buff('focus')) };
+                }, SCALE);
                 need(job && job.pos.room === job.room && job.desk && job.lift, { noDeskOrLiftToBump: job });
                 const bump = async (at, expr) => {
                     await page.evaluate(c => __t.place(__t.rm.currentRoom, c.x, c.y), at);
@@ -1070,7 +1080,7 @@ async function desktop(shared) {
                 need(up.ok && up.overlays.join() === 'career' && up.pos.x === job.lift.x && up.pos.y === job.lift.y, { liftDidNotOpenTheShift: up });
                 const shown = () => page.evaluate(() => {
                     const c = __t.s.career;
-                    return { state: c.state, at: c.at, merged: c.merged, seq: c.seq.slice(), status: c.statusText.text, hint: c.hintText.text,
+                    return { state: c.state, at: c.at, merged: c.merged, seq: c.seq.slice(), status: c.statusText.text, hint: c.hintText.text, clock: c.clockMs,
                         texts: c.objs.filter(o => o.type === 'Text' && o.visible).map(o => o.text), money: __t.s.shop.money,
                         inPanel: c.objs.filter(o => o.type === 'Text' && o.visible).every(o => { const b = o.getBounds(), cam = __t.s.cameras.main; return b.x >= (cam.width - 760) / 2 && b.right <= (cam.width + 760) / 2; }) };
                 });
@@ -1079,7 +1089,7 @@ async function desktop(shared) {
                 await page.screenshot({ path: path.join(SHOTS, 'regress_career_ready.png') });
                 need(await press(page, ' ', '__t.s.career.state === "playing"'), 'SPACE did not start the shift');
                 const first = await shown();
-                need(first.at === 0 && first.merged === 0 && first.seq.length === job.len && first.status === '' && first.inPanel, { shiftStarted: first });
+                need(first.at === 0 && first.merged === 0 && first.seq.length === job.len && first.status === '' && first.inPanel && first.clock === job.clock, { shiftStarted: first, clock: job.clock });
                 // type what the row asks for with real keys, arrows and WASD in turn; one wrong key in the middle
                 const VEC = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }, BACK = { up: 'down', down: 'up', left: 'right', right: 'left' };
                 const type = async (dir, expr) => press(page, keyFor(...VEC[dir]), expr);
@@ -1089,9 +1099,11 @@ async function desktop(shared) {
                     for (let i = 0; i < row.length; i++) {
                         if (n === 2 && i === 1 && !missed) {
                             missed = true;
-                            need(await type(BACK[row[i]], '__t.s.career.at === 0 && __t.s.career.statusText.text === "BUILD FAILED"'), { wrongKeyDidNotFailTheBuild: await shown() });
+                            // BUILD FAILED is up for 600 ms and the key takes longer than that to let go on a slow machine: the frames it was shown on
+                            await page.evaluate('__t.flashed = {}');
+                            need(await type(BACK[row[i]], '__t.s.career.at === 0 && __t.flashed["BUILD FAILED"] > 0'), { wrongKeyDidNotFailTheBuild: await shown(), flashed: await page.evaluate('__t.flashed') });
                             const failed = await shown();
-                            need(failed.merged === n && failed.seq.join() === row.join() && failed.money === first.money, { afterAMiss: failed, row });
+                            need(failed.state === 'playing' && failed.at === 0 && failed.merged === n && failed.seq.join() === row.join() && failed.money === first.money, { afterAMiss: failed, row });
                             await page.screenshot({ path: path.join(SHOTS, 'regress_career_miss.png') });
                             i = -1;
                             continue;
@@ -1114,6 +1126,7 @@ async function desktop(shared) {
                 need(missed && after.overlays.length === 0 && after.left === 0 && after.pos.x === job.lift.x && after.pos.y === job.lift.y && after.pos.room === job.room, { afterLeaving: after, lift: job.lift });
             } finally {
                 await page.evaluate((k) => {
+                    Career.MIN_CLOCK_MS = k.min; Career.ARROW_MS = k.arrow;
                     const { s } = __t;
                     if (s.career.isActive()) s.career.leave();
                     s.shop.career = k.career; s.shop.money = k.money; s.shop.save(); s.updateHUD();
@@ -2075,7 +2088,7 @@ async function phones() {
             const VEC = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
             const at = (dir) => { const a = st.arrows.find(q => q.label === GLYPH[dir]); return { x: Math.round(a.x), y: Math.round(a.y) }; };
             const lifted = () => until(page, '!Object.values(__t.s.touchControls.state).some(Boolean)', 1500);
-            const work = () => page.evaluate('(c => ({ state: c.state, at: c.at, merged: c.merged, seq: c.seq.slice(), status: c.statusText ? c.statusText.text : null, hint: c.hintText ? c.hintText.text : null }))(__t.s.career)');
+            const work = () => page.evaluate('(c => ({ state: c.state, at: c.at, merged: c.merged, seq: c.seq.slice(), status: c.statusText ? c.statusText.text : null, hint: c.hintText ? c.hintText.text : null, failed: __t.flashed["BUILD FAILED"] || 0 }))(__t.s.career)');
             await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at(NAME[`${job.dx},${job.dy}`])] });
             const opened = await until(page, '__t.s.career.state === "ready"', 2000);
             await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -2083,6 +2096,7 @@ async function phones() {
             need(/^A to start {4}B to leave$/.test((await work()).hint), { readyHint: await work() });
             const tapA = { x: Math.round((st.a[0] + st.a[2]) / 2), y: Math.round((st.a[1] + st.a[3]) / 2) };
             need(await tap(page, tapA, '__t.s.career.state === "playing"'), 'a tap on A did not start the shift');
+            await page.evaluate('__t.flashed = {}');
             const row = await work();
             need(row.at === 0 && row.hint === 'd-pad to type    B to clock off', { playingHint: row });
             // every arrow of the first ticket is a touch on the d-pad. The first one rolls off its arrow into the
@@ -2101,7 +2115,7 @@ async function phones() {
                     const both = await until(page, `__t.s.touchControls.state.${dir} && __t.s.touchControls.state.${side}`, 1500);
                     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
                     const rolled = await work();
-                    need(both && rolled.at === 1 && rolled.merged === 0 && rolled.status !== 'BUILD FAILED', { rollingOffTheArrowWasAPress: rolled, dir, side, both });
+                    need(both && rolled.at === 1 && rolled.merged === 0 && rolled.status !== 'BUILD FAILED' && rolled.failed === 0, { rollingOffTheArrowWasAPress: rolled, dir, side, both });
                 }
                 await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
                 need(await lifted(), 'the d-pad stayed held after the touch ended');

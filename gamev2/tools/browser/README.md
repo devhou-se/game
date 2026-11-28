@@ -44,7 +44,8 @@ It needs `playwright-core` and a Chrome it can connect to; neither is vendored.
 ### A slow machine
 
 `REGRESS_TIME_SCALE=<n>` multiplies the two time limits, the 80 seconds for the whole run and the 25 seconds for
-one check, and nothing else: `REGRESS_TIME_SCALE=2 PORT=8000 node tools/browser/regress.js` allows 160 seconds
+one check, and, in `career-shift`, the clock of the shift it plays (17 real presses against the game's 20 s;
+`Career.MIN_CLOCK_MS` and `ARROW_MS` in that page, put back after), and nothing else: `REGRESS_TIME_SCALE=2 PORT=8000 node tools/browser/regress.js` allows 160 seconds
 and 50 per check. A number from 1 to 100; unset is 1; anything else fails the run at once. The run's first line
 says when the limits are stretched, so a log shows it.
 
@@ -54,6 +55,11 @@ says when the limits are stretched, so a log shows it.
 - It does not loosen an assertion. The waits on game state inside a check (`hold()`, `until()`, `idle()`) and
   everything a check compares stay as written, so a failure with evidence other than those two messages is a
   real failure at any scale.
+- Something the game shows for a moment (the shift's BUILD FAILED / MERGED, 600 ms) is never the expression of a
+  `press()`, `hold()`, `tap()` or `until()`: the key is let go later than that on a slow machine. `__t.flashed`
+  counts the frames each was up; empty it before the press and assert on it (#410).
+- `career-shift` failing `arrowNotTaken` with `TIME'S UP` in its evidence is the shift's clock running out on a
+  slow machine: raise the scale.
 - The limits and the variable are read in `limits.js` (`tools/tests/browser-regress.test.js` holds them).
 
 `open()` options: `{ touch, mobile, width, height }` for a phone, `{ now: '2027-02-20T12:00:00' }` to stub the clock,
