@@ -342,7 +342,9 @@ and held to it by `tools/tests/kanazawa-art.test.js`. The castle's gate, turret,
 pieces and the Tsuzumi-mon (#385, part of #312) are drawn the same way, their roofs hipped and seen from
 above in the pack's tile, and held by the same test file. Kenrokuen's lanterns, pines, tea house, bridge, moss
 and path tiles (#386) are drawn the same way; the ground tiles and the bridge are flat, and `2a3151` at alpha 90
-is their only translucent colour.
+is their only translucent colour. The station dome and bus stop, Teramachi's stair, gate and hall and the
+Chaya lane's nine tiles (#387) are drawn the same way: the gate and hall under hipped roofs seen from above,
+the dome's glass dark under a slanted glare; the stair and the lane tiles are flat.
 
 Sendai's distillery-yard pieces in `tools/generate_sendai_town_art.py` (the still house, the cask rack, the red
 maple and Yamadera; #344, part of #339) are drawn in the look with `house_look` and `generate_sendai_art`'s

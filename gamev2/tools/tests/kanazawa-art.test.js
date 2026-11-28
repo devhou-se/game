@@ -6,6 +6,8 @@
 // are held to the same recipe, their wall pieces to their joins, and castle_wall() leaves nagamachi-wall* alone.
 // Issue #386 (part 2 of #312): Kenrokuen's lanterns, pines, tea house, bridge, moss and nine path tiles are held
 // to the recipe too, with 2a3151 at alpha 90 their one translucent colour, and the path tiles to their joins.
+// Issue #387 (part 3 of #312): the station dome and bus stop, Teramachi's stair, gate and hall and the Chaya
+// lane's nine tiles are held to it as well, the lane tiles to their joins.
 module.exports = ({ test, assert, fs, path, GV2 }) => {
     const { spawnSync } = require('child_process');
     const png = require(path.join(GV2, 'tools', 'png'));
@@ -336,6 +338,107 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
 
     test('kanazawa art: generate_kanazawa_art.py rebuilds the committed garden pieces (#386)', () => {
         const differ = rebuild(Object.keys(GARDEN));
+        if (differ) assert.deepStrictEqual(differ, [], 'the committed PNGs are what the tool draws');
+    });
+
+    const STATION = {                       // key -> size in cells
+        'kanazawa-station-dome_0_0': [8, 4], 'kanazawa-bus-stop_0_0': [2, 2], 'teramachi-stair_0_0': [2, 3],
+        'teramachi-gate_0_0': [3, 3], 'teramachi-hall_0_0': [5, 4],
+    };
+    for (const r of PATH_ROLES) STATION[`chaya-stone-autotile_${r}`] = [1, 1];
+    const STANDING4 = ['kanazawa-station-dome_0_0', 'kanazawa-bus-stop_0_0', 'teramachi-gate_0_0', 'teramachi-hall_0_0'];
+    const STATION_BUILDERS = ['station_dome', 'bus_stop', 'chaya_stone', 'temple_stair', 'temple_gate', 'temple_hall'];
+
+    test('kanazawa art: the station and Teramachi pieces keep their sizes and are pixel-doubled, clear, opaque or the shade (#387)', () => {
+        for (const [key, [cw, ch]] of Object.entries(STATION)) {
+            const { width: w, height: h, data } = load(key);
+            assert.deepStrictEqual([w, h], [cw * 64, ch * 64], key);
+            const at = (x, y) => (y * w + x) * 4;
+            for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+                const c = data.readUInt32BE(at(x, y)), a = data[at(x, y) + 3];
+                assert.ok([[1, 0], [0, 1], [1, 1]].every(([dx, dy]) => data.readUInt32BE(at(x + dx, y + dy)) === c), `${key}: (${x},${y}) is not a 2x2 block`);
+                assert.ok(a === 0 || a === 255 || (a === 90 && hex(data, at(x, y)) === '2a3151'), `${key}: (${x},${y}) alpha ${a}`);
+                if (!STANDING4.includes(key)) assert.strictEqual(a, 255, `${key}: (${x},${y}) is not opaque`);
+            }
+        }
+    });
+
+    test('kanazawa art: the station and Teramachi pieces use sheet colours only, 24 the standing four and 16 else, no lit yellow (#387)', () => {
+        const known = sheets();
+        for (const key of Object.keys(STATION)) {
+            const { data } = load(key);
+            const counts = new Map();
+            let opaque = 0;
+            for (let i = 0; i < data.length; i += 4) {
+                if (data[i + 3] !== 255) continue;
+                opaque++;
+                counts.set(hex(data, i), (counts.get(hex(data, i)) || 0) + 1);
+            }
+            assert.ok(counts.size <= (STANDING4.includes(key) ? 24 : 16), `${key}: ${counts.size} colours`);
+            for (const [c, n] of counts) {
+                assert.ok(known.has(c), `${key}: ${c} is in no GuttyKreum sheet`);
+                // the lane tiles are one floor colour, as the pack's ground is
+                if (!key.startsWith('chaya-stone-autotile')) assert.ok(n * 2 <= opaque, `${key}: ${c} covers ${n} of ${opaque} pixels`);
+            }
+            for (const bad of ['f6dc8c', 'f2c66a', 'f9c22e', '2b373c', '000000']) assert.ok(!counts.has(bad), `${key}: ${bad}`);
+            assert.ok((counts.get('f3d890') || 0) < opaque * 0.03, `${key}: f3d890 on ${counts.get('f3d890')} of ${opaque}`);
+        }
+    });
+
+    test('kanazawa art: the dome, bus stop, gate and hall are edged in ink, the stair inked down its sides (#387)', () => {
+        for (const key of STANDING4) {
+            const { width: w, height: h, data } = load(key);
+            const notOpaque = (x, y) => x >= 0 && y >= 0 && x < w && y < h && data[(y * w + x) * 4 + 3] !== 255;
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+                if (data[(y * w + x) * 4 + 3] !== 255 || ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => notOpaque(x + dx, y + dy))) continue;
+                assert.strictEqual(hex(data, (y * w + x) * 4), '0a1627', `${key}: (${x},${y}) is on the silhouette`);
+            }
+        }
+        const { width: w, height: h, data } = load('teramachi-stair_0_0');
+        for (const x of [0, 1, 126, 127]) for (let y = 0; y < h; y++) {
+            assert.strictEqual(hex(data, (y * w + x) * 4), '0a1627', `teramachi-stair: (${x},${y})`);
+        }
+    });
+
+    test('kanazawa art: the Chaya lane tiles join each other (#387)', () => {
+        const tile = (role) => load(`chaya-stone-autotile_${role}`);
+        const at = (img, x, y) => img.data.readUInt32BE((y * img.width + x) * 4);
+        const centre = tile('center');
+        const dist = { n: (x, y) => y, s: (x, y) => 63 - y, w: (x, y) => x, e: (x, y) => 63 - x };
+        for (const role of PATH_ROLES) {
+            const t = tile(role), sides = role === 'center' ? '' : role.split('-')[1];
+            for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
+                if ([...sides].every((s) => dist[s](x, y) >= 8)) {
+                    assert.strictEqual(at(t, x, y), at(centre, x, y), `${role}: (${x},${y}) is not center's`);
+                }
+            }
+            for (const s of sides) {
+                const edge = tile(`edge-${s}`);
+                for (let i = 0; i < 8; i++) for (let j = 8; j < 56; j++) {
+                    const [x, y] = { n: [j, i], s: [j, 63 - i], w: [i, j], e: [63 - i, j] }[s];
+                    assert.strictEqual(at(t, x, y), at(edge, x, y), `${role}: (${x},${y}) on its ${s} side is not edge-${s}'s`);
+                }
+            }
+        }
+    });
+
+    test('kanazawa art: the station and Teramachi builders draw with rectangles and pixels only (#387)', () => {
+        const src = fs.readFileSync(TOOL, 'utf8').split('\n');
+        for (const name of STATION_BUILDERS) {
+            const start = src.findIndex((l) => l.startsWith(`def ${name}(`));
+            assert.ok(start >= 0, `def ${name}`);
+            let end = src.findIndex((l, i) => i > start && /^(def |[A-Z_]+ = |# ==)/.test(l));
+            const body = src.slice(start, end < 0 ? undefined : end).join('\n');
+            for (const call of ['.polygon(', '.ellipse(', '.arc(', '.pieslice(', '.chord(', '.line(', 'shade(im',
+                'blob(', 'math.sin', 'math.cos', 'math.hypot']) {
+                assert.ok(!body.includes(call), `${name} calls ${call}`);
+            }
+            assert.ok(!/\broof\(/.test(body), `${name} calls roof()`);
+        }
+    });
+
+    test('kanazawa art: generate_kanazawa_art.py rebuilds the committed station and Teramachi pieces (#387)', () => {
+        const differ = rebuild(Object.keys(STATION));
         if (differ) assert.deepStrictEqual(differ, [], 'the committed PNGs are what the tool draws');
     });
 

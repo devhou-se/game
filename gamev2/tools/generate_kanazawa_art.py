@@ -13,14 +13,16 @@ snow; winter shows in the yukitsuri ropes and the komo straw mats, which go
 up on 1 November. Every name on a sign is a generic word or a look-alike.
 
 Station front
-  kanazawa-station-dome_0_0     8x4  the Motenashi dome: a low, wide glass shell
-                                     in an aluminium rim over a plain glazed
-                                     concourse; an entrance two cells wide
+  kanazawa-station-dome_0_0     8x4  the Motenashi dome: a low, wide shell of dark
+                                     glass under a slanted glare, in a steel rim,
+                                     over a plain glazed concourse; an entrance
+                                     two cells wide
   kanazawa-tsuzumi-gate_0_0     6x5  the Tsuzumi-mon drum gate: two drum pillars
                                      of twisted timber under one deep, flat,
                                      coffered lattice roof; you walk under it.
                                      Its feet go five rows south of the dome's
-  kanazawa-bus-stop_0_0         2x2  the stop for the Shirakawa-go bus
+  kanazawa-bus-stop_0_0         2x2  the stop for the Shirakawa-go bus, its
+                                     ribbed steel roof seen from above
 Kanazawa Castle
   kanazawa-castle-gate_0_0      4x4  the Ishikawa gate as a gatehouse: white
                                      plaster and namako tile over stone piers,
@@ -56,13 +58,15 @@ Higashi Chaya
   chaya-phono-museum_0_0        3x4  the phonograph museum: a flat roof seen from
                                      above, a stone front under a horn-gramophone
                                      roundel
-  chaya-stone-autotile_*        1x1  the stone-flagged lane: big low-contrast
-                                     flags (9 autotile roles)
-  teramachi-stair_0_0           2x3  the temple hill's stone stair (flat, walked
-                                     ON; tiles north-south)
-  teramachi-gate_0_0            3x3  a small mossy-shingled temple gate; walk through
-  teramachi-hall_0_0            5x4  a temple hall: smoked-tile hip roof, a
-                                     gabled porch, shoji bays, steps
+  chaya-stone-autotile_*        1x1  the stone-flagged lane: big purple-grey
+                                     flags, a sett gutter (9 autotile roles)
+  teramachi-stair_0_0           2x3  the temple hill's stone stair between lichened
+                                     copings (flat, walked ON; tiles north-south)
+  teramachi-gate_0_0            3x3  a small temple gate, its mossy shingle hip
+                                     roof seen from above; walk through
+  teramachi-hall_0_0            5x4  a temple hall: a smoked-tile hip roof seen
+                                     from above, a gable and porch roof in its
+                                     front slope, shoji bays, steps
 Katamachi
   katamachi-whisky-bar_0_0      3x5  a narrow dark-brick whisky bar, its roof
                                      seen from above
@@ -99,7 +103,8 @@ of tools/generate_hokkaido.py, generate_sendai_art.py,
 generate_sapporo_art.py, generate_hokuriku_art.py and house_look.py
 (importing them draws nothing). The ten building fronts of Higashi Chaya,
 Katamachi and Nagamachi are drawn in the house look (#290; see "the house
-look" below), and so are Kenrokuen's garden pieces (#386). Plain python3 here has no Pillow;
+look" below), and so are Kenrokuen's garden pieces (#386) and the station
+front, Teramachi and the Chaya lane (#387). Plain python3 here has no Pillow;
 /Library/Developer/CommandLineTools/usr/bin/python3 does. Run from gamev2/:
     python3 tools/generate_kanazawa_art.py [--sheet sheet.png] [--scenes dir] [--manifest out.json]
 --scenes also writes each scene as <name>_night.png: the night grade and the
@@ -134,18 +139,13 @@ KIM, KIM_HI, KIM_LO, KIM_DK = rgb('7c3d31'), rgb('9c5341'), rgb('5c2c28'), rgb('
 OCHRE, OCHRE_HI, OCHRE_LO, OCHRE_DK = rgb('c99f5a'), rgb('dfbb7a'), rgb('a67e44'), rgb('7b5c38')
 STRAW, STRAW_HI, STRAW_LO, ROPE = rgb('cdb67c'), rgb('e6d6a2'), rgb('a8925c'), rgb('7d6038')
 MOSS, MOSS_HI, MOSS_LO, MOSS_DK = rgb('4f8250'), rgb('6a9c59'), rgb('447549'), rgb('35603f')
-LEAF, LEAF_HI, LEAF_LO, LEAF_DK = rgb('f0cc50'), rgb('fff2a8'), rgb('c8982c'), rgb('93701f')   # gold leaf
 TIMBER, TIMBER_HI, TIMBER_LO, TIMBER_DK = rgb('b06a42'), rgb('d48e5e'), rgb('854a30'), rgb('532c22')
-ALU, ALU_LO, ALU_DK = rgb('dfe6ec'), rgb('a9b6c4'), rgb('76849a')
 GRAN, GRAN_HI, GRAN_LO, GRAN_DK = rgb('a9aeb2'), rgb('d2d7da'), rgb('7c8089'), rgb('545866')   # weathered granite
 DBRICK, DBRICK_HI, DBRICK_LO = rgb('5c3b37'), rgb('77514a'), rgb('432a2b')
 WATER, WATER_DK, WATER_HI = rgb('425faa'), rgb('36508f'), rgb('8ec2fa')     # pond-autotile's own blue
-WARM, LIT = rgb('f6dc8c'), rgb('f2c66a')
 SOOT, SOOT_LO = rgb('2b2a30'), rgb('1a191e')
 INDIGO, INDIGO_HI = rgb('2c3d6a'), rgb('4b6396')
-KAKI = rgb('d9773a')                                                         # persimmon
 PAPER, PAPER_LO = rgb('f1e9d6'), rgb('cfc4aa')
-GINKGO = rgb('e8b93a')
 
 FONT = dict(_FONT)
 FONT.update({
@@ -433,103 +433,110 @@ def paper_lantern(d, x, y, w=7, h=12, mark=RED):
     d.rectangle([x + 1, y + h - 2, x + w - 2, y + h - 1], fill=SOOT)
 
 
+# ---- the station front's and Teramachi's colours (#387): every one a GuttyKreum sheet colour ----
+S_HI, S_LT, S_PALE, S_MD, S_LO, S_DK = (rgb('fafcfd'), rgb('dae2e4'), rgb('bcc7cc'), rgb('a4b0b5'),
+                                        rgb('848295'), rgb('575f79'))                    # steel
+S_GLASS = [rgb(c) for c in ('4b6396', '425faa', '314b8e', '2c2d51')]     # the dome's glass, from the light round to the shade
+S_GLARE, S_NAVY = rgb('7db9fa'), rgb('172459')
+# two more roofs in LEAD_PAL's order: old shingles gone grey-green, and smoked silver-grey temple tiles
+T_MOSSY = ([rgb(c) for c in ('395050', '4a6262', '7f9488', '506b6b', '5b7975')],
+           [rgb(c) for c in ('4a6262', '506b6b', '97acaa', '5b7975', '668382')],
+           [rgb(c) for c in ('2e4040', '395050', '5b7975', '4a6262', '506b6b')],
+           rgb('5b7975'), rgb('7f9488'), rgb('395050'), rgb('2e4040'))
+T_IBUSHI = ([rgb(c) for c in ('47485d', '575f79', 'a4b0b5', '646e86', '848295')],
+            [rgb(c) for c in ('575f79', '646e86', 'bcc7cc', '848295', 'a4b0b5')],
+            [rgb(c) for c in ('2a2636', '47485d', '848295', '575f79', '646e86')],
+            rgb('848295'), rgb('bcc7cc'), rgb('575f79'), rgb('2a2636'))
+T_WD, T_WD_HI, T_WD_LO, T_WD_DK, T_WD_DEEP = rgb('8e7366'), rgb('be9e8c'), rgb('7c5d56'), rgb('594b45'), rgb('3c3029')   # weathered cypress
+L_FLAG, L_FLAG_B, L_ARRIS, L_WEAR, L_JOINT, L_SETT, L_GUTTER = (rgb('a2a5b2'), rgb('adb2c2'), rgb('bcc7cc'), rgb('949bb2'),
+                                                                rgb('8689a6'), rgb('9594a9'), rgb('78768a'))   # the Chaya lane
+
+
 # ==============================================================================
 # Station front
 # ==============================================================================
 def station_dome():
     im, d = canvas(8, 4)                 # 256 x 128; the doors are columns 3-4 (x 96-159)
     px = im.load()
-    # ---- the shell: a low, wide cap of glass on a diamond grid of aluminium
-    # (a shallow segment of a big circle, not a half round), in a heavy rim
-    R, cx = 176.0, 127.5
-    cy = 4 + R
-    for y in range(4, 62):
+    # ---- the shell: a low, wide cap of glass on a diamond grid of steel (a shallow
+    # segment of a big circle, not a half round), in a heavy rim. r2 is twice the
+    # distance from the circle's centre (127.5, 180), squared: whole numbers
+    for y in range(4, 60):
         for x in range(256):
-            r = math.hypot(x - cx, y - cy)
-            if r > R:
+            r2 = (2 * x - 255) ** 2 + (2 * y - 360) ** 2
+            if r2 > 352 * 352:
                 continue
-            u, v = (x - cx) / 127.5, (y - 60) / 56.0
-            if r > R - 6:                                         # the aluminium rim
-                c = ALU_DK if r < R - 5 else (ALU_LO if r < R - 3.4 else ALU)
-                if r > R - 2 and u < 0.3:
-                    c = WHITE
-                if x % 16 == 8 and R - 5 <= r <= R - 2:
-                    c = ALU_DK                                    # its bolted joints
+            turn = x + 3 * y                                      # low where the shell faces the light, upper left
+            if r2 > 340 * 340:                                    # the rim: lit along its outside, dark against the glass
+                k = 0 if r2 > 348 * 348 else (1 if r2 > 345 * 345 else (2 if r2 > 342 * 342 else 3))
+                c = ((S_HI, S_LT, S_MD, S_LO) if x < 170 else (S_MD, S_MD, S_LO, S_DK))[k]
+                if x % 16 == 8 and k in (1, 2):
+                    c = S_DK                                      # its bolted joints
             elif (x + y) % 14 == 0 or (x - y) % 14 == 0:
-                c = ALU if (u + v) < -0.5 else ALU_LO
+                c = S_LT if turn < 170 else (S_MD if turn < 300 else S_LO)
             else:
-                band = (x + 2 * y) // 26 % 4
+                zone = 0 if turn < 150 else (1 if turn < 235 else (2 if turn < 330 else 3))
                 if y > 49:
-                    c = rgb('34487a') if band else rgb('3d5386')  # the low panes look into the hall
-                elif band == 0:
-                    c = rgb('86b4e8') if u < 0.1 else rgb('6583bd')
-                elif u + v < -0.9:
-                    c = rgb('6f93cf')
+                    zone = min(3, zone + 1)                       # the low panes look into the hall
+                if (x + 2 * y) // 13 % 8 == 0 and zone < 3:
+                    c = S_GLARE if zone == 0 else S_GLASS[zone - 1]    # the sky slides across it on a slant
                 else:
-                    c = GLASS if u < 0.45 else rgb('40568a')
+                    c = S_GLASS[zone]
             px[x, y] = c
     # ---- the ring beam it springs from
-    d.rectangle([0, 60, 255, 67], fill=ALU)
-    d.line([(0, 60), (255, 60)], fill=WHITE)
-    d.rectangle([0, 66, 255, 67], fill=ALU_LO)
+    rect(im, 0, 60, 255, 67, S_LT)
+    rect(im, 0, 60, 255, 60, S_HI)
+    rect(im, 0, 66, 255, 67, S_MD)
+    rect(im, 250, 61, 255, 67, S_MD); rect(im, 250, 66, 255, 67, S_LO)
     for x in range(6, 252, 12):
-        d.point((x, 63), fill=ALU_DK)
-    # ---- the concourse front: a louvred band with the name, a thin canopy, plain glass
-    d.rectangle([0, 68, 255, 79], fill=rgb('c9d2da'))
-    for y in (70, 73, 76, 79):
-        d.line([(0, y), (255, y)], fill=ALU_LO)
-    d.rectangle([88, 68, 167, 80], fill=SOOT)
-    d.rectangle([89, 69, 166, 79], fill=rgb('30343f'))
-    text(d, 'KANAZAWA', 128 - text_w('KANAZAWA') // 2, 71, WHITE)
-    d.rectangle([0, 81, 255, 84], fill=ALU)
-    d.line([(0, 81), (255, 81)], fill=WHITE)
-    d.line([(0, 84), (255, 84)], fill=ALU_DK)
-    d.rectangle([0, 85, 255, 123], fill=rgb('34487a'))
-    d.line([(0, 85), (255, 85)], fill=rgb('1a2140'))
+        rect(im, x, 63, x, 63, S_LO)
+    # ---- the concourse front: a louvred band with the name, a thin canopy, dark glass
+    for y in range(68, 81):
+        rect(im, 0, y, 255, y, (S_LO, S_PALE, S_LT)[(y - 68) % 3] if y > 68 else S_DK)   # the beam's shadow, then louvres
+    rect(im, 88, 68, 167, 80, C_SOFFIT)
+    rect(im, 89, 69, 166, 79, C_DARK); rect(im, 89, 69, 166, 69, C_DARK_LO)
+    text(d, 'KANAZAWA', 128 - text_w('KANAZAWA') // 2, 71, S_HI)
+    rect(im, 0, 81, 255, 84, S_LT)
+    rect(im, 0, 81, 255, 81, S_HI); rect(im, 0, 84, 255, 84, S_LO)
     for k in range(16):
         x0 = k * 16
-        d.rectangle([x0 + 2, 86, x0 + 15, 103], fill=GLASS)
-        d.line([(x0 + 2, 86), (x0 + 15, 86)], fill=GLASS_HI)
-        if k % 3 == 0:
-            d.line([(x0 + 12, 88), (x0 + 6, 102)], fill=rgb('6f93cf'))
-            d.line([(x0 + 13, 88), (x0 + 7, 102)], fill=rgb('6f93cf'))
-        elif k % 3 == 1:
-            d.line([(x0 + 9, 88), (x0 + 5, 97)], fill=rgb('6f93cf'))
-        d.point((x0 + 8, 108), fill=WARM)                         # the hall's lamps, far inside
-        d.line([(x0 + 2, 104), (x0 + 15, 104)], fill=ALU_LO)
-        d.line([(x0 + 2, 119), (x0 + 15, 119)], fill=rgb('4b6396'))
-        d.rectangle([x0, 85, x0 + 1, 123], fill=ALU)
-        d.line([(x0 + 1, 85), (x0 + 1, 123)], fill=ALU_LO)
+        pane(d, x0 + 2, 85, x0 + 15, 103)
+        pane(d, x0 + 2, 105, x0 + 15, 123, step=11)
+        rect(im, x0 + 2, 104, x0 + 15, 104, S_LO)                 # the transom
+        rect(im, x0 + 2, 119, x0 + 15, 119, S_DK)
+        rect(im, x0 + 8, 109, x0 + 8, 109, C_GILT)                # the hall's lamps, far inside
+        rect(im, x0, 85, x0, 123, S_LT); rect(im, x0 + 1, 85, x0 + 1, 123, S_LO)
     for x in (0, 92, 160, 252):                                   # the columns
-        d.rectangle([x, 68, x + 3, 123], fill=ALU)
-        d.line([(x, 68), (x, 123)], fill=WHITE)
-        d.line([(x + 3, 68), (x + 3, 123)], fill=ALU_LO)
-    # ---- the way in: open, the lit concourse and its gate line beyond
-    d.rectangle([96, 85, 159, 123], fill=rgb('1c2748'))
-    d.rectangle([96, 85, 159, 89], fill=SOOT)
-    d.rectangle([120, 86, 135, 88], fill=rgb('3f9a6a'))           # the way-out sign
-    d.rectangle([125, 87, 130, 87], fill=WHITE)
+        rect(im, x, 68, x + 3, 123, S_LT)
+        rect(im, x, 68, x, 123, S_HI); rect(im, x + 3, 68, x + 3, 123, S_LO)
+    # ---- the way in: open on the dark concourse and its gate line
+    rect(im, 96, 85, 159, 123, C_DARK)
+    rect(im, 96, 85, 159, 89, C_SOFFIT)
+    rect(im, 120, 86, 135, 88, H_GREEN); rect(im, 120, 86, 135, 86, H_GREEN_HI)     # the way-out sign
+    rect(im, 125, 87, 130, 87, S_HI)
     for x in range(100, 158, 8):
-        d.point((x, 93), fill=WARM); d.point((x + 1, 93), fill=WARM)
-    for x in range(101, 154, 11):                                 # ticket gates, lit
-        d.rectangle([x, 103, x + 6, 109], fill=LIT)
-        d.line([(x, 103), (x + 6, 103)], fill=WARM)
-        d.rectangle([x + 2, 105, x + 4, 106], fill=rgb('3f9a6a'))
-    d.rectangle([96, 110, 159, 114], fill=rgb('5c5f86'))
-    d.rectangle([96, 115, 159, 119], fill=rgb('8087a8'))
-    d.rectangle([96, 120, 159, 123], fill=rgb('aab0c8'))
+        rect(im, x, 93, x + 1, 93, C_GILT)
+    for x in range(101, 154, 11):                                 # ticket gates: steel, a green mark on each
+        rect(im, x, 103, x + 6, 109, S_LO)
+        rect(im, x, 103, x + 6, 103, S_LT); rect(im, x + 6, 104, x + 6, 109, S_DK)
+        rect(im, x + 2, 105, x + 4, 106, H_GREEN_HI)
+    rect(im, 96, 110, 159, 114, S_DK)                             # the floor, lighter toward the door
+    rect(im, 96, 115, 159, 119, S_LO)
+    rect(im, 96, 120, 159, 123, S_MD)
     for x0 in (96, 121, 130, 155):                                # the glass leaves, slid open
-        d.rectangle([x0, 90, x0 + 4, 123], fill=GLASS)
-        d.line([(x0 + 1, 91), (x0 + 1, 122)], fill=GLASS_HI)
-        d.line([(x0 + 4, 90), (x0 + 4, 123)], fill=ALU_DK)
-    d.rectangle([126, 85, 129, 123], fill=ALU)
-    d.line([(126, 85), (126, 123)], fill=WHITE); d.line([(129, 85), (129, 123)], fill=ALU_LO)
-    d.rectangle([0, 124, 255, 127], fill=STONE_LO)
-    d.line([(0, 124), (255, 124)], fill=STONE)
-    d.rectangle([98, 124, 157, 127], fill=rgb('e8c24a'))          # tactile paving at the doors
+        rect(im, x0, 90, x0 + 4, 123, S_GLASS[2])
+        for y in range(92, 122):
+            if (y - 92) % 12 < 8:
+                rect(im, x0 + 1 + (y - 92) % 12 // 4, y, x0 + 1 + (y - 92) % 12 // 4, y, S_GLASS[0])
+        rect(im, x0 + 4, 90, x0 + 4, 123, S_DK)
+    rect(im, 126, 85, 129, 123, S_LT)
+    rect(im, 126, 85, 126, 123, S_HI); rect(im, 129, 85, 129, 123, S_LO)
+    rect(im, 0, 124, 255, 127, S_LO)
+    rect(im, 0, 124, 255, 124, S_MD)
+    rect(im, 98, 124, 157, 127, C_GILT)                           # tactile paving at the doors
     for x in range(99, 157, 3):
-        d.point((x, 125), fill=rgb('c79f2e')); d.point((x + 1, 126), fill=rgb('fbe38a'))
-    outline(im)
+        rect(im, x, 125, x, 125, G_ROPE_LO); rect(im, x + 1, 126, x + 1, 126, C_GILT_HI)
+    hl.outline(im)
     return im
 
 
@@ -609,45 +616,65 @@ def tsuzumi_gate():
     return im
 
 
+BUS_HOUSE = ((34, 34), (33, 35), (32, 36), (31, 37), (30, 38), (30, 38), (29, 39))   # y 21 on: a thatched roof
+
+
 def bus_stop():
     im, d = canvas(2, 2)                 # 64 x 64
-    # the shelter
-    d.rectangle([1, 14, 46, 18], fill=ALU)
-    d.line([(1, 14), (46, 14)], fill=WHITE); d.line([(1, 18), (46, 18)], fill=ALU_LO)
-    d.rectangle([4, 19, 43, 29], fill=NAVY)
-    d.rectangle([5, 20, 42, 28], fill=rgb('20317a'))
-    text(d, 'BUS', 8, 21, WHITE)
-    # the little thatched farmhouse on its board: this is the Shirakawa-go bus
-    d.polygon([(34, 21), (29, 27), (39, 27)], fill=rgb('ab9272'))
-    d.line([(34, 21), (29, 27)], fill=rgb('d6c19c'))
-    d.rectangle([32, 25, 35, 27], fill=PAPER)
+    px = im.load()
+    # ---- the shelter's roof, seen from above: ribbed steel sheet in a coping, its front edge
+    rect(im, 1, 8, 46, 15, S_MD)
+    for x in range(5, 46, 6):
+        rect(im, x, 9, x, 15, S_LO); rect(im, x + 1, 9, x + 1, 14, S_LT)
+    rect(im, 1, 8, 46, 8, S_LT); rect(im, 1, 8, 1, 15, S_LT)
+    rect(im, 45, 9, 46, 15, S_LO)
+    rect(im, 1, 16, 46, 17, S_LO); rect(im, 1, 16, 46, 16, S_LT)
+    rect(im, 1, 18, 46, 18, S_DK)
+    # ---- the board under it: this is the Shirakawa-go bus, a thatched farmhouse on it
+    rect(im, 4, 19, 43, 29, S_NAVY)
+    rect(im, 5, 20, 42, 28, H_INDIGO); rect(im, 5, 20, 42, 20, S_NAVY)
+    text(d, 'BUS', 8, 21, S_HI)
+    for n, (x0, x1) in enumerate(BUS_HOUSE):
+        rect(im, x0, 21 + n, x1, 21 + n, G_ROPE_LO)
+        rect(im, x0, 21 + n, x0, 21 + n, G_ROPE)
+        rect(im, x1, 21 + n, x1, 21 + n, C_TB)
+    rect(im, 33, 25, 35, 27, S_LT)
+    # ---- posts, the glass back (dark, a glare across it), the bench
     for x in (4, 41):
-        d.rectangle([x, 30, x + 2, 60], fill=STONE_DK)
-        d.line([(x, 30), (x, 60)], fill=STONE_LO)
-    d.rectangle([7, 30, 40, 50], fill=rgb('5a78b4', 200))         # the glass back
-    d.line([(7, 30), (40, 30)], fill=GLASS_HI)
-    for x in (12, 13, 26):
-        d.line([(x, 33), (x - 5 if x > 12 else x, 46)], fill=rgb('9cc4f4', 220))
-    d.line([(23, 30), (23, 50)], fill=STONE_DK)
-    d.rectangle([9, 47, 38, 50], fill=WOOD)                       # the bench
-    d.line([(9, 47), (38, 47)], fill=rgb('d2a58c')); d.line([(9, 50), (38, 50)], fill=WOOD_LO)
+        rect(im, x, 30, x + 2, 60, S_LO)
+        rect(im, x, 30, x, 60, S_LT); rect(im, x + 2, 30, x + 2, 60, S_DK)
+    pane(d, 7, 30, 40, 44)
+    rect(im, 23, 30, 23, 44, S_DK)
+    rect(im, 7, 45, 40, 45, S_LO)
+    rect(im, 9, 46, 38, 50, C_TB)
+    rect(im, 9, 46, 38, 46, C_TB_HI); rect(im, 9, 48, 38, 48, C_TB_LO); rect(im, 9, 50, 38, 50, C_TB_DK)
     for x in (11, 35):
-        d.rectangle([x, 51, x + 1, 60], fill=STONE_DK)
-    d.rectangle([1, 61, 46, 62], fill=STONE_LO)
-    # the stop's pole: a round sign, the timetable
-    d.rectangle([54, 18, 55, 60], fill=STONE_LO); d.line([(54, 18), (54, 60)], fill=STONE)
-    d.ellipse([46, 2, 63, 19], fill=WHITE)
-    d.ellipse([47, 3, 62, 18], fill=rgb('2f6fb5'))
-    d.ellipse([49, 5, 60, 16], fill=WHITE)
-    d.rectangle([51, 8, 58, 12], fill=KAKI)                       # a bus
-    d.rectangle([52, 9, 53, 10], fill=GLASS); d.rectangle([55, 9, 57, 10], fill=GLASS)
-    d.point((52, 13), fill=INK); d.point((57, 13), fill=INK)
-    d.rectangle([49, 24, 61, 42], fill=WHITE)
-    d.rectangle([49, 24, 61, 27], fill=rgb('2f6fb5'))
+        rect(im, x, 51, x + 1, 60, S_DK)
+    rect(im, 1, 61, 46, 62, S_LO); rect(im, 1, 61, 46, 61, S_MD)
+    # ---- the stop's pole: a round sign, the timetable
+    rect(im, 53, 18, 55, 60, S_LO)
+    rect(im, 53, 18, 53, 60, S_LT); rect(im, 55, 18, 55, 60, S_DK)
+    disc(d, 54, 10, 8, S_HI)
+    disc(d, 54, 10, 7, H_INDIGO)
+    disc(d, 54, 10, 5, S_HI)
+    for y in range(3, 18):                                        # the ring and the face turn from the light
+        for x in range(47, 62):
+            if (x - 54) + (y - 10) >= 5 and px[x, y] == S_HI:
+                px[x, y] = S_LT
+            elif (x - 54) + (y - 10) < -4 and px[x, y] == H_INDIGO:
+                px[x, y] = S_GLASS[1]
+    rect(im, 50, 8, 58, 12, H_KAKI)                               # a bus
+    rect(im, 50, 8, 58, 8, H_KAKI_HI)
+    rect(im, 51, 9, 53, 10, C_DARK); rect(im, 55, 9, 57, 10, C_DARK)
+    rect(im, 51, 13, 52, 13, S_NAVY); rect(im, 56, 13, 57, 13, S_NAVY)
+    rect(im, 48, 24, 60, 42, S_HI)
+    rect(im, 59, 28, 60, 42, S_LT); rect(im, 48, 42, 60, 42, S_MD)
+    rect(im, 48, 24, 60, 27, H_INDIGO); rect(im, 48, 24, 60, 24, S_GLASS[1])
     for y in range(30, 41, 3):
-        d.line([(51, y), (59, y)], fill=STONE_LO)
-    d.rectangle([52, 59, 57, 62], fill=STONE_DK)
-    outline(im)
+        rect(im, 50, y, 57, y, S_LO)
+    rect(im, 51, 59, 57, 62, S_DK); rect(im, 51, 59, 57, 59, S_LO)
+    hl.outline(im)
+    cast(im, 52, [(8, 39)] * 8)                                   # the roof's shade on the pavement under it
     return im
 
 
@@ -1740,26 +1767,26 @@ def gold_shop():
 
 SLABS = ((0, 0, 18, 13), (19, 0, 31, 8), (19, 9, 31, 20),        # x0, y0, x1, y1: one cell of flags,
          (0, 14, 9, 31), (10, 14, 18, 20), (10, 21, 31, 31))     # no two alike, no course lines
-FLAGS = (rgb('a6a4aa'), rgb('aaa8ad'), rgb('a2a0a7'), rgb('a8a6ab'), rgb('acaaae'), rgb('a4a2a8'))
+FLAGS = (L_FLAG, L_FLAG_B, L_FLAG, L_FLAG, L_FLAG_B, L_FLAG)
 
 
 def chaya_stone(role):
     """The Chaya lane: big grey stone flags of uneven length, fitted close
-    (thin joints, almost one colour), a gutter of small setts on the sides the
-    role names."""
+    (thin joints to their south and east, a worn arris lit along their north),
+    a gutter of small setts on the sides the role names."""
     im = Image.new('RGBA', (32, 32), CLEAR)
     px = im.load()
     for i, (x0, y0, x1, y1) in enumerate(SLABS):
         for y in range(y0, y1 + 1):
             for x in range(x0, x1 + 1):
                 if x == x1 or y == y1:
-                    c = rgb('908e98')                             # the joint
+                    c = L_JOINT
                 elif y == y0 and (x + i) % 9 < 6:
-                    c = rgb('b3b1b5')                             # a worn arris
+                    c = L_ARRIS                                   # a worn arris
                 elif h3(x, y, 11) < 6:
-                    c = rgb('9c9aa2')
+                    c = L_WEAR
                 elif h3(x, y, 23) < 4:
-                    c = rgb('b1afb3')
+                    c = L_FLAG_B if FLAGS[i] == L_FLAG else L_FLAG
                 else:
                     c = FLAGS[i]
                 px[x, y] = c
@@ -1773,179 +1800,203 @@ def chaya_stone(role):
                 continue
             along = x if a <= b else y
             if m == 3:
-                c = rgb('7a7886')                                 # the gutter's shadow line
+                c = L_GUTTER                                      # the gutter's shadow line
             elif m == 0:
-                c = rgb('858290')
+                c = L_JOINT
             else:
-                c = rgb('7f7c8a') if along % 4 == 3 else (rgb('8f8c97') if (along // 4) % 2 else rgb('9a97a0'))
+                c = L_GUTTER if along % 4 == 3 else (L_JOINT if (along // 4) % 2 else L_SETT)
             px[x, y] = c
     return im
 
 
+STAIR_W = (hl.INK, G_ST_LT, G_ST, G_ST, G_ST, G_ST_LO, G_ST_DK)  # the west cheek wall's coping, x 0 on
+STAIR_E = (G_ST_LT, G_ST, G_ST, G_ST, G_ST_MD, G_ST_LO, hl.INK)  # the east one's, x 57 on
+
+
 def temple_stair():
     im, d = canvas(2, 3)                 # 64 x 96, flat: eight treads; tiles north-south
+    px = im.load()
     for y in range(96):
         t, yy = y // 12, y % 12
         for x in range(64):
-            if x < 7 or x > 56:                                   # the cheek walls, mossed
+            if x < 7 or x > 56:                                   # the cheek walls from above: copings, lichen on them
                 u = x if x < 7 else x - 57
-                c = GRAN_LO if (y + (0 if x < 7 else 5)) % 10 else GRAN_DK
-                if u == 0:
-                    c = GRAN_DK if x < 7 else GRAN
-                if u == 6:
-                    c = GRAN if x < 7 else GRAN_DK
-                if u in (1, 2, 3) and h3(x, y, 4) < 120:
-                    c = MOSS if h3(x, y, 9) < 170 else MOSS_HI
-                d.point((x, y), fill=c)
+                c = (STAIR_W if x < 7 else STAIR_E)[u]
+                if 1 <= u <= 5 and yy == (5 if x < 7 else 11):
+                    c = G_ST_LO                                   # a joint
+                elif 2 <= u <= 4 and speck(x // 2, y // 2, 4) < 34:
+                    c = G_LICHEN if (x + y) % 2 == 0 and speck(x, y, 9) < 50 else (
+                        G_LICHEN_DK if speck(x, y, 3) < 22 else G_LICHEN_LO)
+                px[x, y] = c
                 continue
             joint = (x - 7 + t * 9) % 17 == 0
             if yy == 0:
-                c = WHITE
+                c = G_ST_HI                                       # the nosing, lit
             elif yy <= 6:
-                c = GRAN_LO if joint else (GRAN_HI if yy == 1 else rgb('bcc0c4'))
-                if h3(x, y, 6) < 10:
-                    c = GRAN
+                c = G_ST_MD if joint else (G_ST_LT if yy == 1 else G_ST)
+                if speck(x, y, 6) < 5:
+                    c = G_ST_MD
             elif yy == 7:
-                c = GRAN
+                c = G_ST_MD
             elif yy < 11:
-                c = GRAN_DK if joint else GRAN_LO
+                c = G_ST_DK if joint else G_ST_LO                 # the riser, in shade
             else:
-                c = GRAN_DK
-            if x in (7, 8) and yy in (5, 6, 7) or x in (55, 56) and yy in (6, 7):
-                c = MOSS                                          # moss in the corners of the treads
-            d.point((x, y), fill=c)
-    for x, y, c in ((18, 5, MAPLE), (40, 30, GINKGO), (27, 52, MAPLE_OR), (46, 76, MAPLE), (14, 88, GINKGO)):
-        d.rectangle([x, y, x + 1, y], fill=c)
+                c = G_ST_DK
+            if x in (7, 8):                                       # the west wall's shade down the treads
+                c = G_ST_LT if yy == 0 else (G_ST_MD if yy <= 7 else G_ST_DK)
+            if x in (7, 8, 9) and yy in (5, 6, 7) and speck(x, y, 2) < 70 or x in (55, 56) and yy in (6, 7):
+                c = G_LICHEN_DK if x == 9 or yy == 7 else G_LICHEN_LO      # moss in the corners of the treads
+            px[x, y] = c
+    for x, y, c in ((18, 5, H_RED), (40, 30, G_ROPE), (27, 52, H_KAKI), (46, 76, H_RED), (14, 88, G_ROPE)):
+        rect(im, x, y, x + 1, y, c)                               # fallen leaves
     return im
-
-
-MOSSY_P = (rgb('727c6c'), rgb('545e54'), rgb('98a488'), rgb('3a423c'))     # old shingles gone grey-green
 
 
 def temple_gate():
     im, d = canvas(3, 3)                 # 96 x 96; you walk through column 1
-    wd, wd_hi, wd_lo, wd_dk = rgb('8b7566'), rgb('ab947f'), rgb('665549'), rgb('43383a')    # weathered cypress
     # ---- the board fences either side
     for x0, x1 in ((0, 20), (75, 95)):
-        d.rectangle([x0, 60, x1, 90], fill=wd_lo)
+        rect(im, x0, 60, x1, 90, T_WD_LO)
         for x in range(x0, x1 + 1, 4):
-            d.line([(x, 60), (x, 90)], fill=wd_dk)
-            d.line([(x + 1, 61), (x + 1, 90)], fill=wd)
-        d.rectangle([x0, 57, x1, 59], fill=wd_dk); d.line([(x0, 57), (x1, 57)], fill=wd)
-        d.line([(x0, 74), (x1, 74)], fill=wd_dk)
-        d.rectangle([x0, 91, x1, 95], fill=GRAN_LO); d.line([(x0, 91), (x1, 91)], fill=GRAN)
-    # ---- posts, lintel, tie beam, the leaves folded back
-    d.rectangle([16, 42, 79, 49], fill=wd)
-    d.line([(16, 42), (79, 42)], fill=wd_hi); d.rectangle([16, 48, 79, 49], fill=wd_dk)
-    d.rectangle([24, 54, 71, 56], fill=wd_lo)
+            rect(im, x, 60, x, 90, T_WD_DK)
+            rect(im, x + 1, 61, x + 1, 90, T_WD)
+        rect(im, x0, 57, x1, 59, T_WD_DK); rect(im, x0, 57, x1, 57, T_WD_HI)
+        rect(im, x0, 60, x1, 60, T_WD_DEEP)                       # the coping's shadow
+        rect(im, x0, 74, x1, 74, T_WD_DK)
+        rect(im, x0, 91, x1, 95, G_ST_LO); rect(im, x0, 91, x1, 91, G_ST)
+        for x in range(x0 + 7, x1, 12):
+            rect(im, x, 92, x, 95, T_WD_DK)
+    # ---- under the eave: the soffit in shade, bracket blocks, the lintel, the tie beam
+    rect(im, 5, 39, 90, 41, C_SOFFIT)
+    for x in (18, 32, 46, 60, 74):
+        rect(im, x, 39, x + 3, 41, T_WD_LO); rect(im, x, 39, x, 41, T_WD)
+    rect(im, 16, 42, 79, 49, T_WD)
+    rect(im, 16, 42, 79, 42, T_WD_DK)                             # the eave's shadow on it
+    rect(im, 16, 43, 79, 43, T_WD_HI); rect(im, 16, 48, 79, 49, T_WD_DK)
+    rect(im, 75, 43, 79, 49, T_WD_LO)
+    rect(im, 24, 54, 71, 56, T_WD_LO); rect(im, 24, 56, 71, 56, T_WD_DK)
+    # ---- posts on their stones, the leaves folded back
     for x0 in (21, 68):
-        d.rectangle([x0, 44, x0 + 6, 93], fill=wd)
-        d.line([(x0, 44), (x0, 93)], fill=wd_hi); d.rectangle([x0 + 5, 44, x0 + 6, 93], fill=wd_lo)
-        d.rectangle([x0 - 1, 90, x0 + 7, 95], fill=GRAN); d.line([(x0 - 1, 90), (x0 + 7, 90)], fill=GRAN_HI)
-        d.rectangle([x0 - 1, 94, x0 + 7, 95], fill=GRAN_LO)
+        rect(im, x0, 44, x0 + 6, 93, T_WD)
+        rect(im, x0, 44, x0, 93, T_WD_HI); rect(im, x0 + 5, 44, x0 + 6, 93, T_WD_LO)
+        rect(im, x0, 50, x0 + 6, 50, T_WD_DK)                     # the lintel's shadow
+        rect(im, x0 - 1, 90, x0 + 7, 95, G_ST); rect(im, x0 - 1, 90, x0 + 7, 90, G_ST_LT)
+        rect(im, x0 - 1, 94, x0 + 7, 95, G_ST_LO); rect(im, x0 + 6, 91, x0 + 7, 93, G_ST_LO)
     for x0 in (28, 63):
-        d.rectangle([x0, 57, x0 + 4, 92], fill=wd_dk)
-        d.line([(x0 + 2, 59), (x0 + 2, 91)], fill=wd_lo)
-        d.point((x0 + 3, 76), fill=GOLD)
-    for x in (18, 32, 46, 60, 74):                                # bracket blocks under the eave
-        d.rectangle([x, 39, x + 3, 41], fill=wd_lo)
-    # ---- the shingled roof, moss where the rain sits
-    roof(d, 16, 35, (16, 79), (0, 95), MOSSY_P, step=3)
+        rect(im, x0, 57, x0 + 4, 92, T_WD_DK)
+        rect(im, x0 + 2, 59, x0 + 2, 91, T_WD_LO)
+        rect(im, x0, 57, x0 + 4, 57, T_WD_DEEP)
+        rect(im, x0 + 3, 76, x0 + 3, 76, C_GILT)
+    # ---- the shingled roof, hipped, seen from above; moss where the rain sits
+    lead_hip(im, 1, 94, 12, 35, 20, 8, pal=T_MOSSY)
     for x, y in ((12, 32), (26, 24), (40, 30), (56, 20), (70, 31), (84, 33), (48, 34), (22, 34),
                  (33, 27), (62, 26), (76, 28), (18, 29), (52, 31), (8, 34), (88, 34)):
-        d.point((x, y), fill=MOSS_HI); d.point((x + 1, y), fill=MOSS); d.point((x + 1, y + 1), fill=MOSS)
+        dots(im, ((x, y), (x + 1, y)), G_LICHEN if x < 50 else G_LICHEN_LO)
+        dots(im, ((x + 1, y + 1),), G_LICHEN_LO if x < 50 else T_MOSSY[0][3])
     # ---- the temple's name board, a paper lantern on the post
-    d.rectangle([39, 43, 56, 53], fill=wd_dk)
-    d.rectangle([40, 44, 55, 52], fill=rgb('2f3d3a'))
+    rect(im, 39, 43, 56, 53, T_WD_DK)
+    rect(im, 40, 44, 55, 52, T_MOSSY[0][0]); rect(im, 40, 44, 55, 44, T_MOSSY[2][0])
     for x in (43, 48, 52):
-        d.rectangle([x, 46, x + 1, 50], fill=GOLD)
-    paper_lantern(d, 77, 50, mark=SOOT)
-    outline(im)
+        rect(im, x, 46, x + 1, 50, C_GILT)
+    lantern_h(d, 77, 50, 7, 12, H_PAPER, H_PAPER_HI, H_REED, mark=H_EAVE)
+    hl.outline(im)
+    cast(im, 58, [(34, 61)] * 4)                                  # the roof's shade on the way through
     return im
 
 
-IBUSHI_P = (rgb('6c7482'), rgb('4e5564'), rgb('98a0ac'), rgb('363b48'))     # smoked silver-grey temple tiles
-CYPRESS = (rgb('8b7566'), rgb('ab947f'), rgb('665549'), rgb('43383a'))      # weathered cypress: mid, lit, shade, deep
-
-
 def temple_hall():
-    """A Teramachi temple's main hall: a great hipped roof of smoked tiles with
-    a gabled porch over the steps, weathered timber and paper, the doors open on
-    the altar's gold, an offertory box at the head of the stone steps."""
+    """A Teramachi temple's main hall: a great hipped roof of smoked tiles seen
+    from above, a gable in its front slope and the porch's roof running out
+    over the steps; weathered timber and paper, the doors open on the altar's
+    dim gold, an offertory box at the head of the stone steps."""
     im, d = canvas(5, 4)                 # 160 x 128; the door is column 2 (x 64-95)
-    wd, wd_hi, wd_lo, wd_dk = CYPRESS
-    # ---- the hall
-    d.rectangle([10, 56, 149, 111], fill=wd_lo)
-    d.rectangle([10, 56, 149, 63], fill=wd_dk)
-    for x in range(14, 148, 8):                                   # bracket blocks under the eave
-        d.rectangle([x, 59, x + 3, 62], fill=wd); d.line([(x, 59), (x + 3, 59)], fill=wd_hi)
-    d.rectangle([12, 65, 147, 71], fill=PLASTER)
-    d.rectangle([140, 65, 147, 71], fill=PLASTER_LO); d.line([(12, 71), (147, 71)], fill=PLASTER_SH)
-    for x0, x1 in ((12, 33), (36, 57), (102, 123), (126, 147)):   # paper behind lattice
-        d.rectangle([x0 + 1, 75, x1 - 1, 103], fill=PAPER)
-        d.line([(x0 + 1, 75), (x1 - 1, 75)], fill=WHITE)
-        d.rectangle([x1 - 5, 76, x1 - 1, 103], fill=PAPER_LO)
+    px = im.load()
+    tile, tile_lit, tile_sh = T_IBUSHI[:3]
+    # ---- the hall: the eave's underside in shade, bracket blocks, a plaster frieze
+    rect(im, 10, 54, 149, 111, T_WD_LO)
+    rect(im, 6, 54, 153, 56, C_SOFFIT)
+    rect(im, 10, 57, 149, 63, T_WD_DEEP)
+    for x in range(14, 148, 8):
+        rect(im, x, 59, x + 3, 62, T_WD); rect(im, x, 59, x + 3, 59, T_WD_HI)
+    rect(im, 10, 64, 149, 64, T_WD_DK)
+    plaster(im, 12, 65, 147, 71, east=8)
+    rect(im, 10, 72, 149, 73, T_WD); rect(im, 10, 74, 149, 74, T_WD_DK)
+    for x0, x1 in ((12, 33), (36, 57), (102, 123), (126, 147)):   # paper behind lattice, the daylight across it on a slant
+        rect(im, x0 + 1, 75, x1 - 1, 103, G_PAPER)
+        for y in range(76, 104):
+            rect(im, x0 + 1, y, min(x1 - 1, x0 + 10 - (y - 76) // 3), y, G_PAPER_HI)
+            rect(im, max(x0 + 1, x1 - 2 - (y - 76) // 4), y, x1 - 1, y, G_PAPER_LO)
+        rect(im, x0 + 1, 75, x1 - 1, 75, G_PAPER_LO)              # the beam's shade
         for x in range(x0 + 4, x1 - 1, 4):
-            d.line([(x, 75), (x, 103)], fill=wd_dk)
+            rect(im, x, 75, x, 103, T_WD_LO)
         for y in range(80, 103, 5):
-            d.line([(x0 + 1, y), (x1 - 1, y)], fill=wd_dk)
-        d.rectangle([x0 + 1, 104, x1 - 1, 107], fill=wd_dk)
-    d.rectangle([142, 72, 149, 111], fill=wd_dk)
-    # ---- the open doors: the dark hall, the five-coloured curtain, the altar
-    d.rectangle([60, 72, 99, 111], fill=SOOT_LO)
-    d.rectangle([62, 74, 97, 111], fill=rgb('2a2228'))
-    d.rectangle([71, 85, 88, 101], fill=LEAF_DK)
-    d.rectangle([73, 87, 86, 99], fill=LEAF_LO)
-    d.ellipse([76, 88, 83, 96], fill=LEAF); d.point((78, 90), fill=LEAF_HI); d.point((79, 90), fill=LEAF_HI)
-    d.rectangle([77, 96, 82, 98], fill=LEAF)
+            rect(im, x0 + 1, y, x1 - 1, y, T_WD_LO)
+        rect(im, x0 + 1, 104, x1 - 1, 107, T_WD_DK)
+    rect(im, 142, 72, 149, 111, T_WD_DK)
+    # ---- the open doors: the dark hall, the five-coloured curtain, the altar in dim gold
+    rect(im, 60, 72, 99, 111, C_SOFFIT)
+    rect(im, 62, 74, 97, 111, C_DARK)
+    rect(im, 71, 85, 88, 101, G_ROPE_LO)
+    rect(im, 73, 87, 86, 99, C_SOFFIT)
+    for n, (x0, x1) in enumerate(((78, 81), (77, 82), (76, 83), (76, 83), (77, 82), (78, 81), (77, 82), (76, 83), (75, 84), (75, 84))):
+        rect(im, x0, 88 + n, x1, 88 + n, C_GILT)                  # the Buddha, seated
+        rect(im, x1, 88 + n, x1, 88 + n, G_ROPE_LO)
+    rect(im, 78, 89, 79, 89, G_PAPER_HI)
+    rect(im, 73, 98, 86, 99, G_ROPE_LO); rect(im, 73, 98, 86, 98, C_GILT)
     for x in (67, 92):                                            # a candle either side
-        d.line([(x, 95), (x, 101)], fill=PAPER); d.point((x, 93), fill=WARM); d.point((x, 94), fill=AMBER)
-    for i, c in enumerate((rgb('6a4a8a'), PAPER, RED, LEAF, rgb('4f8a5a'))):
-        d.rectangle([62 + i * 7, 74, 68 + i * 7, 79], fill=c)
-    d.rectangle([97, 74, 97, 79], fill=rgb('6a4a8a'))
-    d.line([(62, 80), (97, 80)], fill=SOOT_LO)
+        rect(im, x, 95, x, 101, G_PAPER); rect(im, x, 94, x, 94, C_GILT); rect(im, x, 93, x, 93, G_PAPER_HI)
+    for i, c in enumerate((rgb('8f72b6'), G_PAPER, H_RED, C_GILT, H_GREEN)):
+        rect(im, 62 + i * 7, 74, 68 + i * 7, 79, c)
+    rect(im, 97, 74, 97, 79, rgb('8f72b6'))
+    rect(im, 62, 80, 97, 80, C_SOFFIT)
     for x0 in (62, 93):                                           # the leaves folded back
-        d.rectangle([x0, 81, x0 + 4, 111], fill=wd_dk); d.line([(x0 + 2, 83), (x0 + 2, 110)], fill=wd_lo)
+        rect(im, x0, 81, x0 + 4, 111, T_WD_DK); rect(im, x0 + 2, 83, x0 + 2, 110, T_WD_LO)
     for x in (10, 34, 58, 100, 124, 148):                         # the posts
-        d.rectangle([x, 60, x + 1, 111], fill=wd); d.line([(x, 60), (x, 111)], fill=wd_hi)
+        rect(im, x, 60, x + 1, 111, T_WD); rect(im, x, 60, x, 111, T_WD_HI)
     # ---- the veranda, its rail, the stone it stands on
-    d.line([(4, 99), (58, 99)], fill=wd); d.line([(101, 99), (155, 99)], fill=wd)
+    rect(im, 4, 99, 58, 99, T_WD); rect(im, 101, 99, 155, 99, T_WD)
     for x in list(range(4, 59, 9)) + list(range(101, 156, 9)):
-        d.line([(x, 99), (x, 107)], fill=wd)
-    d.rectangle([4, 108, 155, 112], fill=wd); d.line([(4, 108), (155, 108)], fill=wd_hi)
-    d.rectangle([4, 113, 155, 115], fill=wd_dk)
-    d.rectangle([6, 116, 153, 123], fill=GRAN_LO)
+        rect(im, x, 99, x, 107, T_WD)
+    rect(im, 4, 108, 155, 112, T_WD); rect(im, 4, 108, 155, 108, T_WD_HI)
+    rect(im, 4, 113, 155, 115, T_WD_DK)
+    rect(im, 6, 116, 153, 123, G_ST_LO)
     for x in (8, 32, 56, 98, 122, 146):
-        d.rectangle([x, 116, x + 5, 123], fill=GRAN); d.line([(x, 116), (x + 5, 116)], fill=GRAN_HI)
-    d.rectangle([4, 124, 155, 127], fill=GRAN); d.line([(4, 124), (155, 124)], fill=GRAN_HI)
-    d.line([(4, 127), (155, 127)], fill=GRAN_DK)
+        rect(im, x, 116, x + 5, 123, G_ST_MD); rect(im, x, 116, x + 5, 116, G_ST_LT)
+    rect(im, 4, 124, 155, 127, G_ST_MD); rect(im, 4, 124, 155, 124, G_ST_LT)
+    rect(im, 4, 127, 155, 127, G_ST_LO)
     for i, y in enumerate((110, 116, 122)):                       # the steps
         w = 2 * i
-        d.rectangle([60 - w, y, 99 + w, y + 5], fill=rgb('c2c6ca'))
-        d.line([(60 - w, y), (99 + w, y)], fill=WHITE); d.rectangle([60 - w, y + 4, 99 + w, y + 5], fill=GRAN_LO)
-    d.rectangle([69, 101, 90, 110], fill=wd)                      # the offertory box
-    d.line([(69, 101), (90, 101)], fill=wd_hi)
+        rect(im, 60 - w, y, 99 + w, y + 5, G_ST)
+        rect(im, 60 - w, y, 99 + w, y, G_ST_HI); rect(im, 60 - w, y + 4, 99 + w, y + 5, G_ST_LO)
+        rect(im, 98 + w, y + 1, 99 + w, y + 3, G_ST_MD)
+    rect(im, 69, 101, 90, 110, T_WD)                              # the offertory box
+    rect(im, 69, 101, 90, 101, T_WD_HI)
     for x in range(71, 90, 3):
-        d.line([(x, 102), (x, 105)], fill=SOOT_LO)
-    d.rectangle([69, 107, 90, 110], fill=wd_lo)
-    # ---- the roof, the porch's gable breaking its eave
-    roof(d, 14, 51, (40, 119), (0, 159), IBUSHI_P, p=1.6)
-    d.polygon([(79, 36), (80, 36), (108, 56), (51, 56)], fill=IBUSHI_P[1])
-    d.line([(79, 36), (51, 56)], fill=IBUSHI_P[2]); d.line([(79, 37), (53, 56)], fill=IBUSHI_P[0])
-    d.line([(80, 36), (108, 56)], fill=IBUSHI_P[3])
-    d.polygon([(79, 42), (80, 42), (98, 56), (61, 56)], fill=PLASTER)
-    d.line([(79, 43), (63, 56)], fill=PLASTER_SH)
-    d.line([(79, 44), (79, 56)], fill=wd_lo); d.line([(80, 44), (80, 56)], fill=wd_dk)
-    d.line([(68, 51), (91, 51)], fill=wd_lo)
-    d.rectangle([49, 57, 110, 59], fill=IBUSHI_P[1]); d.line([(49, 59), (110, 59)], fill=IBUSHI_P[3])
-    for x in range(51, 110, 4):
-        d.point((x, 58), fill=IBUSHI_P[2])
+        rect(im, x, 102, x, 105, C_SOFFIT)
+    rect(im, 69, 107, 90, 110, T_WD_LO)
+    # ---- the roof, hipped, seen from above; a plaster gable in its front slope
+    lead_hip(im, 1, 158, 14, 50, 42, 12, pal=T_IBUSHI)
+    for i in range(19):
+        y, w = 32 + i, i * 3 // 2 + 2
+        rect(im, 80 - w, y, 79 + w, y, tile[0] if i < 3 else C_PL)
+        rect(im, 80 - w, y, 82 - w, y, tile_lit[2])               # the verges: the west lit, the east in shade
+        rect(im, 77 + w, y, 79 + w, y, tile_sh[0])
+        if i >= 3:
+            rect(im, 83 - w, y, 83 - w, y, C_PL_SH)
+            rect(im, 80, y, 76 + w, y, C_PL_LO)
+    rect(im, 79, 37, 80, 50, T_WD_DK)                             # its king post and tie
+    rect(im, 68, 45, 91, 45, T_WD_DK)
+    # ---- the porch's roof, running out over the steps below the eave
+    for y in range(51, 60):
+        for x in range(49, 111):
+            c = roof_tile(x, y - 51, tile)
+            px[x, y] = tile_lit[2] if x < 51 else (tile_sh[0] if x > 108 else c)
+    rect(im, 49, 60, 110, 60, tile[2]); rect(im, 49, 61, 110, 61, T_IBUSHI[5]); rect(im, 49, 62, 110, 62, T_IBUSHI[6])
     for x0 in (55, 102):                                          # the porch's posts
-        d.rectangle([x0, 60, x0 + 2, 109], fill=wd)
-        d.line([(x0, 60), (x0, 109)], fill=wd_hi); d.line([(x0 + 2, 60), (x0 + 2, 109)], fill=wd_lo)
-    for x, y in ((14, 46), (30, 34), (48, 44), (112, 30), (128, 44), (144, 48), (96, 24), (60, 22)):
-        d.point((x, y), fill=MOSS_HI); d.point((x + 1, y), fill=MOSS)
-    outline(im)
+        rect(im, x0, 63, x0 + 2, 109, T_WD)
+        rect(im, x0, 63, x0, 109, T_WD_HI); rect(im, x0 + 2, 63, x0 + 2, 109, T_WD_LO)
+        rect(im, x0, 63, x0 + 2, 63, T_WD_DK)
+    hl.outline(im)
     return im
 
 
@@ -2624,10 +2675,10 @@ PIECES = [
     ('kanazawa-station-dome_0_0', station_dome, (8, 4), 'Station front', dict(
         door=[[3, 3], [4, 3]], solid=rows(8, 2, 3),
         lit=[[3.5, 3.3, WARM_HEX], [4.5, 3.3, WARM_HEX]]),
-     "Kanazawa Station's east front: the Motenashi dome as a low, wide shell of glass on a diamond grid of "
-     'aluminium in a heavy rim, a ring beam, and under it a plain glazed concourse: a louvred band with a '
-     'dark KANAZAWA board, a thin canopy, tall panes between slim mullions, and an open entrance two cells '
-     'wide (the lit hall and its ticket gates inside, tactile paving at the sill). Rows 0-1 are the shell.'),
+     "Kanazawa Station's east front: the Motenashi dome as a low, wide shell of dark glass under a slanted glare "
+     'on a diamond grid of steel in a heavy rim, a ring beam, and under it a plain glazed concourse: a '
+     'louvred band with a dark KANAZAWA board, a thin canopy, tall panes between slim mullions, and an open '
+     'entrance two cells wide (the dim hall and its ticket gates inside, tactile paving at the sill). Rows 0-1 are the shell.'),
     ('kanazawa-tsuzumi-gate_0_0', tsuzumi_gate, (6, 5), 'Station front', dict(
         solid=[[1, 4], [4, 4]], walk=[[0, 4], [2, 4], [3, 4], [5, 4]]),
      'The Tsuzumi-mon drum gate: two drum pillars of crossing red-brown timbers, narrow at the waist, on '
@@ -2637,7 +2688,7 @@ PIECES = [
      "south of the dome's bottom row, so its roof clears the doors and the KANAZAWA board."),
     ('kanazawa-bus-stop_0_0', bus_stop, (2, 2), 'Station front', dict(
         solid=rows(2, 1, 1)),
-     'The Shirakawa-go bus stop: a glass shelter with a bench and a blue BUS board carrying a little thatched '
+     'The Shirakawa-go bus stop: a glass shelter under a ribbed steel roof seen from above, with a bench and a blue BUS board carrying a little thatched '
      'farmhouse, and a pole with a round blue bus sign and a timetable. Bump it from the row below.'),
     ('kanazawa-castle-gate_0_0', castle_gate, (4, 4), 'Kanazawa Castle', dict(
         solid=[[0, 3], [3, 3]], walk=[[1, 3], [2, 3]]),
@@ -2739,17 +2790,17 @@ PIECES = [
      'soft-serve cone wrapped in gold leaf.'),
     ('teramachi-stair_0_0', temple_stair, (2, 3), 'Higashi Chaya (the temple hill behind)', dict(
         walk=rows(2, 0, 2), layer='flat'),
-     'The temple hill\'s stone stair, flat and walked ON: eight granite treads between mossed cheek walls, '
+     'The temple hill\'s stone stair, flat and walked ON: eight granite treads between lichened copings, '
      'fallen leaves. Tiles north-south (stack it for a longer climb).'),
     ('teramachi-gate_0_0', temple_gate, (3, 3), 'Higashi Chaya (the temple hill behind)', dict(
         solid=[[0, 2], [2, 2]], walk=[[1, 2]]),
-     'A small temple gate in weathered cypress: a mossed grey-green shingle roof, a name board in gold on '
+     'A small temple gate in weathered cypress: a mossed grey-green shingle hip roof seen from above, a name board in gold on '
      'green, the leaves folded back, board fences either side, a paper lantern. Walk through the middle cell.'),
     ('teramachi-hall_0_0', temple_hall, (5, 4), 'Higashi Chaya (the temple hill behind)', dict(
         door=[[2, 3]], solid=rows(5, 2, 3), lit=[[2.5, 2.9, WARM_HEX]]),
      "A Teramachi temple's main hall (in place of the generic blue shrine): a great hipped roof of smoked "
-     'silver-grey tiles with a plastered porch gable over the steps, weathered timber, paper behind lattice, '
-     'the doors open on a dark hall with a five-coloured curtain and the altar\'s gold, a railed veranda, '
+     'silver-grey tiles seen from above, a plaster gable in its front slope and a porch roof over the steps, weathered timber, paper behind lattice, '
+     'the doors open on a dark hall with a five-coloured curtain and the altar\'s dim gold, a railed veranda, '
      'stone steps with an offertory box at their head. The door is the middle cell.'),
     ('chaya-phono-museum_0_0', phono_museum, (3, 4), 'Higashi Chaya', dict(
         door=[[1, 3]], solid=rows(3, 2, 3), lit=[[0.55, 3.2, WARM_HEX]]),
@@ -2839,7 +2890,7 @@ FAMILIES = [
      'A garden path: pale raked gravel between lines of grey edging stones, moss (garden-moss) outside them. '
      'Opaque; lay it on garden-moss.'),
     ('chaya-stone-autotile', chaya_stone, 'Higashi Chaya',
-     'The stone-flagged lane: big grey flags of uneven length fitted close (thin joints, nearly one colour, '
+     'The stone-flagged lane: big grey flags of uneven length fitted close (thin joints, a worn arris, '
      "no courses), a gutter of small setts along the sides the role names. In place of flat-grey-brick."),
 ]
 SPRITES = {key: fn for key, fn, *_ in PIECES}
