@@ -249,8 +249,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         const sky = read('plane-sky'), px = (x, y) => [0, 1, 2].map((j) => sky.data[(y * sky.width + x) * 4 + j]);
         assert.deepStrictEqual([sky.width, sky.height], [1280, A.SKY_H * 2]);
         let matched = 0;
-        for (const f of [0, 0.2, 0.45, 0.62, 0.8]) {
-            const x = Math.round(f * 639), at = plain(A.skyAt(x / 639));
+        for (const { f } of A.SKY) {
+            const x = Math.round(f * 639), at = plain(A.skyAt(f));
             assert.deepStrictEqual(px(x * 2, 0), rgb(at.bands[0]), `the top of the sky at ${f}`);
             for (let y = A.SKY_HORIZON; y < A.SKY_H; y++) {
                 if ((x * 7 + y * 13) % 23 === 0) continue;   // a glint on the water
@@ -566,6 +566,86 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
             assert.ok(SIZES[name].get('2c2d51') && SIZES[name].get('4b6396'), `${name} has no dark glass`);
         }
         assert.ok(SIZES['sfb-oval-lamp-post'].get('c6a663'), 'the light tower has no dim gold lamps');
+    });
+
+    test('San Franbourne: the airport kit and the flight pictures are in the house look (#332)', () => {
+        const png = require(path.join(GV2, 'tools', 'png'));
+        const read = (key) => png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', key + '.png')));
+        const hex = (im, i) => [0, 1, 2].map((k) => im.data[i + k].toString(16).padStart(2, '0')).join('');
+        const SIZES = {
+            'airport-wall': [64, 128], 'airport-window': [128, 128], 'airport-gate': [128, 128], 'airport-board': [128, 128],
+            'airport-seats': [192, 64], 'airport-security': [64, 128], 'airport-xray': [192, 128], 'airport-checkin': [192, 128],
+            'airport-bar': [320, 192], 'airport-trolley': [64, 64], 'airport-carpet': [64, 64],
+        };
+        // every one of these is a colour of the art-source/GuttyKreum sheets; the pictures add the hours of the sky
+        const SHEET = new Set(('172459 1b1e2a 2a2636 2a3151 2c2d51 314b8e 395050 3c3a4c 3c3f79 425faa 47485d 4b6396 '
+            + '50577a 506b6b 556a96 575f79 588cc6 594b45 5b283b 656e92 6c8e7f 7db9fa 7f513b 8085b1 83374f 83af6f 848295 '
+            + '86624f 8a3a22 904a37 93c297 a4b0b5 a68777 a7843b aa4d31 bb8971 bcc7cc be9e8c c6a663 d16b56 d7b6ab dae2e4 '
+            + 'e4cecc f3d890 fafcfd').split(' '));
+        const SKY = new Set(('121832 171831 232449 2e2f54 3c396d 539ad7 554e62 595a85 5a86de 5c527d 8e7366 8ec2fa '
+            + '8f72b6 acd4ff b4e3f3 bb6479 bbe9ff e77f6a e78d7b f6a583 f7ad8d ffe2e0').split(' '));
+        const meta = realConfig().spriteMetadata;
+        for (const [name, [w, h]] of Object.entries(SIZES)) {
+            const key = `${name}_0_0`, im = read(key);
+            assert.deepStrictEqual([im.width, im.height], [w, h], `${key} changed size`);
+            assert.ok(meta[key], `${key} has no spriteMetadata`);
+            const opaque = new Map();
+            for (let i = 0; i < im.data.length; i += 4) {
+                const a = im.data[i + 3];
+                if (!a) continue;
+                const c = hex(im, i);
+                assert.ok(SHEET.has(c), `${key}: ${c} is not a sheet colour`);
+                if (a !== 255) assert.ok(c === '2a3151' && a === 90, `${key}: ${c} at alpha ${a}`);
+                else opaque.set(c, (opaque.get(c) || 0) + 1);
+            }
+            assert.ok(opaque.size <= 24, `${key} has ${opaque.size} colours`);
+            SIZES[name] = opaque;
+        }
+        // the glass is dark, with a glare; the lamps and the lettering are the pack's dim gold, unlit
+        assert.ok(SIZES['airport-window'].get('2c2d51') >= 2500 && SIZES['airport-window'].get('4b6396') >= 500, 'the window is not dark glass');
+        assert.ok(SIZES['airport-bar'].get('2c2d51') >= 2500 && SIZES['airport-bar'].get('4b6396') >= 200, "the pub's mirror is not dark glass");
+        for (const name of ['airport-gate', 'airport-xray', 'airport-checkin']) {
+            assert.ok(SIZES[name].get('2c2d51') && SIZES[name].get('4b6396'), `${name} has no dark glass`);
+        }
+        for (const name of ['airport-gate', 'airport-board', 'airport-bar']) assert.ok(SIZES[name].get('c6a663'), `${name} has no unlit gold`);
+        // the standing furniture has the pack's navy silhouette, not the ink of the sfb- sprites
+        for (const name of ['airport-seats', 'airport-security', 'airport-xray', 'airport-checkin', 'airport-bar', 'airport-trolley']) {
+            assert.ok(SIZES[name].get('172459') && !SIZES[name].has('0a1627'), `${name} is not outlined in 172459`);
+        }
+        // the cabin: holes and wall, nothing half-clear; the post down every window filled by hand
+        const cabin = read('plane-interior');
+        assert.deepStrictEqual([cabin.width, cabin.height], [728, 240]);
+        for (let i = 0; i < cabin.data.length; i += 4) {
+            const a = cabin.data[i + 3];
+            assert.ok(a === 0 || a === 255, `plane-interior: alpha ${a}`);
+            if (a) assert.ok(SHEET.has(hex(cabin, i)) || SKY.has(hex(cabin, i)), `plane-interior: ${hex(cabin, i)} is not a sheet colour`);
+        }
+        const at = (im, x, y) => (y * im.width + x) * 4;
+        assert.strictEqual(cabin.data[at(cabin, 0, 0) + 3], 0, 'the cabin\'s corner is cut');
+        assert.strictEqual(hex(cabin, at(cabin, 10, 0)), '172459', 'the cabin\'s rim');
+        for (const x of plain(A.windows())) {
+            for (let y = 19; y <= 43; y++) {
+                const i = at(cabin, 2 * x, 2 * y);
+                assert.ok(cabin.data[i + 3] === 255 && hex(cabin, i) === 'a4b0b5', `the post of the window at ${x}, row ${y}`);
+            }
+        }
+        // the sky: opaque, sheet colours, and every stop of AirTravel.SKY is in it
+        const sky = read('plane-sky'), seen = new Set();
+        assert.deepStrictEqual([sky.width, sky.height], [1280, 88]);
+        for (let i = 0; i < sky.data.length; i += 4) {
+            assert.strictEqual(sky.data[i + 3], 255, 'plane-sky is not opaque');
+            const c = hex(sky, i);
+            assert.ok(SHEET.has(c) || SKY.has(c), `plane-sky: ${c} is not a sheet colour`);
+            seen.add(c);
+        }
+        const toHex = (v) => v.map((n) => n.toString(16).padStart(2, '0')).join('');
+        for (const stop of A.SKY) {
+            for (const k of ['top', 'horizon', 'sea']) {
+                const c = toHex(stop[k]);
+                assert.ok(SHEET.has(c) || SKY.has(c), `AirTravel.SKY ${stop.f} ${k} ${c} is not a sheet colour`);
+                assert.ok(seen.has(c), `plane-sky has no ${c} (${stop.f} ${k})`);
+            }
+        }
     });
 
     test('san franbourne art: a rerun of generate_sanfranbourne_art.py leaves the committed PNGs byte for byte (#390)', () => {

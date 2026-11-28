@@ -1081,7 +1081,9 @@ and the blog pipeline never offers it (`"blog": false` on the room, see `blog-pi
   The transport, sports, terrain and creature sprites (cable car, tram, rail, oval,
   goalposts, light towers, fog, terminal, pier, sea lions, palm, rock and the leaners) are in the house look
   (#328: `generate_sendai_art`'s `foliage` and `pane`; roofs from above, dark glass, unlit gold lamps), and
-  the oval, pier, rail and fog are drawn flat on purpose.
+  the oval, pier, rail and fog are drawn flat on purpose. The airport kit and the two flight pictures are in
+  the house look (#332: a `172459` silhouette, `pane` glass, screens off, unlit gold; the wall and the carpet
+  flat on purpose; `plane-sky` six flat hours).
 - **Houses are sealed** (`generate_houses.py` has not been run for this town's houses), and there are no
   rubbish bins. The glass tower's pair of doors (47,27) and (48,27) open into `LobbySanFranbourne1` (see Tower
   lobbies; `generate_houses.py --lobbies SanFranbourne`, kept through a rebuild of the town).

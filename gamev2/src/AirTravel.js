@@ -335,14 +335,14 @@ AirTravel.WINDOW_STEP = 26;
 AirTravel.SKY_H = 44;
 AirTravel.SKY_HORIZON = 31;
 AirTravel.SKY_BANDS = 6;
-/** The day outside, bright day to night: at time `f`, the colour at the top of the sky, at the horizon, and of the sea. */
+/** The day outside, bright day to night: at time `f`, the colour at the top of the sky, at the horizon, and of the sea (GuttyKreum sheet colours, #332). */
 AirTravel.SKY = [
-    { f: 0.00, top: [86, 150, 232], horizon: [170, 214, 250], sea: [58, 104, 176] },
-    { f: 0.45, top: [92, 150, 226], horizon: [190, 220, 246], sea: [60, 100, 168] },
-    { f: 0.62, top: [110, 120, 190], horizon: [250, 190, 120], sea: [86, 86, 140] },
-    { f: 0.74, top: [96, 70, 140], horizon: [248, 140, 80], sea: [90, 60, 100] },
-    { f: 0.88, top: [40, 36, 90], horizon: [150, 80, 110], sea: [40, 36, 80] },
-    { f: 1.00, top: [16, 18, 48], horizon: [50, 44, 96], sea: [18, 20, 52] },
+    { f: 0.00, top: [90, 134, 222], horizon: [172, 212, 255], sea: [66, 95, 170] },
+    { f: 0.45, top: [83, 154, 215], horizon: [180, 227, 243], sea: [66, 95, 170] },
+    { f: 0.62, top: [128, 133, 177], horizon: [247, 173, 141], sea: [89, 90, 133] },
+    { f: 0.74, top: [92, 82, 125], horizon: [231, 127, 106], sea: [85, 78, 98] },
+    { f: 0.88, top: [44, 45, 81], horizon: [131, 55, 79], sea: [35, 36, 73] },
+    { f: 1.00, top: [18, 24, 50], horizon: [46, 47, 84], sea: [18, 24, 50] },
 ];
 /** How many clouds are in the air, and how far past each end of the cabin one goes before it comes round. */
 AirTravel.CLOUDS = 7;

@@ -148,7 +148,7 @@ by air**. Config `airports` is the registry, written by `tools/generate_airports
   `AirTravel.skyTime(progress, dir)` runs `f` from day to night flying out and back again flying home; a few
   small clouds drift past window after window, each at its own speed (`AirTravel.clouds`), and the same few
   stars stand in every window at night. The colours are the stops `plane-sky.png` was painted from (`AirTravel.SKY`;
-  a unit test holds them to the picture, which stays registered but is no longer drawn). They are plain shapes, not
+  sheet colours, which the picture paints as one flat panel each, #332; a unit test holds them to the picture, which stays registered but is no longer drawn). They are plain shapes, not
   a Graphics: `UIScale` measures what a Graphics draws and would squeeze the picture on a phone. The player is in
   a window seat. On a phone it
   is magnified as the train ride is (`TrainTravel.cutsceneScale`, #201). The picture tells `UIScale` it is a

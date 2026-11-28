@@ -19,6 +19,10 @@ look: GuttyKreum", #328): sheet colours only, roofs seen from above, dark glass
 and the palm's fronds by generate_sendai_art's `pane` and `foliage`, lamps unlit
 in dim gold. The oval, the pier, the rail and the fog are flat on purpose.
 
+The airport kit and the two flight pictures (#332) are in the house look: sheet
+colours, a 172459 silhouette, dark glass, unlit gold; the wall and the carpet are
+flat on purpose; plane-sky is the six hours of AirTravel.SKY as flat panels.
+
 The city (tools/generate_sanfranbourne.py places them):
   sfb-clocks-station_0_0   12x7  the yellow station with the copper dome and the
                                  row of clocks over its door ("under the clocks")
@@ -76,23 +80,10 @@ import os
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
-from generate_hokkaido import (rgb, canvas, outline, CLEAR, INK, NAVY,
-                               RED, RED_HI, RED_LO, RED_DK, CREAM, CREAM_LO, CREAM_DK, WHITE,
-                               GLASS, GLASS_HI, GLASS_DK, WOOD, WOOD_LO, WOOD_DK,
-                               STONE, STONE_LO, STONE_DK, GREEN, GREEN_LO, GREEN_HI, GOLD, AMBER)
+from generate_hokkaido import rgb, canvas, outline, CLEAR, INK, NAVY
 from generate_sendai_art import foliage, pane, speck, ground_shade, P_SHADE, LEAF as P_LEAF
 
 C = 32
-MUSTARD = rgb('e0b040')
-MAROON = rgb('8a3a34')
-LEAF, LEAF_HI, LEAF_LO = rgb('678e57'), rgb('89af78'), rgb('395050')
-TURF, TURF_HI = rgb('6f9a55'), rgb('82ad63')
-COPPER, COPPER_HI, COPPER_LO = rgb('5fa58a'), rgb('8fd0b0'), rgb('3c7462')
-TRAM, TRAM_LO = rgb('3f7a4c'), rgb('2a5637')
-BROWN, BROWN_HI, BROWN_LO = rgb('8a6a48'), rgb('a88560'), rgb('64492f')
-SKIN = rgb('e8b898')
-CARPET, CARPET_LO = rgb('46587e'), rgb('3c4c70')
-LED = rgb('ffaa28')
 
 _font = None
 
@@ -109,15 +100,6 @@ def label(d, cx, y, s, fill):
     d.fontmode = '1'
     l, t, r, _ = d.textbbox((0, 0), s, font=font())
     d.text((cx - (r - l) // 2 - l, y - t), s, font=font(), fill=fill)
-
-
-def box(d, x0, y0, x1, y1, fill, hi=None, lo=None):
-    """A filled block with a lit top/left edge and a shaded bottom/right one."""
-    d.rectangle([x0, y0, x1, y1], fill=fill)
-    if hi:
-        d.line([(x0, y0), (x1, y0)], fill=hi); d.line([(x0, y0), (x0, y1)], fill=hi)
-    if lo:
-        d.line([(x0, y1), (x1, y1)], fill=lo); d.line([(x1, y0), (x1, y1)], fill=lo)
 
 
 # ------------------------------------------------------------------------------ the city
@@ -1194,9 +1176,6 @@ def sea_lions():
     return im
 
 
-WOOD_HI = rgb('d2a58c')
-
-
 # ---- the leaners: street colour on the pavements (tools/generate_sanfranbourne.py LEANERS) ----
 # Each is a person in the cast's proportions (a big head, a small body, the same
 # inked edge) standing folded double at the waist: legs straight, the back a hump
@@ -1364,198 +1343,296 @@ def rock():
     return im
 
 
-# ------------------------------------------------------------------------------ the airports
+# ------------------------------------------------------------------------------ the airports (#332)
+# The terminal kit and the two flight pictures, in the house look: GuttyKreum sheet
+# colours only, the pack's navy 172459 for the silhouette, light from the upper
+# left, dark glass with a slanted glare, lamps and lettering in the pack's unlit
+# gold, a signal that is on in its green. Rectangles, points and integer maths only
+# (plane_icon and label apart).
+A_S2 = rgb('bcc7cc')                                         # the steel between P_W1 and P_S2
+A_WALL, A_WALL_LO = P_CREAM, P_SKIN_LO                       # e4cecc, d7b6ab
+A_SKY_HI, A_SKY = rgb('7db9fa'), rgb('588cc6')
+A_PANEL, A_PANEL_HI = rgb('1b1e2a'), rgb('3c3a4c')           # a screen that is off; its rules
+A_GO, A_GO_HI = P_G1, P_G_HI                                 # 83af6f, 93c297
+A_CASE_HI, A_CASE, A_CASE_LO = rgb('93c297'), rgb('6c8e7f'), rgb('506b6b')
+A_SEAT_HI, A_SEAT, A_SEAT_LO = rgb('aa4d31'), rgb('904a37'), rgb('5b283b')
+A_RUG_HI, A_RUG, A_RUG_LO = rgb('556a96'), rgb('50577a'), rgb('3c3f79')
+A_JET_HI, A_JET, A_JET_LO, A_FIN = rgb('8085b1'), rgb('656e92'), rgb('50577a'), rgb('83374f')
+A_TIMBER = rgb('7f513b')
+
+
+def lit(d, x0, y0, x1, y1, base, hi, lo):
+    """A face lit from the upper left: top row and left column hi, bottom row and right column lo."""
+    R(d, x0, y0, x1, y1, base)
+    R(d, x0, y0, x1, y0, hi); R(d, x0, y0, x0, y1, hi)
+    R(d, x0, y1, x1, y1, lo); R(d, x1, y0, x1, y1, lo)
+
+
+def air_wall(d, w):
+    """The terminal's back wall across a tile w wide: a cornice and the row of shadow
+    under it, cream panels a cell wide and two high, a skirting."""
+    R(d, 0, 0, w - 1, 63, A_WALL)
+    R(d, 0, 0, w - 1, 0, P_W1); R(d, 0, 1, w - 1, 3, P_S2); R(d, 0, 4, w - 1, 4, P_S3)
+    R(d, 0, 5, w - 1, 5, A_WALL_LO)
+    R(d, 0, 30, w - 1, 30, A_WALL_LO); R(d, 0, 31, w - 1, 31, P_W)
+    for x in range(0, w, 32):
+        R(d, x, 6, x, 29, P_W); R(d, x, 32, x, 55, P_W)
+        R(d, x + 31, 6, x + 31, 30, A_WALL_LO); R(d, x + 31, 32, x + 31, 55, A_WALL_LO)
+    R(d, 0, 55, w - 1, 55, A_WALL_LO)
+    R(d, 0, 56, w - 1, 56, P_S2); R(d, 0, 57, w - 1, 62, P_S3); R(d, 0, 63, w - 1, 63, P_S4)
+
+
 def airport_wall():
     im, d = canvas(1, 2)                 # 32 x 64
-    d.rectangle([0, 0, 31, 63], fill=CREAM)
-    d.rectangle([0, 0, 31, 5], fill=STONE); d.line([(0, 6), (31, 6)], fill=STONE_LO)
-    d.line([(0, 0), (0, 63)], fill=WHITE); d.line([(31, 7), (31, 55)], fill=CREAM_LO)
-    d.rectangle([0, 56, 31, 63], fill=STONE_LO); d.line([(0, 56), (31, 56)], fill=STONE_DK)
+    air_wall(d, 32)
     return im
 
 
+def behind_glass(im, x0, y0, x1, y1, c):
+    """Paint c where the glass is its plain dark: the glare and the shaded head stay in front."""
+    px = im.load()
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if px[x, y] == P_GLASS:
+                px[x, y] = c
+
+
 def airport_window():
-    im, d = canvas(2, 2)                 # 64 x 64: the apron through the glass
-    d.rectangle([0, 0, 63, 63], fill=CREAM)
-    d.rectangle([0, 0, 63, 5], fill=STONE); d.line([(0, 6), (63, 6)], fill=STONE_LO)
-    d.rectangle([0, 56, 63, 63], fill=STONE_LO); d.line([(0, 56), (63, 56)], fill=STONE_DK)
-    d.rectangle([3, 10, 60, 52], fill=STONE_DK)
-    for y in range(11, 52):
-        t = (y - 11) / 40.0
-        d.line([(4, y), (59, y)], fill=(int(120 + 70 * t), int(180 + 40 * t), 250))
-    d.rectangle([4, 44, 59, 51], fill=STONE_LO)                          # the tarmac
-    d.line([(4, 47), (59, 47)], fill=AMBER)
-    # a parked airliner's tail and rear fuselage
-    d.polygon([(4, 36), (40, 32), (56, 36), (40, 41), (4, 41)], fill=WHITE)
-    d.polygon([(8, 34), (4, 16), (14, 16), (24, 33)], fill=RED)
-    d.line([(4, 41), (40, 41)], fill=STONE)
-    for x in range(22, 50, 5):
-        d.point((x, 36), fill=GLASS_DK)
-    d.line([(31, 10), (31, 52)], fill=STONE_DK)
-    d.line([(4, 11), (59, 11)], fill=WHITE)
+    im, d = canvas(2, 2)                 # 64 x 64: the apron at night through the glass
+    air_wall(d, 64)
+    R(d, 3, 10, 60, 52, P_S5)
+    lit(d, 4, 11, 59, 51, P_S2, P_W, P_S3)
+    R(d, 4, 12, 4, 51, P_W1)
+    R(d, 5, 50, 58, 50, P_W1)                                            # the sill
+    R(d, 4, 53, 61, 53, A_WALL_LO)                                       # ...and its shadow on the wall
+    pane(d, 6, 13, 30, 49, 9); pane(d, 33, 13, 57, 49, 9)
+    R(d, 31, 12, 31, 49, P_S2); R(d, 32, 12, 32, 49, P_S3)               # the mullion
+    # a parked airliner's tail and rear fuselage, dim behind the glass
+    for y in range(17, 34):                                              # the fin, raked back
+        behind_glass(im, 6 + (y - 17) * 5 // 16, y, 13 + (y - 17), y, A_FIN)
+    for x in range(24, 56, 4):                                           # its windows, first: the hull goes round them
+        behind_glass(im, x, 35, x, 35, T_GLASS_LO)
+    behind_glass(im, 6, 33, 57, 33, A_JET_HI)
+    behind_glass(im, 6, 34, 57, 38, A_JET)
+    behind_glass(im, 6, 39, 54, 40, A_JET_LO)
+    behind_glass(im, 6, 44, 57, 49, A_PANEL_HI)                          # the apron
+    for x in range(7, 57, 6):
+        behind_glass(im, x, 46, x + 2, 46, P_GOLD_LO)                    # the taxi line
     return im
 
 
 def airport_gate():
     im, d = canvas(2, 2)                 # 64 x 64: the jet bridge door
-    d.rectangle([0, 0, 63, 63], fill=CREAM)
-    d.rectangle([0, 0, 63, 5], fill=STONE); d.line([(0, 6), (63, 6)], fill=STONE_LO)
-    d.rectangle([0, 56, 63, 63], fill=STONE_LO)
-    box(d, 6, 8, 57, 21, NAVY, GLASS, INK)
-    plane_icon(d, 20, 14, WHITE)
-    label(d, 42, 11, 'GATE', AMBER)
-    d.rectangle([8, 23, 55, 63], fill=STONE_DK)
-    for i in range(10):                  # the bridge, narrowing away to the aircraft door
-        c = (40 + i * 9, 46 + i * 9, 66 + i * 9)
-        d.rectangle([10 + i * 2, 25 + i, 53 - i * 2, 63], fill=c)
-    d.rectangle([28, 36, 35, 63], fill=rgb('fff4c8'))
-    d.line([(10, 62), (28, 50)], fill=AMBER); d.line([(53, 62), (35, 50)], fill=AMBER)
+    air_wall(d, 64)
+    R(d, 2, 7, 61, 22, P_NAVY)                                           # the sign
+    lit(d, 3, 8, 60, 21, P_BLUE, P_BLUE_HI, P_NAVY)
+    plane_icon(d, 15, 14, P_W)
+    label(d, 43, 11, 'GATE', P_GOLD)
+    R(d, 7, 24, 56, 63, P_NAVY)                                          # the portal
+    lit(d, 8, 25, 55, 63, P_S2, P_W, P_S3)
+    for i in range(7):                   # the bridge: bellows narrowing away to the aircraft door
+        R(d, 11 + i * 2, 28 + i, 52 - i * 2, 63, (P_S5, P_S6)[i % 2])
+    R(d, 25, 35, 38, 63, P_S6)
+    R(d, 26, 36, 37, 54, P_W1); R(d, 26, 36, 37, 36, P_W); R(d, 37, 37, 37, 54, P_S2)   # the aircraft's door
+    R(d, 28, 39, 35, 54, P_NAVY); R(d, 29, 40, 34, 54, P_W1)
+    pane(d, 30, 42, 33, 46, 5)
+    R(d, 30, 50, 31, 50, P_S3)                                           # its handle
+    for y in range(55, 64):                                              # the floor, widening toward you
+        k = (y - 55) * 13 // 8
+        R(d, 25 - k, y, 38 + k, y, A_RUG)
+        d.point((25 - k, y), fill=P_GOLD); d.point((38 + k, y), fill=P_GOLD_LO)
+    R(d, 25, 55, 38, 55, A_RUG_LO)
     return im
 
 
 def airport_board():
     im, d = canvas(2, 2)                 # 64 x 64: the departures board, on the wall
-    d.rectangle([0, 0, 63, 63], fill=CREAM)
-    d.rectangle([0, 0, 63, 5], fill=STONE); d.line([(0, 6), (63, 6)], fill=STONE_LO)
-    d.rectangle([0, 56, 63, 63], fill=STONE_LO)
-    box(d, 3, 9, 60, 52, INK, STONE_LO, INK)
-    d.rectangle([5, 11, 58, 18], fill=NAVY)
-    plane_icon(d, 14, 14, AMBER)
-    for x in range(26, 56, 4):
-        d.line([(x, 14), (x + 2, 14)], fill=WHITE)
-    for i in range(5):
-        y = 23 + i * 6
-        d.line([(6, y), (11, y)], fill=LED)                              # the time
-        d.line([(15, y), (15 + (22, 16, 26, 14, 20)[i], y)], fill=LED)   # where to
-        d.line([(47, y), (56, y)], fill=rgb('78e66e') if i != 2 else RED_HI)   # on time / delayed
-    d.line([(31, 53), (31, 55)], fill=STONE_DK)
+    air_wall(d, 64)
+    R(d, 3, 9, 60, 52, P_NAVY)
+    lit(d, 4, 10, 59, 51, P_S4, P_S3, P_S5)
+    R(d, 6, 12, 57, 49, A_PANEL)
+    for k in (20, 44):                                                   # a glare across the dark screen
+        for t in range(23):
+            d.point((k + t - 11, 49 - t), fill=P_GLASS)
+    R(d, 6, 12, 57, 24, P_BLUE); R(d, 6, 12, 57, 12, P_BLUE_HI); R(d, 6, 24, 57, 24, P_NAVY)
+    plane_icon(d, 18, 18, P_GOLD)
+    for x in range(32, 56, 4):                                           # DEPARTURES, too small to read
+        R(d, x, 16, x + 2, 16, P_W)
+    for x in range(32, 48, 4):
+        R(d, x, 20, x + 2, 20, A_SKY_HI)
+    for i in range(4):
+        y = 28 + i * 6
+        R(d, 8, y, 13, y, P_GOLD)                                        # the time
+        R(d, 17, y, 17 + (22, 16, 26, 14)[i], y, P_W1)                   # where to
+        R(d, 48, y, 55, y, P_RED_HI if i == 2 else A_GO)                 # on time / delayed
+        if i < 3:
+            R(d, 7, y + 3, 56, y + 3, A_PANEL_HI)
+    R(d, 4, 53, 61, 53, A_WALL_LO)                                       # its shadow on the wall
     return im
 
 
 def airport_seats():
     im, d = canvas(3, 1)                 # 96 x 32: a bank of lounge seats, facing you
-    d.rectangle([2, 26, 93, 28], fill=STONE_DK)
+    lit(d, 2, 26, 93, 28, P_S4, P_S3, P_S5)                              # the beam
     for x in range(4, 92, 15):
-        box(d, x, 4, x + 12, 18, CARPET, rgb('6a80b0'), CARPET_LO)
-        box(d, x, 18, x + 12, 25, rgb('5a70a0'), rgb('7a90c0'), CARPET_LO)
-        d.rectangle([x - 1, 16, x, 24], fill=STONE); d.rectangle([x + 12, 16, x + 13, 24], fill=STONE)
-    for x in (6, 88):
-        d.line([(x, 28), (x, 30)], fill=STONE_DK)
-    outline(im)
+        lit(d, x, 4, x + 12, 17, P_BLUE_HI, A_SKY, P_BLUE)               # the back
+        R(d, x + 2, 9, x + 10, 9, P_BLUE)                                # the seam under the headrest
+        R(d, x, 18, x + 12, 22, A_SKY); R(d, x, 18, x + 12, 18, A_SKY_HI)   # the cushion, lit from above
+        R(d, x, 23, x + 12, 25, P_BLUE)                                  # ...and its front edge
+    for x in range(2, 94, 15):                                           # the armrests
+        R(d, x, 15, x + 1, 24, P_S2); R(d, x, 15, x + 1, 15, P_W1); R(d, x + 1, 16, x + 1, 24, P_S3)
+    for x in (6, 87):
+        R(d, x, 29, x + 1, 30, P_S5)
+        R(d, x - 2, 30, x + 3, 30, P_S5)
+    outline(im, NAVY)
+    cast(im, [(8, 30, 86, 31)])
     return im
 
 
 def airport_security():
     im, d = canvas(1, 2)                 # 32 x 64: the arch you walk through
-    d.rectangle([2, 8, 6, 62], fill=STONE); d.rectangle([25, 8, 29, 62], fill=STONE_LO)
-    d.line([(2, 8), (2, 62)], fill=WHITE)
-    d.rectangle([2, 4, 29, 10], fill=STONE); d.line([(2, 4), (29, 4)], fill=WHITE)
-    d.rectangle([12, 6, 14, 8], fill=rgb('78e66e')); d.rectangle([17, 6, 19, 8], fill=STONE_DK)
-    for y in range(16, 60, 8):
-        d.point((4, y), fill=GLASS_HI); d.point((27, y), fill=GLASS_HI)
-    d.rectangle([0, 60, 8, 63], fill=STONE_DK); d.rectangle([23, 60, 31, 63], fill=STONE_DK)
-    outline(im)
+    lit(d, 2, 8, 6, 60, A_S2, P_W, P_S3)
+    lit(d, 25, 8, 29, 60, P_S2, P_W1, P_S3)
+    lit(d, 2, 4, 29, 10, A_S2, P_W, P_S3)                                # the lintel
+    R(d, 3, 11, 5, 11, P_S3); R(d, 26, 11, 28, 11, P_S3)                 # ...and its shadow on the posts
+    R(d, 12, 6, 14, 8, A_GO); d.point((12, 6), fill=A_GO_HI)             # one lamp on, one off
+    R(d, 17, 6, 19, 8, P_S5)
+    for y in range(16, 58, 8):
+        d.point((4, y), fill=A_SKY); d.point((27, y), fill=A_SKY)
+    for x in (1, 24):                                                    # the feet
+        R(d, x, 59, x + 6, 62, P_S4); R(d, x, 59, x + 6, 59, P_S3)
+    outline(im, NAVY)
     return im
+
+
+def luggage(d, x0, y0, x1, y1, base, hi, lo):
+    """A bag: a lit face and a strap handle on top."""
+    lit(d, x0, y0, x1, y1, base, hi, lo)
+    m = (x0 + x1) // 2
+    R(d, m - 2, y0 - 2, m + 2, y0 - 2, lo); d.point((m - 2, y0 - 1), fill=lo); d.point((m + 2, y0 - 1), fill=lo)
 
 
 def airport_xray():
     im, d = canvas(3, 2)                 # 96 x 64: the belt, the scanner, a tray going in
-    box(d, 2, 34, 93, 60, STONE_LO, STONE, STONE_DK)
-    d.rectangle([4, 30, 91, 36], fill=INK)
+    lit(d, 2, 34, 93, 57, P_S3, P_S2, P_S4)                              # the cabinet
+    R(d, 2, 58, 93, 60, P_S5)                                            # its plinth
+    for x in (29, 67):
+        R(d, x, 37, x, 57, P_S4); R(d, x + 1, 37, x + 1, 57, P_S2)       # panel seams
+    R(d, 4, 30, 91, 35, P_S6)                                            # the belt and its rollers
     for x in range(6, 90, 6):
-        d.line([(x, 31), (x, 35)], fill=STONE_DK)
-    box(d, 30, 8, 66, 40, STONE, WHITE, STONE_LO)                        # the tunnel
-    d.rectangle([34, 22, 62, 36], fill=INK)
-    for x in range(35, 62, 3):
-        d.line([(x, 22), (x, 30)], fill=STONE_DK)                        # the lead curtain
-    d.rectangle([38, 12, 58, 18], fill=GLASS_DK); d.rectangle([40, 13, 48, 17], fill=rgb('78e66e'))
-    box(d, 8, 24, 24, 32, rgb('8a8a94'), WHITE, STONE_DK)                # a tray: a bag in it
-    d.rectangle([11, 20, 21, 28], fill=RED); d.line([(14, 18), (18, 18)], fill=RED_DK)
-    box(d, 72, 24, 88, 32, rgb('8a8a94'), WHITE, STONE_DK)
-    d.rectangle([76, 22, 84, 27], fill=NAVY)
-    outline(im)
+        R(d, x, 31, x, 35, P_S5)
+    R(d, 4, 36, 91, 36, P_S4)                                            # the shadow under its lip
+    lit(d, 30, 8, 66, 40, P_W1, P_W, P_S2)                               # the tunnel
+    R(d, 34, 22, 62, 36, A_PANEL)
+    for i, x in enumerate(range(35, 62, 3)):                             # the lead curtain
+        R(d, x, 22, x, 31 + i % 2, P_S4); R(d, x + 1, 22, x + 1, 31 + i % 2, P_S5)
+    R(d, 37, 11, 59, 19, P_S5); pane(d, 38, 12, 58, 18, 7)               # its screen, off
+    R(d, 62, 12, 63, 13, A_GO)
+    for x in (8, 72):
+        lit(d, x, 24, x + 16, 32, P_S2, P_W1, P_S3)                      # the trays
+    luggage(d, 11, 20, 21, 28, P_RED, P_RED_HI, P_RED_DK)
+    luggage(d, 76, 21, 84, 27, P_BLUE, P_BLUE_HI, P_NAVY)
+    outline(im, NAVY)
+    cast(im, [(4, 62, 91, 63)])
     return im
 
 
 def airport_checkin():
     im, d = canvas(3, 2)                 # 96 x 64: two desks, the belt between them
     for x0 in (2, 60):
-        box(d, x0, 26, x0 + 33, 60, WHITE, WHITE, STONE)
-        d.rectangle([x0 + 1, 36, x0 + 32, 40], fill=NAVY)
-        plane_icon(d, x0 + 17, 49, STONE_LO)
-        d.rectangle([x0, 22, x0 + 33, 27], fill=STONE); d.line([(x0, 22), (x0 + 33, 22)], fill=WHITE)
-        box(d, x0 + 9, 6, x0 + 24, 19, INK, STONE_LO, INK)               # the screen
-        d.rectangle([x0 + 11, 8, x0 + 22, 11], fill=GLASS_HI)
-        d.line([(x0 + 11, 14), (x0 + 20, 14)], fill=LED); d.line([(x0 + 11, 16), (x0 + 17, 16)], fill=LED)
-        d.line([(x0 + 16, 19), (x0 + 16, 22)], fill=STONE_DK)
-    d.rectangle([36, 38, 59, 60], fill=STONE_DK)                         # the baggage belt
-    for y in range(40, 60, 4):
-        d.line([(37, y), (58, y)], fill=INK)
-    box(d, 40, 30, 55, 44, rgb('3f7a4c'), GREEN_HI, GREEN_LO)            # a suitcase on it
-    d.rectangle([45, 27, 50, 30], fill=INK)
-    outline(im)
+        lit(d, x0, 28, x0 + 33, 60, P_W1, P_W, P_S2)                     # the desk front
+        R(d, x0 + 1, 28, x0 + 32, 28, P_S2)                              # the shadow of the top
+        R(d, x0 + 1, 36, x0 + 32, 40, P_BLUE); R(d, x0 + 1, 36, x0 + 32, 36, P_BLUE_HI)
+        plane_icon(d, x0 + 17, 49, P_S2)
+        R(d, x0, 58, x0 + 33, 60, P_S3)                                  # the kick
+        lit(d, x0, 22, x0 + 33, 27, A_S2, P_W, P_S3)                     # the top
+        R(d, x0 + 9, 6, x0 + 24, 19, P_S5); R(d, x0 + 10, 7, x0 + 23, 7, P_S3)   # the screen, off
+        pane(d, x0 + 11, 8, x0 + 22, 16, 7)
+        d.point((x0 + 22, 18), fill=A_GO)
+        R(d, x0 + 16, 20, x0 + 17, 21, P_S4)
+    R(d, 36, 38, 59, 60, P_S5)                                           # the baggage belt
+    R(d, 36, 38, 59, 38, P_S3)
+    for y in range(41, 60, 4):
+        R(d, 37, y, 58, y, P_S6)
+    lit(d, 40, 30, 55, 44, A_CASE, A_CASE_HI, A_CASE_LO)                 # a suitcase on it
+    R(d, 44, 31, 44, 43, A_CASE_LO); R(d, 51, 31, 51, 43, A_CASE_LO)
+    R(d, 45, 27, 50, 27, P_S6); R(d, 45, 28, 45, 29, P_S6); R(d, 50, 28, 50, 29, P_S6)
+    outline(im, NAVY)
+    cast(im, [(4, 62, 91, 63)])
     return im
 
 
 def airport_bar():
     im, d = canvas(5, 3)                 # 160 x 96: back shelf, the counter and its taps, stools
     # the back bar: dark timber, a mirror, bottles, the sign
-    box(d, 2, 2, 157, 44, WOOD_DK, WOOD_LO, INK)
-    box(d, 50, 4, 109, 15, rgb('2c3a30'), GOLD, INK)
-    label(d, 80, 6, 'PUB', AMBER)
-    d.rectangle([6, 18, 153, 30], fill=rgb('3a2c34'))
-    d.rectangle([8, 19, 151, 22], fill=GLASS_DK)
+    lit(d, 2, 2, 157, 43, A_TIMBER, P_WOOD_LO, P_WOOD_DKR)
+    R(d, 50, 4, 109, 15, P_GOLD_LO); R(d, 50, 4, 109, 4, P_GOLD); R(d, 50, 4, 50, 15, P_GOLD)
+    R(d, 51, 5, 108, 14, P_G_DK)
+    label(d, 80, 6, 'PUB', P_GOLD)
+    R(d, 5, 17, 154, 30, P_WOOD_DKR)
+    pane(d, 6, 18, 153, 29, 11)
     for i, x in enumerate(range(9, 150, 6)):
-        c = (GREEN_HI, AMBER, WHITE, RED_HI, rgb('8a5630'), GLASS_HI)[i % 6]
-        h = (9, 7, 10, 8)[i % 4]
-        d.rectangle([x, 30 - h, x + 2, 29], fill=c); d.point((x + 1, 30 - h - 1), fill=c)
-    d.rectangle([6, 30, 153, 32], fill=WOOD); d.line([(6, 33), (153, 33)], fill=INK)
+        c = (A_GO, P_GOLD, P_W1, P_RED_HI)[i % 4]
+        h = (9, 7, 10, 8, 7)[i % 5]
+        R(d, x, 30 - h, x + 2, 29, c); d.point((x + 1, 29 - h), fill=c)
+        R(d, x, 27, x + 2, 27, P_W)                                      # a label
+    R(d, 6, 30, 153, 32, P_WOOD); R(d, 6, 30, 153, 30, P_WOOD_HI); R(d, 6, 33, 153, 33, P_WOOD_DKR)
     for i, x in enumerate(range(10, 150, 9)):                            # glasses on the lower shelf
-        d.rectangle([x, 37, x + 3, 42], fill=GLASS_HI if i % 3 else AMBER)
-    # the counter: a polished top, a panelled front, a brass foot rail
-    box(d, 0, 44, 159, 54, WOOD, WOOD_HI, WOOD_LO)
-    d.line([(4, 47), (60, 47)], fill=WOOD_HI); d.line([(90, 49), (150, 49)], fill=WOOD_HI)
-    box(d, 2, 54, 157, 80, WOOD_LO, WOOD, WOOD_DK)
-    for x in range(8, 156, 18):
-        d.rectangle([x, 58, x + 12, 74], outline=WOOD_DK)
-    d.line([(2, 78), (157, 78)], fill=GOLD)
+        R(d, x, 37, x + 3, 42, P_S2 if i % 3 else P_GOLD); R(d, x, 37, x, 42, P_W1 if i % 3 else P_GOLD_HI)
     # the taps: a brass font, three handles
-    box(d, 68, 36, 91, 44, GOLD, rgb('f2d070'), rgb('8a6a30'))
-    for x, c in ((70, RED), (78, WHITE), (86, GREEN_HI)):
-        d.rectangle([x, 26, x + 3, 36], fill=c); d.line([(x + 1, 36), (x + 1, 40)], fill=STONE)
+    lit(d, 68, 36, 91, 43, P_GOLD, P_GOLD_HI, P_GOLD_LO)
+    for x, c in ((70, P_RED_HI), (78, P_W1), (86, A_GO)):
+        R(d, x, 26, x + 3, 35, c); R(d, x + 3, 27, x + 3, 35, P_S5); R(d, x + 1, 36, x + 1, 39, P_S3)
+    # the counter: a polished top, a panelled front, a brass foot rail
+    lit(d, 1, 44, 158, 54, P_WOOD, P_WOOD_HI, P_WOOD_DK)
+    R(d, 2, 53, 157, 53, P_WOOD_DK)
+    R(d, 4, 47, 60, 47, P_WOOD_HI); R(d, 90, 49, 150, 49, P_WOOD_HI)
+    lit(d, 2, 55, 157, 80, P_WOOD_DK, P_WOOD_DK, P_WOOD_DKR)
+    R(d, 2, 55, 157, 55, P_WOOD_DKR)                                     # the shadow of the top
+    for x in range(8, 150, 18):                                          # sunk panels: dark above, lit below
+        lit(d, x, 58, x + 12, 74, A_TIMBER, P_WOOD_DKR, P_WOOD_LO)
+    R(d, 2, 77, 157, 77, P_GOLD); R(d, 2, 78, 157, 78, P_GOLD_LO)
+    for x in range(6, 156, 12):
+        d.point((x, 77), fill=P_GOLD_HI)
     for x, full in ((24, True), (40, False), (116, True), (132, True)):  # pints waiting on the bar
-        d.rectangle([x, 37, x + 5, 46], fill=AMBER if full else GLASS_HI)
-        d.rectangle([x, 36, x + 5, 38], fill=WHITE)
-        d.arc([x + 4, 39, x + 9, 45], 270, 90, fill=WHITE)
+        R(d, x, 39, x + 5, 46, P_GOLD if full else P_S2); R(d, x, 39, x, 46, P_GOLD_HI if full else P_W1)
+        R(d, x, 36, x + 5, 38, P_W)
+        d.point((x + 6, 40), fill=P_W1); R(d, x + 7, 41, x + 7, 43, P_W1); d.point((x + 6, 44), fill=P_W1)
     # the stools, pushed up to the rail
     for x in range(14, 150, 30):
-        d.ellipse([x, 76, x + 13, 83], fill=MAROON); d.arc([x, 76, x + 13, 83], 180, 360, fill=RED_HI)
-        d.line([(x + 6, 83), (x + 6, 92)], fill=STONE_DK)
-        d.line([(x + 2, 92), (x + 11, 92)], fill=STONE_DK)
-    outline(im)
+        R(d, x + 2, 76, x + 11, 76, A_SEAT_HI); R(d, x, 77, x + 13, 77, A_SEAT_HI)
+        R(d, x, 78, x + 13, 81, A_SEAT); R(d, x, 81, x + 13, 81, A_SEAT_LO); R(d, x + 2, 82, x + 11, 82, A_SEAT_LO)
+        R(d, x + 6, 83, x + 6, 90, P_S3); R(d, x + 7, 83, x + 7, 90, P_S5)
+        R(d, x + 2, 91, x + 11, 91, P_S3); R(d, x + 2, 92, x + 11, 92, P_S5)
+    outline(im, NAVY)
+    cast(im, [(4, 82, 155, 84)] + [(x + 1, 94, x + 12, 95) for x in range(14, 150, 30)])
     return im
 
 
 def airport_trolley():
     im, d = canvas(1, 1)
-    d.rectangle([4, 22, 27, 24], fill=STONE); d.line([(26, 6), (26, 22)], fill=STONE)
-    d.line([(22, 6), (27, 6)], fill=STONE_DK)
-    box(d, 5, 10, 20, 21, NAVY, GLASS, INK)                              # a case
-    box(d, 8, 3, 18, 9, RED, RED_HI, RED_DK)                             # ...and a bag on it
-    d.rectangle([10, 14, 15, 15], fill=GOLD)
-    for x in (6, 22):
-        d.ellipse([x, 25, x + 4, 29], fill=INK)
-    outline(im)
+    lit(d, 4, 22, 27, 24, P_S2, P_W1, P_S3)                              # the deck
+    R(d, 26, 6, 26, 21, P_S2); R(d, 27, 6, 27, 21, P_S3)                 # the push bar
+    R(d, 22, 5, 27, 6, P_S5)
+    lit(d, 5, 10, 20, 21, P_BLUE, P_BLUE_HI, P_NAVY)                     # a case
+    R(d, 10, 14, 15, 15, P_GOLD); R(d, 10, 15, 15, 15, P_GOLD_LO)
+    luggage(d, 8, 4, 18, 9, P_RED, P_RED_HI, P_RED_DK)                   # ...and a bag on it
+    for x in (5, 21):
+        disc(d, x, 25, 6, P_S6); d.point((x + 2, 27), fill=P_S3)
+    outline(im, NAVY)
+    cast(im, [(11, 27, 20, 29), (4, 31, 27, 31)])
     return im
 
 
 def airport_carpet():
-    im, d = canvas(1, 1)
-    d.rectangle([0, 0, 31, 31], fill=CARPET)
+    im, d = canvas(1, 1)                 # the floor: woven, flecked, flat
+    R(d, 0, 0, 31, 31, A_RUG)
     for y in range(0, 32, 8):
+        s = y // 8 % 2 * 4
         for x in range(0, 32, 8):
-            d.point((x + 2 + (y // 8 % 2) * 4, y + 3), fill=rgb('6a80b0'))
-            d.point((x + 6 - (y // 8 % 2) * 4, y + 7), fill=CARPET_LO)
+            R(d, (x + 1 + s) % 32, y + 2, (x + 1 + s) % 32 + 1, y + 2, A_RUG_HI)
+            d.point(((x + 2 + s) % 32, y + 3), fill=A_RUG_LO)
+            R(d, (x + 5 + s) % 32, y + 6, (x + 5 + s) % 32 + 1, y + 6, A_RUG_LO)
     return im
 
 
@@ -1563,6 +1640,17 @@ def airport_carpet():
 CABIN_W, CABIN_H = 364, 120              # the train interiors' size at 1x (drawn 1x, saved 2x)
 WINDOW_BAND = (20, 46)                   # rows of the cabin wall the windows are cut through
 WINDOW_STEP = 26
+CABIN_CORNER = (5, 3, 2, 1, 1)           # how far each of the first rows is cut back at a corner
+WINDOW_FRAME = (5, 3, 2, 1, 1)           # ...and the rows at the head and foot of a window's frame
+WINDOW_HOLE = (3, 2, 1, 1)               # ...and of the hole in it
+
+
+def rounded(d, x0, y0, x1, y1, insets, c):
+    """A block with stepped corners, a row at a time."""
+    for y in range(y0, y1 + 1):
+        k = min(y - y0, y1 - y)
+        n = insets[k] if k < len(insets) else 0
+        R(d, x0 + n, y, x1 - n, y, c)
 
 
 def plane_interior():
@@ -1571,133 +1659,160 @@ def plane_interior():
     seats under them, the aisle carpet, and the headrests of the near row."""
     im = Image.new('RGBA', (CABIN_W, CABIN_H), CLEAR)
     d = ImageDraw.Draw(im)
-    wall, wall_lo, wall_hi = rgb('dfe3ea'), rgb('b8bfcc'), rgb('f4f6fa')
-    d.rounded_rectangle([0, 0, CABIN_W - 1, CABIN_H - 1], 10, fill=wall)
-    # the overhead bins: a run of curved lockers with latches, the light strip under them
-    d.rectangle([0, 0, CABIN_W - 1, 15], fill=wall_hi)
-    for x in range(4, CABIN_W - 4, 52):
-        d.rounded_rectangle([x, 2, x + 48, 13], 3, fill=WHITE, outline=wall_lo)
-        d.rectangle([x + 21, 10, x + 27, 11], fill=STONE_LO)
-    d.rectangle([0, 15, CABIN_W - 1, 16], fill=rgb('fff4c8'))
-    d.line([(0, 17), (CABIN_W - 1, 17)], fill=wall_lo)
-    # the wall: windows with their shades, a little way down on some
-    y0, y1 = WINDOW_BAND
     px = im.load()
-    first = (CABIN_W // 2 - WINDOW_STEP // 2) % WINDOW_STEP
-    for i, x in enumerate(range(first, CABIN_W - 14, WINDOW_STEP)):
-        cx = x
-        d.rounded_rectangle([cx - 8, y0 - 2, cx + 8, y1 + 2], 7, fill=wall_hi, outline=wall_lo)
-        # the post down the middle of each window. Pillow before 13 left the one middle column of
-        # these two rounded rectangles unfilled, and that is the cabin as committed: the column is
-        # drawn here, and kept out of the hole, so the picture is the same on any Pillow (issue #230)
-        d.line([(cx, y0 - 1), (cx, y1 + 1)], fill=wall)
-        hole = Image.new('L', im.size, 0)
-        ImageDraw.Draw(hole).rounded_rectangle([cx - 6, y0, cx + 6, y1], 5, fill=255)
-        shade = (0, 5, 0, 0, 9, 0, 0)[i % 7]                              # a pulled-down blind
-        for yy in range(y0 + shade, y1 + 1):
-            for xx in range(cx - 6, cx + 7):
-                if xx != cx and hole.getpixel((xx, yy)):
-                    px[xx, yy] = CLEAR
-        if shade:
-            d.line([(cx - 4, y0 + shade - 1), (cx + 4, y0 + shade - 1)], fill=wall_lo)
-    d.line([(0, 52), (CABIN_W - 1, 52)], fill=wall_lo)
-    d.rectangle([0, 53, CABIN_W - 1, 58], fill=rgb('c8ced8'))
+    W = CABIN_W
+    # the ceiling and the overhead bins: a run of lockers with latches, the reading lamps under them
+    R(d, 0, 0, W - 1, 14, P_W1)
+    for x in range(5, W - 48, 51):
+        rounded(d, x, 2, x + 47, 13, (1,), P_S3)
+        rounded(d, x + 1, 3, x + 46, 12, (1,), P_W)
+        R(d, x + 2, 11, x + 45, 11, P_W1); R(d, x + 2, 12, x + 45, 12, A_S2)   # the door curves under
+        R(d, x + 21, 9, x + 26, 10, P_S3); R(d, x + 21, 9, x + 26, 9, P_S2)   # the latch
+    R(d, 0, 14, W - 1, 14, P_S2)
+    R(d, 0, 15, W - 1, 16, A_S2)
+    R(d, 0, 17, W - 1, 17, P_S3)
+    # the wall: windows with their shades, a little way down on some
+    R(d, 0, 18, W - 1, 52, P_W1)
+    y0, y1 = WINDOW_BAND
+    first = (W // 2 - WINDOW_STEP // 2) % WINDOW_STEP
+    for i, cx in enumerate(range(first, W - 14, WINDOW_STEP)):
+        R(d, cx - 1, 15, cx + 1, 15, P_GOLD); R(d, cx - 1, 16, cx + 1, 16, P_GOLD_LO)   # a reading lamp, off
+        R(d, cx + 13, 18, cx + 13, 51, A_S2)                             # the joint between wall panels
+        rounded(d, cx - 8, y0 - 2, cx + 8, y1 + 2, WINDOW_FRAME, P_S2)
+        rounded(d, cx - 7, y0 - 1, cx + 7, y1 + 1, WINDOW_FRAME[1:], P_W)
+        shade = (0, 5, 0, 0, 9, 0, 0)[i % 7]                             # a pulled-down blind
+        for yy in range(y0, y1 + 1):
+            k = min(yy - y0, y1 - yy)
+            n = WINDOW_HOLE[k] if k < len(WINDOW_HOLE) else 0
+            if yy >= y0 + shade:
+                c = CLEAR                                                # the hole: the sky shows through
+            elif yy == y0 + shade - 1:
+                c = P_S2                                                 # the blind's bottom rail
+            else:
+                c = A_S2 if (yy - y0) % 2 else P_W1                      # ...and its slats
+            for xx in range(cx - 6 + n, cx + 7 - n):
+                if xx != cx:             # the post's column is filled by hand below, never cut and refilled
+                    px[xx, yy] = c
+        # the post down the middle of each window, a pixel at a time: no library fill, so the
+        # picture is the same on any Pillow
+        for yy in range(y0 - 1, y1 + 2):
+            px[cx, yy] = P_S2
+    R(d, 0, 52, W - 1, 52, P_S2)
+    R(d, 0, 53, W - 1, 58, A_S2); R(d, 0, 53, W - 1, 53, P_W1)
+    R(d, 0, 59, W - 1, 59, P_S2)
+    R(d, 0, 60, W - 1, 87, A_S2)
+    # the aisle: carpet, the floor-path lamps
+    R(d, 0, 88, W - 1, CABIN_H - 1, A_RUG)
+    R(d, 0, 88, W - 1, 88, A_RUG_LO)
+    for x in range(0, W, 8):
+        d.point((x + 2, 93), fill=A_RUG_HI); d.point((x + 6, 99), fill=A_RUG_LO)
+    for x in range(10, W, 20):
+        R(d, x, 90, x + 2, 90, P_GOLD); d.point((x + 3, 90), fill=P_GOLD_LO)
     # the window seats, side on and facing the nose (right): back, headrest cover, cushion, armrest
-    seat, seat_lo, seat_hi = rgb('3f5f9a'), rgb('2c4474'), rgb('5c80c0')
-    for x in range(8, CABIN_W - 30, WINDOW_STEP):
-        d.rounded_rectangle([x, 44, x + 9, 80], 3, fill=seat, outline=seat_lo)
-        d.rectangle([x + 1, 45, x + 8, 51], fill=WHITE)
-        d.line([(x + 2, 56), (x + 2, 76)], fill=seat_hi)
-        d.rounded_rectangle([x + 4, 72, x + 22, 82], 2, fill=seat, outline=seat_lo)
-        d.line([(x + 8, 74), (x + 20, 74)], fill=seat_hi)
-        d.rectangle([x + 10, 66, x + 21, 68], fill=STONE_LO)
-        d.rectangle([x + 12, 54, x + 20, 60], fill=rgb('c8ced8'))        # the tray of the seat in front
-        d.line([(x + 6, 82), (x + 6, 88)], fill=STONE_DK); d.line([(x + 20, 82), (x + 20, 88)], fill=STONE_DK)
-    # the aisle: carpet, the floor-path lights
-    d.rectangle([0, 88, CABIN_W - 1, CABIN_H - 1], fill=CARPET)
-    for x in range(0, CABIN_W, 8):
-        d.point((x + 2, 92), fill=rgb('6a80b0')); d.point((x + 6, 99), fill=CARPET_LO)
-    for x in range(10, CABIN_W, 20):
-        d.rectangle([x, 89, x + 3, 89], fill=AMBER)
+    for x in range(8, W - 30, WINDOW_STEP):
+        R(d, x + 6, 83, x + 7, 87, P_S4); R(d, x + 19, 83, x + 20, 87, P_S4)
+        rounded(d, x, 44, x + 9, 81, (1,), P_NAVY)                       # the back
+        R(d, x + 1, 45, x + 8, 80, P_BLUE_HI); R(d, x + 1, 52, x + 2, 80, A_SKY); R(d, x + 8, 52, x + 8, 80, P_BLUE)
+        R(d, x + 1, 45, x + 8, 51, P_W); R(d, x + 1, 51, x + 8, 51, P_W1)   # its headrest cover
+        R(d, x - 2, 55, x - 1, 65, P_S3); R(d, x - 2, 55, x - 2, 65, P_S2)   # the tray folded up behind it
+        rounded(d, x + 4, 71, x + 23, 83, (1,), P_NAVY)                  # the cushion
+        R(d, x + 5, 72, x + 22, 82, P_BLUE_HI); R(d, x + 5, 72, x + 22, 72, A_SKY); R(d, x + 5, 80, x + 22, 82, P_BLUE)
+        R(d, x + 10, 66, x + 21, 68, P_S2); R(d, x + 10, 66, x + 21, 66, P_W1); R(d, x + 10, 68, x + 21, 68, P_S3)
     # the near row: only the tops of its seat backs show
-    for x in range(-6, CABIN_W, 30):
-        d.rounded_rectangle([x, 102, x + 24, 126], 5, fill=seat, outline=seat_lo)
-        d.rectangle([x + 3, 103, x + 21, 109], fill=WHITE)
-        d.line([(x + 4, 113), (x + 20, 113)], fill=seat_hi)
-    # the cabin's own outline, and its end walls
-    mask = im.getchannel('A')
-    edge = Image.new('RGBA', im.size, CLEAR)
-    ed = ImageDraw.Draw(edge)
-    ed.rounded_rectangle([0, 0, CABIN_W - 1, CABIN_H - 1], 10, outline=INK)
-    im.alpha_composite(Image.composite(edge, Image.new('RGBA', im.size, CLEAR), mask))
+    for x in range(-6, W, 30):
+        rounded(d, x, 102, x + 24, 124, (2, 1), P_NAVY)
+        rounded(d, x + 1, 103, x + 23, 124, (1,), P_BLUE_HI)
+        R(d, x + 2, 103, x + 22, 103, A_SKY)
+        R(d, x + 3, 105, x + 21, 110, P_W); R(d, x + 3, 110, x + 21, 110, P_W1)
+        R(d, x + 4, 114, x + 20, 114, P_BLUE)
+    # the cabin's own outline: its corners cut in steps, its rim in the pack's navy
+    H = CABIN_H
+
+    def cut(y):
+        k = min(y, H - 1 - y)
+        return W if k < 0 else CABIN_CORNER[k] if k < len(CABIN_CORNER) else 0
+    for y in range(H):
+        a, rim = cut(y), max(cut(y) + 1, cut(y - 1), cut(y + 1))
+        for x in range(W):
+            m = min(x, W - 1 - x)
+            if m < a:
+                px[x, y] = CLEAR
+            elif m < rim:
+                px[x, y] = P_NAVY
     return im
 
 
 SKY_W, SKY_H = 640, 44
+SKY_HORIZON = 31
+SKY_CUTS = (0, 143, 341, 434, 517, 600, 640)     # each hour's panel: halfway between column f * 639 of one and the next
+SUN_X = 448
+# The six hours of the flight, as src/AirTravel.js has them (AirTravel.SKY: f, top, horizon,
+# sea), each with the five bands under its top that step down to the horizon, the glint on
+# its sea, and its cloud (top, underside; none at night). Every colour is a sheet colour.
+SKY = (
+    (0.00, '5a86de', 'acd4ff', '425faa', ('539ad7', '7db9fa', '8ec2fa', 'acd4ff', 'bbe9ff'), '588cc6', ('fafcfd', 'bbe9ff')),
+    (0.45, '539ad7', 'b4e3f3', '425faa', ('7db9fa', '8ec2fa', 'acd4ff', 'bbe9ff', 'b4e3f3'), '588cc6', ('fafcfd', 'bbe9ff')),
+    (0.62, '8085b1', 'f7ad8d', '595a85', ('8f72b6', 'bb6479', 'e78d7b', 'f6a583', 'f7ad8d'), '8085b1', ('ffe2e0', 'e78d7b')),
+    (0.74, '5c527d', 'e77f6a', '554e62', ('595a85', '83374f', 'bb6479', 'd16b56', 'e77f6a'), '8e7366', ('e78d7b', 'bb6479')),
+    (0.88, '2c2d51', '83374f', '232449', ('2e2f54', '3c396d', '3c396d', '5c527d', '5c527d'), '2e2f54', ('5c527d', '3c396d')),
+    (1.00, '121832', '2e2f54', '121832', ('121832', '171831', '171831', '232449', '232449'), '171831', None),
+)
 
 
 def plane_sky():
     """What goes past the windows, left to right: a bright day over the sea,
-    cloud tops, the sun going down, dusk and the first stars. Opaque."""
+    cloud tops, the sun going down, dusk and the first stars. Opaque. The game
+    no longer draws it (the cabin's sky is painted from the same six hours as
+    the flight goes), but it stays registered, and a test holds the two together."""
     im = Image.new('RGBA', (SKY_W, SKY_H), CLEAR)
-    px = im.load()
-    stops = [      # (x as a fraction, top colour, horizon colour, sea colour)
-        (0.00, (86, 150, 232), (170, 214, 250), (58, 104, 176)),
-        (0.45, (92, 150, 226), (190, 220, 246), (60, 100, 168)),
-        (0.62, (110, 120, 190), (250, 190, 120), (86, 86, 140)),
-        (0.74, (96, 70, 140), (248, 140, 80), (90, 60, 100)),
-        (0.88, (40, 36, 90), (150, 80, 110), (40, 36, 80)),
-        (1.00, (16, 18, 48), (50, 44, 96), (18, 20, 52)),
-    ]
-
-    def mix(a, b, t):
-        return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
-
-    horizon = 31
-    for x in range(SKY_W):
-        f = x / (SKY_W - 1.0)
-        for (f0, t0, h0, s0), (f1, t1, h1, s1) in zip(stops, stops[1:]):
-            if f0 <= f <= f1:
-                t = (f - f0) / (f1 - f0)
-                top, hor, sea = mix(t0, t1, t), mix(h0, h1, t), mix(s0, s1, t)
-                break
-        for y in range(SKY_H):
-            if y < horizon:
-                band = int((y / float(horizon)) * 6) / 6.0           # banded, not smooth: pixel art
-                px[x, y] = mix(top, hor, band) + (255,)
-            else:
-                glint = ((x * 7 + y * 13) % 23 == 0)
-                px[x, y] = (mix(sea, hor, 0.5) if glint else sea) + (255,)
     d = ImageDraw.Draw(im)
-    # the sun, low over the sea at the sunset stop, and its road on the water
-    sx = int(SKY_W * 0.70)
-    d.ellipse([sx - 7, horizon - 9, sx + 7, horizon + 5], fill=(255, 226, 150))
-    d.ellipse([sx - 5, horizon - 7, sx + 5, horizon + 3], fill=(255, 244, 200))
-    for y in range(horizon, SKY_H):
-        for x in range(sx - 8 + (y - horizon) // 2, sx + 9 - (y - horizon) // 2, 2 + (y % 2)):
-            px[x, y] = (255, 200, 130, 255)
-    # clouds: flat-bottomed heaps, white by day, lit pink and gold near the sun
+    px = im.load()
+    cuts = SKY_CUTS
+    hour = [0] * SKY_W
+    for n, (f, top, hor, sea, bands, glint, cloud) in enumerate(SKY):
+        x0, x1 = cuts[n], cuts[n + 1] - 1
+        for x in range(x0, x1 + 1):
+            hour[x] = n
+        for b, c in enumerate((top,) + bands):
+            R(d, x0, SKY_HORIZON * b // 6, x1, SKY_HORIZON * (b + 1) // 6 - 1, rgb(c))
+        R(d, x0, SKY_HORIZON, x1, SKY_H - 1, rgb(sea))
+        for y in range(SKY_HORIZON, SKY_H):
+            for x in range(x0, x1 + 1):
+                if (x * 7 + y * 13) % 23 == 0:
+                    px[x, y] = rgb(glint)
+    for x in cuts[1:-1]:                 # one hour meets the next on a dithered column, not a gradient
+        for y in range(SKY_H):
+            if y % 2:
+                px[x, y] = px[x - 1, y]
+    # the sun, low over the sea at the sunset hour, and its road on the water
+    sx = SUN_X
+    orb(d, sx, SKY_HORIZON - 3, 7, P_GOLD_HI)
+    orb(d, sx, SKY_HORIZON - 3, 4, rgb('ffe2e0'))
+    R(d, sx - 8, SKY_HORIZON, sx + 8, SKY_H - 1, rgb(SKY[3][3]))
+    for y in range(SKY_HORIZON, SKY_H):
+        for x in range(sx - 8 + (y - SKY_HORIZON) // 2, sx + 9 - (y - SKY_HORIZON) // 2, 2 + (y % 2)):
+            px[x, y] = P_GOLD_HI
+    # clouds: flat-bottomed heaps in the colours of their hour
     seed = 218
     for i in range(26):
         seed = (seed * 1103515245 + 12345) & 0x7fffffff
         cx = seed % SKY_W
-        cy = 6 + (seed >> 8) % 20
-        f = cx / float(SKY_W)
-        if f > 0.9:
-            continue
-        col = (255, 255, 255) if f < 0.55 else (255, 214, 190) if f < 0.72 else (190, 130, 160)
-        lo = (206, 222, 244) if f < 0.55 else (232, 150, 130) if f < 0.72 else (110, 80, 130)
+        cy = 7 + (seed >> 8) % 19
         wdt = 10 + (seed >> 4) % 18
-        d.rectangle([cx - wdt, cy, cx + wdt, cy + 3], fill=lo)
+        cloud = SKY[hour[cx]][6]
+        if cloud is None or cx - wdt < 0 or cx + wdt >= SKY_W:
+            continue
+        col, lo = rgb(cloud[0]), rgb(cloud[1])
         for j in range(-wdt + 3, wdt - 2, 5):
-            r = 3 + ((seed >> (j % 9 + 3)) % 3)
-            d.ellipse([cx + j - r, cy - r, cx + j + r, cy + 2], fill=col)
-        d.line([(cx - wdt, cy + 3), (cx + wdt, cy + 3)], fill=lo)
+            orb(d, cx + j, cy - 1, 2 + ((seed >> (j % 9 + 3)) % 3), col)
+        R(d, cx - wdt, cy, cx + wdt, cy + 3, col)
+        R(d, cx - wdt + 1, cy + 3, cx + wdt - 1, cy + 3, lo)
+        R(d, cx - wdt + 3, cy + 2, cx + wdt - 6, cy + 2, lo)
     for i in range(40):                  # the first stars, out past the dusk
         seed = (seed * 1103515245 + 12345) & 0x7fffffff
-        x = int(SKY_W * 0.86) + seed % int(SKY_W * 0.14)
-        y = (seed >> 9) % (horizon - 6)
-        px[min(x, SKY_W - 1), y] = (255, 255, 230, 255)
+        x = 602 + seed % 37
+        y = 1 + (seed >> 9) % 24
+        px[x, y] = P_W
     return im
 
 
