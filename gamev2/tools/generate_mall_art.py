@@ -1,30 +1,45 @@
 #!/usr/bin/env python3
 """generate_mall_art.py — everything inside Canal City's atrium in Fukuoka
-(issue #217).
+(issue #217), in the house look (#294, #315).
 
-In the manner of tools/generate_pub_art.py, whose frame (the side walls, the
-front wall, the doorway, the light through it), drawing helpers and register()
-it imports: shaded pixel art with a 1px ink outline, drawn at half size (32px a
-cell) and pixel-doubled. Nothing is random between runs and the only text (the
-shops' signs) is set in the game's own font, so a re-run is byte-identical on
-the same machine.
+Drawn the way tools/generate_seven_eleven_art.py, the pub of
+tools/generate_sendai_art.py and tools/generate_flinders_art.py are: every
+colour is one the GuttyKreum sheets use (art-source/GuttyKreum), the outline is
+the pack's navy, not black, glass is the pack's dark window with a slanted
+glare, and nothing is lit: a lamp or a lantern is the pack's dim gold. Light
+comes from the upper left; a piece is lit along its top and left, shaded along
+its bottom and right, and casts its shade down and to the right in the next
+colour down the ramp of what it falls on. Drawn at half size (32px a cell) and
+pixel-doubled, with rectangles and points only (no Pillow ellipse, polygon,
+arc or slanted line, which move by a pixel between Pillow versions), and no
+colour is worked out at run time. Nothing is random and the only text (the
+shops' signs) is set in the game's own font, so a re-run draws the same pixels.
+
+The frame (the side walls, the front wall, the doorway, the light through it),
+the canvas, the font and register() are tools/generate_pub_art.py's; `pane`
+and `speck` are tools/generate_sendai_art.py's; `rgb` and `outline` are
+tools/house_look.py's.
 
 The room is the inside of `canal-city`: cream stone and terracotta, the canal
 through the middle of the floor, the galleries stacked over the shops. The
 canal is the one tools/generate_fukuoka_town_art.py draws for the street
-outside (`fukuoka-canal*`): the same teal water, cream coping with its
-terracotta band, terracotta brick quay. All sprites are `mall-in-<piece>`:
+outside (`fukuoka-canal*`, #358): its teal water, its red coping and brick
+wall, its cream quay, in the same colours. All sprites are `mall-in-<piece>`:
   floor-a / floor-b       pale stone paving (a: a terracotta diamond set in it)
-  side-w / side-e         the side walls seen along their length: the galleries' ends
+  side-w / side-e         the side walls seen along their length
   wall-front              the front wall's head from inside
   threshold-w / -e        the doorway's two cells; doorlight: daylight through it (2x3, flat)
-  wall-pier               1x5 a pier of the back wall, banded where the galleries meet it
+  wall-pier               1x5 a pier of the back wall, banded where the galleries meet it,
+                          a lamp (not lit) at head height
   front-fashion / -toys / -okonomiyaki / -cafe / -ramen
-                          4x5 a shopfront under two gallery levels: curved terracotta
-                          balconies, glass rails, small lit fronts behind (bump the shop)
-  canal-n-a / -n-b        the north quay: coping, the brick wall under it, water
+                          4x5 a shopfront under two gallery levels, each seen from a little
+                          above: small dark-glass fronts at the back, the walkway's floor,
+                          a glass rail, the terracotta balcony bowing out; under them the
+                          sign, an awning (or a tiled pent roof and a noren), a dark window
+                          either side of an open doorway (bump the shop)
+  canal-n-a / -n-b        the north quay: kerb, coping, the brick wall under it, water
   canal-a / -b            water
-  canal-s-a / -s-b        water, the south quay's coping
+  canal-s-a / -s-b        water, the south quay's coping and kerb
   bridge                  2x3 a timber deck between terracotta rails, lying flat over the
                           canal (walked on: depthBias -200, as dazaifu-bridge)
   fountain                4x3 the canal with the fountain's basin in it, the jets at rest
@@ -36,272 +51,453 @@ Needs Pillow. Registers the sprites in config.json spriteMetadata + tileNames,
 and the back wall's pieces in game.lookUp.sprites (issue #258).
 """
 import json
-import random
+import math
 import sys
 
-from generate_pub_art import (C, INK, WHITE, CREAM, CREAM_SH, GLOW, GLOW_HI, BRASS, BRASS_HI, BRASS_DK,
-                              STEEL, STEEL_HI, STEEL_DK, BLACK, new, box, text, mix, bar, post, shadow, latin,
-                              wall_side, wall_front, threshold, doorlight, register)
+from generate_pub_art import C, new, text, latin, wall_side, wall_front, threshold, doorlight, register
+from generate_sendai_art import pane, speck
+from house_look import rgb, outline
 
-# the canal's colours are tools/generate_fukuoka_town_art.py's, so the water inside is the water outside
-TEAL, TEAL_HI, TEAL_LO = (63, 159, 176), (143, 219, 224), (47, 127, 150)
-TERRA, TERRA_HI, TERRA_LO = (200, 103, 74), (224, 138, 102), (156, 74, 58)
-COPING, COPING_HI, COPING_SH = (241, 226, 196), (255, 246, 224), (205, 184, 147)
-QUAY_LINE, WATER_SHADE = (122, 58, 48), (37, 106, 128)
-PAVE, PAVE_ALT, PAVE_HI, PAVE_DK = (234, 226, 210), (226, 217, 200), (246, 241, 230), (204, 193, 174)
-DECK, DECK_HI, DECK_DK = (214, 166, 104), (238, 198, 134), (164, 116, 76)
-LEAF, LEAF_HI, LEAF_DK = (64, 150, 84), (120, 196, 104), (38, 104, 78)
-TRUNK, TRUNK_DK = (150, 110, 78), (104, 74, 62)
-PANE, PANE_HI = (176, 214, 226), (224, 240, 244)                  # the galleries' glass rails
+# the GuttyKreum colours the room is drawn in
+EDGE = rgb('172459')                                                         # the outline: the pack's navy
+# the canal's are tools/generate_fukuoka_town_art.py's (CW_*, K_*, Q_*, DECK_*, JET_*): the water inside is the water outside
+TEAL_HI, TEAL_LT, TEAL, TEAL_LO = rgb('b1dfdc'), rgb('4a9488'), rgb('3f827f'), rgb('334b53')
+TERRA_HI, TERRA, TERRA_LO, TERRA_DK = rgb('e78d7b'), rgb('d16b56'), rgb('aa4d31'), rgb('8a3a22')
+COPING_HI, COPING, COPING_SH, COPING_DK = rgb('fafcfd'), rgb('e4cecc'), rgb('d7b6ab'), rgb('be9e8c')
+STONE_DK = rgb('8e7366')
+QUAY_LINE, WATER_SHADE = TERRA_DK, TEAL_LO
+PAVE, PAVE_ALT, PAVE_HI, PAVE_DK = COPING, rgb('e6d6cd'), COPING_HI, COPING_SH
+DECK_HI, DECK, DECK_LO, DECK_DK = rgb('d7b6ab'), rgb('bb8971'), rgb('aa775f'), rgb('86624f')
+JET_HI, JET = rgb('fafcfd'), rgb('bbe9ff')
+LEAF_PALE, LEAF_HI, LEAF_MID, LEAF, LEAF_BLUE, LEAF_DK = (rgb(h) for h in ('b1dfdc', '93c297', '83af6f', '508582', '425faa', '3c396d'))
+TRUNK_HI, TRUNK, TRUNK_DK = rgb('a68777'), rgb('7f513b'), rgb('594b45')
+GLASS, GLARE = rgb('2c2d51'), rgb('4b6396')                                # a window: tools/generate_sendai_art.py's pane()
+PANE_HI, PANE, PANE_LO = rgb('fafcfd'), rgb('bfd2db'), rgb('a0bbc2')         # the galleries' glass rails, the floor seen through them
+STEEL_HI, STEEL, STEEL_LO = rgb('d1e2eb'), rgb('a4b0b5'), rgb('656e92')
+LAMP_HI, LAMP, LAMP_LO = rgb('f3d890'), rgb('c6a663'), rgb('a7843b')         # not lit: the pack's dim gold
+DARK, DARK_HI, BLACK = rgb('2a2636'), rgb('47485d'), rgb('1b1e2a')           # through an open door
+ROOF_HI, ROOF, ROOF_LO = rgb('646e86'), rgb('434857'), rgb('2e4040')         # a pent roof's tiles, seen from above
+SHADE = rgb('2a3151')[:3] + (90,)                                            # shade on the floor
+
+# (base, lit, shaded): what the shops and their windows are made of
+RED, CAMEL, BLUE = (TERRA_LO, TERRA, TERRA_DK), (DECK, DECK_HI, DECK_DK), (rgb('425faa'), rgb('588cc6'), rgb('314b8e'))
+NAVY, GREEN, GOLD = (rgb('314b8e'), rgb('425faa'), EDGE), (rgb('508582'), rgb('93c297'), rgb('395050')), (LAMP, LAMP_HI, LAMP_LO)
+WOOD, STONE, WHITE = (TRUNK, TRUNK_HI, TRUNK_DK), (COPING, COPING_HI, COPING_SH), (rgb('dae2e4'), rgb('fafcfd'), rgb('a4b0b5'))
+METAL, IRON, PINK = (STEEL, STEEL_HI, STEEL_LO), (STEEL_LO, STEEL, DARK_HI), (rgb('d78bc1'), rgb('ffe2e0'), rgb('bb6479'))
+SKY, BREAD, BROWN = (rgb('7db9fa'), rgb('bbe9ff'), rgb('588cc6')), (rgb('e3c587'), COPING_HI, DECK), (rgb('5a3827'), TRUNK, DARK)
+
+# what a shade turns each colour into: the next one down its ramp
+DOWN = {}
+for ramp in ((COPING_HI, COPING, COPING_SH, COPING_DK, STONE_DK), (PAVE_ALT, COPING_SH), (TERRA_HI, TERRA, TERRA_LO, TERRA_DK),
+             (DECK, DECK_LO, DECK_DK), (STEEL_HI, STEEL, STEEL_LO), (PANE, PANE_LO), (TEAL_HI, TEAL_LT, TEAL, TEAL_LO)):
+    for a, b in zip(ramp, ramp[1:]):
+        DOWN.setdefault(a, b)
 
 # the frame, in cream stone and terracotta: tools/generate_pub_art.py draws it
 ATRIUM = {'head': COPING, 'head_hi': COPING_HI, 'head_dk': COPING_SH, 'face': TERRA, 'face_hi': TERRA_HI, 'face_dk': TERRA_LO,
           'trim': COPING_HI, 'post': COPING, 'post_hi': COPING_HI, 'post_dk': COPING_SH, 'sill': COPING_SH}
 
 
+def R(d, x0, y0, x1, y1, fill):
+    if x0 <= x1 and y0 <= y1:
+        d.rectangle([x0, y0, x1, y1], fill=fill)
+
+
+def block(d, x0, y0, x1, y1, mat, edge=EDGE):
+    """A block of (base, lit, shaded): outlined, lit along its top and left, shaded along its bottom and right."""
+    base, hi, lo = mat
+    R(d, x0, y0, x1, y1, edge)
+    R(d, x0 + 1, y0 + 1, x1 - 1, y1 - 1, base)
+    R(d, x0 + 1, y0 + 1, x1 - 1, y0 + 1, hi)
+    R(d, x0 + 1, y0 + 1, x0 + 1, y1 - 1, hi)
+    R(d, x0 + 1, y1 - 1, x1 - 1, y1 - 1, lo)
+    R(d, x1 - 1, y0 + 2, x1 - 1, y1 - 1, lo)
+
+
+def cast(im, x0, y0, x1, y1):
+    """A shade over what is already drawn: each pixel the next colour down its ramp, clear floor `SHADE`."""
+    px = im.load()
+    for y in range(max(0, y0), min(im.height - 1, y1) + 1):
+        for x in range(max(0, x0), min(im.width - 1, x1) + 1):
+            p = px[x, y]
+            if p[3] == 0:
+                px[x, y] = SHADE
+            elif p in DOWN:
+                px[x, y] = DOWN[p]
+
+
+def half(rx, ry, dy):
+    """Half the width of an oval rx by ry, dy rows from its middle."""
+    return math.isqrt(rx * rx * (ry * ry + ry - dy * dy) // (ry * ry + ry))
+
+
+def oval(d, cx, cy, rx, ry, fill):
+    for dy in range(-ry, ry + 1):
+        w = half(rx, ry, dy)
+        R(d, cx - w, cy + dy, cx + w, cy + dy, fill)
+
+
+def ball(d, cx, cy, rx, ry, mat, edge=EDGE):
+    """A round thing of (base, lit, shaded): outlined, its lower right in shade, a glint upper left."""
+    base, hi, lo = mat
+    oval(d, cx, cy, rx + 1, ry + 1, edge)
+    oval(d, cx, cy, rx, ry, lo)
+    oval(d, cx - 1, cy - 1, rx - 1, ry - 1, base)
+    R(d, cx - rx // 2, cy - ry // 2 - 1, cx - rx // 2 + (1 if rx > 4 else 0), cy - ry // 2 - 1, hi)
+
+
+def label(d, x, y, s, fill, under):
+    """`s` in the game's face with its top-left ink pixel at (x, y), a shadow under it to the lower right."""
+    text(d, x + 1, y + 1, s, latin(8), under)
+    text(d, x, y, s, latin(8), fill)
+
+
+def steam(d, x, y):
+    for k in range(3):
+        d.point((x + (k % 2), y - k * 2), fill=WHITE[1])
+        d.point((x + 1 - (k % 2), y - k * 2 - 1), fill=STEEL_HI)
+
+
 # ---- the floor ----------------------------------------------------------------------------
 
 def paving(inlay):
-    """Pale stone, four slabs a cell; `inlay` sets a terracotta diamond where they meet."""
+    """Pale stone, four slabs a cell, each lit along its top and left; `inlay`
+    sets a terracotta diamond where they meet."""
     def draw():
         im, d = new(C, C)
-        d.rectangle([0, 0, 31, 31], fill=PAVE)
-        d.rectangle([0, 0, 15, 15], fill=PAVE_ALT)
-        d.rectangle([16, 16, 31, 31], fill=PAVE_ALT)
-        for v in (0, 16):
-            d.line([v, 0, v, 31], fill=PAVE_DK)
-            d.line([0, v, 31, v], fill=PAVE_DK)
-        for v in (1, 17):
-            d.line([v, v, v + 13, v], fill=PAVE_HI)
-            d.line([v, v, v, v + 13], fill=PAVE_HI)
-            d.line([v + 15 if v == 1 else 1, v, (v + 28) if v == 1 else 14, v], fill=PAVE_HI)
+        for sx in (0, 16):
+            for sy in (0, 16):
+                R(d, sx, sy, sx + 15, sy + 15, PAVE_DK)                             # the joint: its top row and left column
+                R(d, sx + 1, sy + 1, sx + 15, sy + 15, PAVE_ALT if sx == sy else PAVE)
+                R(d, sx + 1, sy + 1, sx + 14, sy + 1, PAVE_HI)
+                R(d, sx + 1, sy + 1, sx + 1, sy + 14, PAVE_HI)
+        for y in range(32):                                                         # the stone's grain
+            for x in range(32):
+                if x % 16 > 2 and y % 16 > 2 and speck(x, y, 315) < 3:
+                    d.point((x, y), fill=PAVE_DK)
         if inlay:
-            d.polygon([(16, 11), (21, 16), (16, 21), (11, 16)], fill=TERRA, outline=TERRA_LO)
-            d.line([14, 15, 16, 13], fill=TERRA_HI)
+            for dy in range(-5, 6):
+                w = 5 - abs(dy)
+                R(d, 16 - w, 16 + dy, 16 + w, 16 + dy, TERRA)
+                d.point((16 - w, 16 + dy), fill=TERRA_HI if dy <= 0 else TERRA_LO)
+                d.point((16 + w, 16 + dy), fill=TERRA_LO if dy >= 0 else TERRA_HI if w == 0 else TERRA)
+            for k in range(1, 5):                                                   # its shade on the stone
+                d.point((16 + 6 - k, 16 + k + 1), fill=PAVE_DK)
         return im
     return draw
 
 
 # ---- the canal ----------------------------------------------------------------------------
 #
-# Three rows of cells: the north quay (its coping, then the brick wall you look
-# down on, then water), a row of water, and the south quay (water, then the
-# coping: its wall faces away). Drawn into any image at any x, so the fountain,
-# which stands in the canal, carries the same quays and water behind it.
+# Three rows of cells: the north quay (a stone kerb, the red coping, then the
+# brick wall you look down on, then water), a row of water, and the south quay
+# (water, then the coping and the kerb: its wall faces away). Drawn into any
+# image at any x, so the fountain, which stands in the canal, carries the same
+# quays and water behind it. The colours and the rules for the brick and the
+# ripples are those of the canal in the street outside.
+
+def _kerb(d, x0, x1, y, rows, foot):
+    """A row of kerb stones `rows` deep from y, a joint every half cell; `foot`: its last row."""
+    R(d, x0, y, x1, y + rows - 1, COPING)
+    R(d, x0, y, x1, y, COPING_HI)
+    R(d, x0, y + rows - 1, x1, y + rows - 1, foot)
+    for x in range(x0, x1 + 1):
+        if x % 16 == 0:
+            R(d, x, y, x, y + rows - 1, COPING_SH)
+
 
 def _coping(d, x0, x1, y):
-    """A quay's coping, 10px deep from `y`: cream stone, the terracotta band through it."""
-    d.rectangle([x0, y, x1, y + 9], fill=COPING)
-    d.line([x0, y, x1, y], fill=COPING_HI)
-    d.rectangle([x0, y + 3, x1, y + 5], fill=TERRA)
-    d.line([x0, y + 3, x1, y + 3], fill=TERRA_HI)
-    d.line([x0, y + 8, x1, y + 8], fill=COPING_SH)
-    d.line([x0, y + 9, x1, y + 9], fill=COPING_SH)
+    """The red coping, 4px deep from y, seen from above."""
+    R(d, x0, y, x1, y, TERRA_HI)
+    R(d, x0, y + 1, x1, y + 2, TERRA)
+    R(d, x0, y + 3, x1, y + 3, TERRA_LO)
     for x in range(x0, x1 + 1):
-        if x % 16 == 0:                                             # a joint every half cell
-            d.line([x, y, x, y + 2], fill=COPING_SH)
-            d.line([x, y + 6, x, y + 9], fill=COPING_SH)
+        if x % 16 == 8:                                             # a joint between two stones
+            R(d, x, y, x, y + 2, TERRA_LO)
+            d.point((x, y + 3), fill=TERRA_DK)
 
 
-def _ripples(d, x0, x1, y0, y1, seed):
-    """Short lighter and darker dashes on the water; the same for the same seed."""
-    rnd = random.Random(seed)
-    for _ in range(max(2, (x1 - x0 + 1) * (y1 - y0 + 1) // 110)):
-        x, y, n = rnd.randrange(x0, x1 - 5), rnd.randrange(y0, y1 + 1), rnd.choice((3, 4, 5))
-        d.line([x, y, x + n, y], fill=TEAL_HI if rnd.random() < 0.6 else TEAL_LO)
+def _water(d, x0, x1, y0, y1, shift, at=0):
+    """Teal water with a few short ripples; `shift` moves them along, `at` is how far down the canal image row 0 is."""
+    R(d, x0, y0, x1, y1, TEAL)
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            k, r = (x + shift + ((y + at) // 12) * 7) % 16, (y + at) % 12
+            if r == 3 and k < 6:
+                d.point((x, y), fill=TEAL_HI if k in (1, 2) else TEAL_LT)
+            elif r == 9 and 8 <= k < 13:
+                d.point((x, y), fill=TEAL_LT)
 
 
-def _canal(d, x0, w, row, seed):
+def _canal(d, x0, w, row, shift):
     """One row of the canal, `w` px wide from `x0`: 'n', 'mid' or 's'."""
     x1, y = x0 + w - 1, {'n': 0, 'mid': C, 's': 2 * C}[row] if w > C else 0
+    at = {'n': 0, 'mid': C, 's': 2 * C}[row] - y                    # the ripples run on from one row of cells to the next
     if row == 'n':
-        _coping(d, x0, x1, y)
-        d.line([x0, y + 10, x1, y + 10], fill=QUAY_LINE)
-        d.rectangle([x0, y + 11, x1, y + 22], fill=TERRA)           # the quay wall: brick, three courses
-        for n, cy in enumerate(range(y + 11, y + 23, 4)):
-            d.line([x0, cy + 3, x1, cy + 3], fill=TERRA_LO)
+        R(d, x0, y, x1, y, COPING_SH)                               # the paving's last joint
+        _kerb(d, x0, x1, y + 1, 4, COPING_SH)
+        _coping(d, x0, x1, y + 5)
+        R(d, x0, y + 9, x1, y + 9, QUAY_LINE)                       # the coping's shade on the wall
+        for v in range(12):                                         # the quay wall: brick, three courses, the lowest in shade
+            course, u = v // 4, v % 4
             for x in range(x0, x1 + 1):
-                if (x + (4 if n % 2 else 0)) % 8 == 0:
-                    d.line([x, cy, x, cy + 2], fill=TERRA_LO)
-            d.line([x0, cy, x1, cy], fill=TERRA_HI if n == 0 else TERRA)
-        d.line([x0, y + 23, x1, y + 23], fill=TEAL_LO)              # the waterline
-        d.rectangle([x0, y + 24, x1, y + 27], fill=mix(TEAL, TERRA_LO, 0.28))   # the wall, in the water
-        d.rectangle([x0, y + 28, x1, y + 31], fill=TEAL)
-        for x in range(x0, x1 + 1, 2):
-            d.point((x + (y + x // 2) % 2, y + 28), fill=mix(TEAL, TERRA_LO, 0.28))
-        _ripples(d, x0, x1, y + 29, y + 31, seed)
+                joint = u == 3 or (x + course * 4) % 8 == 7
+                d.point((x, y + 10 + v), fill=(TERRA_DK if joint else TERRA_LO) if course == 2 else (TERRA_LO if joint else TERRA))
+        R(d, x0, y + 22, x1, y + 23, WATER_SHADE)                   # the wall's shade on the water
+        _water(d, x0, x1, y + 24, y + 31, shift, at)
     elif row == 'mid':
-        d.rectangle([x0, y, x1, y + 31], fill=TEAL)
-        _ripples(d, x0, x1, y + 1, y + 30, seed + 1)
+        _water(d, x0, x1, y, y + 31, shift, at)
     else:
-        d.rectangle([x0, y, x1, y + 20], fill=TEAL)
-        _ripples(d, x0, x1, y + 1, y + 17, seed + 2)
-        d.line([x0, y + 20, x1, y + 20], fill=TEAL_LO)
-        d.line([x0, y + 21, x1, y + 21], fill=QUAY_LINE)            # the coping's lip, over the water
-        _coping(d, x0, x1, y + 22)
+        _water(d, x0, x1, y, y + 19, shift, at)
+        for x in range(x0, x1 + 1):                                 # the waterline along the near coping
+            d.point((x, y + 20), fill=TEAL_HI if x % 8 < 6 else TEAL)
+        _coping(d, x0, x1, y + 21)
+        _kerb(d, x0, x1, y + 25, 7, COPING)
 
 
-def canal(row, seed):
+def canal(row, shift):
     def draw():
         im, d = new(C, C)
-        _canal(d, 0, C, row, seed)
+        _canal(d, 0, C, row, shift)
         return im
     return draw
 
 
 def bridge():
-    """A footbridge over the canal, 2x3, lying flat: honey boards laid across
-    between terracotta rails with cream caps, a stone step at each bank."""
+    """A footbridge over the canal, 2x3, lying flat: boards laid across between
+    terracotta rails with cream caps, a stone step at each bank."""
     W, H = 2 * C, 3 * C
     im, d = new(W, H)
-    d.rectangle([62, 12, 63, 84], fill=WATER_SHADE)                 # its shadow on the water, to the east
-    d.rectangle([4, 0, 59, H - 1], fill=DECK)
-    for n, y in enumerate(range(4, H - 4, 4)):                      # the boards; the crown of the deck catches the light
-        t = 1 - abs(y - 46) / 46
-        d.rectangle([8, y, 55, y + 3], fill=mix(DECK, DECK_HI, 0.55 * t) if n % 2 else mix(DECK_DK, DECK, 0.5 + 0.5 * t))
-        d.line([8, y + 3, 55, y + 3], fill=DECK_DK)
-        for x in (12 + (n % 3) * 9, 44 - (n % 2) * 11):             # nail heads
+    R(d, 62, 22, 63, 84, WATER_SHADE)                               # its shade on the water, to the east
+    R(d, 4, 0, 59, H - 1, DECK)
+    for y in range(4, H - 4):                                       # the boards, four rows each
+        v = (y - 4) % 4
+        for x in range(8, 56):
+            if v == 3:
+                c = DECK_DK
+            elif x < 10:
+                c = DECK_LO                                         # the west rail's shade
+            elif v == 0:
+                c = DECK_HI
+            else:
+                c = DECK_LO if speck(x // 6, y // 4, 3) < 30 else DECK
+            d.point((x, y), fill=c)
+    for n, y in enumerate(range(4, H - 4, 4)):                      # nail heads
+        for x in (12 + (n % 3) * 9, 44 - (n % 2) * 11):
             d.point((x, y + 1), fill=DECK_DK)
     for y0 in (0, H - 4):                                           # the steps onto it
-        d.rectangle([4, y0, 59, y0 + 3], fill=COPING)
-        d.line([4, y0, 59, y0], fill=COPING_HI)
-        d.line([4, y0 + 3, 59, y0 + 3], fill=COPING_SH)
+        R(d, 4, y0, 59, y0 + 3, COPING)
+        R(d, 4, y0, 59, y0, COPING_HI)
+        R(d, 4, y0 + 3, 59, y0 + 3, COPING_SH)
     for x0 in (2, 56):                                              # the rails
-        d.rectangle([x0, 0, x0 + 5, H - 1], fill=TERRA, outline=INK)
-        d.line([x0 + 1, 1, x0 + 1, H - 2], fill=TERRA_HI)
-        d.line([x0 + 4, 1, x0 + 4, H - 2], fill=TERRA_LO)
+        R(d, x0, 0, x0 + 5, H - 1, EDGE)
+        R(d, x0 + 1, 0, x0 + 1, H - 1, TERRA_HI)
+        R(d, x0 + 2, 0, x0 + 3, H - 1, TERRA)
+        R(d, x0 + 4, 0, x0 + 4, H - 1, TERRA_LO)
         for y in (0, 30, 62, H - 6):                                # their posts' caps
-            d.rectangle([x0 - 1, y, x0 + 6, y + 5], fill=COPING, outline=INK)
-            d.line([x0, y + 1, x0 + 5, y + 1], fill=COPING_HI)
-            d.line([x0, y + 4, x0 + 5, y + 4], fill=COPING_SH)
+            block(d, x0 - 1, y, x0 + 6, y + 5, STONE)
     return im
 
 
 def _jet(d, x, foot, h):
-    """A jet at rest: a short white column, its head falling back, a ring round its foot."""
-    d.ellipse([x - 5, foot - 2, x + 6, foot + 2], outline=TEAL_HI)
-    d.rectangle([x, foot - h, x + 1, foot], fill=WHITE)
-    d.line([x - 1, foot - h + 2, x - 1, foot - h + 4], fill=PANE_HI)
-    d.line([x + 2, foot - h + 2, x + 2, foot - h + 4], fill=PANE_HI)
-    d.point((x - 2, foot - h + 5), fill=WHITE)
-    d.point((x + 3, foot - h + 5), fill=WHITE)
-    d.line([x - 2, foot, x + 3, foot], fill=WHITE)
+    """A jet at rest: a short white column lit on its left, its head falling back, a ring round its foot."""
+    for dx, dy in ((-4, 0), (-3, -1), (-2, -2), (-1, -2), (0, -2), (1, -2), (2, -2), (3, -2), (4, -1), (5, 0),
+                   (4, 1), (3, 2), (2, 2), (1, 2), (0, 2), (-1, 2), (-2, 2), (-3, 1)):
+        d.point((x + dx, foot + dy), fill=TEAL_HI if dy <= 0 else TEAL)
+    R(d, x, foot - h, x, foot, JET_HI)
+    R(d, x + 1, foot - h + 1, x + 1, foot, JET)
+    for k in (1, 2):
+        d.point((x - k, foot - h + 1 + k), fill=JET_HI)
+        d.point((x + 1 + k, foot - h + 1 + k), fill=JET)
+    d.point((x - 2, foot - h + 5), fill=JET)
+    d.point((x + 3, foot - h + 5), fill=JET_HI)
 
 
 def fountain():
     """The fountain, 4x3, standing in the canal: the quays and the water run
-    on behind it; a round stone basin, a raised bowl in its middle, the jets
-    resting between shows."""
+    on behind it; a round stone basin seen from above with its red wall below
+    its rim, a raised bowl in its middle, the jets resting between shows."""
     W, H = 4 * C, 3 * C
     im, d = new(W, H)
     for row in ('n', 'mid', 's'):
-        _canal(d, 0, W, row, 2177)
-    d.ellipse([14, 30, 113, 80], fill=WATER_SHADE)                  # the basin's shadow on the canal
-    d.ellipse([12, 26, 115, 76], fill=COPING, outline=INK)          # the basin: a stone ring
-    d.arc([14, 28, 113, 74], 180, 330, fill=COPING_HI)
-    d.arc([13, 27, 114, 75], 20, 160, fill=COPING_SH, width=2)
-    d.ellipse([19, 31, 108, 69], fill=TERRA, outline=INK)           # its band
-    d.ellipse([22, 33, 105, 67], fill=mix(TEAL, TEAL_HI, 0.45), outline=TEAL_LO)    # the pool, shallow and bright
-    d.arc([26, 36, 101, 65], 200, 320, fill=TEAL_HI)
-    _ripples(d, 34, 94, 40, 62, 2178)
-    d.ellipse([47, 42, 80, 60], fill=COPING, outline=INK)           # the bowl in the middle
-    d.arc([49, 43, 78, 58], 180, 320, fill=COPING_HI)
-    d.ellipse([52, 45, 75, 56], fill=TEAL_HI, outline=COPING_SH)
-    _jet(d, 63, 50, 18)
-    for x, foot, h in ((33, 50, 8), (94, 50, 8), (45, 62, 7), (82, 62, 7), (40, 40, 6), (87, 40, 6)):
+        _canal(d, 0, W, row, 0)
+    cx, cy = 64, 49
+    for k in range(3, 9):                                           # the basin's shade on the canal
+        oval(d, cx + 3, cy + k, 52, 24, WATER_SHADE)
+    for k in range(5):
+        oval(d, cx, cy + k, 53, 25, EDGE)
+    for k, c in ((4, TERRA_DK), (3, TERRA_LO), (2, TERRA), (1, TERRA_HI)):      # its wall, under the rim
+        oval(d, cx, cy + k, 52, 24, c)
+    oval(d, cx, cy, 52, 24, COPING_HI)                              # the rim: a stone ring, lit on the upper left
+    oval(d, cx + 1, cy + 1, 51, 23, COPING_SH)
+    oval(d, cx, cy, 50, 23, COPING)
+    for x in range(cx - 39, cx + 40, 13):                           # its joints
+        h = half(24, 52, x - cx)
+        R(d, x, cy - h + 1, x, cy + h - 1, COPING_SH)
+    oval(d, cx, cy, 46, 20, EDGE)
+    oval(d, cx, cy, 45, 19, COPING_DK)                              # the far side of the wall, inside
+    oval(d, cx, cy + 2, 45, 18, TEAL)                               # the pool, the rim's shade on it
+    oval(d, cx + 2, cy + 4, 42, 15, TEAL_LT)                        # shallow and bright
+    for x, y, n in ((30, 44, 4), (84, 40, 5), (40, 58, 5), (92, 56, 4), (58, 64, 5), (26, 52, 3), (100, 47, 3), (72, 37, 4)):
+        R(d, x, y, x + n, y, TEAL_HI)
+    oval(d, cx + 2, 54, 18, 9, TEAL)                                # the bowl in the middle: its shade, its wall, its rim
+    for k in range(4):
+        oval(d, cx, 50 + k, 18, 9, EDGE)
+    oval(d, cx, 52, 17, 8, TERRA_LO)
+    oval(d, cx, 51, 17, 8, TERRA)
+    oval(d, cx, 50, 17, 8, COPING_SH)
+    oval(d, cx - 1, 49, 16, 7, COPING)
+    oval(d, cx, 50, 13, 5, EDGE)
+    oval(d, cx, 50, 12, 4, TEAL_LT)
+    oval(d, cx + 1, 51, 10, 3, TEAL_HI)
+    R(d, cx - 12, 44, cx - 6, 44, COPING_HI)
+    _jet(d, cx, 50, 18)
+    for x, foot, h in ((33, 50, 8), (95, 50, 8), (45, 61, 7), (83, 61, 7), (41, 41, 6), (88, 41, 6)):
         _jet(d, x, foot, h)
     return im
+
+
+# the palm's fronds, the far ones first: (where its tip is, how far it arches over, its (base, lit, shaded))
+FRONDS = (
+    ((16, 2), 0, (LEAF, LEAF_MID, LEAF_BLUE)), ((8, 3), 2, (LEAF, LEAF_MID, LEAF_BLUE)), ((24, 3), 2, (LEAF, LEAF_MID, LEAF_DK)),
+    ((1, 11), 5, (LEAF_MID, LEAF_HI, LEAF)), ((30, 11), 5, (LEAF, LEAF_MID, LEAF_BLUE)),
+    ((2, 24), 8, (LEAF_HI, LEAF_PALE, LEAF_MID)), ((29, 24), 8, (LEAF_MID, LEAF_HI, LEAF)),
+)
+
+
+def _frond(d, tip, arch, mat):
+    """One frond from the crown to `tip`: a blade that widens, then tapers, its edge ragged, lit along its upper side."""
+    base, hi, lo = mat
+    x0, y0 = 16, 19
+    n = max(abs(tip[0] - x0), abs(tip[1] - y0))
+    flat = abs(tip[0] - x0) >= abs(tip[1] - y0)
+    for i in range(1, n + 1):
+        x = x0 + (tip[0] - x0) * i // n
+        y = y0 + (tip[1] - y0) * i // n + arch * i * i // (n * n) - arch * i // n
+        w = min(2, (n - i) // 2 + (i % 2), i)
+        if flat:
+            R(d, x, y - w, x, y + w, base)
+            d.point((x, y - w), fill=hi)
+            if w:
+                d.point((x, y + w), fill=lo)
+        else:
+            R(d, x - w, y, x + w, y, base)
+            d.point((x - w, y), fill=hi)
+            if w:
+                d.point((x + w, y), fill=lo)
 
 
 def palm():
     """A palm in a terracotta tub, 1x2: the tub is in the way, the fronds are walked behind."""
     im, d = new(C, 2 * C)
-    shadow(d, 3, 54, 28, 63, 70)
-    for n, y in enumerate(range(22, 48, 4)):                        # the trunk, ringed
-        d.rectangle([14, y, 17, y + 3], fill=TRUNK if n % 2 else mix(TRUNK, TRUNK_DK, 0.4))
-        d.point((14, y), fill=TRUNK_DK)
-        d.point((17, y + 3), fill=TRUNK_DK)
-    d.line([13, 22, 13, 47], fill=INK)
-    d.line([18, 22, 18, 47], fill=INK)
-    for pts, col in (                                               # the fronds, the far ones first
-        ([(16, 20), (4, 8), (0, 12), (2, 18), (8, 16)], LEAF_DK),
-        ([(16, 20), (27, 8), (31, 12), (29, 18), (23, 16)], LEAF_DK),
-        ([(16, 20), (9, 3), (14, 2), (17, 8)], LEAF),
-        ([(16, 20), (22, 3), (18, 2), (15, 8)], LEAF),
-        ([(16, 21), (2, 22), (0, 28), (5, 30), (10, 25)], LEAF),
-        ([(16, 21), (29, 22), (31, 28), (26, 30), (21, 25)], LEAF),
-        ([(16, 21), (9, 26), (8, 34), (12, 33), (15, 26)], LEAF_HI),
-        ([(16, 21), (22, 26), (23, 34), (19, 33), (16, 26)], LEAF_HI),
-    ):
-        d.polygon(pts, fill=col, outline=INK)
-    for a, b in (((16, 20), (5, 11)), ((16, 20), (26, 11)), ((16, 21), (4, 26)), ((16, 21), (27, 26)), ((16, 19), (12, 5)), ((16, 19), (20, 5))):
-        d.line([a, b], fill=LEAF_DK)                                # their ribs
-    d.ellipse([13, 17, 18, 22], fill=TRUNK_DK, outline=INK)         # the crown
-    d.polygon([(6, 46), (25, 46), (23, 61), (8, 61)], fill=TERRA, outline=INK)   # the tub
-    d.line([8, 49, 9, 60], fill=TERRA_HI)
-    d.line([22, 49, 21, 60], fill=TERRA_LO)
-    d.rectangle([5, 44, 26, 47], fill=COPING, outline=INK)          # its rim
-    d.line([6, 45, 25, 45], fill=COPING_HI)
-    d.line([10, 54, 21, 54], fill=TERRA_LO)
+    for y in range(21, 46):                                         # the trunk, ringed
+        ring = (y - 21) % 4 == 3
+        R(d, 14, y, 17, y, TRUNK_DK if ring else TRUNK)
+        d.point((14, y), fill=TRUNK if ring else TRUNK_HI)
+        d.point((17, y), fill=TRUNK_DK)
+    for tip, arch, mat in FRONDS:
+        _frond(d, tip, arch, mat)
+    R(d, 14, 18, 17, 21, TRUNK_DK)                                  # the crown
+    R(d, 14, 18, 16, 19, TRUNK)
+    R(d, 5, 44, 26, 47, TERRA)                                      # the tub: its rim
+    R(d, 5, 44, 26, 44, TERRA_HI)
+    R(d, 5, 47, 26, 47, TERRA_LO)
+    R(d, 25, 45, 26, 47, TERRA_LO)
+    for y in range(48, 62):                                         # its side, narrowing to the foot
+        inset = 7 + (y - 48) // 6
+        R(d, inset, y, 31 - inset, y, TERRA if y > 48 else TERRA_LO)
+        R(d, inset, y, inset + 1, y, TERRA_HI if y > 48 else TERRA)
+        R(d, 29 - inset, y, 31 - inset, y, TERRA_LO)
+    R(d, 9, 61, 22, 61, TERRA_DK)
+    R(d, 11, 54, 20, 54, TERRA_LO)                                  # a band round it
+    outline(im, EDGE)
+    px = im.load()
+    for y in range(56, 64):                                         # its shade on the floor, to the lower right
+        step = (3, 1, 0, 0, 0, 0, 1, 3)[y - 56]
+        for x in range(6 + step, 31 - step):
+            if px[x, y][3] == 0:
+                px[x, y] = SHADE
     return im
 
 
 # ---- the back wall: shops under two gallery levels ------------------------------------------
 #
 # Every piece is five cells tall. The top two are the galleries, one above the
-# other, each a cell tall: small lit fronts in the back of it, a glass rail, the
-# terracotta balcony with its cream stripe. In a shopfront's bay the balcony
-# bows out towards you (down the screen); at a pier it is flat, so they join.
+# other, each a cell tall and seen from a little above: small dark-glass fronts
+# at the back of it, the walkway's floor, the glass rail, the terracotta
+# balcony with its cream stripe. In a shopfront's bay the balcony bows out
+# towards you (down the screen); at a pier it is flat, so they join.
 # The bottom three are the ground floor.
 
 GALLERY = (1, 33)                 # where each gallery level starts, from the piece's top
 SOFFIT, PLINTH = 64, 150          # the ground floor: from under the lower balcony to the paving
-BACK, BACK_SH = (214, 190, 166), (170, 140, 128)                  # the back of a gallery, and the shade under its ceiling
-UNITS = ((GLOW, (70, 110, 170)), (GLOW_HI, (200, 70, 80)), ((255, 232, 170), (62, 130, 96)), (GLOW, (226, 150, 60)))
+BACK, BACK_SH = COPING_SH, COPING_DK                              # the back of a gallery, and the shade under its ceiling
+UNITS = (BLUE, RED, GREEN, GOLD)                                  # the little shops' signs up there
 
 
 def _level(d, w, y0, bow, shift=0):
     """One gallery level `w` px wide from y0; bow(x): how far the balcony bows out at column x."""
-    d.rectangle([0, y0, w - 1, y0 + 31], fill=BACK)
-    d.rectangle([0, y0, w - 1, y0 + 2], fill=BACK_SH)               # under the ceiling
-    for n, x in enumerate(range(3, w - 12, 16)):                    # the little shops up there, lit
-        light, sign = UNITS[(n + shift) % len(UNITS)]
-        d.rectangle([x, y0 + 4, x + 11, y0 + 6], fill=sign)
-        d.rectangle([x, y0 + 7, x + 11, y0 + 16], fill=light)
-        d.rectangle([x, y0 + 4, x + 11, y0 + 16], outline=TERRA_LO)
-        d.line([x + 6, y0 + 7, x + 6, y0 + 16], fill=TERRA_LO)
-        d.line([x + 1, y0 + 14, x + 5, y0 + 14], fill=mix(light, TERRA, 0.4))     # something in the window
-        d.line([x + 8, y0 + 12, x + 9, y0 + 12], fill=mix(light, sign, 0.6))
+    R(d, 0, y0, w - 1, y0 + 31, BACK)
+    R(d, 0, y0, w - 1, y0 + 2, BACK_SH)                             # under the ceiling
+    for x in range(w):
+        if x % 2:
+            d.point((x, y0 + 3), fill=BACK_SH)
+    for n, x in enumerate(range(3, w - 12, 16)):                    # the little shops up there: a sign, dark glass
+        base, hi, lo = UNITS[(n + shift) % len(UNITS)]
+        R(d, x, y0 + 3, x + 11, y0 + 10, EDGE)
+        R(d, x + 1, y0 + 4, x + 10, y0 + 5, base)
+        R(d, x + 1, y0 + 4, x + 10, y0 + 4, hi)
+        pane(d, x + 1, y0 + 6, x + 10, y0 + 10, 7)
+        R(d, x + 6, y0 + 6, x + 6, y0 + 10, EDGE)
     for x in range(w):
         b = bow(x)
-        d.line([x, y0 + 12 + b, x, y0 + 19 + b], fill=PANE if (x // 2 + b) % 5 else PANE_HI)   # the glass rail
-        d.point((x, y0 + 11 + b), fill=STEEL_HI)                    # its handrail
-        d.point((x, y0 + 12 + b), fill=STEEL_DK)
+        R(d, x, y0 + 11, x, y0 + 14 + b, COPING)                    # the walkway, seen from above
+        d.point((x, y0 + 11), fill=COPING_DK if 3 <= x % 16 < 15 and x < w - 1 else COPING_SH)    # the shops' shade on it
+        if x % 8 == 5:
+            R(d, x, y0 + 12, x, y0 + 14 + b, COPING_SH)             # its slabs
+        d.point((x, y0 + 15 + b), fill=STEEL_HI)                    # the handrail
+        R(d, x, y0 + 16 + b, x, y0 + 20 + b, PANE)                  # the glass rail
+        d.point((x, y0 + 20 + b), fill=PANE_LO)
+        k = (x + 2 * b) % 12
+        if k < 5:                                                   # a glint across each pane
+            d.point((x, y0 + 20 + b - k), fill=PANE_HI)
         if x % 16 == 0:
-            d.line([x, y0 + 12 + b, x, y0 + 19 + b], fill=STEEL_DK)
-        d.line([x, y0 + 20 + b, x, y0 + 27 + b], fill=TERRA)        # the balcony
-        d.point((x, y0 + 20 + b), fill=INK)
-        d.point((x, y0 + 21 + b), fill=TERRA_HI)
-        d.line([x, y0 + 23 + b, x, y0 + 24 + b], fill=COPING)       # its stripe
+            R(d, x, y0 + 16 + b, x, y0 + 20 + b, STEEL_LO)          # a post
+        d.point((x, y0 + 21 + b), fill=EDGE)                        # the balcony
+        d.point((x, y0 + 22 + b), fill=TERRA_HI)
+        d.point((x, y0 + 23 + b), fill=TERRA)
+        d.point((x, y0 + 24 + b), fill=COPING)                      # its stripe
+        d.point((x, y0 + 25 + b), fill=COPING_SH)
+        d.point((x, y0 + 26 + b), fill=TERRA)
         d.point((x, y0 + 27 + b), fill=TERRA_LO)
-        d.point((x, y0 + 28 + b), fill=INK)
-        if y0 + 29 + b <= y0 + 31:
-            d.line([x, y0 + 29 + b, x, y0 + 31], fill=BACK_SH)      # the shade under it
+        d.point((x, y0 + 28 + b), fill=EDGE)
+        R(d, x, y0 + 29 + b, x, y0 + 31, BACK_SH)                   # the shade under it
 
 
 def _cornice(d, w):
-    d.rectangle([0, 0, w - 1, 3], fill=COPING)
-    d.line([0, 0, w - 1, 0], fill=INK)
-    d.line([0, 1, w - 1, 1], fill=COPING_HI)
-    d.line([0, 3, w - 1, 3], fill=TERRA)
-    d.line([0, 4, w - 1, 4], fill=INK)
+    R(d, 0, 0, w - 1, 0, EDGE)
+    R(d, 0, 1, w - 1, 1, COPING_HI)
+    R(d, 0, 2, w - 1, 2, COPING)
+    R(d, 0, 3, w - 1, 3, TERRA)
+    R(d, 0, 4, w - 1, 4, EDGE)
 
 
 def _plinth(d, w):
-    d.rectangle([0, PLINTH, w - 1, 159], fill=COPING_SH)
-    d.line([0, PLINTH, w - 1, PLINTH], fill=INK)
-    d.line([0, PLINTH + 1, w - 1, PLINTH + 1], fill=COPING)
-    d.line([0, 159, w - 1, 159], fill=INK)
+    R(d, 0, PLINTH, w - 1, 159, EDGE)
+    R(d, 0, PLINTH + 1, w - 1, 158, COPING_SH)
+    R(d, 0, PLINTH + 1, w - 1, PLINTH + 1, COPING_HI)
+    R(d, 0, PLINTH + 2, w - 1, PLINTH + 2, COPING)
+    R(d, 0, 157, w - 1, 158, COPING_DK)
+    for x in range(15, w, 16):
+        R(d, x, PLINTH + 3, x, 158, COPING_DK)
+
+
+def _lamp(d, x, y):
+    """A wall lamp, not lit: a bracket, a globe of the pack's dim gold, 12x17 from (x, y)."""
+    block(d, x + 2, y, x + 9, y + 3, (LAMP_LO, LAMP, DECK_DK))
+    ball(d, x + 6, y + 9, 5, 6, GOLD)
+    R(d, x + 4, y + 6, x + 5, y + 7, LAMP_HI)
+    R(d, x + 4, y + 16, x + 8, y + 16, LAMP_LO)
 
 
 def wall_pier():
@@ -311,62 +507,81 @@ def wall_pier():
     flat = lambda x: 0
     for n, y0 in enumerate(GALLERY):
         _level(d, C, y0, flat, n)
-    d.rectangle([0, SOFFIT, C - 1, PLINTH], fill=BACK_SH)           # the shops' flanks, in its shade
-    d.line([0, SOFFIT, C - 1, SOFFIT], fill=INK)
-    post(d, 5, 5, 26, PLINTH, COPING, COPING_HI, COPING_SH)         # the pier itself, in front of the galleries
-    d.rectangle([8, 6, 10, PLINTH - 1], fill=mix(COPING, COPING_HI, 0.6))
+    R(d, 0, SOFFIT, C - 1, PLINTH, BACK)                            # the shops' flanks
+    R(d, 27, SOFFIT, C - 1, PLINTH, BACK_SH)                        # the one in its shade
+    R(d, 0, SOFFIT, C - 1, SOFFIT, EDGE)
+    R(d, 0, SOFFIT + 1, C - 1, SOFFIT + 2, BACK_SH)
+    R(d, 5, 5, 26, PLINTH, EDGE)                                    # the pier itself, in front of the galleries
+    R(d, 6, 5, 25, PLINTH - 1, COPING)
+    R(d, 6, 5, 7, PLINTH - 1, COPING_HI)
+    R(d, 22, 5, 23, PLINTH - 1, COPING_SH)
+    R(d, 24, 5, 25, PLINTH - 1, COPING_DK)
+    for y in range(80, PLINTH - 4, 12):                             # the stone's joints
+        R(d, 8, y, 23, y, COPING_SH)
+        R(d, 24, y, 25, y, STONE_DK)
     for y0 in GALLERY:                                              # the balconies' bands run round it
-        d.rectangle([5, y0 + 20, 26, y0 + 28], fill=TERRA, outline=INK)
-        d.line([6, y0 + 21, 25, y0 + 21], fill=TERRA_HI)
-        d.rectangle([6, y0 + 23, 25, y0 + 24], fill=COPING)
-        d.line([6, y0 + 27, 25, y0 + 27], fill=TERRA_LO)
-    d.rectangle([3, SOFFIT, 28, SOFFIT + 5], fill=COPING, outline=INK)     # its capital
-    d.line([4, SOFFIT + 1, 27, SOFFIT + 1], fill=COPING_HI)
-    d.rectangle([12, 92, 19, 95], fill=BRASS_DK, outline=INK)       # the lamp: a bracket, a glass globe
-    d.ellipse([10, 94, 21, 107], fill=GLOW_HI, outline=INK)
-    d.arc([12, 96, 19, 105], 180, 280, fill=WHITE)
-    d.line([13, 108, 18, 108], fill=BRASS)
-    for y in range(116, PLINTH - 4, 12):                            # the stone's joints
-        d.line([6, y, 25, y], fill=COPING_SH)
+        R(d, 5, y0 + 21, 26, y0 + 28, EDGE)
+        for k, c in enumerate((TERRA_HI, TERRA, COPING, COPING_SH, TERRA, TERRA_LO)):
+            R(d, 6, y0 + 22 + k, 25, y0 + 22 + k, c)
+            R(d, 24, y0 + 22 + k, 25, y0 + 22 + k, DOWN[c])
+        cast(im, 6, y0 + 29, 25, y0 + 29)
+    block(d, 3, SOFFIT, 28, SOFFIT + 5, STONE)                      # its capital
+    cast(im, 6, SOFFIT + 6, 25, SOFFIT + 6)
+    cast(im, 12, 95, 23, 111)                                       # the lamp's shade on the stone
+    _lamp(d, 10, 92)
     _cornice(d, C)
     _plinth(d, C)
-    d.rectangle([3, PLINTH - 4, 28, PLINTH], fill=COPING, outline=INK)     # its foot
-    d.line([4, PLINTH - 3, 27, PLINTH - 3], fill=COPING_HI)
+    block(d, 3, PLINTH - 4, 28, PLINTH, STONE)                      # its foot
     return im
 
 
 # ---- what is in each shop's windows: (d, x0, y0, x1, y1) is the glass ------------------------
 
-def _mannequin(d, cx, foot, coat, hat=None):
-    dk, hi = mix(coat, BLACK, 0.35), mix(coat, WHITE, 0.3)
-    d.line([cx, foot - 8, cx, foot - 1], fill=STEEL_DK)             # the stand
-    d.line([cx - 4, foot, cx + 4, foot], fill=STEEL_DK)
-    d.polygon([(cx - 6, foot - 34), (cx + 6, foot - 34), (cx + 9, foot - 9), (cx - 9, foot - 9)], fill=coat, outline=INK)
-    d.line([cx - 5, foot - 32, cx - 7, foot - 11], fill=hi)
-    d.line([cx, foot - 31, cx, foot - 10], fill=dk)                 # where it buttons
+def _mannequin(d, cx, foot, mat, hat=None):
+    base, hi, lo = mat
+    R(d, cx, foot - 8, cx, foot - 1, STEEL_LO)                      # the stand
+    R(d, cx - 4, foot, cx + 4, foot, STEEL_LO)
+    for x, c in ((cx - 11, base), (cx + 8, lo)):                    # the sleeves
+        R(d, x - 1, foot - 32, x + 4, foot - 13, EDGE)
+        R(d, x, foot - 31, x + 3, foot - 14, c)
+    R(d, cx - 11, foot - 31, cx - 11, foot - 14, hi)
+    R(d, cx - 7, foot - 35, cx + 7, foot - 35, EDGE)
+    for n, y in enumerate(range(foot - 34, foot - 8)):              # the coat, wider at its hem
+        w = 6 + n * 3 // 25
+        R(d, cx - w - 1, y, cx + w + 1, y, EDGE)
+        R(d, cx - w, y, cx + w, y, base)
+        d.point((cx - w, y), fill=hi)
+        R(d, cx + w - 1, y, cx + w, y, lo)
+    R(d, cx - 10, foot - 8, cx + 10, foot - 8, EDGE)
+    R(d, cx - 8, foot - 9, cx + 9, foot - 9, lo)
+    R(d, cx, foot - 30, cx, foot - 10, lo)                          # where it buttons
     for y in (foot - 27, foot - 21, foot - 15):
-        d.point((cx + 2, y), fill=BRASS_HI)
-    d.polygon([(cx - 5, foot - 34), (cx, foot - 28), (cx + 5, foot - 34)], fill=dk)   # the collar
-    d.line([cx - 9, foot - 30, cx - 11, foot - 14], fill=coat, width=3)               # the sleeves
-    d.line([cx + 9, foot - 30, cx + 11, foot - 14], fill=dk, width=3)
-    d.ellipse([cx - 3, foot - 42, cx + 3, foot - 35], fill=CREAM, outline=INK)        # a head with no face
+        d.point((cx + 2, y), fill=LAMP_HI)
+    for k in range(5):                                              # the collar
+        R(d, cx - 4 + k, foot - 34 + k, cx + 4 - k, foot - 34 + k, lo)
+    ball(d, cx, foot - 39, 3, 3, STONE)                             # a head with no face
     if hat:
-        d.rectangle([cx - 4, foot - 44, cx + 4, foot - 41], fill=hat, outline=INK)
+        block(d, cx - 4, foot - 45, cx + 4, foot - 41, hat)
+
+
+def _floor(d, x0, x1, y1):
+    R(d, x0, y1 - 2, x1, y1, STONE_DK)                              # the window's floor
+    R(d, x0, y1 - 2, x1, y1 - 2, COPING_DK)
 
 
 def _coats(d, x0, y0, x1, y1, side):
     foot = y1 - 3
-    d.rectangle([x0, y1 - 2, x1, y1], fill=(196, 168, 150))         # the window's floor
+    _floor(d, x0, x1, y1)
     if side == 'w':
-        _mannequin(d, x0 + 11, foot, (198, 148, 92))
-        _mannequin(d, x0 + 31, foot, (186, 58, 62), hat=(60, 60, 84))
+        _mannequin(d, x0 + 11, foot, CAMEL)
+        _mannequin(d, x0 + 31, foot, RED, hat=NAVY)
     else:
-        _mannequin(d, x0 + 13, foot, (62, 78, 128), hat=(186, 58, 62))
-        for n, col in enumerate(((226, 150, 60), (62, 130, 96), (186, 58, 62), (240, 230, 206))):   # scarves, folded
-            d.rectangle([x0 + 27, foot - 8 - n * 6, x0 + 40, foot - 3 - n * 6], fill=col, outline=INK)
-        d.rectangle([x0 + 26, y0 + 4, x0 + 41, y0 + 12], fill=(214, 64, 72), outline=INK)          # a card: so much off
-        d.line([x0 + 29, y0 + 7, x0 + 38, y0 + 7], fill=WHITE)
-        d.line([x0 + 29, y0 + 9, x0 + 35, y0 + 9], fill=WHITE)
+        _mannequin(d, x0 + 13, foot, BLUE, hat=RED)
+        for n, mat in enumerate((GOLD, GREEN, RED, STONE)):         # scarves, folded
+            block(d, x0 + 27, foot - 8 - n * 6, x0 + 40, foot - 2 - n * 6, mat)
+        block(d, x0 + 26, y0 + 5, x0 + 41, y0 + 13, RED)            # a card: so much off
+        R(d, x0 + 29, y0 + 8, x0 + 38, y0 + 8, COPING_HI)
+        R(d, x0 + 29, y0 + 10, x0 + 35, y0 + 10, COPING_HI)
 
 
 def _toys(d, x0, y0, x1, y1, side):
@@ -375,222 +590,278 @@ def _toys(d, x0, y0, x1, y1, side):
         for row in range(2):
             for n in range(4):
                 x, y = x0 + 2 + n * 10, foot - 22 - row * 24
-                col = ((226, 70, 80), (70, 130, 200), (240, 190, 60), (90, 170, 110))[(n + row) % 4]
-                d.rectangle([x, y, x + 8, y + 22], fill=WHITE, outline=INK)
-                d.rectangle([x + 1, y + 1, x + 7, y + 10], fill=PANE_HI)
-                for k, (cx, cy) in enumerate(((2, 4), (5, 3), (3, 7), (6, 8))):      # the capsules
-                    d.rectangle([x + cx, y + cy, x + cx + 1, y + cy + 1], fill=((226, 70, 80), (240, 190, 60), (70, 130, 200), (90, 170, 110))[(k + n) % 4])
-                d.rectangle([x + 1, y + 12, x + 7, y + 20], fill=col)
-                d.rectangle([x + 3, y + 14, x + 5, y + 16], fill=STEEL_HI, outline=STEEL_DK)   # the crank
-                d.line([x + 2, y + 19, x + 6, y + 19], fill=BLACK)
+                block(d, x, y, x + 8, y + 22, WHITE)
+                R(d, x + 1, y + 1, x + 7, y + 10, GLASS)            # the globe: dark glass, the capsules in it
+                d.point((x + 2, y + 3), fill=GLARE)
+                d.point((x + 3, y + 2), fill=GLARE)
+                for k, (cx, cy) in enumerate(((2, 5), (5, 4), (3, 8), (6, 8))):
+                    R(d, x + cx, y + cy, x + cx + 1, y + cy + 1, (RED, GOLD, SKY, GREEN)[(k + n) % 4][1 if k % 2 else 0])
+                base, hi, lo = (RED, BLUE, GOLD, GREEN)[(n + row) % 4]
+                R(d, x + 1, y + 12, x + 7, y + 20, base)
+                R(d, x + 1, y + 12, x + 7, y + 12, hi)
+                R(d, x + 1, y + 20, x + 7, y + 20, lo)
+                R(d, x + 3, y + 14, x + 5, y + 16, STEEL_HI)        # the crank
+                d.point((x + 4, y + 15), fill=STEEL_LO)
+                R(d, x + 2, y + 18, x + 6, y + 18, BLACK)
     else:                                                           # the big one, and the ones that are for sale
-        d.rectangle([x0, y1 - 2, x1, y1], fill=(196, 168, 150))
-        bear, bear_dk = (176, 124, 84), (128, 86, 66)
-        cx = x0 + 15
-        d.ellipse([cx - 13, foot - 26, cx + 13, foot - 1], fill=bear, outline=INK)           # its body
-        d.ellipse([cx - 7, foot - 18, cx + 7, foot - 4], fill=(226, 196, 150))
-        for ex in (cx - 12, cx + 6):                                                         # ears, then the head
-            d.ellipse([ex, foot - 46, ex + 6, foot - 40], fill=bear, outline=INK)
-        d.ellipse([cx - 11, foot - 43, cx + 11, foot - 23], fill=bear, outline=INK)
-        d.ellipse([cx - 4, foot - 33, cx + 4, foot - 26], fill=(226, 196, 150))
-        d.point((cx - 4, foot - 35), fill=INK)
-        d.point((cx + 4, foot - 35), fill=INK)
-        d.line([cx - 1, foot - 31, cx + 1, foot - 31], fill=INK)
-        d.arc([cx - 12, foot - 42, cx + 2, foot - 26], 180, 260, fill=mix(bear, WHITE, 0.3))
-        for fx in (cx - 15, cx + 8):                                                         # its feet
-            d.ellipse([fx, foot - 8, fx + 7, foot], fill=bear_dk, outline=INK)
-        d.rectangle([cx - 5, foot - 23, cx + 5, foot - 21], fill=(214, 64, 72))              # a ribbon
-        for n, col in enumerate(((244, 160, 180), (250, 214, 90), (150, 200, 230))):         # small ones on a shelf
+        _floor(d, x0, x1, y1)
+        cx, pale = x0 + 15, (DECK_HI, COPING, DECK)
+        for ex in (cx - 9, cx + 9):                                 # its ears, its body, its feet, its head
+            ball(d, ex, foot - 43, 3, 3, CAMEL)
+        ball(d, cx, foot - 13, 13, 12, CAMEL)
+        oval(d, cx, foot - 11, 7, 7, pale[0])
+        for fx in (cx - 11, cx + 11):
+            ball(d, fx, foot - 4, 4, 3, (DECK_LO, DECK, DECK_DK))
+        ball(d, cx, foot - 33, 11, 9, CAMEL)
+        oval(d, cx, foot - 30, 4, 3, pale[0])
+        d.point((cx - 4, foot - 35), fill=EDGE)
+        d.point((cx + 4, foot - 35), fill=EDGE)
+        R(d, cx - 1, foot - 31, cx + 1, foot - 31, EDGE)
+        R(d, cx - 5, foot - 24, cx + 5, foot - 22, TERRA_LO)        # a ribbon
+        R(d, cx - 5, foot - 24, cx + 5, foot - 24, TERRA)
+        for n, mat in enumerate((PINK, GOLD, SKY)):                 # small ones on a shelf
             x, y = x0 + 31, foot - 12 - n * 15
-            d.line([x - 1, y + 11, x1 - 1, y + 11], fill=TERRA_LO)
-            d.ellipse([x + 1, y + 2, x + 9, y + 10], fill=col, outline=INK)
-            d.rectangle([x + 2, y - 1, x + 3, y + 2], fill=col, outline=INK)
-            d.rectangle([x + 7, y - 1, x + 8, y + 2], fill=col, outline=INK)
-            d.point((x + 4, y + 5), fill=INK)
-            d.point((x + 7, y + 5), fill=INK)
+            R(d, x - 1, y + 11, x1 - 1, y + 11, TRUNK)
+            for ex in (x + 2, x + 7):
+                R(d, ex - 1, y - 2, ex + 2, y + 2, EDGE)
+                R(d, ex, y - 1, ex + 1, y + 2, mat[0])
+            ball(d, x + 5, y + 6, 4, 4, mat)
+            d.point((x + 4, y + 5), fill=EDGE)
+            d.point((x + 7, y + 5), fill=EDGE)
 
 
-def _disc(d, x, y):
+def _okonomi(d, x, y):
     """An okonomiyaki on the plate: sauce, a lattice of mayonnaise, green laver."""
-    d.ellipse([x, y, x + 13, y + 7], fill=(150, 86, 50), outline=INK)
-    d.ellipse([x + 2, y + 1, x + 11, y + 5], fill=(110, 58, 44))
+    oval(d, x + 6, y + 3, 7, 4, EDGE)
+    oval(d, x + 6, y + 3, 6, 3, DECK_DK)
+    oval(d, x + 6, y + 3, 4, 2, BROWN[0])
     for k in range(3):
-        d.line([x + 3 + k * 3, y + 2, x + 5 + k * 3, y + 5], fill=CREAM)
-    d.point((x + 4, y + 4), fill=LEAF_HI)
-    d.point((x + 9, y + 2), fill=LEAF_HI)
-
-
-def _steam(d, x, y):
-    for k in range(3):
-        d.point((x + (k % 2), y - k * 2), fill=WHITE)
-        d.point((x + 1 - (k % 2), y - k * 2 - 1), fill=PANE_HI)
+        d.point((x + 3 + k * 3, y + 2), fill=COPING)
+        d.point((x + 4 + k * 3, y + 4), fill=COPING)
+    d.point((x + 4, y + 3), fill=LEAF_MID)
+    d.point((x + 9, y + 2), fill=LEAF_MID)
 
 
 def _griddle(d, x0, y0, x1, y1, side):
-    d.rectangle([x0, y1 - 20, x1, y1], fill=(96, 60, 48))           # the counter's front
+    R(d, x0, y1 - 20, x1, y1, BROWN[0])                             # the counter's front
     for x in range(x0 + 3, x1, 6):
-        d.line([x, y1 - 12, x, y1 - 1], fill=(64, 42, 44))
+        R(d, x, y1 - 12, x, y1 - 1, DARK)
     if side == 'w':                                                 # the plate, and what is on it
-        d.rectangle([x0 + 1, y1 - 24, x1 - 1, y1 - 12], fill=STEEL_DK, outline=INK)
-        d.line([x0 + 2, y1 - 23, x1 - 2, y1 - 23], fill=STEEL_HI)
-        d.rectangle([x0 + 3, y1 - 21, x1 - 3, y1 - 14], fill=(66, 68, 84))
-        for x in (x0 + 4, x0 + 23):
-            _disc(d, x, y1 - 22)
-            _steam(d, x + 6, y1 - 26)
-        d.polygon([(x0 + 18, y1 - 32), (x0 + 22, y1 - 32), (x0 + 21, y1 - 22), (x0 + 19, y1 - 22)], fill=STEEL_HI, outline=INK)   # a spatula
-        d.rectangle([x0 + 19, y1 - 40, x0 + 21, y1 - 32], fill=(96, 60, 48))
-        d.ellipse([x0 + 12, y0 + 12, x0 + 22, y0 + 22], fill=CREAM, outline=INK)     # whoever is cooking: a head, a cap, an apron
-        d.rectangle([x0 + 11, y0 + 8, x0 + 23, y0 + 13], fill=WHITE, outline=INK)
-        d.rectangle([x0 + 9, y0 + 22, x0 + 25, y1 - 25], fill=WHITE, outline=INK)
-        d.line([x0 + 14, y0 + 17, x0 + 15, y0 + 17], fill=INK)
-        d.line([x0 + 19, y0 + 17, x0 + 20, y0 + 17], fill=INK)
+        block(d, x0 + 1, y1 - 24, x1 - 1, y1 - 12, IRON)
+        R(d, x0 + 3, y1 - 21, x1 - 3, y1 - 14, DARK_HI)
+        for x in (x0 + 4, x0 + 24):
+            _okonomi(d, x, y1 - 22)
+            steam(d, x + 6, y1 - 27)
+        block(d, x0 + 18, y1 - 33, x0 + 22, y1 - 22, METAL)         # a spatula
+        R(d, x0 + 19, y1 - 41, x0 + 21, y1 - 33, TRUNK)
+        block(d, x0 + 9, y0 + 22, x0 + 25, y1 - 25, WHITE)          # whoever is cooking: an apron, a head, a cap
+        ball(d, x0 + 17, y0 + 17, 5, 5, STONE)
+        block(d, x0 + 11, y0 + 7, x0 + 23, y0 + 13, WHITE)
+        R(d, x0 + 14, y0 + 17, x0 + 15, y0 + 17, EDGE)
+        R(d, x0 + 19, y0 + 17, x0 + 20, y0 + 17, EDGE)
     else:                                                           # the queue's stools, the list on the wall
-        d.rectangle([x0, y1 - 24, x1, y1 - 21], fill=(150, 92, 62), outline=INK)
+        block(d, x0 - 1, y1 - 24, x1 + 1, y1 - 20, WOOD)
         for x in (x0 + 5, x0 + 19, x0 + 33):
-            d.ellipse([x, y1 - 14, x + 9, y1 - 9], fill=(186, 58, 62), outline=INK)
-            d.line([x + 4, y1 - 8, x + 4, y1 - 1], fill=STEEL_DK)
+            R(d, x + 4, y1 - 9, x + 5, y1 - 1, STEEL_LO)
+            R(d, x + 2, y1 - 1, x + 7, y1 - 1, STEEL_LO)
+            block(d, x, y1 - 14, x + 9, y1 - 9, RED)
         for n, x in enumerate(range(x0 + 3, x1 - 6, 8)):
-            d.rectangle([x, y0 + 5, x + 5, y0 + 24], fill=CREAM, outline=TERRA_LO)
+            block(d, x, y0 + 5, x + 5, y0 + 24, STONE, TERRA_DK)
             for y in range(y0 + 8, y0 + 22, 3 + n % 2):
-                d.line([x + 2, y, x + 3, y], fill=INK)
+                R(d, x + 2, y, x + 3, y, EDGE)
 
 
 def _pastries(d, x0, y0, x1, y1, side):
     if side == 'w':                                                 # the case, and the machine behind it
-        d.rectangle([x0, y1 - 26, x1, y1], fill=PANE_HI, outline=INK)
+        R(d, x0, y1 - 27, x1, y1, STEEL)
+        R(d, x0, y1 - 27, x1, y1 - 27, STEEL_HI)
+        pane(d, x0 + 1, y1 - 25, x1 - 1, y1 - 1, 13)
         for n, y in enumerate((y1 - 14, y1 - 2)):
-            d.line([x0 + 1, y, x1 - 1, y], fill=STEEL)
+            R(d, x0 + 1, y, x1 - 1, y, STEEL)
             for k, x in enumerate(range(x0 + 3, x1 - 7, 8)):
                 if (k + n) % 2:                                     # a slice of cake
-                    d.polygon([(x, y - 1), (x + 6, y - 1), (x + 6, y - 6)], fill=(250, 232, 190), outline=TERRA_LO)
-                    d.point((x + 5, y - 7), fill=(214, 64, 72))
+                    for i in range(5):
+                        R(d, x + 5 - i, y - 1 - i, x + 5, y - 1 - i, WHITE[1] if i % 2 else PINK[1])
+                    d.point((x + 5, y - 6), fill=TERRA)
                 else:                                               # a croissant
-                    d.ellipse([x, y - 6, x + 7, y - 1], fill=(226, 160, 80), outline=TERRA_LO)
-                    d.line([x + 2, y - 4, x + 5, y - 4], fill=(250, 214, 140))
-        d.rectangle([x0 + 4, y0 + 8, x0 + 22, y1 - 27], fill=STEEL, outline=INK)     # the espresso machine
-        d.rectangle([x0 + 6, y0 + 10, x0 + 20, y0 + 14], fill=STEEL_HI)
-        for x in (x0 + 8, x0 + 16):
-            d.line([x, y0 + 16, x, y0 + 20], fill=BLACK)
-        d.rectangle([x0 + 28, y1 - 34, x0 + 36, y1 - 27], fill=WHITE, outline=INK)   # cups, stacked
-        d.rectangle([x0 + 29, y1 - 40, x0 + 35, y1 - 35], fill=WHITE, outline=INK)
+                    R(d, x + 1, y - 5, x + 5, y - 5, BREAD[0])
+                    R(d, x, y - 4, x + 6, y - 2, BREAD[2])
+                    R(d, x + 1, y - 4, x + 5, y - 3, BREAD[0])
+                    R(d, x, y - 1, x + 6, y - 1, DECK_DK)
+        block(d, x0 + 4, y0 + 8, x0 + 22, y1 - 28, METAL)           # the espresso machine
+        R(d, x0 + 7, y0 + 11, x0 + 19, y0 + 14, DARK_HI)
+        for x in (x0 + 9, x0 + 16):
+            R(d, x, y0 + 17, x, y0 + 21, BLACK)
+        block(d, x0 + 28, y1 - 35, x0 + 36, y1 - 28, WHITE)         # cups, stacked
+        block(d, x0 + 29, y1 - 41, x0 + 35, y1 - 35, WHITE)
     else:                                                           # a table for two; nobody has got to it yet
-        d.rectangle([x0, y1 - 2, x1, y1], fill=(196, 168, 150))
-        d.line([x0 + 21, y0 + 1, x0 + 21, y0 + 8], fill=BLACK)
-        d.pieslice([x0 + 14, y0 + 6, x0 + 28, y0 + 20], 180, 360, fill=(62, 110, 90), outline=INK)
-        d.rectangle([x0 + 18, y0 + 13, x0 + 24, y0 + 15], fill=GLOW_HI)
-        d.ellipse([x0 + 9, y1 - 22, x0 + 33, y1 - 15], fill=(240, 230, 206), outline=INK)
-        d.line([x0 + 21, y1 - 14, x0 + 21, y1 - 3], fill=STEEL_DK, width=2)
-        d.line([x0 + 15, y1 - 2, x0 + 27, y1 - 2], fill=STEEL_DK)
+        _floor(d, x0, x1, y1)
+        R(d, x0 + 21, y0 + 2, x0 + 21, y0 + 8, BLACK)               # a lamp over it, not lit
+        for k, w in enumerate((2, 4, 6, 7, 7)):
+            R(d, x0 + 20 - w, y0 + 8 + k, x0 + 22 + w, y0 + 8 + k, EDGE)
+        for k, w in enumerate((1, 3, 5, 6)):
+            R(d, x0 + 21 - w, y0 + 9 + k, x0 + 21 + w, y0 + 9 + k, GREEN[0])
+            d.point((x0 + 21 - w, y0 + 9 + k), fill=GREEN[1])
+            d.point((x0 + 21 + w, y0 + 9 + k), fill=GREEN[2])
+        R(d, x0 + 19, y0 + 13, x0 + 23, y0 + 14, LAMP)
+        d.point((x0 + 20, y0 + 13), fill=LAMP_HI)
+        oval(d, x0 + 21, y1 - 18, 13, 4, EDGE)                      # the table
+        oval(d, x0 + 21, y1 - 18, 12, 3, COPING_SH)
+        oval(d, x0 + 20, y1 - 19, 11, 2, COPING)
+        R(d, x0 + 20, y1 - 13, x0 + 21, y1 - 3, STEEL_LO)
+        R(d, x0 + 15, y1 - 3, x0 + 27, y1 - 3, STEEL_LO)
         for x in (x0 + 13, x0 + 25):
-            d.rectangle([x, y1 - 24, x + 4, y1 - 20], fill=WHITE, outline=INK)
-            _steam(d, x + 2, y1 - 27)
-        for x, flip in ((x0 + 1, 1), (x1 - 8, -1)):                 # the chairs
-            d.rectangle([x, y1 - 14, x + 7, y1 - 11], fill=(150, 92, 62), outline=INK)
-            bx = x if flip == 1 else x + 6
-            d.rectangle([bx, y1 - 28, bx + 1, y1 - 11], fill=(150, 92, 62), outline=INK)
-            d.line([x + 1, y1 - 10, x + 1, y1 - 3], fill=INK)
-            d.line([x + 6, y1 - 10, x + 6, y1 - 3], fill=INK)
+            block(d, x, y1 - 25, x + 4, y1 - 20, WHITE)
+            steam(d, x + 2, y1 - 28)
+        for x, back in ((x0 + 1, x0 + 1), (x1 - 8, x1 - 2)):        # the chairs
+            block(d, back - 1, y1 - 29, back + 2, y1 - 10, WOOD)
+            block(d, x - 1, y1 - 15, x + 8, y1 - 10, WOOD)
+            R(d, x, y1 - 9, x, y1 - 3, EDGE)
+            R(d, x + 7, y1 - 9, x + 7, y1 - 3, EDGE)
+
+
+def _lantern(d, x, y, mat):
+    """A paper lantern, 8x11 from (x, y), not lit: ribbed, capped in black."""
+    base, hi, lo = mat
+    R(d, x + 1, y, x + 6, y + 10, EDGE)
+    R(d, x, y + 2, x + 7, y + 8, EDGE)
+    R(d, x + 2, y + 1, x + 5, y + 9, base)
+    R(d, x + 1, y + 3, x + 6, y + 7, base)
+    R(d, x + 1, y + 3, x + 1, y + 7, hi)
+    R(d, x + 2, y + 2, x + 2, y + 2, hi)
+    R(d, x + 6, y + 3, x + 6, y + 7, lo)
+    for yy in (y + 4, y + 7):
+        R(d, x + 2, yy, x + 6, yy, lo)
+    R(d, x + 2, y, x + 5, y, BLACK)
+    R(d, x + 2, y + 10, x + 5, y + 10, BLACK)
 
 
 def _bowls(d, x0, y0, x1, y1, side):
     if side == 'w':                                                 # the counter: bowls, steam, a lantern
-        d.rectangle([x0, y1 - 18, x1, y1], fill=(96, 60, 48))
-        d.rectangle([x0, y1 - 20, x1, y1 - 17], fill=(150, 92, 62), outline=INK)
+        R(d, x0, y1 - 18, x1, y1, BROWN[0])
+        for x in range(x0 + 3, x1, 6):
+            R(d, x, y1 - 12, x, y1 - 1, DARK)
+        block(d, x0 - 1, y1 - 21, x1 + 1, y1 - 17, WOOD)
         for x in (x0 + 3, x0 + 17, x0 + 31):
-            d.chord([x, y1 - 32, x + 11, y1 - 16], 0, 180, fill=(40, 44, 70), outline=INK)
-            d.line([x, y1 - 24, x + 11, y1 - 24], fill=INK)
-            d.line([x + 1, y1 - 25, x + 10, y1 - 25], fill=(240, 214, 150))
-            d.point((x + 3, y1 - 26), fill=LEAF_HI)
-            d.point((x + 7, y1 - 26), fill=(244, 160, 180))
-            _steam(d, x + 5, y1 - 29)
-        d.line([x0 + 8, y0 + 1, x0 + 8, y0 + 4], fill=BLACK)
-        d.rounded_rectangle([x0 + 3, y0 + 4, x0 + 13, y0 + 20], radius=3, fill=(214, 64, 72), outline=INK)
-        for y in range(y0 + 7, y0 + 19, 3):
-            d.line([x0 + 4, y, x0 + 12, y], fill=(170, 40, 44))
-        d.line([x0 + 8, y0 + 8, x0 + 8, y0 + 16], fill=WHITE)
-        d.line([x0 + 6, y0 + 11, x0 + 10, y0 + 11], fill=WHITE)
+            for k, w in enumerate((6, 6, 6, 5, 5, 4, 3)):
+                R(d, x + 5 - w, y1 - 28 + k, x + 6 + w, y1 - 28 + k, EDGE)
+            for k, w in enumerate((5, 5, 4, 4, 3)):
+                R(d, x + 5 - w, y1 - 27 + k, x + 6 + w, y1 - 27 + k, NAVY[0])
+                d.point((x + 5 - w, y1 - 27 + k), fill=NAVY[1])
+            R(d, x + 1, y1 - 28, x + 10, y1 - 28, BREAD[0])         # the broth, what floats in it
+            d.point((x + 3, y1 - 28), fill=LEAF_MID)
+            d.point((x + 7, y1 - 28), fill=PINK[0])
+            steam(d, x + 5, y1 - 31)
+        R(d, x0 + 8, y0 + 2, x0 + 8, y0 + 5, BLACK)
+        R(d, x0 + 3, y0 + 5, x0 + 13, y0 + 21, EDGE)                # the lantern
+        R(d, x0 + 2, y0 + 8, x0 + 14, y0 + 18, EDGE)
+        R(d, x0 + 4, y0 + 6, x0 + 12, y0 + 20, RED[0])
+        R(d, x0 + 3, y0 + 9, x0 + 13, y0 + 17, RED[0])
+        R(d, x0 + 3, y0 + 9, x0 + 3, y0 + 17, RED[1])
+        R(d, x0 + 4, y0 + 6, x0 + 4, y0 + 8, RED[1])
+        for y in range(y0 + 8, y0 + 20, 3):
+            R(d, x0 + 4, y, x0 + 13, y, RED[2])
+        R(d, x0 + 8, y0 + 9, x0 + 8, y0 + 17, COPING_HI)
+        R(d, x0 + 6, y0 + 12, x0 + 10, y0 + 12, COPING_HI)
     else:                                                           # the escalator up to the stadium: part of the wall
-        d.rectangle([x0, y0, x1, y1], fill=(210, 204, 198))
-        d.polygon([(x0 + 2, y1), (x0 + 16, y1), (x1, y0 + 12), (x1, y0 + 1), (x1 - 8, y0 + 1)], fill=STEEL, outline=INK)
-        d.polygon([(x0 + 7, y1 - 1), (x0 + 13, y1 - 1), (x1 - 1, y0 + 10), (x1 - 1, y0 + 4)], fill=(66, 68, 84))
-        n = 9
-        for k in range(n):                                          # its steps
-            t = k / (n - 1)
-            x, y = x0 + 10 + (x1 - x0 - 12) * t, y1 - 3 - (y1 - y0 - 10) * t
-            d.line([x - 2, y, x + 2, y], fill=STEEL_HI)
-        d.line([x0 + 2, y1 - 1, x1 - 8, y0 + 2], fill=BLACK, width=2)     # the handrail
-        d.rectangle([x0 + 2, y0 + 3, x0 + 19, y0 + 13], fill=(170, 40, 44), outline=INK)    # which way, how far
-        text(d, x0 + 4, y0 + 5, '5F', latin(8), CREAM)
+        R(d, x0, y0, x1, y1, STEEL)
+        R(d, x0, y0, x1, y0 + 1, STEEL_LO)
+        for y in range(y0 + 2, y1 + 1):                             # a band rising to the east, a row at a time
+            n = y1 - y
+            left = x0 + 2 + (x1 - 10 - x0) * n // (y1 - y0 - 1)
+            right = min(x1, x0 + 16 + (x1 - x0 - 16) * n // (y1 - y0 - 12))
+            R(d, left, y, right, y, EDGE)
+            R(d, left + 2, y, right - 1, y, STEEL_HI)
+            R(d, left + 5, y, right - 4, y, DARK_HI if n % 5 else STEEL)      # its steps
+            R(d, left, y, left + 1, y, BLACK)                       # the handrail
+        block(d, x0 + 2, y0 + 3, x0 + 20, y0 + 14, (TERRA_DK, TERRA_LO, TERRA_DK))   # which way, how far
+        text(d, x0 + 5, y0 + 6, '5F', latin(8), COPING)
 
 
-# name -> (the sign, its ground and letters, the two awning colours (None: a noren in the sign's colour), the windows)
+# name -> (the sign, its ground, its letters, the two awning colours (None: a tiled pent roof, and a noren and
+# lanterns in the last two materials), the windows)
 FRONTS = {
-    'fashion':     ('MODE',    (52, 64, 110),  CREAM,       ((52, 64, 110), WHITE),         _coats),
-    'toys':        ('TOYS',    (214, 64, 72),  WHITE,       ((250, 204, 70), WHITE),        _toys),
-    'okonomiyaki': ('OKONOMI', (96, 60, 48),   CREAM,       None,                           _griddle),
-    'cafe':        ('CAFE',    (62, 110, 90),  CREAM,       ((62, 110, 90), (240, 230, 206)), _pastries),
-    'ramen':       ('RAMEN',   (170, 40, 44),  (250, 224, 134), None,                       _bowls),
+    'fashion':     ('MODE',    NAVY,  COPING,  (NAVY, WHITE),           _coats),
+    'toys':        ('TOYS',    RED,   COPING_HI, (GOLD, WHITE),         _toys),
+    'okonomiyaki': ('OKONOMI', WOOD,  COPING,  None,                    _griddle),
+    'cafe':        ('CAFE',    GREEN, COPING_HI, (GREEN, STONE),        _pastries),
+    'ramen':       ('RAMEN',   (TERRA_DK, TERRA_LO, TERRA_DK), LAMP, None, _bowls),
 }
+NOREN = {'okonomiyaki': (WOOD, GOLD), 'ramen': (RED, RED)}        # the cloth over the door, the lanterns beside it
 
 
 def front(name):
     """A shopfront, 4x5: two gallery levels, their balconies bowing out over
-    it; under them the sign, an awning or a noren, a window either side of an
-    open doorway, the plinth."""
+    it; under them the sign, an awning or a pent roof and a noren, a dark
+    window either side of an open doorway, the plinth."""
     sign, ground, letters, awning, window = FRONTS[name]
 
     def draw():
         W = 4 * C
         im, d = new(W, 5 * C)
-        bow = lambda x: round(3 * (1 - ((x - 63.5) / 64) ** 2))
+        bow = lambda x: max(0, (3 * (16384 - (2 * x - 127) * (2 * x - 127)) + 8192) // 16384)
         for n, y0 in enumerate(GALLERY):
             _level(d, W, y0, bow, n + len(name))
         _cornice(d, W)
-        d.rectangle([0, SOFFIT, W - 1, PLINTH], fill=COPING)        # the shop's face
-        d.rectangle([0, SOFFIT, W - 1, SOFFIT + 2], fill=BACK_SH)   # the shade under the balcony
-        box(d, 2, SOFFIT + 3, W - 3, SOFFIT + 19, ground)           # the sign
-        d.line([3, SOFFIT + 4, W - 4, SOFFIT + 4], fill=mix(ground, WHITE, 0.3))
-        d.line([3, SOFFIT + 18, W - 4, SOFFIT + 18], fill=mix(ground, BLACK, 0.3))
-        text(d, (W - len(sign) * 8) // 2, SOFFIT + 8, sign, latin(8), letters)
+        R(d, 0, SOFFIT, W - 1, PLINTH, COPING)                      # the shop's face
+        R(d, 0, SOFFIT, W - 1, SOFFIT, EDGE)
+        R(d, 0, SOFFIT + 1, W - 1, SOFFIT + 2, COPING_DK)           # the shade under the balcony
+        block(d, 2, SOFFIT + 3, W - 3, SOFFIT + 19, ground)         # the sign
+        R(d, 3, SOFFIT + 17, W - 4, SOFFIT + 17, ground[2])
+        label(d, (W - len(sign) * 8) // 2, SOFFIT + 8, sign, letters, ground[2])
         top = SOFFIT + 20
-        for x0, x1, side in ((5, 49, 'w'), (78, 122, 'e')):         # the windows, lit from inside
-            d.rectangle([x0, top + 9, x1, PLINTH - 1], fill=(250, 238, 206))
-            d.rectangle([x0, top + 9, x1, top + 11], fill=(226, 208, 176))
+        for x0, x1, side in ((5, 49, 'w'), (78, 122, 'e')):         # the windows: dark glass, what is behind it
+            R(d, x0, top + 9, x1, PLINTH - 1, EDGE)
+            pane(d, x0 + 1, top + 10, x1 - 1, PLINTH - 2, 13)
             window(d, x0 + 1, top + 10, x1 - 1, PLINTH - 2, side)
-            d.rectangle([x0, top + 9, x1, PLINTH - 1], outline=INK)
-            d.line([x0 + 3, top + 24, x0 + 9, top + 13], fill=WHITE)                # a glint on the glass
-        d.rectangle([54, top + 9, 73, PLINTH - 1], fill=(110, 84, 84), outline=INK)   # the doorway, open: the shop beyond
-        d.rectangle([56, top + 11, 71, top + 22], fill=(250, 238, 206))
-        d.rectangle([55, PLINTH - 12, 72, PLINTH - 1], fill=(150, 118, 108))
-        d.line([55, PLINTH - 12, 72, PLINTH - 12], fill=(84, 62, 70))
-        if awning:                                                  # an awning, striped, scalloped
-            a, b = awning
-            for x in range(2, W - 2):
-                col = a if (x // 8) % 2 == 0 else b
-                d.line([x, top, x, top + 6 + (1 if x % 8 in (2, 3, 4, 5) else 0)], fill=col)
-                d.point((x, top + 7 + (1 if x % 8 in (2, 3, 4, 5) else 0)), fill=INK)
-            d.line([2, top, W - 3, top], fill=INK)
-            d.line([2, top, 2, top + 7], fill=INK)
-            d.line([W - 3, top, W - 3, top + 7], fill=INK)
-        else:                                                       # a noren over the door, a lantern either side
-            d.line([50, top + 8, 77, top + 8], fill=INK)
-            for n, x in enumerate(range(52, 76, 8)):
-                d.rectangle([x, top + 9, x + 6, top + 22], fill=ground, outline=INK)
-                d.ellipse([x + 2, top + 13, x + 4, top + 15], fill=letters)
-            for x in (40, 80):
-                d.rounded_rectangle([x, top - 1, x + 7, top + 9], radius=2, fill=(214, 64, 72) if name == 'ramen' else CREAM, outline=INK)
-                d.line([x + 1, top + 3, x + 6, top + 3], fill=(170, 40, 44) if name == 'ramen' else CREAM_SH)
-                d.line([x + 1, top + 6, x + 6, top + 6], fill=(170, 40, 44) if name == 'ramen' else CREAM_SH)
+            for k in range(9):                                      # the glare, over it
+                d.point((x0 + 3 + k, top + 26 - k), fill=GLARE)
+        R(d, 54, top + 9, 73, 159, EDGE)                            # the doorway, open: the shop beyond
+        R(d, 55, top + 10, 72, PLINTH - 14, DARK)
+        for x in range(55, 73):
+            d.point((x, PLINTH - 13), fill=DARK if x % 2 else DARK_HI)
+        R(d, 55, PLINTH - 12, 72, PLINTH - 1, DARK_HI)
+        pane(d, 56, top + 11, 71, top + 20, 7)                      # the light over the door
+        R(d, 56, top + 21, 71, top + 21, EDGE)
         if name == 'cafe':                                          # the queue for the queue: rope between brass posts
+            for x in range(54, 75):
+                d.point((x, PLINTH - 10 + 3 - 3 * (x - 64) * (x - 64) // 100), fill=TERRA_LO)
             for x in (52, 75):
-                d.rectangle([x, PLINTH - 12, x + 1, PLINTH - 1], fill=BRASS, outline=None)
-                d.rectangle([x - 1, PLINTH - 14, x + 2, PLINTH - 12], fill=BRASS_HI, outline=INK)
-            d.arc([53, PLINTH - 18, 75, PLINTH - 6], 20, 160, fill=(170, 40, 44))
+                R(d, x, PLINTH - 12, x + 1, PLINTH - 1, LAMP)
+                R(d, x + 1, PLINTH - 12, x + 1, PLINTH - 1, LAMP_LO)
+                block(d, x - 1, PLINTH - 15, x + 2, PLINTH - 12, GOLD)
         _plinth(d, W)
-        d.rectangle([54, PLINTH, 73, 159], fill=(150, 118, 108), outline=INK)   # the doorway comes down to the paving
-        d.line([55, PLINTH, 72, PLINTH], fill=(150, 118, 108))
-        d.line([55, 158, 72, 158], fill=COPING_SH)
-        d.line([0, SOFFIT, W - 1, SOFFIT], fill=INK)
+        R(d, 54, PLINTH, 73, 159, EDGE)                             # the doorway comes down to the paving
+        R(d, 55, PLINTH, 72, 158, STONE_DK)
+        R(d, 55, 157, 72, 158, COPING_DK)
+        if awning:                                                  # an awning, striped, scalloped, seen from above
+            cast(im, 3, top + 8, W - 2, top + 10)                   # its shade on the shop
+            R(d, 2, top, W - 3, top + 7, EDGE)
+            for x in range(3, W - 3):
+                base, hi, lo = awning[(x // 8) % 2]
+                drop = 1 if x % 8 in (2, 3, 4, 5) else 0
+                R(d, x, top + 1, x, top + 5, base)
+                d.point((x, top + 1), fill=hi)
+                R(d, x, top + 6, x, top + 6 + drop, lo)             # the valance, in its own shade
+                d.point((x, top + 7 + drop), fill=EDGE)
+        else:                                                       # a tiled pent roof, a noren over the door, a lantern either side
+            cloth, lantern = NOREN[name]
+            cast(im, 3, top + 8, W - 2, top + 9)                    # its shade on the shop
+            R(d, 2, top, W - 3, top + 7, EDGE)
+            R(d, 3, top + 1, W - 4, top + 1, ROOF_HI)               # where it meets the wall
+            R(d, 3, top + 2, W - 4, top + 5, ROOF)
+            R(d, 3, top + 6, W - 4, top + 6, ROOF_LO)               # the eave
+            for x in range(4, W - 4, 4):                            # the tiles' ribs
+                R(d, x, top + 2, x, top + 6, ROOF_LO)
+                R(d, x + 1, top + 2, x + 1, top + 4, ROOF_HI)
+            for x in (55, 61, 67):
+                R(d, x - 1, top + 8, x + 6, top + 21, EDGE)
+                R(d, x, top + 8, x + 5, top + 20, cloth[0])
+                R(d, x, top + 8, x, top + 20, cloth[1])
+                R(d, x, top + 20, x + 5, top + 20, cloth[2])
+                R(d, x + 2, top + 12, x + 3, top + 13, letters)
+            for x in (45, 75):
+                _lantern(d, x, top + 8, lantern)
         return im
     return draw
 
@@ -605,9 +876,9 @@ def sprites():
         p + 'doorlight': doorlight,
         p + 'wall-pier': wall_pier,
         **{p + f'front-{name}': front(name) for name in FRONTS},
-        p + 'canal-n-a': canal('n', 21), p + 'canal-n-b': canal('n', 34),
-        p + 'canal-a': canal('mid', 47), p + 'canal-b': canal('mid', 60),
-        p + 'canal-s-a': canal('s', 73), p + 'canal-s-b': canal('s', 86),
+        p + 'canal-n-a': canal('n', 0), p + 'canal-n-b': canal('n', 8),
+        p + 'canal-a': canal('mid', 0), p + 'canal-b': canal('mid', 8),
+        p + 'canal-s-a': canal('s', 0), p + 'canal-s-b': canal('s', 8),
         p + 'bridge': bridge, p + 'fountain': fountain,
         p + 'palm': palm,
     }

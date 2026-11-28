@@ -240,4 +240,49 @@ module.exports = (helpers) => {
         // the town's generator and the street canal's art tool know nothing of the room: roomgen keeps the doors through a rebuild
         assert.ok(!/Mall|mall-in/.test(I.tool('generate_fukuoka.py')) && !/Mall|mall-in/.test(I.tool('generate_fukuoka_town_art.py')));
     });
+
+    test('the atrium is drawn in the house look: pack colours only, navy outlines, dark glass in every shop window, nothing lit, at the sizes the room places it by (#315)', () => {
+        const { fs, path, GV2 } = helpers, png = helpers.require('./png');
+        const SIZES = { doorlight: [128, 192], 'wall-pier': [64, 320], bridge: [128, 192], fountain: [256, 192], palm: [64, 128] };
+        const FLAT = ['floor-a', 'floor-b', 'canal-n-a', 'canal-n-b', 'canal-a', 'canal-b', 'canal-s-a', 'canal-s-b'];     // ground: no outline
+        for (const piece of [...FLAT, 'side-w', 'side-e', 'wall-front', 'threshold-w', 'threshold-e']) SIZES[piece] = [64, 64];
+        for (const name of FRONTS) SIZES[`front-${name}`] = [256, 320];
+        const PALETTE = new Set(('080d16 172459 1b1e2a 2a2636 2a3151 2c2d51 2e4040 314b8e 334b53 395050 3c396d 3f827f 425faa 434857 '
+            + '47485d 4a9488 4b6396 508582 588cc6 594b45 5a3827 646e86 656e92 7db9fa 7f513b 83af6f 86624f 8a3a22 8e7366 93c297 a0bbc2 '
+            + 'a4b0b5 a68777 a7843b aa4d31 aa775f b1dfdc bb6479 bb8971 bbe9ff be9e8c bfd2db c6a663 d16b56 d1e2eb d78bc1 d7b6ab dae2e4 '
+            + 'e3c587 e4cecc e6d6cd e78d7b f3d890 fafcfd ffe2e0').split(' '));
+        assert.strictEqual(Object.keys(SIZES).length, 23);
+        const counts = {};
+        for (const [piece, size] of Object.entries(SIZES)) {
+            const { width, height, data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', `mall-in-${piece}_0_0.png`)));
+            assert.deepStrictEqual([width, height], size, `${piece}: the room places it by its size`);
+            const n = counts[piece] = {};
+            for (let p = 0; p < data.length; p += 4) {
+                const a = data[p + 3];
+                if (!a) continue;
+                const hex = data.toString('hex', p, p + 3);
+                assert.ok(PALETTE.has(hex), `${piece}: #${hex} is not one of the pack's colours`);
+                n[hex] = (n[hex] || 0) + 1;
+                if (piece === 'doorlight') {
+                    assert.ok(hex === 'e4cecc' && [28, 56, 84, 112].includes(a), `doorlight: #${hex} at ${a} is not a step of cream daylight`);
+                } else if (a < 255) {
+                    assert.ok(piece === 'palm' && hex === '2a3151' && a === 90, `${piece}: #${hex} at ${a} is not a navy shadow under the palm`);
+                }
+            }
+            if (!FLAT.includes(piece) && piece !== 'doorlight') assert.ok(n['172459'], `${piece}: outlined in the pack's navy`);
+        }
+        // every shop window is dark glass with a glare; a lamp, a lantern or a sign's gold is the dim gold, its bright core smaller than it
+        for (const name of FRONTS) {
+            const n = counts[`front-${name}`];
+            assert.ok(n['2c2d51'] > 4000 && n['4b6396'], `${name}: ${JSON.stringify(n)}`);
+            assert.ok(n.c6a663 && (n.f3d890 || 0) < n.c6a663, `${name}: ${JSON.stringify(n)}`);
+        }
+        const lamp = counts['wall-pier'];
+        assert.ok(lamp.c6a663 && (lamp.f3d890 || 0) < lamp.c6a663, JSON.stringify(lamp));
+        // the canal inside is the canal outside: the same water, coping and quay as fukuoka-canal (#358)
+        for (const hex of ['3f827f', 'd16b56', 'e4cecc']) assert.ok(counts['canal-n-a'][hex] && counts.fountain[hex], `the canal has no #${hex}`);
+        // drawn with rectangles and points, in fixed colours, with no chance in it
+        const art = I.tool('generate_mall_art.py').replace(/"""[\s\S]*?"""/g, '');
+        assert.ok(!/\.(ellipse|polygon|line|arc|pieslice|chord|rounded_rectangle)\(|\bmix\(|\bround\(|\brandom\b/.test(art), 'the tool draws a shape or a colour that moves between Pillow versions');
+    });
 };

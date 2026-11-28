@@ -1743,9 +1743,9 @@ walked behind, as they always were; only the two door cells opened.)
     the galleries still off the top. A desktop window only narrows its deadzone too, which keeps the wall's
     top clear of the bar;
   - **the canal** through the middle of the floor, three rows from wall to wall (`canal-n-a/-b`, `canal-a/-b`,
-    `canal-s-a/-b`): teal water, cream coping with a terracotta band and brick quay, as the street canal
-    `generate_fukuoka_town_art.py` drew for #219 before its house-look redraw (#358; the mall's own redraw is
-    #315) (whose `fukuoka-canal*` sprites are not registered or placed here). It is drawn art on the `Water`
+    `canal-s-a/-b`): teal water under a red coping, a brick quay wall and a cream kerb, in the colours and
+    pixel rules of the street canal (`fukuoka-canal*` in `generate_fukuoka_town_art.py`, #358), whose sprites
+    are still not registered or placed here. It is drawn art on the `Water`
     layer over the paving, **not** `pond-autotile`: there is no `pond` rule on it and nobody fishes indoors.
     Solid, except under the bridges;
   - **two footbridges** (`bridge`, 2x3, `Non-Collidables`, `depthBias: -200`: the `dazaifu-bridge` recipe,
@@ -1762,7 +1762,10 @@ walked behind, as they always were; only the two door cells opened.)
   bridges. The water itself says nothing. No venue, no stamp, no new overlay, key or save field.
 - **Art**: `tools/generate_mall_art.py` (needs Pillow; `--preview out.png`) draws the 23 sprites
   (`mall-in-<piece>`) and marks the back wall's pieces for the camera (`LOOK_UP`); the frame is the pub art
-  tool's, in cream and terracotta. It and the generator are in `check_generators.py`.
+  tool's, in cream and terracotta. The sprites are in the house look (#315): GuttyKreum colours only, a navy
+  `172459` outline, dark glass in every window, lamps and lanterns unlit in `c6a663`, `pane`/`speck` from
+  `generate_sendai_art.py` and `rgb`/`outline` from `house_look.py`, held by `mall.test.js`. It and the
+  generator are in `check_generators.py`.
 - **Doors and blog NPCs**: no dated position or district stand cell is on a door or the cell in front of one,
   and a wanderer never steps there. The `Canal City` LANDMARK stands its visitor on the plaza beside the doors
   (the sprite's cell + (2,6): Julia on 10 November 2025). Post 727 stays outside: moving it into the atrium
