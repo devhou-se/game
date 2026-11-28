@@ -3,7 +3,9 @@
 tools/generate_konbinis.py furnishes every konbini interior with.
 
 Shaded pixel art with a 1px ink outline, drawn at half size (32px a cell) and
-pixel-doubled, in the station interior's palette and with its helpers
+pixel-doubled, in the house look (docs/generators-and-checks.md, "House look:
+GuttyKreum") — its own palette of sheet colours, the pack's navy outline,
+dark glass, nothing lit — on the station interior's canvas and text helpers
 (tools/generate_station_art.py); the only lettering (ATM) is set in the game's
 own font, and the stock on the shelves is dealt from seeded shuffles, so a
 re-run is byte-identical on the same machine. The drinks coolers are not here:
@@ -40,20 +42,37 @@ import sys
 
 from PIL import Image, ImageOps
 
-from generate_station_art import (C, INK, STEEL_LIGHT, STEEL, STEEL_DARK, WHITE, OFFWHITE, SLATE, SLATE_DARK,
-                                  RED, RED_DARK, YELLOW, YELLOW_DARK, BLUE, BLUE_DARK, CYAN, GREEN, GREEN_DARK,
-                                  ORANGE, ORANGE_DARK, CREAM, CREAM_SHADE, LED_GREEN, new, box, text, latin)
+from generate_station_art import C, new, text, latin
+from house_look import rgb
 
-VINYL_A, VINYL_B, VINYL_JOINT, VINYL_LIGHT = (232, 232, 224), (222, 224, 218), (202, 206, 204), (242, 242, 236)
-GLASS, GLASS_DARK = (156, 204, 226), (104, 150, 186)
-DARK, SHADOW = (30, 34, 52), (58, 66, 96)
-LIT, WARM, WARM_DARK = (236, 246, 250), (255, 232, 170), (232, 186, 110)
-BREAD, BREAD_DARK, BREAD_LIGHT = (214, 150, 78), (160, 100, 52), (240, 196, 130)
-BROWN, BROWN_DARK = (104, 68, 50), (72, 46, 40)
-PINK, PURPLE, TEAL = (236, 130, 160), (150, 110, 190), (64, 160, 160)
-SKIN, HAIR, MOUTH = (246, 195, 154), (60, 46, 32), (229, 59, 68)
-BLACK = (0, 0, 0)
-STOCK = [RED, YELLOW, CYAN, GREEN, ORANGE, BLUE, PINK, PURPLE, TEAL, WHITE]
+# The palette: every colour one the GuttyKreum sheets use (docs/generators-and-checks.md, "House look"),
+# the stripes, whites and steel those of the store on the street and the cooler beside the chillers
+# (tools/generate_seven_eleven_art.py, tools/generate_cooler_art.py). Nothing is lit: gold is the pack's unlit gold.
+INK, NIGHT = rgb('172459'), rgb('0a1627')                    # the pack's navy, every outline; its ink, the clerk's
+WHITE, OFFWHITE = rgb('fafcfd'), rgb('dae2e4')
+STEEL_LIGHT, STEEL, STEEL_DARK = rgb('bfd2db'), rgb('94a2a8'), rgb('575c6d')
+SLATE, SLATE_DARK = rgb('5b6c79'), rgb('444f5e')
+CREAM, CREAM_SHADE = rgb('e6d6cd'), rgb('d2bab0')
+ORANGE, ORANGE_DARK = rgb('e78d7b'), rgb('d16b56')          # the three stripes, as on the street
+GREEN, GREEN_DARK, GREEN_DEEP = rgb('508582'), rgb('4a6262'), rgb('395050')
+RED, RED_DARK = rgb('aa4d31'), rgb('8a3a22')
+GOLD_LIGHT, GOLD = rgb('e3c587'), rgb('c6a663')
+BLUE, BLUE_DARK, CYAN = rgb('425faa'), rgb('314b8e'), rgb('7db9fa')
+LED_GREEN = rgb('93c297')
+VINYL_A, VINYL_B, VINYL_JOINT, VINYL_LIGHT = rgb('e1e9eb'), rgb('dae2e4'), rgb('bcc7cc'), rgb('fafcfd')
+GLASS, GLASS_DARK, GLARE, GLARE_LIGHT = rgb('2c2d51'), rgb('2a3151'), rgb('4b6396'), rgb('8689a6')
+DARK, SHADOW = rgb('1f1f3b'), rgb('47485d')
+BREAD, BREAD_DARK, BREAD_LIGHT = rgb('bb8971'), rgb('85553e'), rgb('ebbca2')
+BROWN, BROWN_DARK, TAN = rgb('68422d'), rgb('4d3326'), rgb('be9e8c')
+PINK, PURPLE, LEAF = rgb('bb6479'), rgb('8f72b6'), rgb('83af6f')
+SKIN, HAIR, MOUTH = rgb('ebbca2'), rgb('4d3326'), rgb('d16b56')
+BASKET, BASKET_LIGHT, BASKET_DARK = rgb('ce6a42'), rgb('f6a583'), rgb('aa4d31')
+STOCK = [RED, GOLD, CYAN, GREEN, ORANGE, BLUE, PINK, PURPLE, LEAF, WHITE]
+
+
+def box(d, x0, y0, x1, y1, fill, outline=INK):
+    """A filled rectangle with the navy outline; corners inclusive."""
+    d.rectangle([x0, y0, x1, y1], fill=fill, outline=outline)
 
 
 # ---- floor, mat and the walls you look over ----------------------------------------
@@ -112,13 +131,13 @@ def mat():
     box(d, 9, 9, 54, 27, GREEN_DARK)
     d.rectangle([11, 11, 52, 25], outline=GREEN)
     for y in range(13, 25, 2):                                   # its ribs
-        d.line([13, y, 50, y], fill=(64, 94, 58))
+        d.line([13, y, 50, y], fill=GREEN_DEEP)
     return im
 
 
 def paint_wall(d, x0, x1):
     """The back wall's face over columns x0..x1 of a 64px-tall canvas: the
-    ceiling's edge, the fascia with the three stripes, a lit strip, the panels."""
+    ceiling's edge, the fascia with the three stripes, a gold trim, the panels."""
     d.rectangle([x0, 0, x1, 3], fill=STEEL_DARK)
     d.line([x0, 0, x1, 0], fill=INK)
     d.rectangle([x0, 4, x1, 24], fill=WHITE)
@@ -129,7 +148,7 @@ def paint_wall(d, x0, x1):
     d.line([x0, 16, x1, 16], fill=GREEN_DARK)
     d.line([x0, 21, x1, 21], fill=RED_DARK)
     d.line([x0, 25, x1, 25], fill=STEEL)
-    d.line([x0, 26, x1, 26], fill=WARM)
+    d.line([x0, 26, x1, 26], fill=GOLD_LIGHT)
     d.rectangle([x0, 27, x1, 55], fill=OFFWHITE)
     d.line([x0, 27, x1, 27], fill=WHITE)
     for x in range(x0, x1 + 1):
@@ -172,7 +191,7 @@ def wall_tobacco():
     logo(d, 22, 3)
     box(d, 3, 29, 60, 57, DARK)                                  # the rack behind the till
     rnd = random.Random(221)
-    packs = [WHITE, RED, BLUE, GREEN, YELLOW, CYAN, ORANGE, OFFWHITE, PURPLE, (196, 160, 96)]
+    packs = [WHITE, RED, BLUE, GREEN, GOLD, CYAN, ORANGE, OFFWHITE, PURPLE, TAN]
     for row in range(3):
         y = 31 + row * 9
         for x in range(5, 58, 5):
@@ -213,12 +232,12 @@ ASSSSSASSSSSASSSSSA
 ....ADDDDAADDDDA...
 ....ADDDDAADDDDA...
 """
-CLERK_INK = {'A': BLACK, 'G': GREEN_DARK, 'W': WHITE, 'O': ORANGE, 'H': HAIR, 'S': SKIN, 'M': MOUTH,
+CLERK_INK = {'A': NIGHT, 'G': GREEN_DARK, 'W': WHITE, 'O': ORANGE, 'H': HAIR, 'S': SKIN, 'M': MOUTH,
              'R': RED, 'D': SLATE_DARK}
 
 
 def clerk(d, x0, y0):
-    """The clerk, in the cast's own proportions and black outline: a green cap
+    """The clerk, in the cast's own proportions and dark outline: a green cap
     with the orange peak, the striped tunic, facing you."""
     for y, row in enumerate(CLERK.strip('\n').split('\n')):
         for x, ch in enumerate(row):
@@ -253,7 +272,7 @@ def counter_w():
     box(d, 42, 1, 58, 20, WHITE)
     d.rectangle([43, 2, 57, 4], fill=ORANGE)
     d.line([43, 5, 57, 5], fill=INK)
-    d.rectangle([44, 6, 56, 16], fill=WARM)
+    d.rectangle([44, 6, 56, 16], fill=GOLD_LIGHT)
     d.line([44, 11, 56, 11], fill=STEEL)
     for y in (7, 13):
         for x in (45, 49, 53):
@@ -273,16 +292,16 @@ def counter_w():
     d.rectangle([53, 34, 56, 35], fill=RED)
     # the hot-snack case where the two arms meet: fried chicken, croquettes, skewers
     box(d, 30, 45, 61, 72, STEEL_LIGHT)
-    d.rectangle([32, 47, 59, 66], fill=WARM)
+    d.rectangle([32, 47, 59, 66], fill=GOLD_LIGHT)
     d.line([32, 47, 59, 47], fill=WHITE)
-    d.line([32, 56, 59, 56], fill=WARM_DARK)
-    d.line([32, 66, 59, 66], fill=WARM_DARK)
+    d.line([32, 56, 59, 56], fill=GOLD)
+    d.line([32, 66, 59, 66], fill=GOLD)
     for i, x in enumerate((33, 40, 47, 54)):
         d.ellipse([x, 50, x + 5, 55], fill=(BREAD, BREAD_LIGHT)[i % 2], outline=BREAD_DARK)
         d.rectangle([x, 60, x + 4, 65], fill=(BREAD_LIGHT, BREAD)[i % 2], outline=BREAD_DARK)
     d.rectangle([31, 68, 60, 71], fill=STEEL)
     d.rectangle([33, 69, 37, 70], fill=RED)
-    d.rectangle([39, 69, 43, 70], fill=YELLOW)
+    d.rectangle([39, 69, 43, 70], fill=GOLD)
     # in front of the clerk: the coin tray
     box(d, 8, 61, 22, 71, BLUE)
     d.rectangle([10, 63, 20, 69], fill=CYAN)
@@ -305,7 +324,7 @@ def onigiri(d, x, y, i):
 
 def sandwich(d, x, y, i):
     d.polygon([(x, y + 7), (x, y + 1), (x + 7, y + 7)], fill=WHITE, outline=STEEL)
-    d.line([x + 1, y + 3, x + 5, y + 7], fill=(GREEN, YELLOW, PINK)[i % 3])
+    d.line([x + 1, y + 3, x + 5, y + 7], fill=(GREEN, GOLD, PINK)[i % 3])
     d.line([x + 1, y + 4, x + 4, y + 7], fill=(RED, WHITE, GREEN)[i % 3])
 
 
@@ -314,29 +333,29 @@ def bento(d, x, y, i):
     d.rectangle([x + 1, y + 3, x + 5, y + 6], fill=WHITE)
     d.point((x + 3, y + 4), fill=RED)
     d.rectangle([x + 7, y + 3, x + 10, y + 4], fill=(BREAD, ORANGE, BREAD_DARK)[i % 3])
-    d.rectangle([x + 7, y + 5, x + 10, y + 6], fill=(GREEN, YELLOW, GREEN)[i % 3])
+    d.rectangle([x + 7, y + 5, x + 10, y + 6], fill=(GREEN, GOLD, GREEN)[i % 3])
     d.line([x, y + 2, x + 11, y + 2], fill=STEEL_LIGHT)
 
 
 def bowl(d, x, y, i):
     d.polygon([(x, y + 3), (x + 9, y + 3), (x + 7, y + 7), (x + 2, y + 7)], fill=(DARK, RED_DARK, DARK)[i % 3])
-    d.rectangle([x + 1, y + 2, x + 8, y + 3], fill=(CREAM, YELLOW, BREAD_LIGHT)[i % 3])
+    d.rectangle([x + 1, y + 2, x + 8, y + 3], fill=(CREAM, GOLD, BREAD_LIGHT)[i % 3])
     d.point((x + 3, y + 2), fill=GREEN)
     d.point((x + 6, y + 3), fill=(PINK, GREEN, RED)[i % 3])
     d.line([x, y + 1, x + 9, y + 1], fill=WHITE)
 
 
 def chiller(rows):
-    """An open, lit chiller: four shelves, each a row of one thing."""
+    """An open chiller: four shelves, each a row of one thing."""
     def draw():
         im, d = new(C, 2 * C)
         box(d, 0, 0, 31, 63, WHITE)
-        d.rectangle([1, 1, 30, 7], fill=OFFWHITE)                # the canopy and its light
+        d.rectangle([1, 1, 30, 7], fill=OFFWHITE)                # the canopy
         d.line([1, 1, 30, 1], fill=WHITE)
         d.rectangle([1, 3, 30, 4], fill=GREEN)
         d.line([1, 8, 30, 8], fill=INK)
-        d.rectangle([3, 9, 28, 55], fill=LIT)
-        d.line([3, 9, 28, 9], fill=WARM)
+        d.rectangle([3, 9, 28, 55], fill=OFFWHITE)
+        d.line([3, 9, 28, 9], fill=GOLD_LIGHT)
         d.line([2, 9, 2, 55], fill=STEEL_LIGHT)
         d.line([29, 9, 29, 55], fill=STEEL_LIGHT)
         for row, item in enumerate(rows):
@@ -350,7 +369,7 @@ def chiller(rows):
             d.rectangle([3, y + 8, 28, y + 9], fill=WHITE)       # the shelf's edge, a price on it
             d.line([3, y + 10, 28, y + 10], fill=STEEL)
             for x in (6, 14, 22):
-                d.line([x, y + 9, x + 3, y + 9], fill=YELLOW)
+                d.line([x, y + 9, x + 3, y + 9], fill=GOLD)
         d.line([1, 55, 30, 55], fill=INK)                        # the kick plate and its vents
         for y in (58, 60):
             d.line([5, y, 26, y], fill=STEEL_LIGHT)
@@ -388,11 +407,11 @@ def coffee():
     d.rectangle([11, 17, 13, 19], fill=BLUE)
     d.rectangle([15, 17, 17, 19], fill=BROWN)
     d.line([4, 23, 20, 23], fill=SHADOW)
-    d.rectangle([6, 25, 18, 36], fill=(16, 18, 30))              # the bay, a cup under the spout
+    d.rectangle([6, 25, 18, 36], fill=NIGHT)                    # the bay, a cup under the spout
     d.rectangle([11, 25, 13, 27], fill=STEEL_LIGHT)
     d.polygon([(9, 30), (15, 30), (14, 36), (10, 36)], fill=WHITE)
     d.line([10, 30, 14, 30], fill=BROWN)
-    d.line([10, 33, 14, 33], fill=(RED))
+    d.line([10, 33, 14, 33], fill=RED)
     d.rectangle([5, 37, 19, 38], fill=STEEL)
     for x in (24, 28):                                           # stacks of cups, and lids
         d.rectangle([x - 1, 26 + (x - 24), x + 2, 37], fill=WHITE, outline=STEEL)
@@ -420,7 +439,7 @@ def water():
     d.rectangle([18, 18, 27, 23], fill=CYAN)
     d.line([18, 18, 27, 18], fill=WHITE)
     d.rectangle([20, 20, 21, 21], fill=WHITE)
-    d.rectangle([18, 26, 27, 36], fill=(16, 18, 30))
+    d.rectangle([18, 26, 27, 36], fill=NIGHT)
     d.rectangle([22, 26, 23, 28], fill=STEEL)
     d.polygon([(20, 31), (25, 31), (24, 36), (21, 36)], fill=WHITE)
     d.line([21, 32, 24, 32], fill=CYAN)
@@ -477,7 +496,7 @@ def copier():
         d.line([3, y, 28, y], fill=INK)
         d.line([3, y + 1, 28, y + 1], fill=WHITE)
         d.rectangle([12, y + 3, 19, y + 4], fill=STEEL_DARK)
-    d.rectangle([24, 39, 27, 43], fill=YELLOW, outline=INK)      # the coin box
+    d.rectangle([24, 39, 27, 43], fill=GOLD, outline=INK)        # the coin box
     d.rectangle([3, 60, 28, 61], fill=STEEL)
     return im
 
@@ -487,7 +506,7 @@ def copier():
 def bag(d, x, y, colour, rnd):
     d.rectangle([x, y + 1, x + 5, y + 8], fill=colour)
     d.line([x, y, x + 5, y], fill=WHITE if colour != WHITE else STEEL_LIGHT)
-    d.rectangle([x + 1, y + 3, x + 4, y + 5], fill=YELLOW if colour not in (YELLOW, WHITE) else RED)
+    d.rectangle([x + 1, y + 3, x + 4, y + 5], fill=GOLD if colour not in (GOLD, WHITE) else RED)
     return 7
 
 
@@ -529,7 +548,7 @@ def loaf(d, x, y, colour, rnd):
 
 def umbrella(d, x, y, colour, rnd):
     d.line([x + 1, y, x + 1, y + 1], fill=INK)
-    d.rectangle([x, y + 2, x + 2, y + 8], fill=colour if colour != WHITE else LIT)
+    d.rectangle([x, y + 2, x + 2, y + 8], fill=colour if colour != WHITE else OFFWHITE)
     d.line([x, y + 2, x, y + 8], fill=WHITE)
     return 4
 
@@ -576,7 +595,7 @@ def gondola(stock):
                 colour = rnd.choice(STOCK)
                 if tops == 'rect':
                     d.rectangle([x, y, x + 5, y + 6], fill=colour)
-                    d.rectangle([x + 1, y + 2, x + 4, y + 4], fill=YELLOW if colour not in (YELLOW, WHITE) else RED)
+                    d.rectangle([x + 1, y + 2, x + 4, y + 4], fill=GOLD if colour not in (GOLD, WHITE) else RED)
                     d.line([x, y + 7, x + 5, y + 7], fill=STEEL)
                     x += 7
                 elif tops == 'round':
@@ -588,7 +607,7 @@ def gondola(stock):
                     d.line([x + 2, y + 2, x + 4, y + 2], fill=BREAD_LIGHT)
                     x += 9
                 else:
-                    d.rectangle([x, y + 1, x + 9, y + 3], fill=colour if colour != WHITE else LIT)
+                    d.rectangle([x, y + 1, x + 9, y + 3], fill=colour if colour != WHITE else OFFWHITE)
                     d.line([x, y + 1, x + 9, y + 1], fill=WHITE)
                     d.rectangle([x + 10, y + 1, x + 11, y + 2], fill=INK)
                     d.rectangle([x, y + 5, x + 9, y + 6], fill=rnd.choice(STOCK[:6]))
@@ -604,7 +623,7 @@ def gondola(stock):
             d.rectangle([2, y + 9, 61, y + 10], fill=WHITE)      # the price rail
             d.line([2, y + 11, 61, y + 11], fill=INK)
             for x in range(4, 58, 8):
-                d.line([x, y + 10, x + 3, y + 10], fill=YELLOW if (x + row) % 3 else RED)
+                d.line([x, y + 10, x + 3, y + 10], fill=GOLD if (x + row) % 3 else RED)
         d.rectangle([1, 60, 62, 62], fill=STEEL)
         for x in (0, 62):                                        # the uprights at its ends
             d.rectangle([x, 22, x + 1, 63], fill=STEEL_DARK)
@@ -618,7 +637,7 @@ def freezer():
     box(d, 0, 0, 63, 19, WHITE)                                  # the chest's top and its two lids
     d.rectangle([3, 3, 60, 16], fill=GLASS)
     rnd = random.Random(31)
-    tubs = [PINK, WHITE, YELLOW, BROWN, CYAN, GREEN, ORANGE, PURPLE]
+    tubs = [PINK, WHITE, GOLD, BROWN, CYAN, GREEN, ORANGE, PURPLE]
     for y in (4, 10):
         for x in range(5, 57, 7):
             colour = rnd.choice(tubs)
@@ -627,8 +646,8 @@ def freezer():
     d.rectangle([3, 3, 60, 16], outline=INK)
     d.rectangle([30, 3, 33, 16], fill=STEEL_LIGHT, outline=INK)
     for x in (10, 40):                                           # the light on the glass
-        d.line([x, 15, x + 10, 5], fill=WHITE)
-        d.line([x + 4, 15, x + 12, 7], fill=LIT)
+        d.line([x, 15, x + 10, 5], fill=GLARE_LIGHT)
+        d.line([x + 4, 15, x + 12, 7], fill=GLARE)
     for x in (26, 36):
         d.rectangle([x, 8, x + 1, 11], fill=STEEL_DARK)
     box(d, 0, 19, 63, 31, WHITE)                                 # its front
@@ -643,7 +662,7 @@ def freezer():
 def magazines():
     im, d = new(2 * C, C)
     rnd = random.Random(17)
-    covers = [RED, YELLOW, CYAN, PINK, ORANGE, BLUE, PURPLE, GREEN, WHITE, TEAL]
+    covers = [RED, GOLD, CYAN, PINK, ORANGE, BLUE, PURPLE, GREEN, WHITE, LEAF]
     box(d, 0, 0, 63, 14, STEEL_LIGHT)                            # the back tier, tilted to you
     box(d, 0, 14, 63, 28, STEEL)                                 # the front tier
     for y in (1, 16):
@@ -651,8 +670,8 @@ def magazines():
             colour = rnd.choice(covers)
             d.rectangle([x, y, x + 7, y + 10], fill=colour, outline=INK)
             d.rectangle([x + 1, y + 1, x + 6, y + 2], fill=WHITE if colour != WHITE else RED)
-            d.rectangle([x + 2, y + 4, x + 5, y + 7], fill=rnd.choice([SKIN, DARK, YELLOW, WHITE]))
-            d.point((x + 6, y + 9), fill=YELLOW if colour != YELLOW else RED)
+            d.rectangle([x + 2, y + 4, x + 5, y + 7], fill=rnd.choice([SKIN, DARK, GOLD, WHITE]))
+            d.point((x + 6, y + 9), fill=GOLD if colour != GOLD else RED)
     box(d, 0, 28, 63, 31, STEEL_DARK)
     return im
 
@@ -662,13 +681,13 @@ def baskets():
     d.arc([8, 1, 23, 13], 180, 360, fill=INK)                    # the top one's handle, up
     d.arc([8, 2, 23, 14], 180, 360, fill=STEEL_DARK)
     for y in (6, 10, 14):                                        # three more, nested in the one below
-        box(d, 4, y, 27, y + 4, ORANGE)
-        d.line([5, y + 1, 26, y + 1], fill=(240, 150, 100))
-    d.polygon([(4, 18), (27, 18), (25, 29), (6, 29)], fill=ORANGE, outline=INK)
-    d.line([5, 19, 26, 19], fill=(240, 150, 100))
+        box(d, 4, y, 27, y + 4, BASKET)
+        d.line([5, y + 1, 26, y + 1], fill=BASKET_LIGHT)
+    d.polygon([(4, 18), (27, 18), (25, 29), (6, 29)], fill=BASKET, outline=INK)
+    d.line([5, 19, 26, 19], fill=BASKET_LIGHT)
     for y in (22, 25):
         for x in range(8, 25, 3):
-            d.rectangle([x, y, x + 1, y + 1], fill=ORANGE_DARK)
+            d.rectangle([x, y, x + 1, y + 1], fill=BASKET_DARK)
     d.line([7, 30, 24, 30], fill=INK)
     return im
 
@@ -727,7 +746,7 @@ def main():
             rows.append((im, x, y))
             x += im.width + 16
             rowh = max(rowh, im.height)
-        sheet = Image.new('RGBA', (width, y + rowh + 16), SLATE + (255,))
+        sheet = Image.new('RGBA', (width, y + rowh + 16), SLATE)
         for im, x, y in rows:
             sheet.alpha_composite(im, (x, y))
         sheet.save(out)

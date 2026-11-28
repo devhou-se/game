@@ -914,7 +914,7 @@ pipeline has placed someone there.
   and with it the outline is taller than a landscape phone's view, so the camera follows you instead of
   being held to the floor with the wall off the top of the screen. The art is the `konbini-*` kit,
   26 sprites drawn by `tools/generate_konbini_art.py [--preview out.png]` (procedural, needs Pillow, in
-  `check_generators.py`): run it before `generate_konbinis.py` when the kit changes. The Tanukikoji
+  `check_generators.py`, in the house look): run it before `generate_konbinis.py` when the kit changes. The Tanukikoji
   shop floors and Don Takote keep the `office-*` furniture. Tests: `tools/tests/konbini.test.js`.
 - **Build order**: `generate_hokkaido.py`, `generate_sapporo_art.py`, `generate_asahikawa_art.py`, `make_prefabs.py`, `generate_sapporo.py`,
   `generate_asahikawa.py` (then `generate_konbinis.py Asahikawa`, `generate_houses.py Asahikawa` and `--shops Asahikawa`), `generate_konbinis.py Sapporo`, `generate_discount_stores.py Sapporo`,

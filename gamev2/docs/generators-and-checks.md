@@ -392,7 +392,11 @@ open chillers, the coffee machine, the water dispenser, the cash machine, the co
 blocks, the ice-cream chest, the magazine rack, the baskets and the mat. Fully procedural, so a re-run is
 byte-identical; it writes each sprite's `spriteMetadata` and `tileNames` and `generate_konbinis.py`
 appends the keys to the palette as it places them. Sizes are whole cells and are what the plans in
-`generate_konbinis.py` assume - change the art, not the footprint. Needs Pillow.
+`generate_konbinis.py` assume - change the art, not the footprint. Needs Pillow. It is drawn in the house
+look (issue #340) with its own palette of sheet colours: the pack's navy `172459` outline, the street store's
+stripes, dark glass, and gold only as the unlit `c6a663` / `e3c587`, nothing lit. It takes only its canvas
+and text helpers from `generate_station_art.py`, none of its colours; `konbini.test.js` holds the kit to
+that palette.
 
 `tools/generate_izakaya_art.py [--sheet out.png]` draws the Izakaya's interior in Tokyo, the 15
 `izakaya-in-*` sprites (issue #286), in the house look (above, with `house_look.py`'s helpers and a timber

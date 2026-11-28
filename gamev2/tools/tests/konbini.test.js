@@ -188,6 +188,55 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, require }) => {
         assert.ok(same < west.width * west.height, 'the two counters are one picture');
     });
 
+    test('the konbini kit is drawn in the house look: its own pack palette, the navy outline, doubled pixels, nothing lit, the store\'s three stripes (#340)', () => {
+        const png = require('./png');
+        const PALETTE = ('172459 0a1627 fafcfd dae2e4 e1e9eb bcc7cc bfd2db 94a2a8 575c6d 444f5e e6d6cd d2bab0 e78d7b d16b56 '
+            + '508582 4a6262 395050 aa4d31 8a3a22 e3c587 c6a663 425faa 314b8e 7db9fa 93c297 2c2d51 2a3151 4b6396 8689a6 1f1f3b '
+            + '47485d bb8971 85553e ebbca2 68422d 4d3326 be9e8c bb6479 8f72b6 83af6f ce6a42 f6a583').split(' ');
+        const hex = (d, i) => d.toString('hex', i, i + 3);
+        // every colour of the palette is one a GuttyKreum sheet uses
+        const sheets = new Set();
+        const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+            const p = path.join(dir, e.name);
+            if (e.isDirectory()) walk(p);
+            else if (e.name.endsWith('.png') && !e.name.startsWith('preview')) {
+                const { data } = png.decode(fs.readFileSync(p));
+                for (let i = 0; i < data.length; i += 4) if (data[i + 3] === 255) sheets.add(hex(data, i));
+            }
+        });
+        walk(path.join(GV2, '..', 'art-source', 'GuttyKreum'));
+        assert.deepStrictEqual(PALETTE.filter((c) => !sheets.has(c)), [], 'colours in no GuttyKreum sheet');
+        const used = new Set(), decoded = {};
+        for (const key of kit) {
+            const img = decoded[key] = png.decode(fs.readFileSync(sprite(key)));
+            const { width: w, height: h, data } = img;
+            const colours = new Set();
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+                const i = (y * w + x) * 4, j = ((y & ~1) * w + (x & ~1)) * 4;
+                assert.strictEqual(data.readUInt32BE(i), data.readUInt32BE(j), `${key}: not pixel-doubled at ${x},${y}`);
+                assert.ok(data[i + 3] === 0 || data[i + 3] === 255, `${key}: alpha ${data[i + 3]} at ${x},${y}`);
+                if (data[i + 3] === 255) colours.add(hex(data, i));
+            }
+            assert.deepStrictEqual([...colours].filter((c) => !PALETTE.includes(c)), [], `${key}: colours outside the kit's palette`);
+            colours.forEach((c) => used.add(c));
+        }
+        assert.deepStrictEqual(PALETTE.filter((c) => !used.has(c)), [], 'palette colours the kit does not use');
+        for (const c of ['f3d890', 'ffffff', '000000']) assert.ok(!used.has(c), `the kit uses #${c}`);
+        // the outline is the pack's navy
+        const at = (key, x, y) => hex(decoded[key + '_0_0'].data, (y * decoded[key + '_0_0'].width + x) * 4);
+        for (const key of ['konbini-wall', 'konbini-chiller-a', 'konbini-gondola-snacks', 'konbini-freezer']) {
+            assert.strictEqual(at(key, 0, 0), '172459', key);
+        }
+        assert.strictEqual(at('konbini-counter-w', 127, 0), '172459');
+        // the back wall, the till and the ATM carry the street store's three stripes
+        for (const key of ['konbini-wall', 'konbini-wall-clock', 'konbini-wall-tobacco', 'konbini-counter-w', 'konbini-counter-e', 'konbini-atm']) {
+            const { width: w, height: h, data } = decoded[key + '_0_0'];
+            const has = new Set();
+            for (let i = 0; i < w * h * 4; i += 4) if (data[i + 3] === 255) has.add(hex(data, i));
+            for (const c of ['e78d7b', '508582', 'aa4d31']) assert.ok(has.has(c), `${key} has no #${c} stripe`);
+        }
+    });
+
     test('a bump on the konbini kit: the counter, chillers, shelf blocks and coffee sell, the water pours, the wall clock travels, the rest say a line or nothing (#221)', () => {
         const match = interactions().match;
         const lines = new Set();
