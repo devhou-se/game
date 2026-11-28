@@ -93,8 +93,11 @@ row in `STATIONS` gets the whole station. Top to bottom:
   LED sign over the gates is scenery.
 - **Art**: `tools/extract_station.py` cuts the floors, track, benches, notice boards, railing, stairs,
   planters, post box and cat from the GuttyKreum Train Station pack (the pack the trains come from, 4x).
-  `tools/generate_station_art.py` draws what the pack lacks, as shaded pixel art in the pack's palette
-  (never line art): walls, gates, ticket machines, the kiosk, pillar, lamp, lockers, the hanging signs
+  `tools/generate_station_art.py` draws what the pack lacks, in the house look (#327): sheet colours only
+  under its own palette, the pack's navy outline, light from the upper left, dark glass and unlit gold (no
+  lit case, board or strip), and gate ends that carry the pack railing's two rails on its rows, so they join
+  `station-railing-mid`. Its old colour constants stay, unused, only for `generate_konbini_art.py` until #340
+  redraws it. It draws walls, gates, ticket machines, the kiosk, pillar, lamp, lockers, the hanging signs
   and **one name board per station** (`station-name-<town>`, read from `STATIONS` / `STATION_JA` without
   running the generator) - text in the game's own fonts (`PressStart2P`, `PixelMplus12` at its native
   12px), so no system font is needed and a re-run is byte-identical. Both are in `check_generators.py`'s

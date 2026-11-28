@@ -342,6 +342,10 @@ kawara or slate seen from above, the glass dark with a slanted glare and gold on
 They are held to it by `tools/tests/sendai-town-art.test.js`, which also checks that the tool still draws
 every committed PNG it owns (the tool is not in `check_generators.ART_TOOLS`).
 
+The station interior kit in `tools/generate_station_art.py` (walls, concourse, gates, machines, kiosk, signs,
+lockers and the name boards; #327, part of #294) is drawn the same way and held to it by the #327 test in
+`tools/tests/station-interior.test.js`.
+
 ## Asset Generation
 
 Python scripts in `tools/` directory generate 64×64 PNG tiles saved to `assets/`:

@@ -3,9 +3,12 @@
 and the in-station 7-Eleven kiosk (issue #206): the pieces the GuttyKreum Train
 Station pack does not have (tools/extract_station.py cuts the ones it has).
 
-Shaded pixel art in the pack's palette with a 1px ink outline, drawn at half
-size (32px a cell) and pixel-doubled, the way tools/generate_hokkaido.py draws
-its landmarks. Nothing here is line art, and nothing reads a system font: the
+In the house look (#327; "House look: GuttyKreum" in docs/generators-and-checks.md):
+every colour is one the GuttyKreum sheets use, under this file's own palette
+(EDGE ... BAND below), outlined in the pack's navy and lit from the upper left,
+with nothing lit: screens and cases are dark glass with a slanted glare
+(generate_sendai_art.pane), a lamp is the pack's dim gold. Drawn by rectangles
+and points at half size (32px a cell) and pixel-doubled. Nothing reads a system font: the
 text is set in the game's own fonts (fonts/PressStart2P-Regular.ttf, and
 fonts/PixelMplus12-Grid.ttf for Japanese at its native 12px), so a re-run is
 byte-identical on any machine.
@@ -38,12 +41,20 @@ Needs Pillow. Registers the sprites in config.json spriteMetadata + tileNames.
 """
 import ast
 import json
+import math
+import random
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
+from house_look import rgb
+from generate_sendai_art import pane
+
 C = 32      # canvas px per cell (doubled on save)
 
+# The old palette and box(), kept with their values only for generate_konbini_art.py,
+# which imports them until #340 redraws it. Nothing in this file draws with them
+# (--preview's SLATE background excepted): the station uses the palette further down.
 INK = (38, 43, 68)
 SLATE, SLATE_DARK = (95, 107, 133), (74, 84, 110)
 STEEL_LIGHT, STEEL, STEEL_DARK = (198, 203, 216), (150, 158, 178), (104, 113, 140)
@@ -102,63 +113,140 @@ def text_size(d, s, f):
     return r - l, b - t
 
 
-def centred(d, cx, y, s, f, fill):
+def label(d, x, y, s, f, fill, shadow=None):
+    """text, over a (+1,+1) shadow when one is given (light text on a dark face)."""
+    if shadow is not None:
+        text(d, x + 1, y + 1, s, f, shadow)
+    text(d, x, y, s, f, fill)
+
+
+def centred(d, cx, y, s, f, fill, shadow=None):
     w, _ = text_size(d, s, f)
-    text(d, cx - w // 2, y, s, f, fill)
+    label(d, cx - w // 2, y, s, f, fill, shadow)
+
+
+# ---- the house look (#327) -----------------------------------------------------
+# Every colour below is one the GuttyKreum sheets use. The kit is outlined in the
+# pack's navy, lit from the upper left, and nothing in it is lit: a lamp is the
+# pack's dim gold, a signal its green, a screen or a case dark glass (pane).
+
+EDGE, NIGHT = rgb('172459'), rgb('080d16')                  # the outline; the dark behind the front wall
+RAIL_INK, RAIL = rgb('0a1627'), rgb('d4c9f4')               # the pack's tube railing (extract_station.py)
+TILE_HI, TILE, TILE_LO, TILE_DK = rgb('fafcfd'), rgb('dae2e4'), rgb('bcc7cc'), rgb('a4b0b5')
+STONE_HI, STONE, STONE_LO, STONE_DK = rgb('fafcfd'), rgb('e4cecc'), rgb('d7b6ab'), rgb('be9e8c')
+METAL_HI, METAL, METAL_LO, METAL_DK = rgb('ecfaff'), rgb('adb2c2'), rgb('848295'), rgb('646e86')   # the trains' steel
+IRON_HI, IRON, IRON_LO = rgb('78768a'), rgb('5f6177'), rgb('47485d')
+GOLD_HI, GOLD, GOLD_LO = rgb('f3d890'), rgb('c6a663'), rgb('a7843b')
+SKY_HI, SKY, NAVY, NAVY_LO = rgb('7db9fa'), rgb('588cc6'), rgb('425faa'), rgb('314b8e')
+RUST_HI, RUST, RUST_LO, RUST_DK = rgb('e78d7b'), rgb('d16b56'), rgb('aa4d31'), rgb('8a3a22')       # the 7-Eleven's
+TEAL_HI, TEAL, TEAL_LO = rgb('93c297'), rgb('508582'), rgb('4a6262')
+GO, GO_HI = rgb('83af6f'), rgb('93c297')                    # a signal that is on, not glowing
+GLASS, GLASS_LO, GLARE = rgb('2c2d51'), rgb('2a3151'), rgb('4b6396')                               # pane()'s
+PANEL, PANEL_HI = rgb('1b1e2a'), rgb('3c3a4c')
+PAINT, PAINT_LO = rgb('ecfaff'), rgb('b7c3e3')
+SHADE = rgb('2a3151')[:3] + (90,)
+# a line's colour is its train's (extract_train.py): (lit, base, shaded)
+BAND = {'train-orange': (rgb('ef9c78'), rgb('c66347'), rgb('8d3d29')),
+        'train-green': (rgb('b2ad73'), rgb('718a45'), rgb('506d33'))}
+
+
+def R(d, x0, y0, x1, y1, fill):
+    """A filled rectangle, corners inclusive; nothing when it is empty."""
+    if x1 >= x0 and y1 >= y0:
+        d.rectangle([x0, y0, x1, y1], fill=fill)
+
+
+def block(d, x0, y0, x1, y1, base, hi, lo, edge=EDGE):
+    """A box lit from the upper left: outlined, its inner top row and left column
+    hi, its inner bottom row and right column lo."""
+    R(d, x0, y0, x1, y1, edge)
+    R(d, x0 + 1, y0 + 1, x1 - 1, y1 - 1, base)
+    R(d, x0 + 1, y0 + 1, x1 - 1, y0 + 1, hi)
+    R(d, x0 + 1, y0 + 1, x0 + 1, y1 - 1, hi)
+    R(d, x0 + 1, y1 - 1, x1 - 1, y1 - 1, lo)
+    R(d, x1 - 1, y0 + 1, x1 - 1, y1 - 1, lo)
+
+
+def disc(d, cx, cy, r, fill):
+    """A round, by rows (no Pillow ellipse)."""
+    for dy in range(-r, r + 1):
+        w = math.isqrt(r * r + r - dy * dy)
+        R(d, cx - w, cy + dy, cx + w, cy + dy, fill)
+
+
+def hangers(d, xs, y1):
+    """The rods a sign hangs by, lit on their west side."""
+    for x in xs:
+        R(d, x, 0, x, y1, IRON)
+        R(d, x + 1, 0, x + 1, y1, IRON_LO)
 
 
 # ---- walls and floor -----------------------------------------------------------
 
 def wall(line):
-    main, dark = LINE[line]
+    lit, base, shaded = BAND[line]
 
     def draw():
         im, d = new(C, 2 * C)
-        d.rectangle([0, 0, 31, 3], fill=STEEL_DARK)
-        d.line([0, 0, 31, 0], fill=INK)
-        d.rectangle([0, 4, 31, 27], fill=CREAM)                 # upper tiles
-        d.line([0, 4, 31, 4], fill=WHITE)
-        d.line([0, 16, 31, 16], fill=CREAM_SHADE)
-        for x in (0, 16):
-            d.line([x, 5, x, 27], fill=CREAM_SHADE)
-        d.rectangle([0, 28, 31, 35], fill=main)                 # the line's band
-        d.line([0, 28, 31, 28], fill=INK)
-        d.line([0, 35, 31, 35], fill=INK)
-        d.line([0, 34, 31, 34], fill=dark)
-        d.rectangle([0, 36, 31, 55], fill=OFFWHITE)             # dado
-        d.line([0, 46, 31, 46], fill=STEEL_LIGHT)
-        for x in (8, 24):
-            d.line([x, 36, x, 55], fill=STEEL_LIGHT)
-        d.rectangle([0, 56, 31, 63], fill=STEEL_DARK)           # skirting
-        d.line([0, 56, 31, 56], fill=INK)
-        d.line([0, 63, 31, 63], fill=INK)
+        for y, col in enumerate((EDGE, IRON_HI, IRON, IRON_LO)):        # the ceiling's edge
+            R(d, 0, y, 31, y, col)
+        R(d, 0, 4, 31, 27, STONE)                                       # plaster tiles, running bond
+        R(d, 0, 4, 31, 4, STONE_DK)
+        R(d, 0, 5, 31, 5, STONE_LO)
+        R(d, 0, 16, 31, 16, STONE_LO)
+        R(d, 0, 17, 31, 17, STONE_HI)
+        for x in (15, 31):
+            R(d, x, 6, x, 15, STONE_LO)
+        for x in (7, 23):
+            R(d, x, 18, x, 27, STONE_LO)
+        for y, col in zip(range(28, 36), (EDGE, lit, base, base, base, base, shaded, EDGE)):   # the line's band
+            R(d, 0, y, 31, y, col)
+        R(d, 0, 36, 31, 55, TILE)                                       # the white-tile dado
+        R(d, 0, 36, 31, 36, TILE_DK)
+        R(d, 0, 37, 31, 37, TILE_LO)
+        R(d, 0, 46, 31, 46, TILE_LO)
+        R(d, 0, 47, 31, 47, TILE_HI)
+        for x in (7, 23):
+            R(d, x, 38, x, 45, TILE_LO)
+        for x in (15, 31):
+            R(d, x, 48, x, 55, TILE_LO)
+        for y, col in zip(range(56, 64), (EDGE, IRON_HI, IRON, IRON, IRON, IRON, IRON_LO, EDGE)):   # skirting
+            R(d, 0, y, 31, y, col)
         return im
     return draw
 
 
 def wall_front():
-    """The front wall from inside: all you see is its top; the rest is dark."""
+    """The front wall from inside: all you see is its coping; the rest is dark."""
     im, d = new(C, 2 * C)
-    d.rectangle([0, 0, 31, 63], fill=VOID)
-    d.rectangle([0, 0, 31, 9], fill=STEEL)
-    d.line([0, 0, 31, 0], fill=INK)
-    d.line([0, 1, 31, 1], fill=STEEL_LIGHT)
-    d.rectangle([0, 8, 31, 9], fill=STEEL_DARK)
-    d.line([0, 10, 31, 10], fill=INK)
-    d.line([0, 1, 0, 7], fill=STEEL_DARK)
+    R(d, 0, 0, 31, 63, NIGHT)
+    R(d, 0, 0, 31, 0, EDGE)
+    R(d, 0, 1, 31, 1, TILE_HI)
+    R(d, 0, 2, 31, 7, TILE)
+    R(d, 0, 2, 0, 7, TILE_LO)
+    R(d, 0, 8, 31, 8, TILE_DK)
+    R(d, 0, 9, 31, 9, EDGE)
+    R(d, 0, 10, 31, 13, METAL_DK)                                       # its face, in shade
+    R(d, 0, 14, 31, 14, IRON_LO)
+    R(d, 0, 15, 31, 15, EDGE)
     return im
 
 
 def concourse():
+    """Terrazzo pavers, each lit along its top edge."""
     im, d = new(C, C)
-    d.rectangle([0, 0, 31, 31], fill=(206, 208, 216))
+    R(d, 0, 0, 31, 31, TILE_LO)
+    for y in (1, 17):
+        R(d, 0, y, 31, y, TILE)
     for a in (0, 16):
-        d.line([a, 0, a, 31], fill=(184, 187, 200))
-        d.line([0, a, 31, a], fill=(184, 187, 200))
-    for x, y in ((5, 6), (22, 3), (11, 21), (27, 26), (19, 12), (3, 28)):   # terrazzo flecks
-        d.point((x, y), fill=(190, 193, 205))
-    for x, y in ((9, 10), (25, 19), (6, 24)):
-        d.point((x, y), fill=(220, 222, 228))
+        R(d, a, 0, a, 31, TILE_DK)
+        R(d, 0, a, 31, a, TILE_DK)
+    rng, n = random.Random(327), 0
+    while n < 9:
+        x, y = rng.randrange(32), rng.randrange(32)
+        if x % 16 > 1 and y % 16 > 1:
+            d.point((x, y), fill=TILE if n % 3 == 0 else TILE_DK)
+            n += 1
     return im
 
 
@@ -166,15 +254,19 @@ def concourse():
 
 def _cabinet(d, x0, x1):
     """One gate cabinet between x0..x1 (canvas columns, may run off the tile)."""
-    box(d, x0, 26, x1, 47, STEEL_LIGHT)                         # top
-    d.line([x0 + 1, 27, x1 - 1, 27], fill=WHITE)
-    d.rectangle([x0 + 2, 40, x1 - 2, 44], fill=BLUE)            # IC reader
-    d.rectangle([x0 + 2, 40, x1 - 2, 40], fill=CYAN)
-    d.rectangle([x0 + 2, 30, x1 - 2, 33], fill=INK)             # ticket slot
-    box(d, x0, 47, x1, 60, STEEL)                               # front
-    d.rectangle([x0 + 1, 57, x1 - 1, 59], fill=STEEL_DARK)
-    d.rectangle([x0 + 3, 50, x1 - 3, 54], fill=LED_GREEN)       # go light
-    d.line([x0, 61, x1, 61], fill=SLATE_DARK)                   # shadow on the floor
+    R(d, x0 + 1, 61, x1 + 1, 61, SHADE)                                 # its shadow on the floor
+    block(d, x0, 26, x1, 47, METAL, METAL_HI, METAL_LO)                 # top
+    R(d, x0 + 2, 30, x1 - 2, 33, EDGE)                                  # ticket slot
+    R(d, x0 + 3, 31, x1 - 3, 32, GLASS)
+    R(d, x0 + 2, 39, x1 - 2, 44, EDGE)                                  # IC reader
+    R(d, x0 + 3, 40, x1 - 3, 43, NAVY)
+    R(d, x0 + 3, 40, x1 - 3, 40, SKY_HI)
+    R(d, x0 + 3, 43, x1 - 3, 43, NAVY_LO)
+    block(d, x0, 47, x1, 60, METAL_LO, METAL, METAL_DK)                 # front
+    R(d, x0 + 1, 57, x1 - 1, 59, METAL_DK)
+    R(d, x0 + 3, 50, x1 - 3, 54, EDGE)                                  # go light
+    R(d, x0 + 4, 51, x1 - 4, 53, GO)
+    R(d, x0 + 4, 51, x1 - 4, 51, GO_HI)
 
 
 def gate():
@@ -183,26 +275,28 @@ def gate():
     im, d = new(C, 2 * C)
     _cabinet(d, -7, 6)
     _cabinet(d, 25, 38)
-    for x0, x1 in ((7, 10), (21, 24)):                          # retracted flaps
-        box(d, x0, 36, x1, 45, CYAN)
-        d.line([x0 + 1, 37, x1 - 1, 37], fill=WHITE)
+    for x0, x1 in ((7, 10), (21, 24)):                                  # retracted flaps
+        R(d, x0, 36, x1, 45, EDGE)
+        R(d, x0 + 1, 37, x1 - 1, 44, SKY)
+        R(d, x0 + 1, 37, x0 + 1, 44, SKY_HI)
+        R(d, x0 + 1, 37, x1 - 1, 37, TILE_HI)
+        R(d, x0 + 1, 44, x1 - 1, 44, NAVY)
     return im
 
 
 def gate_end(side):
-    """The cell beside a row of gates: the other half of the last cabinet and
-    a tube railing (the pack's colours) running on from it."""
+    """The cell beside a row of gates: the other half of the last cabinet, and
+    the pack's tube railing (station-railing-mid's two rails, on its rows)
+    running on from it."""
     def draw():
         im, d = new(C, 2 * C)
-        for y in (49, 53, 57):
-            d.line([0, y, 31, y], fill=INK)
-            d.line([0, y + 1, 31, y + 1], fill=OFFWHITE if y == 49 else STEEL_DARK)
+        for y in (42, 52):
+            R(d, 0, y, 31, y + 5, RAIL_INK)
+            R(d, 0, y + 2, 31, y + 3, RAIL)
         if side == 'w':
             _cabinet(d, 25, 38)
-            d.rectangle([0, 47, 1, 60], fill=INK)
         else:
             _cabinet(d, -7, 6)
-            d.rectangle([30, 47, 31, 60], fill=INK)
         return im
     return draw
 
@@ -211,35 +305,59 @@ def gate_end(side):
 
 def ticket_machines():
     im, d = new(3 * C, 2 * C)
-    box(d, 0, 0, 95, 30, OFFWHITE)                              # the fare map
-    d.rectangle([1, 1, 94, 13], fill=BLUE)
-    text(d, 4, 2, 'きっぷ', kana(), WHITE)
-    text(d, 46, 4, 'TICKET', latin(), WHITE)
-    for y, col, xs in ((18, ORANGE, (6, 20, 36, 52, 70, 88)), (22, GREEN, (12, 28, 44)),
-                       (26, BLUE, (30, 48, 62, 80))):
-        d.line([xs[0], y, xs[-1], y], fill=col)
+    orange, green = BAND['train-orange'], BAND['train-green']
+    block(d, 0, 0, 95, 30, TILE, TILE_HI, TILE_LO)                      # the fare map
+    R(d, 1, 1, 94, 13, NAVY)
+    R(d, 1, 1, 94, 1, SKY)
+    R(d, 1, 13, 94, 13, NAVY_LO)
+    label(d, 4, 2, 'きっぷ', kana(), TILE_HI, NAVY_LO)
+    label(d, 46, 4, 'TICKET', latin(), TILE_HI, NAVY_LO)
+    R(d, 1, 14, 94, 14, TILE_DK)
+    lines = ((18, orange[1], (6, 20, 36, 52, 70, 88)), (22, green[1], (12, 28, 44)),
+             (26, SKY, (30, 48, 62, 80)))
+    for y, col, xs in lines:
+        R(d, xs[0], y, xs[-1], y, col)
+    for i in range(9):                                                  # two branches join the line above
+        d.point((28 + i, 22 - (i + 1) // 2), fill=green[1])
+        d.point((62 + i, 26 - i), fill=SKY)
+    for y, _, xs in lines:
         for x in xs:
-            d.rectangle([x - 1, y - 1, x + 1, y + 1], fill=WHITE, outline=INK)
-    d.line([28, 22, 36, 18], fill=GREEN)
-    d.line([62, 26, 70, 18], fill=BLUE)
-    for i in range(3):                                          # three machines
+            R(d, x - 1, y - 1, x + 1, y + 1, EDGE)
+            d.point((x, y), fill=TILE_HI)
+    for i in range(3):                                                  # three machines
         x = i * 32
-        box(d, x, 30, x + 31, 63, STEEL_LIGHT)
-        d.line([x + 1, 31, x + 30, 31], fill=WHITE)
-        box(d, x + 4, 33, x + 19, 45, BLUE_DARK)                # touch screen
-        d.rectangle([x + 5, 34, x + 18, 36], fill=CYAN)
+        block(d, x, 30, x + 31, 63, METAL, METAL_HI, METAL_LO)
+        R(d, x + 1, 31, x + 30, 31, METAL)                              # the map's shade
+        R(d, x + 4, 33, x + 19, 45, EDGE)                               # touch screen
+        pane(d, x + 5, 34, x + 18, 44, 9)
+        R(d, x + 6, 35, x + 17, 36, SKY)
         for bx in (6, 11, 16):
-            d.rectangle([x + bx, 38, x + bx + 2, 40], fill=YELLOW)
-            d.rectangle([x + bx, 42, x + bx + 2, 44], fill=WHITE)
-        box(d, x + 22, 33, x + 28, 37, INK)                     # coin slot, note slot
-        d.rectangle([x + 23, 34, x + 27, 34], fill=YELLOW)
-        box(d, x + 22, 40, x + 28, 45, STEEL)
-        d.rectangle([x + 23, 42, x + 27, 42], fill=INK)
-        box(d, x + 4, 48, x + 27, 54, INK)                      # ticket / change tray
-        d.rectangle([x + 5, 52, x + 26, 53], fill=STEEL_DARK)
-        d.rectangle([x + 1, 57, x + 30, 60], fill=GREEN)
-        d.rectangle([x + 1, 60, x + 30, 60], fill=GREEN_DARK)
+            R(d, x + bx, 38, x + bx + 2, 40, GOLD)
+            R(d, x + bx, 38, x + bx + 2, 38, GOLD_HI)
+            R(d, x + bx, 42, x + bx + 2, 43, TILE)
+        R(d, x + 22, 33, x + 28, 37, EDGE)                              # coin slot
+        R(d, x + 23, 34, x + 27, 36, GLASS)
+        R(d, x + 23, 34, x + 27, 34, GOLD)
+        block(d, x + 22, 40, x + 28, 45, METAL_LO, METAL, METAL_DK)     # note slot
+        R(d, x + 24, 42, x + 26, 42, GLASS)
+        R(d, x + 4, 48, x + 27, 54, EDGE)                               # ticket / change tray
+        R(d, x + 5, 49, x + 26, 53, PANEL)
+        R(d, x + 5, 52, x + 26, 53, IRON_LO)
+        R(d, x + 2, 57, x + 29, 60, green[1])                           # the line's stripe
+        R(d, x + 2, 57, x + 29, 57, green[0])
+        R(d, x + 2, 60, x + 29, 60, green[2])
     return im
+
+
+def stripes(d, x0, x1, y):
+    """The 7-Eleven's three stripes, as on the street store."""
+    for top, rows, col, low in ((y, 4, RUST_HI, RUST), (y + 5, 5, TEAL, TEAL_LO), (y + 11, 4, RUST_LO, RUST_DK)):
+        R(d, x0, top, x1, top + rows - 1, col)
+        R(d, x0, top + rows - 1, x1, top + rows - 1, low)
+
+
+STOCK = ((RUST_LO, RUST_HI), (GOLD, GOLD_HI), (NAVY, SKY), (TEAL, TEAL_HI), (RUST_HI, TILE_HI),
+         (TILE, TILE_HI), (SKY, TILE_HI))
 
 
 def kiosk():
@@ -248,201 +366,242 @@ def kiosk():
     im, d = new(4 * C, 3 * C)
     W = 4 * C
     # roof edge + fascia
-    box(d, 0, 0, W - 1, 4, STEEL_DARK)
-    box(d, 0, 4, W - 1, 27, WHITE)
-    d.rectangle([1, 7, W - 2, 10], fill=ORANGE)
-    d.rectangle([1, 12, W - 2, 16], fill=GREEN)
-    d.rectangle([1, 18, W - 2, 21], fill=RED)
-    d.rectangle([1, 25, W - 2, 26], fill=OFFWHITE)
-    # the logo plate: a red-and-orange 7 with the green name across it
-    box(d, 22, 5, 42, 26, WHITE)
-    d.rectangle([26, 8, 38, 10], fill=ORANGE)
-    d.rectangle([34, 11, 37, 14], fill=RED)
-    d.rectangle([32, 15, 35, 18], fill=RED)
-    d.rectangle([30, 19, 33, 23], fill=RED)
-    d.rectangle([24, 13, 40, 17], fill=WHITE)
-    d.rectangle([24, 14, 40, 16], fill=GREEN)
-    box(d, 46, 8, 110, 22, WHITE)
-    centred(d, 78, 12, 'ELEVEn', latin(), GREEN_DARK)
-    # booth: side posts, dark inside, three shelves of stock
-    box(d, 0, 27, W - 1, 66, (52, 58, 86))
-    box(d, 0, 27, 5, 95, OFFWHITE)
-    box(d, W - 6, 27, W - 1, 95, OFFWHITE)
-    d.line([1, 28, 4, 28], fill=WHITE)
-    d.line([W - 5, 28, W - 2, 28], fill=WHITE)
-    stock = [RED, YELLOW, CYAN, GREEN, ORANGE, WHITE, BLUE, YELLOW, RED, GREEN, CYAN, ORANGE]
+    block(d, 0, 0, W - 1, 4, METAL_LO, METAL, METAL_DK)
+    block(d, 0, 4, W - 1, 27, TILE_HI, TILE_HI, TILE)
+    stripes(d, 1, W - 2, 7)
+    R(d, 1, 25, W - 2, 26, TILE)
+    # the logo plate: the 7 with the name's band across it
+    block(d, 22, 5, 42, 26, TILE_HI, TILE_HI, TILE)
+    R(d, 26, 8, 38, 10, RUST_HI)
+    R(d, 26, 10, 38, 10, RUST_LO)
+    for x0, y0, x1, y1 in ((34, 11, 37, 14), (32, 15, 35, 18), (30, 19, 33, 23)):
+        R(d, x0, y0, x1, y1, RUST_LO)
+    R(d, 24, 13, 40, 17, TILE_HI)
+    R(d, 24, 14, 40, 16, TEAL)
+    R(d, 24, 16, 40, 16, TEAL_LO)
+    block(d, 46, 8, 110, 22, TILE_HI, TILE_HI, TILE)
+    centred(d, 78, 12, 'ELEVEn', latin(), TEAL_LO)
+    # booth: dark inside, the fascia's shade, three shelves of stock
+    R(d, 0, 27, W - 1, 66, EDGE)
+    R(d, 1, 28, W - 2, 65, IRON_LO)
+    R(d, 6, 28, W - 7, 30, PANEL_HI)
     for row, y in enumerate((30, 42, 54)):
-        d.rectangle([7, y + 9, W - 8, y + 10], fill=STEEL)
-        d.line([7, y + 11, W - 8, y + 11], fill=INK)
+        R(d, 7, y + 9, W - 8, y + 9, METAL)
+        R(d, 7, y + 10, W - 8, y + 10, METAL_DK)
+        R(d, 7, y + 11, W - 8, y + 11, PANEL_HI)
         x, i = 9, row * 5
         while x < W - 14:
             wdt = (3, 4, 2, 5)[(i + row) % 4]
             hgt = (7, 6, 8, 5)[(i * 3 + row) % 4]
-            col = stock[i % len(stock)]
-            d.rectangle([x, y + 9 - hgt, x + wdt - 1, y + 8], fill=col)
-            d.line([x, y + 9 - hgt, x + wdt - 1, y + 9 - hgt], fill=WHITE)
+            body, top = STOCK[i % len(STOCK)]
+            R(d, x, y + 9 - hgt, x + wdt - 1, y + 8, body)
+            R(d, x, y + 9 - hgt, x + wdt - 1, y + 9 - hgt, top)
             x += wdt + 1
             i += 1
-    # the lit strip under the fascia
-    d.rectangle([6, 28, W - 7, 28], fill=(255, 244, 200))
-    # counter: top, then the front with its stripe; register, hot case, papers
-    box(d, 3, 66, W - 4, 74, CREAM)
-    d.line([4, 67, W - 5, 67], fill=WHITE)
-    box(d, 3, 74, W - 4, 95, OFFWHITE)
-    d.rectangle([4, 78, W - 5, 80], fill=ORANGE)
-    d.rectangle([4, 82, W - 5, 84], fill=GREEN)
-    d.rectangle([4, 86, W - 5, 88], fill=RED)
-    d.rectangle([4, 93, W - 5, 94], fill=STEEL)
-    box(d, 12, 58, 30, 70, STEEL_DARK)                          # register
-    box(d, 14, 54, 26, 60, INK)
-    d.rectangle([15, 55, 25, 58], fill=LED_GREEN)
-    d.rectangle([14, 63, 28, 67], fill=STEEL_LIGHT)
-    box(d, 84, 52, 116, 70, STEEL_LIGHT)                        # hot food case
-    d.rectangle([86, 54, 114, 66], fill=(255, 214, 140))
+    # side posts
+    block(d, 0, 27, 5, 95, TILE, TILE_HI, TILE_LO)
+    block(d, W - 6, 27, W - 1, 95, TILE, TILE_HI, TILE_LO)
+    # counter: top, then the front with its stripes; register, hot case, papers
+    block(d, 3, 66, W - 4, 74, TILE, TILE_HI, TILE_LO)
+    block(d, 3, 74, W - 4, 95, TILE, TILE_HI, TILE_LO)
+    stripes(d, 5, W - 6, 77)
+    R(d, 5, 93, W - 6, 93, TILE_LO)
+    block(d, 12, 58, 30, 70, METAL_DK, METAL_LO, IRON_LO)               # register
+    R(d, 14, 54, 26, 60, EDGE)
+    R(d, 15, 55, 25, 59, GLASS)
+    R(d, 15, 55, 25, 55, GLASS_LO)
+    for x in (17, 20, 23):
+        R(d, x, 57, x + 1, 58, TEAL_HI)
+    R(d, 14, 63, 28, 67, METAL)
+    for x in (16, 19, 22, 25):
+        R(d, x, 63, x, 67, METAL_LO)
+    R(d, 14, 65, 28, 65, METAL_LO)
+    block(d, 84, 52, 116, 70, METAL, TILE_HI, METAL_LO)                 # hot food case: dark glass, not lit
+    R(d, 86, 54, 114, 66, EDGE)
+    pane(d, 87, 55, 113, 65, 11)
+    R(d, 87, 60, 113, 60, IRON_LO)
     for x in (89, 97, 105):
-        d.rectangle([x, 59, x + 5, 64], fill=WHITE)
-        d.rectangle([x, 63, x + 5, 64], fill=CREAM_SHADE)
-    d.line([86, 60, 114, 60], fill=(255, 240, 200))
-    for i, col in enumerate((WHITE, CREAM, WHITE, CYAN, YELLOW)):   # papers on the counter
+        for y in (57, 62):
+            R(d, x, y, x + 5, y + 2, GOLD)
+            R(d, x + 1, y, x + 4, y, GOLD_HI)
+            R(d, x, y + 2, x + 5, y + 2, GOLD_LO)
+    for i, col in enumerate((TILE_HI, TILE, TILE_HI, SKY, GOLD)):       # papers on the counter
         x = 40 + i * 8
-        box(d, x, 62, x + 6, 70, col)
-        d.line([x + 2, 65, x + 4, 65], fill=INK)
-    box(d, 40, 76, 88, 91, BLUE_DARK)                           # the sign on the counter front
-    centred(d, 64, 78, 'キオスク', kana(), WHITE)
+        R(d, x, 62, x + 6, 70, EDGE)
+        R(d, x + 1, 63, x + 5, 69, col)
+        R(d, x + 2, 65, x + 4, 65, IRON_LO)
+        R(d, x + 2, 67, x + 4, 67, TILE_LO)
+    block(d, 40, 76, 88, 91, NAVY, SKY, GLASS)                          # the sign on the counter front
+    centred(d, 64, 78, 'キオスク', kana(), TILE_HI, EDGE)
     return im
 
 
 def pillar():
     im, d = new(C, 2 * C)
-    box(d, 5, 2, 26, 7, STEEL_LIGHT)                            # capital
-    box(d, 8, 7, 23, 56, CREAM)
-    d.rectangle([19, 8, 22, 55], fill=CREAM_SHADE)
-    d.line([9, 8, 9, 55], fill=WHITE)
-    box(d, 8, 18, 23, 25, BLUE)                                 # the band the signs hang on
-    d.rectangle([9, 19, 22, 19], fill=CYAN)
-    box(d, 6, 54, 25, 62, STEEL)                                # plinth
-    d.line([7, 55, 24, 55], fill=STEEL_LIGHT)
-    d.line([4, 63, 27, 63], fill=SLATE_DARK)
+    R(d, 5, 63, 28, 63, SHADE)                                          # its shadow
+    R(d, 26, 60, 28, 62, SHADE)
+    R(d, 8, 7, 23, 56, EDGE)                                            # the round shaft
+    x = 9
+    for n, col in ((2, STONE_HI), (6, STONE), (3, STONE_LO), (3, STONE_DK)):
+        R(d, x, 8, x + n - 1, 55, col)
+        x += n
+    R(d, 9, 8, 22, 8, STONE_DK)                                         # the capital's shade
+    R(d, 8, 18, 23, 25, EDGE)                                           # the band the signs hang on
+    x = 9
+    for n, col in ((1, SKY_HI), (1, SKY), (8, NAVY), (4, NAVY_LO)):
+        R(d, x, 19, x + n - 1, 24, col)
+        x += n
+    block(d, 5, 2, 26, 7, METAL, METAL_HI, METAL_LO)                    # capital
+    block(d, 6, 54, 25, 62, METAL_LO, METAL, METAL_DK)                  # plinth
     return im
 
 
 def lamp_post():
-    """A platform lamp: a slim steel post with a twin lit head."""
+    """A platform lamp: a slim steel post with a twin head, its lamps the pack's
+    dim gold (DayNight gives it its halo at night)."""
     im, d = new(C, 2 * C)
-    box(d, 4, 6, 27, 13, STEEL_DARK)
-    d.rectangle([5, 10, 26, 12], fill=(255, 244, 200))
-    d.line([5, 12, 26, 12], fill=YELLOW)
-    box(d, 14, 13, 17, 58, STEEL)
-    d.line([15, 14, 15, 57], fill=STEEL_LIGHT)
-    box(d, 11, 56, 20, 62, STEEL_DARK)
-    d.line([9, 63, 22, 63], fill=SLATE_DARK)
+    R(d, 10, 63, 23, 63, SHADE)
+    R(d, 14, 13, 17, 58, EDGE)                                          # post
+    R(d, 15, 14, 15, 57, METAL)
+    R(d, 16, 14, 16, 57, METAL_DK)
+    block(d, 4, 6, 27, 13, METAL_DK, METAL_LO, IRON_LO)                 # head
+    R(d, 5, 10, 26, 12, GOLD)
+    R(d, 5, 10, 26, 10, GOLD_HI)
+    R(d, 5, 12, 26, 12, GOLD_LO)
+    R(d, 15, 10, 16, 12, METAL_DK)
+    block(d, 11, 56, 20, 62, METAL_DK, METAL_LO, IRON_LO)               # base
     return im
 
 
 def clock():
     im, d = new(C, C)
-    d.rectangle([15, 0, 16, 5], fill=INK)
-    box(d, 6, 5, 25, 28, STEEL_DARK)
-    d.ellipse([8, 7, 23, 26], fill=WHITE, outline=INK)
-    for x, y in ((15, 9), (16, 9), (15, 24), (16, 24), (10, 16), (10, 17), (21, 16), (21, 17)):
-        d.point((x, y), fill=INK)
-    d.line([16, 17, 16, 11], fill=INK)          # ten past ten, like every clock in a shop
-    d.line([15, 17, 11, 14], fill=INK)
-    d.line([16, 17, 20, 13], fill=RED)
+    hangers(d, (15,), 4)
+    block(d, 6, 5, 25, 28, IRON, IRON_HI, IRON_LO)
+    disc(d, 15, 16, 9, EDGE)
+    disc(d, 15, 16, 8, TILE_HI)
+    for dy in range(1, 9):                                              # the rim's shade, lower right
+        w = math.isqrt(72 - dy * dy)
+        d.point((15 + w, 16 + dy), fill=TILE_LO)
+        if dy > 4:
+            R(d, 15 + max(w - 2, 0), 16 + dy, 15 + w, 16 + dy, TILE_LO)
+    for x, y in ((15, 9), (15, 23), (8, 16), (22, 16)):
+        d.point((x, y), fill=IRON_LO)
+    for i in range(1, 6):                                               # ten past ten, like every clock in a shop
+        d.point((15 - i, 16 - (3 * i + 2) // 5), fill=EDGE)
+    for i in range(1, 7):
+        d.point((15 + (2 * i + 1) // 3, 16 - i), fill=EDGE)
+    for i in range(1, 6):
+        d.point((15 + i, 16 + (i + 1) // 2), fill=RUST_LO)
+    d.point((15, 16), fill=EDGE)
     return im
 
 
 def departures():
-    """The hanging LED departures board over the gates."""
+    """The hanging departures board over the gates: dark glass, unlit text."""
     im, d = new(4 * C, C)
-    for x in (10, 117):
-        d.rectangle([x, 0, x + 1, 3], fill=INK)
-    box(d, 0, 3, 127, 31, (20, 22, 30))
-    d.rectangle([1, 4, 126, 4], fill=STEEL_DARK)
-    text(d, 4, 6, '発車', kana(), LED_AMBER)
-    text(d, 32, 8, 'DEPARTURES', latin(), LED_AMBER)
-    d.line([3, 18, 124, 18], fill=(60, 64, 80))
-    text(d, 4, 19, '電車がまいります', kana(), LED_GREEN)
-    text(d, 104, 22, '>>', latin(), LED_GREEN)
+    hangers(d, (10, 117), 3)
+    block(d, 0, 3, 127, 31, METAL_DK, METAL, IRON_LO)
+    R(d, 2, 5, 125, 29, EDGE)
+    R(d, 3, 6, 124, 28, PANEL)
+    for k in (40, 86):                                                  # a glare across the glass
+        for t in range(23):
+            d.point((k + t, 28 - t), fill=GLASS)
+    text(d, 5, 7, '発車', kana(), GOLD)
+    text(d, 33, 9, 'DEPARTURES', latin(), GOLD)
+    R(d, 4, 18, 123, 18, PANEL_HI)
+    text(d, 5, 19, '電車がまいります', kana(), GO)
+    text(d, 105, 21, '>>', latin(), GO)
     return im
 
 
 def exit_sign():
     im, d = new(2 * C, C)
-    for x in (8, 54):
-        d.rectangle([x, 0, x + 1, 6], fill=INK)
-    box(d, 1, 6, 62, 24, YELLOW)
-    d.line([2, 23, 61, 23], fill=YELLOW_DARK)
-    text(d, 4, 9, '出口', kana(), INK)
-    text(d, 30, 11, 'EXIT', latin(), INK)
+    hangers(d, (8, 54), 6)
+    block(d, 1, 6, 62, 24, GOLD, GOLD_HI, GOLD_LO)
+    text(d, 4, 9, '出口', kana(), EDGE)
+    text(d, 30, 11, 'EXIT', latin(), EDGE)
     return im
 
 
 def platform_sign():
     im, d = new(2 * C, C)
-    for x in (8, 54):
-        d.rectangle([x, 0, x + 1, 6], fill=INK)
-    box(d, 1, 6, 62, 24, BLUE_DARK)
-    d.line([2, 7, 61, 7], fill=BLUE)
-    d.ellipse([4, 8, 18, 22], fill=WHITE, outline=INK)
-    text(d, 9, 11, '1', latin(), INK)
-    text(d, 22, 9, 'のりば', kana(), WHITE)
+    hangers(d, (8, 54), 6)
+    block(d, 1, 6, 62, 24, NAVY, SKY, NAVY_LO)
+    disc(d, 11, 15, 7, EDGE)
+    disc(d, 11, 15, 6, TILE_HI)
+    text(d, 9, 12, '1', latin(), EDGE)
+    label(d, 22, 9, 'のりば', kana(), TILE_HI, EDGE)
     return im
 
 
 def door_mark():
-    """Painted on the platform where a door of the train stops."""
+    """Painted on the platform where a door of the train stops, a little worn."""
     im, d = new(C, C)
-    d.rectangle([4, 2, 27, 3], fill=WHITE)
-    d.rectangle([4, 2, 5, 16], fill=WHITE)
-    d.rectangle([26, 2, 27, 16], fill=WHITE)
+    for box_ in ((4, 2, 27, 3), (4, 2, 5, 16), (26, 2, 27, 16)):
+        R(d, *box_, PAINT)
+    for box_ in ((6, 3, 25, 3), (5, 4, 5, 16), (27, 4, 27, 16)):
+        R(d, *box_, PAINT_LO)
     for cx in (11, 20):
         for i in range(4):
-            d.line([cx - i, 7 + i, cx + i, 7 + i], fill=WHITE)
-        d.rectangle([cx - 1, 11, cx + 1, 15], fill=WHITE)
+            R(d, cx - i, 7 + i, cx + i, 7 + i, PAINT)
+            d.point((cx + i, 7 + i), fill=PAINT_LO)
+        R(d, cx - 1, 11, cx + 1, 15, PAINT)
+        R(d, cx + 1, 11, cx + 1, 15, PAINT_LO)
+        R(d, cx - 1, 15, cx + 1, 15, PAINT_LO)
     return im
 
 
 def lockers():
     im, d = new(2 * C, 2 * C)
-    box(d, 1, 6, 62, 14, STEEL_LIGHT)                           # top
-    d.line([2, 7, 61, 7], fill=WHITE)
-    box(d, 1, 14, 62, 61, STEEL)
+    R(d, 2, 62, 63, 62, SHADE)
+    R(d, 63, 16, 63, 61, SHADE)
+    block(d, 1, 6, 62, 14, METAL, METAL_HI, METAL_LO)                   # top
+    R(d, 1, 14, 62, 61, EDGE)
+    R(d, 2, 15, 61, 60, METAL_DK)
+    orange, green = BAND['train-orange'], BAND['train-green']
     for cx in range(4):
         for cy in range(3):
             x, y = 3 + cx * 15, 16 + cy * 15
-            box(d, x, y, x + 13, y + 13, OFFWHITE if cy < 2 else STEEL_LIGHT)
-            d.line([x + 1, y + 1, x + 12, y + 1], fill=WHITE)
-            d.rectangle([x + 10, y + 6, x + 11, y + 8], fill=ORANGE if (cx + cy) % 3 else GREEN)
-            d.point((x + 2, y + 7), fill=INK)
-    d.line([0, 62, 63, 62], fill=SLATE_DARK)
+            base, hi, lo = (TILE, TILE_HI, TILE_DK) if cy < 2 else (METAL, METAL_HI, METAL_LO)
+            R(d, x, y, x + 13, y + 13, base)
+            R(d, x, y, x + 13, y, hi)
+            R(d, x, y, x, y + 13, hi)
+            R(d, x, y + 13, x + 13, y + 13, lo)
+            R(d, x + 13, y, x + 13, y + 13, lo)
+            R(d, x + 3, y + 3, x + 6, y + 3, METAL_LO)                  # number plate
+            lit, col = (green[0], green[1]) if (cx + cy) % 3 == 0 else (orange[0], orange[1])
+            R(d, x + 9, y + 5, x + 12, y + 9, EDGE)                     # the lock: green when free
+            R(d, x + 10, y + 6, x + 11, y + 8, col)
+            d.point((x + 10, y + 6), fill=lit)
     return im
 
 
 def name_board(label, ja, line):
     """A station name board: Japanese over romaji when there is a Japanese
     name, the line's colour along the bottom, an arrow each way."""
-    main, dark = LINE[line]
+    lit, base, shaded = BAND[line]
 
     def draw():
         im, d = new(3 * C, C)
-        box(d, 2, 1, 93, 30, WHITE)
-        d.line([3, 29, 92, 29], fill=OFFWHITE)
-        d.rectangle([3, 24, 92, 28], fill=main)
-        d.line([3, 28, 92, 28], fill=dark)
-        for x, s in ((6, -1), (89, 1)):                         # the next-stop arrows
+        R(d, 4, 31, 94, 31, SHADE)
+        R(d, 94, 3, 94, 31, SHADE)
+        block(d, 2, 1, 93, 30, TILE_HI, TILE_HI, TILE)
+        R(d, 3, 24, 92, 28, base)
+        R(d, 3, 24, 92, 24, lit)
+        R(d, 3, 28, 92, 28, shaded)
+        for x, s in ((6, -1), (89, 1)):                                 # the next-stop arrows
             for i in range(3):
-                d.line([x - s * i, 26 - i, x - s * i, 26 + i], fill=WHITE)
+                R(d, x - s * i, 26 - i, x - s * i, 26 + i, TILE_HI)
         name = label.upper()
-        if text_size(d, name, latin())[0] > 86:                 # a long name: mixed case, narrower face
+        if text_size(d, name, latin())[0] > 86:                         # a long name: mixed case, narrower face
             name, f = label, kana()
         else:
             f = latin()
         if ja:
-            centred(d, 48, 2, ja, kana(), INK)
-            centred(d, 48, 15 if f is latin() else 13, name, f, INK)
+            centred(d, 48, 2, ja, kana(), EDGE)
+            centred(d, 48, 15 if f is latin() else 13, name, f, EDGE)
         else:
-            centred(d, 48, 8 if f is latin() else 6, name, f, INK)
+            centred(d, 48, 8 if f is latin() else 6, name, f, EDGE)
         return im
     return draw
 

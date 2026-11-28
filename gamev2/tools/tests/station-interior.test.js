@@ -212,4 +212,57 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, realConfig }) => {
         const src = fs.readFileSync(path.join(GV2, 'src', 'StationPicker.js'), 'utf8');
         assert.ok(/JD\(k\.esc\)\) return this\.cancel\(\)/.test(src) && !/INDENT/.test(src));
     });
+
+    test('the station kit is in the pack\'s colours at the sizes the stations place it by (#327)', () => {
+        const png = require(path.join(GV2, 'tools', 'png'));
+        const cfg = realConfig();
+        const SIZES = { 'station-wall-orange': [1, 2], 'station-wall-green': [1, 2], 'station-wall-front': [1, 2],
+            'station-concourse': [1, 1], 'station-gate': [1, 2], 'station-gate-end-w': [1, 2], 'station-gate-end-e': [1, 2],
+            'station-ticket-machines': [3, 2], 'station-kiosk': [4, 3], 'station-pillar': [1, 2], 'station-lamp-post': [1, 2],
+            'station-clock': [1, 1], 'station-departures': [4, 1], 'station-exit-sign': [2, 1], 'station-platform-sign': [2, 1],
+            'station-door-mark': [1, 1], 'station-lockers': [2, 2] };
+        for (const key of Object.keys(cfg.stations)) SIZES['station-name-' + key.replace(/Station$/, '').toLowerCase()] = [3, 1];
+        const PALETTE = new Set(('172459 080d16 0a1627 d4c9f4 fafcfd dae2e4 bcc7cc a4b0b5 e4cecc d7b6ab be9e8c '
+            + 'ecfaff adb2c2 848295 646e86 78768a 5f6177 47485d f3d890 c6a663 a7843b 7db9fa 588cc6 425faa 314b8e '
+            + 'e78d7b d16b56 aa4d31 8a3a22 93c297 508582 4a6262 83af6f 2c2d51 2a3151 4b6396 1b1e2a 3c3a4c b7c3e3 '
+            + 'ef9c78 c66347 8d3d29 b2ad73 718a45 506d33').split(' '));
+        const img = {};
+        for (const name of Object.keys(SIZES)) {
+            const key = name + '_0_0';
+            const im = img[name] = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', key + '.png')));
+            const [w, h] = SIZES[name];
+            assert.deepStrictEqual([im.width, im.height], [w * 64, h * 64], key);
+            const meta = cfg.spriteMetadata[key];
+            assert.deepStrictEqual([meta.frameCount, meta.anchorX, meta.anchorY], [1, 32 / im.width, 32 / im.height], key);
+            const opaque = /^station-(wall|concourse)/.test(name), count = {};
+            for (let p = 0; p < im.data.length; p += 4) {
+                const a = im.data[p + 3], hex = im.data.toString('hex', p, p + 3);
+                if (a === 0) { assert.ok(!opaque, `${key}: a see-through pixel`); continue; }
+                if (a === 90 && hex === '2a3151') continue;
+                assert.ok(a === 255 && PALETTE.has(hex), `${key}: ${hex} at alpha ${a} is not one of the pack's colours`);
+                count[hex] = (count[hex] || 0) + 1;
+            }
+            assert.ok(Object.keys(count).length <= 24, `${key}: ${Object.keys(count).length} colours`);
+            im.count = count;
+        }
+        // the glass is dark, the lamps are the dim gold, and nothing is lit
+        for (const name of ['station-ticket-machines', 'station-kiosk']) assert.ok(img[name].count['2c2d51'], `${name}: no dark glass`);
+        const exit = img['station-exit-sign'];
+        assert.ok(exit.count.c6a663 > exit.width * exit.height / 4, 'the exit sign is not the pack\'s dim gold');
+        assert.ok(img['station-lamp-post'].count.c6a663, 'the lamp is not the pack\'s dim gold');
+        for (const hex of ['1b1e2a', 'c6a663', '83af6f']) assert.ok(img['station-departures'].count[hex], `the departures board has no ${hex}`);
+        // the gate ends carry the pack railing's rails, on its rows
+        const px = (im, x, y) => im.data.toString('hex', (y * im.width + x) * 4, (y * im.width + x) * 4 + 4);
+        const rail = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', 'station-railing-mid_0_0.png')));
+        for (const y of [...Array(12).keys()].flatMap((i) => [20 + i, 40 + i])) {
+            assert.strictEqual(px(img['station-gate-end-w'], 0, 64 + y), px(rail, 0, y), `west end, row ${y}`);
+            assert.strictEqual(px(img['station-gate-end-e'], 63, 64 + y), px(rail, 0, y), `east end, row ${y}`);
+        }
+        // the two walls differ only in the line's band
+        const [orange, green] = [img['station-wall-orange'], img['station-wall-green']];
+        for (let y = 0; y < 128; y++) {
+            const row = (im) => im.data.toString('hex', y * 256, (y + 1) * 256);
+            if (y < 56 || y > 71) assert.strictEqual(row(orange), row(green), `the walls differ on row ${y}`);
+        }
+    });
 };
