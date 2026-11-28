@@ -738,4 +738,46 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
             for (const c of stripe || []) assert.ok(top[c], `${key}'s roof has its stripe in ${c}`);
         }
     });
+
+    test('Susukino: its night pieces are in the pack\'s colours - dark glass, neon that keeps its colour, dim gold lamps - at the sizes the map places them by (#289)', () => {
+        const png = require(path.join(GV2, 'tools', 'png'));
+        const hex = (d, i) => [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
+        // every opaque colour of the GuttyKreum sheets (the previews are screenshots, not the art)
+        const known = new Set();
+        const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+            const p = path.join(dir, e.name);
+            if (e.isDirectory()) walk(p);
+            else if (e.name.endsWith('.png') && !e.name.startsWith('preview')) {
+                const { data } = png.decode(fs.readFileSync(p));
+                for (let i = 0; i < data.length; i += 4) if (data[i + 3] === 255) known.add(hex(data, i));
+            }
+        });
+        walk(path.join(GV2, '..', 'art-source', 'GuttyKreum'));
+        // key: [cells wide, cells high, the most colours it may use]
+        const pieces = {
+            'susukino-neon-corner_0_0': [5, 7, 43], 'susukino-karaoke_0_0': [4, 5, 42], 'susukino-ramen-gate_0_0': [3, 3, 22],
+            'susukino-ramen-stall-a_0_0': [3, 3, 28], 'susukino-ramen-stall-b_0_0': [3, 3, 28], 'susukino-neon-lanterns_0_0': [1, 2, 21],
+        };
+        const snow = ['fafcfd', 'ecfaff', 'd1e2eb', 'b7c3e3', '99a1ca', '8085b1'];
+        for (const [key, [cw, ch, most]] of Object.entries(pieces)) {
+            const { width, height, data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', key + '.png')));
+            assert.deepStrictEqual([width, height], [cw * 64, ch * 64], `${key}: the map places it by ${cw}x${ch} cells`);
+            const count = {};
+            for (let i = 0; i < data.length; i += 4) if (data[i + 3] === 255) count[hex(data, i)] = (count[hex(data, i)] || 0) + 1;
+            for (const c of Object.keys(count)) assert.ok(known.has(c), `${key}: ${c} is in no GuttyKreum sheet`);
+            assert.ok(!count['0a1627'] && !count.ffffff, `${key} has no old ink or pure white`);
+            assert.ok(Object.keys(count).length <= most, `${key}: ${Object.keys(count).length} colours, at most ${most}`);
+            assert.ok(count['080d16'], `${key} is inked in the pack's 080d16`);
+            assert.ok(count.b7c3e3 && snow.filter((c) => count[c]).length >= 3, `${key}'s snow is a ramp of the pack's blues`);
+            if (key === 'susukino-neon-corner_0_0' || key === 'susukino-karaoke_0_0') {
+                assert.ok(count['2c2d51'] && count['4b6396'], `${key}'s windows are dark glass with a glare`);
+                for (const c of ['d78bc1', '76cae3', 'f3d890']) assert.ok(count[c], `${key} has its neon / lamp in ${c}`);
+                assert.ok(count['2c2d51'] > count.f3d890, `${key}'s windows are dark, not lit`);
+            } else if (key === 'susukino-neon-lanterns_0_0') {
+                for (const c of ['d78bc1', '76cae3', 'c6a663']) assert.ok(count[c], `the neon pole has a sign in ${c}`);
+            } else {
+                for (const c of ['c6a663', 'f3d890', '53596d']) assert.ok(count[c], `${key} has ${c} (gold board or lamp, the kawara's ridge)`);
+            }
+        }
+    });
 };

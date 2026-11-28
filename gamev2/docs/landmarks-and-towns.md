@@ -886,6 +886,13 @@ pipeline has placed someone there.
   `odori_finish`, which shades the snow onto the pack's blues (`form()`), swaps every off-pack colour
   (`O_SWAP`) and inks with the pack's `080d16` (#302); the shared snow helpers (`snow_cap`, `drift`, the
   `SNOW*` colours) are untouched until #285, so they still draw the old whites elsewhere.
+  Susukino's six night pieces (`susukino-neon-corner`, `-karaoke`, `-ramen-gate`, `-ramen-stall-a` / `-b`,
+  `-neon-lanterns`) end in `odori_finish` too, and are drawn in the pack's colours directly (the `K_*`
+  constants, #366): windows are dark glass with a slanted glare (Sendai's `pane`), a lit room shows as a 1px
+  neon tube; neon and lit boards keep their pink, cyan and gold as the signs' own light, built as the ad
+  pool's boards; the only lamps are dim gold `c6a663` / `f3d890`; the two buildings have flat roofs seen from
+  above, the gate and the counters the pack's kawara (`roof_tile`); every word is PixelMplus12 at 12px through
+  `house_look`, so the corner's uprights read カラオケ / すし / スナック. The fox is still the invented mascot.
   The station front, the Akarenga, the konbini and the streetcar are in the house look too (#289): redrawn
   from the pack ramps `S_*` and ending in `s_finish` (the snow by `form()`, the ink `0a1627`), every window
   dark glass with a slanted glare, never lit yellow, drawn with rectangles and integer tests only.
