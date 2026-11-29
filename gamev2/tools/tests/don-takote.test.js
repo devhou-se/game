@@ -27,7 +27,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, shopWith }
     test('dan takote: the discount list is four everyday goods and Dagashi, sold nowhere else (#373)', () => {
         const VENUES = game('Shop.VENUES'), items = Array.from(game('Shop.DEFAULT_ITEMS'));
         assert.deepStrictEqual(items.filter(VENUES.discount.sells).map(i => i.id),
-            ['green-tea', 'canned-coffee', 'melon-pan', 'dagashi', 'fishing-rod']);
+            ['green-tea', 'canned-coffee', 'melon-pan', 'dagashi', 'fishing-rod', 'bicycle']);
         const dagashi = items.find(i => i.id === 'dagashi');
         assert.deepStrictEqual(Object.keys(VENUES).filter(v => VENUES[v].sells(dagashi)), ['discount']);
         assert.strictEqual(dagashi.icon.shape, 'sweets');
@@ -65,7 +65,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, shopWith }
         s.shop.scene.roomManager = { currentRoom: 'DonTakoteSapporo', currentDistrict: () => 'DonTakoteSapporo' };
         Object.assign(s.shop, { visible: true, mode: 'buy', kind: 'discount', selected: 0, qty: 1 });
         s.shop.refreshStock();
-        assert.deepStrictEqual(s.shop.stock.map(i => i.id), ['green-tea', 'canned-coffee', 'melon-pan', 'dagashi', 'fishing-rod']);
+        assert.deepStrictEqual(s.shop.stock.map(i => i.id), ['green-tea', 'canned-coffee', 'melon-pan', 'dagashi', 'fishing-rod', 'bicycle']);
         s.shop.selected = s.shop.stock.findIndex(i => i.id === 'dagashi');
         s.shop.buy(false);
         const toast = s.toasts.pop();

@@ -13,7 +13,7 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
 | Bump | Opens (`Shop.VENUES`) |
 |------|-----------------------|
 | any `vending-machine*` tile, any room (bump the machine's foot from the cell in front) | `vending` — items with `where: 'vending'` |
-| the till in a konbini: a 7-Eleven's or a Family Mart's `konbini-counter*` (any cell of the counter nook, the clerk drawn into it) | `counter` — every vending + counter item |
+| the till in a konbini: a 7-Eleven's or a Family Mart's `konbini-counter*` (any cell of the counter nook, the clerk drawn into it) | `counter` — every vending + counter item (the Fishing Rod and the Bicycle among them) |
 | the 7-Eleven kiosk inside a station (`station-kiosk*`, any cell of the booth; see "The station interior") | `counter` — the same list |
 | the 7-Eleven kiosk in an airport hall (the same booth and rule) | `counter` — the same list; no stamp |
 | the pub's bar in an airport lounge (`airport-bar*`, issue #218) | `pub` — the izakaya's drinks and food, titled AIRPORT PUB; buys no fish, no stamp |
@@ -26,7 +26,7 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
 | the counter of CoCo Ichibanya in Osaka (`coco-in-counter*`, the full width of `CocoOsaka1`, `"shopMenu": "curry"`, reached only from its stools; `tools/generate_coco.py`, issue #376) | `curry` — COCO ICHIBANYA: Katsu Curry, Cheese Curry, Level 6 Curry (all eaten there); no stamp, buys no fish |
 | a ramen yatai on Fukuoka's river street (`yatai-ramen*`, any cell of it, bumped from the promenade or from its middle stool, issue #367; the yakitori and oden carts sell nothing) | `yatai` — YATAI: Tonkotsu Ramen (eaten there), Nama Beer, Edamame; no stamp, buys no fish |
 | the counter of MOS Burger in Osaka, or any of its five tables, bumped from the floor or from the chair you sit on (`mos-in-counter*` / `mos-in-table*`; `tools/generate_mos.py`, issue #377) | `mos` — MOS BURGER: MOS Burger, Teriyaki Burger, Rice Burger (eaten there), Green Tea, Canned Coffee; no stamp, buys no fish |
-| the checkout of every Dan Takote (`don-takote-till*`, `"shopMenu": "discount"`, issues #373, #430) | `discount` — DAN TAKOTE: Green Tea, Canned Coffee, Melon Pan, Dagashi (sold nowhere else), Fishing Rod; still a store, so a purchase stamps the card, and it buys fish. Its gondolas and racks (`don-takote-goods-*`), bargain wagons (`don-takote-wagon`), pallets (`don-takote-pallet`) and patrol lamps (`don-takote-beacon`) say a line; the baskets, banners, stickers and posters do nothing |
+| the checkout of every Dan Takote (`don-takote-till*`, `"shopMenu": "discount"`, issues #373, #430) | `discount` — DAN TAKOTE: Green Tea, Canned Coffee, Melon Pan, Dagashi (sold nowhere else), Fishing Rod, Bicycle; still a store, so a purchase stamps the card, and it buys fish. Its gondolas and racks (`don-takote-goods-*`), bargain wagons (`don-takote-wagon`), pallets (`don-takote-pallet`) and patrol lamps (`don-takote-beacon`) say a line; the baskets, banners, stickers and posters do nothing |
 | three shopfronts of an underground arcade (`chika-shop-bakery*` / `-kissa*` / `-bar*`, any cell of the front, `tools/generate_chikagai.py`) | `bakery` — BAKERY: Melon Pan, Nikuman, Canned Coffee; `kissa` — KISSATEN: Canned Coffee, Green Tea, Melon Pan; `standbar` — STAND BAR: Highball, Nama Beer, Edamame, Karaage; no stamp, buys no fish |
 | a 7-Eleven's drinks coolers (`office-fridge`) and coffee machine (`konbini-coffee`) | `drinks` — the drinks only |
 | a 7-Eleven's open chillers (`konbini-chiller-a` / `-b`) and its snack, noodle and bread shelf blocks (`konbini-gondola-snacks` / `-noodles` / `-bread`) | `snacks` — the food only |
@@ -128,7 +128,7 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
 - **Catalogue**: `Shop.DEFAULT_ITEMS` (or `config.json` `shop.items`, which replaces
   it wholesale). Each item: `id` (a save-file key — don't rename), `name`, `price`,
   `where` (`vending`, `counter`, or a venue id: `izakaya`, `crab`, `omiyage`, `drugstore`), `category` (`drink` | `food` | `gear`), `desc`, `icon`, and `effect` or
-  `permanent`, and optionally `eatIn: true` (below). Keep `desc` truthful (and at most 66
+  `permanent`, and optionally `eatIn: true` (below) or, on gear, `ride: { speed, sprite }` (the Bicycle, below). Keep `desc` truthful (and at most 66
   characters, the width of the panel: `career.test.js` holds it) — the use toast is generated from the `effect`
   numbers by `effectSummary()`, so the two are read side by side. The fish
   (`category: 'fish'`, see below) are appended to whichever catalogue is in use.
@@ -243,7 +243,9 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
   record without a usable `merged`), so a dented field is no job, never a crash; a held `job` with no record
   falls to the first job kept. A save from before #459 has one record, `{merged, shifts, earned}`: it loads as
   the Software Engineer's and is written in the new shape on the next save (`v` stays 4).
-  All three fields are absent until used, and a blob without them loads and saves unchanged.
+  And `riding: '<item id>'` while a bicycle is ridden (see "The Bicycle" below; it loads only for an owned
+  item with a `ride`, else as not riding).
+  All four fields are absent until used, and a blob without them loads and saves unchanged.
   `until` is an absolute epoch-ms expiry, so buffs survive reloads and room changes
   and lapse on time; on load it is clamped to the item's own duration and effects
   for unknown items are dropped. Older blobs load as-is and are rewritten as v4 on
@@ -275,6 +277,27 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
   `prizeBonus` are locked in when the round starts) and so is the Bailey rule: when
   the player is Damian, Bailey mirrors every press and the head start and wins by
   his ten bonus gulps, so any stake put up against him is lost.
+- **The Bicycle** (issue #438, `src/Bicycle.js`): gear, ¥4,800, bought once at any konbini `counter`
+  (tills, station and airport kiosks) and at every Dan Takote; nobody starts with one. Its catalogue row carries
+  `ride: { speed: 1.5, sprite: 'bicycle-blue_0_0' }`.
+  - **On and off** is using it from Items (`Shop.toggleRide`, called from `use()` for any item with a `ride`):
+    `shop.riding` flips between its id and `null`, is saved, and a toast says which. Nothing is used up and
+    `used` does not count it. Its Items row reads `riding` (green) or `parked` (grey). No new key.
+  - **Mounted** this frame is one rule, `Bicycle.isMounted`: riding, the room not `interior` (`Bicycle.indoors`;
+    a stitched city counts as outdoors), not on a seat (the cell stepped from or to, as Seating reads), the
+    player's sprite shown (a streetcar hides it) and not on a train. So a konbini, a bench, a train and a tram
+    take you off it and you are back on afterwards without a trip to Items. Station platforms are outdoors.
+  - **Speed**: while mounted, `Shop.movementModifier` multiplies every step by `ride.speed` (`Shop.rideSpeed`),
+    on top of the sprint and any drink or food; it works on an empty meter. A cell ridden costs the energy a
+    cell walked does.
+  - **The picture** (`scene.bicycle`, updated in `GameScene.update` between `updateCharacterDepths()` and
+    `seating.update()`): one image following the player, half a depth step behind them (in front for the front
+    view). Left and right are `ride.sprite` (flipped for left), pushed `Bicycle.LEAD` px ahead so its saddle is
+    under the rider; down and up are `bicycle-ride-front` / `bicycle-ride-back`, 64x64 canvas textures drawn
+    once from `Bicycle.SHAPES` (2px blocks, the pack sprite's colours, `Bicycle.PALETTE`). Seating lifts the
+    rider `Bicycle.LIFT` px onto the saddle.
+  - **A second one** (`bicycle-orange_0_0` exists) is a catalogue row with its own `id`, `icon` and
+    `ride.sprite`, and a `VENUES` list entry; the front and back views would want a palette per bicycle.
 - `node tools/test_game.js` covers the pure parts of all of this without a browser:
   icons, sell values, catches into the bag, save migration, stake / pool maths and a
   whole stubbed round at every stake (win, lose, draw, walk-out, vs Bailey).

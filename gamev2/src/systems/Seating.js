@@ -8,7 +8,7 @@
  *
  *   lift    the sprite is drawn `pose.dy` pixels off its cell (Character.
  *           setLift), sliding from the old cell's lift to the new one's
- *           during a step;
+ *           during a step (or Bicycle.LIFT onto a ridden bicycle's saddle);
  *   facing  at rest, the player is turned the way the furniture faces;
  *   sort    on solid furniture the player sorts at ITS foot row, so they are
  *           drawn in front of the bed they lie in rather than under it;
@@ -43,7 +43,8 @@ class Seating {
         const to = player.getTargetPosition();
         const a = rm.seatAt(from.x, from.y), b = rm.seatAt(to.x, to.y);
         const t = Math.max(Math.abs(sprite.x - (from.x + 0.5) * GS), Math.abs(sprite.y - (from.y + 0.5) * GS)) / GS;
-        player.setLift(Seats.dyAt(a, b, t));
+        // on a bicycle the rider sits on its saddle (never on a seat: Bicycle.isMounted)
+        player.setLift(Seats.dyAt(a, b, t) + (scene.bicycle && scene.bicycle.mounted ? Bicycle.LIFT : 0));
 
         if (!player.isMoving) this.settle(b, to.x, to.y);
 

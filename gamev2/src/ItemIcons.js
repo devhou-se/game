@@ -603,6 +603,26 @@ ItemIcons.SHAPES = {
         '................',
         '................',
     ],
+    // a bicycle side on, facing right (issue #438): k the tyres, a the frame, b its shade, o the saddle and grips,
+    // c / e the basket, d the rear reflector
+    bicycle: [
+        '................',
+        '................',
+        '................',
+        '...........oo...',
+        '....ooo....aoooo',
+        '.....a.....aoceo',
+        '.....aaaaaaaoceo',
+        '..kkkba...kaoooo',
+        '.kd..ba..ka.a.k.',
+        'k....bakka..a..k',
+        'k..oobbaa..oa..k',
+        'k..oo..ak..oo..k',
+        'k......kk......k',
+        '.k....k..k....k.',
+        '..kkkk....kkkk..',
+        '................',
+    ],
     // a small brown tonic bottle (issue #371): d the cap and the label's band, a the glass, b its shade, c the label
     tonic: [
         '................',

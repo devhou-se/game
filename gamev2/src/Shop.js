@@ -21,6 +21,9 @@
  * Every row, and every active-effect chip, carries the item's icon
  * (ItemIcons, issue #82).
  *
+ * Gear with a `ride` (the Bicycle, issue #438) is switched on and off from
+ * Items (toggleRide) and read through movementModifier while ridden (Bicycle.js).
+ *
  * Every consumable has an effect. Effects are additive buffs only — nothing
  * here ever slows or gates the player (the energy meter, issue #209, takes
  * away only the sprint, and only when it is empty: Energy.js). One DRINK effect and one FOOD effect
@@ -188,6 +191,9 @@ class Shop {
         // the jobs in the towers, { job, jobs: { id: {merged, shifts, earned} } }, once signed on at a reception desk
         // (Career; absent in older blobs; a single record from before #459 is the Software Engineer's)
         this.career = Shop.careerOf(raw.career);
+        // the bicycle being ridden, by id (Bicycle; absent in older blobs): only one that is owned and rides
+        const ride = this.itemById(raw.riding);
+        this.riding = ride && ride.ride && this.items[ride.id] ? ride.id : null;
 
         // effects are saved as {id, until}; the numbers come back from the
         // catalogue, and an expiry can never be further off than the item lasts
@@ -211,6 +217,7 @@ class Shop {
             if (this.omikuji) blob.omikuji = this.omikuji;   // only once a fortune has been drawn
             if (this.guestbook) blob.guestbook = this.guestbook;   // only once the palace's book has been signed
             if (this.career) blob.career = this.career;   // only once hired: having one is the staff pass
+            if (this.riding) blob.riding = this.riding;   // only while a bicycle is ridden
             localStorage.setItem(this.STORE_KEY, JSON.stringify(blob));
         } catch (e) { /* private mode etc — play on without persistence */ }
     }
@@ -382,16 +389,30 @@ class Shop {
 
     /**
      * Combined movement effect, or null. Applied by InputHandler on each
-     * step: speeds multiply, and a `steady` effect cancels any wobble.
+     * step: speeds multiply (a ridden bicycle's too), and a `steady` effect
+     * cancels any wobble.
      */
     movementModifier() {
-        const fx = this.activeEffects();
-        if (!fx.length) return null;
+        const fx = this.activeEffects(), ride = this.rideSpeed();
+        if (!fx.length && ride === 1) return null;
         const steady = fx.some(e => e.steady);
         return {
-            speed: fx.reduce((m, e) => m * (e.speed || 1), 1),
-            scramble: steady ? 0 : Math.max(...fx.map(e => e.scramble || 0)),
+            speed: fx.reduce((m, e) => m * (e.speed || 1), 1) * ride,
+            scramble: steady ? 0 : Math.max(0, ...fx.map(e => e.scramble || 0)),
         };
+    }
+
+    /** The ridden bicycle's speed while the player is on it this frame (Bicycle.mounted), else 1. */
+    rideSpeed() {
+        const item = this.riding && this.itemById(this.riding), bicycle = this.scene.bicycle;
+        return item && item.ride && bicycle && bicycle.mounted ? item.ride.speed : 1;
+    }
+
+    /** Get on the bicycle, or off it: nothing is used up. */
+    toggleRide(item) {
+        this.riding = this.riding === item.id ? null : item.id;
+        this.save();
+        this.toast(Bicycle.line(item, !!this.riding, Bicycle.indoors(this.scene)));
     }
 
     /**
@@ -421,6 +442,7 @@ class Shop {
         if (!this.items[id]) return;
         const item = this.itemById(id);
         if (!item) return;
+        if (item.ride) return this.toggleRide(item);
         if (item.permanent) return this.toast(`${item.name}: ${item.desc}`);
         if (Shop.categoryOf(item) === 'fish' && !(opts && opts.grilled)) {
             return this.toast(`${item.name}: sell it at a konbini counter or the izakaya (${this.fmt(item.sell)}) — the izakaya grills it too`);
@@ -748,6 +770,8 @@ class Shop {
             } else if (inv) {
                 if (item.sell > 0) text(px + pw - 30, y, `sells ${this.fmt(item.sell)}`, '20px', false, '#88aa88', 1);
                 else if (Energy.valueOf(item)) text(px + pw - 30, y, `energy +${Energy.valueOf(item)}`, '20px', false, '#ffcc66', 1);
+                else if (item.ride) text(px + pw - 30, y, this.riding === item.id ? 'riding' : 'parked', '20px', false,
+                                         this.riding === item.id ? '#66ff88' : '#888888', 1);
             } else {
                 // what you already carry, and whether the wallet stretches to it
                 const soldOut = item.permanent && owned;
@@ -1018,7 +1042,7 @@ Shop.VENUES = {
     mos:       { title: 'MOS BURGER',  sells: i => i.where === 'mos' || ['green-tea', 'canned-coffee'].includes(i.id) },
     // every Dan Takote (issues #373, #430; the room's `shopMenu`, tools/generate_discount_stores.py): the discount
     // store's own short list over its checkout. Still a store: a purchase stamps the card, and it buys fish
-    discount: { title: 'DAN TAKOTE', sells: i => i.where === 'discount' || ['green-tea', 'canned-coffee', 'melon-pan', 'fishing-rod'].includes(i.id), buys: true },
+    discount: { title: 'DAN TAKOTE', sells: i => i.where === 'discount' || ['green-tea', 'canned-coffee', 'melon-pan', 'fishing-rod', 'bicycle'].includes(i.id), buys: true },
     // the airport pub (issue #218): the izakaya's drinks and food, over the bar; it buys no fish
     pub:     { title: 'AIRPORT PUB',     sells: i => i.where === 'izakaya' },
     // the pub in Sendai and the distillery's tasting bar (issue #217): over the bar; no stamp, no fish bought.
@@ -1042,7 +1066,8 @@ Shop.titleFor = (kind, roomConfig) =>
  * Everything an item's `effect` can do (besides `secs`, how long it lasts).
  * `describe` words the number for toasts; `additive` kinds sum across the
  * two slots, the rest multiply. Who reads them:
- *   speed, scramble, steady  -> InputHandler (via movementModifier)
+ *   speed, scramble, steady  -> InputHandler (via movementModifier, which
+ *                               also multiplies in a ridden item's `ride.speed`)
  *   fishBite, fishWindow, fishLuck -> Fishing
  *   headStart, prizeBonus    -> DrinkingGame
  *   focus                    -> Career (seconds on a shift's clock)
@@ -1172,6 +1197,11 @@ Shop.DEFAULT_ITEMS = [
     { id: 'fishing-rod',   name: 'Fishing Rod',   price: 1200, where: 'counter', category: 'gear',
       icon: { shape: 'rod', colors: { a: '#c98f4a', b: '#7a4a22', d: '#e23a3a' } },
       desc: 'bump into any pond to cast. reusable forever.', permanent: true },
+    // issue #438: `ride` makes using it from Items get you on or off (Bicycle.js)
+    { id: 'bicycle',       name: 'Bicycle',       price: 4800, where: 'counter', category: 'gear',
+      icon: { shape: 'bicycle', colors: { a: '#588cc6', b: '#2e2f54', c: '#d1e2eb', d: '#e23a3a' } },
+      desc: 'use it from Items to get on or off. speed +50% outdoors.', permanent: true,
+      ride: { speed: 1.5, sprite: 'bicycle-blue_0_0' } },
 ];
 
 if (typeof window !== 'undefined') window.Shop = Shop;

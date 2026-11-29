@@ -51,6 +51,7 @@ A "see X" in the text names a section; if it is not in this file, the index in [
 - `src/MenuManager.js` - In-game menu system (ESC key toggle)
 - `src/Energy.js` - The rules of the energy meter and the konbini stamp card (`Energy`, `Stamps`: pure functions, no Phaser);
   `Shop` holds the state and draws the meter (see "Energy and the stamp card" in `shop-and-economy.md`)
+- `src/Bicycle.js` - The bicycle bought at a konbini and ridden (issue #438): whether the player is on it this frame, the follower image (side, front, back) and the front and back views drawn in code (see "The Bicycle" in `shop-and-economy.md`)
 - `src/DatePicker.js` - Time Travel calendar (menu, or the HUD date). Marks three different days: today (gold), the day the
   game is on (blue — a trip day, usually a year of months from today) and the cursor (green box). The legend names only
   colours that are on the month shown; the jump row under the selected date moves the cursor to today / the game's day (click, tap, or SHIFT + up / down), and the trips row above it to a trip

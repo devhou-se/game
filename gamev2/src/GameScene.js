@@ -387,6 +387,7 @@ class GameScene extends Phaser.Scene {
             this.trafficLights = new TrafficLights(this);   // decorative signal cycle
             this.dialogueManager = new DialogueManager(this);
             this.shop = new Shop(this);
+            this.bicycle = new Bicycle(this);             // the one bought and ridden (issue #438)
             this.fishing = new Fishing(this);
             this.shrineVisit = new ShrineVisit(this);
             this.palaceVisit = new PalaceVisit(this);
@@ -1404,6 +1405,7 @@ class GameScene extends Phaser.Scene {
             this.playerNameLabel.setVisible(this.player.sprite.visible && this.npcManager.labelsShown());
         }
         this.updateCharacterDepths();
+        if (this.bicycle) this.bicycle.update();
         this.seating.update();
         this.occlusion.update();
         if (this.debugManager) this.debugManager.update();

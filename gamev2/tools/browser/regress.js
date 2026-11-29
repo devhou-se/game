@@ -1212,6 +1212,73 @@ async function desktop(shared) {
             need(st.hud.room.includes(await page.evaluate(d => __t.roomName(d), st.pos.district)), { hud: st.hud.room, district: st.pos.district });
         });
 
+        // 4b --------------------------------------------------------------- the bicycle: on from Items, ridden, off indoors (issue #438)
+        await cleanly('bicycle-ride', async () => {
+            need(shopDoor, 'needs konbini-enter');
+            const bike = '({ riding: __t.s.shop.riding, mounted: __t.s.bicycle.mounted, lift: __t.s.player.lift, overlays: __t.overlays(),'
+                + ' image: __t.s.bicycle.image && { shown: __t.s.bicycle.image.visible, key: __t.s.bicycle.image.texture.key, flipX: __t.s.bicycle.image.flipX,'
+                + ' dx: __t.s.bicycle.image.x - __t.s.player.sprite.x }, saved: JSON.parse(localStorage.getItem("gamev2_shop")).riding || null, pos: __t.pos() })';
+            const outside = await page.evaluate(() => {
+                const { s } = __t;
+                s.shop.items.bicycle = 1;
+                s.shop.effects = {};
+                s.shop.riding = null;
+                s.shop.save();
+                return __t.pos();
+            });
+            await idle(page);
+            await page.evaluate('__t.s.shop.showInventory()');
+            const row = await page.evaluate('__t.s.shop.stock.findIndex(i => i.id === "bicycle")');
+            need(row >= 0, 'no Bicycle row in Items');
+            for (let i = 0; i < row; i++) need(await press(page, 'ArrowDown', `__t.s.shop.selected === ${i + 1}`), { itemsCursorStuck: i });
+            need(await press(page, 'Enter', '__t.s.shop.riding === "bicycle"'), 'ENTER on the Bicycle row did not get on it');
+            await idle(page);
+            let st = await page.evaluate(bike);
+            need(st.overlays.length === 0 && st.saved === 'bicycle', { onFromItems: st });
+            const LIFT = await page.evaluate('Bicycle.LIFT');
+            need(st.mounted && st.image && st.image.shown && st.lift === LIFT, { notOnTheBicycle: st });
+
+            // one step on it: 50% faster, the bicycle under the rider for that direction
+            const way = await page.evaluate(() => {
+                const p = __t.s.player;
+                for (const [dx, dy] of [[1, 0], [-1, 0], ...__t.DIRS]) if (__t.open(p.gridX + dx, p.gridY + dy) && __t.quiet(p.gridX + dx, p.gridY + dy, 0)) return { dx, dy };
+                return null;
+            });
+            need(way, { nowhereToRide: st.pos });
+            await idle(page);
+            await page.evaluate('window.__rideSpeed = null');
+            await hold(page, keyFor(way.dx, way.dy), '(__t.s.player.isMoving && (window.__rideSpeed = __t.s.player.speedMultiplier)) || __t.rm.isTransitioning', 1500);
+            await idle(page);
+            st = await page.evaluate(bike);
+            const speed = await page.evaluate('window.__rideSpeed');
+            const view = await page.evaluate(d => Bicycle.view(__t.s.shop.itemById('bicycle').ride, d), await page.evaluate('__t.s.player.currentDirection'));
+            need(speed === 1.5, { stepSpeed: speed });
+            need(st.pos.x === outside.x + way.dx && st.pos.y === outside.y + way.dy, { didNotRide: st.pos, from: outside, way });
+            need(st.mounted && st.image.shown && st.image.key === view.key && st.image.flipX === view.flipX && st.image.dx === view.dx, { view: st.image, expected: view });
+            await page.screenshot({ path: path.join(SHOTS, 'regress_bicycle.png') });
+
+            // indoors it waits: off it, nothing drawn, still chosen; out again, on it again
+            const back = st.pos;
+            await page.evaluate(d => __t.place(d.room, d.target.x, d.target.y), shopDoor);
+            await idle(page);
+            st = await page.evaluate(bike);
+            need(!st.mounted && !(st.image && st.image.shown) && st.lift === 0 && st.riding === 'bicycle', { indoors: st });
+            await page.evaluate(p => __t.place(p.room, p.x, p.y), back);
+            await idle(page);
+            st = await page.evaluate(bike);
+            need(st.mounted && st.image.shown && st.lift === LIFT, { outAgain: st });
+
+            // Items and ENTER again: off it
+            await page.evaluate('__t.s.shop.showInventory()');
+            for (let i = 0; i < row; i++) need(await press(page, 'ArrowDown', `__t.s.shop.selected === ${i + 1}`), { itemsCursorStuck: i });
+            need(await press(page, 'Enter', '__t.s.shop.riding === null'), 'ENTER on the Bicycle row did not get off it');
+            await idle(page);
+            st = await page.evaluate(bike);
+            need(!st.mounted && !st.image.shown && st.lift === 0 && st.saved === null && st.overlays.length === 0, { off: st });
+            // no later check starts on a bicycle
+            await page.evaluate('delete __t.s.shop.items.bicycle; __t.s.shop.save()');
+        });
+
         // 5a --------------------------------------------------------------- Osaka's Family Mart, the second chain (issue #374)
         await cleanly('family-mart', async () => {
             await familyMart(page, {
