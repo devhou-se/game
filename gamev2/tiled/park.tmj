@@ -15311,7 +15311,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "KonbiniPark1"
+       "value": "KonbiniPark_25_7"
       },
       {
        "name": "targetX",
@@ -15348,7 +15348,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "KonbiniPark2"
+       "value": "KonbiniPark_34_24"
       },
       {
        "name": "targetX",
@@ -15459,7 +15459,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShrinePark1"
+       "value": "ShrinePark_41_13"
       },
       {
        "name": "targetX",

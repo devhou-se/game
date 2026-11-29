@@ -164,7 +164,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         // somebody stands behind a roof, then the player leaves through a konbini door
         const faded = [...rm.liveTiles][0], sprites = [...rm.liveTiles].map(r => r.sprite);
         faded.fade = 0.4;
-        rm.enter('KonbiniMarket1', 8, 8);
+        rm.enter('KonbiniMarket_38_23', 8, 8);
         assert.ok(rm.tileRecords !== records && rm.tileRecords.length < 2000 && !rm.streamed);
         assert.ok(sprites.every(s => s.destroyed), "the city's sprites went with it");
         assert.ok(records.every(r => r.sprite === null && r.fade === undefined), 'kept records hold no sprite and no fade');
@@ -216,13 +216,13 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         assert.ok(!RoomManager.indexFits(entry, room, false), '?cull=0');
         assert.ok(!RoomManager.indexFits(entry, Object.assign({}, room, { stitched: false }), true));
         assert.ok(!RoomManager.indexFits(undefined, room, true));
-        assert.ok(!RoomManager.keepsIndex(rm.rooms.Sendai, false) && !RoomManager.keepsIndex(rm.rooms.KonbiniMarket1, false));
+        assert.ok(!RoomManager.keepsIndex(rm.rooms.Sendai, false) && !RoomManager.keepsIndex(rm.rooms.KonbiniMarket_38_23, false));
 
         // ?cull=0: stitched but every sprite made at once - nothing is kept, every entry rebuilds
         const all = sceneFor(world, run, '?cull=0').rm;
         all.enter('Market', 38, 24);
         assert.ok(!all.streamed && all.liveTiles.size === all.tileRecords.length);
-        all.enter('KonbiniMarket1', 8, 8);
+        all.enter('KonbiniMarket_38_23', 8, 8);
         const n = all.indexed;
         all.enter('Market', 38, 24);
         assert.strictEqual(all.indexed - n, all.rooms.TokyoCity.layers.length);
@@ -232,7 +232,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         const apart = worldWith(false);
         const sep = sceneFor(apart.world, apart.run, '').rm;
         assert.ok(!sep.rooms.TokyoCity);
-        for (const [room, x, y] of [['Market', 38, 24], ['KonbiniMarket1', 8, 8], ['Market', 38, 24], ['Osaka', 20, 20]]) {
+        for (const [room, x, y] of [['Market', 38, 24], ['KonbiniMarket_38_23', 8, 8], ['Market', 38, 24], ['Osaka', 20, 20]]) {
             const before = sep.indexed;
             sep.enter(room, x, y);
             assert.strictEqual(sep.currentRoom, room);

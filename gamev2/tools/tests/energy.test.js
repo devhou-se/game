@@ -102,7 +102,7 @@ module.exports = ({ test, assert, game, realConfig, shopWith }) => {
             assert.deepStrictEqual({ ...s.shop.stamps }, {});
             if (old && old.money === 300) assert.strictEqual(s.shop.money, 300, 'the wallet is never changed by loading');
         }
-        let s = eater({ v: 4, money: 500, items: { onigiri: 1, 'green-tea': 1 }, energy: 26, stamps: { KonbiniPark1: 1 } });
+        let s = eater({ v: 4, money: 500, items: { onigiri: 1, 'green-tea': 1 }, energy: 26, stamps: { KonbiniPark_25_7: 1 } });
         assert.strictEqual(s.shop.energy, 26);
         assert.strictEqual(s.shop.sprintMultiplier(), 2);
         // walk it down: the hint is queued once, then the peckish line, and it stops at zero
@@ -148,9 +148,11 @@ module.exports = ({ test, assert, game, realConfig, shopWith }) => {
         const St = S(), config = realConfig();
         const stores = Array.from(St.stores(config));
         const expected = Object.keys(config.rooms).filter(k => config.rooms[k].interior && config.rooms[k].shopEnabled !== false);
-        assert.deepStrictEqual(stores.map(s => s.id), expected);
+        assert.deepStrictEqual(stores.map(s => s.id).sort(), expected.sort());
+        assert.deepStrictEqual(stores.map(s => s.name).filter(n => n.startsWith('7-Eleven · Asakusa')),
+            [1, 2, 3, 4, 5, 6].map(n => `7-Eleven · Asakusa ${n}`), 'a town\'s stores in the order of their numbers (#531)');
         assert.ok(stores.length >= 14, 'the konbini and Don Quijote stores');
-        assert.ok(stores.some(s => s.id === 'KonbiniSendai1') && stores.some(s => s.id === 'DonTakoteOsaka'));
+        assert.ok(stores.some(s => s.id === 'KonbiniSendai_39_20') && stores.some(s => s.id === 'DonTakoteOsaka_15_16'));
         assert.ok(!stores.some(s => s.id === 'Izakaya'), 'the izakaya is no store');
         for (const s of stores) assert.ok(s.name && s.name !== s.id, `${s.id} has a display name`);
         // a new town's konbini counts by itself
@@ -158,9 +160,9 @@ module.exports = ({ test, assert, game, realConfig, shopWith }) => {
         assert.strictEqual(St.stores(more).length, stores.length + 1);
         assert.strictEqual(St.progress(more, Object.fromEntries(stores.map(s => [s.id, 1]))).complete, false);
 
-        const konbini = config.rooms.KonbiniPark1, izakaya = config.rooms.Izakaya, street = config.rooms.Market;
-        assert.strictEqual(St.placeFor('counter', 'KonbiniPark1', konbini), 'KonbiniPark1');
-        assert.strictEqual(St.placeFor('snacks', 'KonbiniPark1', konbini), 'KonbiniPark1');
+        const konbini = config.rooms.KonbiniPark_25_7, izakaya = config.rooms.Izakaya, street = config.rooms.Market;
+        assert.strictEqual(St.placeFor('counter', 'KonbiniPark_25_7', konbini), 'KonbiniPark_25_7');
+        assert.strictEqual(St.placeFor('snacks', 'KonbiniPark_25_7', konbini), 'KonbiniPark_25_7');
         assert.strictEqual(St.placeFor('vending', 'Market', street), 'vending:Market');
         assert.strictEqual(St.placeFor('izakaya', 'Izakaya', izakaya), null);
         assert.strictEqual(St.placeFor('vending', null, undefined), null);
@@ -200,14 +202,14 @@ module.exports = ({ test, assert, game, realConfig, shopWith }) => {
         const St = S(), config = realConfig();
         // a save from before the made-up towns were deleted: Machi's 7-Eleven, its machines and Inaka's
         const old = { v: 4, money: 900, items: {}, energy: 50,
-            stamps: { KonbiniMachi1: 1, 'vending:Machi': 1, 'vending:Inaka': 1, KonbiniPark1: 1, 'vending:Market': 1 } };
+            stamps: { KonbiniMachi1: 1, 'vending:Machi': 1, 'vending:Inaka': 1, KonbiniPark_25_7: 1, 'vending:Market': 1 } };
         for (const gone of ['Machi', 'Inaka', 'Yukimura', 'KonbiniMachi1', 'InakaStation', 'YukimuraStation']) assert.ok(!(gone in config.rooms), gone);
         const s = shopWith(old);
         assert.deepStrictEqual(Object.keys(s.shop.stamps).sort(), Object.keys(old.stamps).sort(), 'nothing earned is taken back');
         assert.strictEqual(s.shop.money, 900);
         assert.strictEqual(St.count(s.shop.stamps), 5);
         assert.deepStrictEqual(Array.from(St.closed(config, s.shop.stamps)).sort(), ['KonbiniMachi1', 'vending:Inaka', 'vending:Machi']);
-        assert.deepStrictEqual(Array.from(St.closed(config, { KonbiniPark1: 1, 'vending:Market': 1, DonTakoteOsaka: 1 })), []);
+        assert.deepStrictEqual(Array.from(St.closed(config, { KonbiniPark_25_7: 1, 'vending:Market': 1, DonTakoteOsaka_15_16: 1 })), []);
         assert.deepStrictEqual(Array.from(St.closed(config, { Izakaya: 1, Market: 1 })).sort(), ['Izakaya', 'Market'], 'not a store: not a place on the card');
         assert.deepStrictEqual(Array.from(St.closed(config, undefined)), []);
         // the count did not fall, so the milestones already paid (2 and 5) are not reached again by the next stamp
@@ -238,7 +240,7 @@ module.exports = ({ test, assert, game, realConfig, shopWith }) => {
             return s.toasts.pop();
         };
         const s = shopWith({ v: 4, money: 2000, items: {}, energy: 50 });
-        at(s, 'KonbiniPark1');
+        at(s, 'KonbiniPark_25_7');
         assert.ok(/stamp 1 on your card$/.test(buy(s, 'counter', 'onigiri')));
         assert.strictEqual(s.shop.money, 1820);
         assert.ok(!/stamp/.test(buy(s, 'snacks', 'onigiri')), 'the same store stamps once');
@@ -247,19 +249,19 @@ module.exports = ({ test, assert, game, realConfig, shopWith }) => {
         const second = buy(s, 'vending', 'green-tea');
         assert.ok(/stamp 2 on your card: ¥200 back!$/.test(second), second);
         assert.strictEqual(s.shop.money, 1820 - 180 - 160 + 200);
-        assert.deepStrictEqual({ ...s.saved().stamps }, { KonbiniPark1: 1, 'vending:Market': 1 });
+        assert.deepStrictEqual({ ...s.saved().stamps }, { KonbiniPark_25_7: 1, 'vending:Market': 1 });
         at(s, 'Izakaya');
         assert.ok(!/stamp/.test(buy(s, 'izakaya', 'edamame')), 'the izakaya has no stamp');
         // the fifth stamp is a free onigiri
         Object.assign(s.shop.stamps, { a: 1, b: 1 });
-        at(s, 'KonbiniSendai1');
+        at(s, 'KonbiniSendai_39_20');
         const had = s.shop.items.onigiri;
         assert.ok(/stamp 5 on your card: a free Onigiri!$/.test(buy(s, 'counter', 'green-tea')));
         assert.strictEqual(s.shop.items.onigiri, had + 1);
         // every store stamped: the achievement is announced once the screen is free
-        for (const st of game('Stamps.stores')(config)) if (st.id !== 'DonTakoteOsaka') s.shop.stamps[st.id] = 1;
+        for (const st of game('Stamps.stores')(config)) if (st.id !== 'DonTakoteOsaka_15_16') s.shop.stamps[st.id] = 1;
         s.shop.money = 5000;
-        at(s, 'DonTakoteOsaka');
+        at(s, 'DonTakoteOsaka_15_16');
         buy(s, 'discount', 'green-tea');   // its checkout sells the chain's list (#430)
         assert.ok(Array.from(s.shop.notices).includes('★ achievement: Konbini Pilgrim'));
         assert.ok(s.shop.scene.achievementManager.stampProgress()[0].complete);

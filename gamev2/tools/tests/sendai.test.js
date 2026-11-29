@@ -38,10 +38,10 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
 
     test('Sendai: the 7-Eleven has its own interior, wired both ways (#66)', () => {
         const [kx, ky] = at('seven-eleven_0_0');
-        const door = room.transporters.find((t) => t.targetRoom === 'KonbiniSendai1');
+        const door = room.transporters.find((t) => t.targetRoom === 'KonbiniSendai_39_20');
         assert.ok(door, 'the konbini door is not wired: run generate_konbinis.py Sendai');
         assert.deepStrictEqual([door.gridX, door.gridY], [kx + 1, ky + 3]);
-        const shop = cfg.rooms.KonbiniSendai1;
+        const shop = cfg.rooms.KonbiniSendai_39_20;
         assert.strictEqual(shop.name, '7-Eleven · Sendai');
         assert.strictEqual(shop.interior, true);
         for (const t of shop.transporters) {

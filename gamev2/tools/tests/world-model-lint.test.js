@@ -75,14 +75,14 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, require }) => 
 
     test('check reports every room\'s lint errors: a store cut off from its door', () => {
         assert.strictEqual(JSON.stringify(worldWith(true).world.lintProblems()), '[]', 'the committed world is lint-clean');
-        // wall off the row inside KonbiniMarket1's door: transporters and NPCs are still
+        // wall off the row inside KonbiniMarket_38_23's door: transporters and NPCs are still
         // fine, so the survey sees nothing, but no shelf can be walked up to
         const cut = worldWith(true, (config) => {
-            const room = config.rooms.KonbiniMarket1, y = room.transporters[0].gridY - 2;
+            const room = config.rooms.KonbiniMarket_38_23, y = room.transporters[0].gridY - 2;
             for (let x = 0; x < room.worldWidth / 64; x++) room.layers.find(l => l.collision).tiles[x + ',' + y] = 'gk_blank';
         }).world;
         const problems = cut.lintProblems();
-        assert.ok(problems.length && problems.every(q => q.room === 'KonbiniMarket1'), JSON.stringify(problems));
+        assert.ok(problems.length && problems.every(q => q.room === 'KonbiniMarket_38_23'), JSON.stringify(problems));
         assert.ok(problems.some(q => /^lint shop-no-front: \d+ \(/.test(q.text)), JSON.stringify(problems));
     });
 
@@ -128,7 +128,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, require }) => 
         // a room for each group that had no glyph: flavour, flights, water, shrine, temple, palace
         const ROOMS = {
             DevhouseOsaka4F: ['* 9,5 goldfish'], DevhouseTokyo4F: ['* 6,4 bunk', '* 6,5 bunk'], HanedaAirport: [/^\^ \d+,\d+ flights$/],
-            KonbiniMarket1: [/^% \d+,\d+ water$/, /^\$ \d+,\d+ counter$/], ShrineTokyo1: [/^\+ \d+,\d+ offering$/, /^\+ \d+,\d+ omikuji$/],
+            KonbiniMarket_38_23: [/^% \d+,\d+ water$/, /^\$ \d+,\d+ counter$/], ShrineTokyo_30_20: [/^\+ \d+,\d+ offering$/, /^\+ \d+,\d+ omikuji$/],
             TempleMarket1: [/^\+ \d+,\d+ incense$/], PalaceHallTokyo1: [/^\+ \d+,\d+ audience$/],
         };
         // the session is kept in the temp directory: a scratch one, so the player's own is left alone

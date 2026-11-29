@@ -145,7 +145,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         const arcade = arcadeKey(cfg);
         assert.ok(arcade, 'the arcade has a room');
         assert.deepStrictEqual(keys(/^ShopOsaka/), [...Object.keys(SHOPS), arcade].sort());
-        assert.deepStrictEqual(keys(/^(House|Lobby|Konbini|Shrine)Osaka/), ['KonbiniOsaka1', 'LobbyOsaka1'], 'one lobby, no house (#396), and the Family Mart (#374)');
+        assert.deepStrictEqual(keys(/^(House|Lobby|Konbini|Shrine)Osaka/), ['KonbiniOsaka_12_32', 'LobbyOsaka1'], 'one lobby, no house (#396), and the Family Mart (#374)');
         const stood = new Set(cfg.rooms.Osaka.npcs.flatMap((n) => [n, ...Object.values(n.states || {})].map((st) => `${st.gridX},${st.gridY}`)));
         for (const [key, [, x, y, title, menu, till]] of Object.entries(SHOPS)) {
             const r = cfg.rooms[key], d = cfg.rooms.Osaka.transporters.find((t) => t.gridX === x && t.gridY === y);

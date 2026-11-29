@@ -151,7 +151,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, require }) => {
         // a store's plan is its solid cells; turned so its counter is in the west corner, it is its layout
         const plan = (room) => Object.keys(tiles(room, 'Colliders')).sort().join(' ');
         const east = (room) => placed(room).includes('konbini-counter-e_0_0');
-        const width = cfg.rooms.KonbiniMarket1.worldWidth / 64;
+        const width = cfg.rooms.KonbiniMarket_38_23.worldWidth / 64;
         const layout = (room) => (east(room)
             ? Object.keys(tiles(room, 'Colliders')).map((xy) => { const [x, y] = xy.split(',').map(Number); return `${width - 1 - x},${y}`; }).sort().join(' ')
             : plan(room));
@@ -327,17 +327,17 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, require }) => {
         assert.ok(/ART_TOOLS \+= \['generate_family_mart_art'\]/.test(fs.readFileSync(path.join(GV2, 'tools', 'check_generators.py'), 'utf8')));
     });
 
-    test('Osaka\'s Family Mart: one store at the top of Shinsekai, its door into KonbiniOsaka1, whose till sells as a 7-Eleven\'s (#374)', () => {
+    test('Osaka\'s Family Mart: one store at the top of Shinsekai, its door into KonbiniOsaka_12_32, whose till sells as a 7-Eleven\'s (#374)', () => {
         const at = (key) => Object.entries(cfg.rooms).flatMap(([r, room]) => room.layers.flatMap((l) => Object.entries(l.tiles)
             .filter(([, t]) => name(t) === key).map(([xy]) => [r, l.name, xy])));
         assert.deepStrictEqual(at('family-mart_0_0').map(([r, , xy]) => [r, xy]), [['Osaka', '11,29']]);
         assert.deepStrictEqual(at('family-mart-sign_0_0'), [['Osaka', 'Tops', '14,30']]);
         const osaka = cfg.rooms.Osaka, solid = tiles(osaka, 'Colliders');
         assert.ok('14,31' in solid && !('14,30' in solid), 'the pole sign is solid at its foot only');
-        const doors = osaka.transporters.filter((t) => t.targetRoom === 'KonbiniOsaka1');
+        const doors = osaka.transporters.filter((t) => t.targetRoom === 'KonbiniOsaka_12_32');
         assert.deepStrictEqual(doors.map((t) => [t.gridX, t.gridY]), [[12, 32]]);
         assert.ok(!('12,32' in solid) && !('12,33' in solid), 'the door and the cell in front are free');
-        const room = cfg.rooms.KonbiniOsaka1;
+        const room = cfg.rooms.KonbiniOsaka_12_32;
         assert.strictEqual(room.name, 'Family Mart · Osaka');
         assert.strictEqual(game('hudBrief')(game('hudName')(room.name)), 'Family Mart');
         assert.ok(!('shopTitle' in room) && !('shopEnabled' in room), 'its till is titled KONBINI, as every store\'s');

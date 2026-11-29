@@ -21,9 +21,10 @@ cooler office-fridge_0_0 (tools/generate_cooler_art.py); a Family Mart's
 building is tools/generate_family_mart_art.py's, and only its tobacco wall's
 plate differs inside. The legacy hand-made
 'Konbini' room, if one is still in the config, is dropped. A store that is no
-longer on its host's map loses its room (Konbini<Host><n>: stores are numbered
-per host, so it is the highest number that goes), the room's tiled/*.tmj and
-its old door on the next run (roomgen.drop_stale, issue #243).
+longer on its host's map loses its room (Konbini<Host>_<x>_<y>, keyed by its
+own door cell, so it is that store's room that goes and no other is renamed,
+issue #531), the room's tiled/*.tmj and its old door on the next run
+(roomgen.drop_stale, issue #243).
 
 Run from gamev2/:  python3 tools/generate_konbini_art.py            (needs Pillow; only when the kit changes)
                    python3 tools/generate_konbinis.py [Host ...]    (--help: this text, nothing run)
@@ -71,7 +72,7 @@ def find_stores():
             stores.append({
                 'host': host, 'ordinal': n, 'door': door,
                 'front': (door[0], door[1] + 1),
-                'key': f'Konbini{host}{n}',
+                'key': interiors.key_of('Konbini', host, door),
                 # the HUD shows this, never the room key; numbered only where a host has several stores
                 'name': interiors.named(cfg, CHAINS[building][0], host, n if len(found) > 1 else None),
                 'rack': CHAINS[building][1],      # the tobacco wall with the chain's plate
@@ -255,7 +256,7 @@ for store in stores:
 # what an earlier run left for a store that is gone: its old door (its transporter dropped), and
 # the host's rooms that no store claims any more (deleted; rg.save_config deletes their maps)
 for host in HOSTS:
-    stale = [k for k in cfg['rooms'] if re.fullmatch(f'Konbini{re.escape(host)}\\d+', k) and k not in new_rooms]
+    stale = [k for k in cfg['rooms'] if re.fullmatch(f'Konbini{re.escape(host)}(\\d+|_\\d+_\\d+)', k) and k not in new_rooms]
     for line in rg.drop_stale(cfg, host, 'Konbini', [s['door'] for s in stores if s['host'] == host], stale):
         print(line)
 

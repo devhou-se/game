@@ -400,13 +400,13 @@ async function familyMart(page, way, shot) {
         __t.place(n.room, n.x, n.y);
         rm.__sw = 0; rm.__fade = 0;
         return { n, dx: at.x - n.x, dy: at.y - n.y, open: __t.open(n.x, n.y), door: t && { room: t.targetRoom, x: t.targetX, y: t.targetY },
-            name: __t.roomName('KonbiniOsaka1'), brief: hudBrief(__t.roomName('KonbiniOsaka1')) };
+            name: __t.roomName('KonbiniOsaka_12_32'), brief: hudBrief(__t.roomName('KonbiniOsaka_12_32')) };
     });
-    need(store.open && store.door && store.door.room === 'KonbiniOsaka1', { noFamilyMartDoorAtOsaka12_32: store });
+    need(store.open && store.door && store.door.room === 'KonbiniOsaka_12_32', { noFamilyMartDoorAtOsaka12_32: store });
     await idle(page);
     await way.step(store.dx, store.dy);
     const inside = await page.evaluate('({ pos: __t.pos(), hud: __t.hud(), screen: __t.onScreen() })');
-    need(inside.pos.room === 'KonbiniOsaka1' && inside.pos.x === store.door.x && inside.pos.y === store.door.y, { notInside: inside.pos, store });
+    need(inside.pos.room === 'KonbiniOsaka_12_32' && inside.pos.x === store.door.x && inside.pos.y === store.door.y, { notInside: inside.pos, store });
     need(inside.hud.room.includes('Family Mart') && store.brief === 'Family Mart', { hud: inside.hud.room, store });
     need(inside.screen.inView && inside.screen.visible, { inside });
     // the till: beside the counter, bumped into
@@ -422,7 +422,7 @@ async function familyMart(page, way, shot) {
         }
         return null;
     });
-    need(fx, 'no counter with a free cell beside it in KonbiniOsaka1');
+    need(fx, 'no counter with a free cell beside it in KonbiniOsaka_12_32');
     await idle(page);
     await page.evaluate('__t.arm()');
     const opened = await way.bump(fx.dx, fx.dy, '__t.s.shop.visible');

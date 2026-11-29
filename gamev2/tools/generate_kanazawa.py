@@ -14,7 +14,7 @@ end of the avenue, to Shirakawa-go and Toyama.
           behind them (posts 669, 686, 707: tea and wagashi, gold leaf)
   W       downtown, on the avenue: a machiya, the WHISKY BAR (posts 635, 653,
           677, 686 - "our favourite whiskey bar"), an office tower, a 7-Eleven
-          (its door leads into KonbiniKanazawa1; post 686's berry smoothie)
+          (its door leads into KonbiniKanazawa_20_28; post 686's berry smoothie)
   NE      KANAZAWA CASTLE: the Ishikawa gate, and beyond it the grounds - a
           gravel terrace with the keep's foundations and nothing on them
           ("Kanazawa Castle has no castle", post 652; "under reconstruction",
@@ -46,10 +46,10 @@ Run from gamev2/ (the whole region):
     python3 tools/generate_kanazawa.py
     python3 tools/generate_shirakawago.py
     python3 tools/generate_toyama.py
-    python3 tools/generate_konbinis.py Kanazawa   # KonbiniKanazawa1 + its door
+    python3 tools/generate_konbinis.py Kanazawa   # KonbiniKanazawa_20_28 + its door
     python3 tools/generate_houses.py Kanazawa     # HouseKanazawa1..4 + their doors (kept through a rebuild by roomgen)
     python3 tools/generate_stations.py            # KanazawaStation + registry
-    python3 tools/config_to_tiled.py Kanazawa Shirakawago Toyama KanazawaStation KonbiniKanazawa1 \
+    python3 tools/config_to_tiled.py Kanazawa Shirakawago Toyama KanazawaStation KonbiniKanazawa_20_28 \
         HouseKanazawa1 HouseKanazawa2 HouseKanazawa3 HouseKanazawa4
     python3 tools/sync_cities.py                  # after placing the three maps in ../devhouse.world
     node tools/play.js lint Kanazawa Shirakawago Toyama HokurikuCity

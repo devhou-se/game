@@ -315,7 +315,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
             assert.ok(`${dx},${dy}` in tiles(town, 'Colliders'), 'the skipped house is not sealed');
             // (the station's, the 7-Eleven's, the shops' doors and the five seam cells into Sapporo, #444, #494, #513, are other
             // generators': this one leaves them where they are)
-            assert.deepStrictEqual(town.transporters.map((t) => t.targetRoom), ['KonbiniAsahikawa1',
+            assert.deepStrictEqual(town.transporters.map((t) => t.targetRoom), ['KonbiniAsahikawa_13_9',
                 'HouseAsahikawa1', 'HouseAsahikawa3', 'ShopAsahikawa2', 'ShopAsahikawa3', 'ShopAsahikawa4', 'ShopAsahikawa5', 'Sapporo', 'Sapporo', 'Sapporo', 'Sapporo', 'Sapporo', 'ShopAsahikawa1']);
             // the other two keep their numbers and their rooms, and nobody was moved to make way
             assert.deepStrictEqual(after.rooms.HouseAsahikawa1, orig.rooms.HouseAsahikawa1);
@@ -328,7 +328,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
             const again = JSON.parse(read());
             assert.deepStrictEqual(again.rooms.HouseAsahikawa2, orig.rooms.HouseAsahikawa2);
             assert.deepStrictEqual(new Set(again.rooms.Asahikawa.transporters.map((t) => t.targetRoom)),
-                new Set(['KonbiniAsahikawa1', 'HouseAsahikawa1', 'HouseAsahikawa2', 'HouseAsahikawa3',
+                new Set(['KonbiniAsahikawa_13_9', 'HouseAsahikawa1', 'HouseAsahikawa2', 'HouseAsahikawa3',
                     'ShopAsahikawa1', 'ShopAsahikawa2', 'ShopAsahikawa3', 'ShopAsahikawa4', 'ShopAsahikawa5', 'Sapporo']));
             assert.ok(!(`${dx},${dy}` in tiles(again.rooms.Asahikawa, 'Colliders')), 'the door did not open again');
         });
@@ -397,8 +397,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         const others = town.transporters.filter((t) => !/^House/.test(t.targetRoom)).map((t) => t.targetRoom);
         const whisky = Object.keys(c.rooms).filter((k) => c.rooms[k].shop && c.rooms[k].shop.host === 'Kanazawa' && c.rooms[k].shop.type === 'whisky');
         assert.strictEqual(whisky.length, 1, 'the whisky bar');
-        assert.deepStrictEqual([...new Set(others)].sort(), ['KanazawaStation', 'KonbiniKanazawa1', 'LobbyKanazawa1', 'LobbyKanazawa2', 'Shirakawago',
-            'ShopKanazawa1', 'ShopKanazawa2', 'ShopKanazawa3', 'ShopKanazawa4', 'ShrineKanazawa1', ...whisky].sort());
+        assert.deepStrictEqual([...new Set(others)].sort(), ['KanazawaStation', 'KonbiniKanazawa_20_28', 'LobbyKanazawa1', 'LobbyKanazawa2', 'Shirakawago',
+            'ShopKanazawa1', 'ShopKanazawa2', 'ShopKanazawa3', 'ShopKanazawa4', 'ShrineKanazawa_45_42', ...whisky].sort());
         assert.strictEqual(town.transporters.length, others.length + 4);
         const station = town.transporters.find((t) => t.targetRoom === 'KanazawaStation');
         for (const stitch of [true, false]) {
@@ -439,7 +439,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         const own = [['heiwa-shop-books_0_0', 2, 2, 'ShopAsahikawa1'], ['heiwa-shop-sake_0_0', 1, 3, 'ShopAsahikawa2'],
             ['heiwa-shop-bakery_0_0', 1, 3, 'ShopAsahikawa3'], ['heiwa-shop-woodcraft_0_0', 3, 2, 'ShopAsahikawa4'],
             ['ramen-shoyu-front_0_0', 3, 3, 'ShopAsahikawa5'],
-            ['seven-eleven_0_0', 1, 3, 'KonbiniAsahikawa1']];
+            ['seven-eleven_0_0', 1, 3, 'KonbiniAsahikawa_13_9']];
         for (const [key, dx, dy, target] of own) {
             const [[x, y]] = where(key);
             assert.deepStrictEqual(at(x + dx, y + dy), [target], key);

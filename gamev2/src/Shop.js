@@ -182,7 +182,8 @@ class Shop {
         this.caught = counts(raw.caught); // fish id -> times landed (achievements)
         // issue #209: a save from before the meter (and a new player) starts full
         this.energy = Energy.clamp(raw.energy);
-        this.stamps = Stamps.clean(raw.stamps);     // place id -> 1 (the stamp card)
+        // place id -> 1 (the stamp card), each under its room's current key (issue #531)
+        this.stamps = Stamps.renamed(Stamps.clean(raw.stamps), ((this.scene && this.scene.config) || {}).roomRenames);
         this.hints = Stamps.clean(raw.hints);       // one-time hints already given
         // the day's omikuji, {date, i}, when one has been drawn (ShrineVisit; absent in older blobs)
         this.omikuji = Shop.omikujiOf(raw.omikuji);

@@ -28,7 +28,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
         const geoOf = game('WorldModel.geoOf');
         const config = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
         const keys = ['Asahikawa', 'Sapporo', 'Sendai', 'TokyoCity', 'HokurikuCity', 'Osaka', 'Fukuoka', 'SanFranbourne',
-            'KonbiniFukuoka1', 'FukuokaStation', 'HanedaAirport', 'Kanazawa', 'Toyama', 'Shirakawago', 'Nowhere'];
+            'KonbiniFukuoka_50_18', 'FukuokaStation', 'HanedaAirport', 'Kanazawa', 'Toyama', 'Shirakawago', 'Nowhere'];
         const at = geoOf(config, keys);
         const east = (...list) => list.forEach((k, i) => i && assert.ok(at[list[i - 1]][0] < at[k][0], `${list[i - 1]} is west of ${k}`));
         const south = (...list) => list.forEach((k, i) => i && assert.ok(at[list[i - 1]][1] < at[k][1], `${list[i - 1]} is north of ${k}`));
@@ -36,7 +36,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
         south('Asahikawa', 'Sapporo', 'Sendai', 'HokurikuCity', 'TokyoCity', 'Osaka', 'Fukuoka');
         east('TokyoCity', 'SanFranbourne');
         south('TokyoCity', 'SanFranbourne');
-        assert.deepStrictEqual([at.KonbiniFukuoka1, at.FukuokaStation], [at.Fukuoka, at.Fukuoka], 'an interior and a station are where their town is');
+        assert.deepStrictEqual([at.KonbiniFukuoka_50_18, at.FukuokaStation], [at.Fukuoka, at.Fukuoka], 'an interior and a station are where their town is');
         assert.deepStrictEqual(at.HanedaAirport, at.TokyoCity, 'an airport is where the town it serves is');
         east('Kanazawa', 'HokurikuCity', 'Toyama');
         south('Toyama', 'HokurikuCity', 'Shirakawago');

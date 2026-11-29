@@ -33,7 +33,8 @@ Hosts and their generators:
                    surgically (lifts the one collider, adds the transporter)
                    and touches nothing else. It does the same, idempotently,
                    for the generated hosts.
-A facade that is no longer on its host's map loses its room, the room's
+A store is keyed DonTakote<Host>_<x>_<y> by its own door cell (issue #531). A
+facade that is no longer on its host's map loses its room, the room's
 tiled/*.tmj and its old door on the next run (roomgen.drop_stale, issue #243).
 
 Run from gamev2/:  python3 tools/generate_discount_art.py     # once: signage (Pillow)
@@ -115,13 +116,14 @@ KEYS = sorted(set(SOLID.values())) + POPS + [k for _, k in OVER_KEYS.values()] +
 ]
 
 
-def room_key(host, ordinal=1, count=1):
-    return f'DonTakote{host}' + (str(ordinal) if count > 1 else '')
+def room_key(host, door):
+    """DonTakote<Host>_<x>_<y>: keyed by its own door cell, so no other store renames it (issue #531)."""
+    return interiors.key_of('DonTakote', host, door)
 
 
-def door_transporter(host, door, ordinal=1, count=1):
+def door_transporter(host, door):
     """The hidden transporter a town generator puts on its facade's open door."""
-    return rg.transporter(door[0], door[1], room_key(host, ordinal, count), *ARRIVE, hidden=True)
+    return rg.transporter(door[0], door[1], room_key(host, door), *ARRIVE, hidden=True)
 
 
 def find_stores(cfg, hosts):
@@ -133,7 +135,7 @@ def find_stores(cfg, hosts):
         for n, (x, y, _) in enumerate(found, start=1):
             door = (x + DOOR_DX, y + DOOR_DY)
             stores.append({'host': host, 'door': door, 'front': (door[0], door[1] + 1),
-                           'key': room_key(host, n, len(found)),
+                           'key': room_key(host, door),
                            # the HUD shows this, never the room key; numbered only where a host has several
                            'name': interiors.named(cfg, NAME, host, n if len(found) > 1 else None)})
     return stores
@@ -214,7 +216,7 @@ def main(argv):
     # what an earlier run left for a store that is gone: its old door (its transporter dropped), and
     # the host's rooms that no facade claims any more (deleted; rg.save_config deletes their maps)
     for host in hosts:
-        stale = [k for k in cfg['rooms'] if re.fullmatch(f'DonTakote{re.escape(host)}\\d*', k) and k not in built]
+        stale = [k for k in cfg['rooms'] if re.fullmatch(f'DonTakote{re.escape(host)}(\\d*|_\\d+_\\d+)', k) and k not in built]
         for line in rg.drop_stale(cfg, host, 'DonTakote', [s['door'] for s in stores if s['host'] == host], stale):
             print(line)
     rg.save_config(cfg)

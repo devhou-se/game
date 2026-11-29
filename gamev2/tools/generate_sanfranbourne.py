@@ -48,8 +48,8 @@ Run from gamev2/:
     python3 tools/generate_sanfranbourne_art.py       # sprites (needs Pillow)
     python3 tools/generate_airports.py
     python3 tools/generate_sanfranbourne.py
-    python3 tools/generate_konbinis.py SanFranbourne  # KonbiniSanFranbourne1 + its door
-    python3 tools/config_to_tiled.py SanFranbourne SanFranbourneAirport KonbiniSanFranbourne1
+    python3 tools/generate_konbinis.py SanFranbourne  # KonbiniSanFranbourne_53_27 + its door
+    python3 tools/config_to_tiled.py SanFranbourne SanFranbourneAirport KonbiniSanFranbourne_53_27
     node tools/play.js lint SanFranbourne
 """
 import roomgen as rg

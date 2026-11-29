@@ -27,13 +27,13 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
         }));
     // every hall has its worship hall since the roll-out: room key -> host, look, size, a name of its own
     const WIRED = {
-        ShrineTokyo1: { host: 'Tokyo', look: 'blue', size: 'standard', name: 'Palace Shrine' },
-        ShrineMarket1: { host: 'Market', look: 'red', size: 'standard' },
-        ShrinePark1: { host: 'Park', look: 'red', size: 'standard' },
-        ShrineKanazawa1: { host: 'Kanazawa', look: 'blue', size: 'standard' },
-        ShrineFukuoka1: { host: 'Fukuoka', look: 'red', size: 'large', name: 'Kushida Shrine' },
-        ShrineFukuoka2: { host: 'Fukuoka', look: 'red', size: 'large', name: 'Dazaifu Tenmangu' },
-        ShrineNara1: { host: 'Nara', look: 'red', size: 'standard', name: 'Kasuga Taisha' },   // #268
+        ShrineTokyo_30_20: { host: 'Tokyo', look: 'blue', size: 'standard', name: 'Palace Shrine' },
+        ShrineMarket_44_15: { host: 'Market', look: 'red', size: 'standard' },
+        ShrinePark_41_13: { host: 'Park', look: 'red', size: 'standard' },
+        ShrineKanazawa_45_42: { host: 'Kanazawa', look: 'blue', size: 'standard' },
+        ShrineFukuoka_38_30: { host: 'Fukuoka', look: 'red', size: 'large', name: 'Kushida Shrine' },
+        ShrineFukuoka_47_48: { host: 'Fukuoka', look: 'red', size: 'large', name: 'Dazaifu Tenmangu' },
+        ShrineNara_44_30: { host: 'Nara', look: 'red', size: 'standard', name: 'Kasuga Taisha' },   // #268
     };
     const at = (room, c, piece) => Object.entries(room.layers.flatMap((l) => Object.entries(l.tiles)))
         .map(([, [cell, id]]) => [cell, c.tilePalette[id]]).filter(([, key]) => key === piece).map(([cell]) => cell.split(',').map(Number));
@@ -141,7 +141,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
             assert.ok([...keys].filter((k) => /lanterns/.test(k)).every((k) => /lamp-post|-lanterns/.test(k)));
         }
         assert.deepStrictEqual(sides, { blue: 'west', red: 'east' });
-        assert.deepStrictEqual(Object.keys(sizes).filter((k) => sizes[k] === 'large').sort(), ['ShrineFukuoka1', 'ShrineFukuoka2']);
+        assert.deepStrictEqual(Object.keys(sizes).filter((k) => sizes[k] === 'large').sort(), ['ShrineFukuoka_38_30', 'ShrineFukuoka_47_48']);
     });
 
     test('you walk in by the door, up to the offering box, the fortune stand and the counter, and out to the cell in front (#212)', () => {
@@ -257,16 +257,16 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
         v3.shop.save();
         assert.deepStrictEqual(v3.saved(), { v: 4, money: 800, items: { onigiri: 2 }, effects: {}, used: {}, caught: {},
             energy: 100, stamps: {}, hints: {}, omikuji: { date: '2025-11-11', i: 2 } });
-        const v4 = shopWith({ v: 4, money: 800, items: {}, energy: 37.5, stamps: { KonbiniPark1: 1 }, hints: { low: 1 } });
+        const v4 = shopWith({ v: 4, money: 800, items: {}, energy: 37.5, stamps: { KonbiniPark_25_7: 1 }, hints: { low: 1 } });
         assert.strictEqual(v4.shop.omikuji, null);
         const drawn = game('ShrineVisit').fortune(v4.shop.omikuji, '2027-02-20', v4.shop.money, 0.5);
         Object.assign(v4.shop, { money: game('ShrineVisit').offer(drawn.money, 0).money, omikuji: drawn.omikuji });
         v4.shop.save();
         assert.deepStrictEqual(v4.saved(), { v: 4, money: 695, items: {}, effects: {}, used: {}, caught: {},
-            energy: 37.5, stamps: { KonbiniPark1: 1 }, hints: { low: 1 }, omikuji: { date: '2027-02-20', i: drawn.i } });
+            energy: 37.5, stamps: { KonbiniPark_25_7: 1 }, hints: { low: 1 }, omikuji: { date: '2027-02-20', i: drawn.i } });
         const back = shopWith(v4.saved()).shop;
         assert.deepStrictEqual(plain([back.energy, back.stamps, back.hints, back.omikuji]),
-            [37.5, { KonbiniPark1: 1 }, { low: 1 }, { date: '2027-02-20', i: drawn.i }]);
+            [37.5, { KonbiniPark_25_7: 1 }, { low: 1 }, { date: '2027-02-20', i: drawn.i }]);
         // an offering or a fortune is not a purchase: ShrineVisit touches the wallet and the fortune, nothing else
         const code = src('ShrineVisit.js');
         assert.ok(!/stamp|energy|\.buy\(|\.use\(|Energy\.|Stamps\./i.test(code.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '')), 'ShrineVisit reaches past the wallet');
@@ -436,8 +436,8 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
                 assert.strictEqual(run.status, 0, `${args.join(' ')}: ${run.stderr}`);
             };
             const doors = (text) => JSON.parse(text).rooms.Kanazawa.transporters.map((t) => t.targetRoom);
-            const wired = read(), hall = JSON.parse(wired).rooms.ShrineKanazawa1.shrine;
-            assert.ok(doors(wired).includes('ShrineKanazawa1') && doors(wired).includes('HouseKanazawa1'));
+            const wired = read(), hall = JSON.parse(wired).rooms.ShrineKanazawa_45_42.shrine;
+            assert.ok(doors(wired).includes('ShrineKanazawa_45_42') && doors(wired).includes('HouseKanazawa1'));
             for (const args of [['tools/generate_fukuoka.py'], ['tools/generate_kanazawa.py'],
                 ['tools/generate_shrines.py'], ['tools/generate_houses.py']]) {
                 // each on the committed world, shared with the other tests that run it
@@ -447,14 +447,14 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
             }
             // the hall's room no longer a hall's: the town rebuild leaves the hall sealed, the houses open
             const gone = JSON.parse(wired);
-            delete gone.rooms.ShrineKanazawa1.shrine;
+            delete gone.rooms.ShrineKanazawa_45_42.shrine;
             fs.writeFileSync(path.join(tmp, 'config.json'), JSON.stringify(gone, null, 2));
             python('tools/generate_kanazawa.py');
             const sealed = JSON.parse(read());
-            assert.deepStrictEqual(doors(read()), doors(wired).filter((room) => room !== 'ShrineKanazawa1'));
+            assert.deepStrictEqual(doors(read()), doors(wired).filter((room) => room !== 'ShrineKanazawa_45_42'));
             assert.ok(hall.door.join(',') in tiles(sealed.rooms.Kanazawa, 'Colliders'), 'an unowned door stayed open');
             // and a sealed hall is given its interior by naming its host: the roll-out, back to what is committed
-            delete sealed.rooms.ShrineKanazawa1;
+            delete sealed.rooms.ShrineKanazawa_45_42;
             fs.writeFileSync(path.join(tmp, 'config.json'), JSON.stringify(sealed, null, 2));
             python('tools/generate_shrines.py', 'Kanazawa');
             // (the door is wired last: the same doors, in another order than the committed list's)

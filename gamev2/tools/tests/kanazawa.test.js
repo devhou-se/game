@@ -175,11 +175,11 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
 
     test('Kanazawa: the 7-Eleven has its own interior, wired both ways (#68)', () => {
         const [kx, ky] = at('Kanazawa', 'seven-eleven_0_0');
-        const door = cfg.rooms.Kanazawa.transporters.find((t) => t.targetRoom === 'KonbiniKanazawa1');
+        const door = cfg.rooms.Kanazawa.transporters.find((t) => t.targetRoom === 'KonbiniKanazawa_20_28');
         assert.ok(door, 'the konbini door is not wired: run generate_konbinis.py Kanazawa');
         assert.deepStrictEqual([door.gridX, door.gridY], [kx + 1, ky + 3]);
         assert.ok(!solid('Kanazawa', door.gridX, door.gridY) && !(`${door.gridX},${door.gridY}` in layer('Kanazawa', 'Collidables')), 'something stands in the doorway');
-        const shop = cfg.rooms.KonbiniKanazawa1;
+        const shop = cfg.rooms.KonbiniKanazawa_20_28;
         assert.strictEqual(shop.name, '7-Eleven · Kanazawa');
         assert.strictEqual(shop.interior, true);
         for (const t of shop.transporters) assert.deepStrictEqual([t.targetRoom, t.targetX, t.targetY], ['Kanazawa', kx + 1, ky + 4], 'you step out in front of the shop door');

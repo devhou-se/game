@@ -26781,7 +26781,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "KonbiniKanazawa1"
+       "value": "KonbiniKanazawa_20_28"
       },
       {
        "name": "targetX",
@@ -26966,7 +26966,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShrineKanazawa1"
+       "value": "ShrineKanazawa_45_42"
       },
       {
        "name": "targetX",

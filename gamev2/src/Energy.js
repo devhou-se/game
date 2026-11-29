@@ -22,6 +22,10 @@
  * milestone twice on the way back up. Such a stamp still counts on the card,
  * which says how many are from places that have closed (`Stamps.closed`);
  * Konbini Pilgrim only ever asks for the stores that exist.
+ *
+ * A stamp follows its room through config.json `roomRenames` (issue #531):
+ * Shop.load reads a card saved under an old room key onto the new one
+ * (`Stamps.renamed`), as AchievementManager does for painted cells.
  */
 const Energy = {
     MAX: 100,
@@ -134,10 +138,18 @@ const Stamps = {
     /** Is this room a store with a till (a konbini or a discount store)? Same test as Interactions' konbini. */
     isStore(roomConfig) { return !!roomConfig && !!roomConfig.interior && roomConfig.shopEnabled !== false; },
 
-    /** Every store in the world, from config: [{ id: room key, name }], in config order. */
+    /**
+     * Every store in the world, from config: [{ id: room key, name }], by
+     * kind and town as the keys sort, a town's stores by the number in their
+     * names (a key ends in its door cell, issue #531, which as a string
+     * is not door order).
+     */
     stores(config) {
         const rooms = (config && config.rooms) || {};
-        return Object.keys(rooms).filter(k => Stamps.isStore(rooms[k])).map(k => ({ id: k, name: rooms[k].name || k }));
+        const kind = (id) => id.replace(/_\d+_\d+$/, '');
+        return Object.keys(rooms).filter(k => Stamps.isStore(rooms[k])).map(k => ({ id: k, name: rooms[k].name || k }))
+            .sort((a, b) => (kind(a.id) < kind(b.id) ? -1 : kind(a.id) > kind(b.id) ? 1
+                : a.name.localeCompare(b.name, 'en', { numeric: true })));
     },
 
     /**
@@ -155,6 +167,21 @@ const Stamps = {
     clean(saved) {
         const out = {};
         if (saved && typeof saved === 'object') for (const id in saved) if (saved[id]) out[id] = 1;
+        return out;
+    },
+
+    /**
+     * A clean stamps map with every id under its room's current key
+     * (`roomRenames`, chains followed to the end): a store by its key, the
+     * machines of an area as `vending:<room>`. Two that end on one id are one.
+     */
+    renamed(stamps, renames) {
+        const out = {};
+        for (const id in stamps || {}) {
+            out[id.startsWith('vending:')
+                ? 'vending:' + AchievementManager.renamedKey(id.slice(8), renames)
+                : AchievementManager.renamedKey(id, renames)] = 1;
+        }
         return out;
     },
 

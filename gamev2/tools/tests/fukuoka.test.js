@@ -64,7 +64,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         const isHouse = (t) => ((cfg.rooms[t.targetRoom] || {}).house || {}).host === 'Fukuoka';
         const isLobby = (t) => ((cfg.rooms[t.targetRoom] || {}).lobby || {}).host === 'Fukuoka';
         assert.deepStrictEqual(room.transporters.filter((t) => !isHouse(t) && !isLobby(t)).map((t) => t.targetRoom).sort(),
-            ['DeckFukuoka1', 'DeckFukuoka1', 'FukuokaStation', 'KonbiniFukuoka1', 'MallFukuoka1', 'MallFukuoka1', 'PagodaFukuoka1', 'PagodaFukuoka1', 'ShrineFukuoka1', 'ShrineFukuoka2']);
+            ['DeckFukuoka1', 'DeckFukuoka1', 'FukuokaStation', 'KonbiniFukuoka_50_18', 'MallFukuoka1', 'MallFukuoka1', 'PagodaFukuoka1', 'PagodaFukuoka1', 'ShrineFukuoka_38_30', 'ShrineFukuoka_47_48']);
         const towers = { 'highrise-glass_0_0': [[1, 9], [2, 9]], 'highrise-blue_0_0': [[2, 10]], 'highrise-yellow_0_0': [[1, 7]], 'midrise-apartment_0_0': [[2, 5]] };
         const lobbyDoors = room.transporters.filter(isLobby);
         assert.deepStrictEqual(lobbyDoors.map((t) => [t.gridX, t.gridY, t.targetRoom]).sort(),
@@ -88,11 +88,11 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
     });
 
     test('Fukuoka: the 7-Eleven on the downtown street has its own interior, wired both ways', () => {
-        const store = cfg.rooms.KonbiniFukuoka1;
-        assert.ok(store && store.interior, 'KonbiniFukuoka1 is an interior');
+        const store = cfg.rooms.KonbiniFukuoka_50_18;
+        assert.ok(store && store.interior, 'KonbiniFukuoka_50_18 is an interior');
         assert.strictEqual(store.name, '7-Eleven · Fukuoka');
         const [[sx, sy]] = where(/^seven-eleven_/);
-        const door = room.transporters.find((t) => t.targetRoom === 'KonbiniFukuoka1');
+        const door = room.transporters.find((t) => t.targetRoom === 'KonbiniFukuoka_50_18');
         assert.deepStrictEqual([door.gridX, door.gridY], [sx + 1, sy + 3], 'the door is the store front\'s middle cell');
         assert.ok(!solid(door.gridX, door.gridY) && reachable(door.gridX, door.gridY + 1), 'and can be walked into from the pavement');
         for (const t of store.transporters) {

@@ -744,9 +744,9 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
     test('Nara: Kasuga Taisha is entered through its torii and up an approach of stone lanterns, and nothing leads round behind it (#268)', () => {
         const walkable = fromOsaka();
         // the door, into the worship hall named for it, and back out to the cell in front
-        const door = cfg.rooms.Nara.transporters.find((t) => t.targetRoom === 'ShrineNara1');
+        const door = cfg.rooms.Nara.transporters.find((t) => t.targetRoom === 'ShrineNara_44_30');
         assert.deepStrictEqual(door && [door.gridX, door.gridY, door.hidden], [44, 30, true]);
-        const hall = cfg.rooms.ShrineNara1;
+        const hall = cfg.rooms.ShrineNara_44_30;
         assert.strictEqual(hall.name, 'Kasuga Taisha');
         const out = hall.transporters.filter((t) => t.targetRoom === 'Nara');
         assert.ok(out.length && out.every((t) => t.targetX === 44 && t.targetY === 31), 'the worship hall does not lead back to the cell in front');
@@ -816,7 +816,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         // from Hokuriku's own art, no ordinary sealed building, no bin
         assert.deepStrictEqual(Object.values(cfg.stations).filter((st) => st.town === 'Nara'), [], 'you walk to Nara');
         assert.deepStrictEqual(Object.keys(cfg.rooms).filter((k) => /^Nara/.test(k)), ['Nara'], 'Nara has a station or an interior of its own name');
-        assert.ok(cfg.rooms.Nara.transporters.every((t) => t.hidden && ['Osaka', 'LakeBiwa', 'ShrineNara1'].includes(t.targetRoom)), 'Nara has a door that is not a seam or the shrine\'s');
+        assert.ok(cfg.rooms.Nara.transporters.every((t) => t.hidden && ['Osaka', 'LakeBiwa', 'ShrineNara_44_30'].includes(t.targetRoom)), 'Nara has a door that is not a seam or the shrine\'s');
         assert.ok(!Object.keys(sprites.Nara).some((k) => /^train-track/.test(k)), 'Nara has a railway');
         assert.deepStrictEqual(Object.keys(sprites.Nara).filter((k) => /^(hokuriku|kanazawa|shirakawa|toyama)-/.test(k)), [], 'Nara wears another town\'s art');
         assert.deepStrictEqual(Object.keys(sprites.Nara).filter((k) => /rubbish-bin/.test(k)), []);

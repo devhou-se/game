@@ -168,7 +168,7 @@ by air**. Config `airports` is the registry, written by `tools/generate_airports
   is one more rule (`airport-bar*`, kind `pub`) and one more row of `Shop.VENUES`: the izakaya's drinks and food
   through the ordinary shop list, titled AIRPORT PUB; it buys no fish. **Neither stamps the Stamp Card** - an
   airport is not a store (`Stamps.isStore`), exactly as a station's kiosk does not stamp. The city's own 7-Eleven
-  (`KonbiniSanFranbourne1`) is an ordinary konbini interior and does count, so Konbini Pilgrim now needs a flight.
+  (`KonbiniSanFranbourne_53_27`) is an ordinary konbini interior and does count, so Konbini Pilgrim now needs a flight.
 - **The flight** (`src/AirTravel.js`): the screen fades, the room is swapped under a black curtain, and the
   cabin plays for `AirTravel.DURATION` (9 s): `plane-interior` (the train interiors' size, shown at 2x like them,
   its windows cut through) over ONE sky, so every window shows the same hour (issue #220: a long day-to-dusk

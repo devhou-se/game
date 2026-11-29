@@ -84,6 +84,12 @@ def named(cfg, label, host, n=None):
     return f"{label} · {cfg['rooms'][host].get('name', host)}" + (f' {n}' if n else '')
 
 
+def key_of(prefix, host, door):
+    """The room key of the interior behind the door on cell `door` of `host`: its kind, its town and that
+    cell, nothing else, so adding or removing another building renames no room (issue #531)."""
+    return f'{prefix}{host}_{door[0]}_{door[1]}'
+
+
 class Interior:
     """A void room with a `fw` x `fh` floor whose cell (0, 0) is room cell (ox, oy).
 

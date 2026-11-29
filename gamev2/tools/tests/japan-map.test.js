@@ -101,7 +101,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         }
         // every other room is somewhere too: an interior is in the town its door leads to
         for (const room of Object.keys(config.rooms)) assert.ok(P.of(config, room), `${room} is in no place`);
-        assert.strictEqual(P.of(config, 'KonbiniSapporo1'), 'Sapporo');
+        assert.strictEqual(P.of(config, 'KonbiniSapporo_39_37'), 'Sapporo');
         assert.strictEqual(P.of(config, 'Izakaya'), 'TokyoCity');
         assert.strictEqual(P.of(config, 'FukuokaStation'), 'Fukuoka');
         // a district of Tokyo is named by its display name, and says its city (#219: the room keys are unchanged)
@@ -109,7 +109,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         assert.strictEqual(P.whereText(config, 'Tokyo'), 'Imperial Palace (in Tokyo)');
         assert.strictEqual(P.whereText(config, 'Palace'), 'Marunouchi (in Tokyo)');
         assert.strictEqual(P.whereText(config, 'Park'), 'Shiba Park (in Tokyo)');
-        assert.strictEqual(P.whereText(config, 'KonbiniMarket1'), '7-Eleven · Asakusa 1 (in Tokyo)');
+        assert.strictEqual(P.whereText(config, 'KonbiniMarket_38_23'), '7-Eleven · Asakusa 1 (in Tokyo)');
         assert.strictEqual(tokyo.label, 'Tokyo', "the city's dot keeps the city's name");
         assert.strictEqual(P.whereText(config, 'TokyoStation'), 'Tokyo Station');
         // no room of the game needs it now, but a town with no geo still says so rather than naming a wrong place
@@ -129,9 +129,9 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         assert.ok(!list.some(p => p.label === 'Shirakawago'));
         // the station and the konbini are in Kanazawa; the two villages have neither
         assert.strictEqual(P.of(config, 'KanazawaStation'), 'Kanazawa');
-        assert.strictEqual(P.of(config, 'KonbiniKanazawa1'), 'Kanazawa');
+        assert.strictEqual(P.of(config, 'KonbiniKanazawa_20_28'), 'Kanazawa');
         assert.strictEqual(P.whereText(config, 'Shirakawago'), 'Shirakawa-go');
-        assert.strictEqual(P.whereText(config, 'KonbiniKanazawa1'), '7-Eleven · Kanazawa');
+        assert.strictEqual(P.whereText(config, 'KonbiniKanazawa_20_28'), '7-Eleven · Kanazawa');
         // a geo whose room is not built yet is skipped, and shows the day the room lands
         const earlier = P.list(before());
         assert.strictEqual(earlier.length, list.length - HOKURIKU.length);

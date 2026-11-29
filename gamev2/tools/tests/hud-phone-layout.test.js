@@ -312,14 +312,14 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         assert.strictEqual(bar(744, hudName('Shrine · Park'), '¥5,000', '2027-02-10'), 'Park shrine | devhouse 3 in 8d | ¥5,000');
         assert.strictEqual(bar(744, hudName('Shrine · Sendai'), '¥5,000', '2027-02-10'), 'Sendai shrine | devhouse 3 soon | ¥5,000');
         assert.strictEqual(bar(744, hudName('Shrine · Asakusa'), '¥5,000', '2027-02-10'), null, 'one character too long for "soon": the date');
-        assert.strictEqual(bar(744, hudName(config.rooms.ShrineTokyo1.name), '¥5,000', '2027-02-10'), 'Palace Shrine | devhouse 3 soon | ¥5,000');
-        assert.strictEqual(config.rooms.ShrineMarket1.name, 'Shrine · Asakusa');
+        assert.strictEqual(bar(744, hudName(config.rooms.ShrineTokyo_30_20.name), '¥5,000', '2027-02-10'), 'Palace Shrine | devhouse 3 soon | ¥5,000');
+        assert.strictEqual(config.rooms.ShrineMarket_44_15.name, 'Shrine · Asakusa');
         assert.strictEqual(bar(744, hudName('Lobby · Osaka 1'), '¥5,000', '2027-02-10'), 'Osaka lobby | devhouse 3 in 8d | ¥5,000');
         assert.strictEqual(bar(715, hudName('Shrine · Park'), '¥5,000', '2027-02-10'), 'Park shrine | devhouse 3 soon | ¥5,000');
         assert.strictEqual(bar(715, hudName('Lobby · Osaka 2'), '¥5,000', '2027-02-10'), 'Osaka lobby | devhouse 3 soon | ¥5,000');
         assert.strictEqual(bar(715, hudName('Shrine · Asakusa'), '¥5,000', '2027-02-10'), null, 'the date, as in a house');
         assert.strictEqual(bar(744, hudName('Kushida Shrine'), '¥5,000', '2027-02-10'), null, 'a hall with its own name is not reworded');
-        assert.deepStrictEqual(['ShrineFukuoka1', 'ShrineFukuoka2', 'ShrineKanazawa1'].map((k) => config.rooms[k].name),
+        assert.deepStrictEqual(['ShrineFukuoka_38_30', 'ShrineFukuoka_47_48', 'ShrineKanazawa_45_42'].map((k) => config.rooms[k].name),
             ['Kushida Shrine', 'Dazaifu Tenmangu', 'Shrine · Kanazawa']);
         assert.strictEqual(bar(744, hudName('Shrine · Kanazawa'), '¥5,000', '2027-02-10'), null, 'the date, as in Kanazawa Station');
         // layoutHUD: only where the whole canvas is across a magnified view, on a countdown day, before the bare date

@@ -67,7 +67,7 @@ edit in the Tiled app. A prefab carries:
 - its **doors** as `kind=door` point objects on a `Meta` layer — the default
   transporter location. Generators leave a wired door open and attach a hidden
   transporter to it (the Sapporo 7-Eleven's door leads into the
-  `KonbiniSapporo1` interior room this way); unwired doors are sealed solid
+  `KonbiniSapporo_39_37` interior room this way); unwired doors are sealed solid
   automatically.
 
 `tools/prefab.py` loads and stamps prefabs; `tools/make_prefabs.py` re-seeds
@@ -233,7 +233,7 @@ committed one differs.
   `python3 tools/seal_vending.py [Room ...]` adds the missing colliders to room data, and the
   `vending-white` / `vending-red` prefabs already carry them. The shop opens from the cell in front.
 - **The discount store has an interior** (issue #91): `tools/generate_discount_stores.py [Host ...]`
-  builds `DonTakote<Host>` and wires the facade door (door = column 2 of the bottom row; the cell
+  builds `DonTakote<Host>_<x>_<y>` (its door cell) and wires the facade door (door = column 2 of the bottom row; the cell
   in front of it must stay free - no bicycle, no NPC spot). Osaka and Sapporo wire the door in their
   own generators (`seal=False` + `don.door_transporter`), Market gets it surgically from the script.
 - **Osaka's main street is four cells wide** (issues #106 / #151), because the arch's opening is:

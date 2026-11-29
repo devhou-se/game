@@ -5,7 +5,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         const opts = { sizeOf: (key) => world.cells(key), venues: Shop.VENUES };
         let cells = 0, hits = 0;
         const allOf = Interactions.all;
-        for (const key of ['TokyoCity', 'KonbiniMarket1', 'Izakaya', 'KansaiCity', 'Sendai']) {
+        for (const key of ['TokyoCity', 'KonbiniMarket_38_23', 'Izakaya', 'KansaiCity', 'Sendai']) {
             const room = world.roomManager.rooms[key], roomConfig = world.config.rooms[key] || {};
             Interactions.all = allOf;
             const index = Interactions.index(room, roomConfig, opts);
@@ -76,7 +76,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
             add: { sprite: (x, y, key) => sprite(key) },
             cache: { json: { get: () => null } },
         };
-        for (const key of ['Tokyo', 'KonbiniMarket1', 'Sendai']) {
+        for (const key of ['Tokyo', 'KonbiniMarket_38_23', 'Sendai']) {
             const rm = new RoomManager(scene);
             rm.rooms = world.roomManager.rooms;
             rm.currentRoom = key;

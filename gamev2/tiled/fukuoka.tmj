@@ -34506,7 +34506,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "KonbiniFukuoka1"
+       "value": "KonbiniFukuoka_50_18"
       },
       {
        "name": "targetX",
@@ -34691,7 +34691,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShrineFukuoka1"
+       "value": "ShrineFukuoka_38_30"
       },
       {
        "name": "targetX",
@@ -34728,7 +34728,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShrineFukuoka2"
+       "value": "ShrineFukuoka_47_48"
       },
       {
        "name": "targetX",

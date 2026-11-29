@@ -19,7 +19,7 @@ From the station you walk south down the main street:
   north   the rail line, the platform and the station house
           the Dotonbori entrance ARCH over the street (walk under it); to the
           west an office block, a townhouse and the DISCOUNT STORE (the "Don
-          Quijote", issue #18 - its door leads into DonTakoteOsaka, issue #91);
+          Quijote", issue #18 - its door leads into DonTakoteOsaka_15_16, issue #91);
           the oval FERRIS WHEEL to the east, a gondola at its foot to board
           (issue #242: bump it for one turn and the view, src/ViewRide.js).
           Osaka's own fronts (issue #397) fill the rest of the row: neon
@@ -52,7 +52,7 @@ and the one-row quay on row 23, retro paving on rows 29-43.
           of it with feet on row 37 (kushikatsu, shogi, gyoza, arcade,
           shooting gallery, standing bar, ramen) over a plaza lit by paper
           lanterns (issue #397), and a FAMILY MART at the top of it, its back to
-          the avenue (issue #374: its door leads into KonbiniOsaka1, built by
+          the avenue (issue #374: its door leads into KonbiniOsaka_12_32, built by
           generate_konbinis.py). A garden thicket fills the ground
           behind the tower, so you walk round it (nobody walks hidden
           behind a 13-cell sprite). The city buildings follow the same rule
@@ -84,13 +84,13 @@ Run from gamev2/:
     python3 tools/generate_houses.py --lobbies Osaka   # prints the interiors to re-seed and lint below
     python3 tools/generate_houses.py --shops Osaka     # ShopOsaka1..9 (issues #398, #474, #472, #473, #471, #470), likewise
     python3 tools/districts.py
-    python3 tools/generate_discount_stores.py Osaka   # DonTakoteOsaka (the door is wired here)
-    python3 tools/generate_konbinis.py Osaka      # KonbiniOsaka1, the Family Mart (then this tool again)
+    python3 tools/generate_discount_stores.py Osaka   # DonTakoteOsaka_15_16 (the door is wired here)
+    python3 tools/generate_konbinis.py Osaka      # KonbiniOsaka_12_32, the Family Mart (then this tool again)
     python3 tools/generate_coco.py                # CoCo Ichibanya's room (and the door into it)
     python3 tools/generate_stations.py            # builds OsakaStation + registry
     python3 tools/generate_mos.py                 # MOS Burger's room (the door is wired there)
-    python3 tools/config_to_tiled.py Osaka OsakaStation DonTakoteOsaka KonbiniOsaka1   # and those interiors
-    node tools/play.js lint Osaka OsakaStation DonTakoteOsaka KonbiniOsaka1            # and those interiors
+    python3 tools/config_to_tiled.py Osaka OsakaStation DonTakoteOsaka_15_16 KonbiniOsaka_12_32   # and those interiors
+    node tools/play.js lint Osaka OsakaStation DonTakoteOsaka_15_16 KonbiniOsaka_12_32            # and those interiors
     python3 tools/make_worldmap.py --pil
 """
 import roomgen as rg
@@ -179,7 +179,7 @@ b.stamp('lantern-red', 20, 10); b.stamp('lantern-red', 29, 10)
 #      and across from its ferris wheel). City buildings come from
 #      tools/extract_city.py; all feet on row 16-17 so the row reads as one
 #      street front. Doors sealed here: the discount store's opens into
-#      DonTakoteOsaka (tools/generate_discount_stores.py builds the shop floor;
+#      DonTakoteOsaka_15_16 (tools/generate_discount_stores.py builds the shop floor;
 #      issue #91), and the house's is opened, and kept through a rebuild of this
 #      room, by the tool that builds its floors (issue #69; roomgen.OWNED_DOORS). -----
 b.stamp('highrise-blue', 3, 7); b.stamp('devhouse-osaka', 9, 10)
@@ -305,7 +305,7 @@ b.stamp('osaka-lucky-idol', 10, 39)                # feet on row 41
 b.stamp('osaka-fugu-lantern', 38, 39)
 # ---- the Family Mart (issue #374) at the top of Shinsekai, its back to the avenue: the
 #      door (12, 32) opens south onto the paving between the shogi parlour and the gyoza
-#      izakaya, and tools/generate_konbinis.py wires it to KonbiniOsaka1 (kept below, the
+#      izakaya, and tools/generate_konbinis.py wires it to KonbiniOsaka_12_32 (kept below, the
 #      way every 7-Eleven town keeps its store's) ----------------------------------------
 KONBINI = (11, 29)
 konbini_door = b.stamp('family-mart', *KONBINI, seal=False)[0]

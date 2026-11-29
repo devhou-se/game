@@ -43,11 +43,11 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
             assert.deepStrictEqual(open, [`${x + 1},${y + 2}`]);
         }
         // the shrine hall in the middle keeps its own door and its own room: the palace did not take it
-        const shrine = host.transporters.filter((t) => t.targetRoom === 'ShrineTokyo1');
+        const shrine = host.transporters.filter((t) => t.targetRoom === 'ShrineTokyo_30_20');
         assert.deepStrictEqual(shrine.map((t) => [t.gridX, t.gridY]), [[30, 20]]);
-        assert.strictEqual(c.rooms.ShrineTokyo1.name, 'Palace Shrine');
+        assert.strictEqual(c.rooms.ShrineTokyo_30_20.name, 'Palace Shrine');
         // and the host's other ways out are its seams: east into Market, and the west gate onto Shinjuku's avenue (#260, #505)
-        assert.deepStrictEqual(host.transporters.map((t) => t.targetRoom), ['Market', 'Market', 'Shinjuku', 'Shinjuku', 'ShrineTokyo1', KEY, KEY]);
+        assert.deepStrictEqual(host.transporters.map((t) => t.targetRoom), ['Market', 'Market', 'Shinjuku', 'Shinjuku', 'ShrineTokyo_30_20', KEY, KEY]);
     });
 
     test('nobody stands on a palace door or the cell in front of it on any date, and no blog spot stands a visitor there (#215)', () => {
@@ -224,7 +224,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
         visit();
         // a blob from before the palace: everything it holds comes back, and nothing is added until the book is signed
         const before = { v: 4, money: 4321, items: { onigiri: 2, coffee: 1 }, effects: {}, used: { onigiri: 3 }, caught: { koi: 1 },
-            energy: 42.5, stamps: { KonbiniMarket1: 1 }, hints: { hungry: 1 }, omikuji: { date: '2025-11-11', i: 2 } };
+            energy: 42.5, stamps: { KonbiniMarket_38_23: 1 }, hints: { hungry: 1 }, omikuji: { date: '2025-11-11', i: 2 } };
         const old = shopWith(before);
         assert.strictEqual(old.shop.guestbook, null);
         old.shop.save();
@@ -238,7 +238,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
         const again = shopWith(old.saved());
         assert.deepStrictEqual(plain([again.shop.money, again.shop.items, again.shop.used, again.shop.caught, again.shop.energy, again.shop.stamps,
             again.shop.hints, again.shop.omikuji, again.shop.guestbook]),
-        [4321, { onigiri: 2, coffee: 1 }, { onigiri: 3 }, { koi: 1 }, 42.5, { KonbiniMarket1: 1 }, { hungry: 1 }, { date: '2025-11-11', i: 2 }, { date: '2027-02-20', n: 1 }]);
+        [4321, { onigiri: 2, coffee: 1 }, { onigiri: 3 }, { koi: 1 }, 42.5, { KonbiniMarket_38_23: 1 }, { hungry: 1 }, { date: '2025-11-11', i: 2 }, { date: '2027-02-20', n: 1 }]);
         // the oldest blobs, and no blob at all
         const v1 = shopWith({ money: 800, items: { onigiri: 2 } });
         assert.deepStrictEqual(plain([v1.shop.money, v1.shop.items, v1.shop.guestbook, v1.shop.omikuji]), [800, { onigiri: 2 }, null, null]);
@@ -253,7 +253,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
         const c = cfg();
         assert.strictEqual(c.rooms[KEY].name, 'Palace Hall');
         assert.ok(!Object.entries(c.rooms).some(([k, r]) => k !== KEY && r.name === 'Palace Hall'), 'no other room has the name');
-        assert.notStrictEqual(c.rooms[KEY].name, c.rooms.ShrineTokyo1.name);
+        assert.notStrictEqual(c.rooms[KEY].name, c.rooms.ShrineTokyo_30_20.name);
         // hud-phone-layout.test.js's rule: a name of 11 characters or fewer leaves room for "devhouse 3 soon"
         // on the one-row bar at 667x375 (715 wide: 10 + 16 a character + 10 + "menu" + 10)
         assert.ok(c.rooms[KEY].name.length <= 11);

@@ -20087,7 +20087,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "KonbiniMarket1"
+       "value": "KonbiniMarket_38_23"
       },
       {
        "name": "targetX",
@@ -20124,7 +20124,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "KonbiniMarket2"
+       "value": "KonbiniMarket_12_24"
       },
       {
        "name": "targetX",
@@ -20161,7 +20161,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "KonbiniMarket3"
+       "value": "KonbiniMarket_43_28"
       },
       {
        "name": "targetX",
@@ -20198,7 +20198,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "KonbiniMarket4"
+       "value": "KonbiniMarket_7_29"
       },
       {
        "name": "targetX",
@@ -20235,7 +20235,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "KonbiniMarket5"
+       "value": "KonbiniMarket_17_34"
       },
       {
        "name": "targetX",
@@ -20272,7 +20272,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "KonbiniMarket6"
+       "value": "KonbiniMarket_48_34"
       },
       {
        "name": "targetX",
@@ -20568,7 +20568,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "DonTakoteMarket"
+       "value": "DonTakoteMarket_48_29"
       },
       {
        "name": "targetX",
@@ -20753,7 +20753,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShrineMarket1"
+       "value": "ShrineMarket_44_15"
       },
       {
        "name": "targetX",

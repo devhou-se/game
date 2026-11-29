@@ -44,10 +44,10 @@ Run from gamev2/:
     python3 tools/generate_fukuoka_art.py         # sprites (needs Pillow)
     python3 tools/make_prefabs.py
     python3 tools/generate_fukuoka.py
-    python3 tools/generate_konbinis.py Fukuoka    # KonbiniFukuoka1 + its door
+    python3 tools/generate_konbinis.py Fukuoka    # KonbiniFukuoka_50_18 + its door
     python3 tools/generate_stations.py            # builds FukuokaStation + registry
-    python3 tools/config_to_tiled.py Fukuoka FukuokaStation KonbiniFukuoka1
-    node tools/play.js lint Fukuoka FukuokaStation KonbiniFukuoka1
+    python3 tools/config_to_tiled.py Fukuoka FukuokaStation KonbiniFukuoka_50_18
+    node tools/play.js lint Fukuoka FukuokaStation KonbiniFukuoka_50_18
     python3 tools/make_worldmap.py
 """
 import random

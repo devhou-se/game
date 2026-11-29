@@ -86,7 +86,8 @@ y  0                                                   +-----------------+
 | `TokyoCity` | 165x109 -> 199x86 | | | | key kept; `rooms` order kept |
 
 - **No room key is renamed**, and no interior key either (`LobbyShinjuku1..9`, `LobbyPalace1..2`,
-  `KonbiniPark1..2`, `ShrinePark1`, `PagodaPark3`, `DevhouseTokyo*`, `TokyoStation`, `ShopKaruizawa1..3`).
+  `KonbiniPark_25_7`, `KonbiniPark_34_24`, `ShrinePark_41_13`, `PagodaPark3`, `DevhouseTokyo*`, `TokyoStation`, `ShopKaruizawa1..3`;
+  the konbini and the hall are keyed by their door cell, issue #531, which stays district-local, so they keep their keys).
   The only name change is Park's display name, `Park` -> `Shiba Park`.
 - Every Tokyo map but Karuizawa slides 34 cells east in `devhouse.world`, so the city grows into its own
   footprint and not into Lake Biwa and Nara (world x -106..-60), which `make_worldmap.py` wants clear of the

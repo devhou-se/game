@@ -91,7 +91,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         assert.ok(config.rooms[HANEDA].transporters.every((t) => t.targetRoom === 'HanedaStation'), 'Haneda leads nowhere but its station');
         // the only doors into the city are its own airport's, its own konbini's, its glass tower's lobby's (#216),
         // the station with the clocks' (#246) and its two houses' (#469)
-        const own = [HOME, 'KonbiniSanFranbourne1', 'LobbySanFranbourne1', 'FlindersSanFranbourne1', 'HouseSanFranbourne1', 'HouseSanFranbourne2'];
+        const own = [HOME, 'KonbiniSanFranbourne_53_27', 'LobbySanFranbourne1', 'FlindersSanFranbourne1', 'HouseSanFranbourne1', 'HouseSanFranbourne2'];
         for (const [key, room] of Object.entries(config.rooms)) {
             for (const t of room.transporters || []) {
                 if (t.targetRoom === CITY) assert.ok(own.includes(key), `${key} has a door into the home city`);
@@ -381,7 +381,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         // tower's pair of doors into its lobby (#216) and the station's into its concourse (#246), the only other
         // ways off the street
         assert.deepStrictEqual(Object.keys(config.rooms).filter((k) => k.startsWith('House' + CITY)).sort(), ['HouseSanFranbourne1', 'HouseSanFranbourne2']);
-        assert.ok(room.transporters.every((t) => [HOME, 'KonbiniSanFranbourne1', 'LobbySanFranbourne1', 'FlindersSanFranbourne1',
+        assert.ok(room.transporters.every((t) => [HOME, 'KonbiniSanFranbourne_53_27', 'LobbySanFranbourne1', 'FlindersSanFranbourne1',
             'HouseSanFranbourne1', 'HouseSanFranbourne2'].includes(t.targetRoom)));
         const [glass] = where(room, /^highrise-glass_/);
         assert.deepStrictEqual(plain(room.transporters.filter((t) => t.targetRoom === 'LobbySanFranbourne1').map((t) => [t.gridX, t.gridY, t.hidden])),
@@ -390,7 +390,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         assert.deepStrictEqual(plain(config.rooms.LobbySanFranbourne1.transporters.map((t) => [t.targetRoom, t.targetX, t.targetY])),
             [[CITY, glass[0] + 1, glass[1] + 10], ['OfficeSanFranbourne1', 7, 4], ['OfficeSanFranbourne1', 7, 4]]);
         assert.ok(!where(room, /bin/).length);
-        assert.ok(config.rooms.KonbiniSanFranbourne1.interior && game('Stamps').isStore(config.rooms.KonbiniSanFranbourne1));
+        assert.ok(config.rooms.KonbiniSanFranbourne_53_27.interior && game('Stamps').isStore(config.rooms.KonbiniSanFranbourne_53_27));
     });
 
     test('the leaners: four people folded at the waist, solid street props that block no door and no route, each with its own line', () => {
@@ -437,7 +437,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
 
     test('the home city is on no trip: nobody of the cast stands there, no player starts there, the blog never offers it (#218)', () => {
         const config = realConfig();
-        const away = new Set([CITY, HOME, HANEDA, 'HanedaStation', 'KonbiniSanFranbourne1']);
+        const away = new Set([CITY, HOME, HANEDA, 'HanedaStation', 'KonbiniSanFranbourne_53_27']);
         // only townsfolk (`local`, #467): no cast NPC, base or dated
         for (const key of away) assert.deepStrictEqual(plain((config.rooms[key].npcs || []).filter((n) => !n.local)), [], `${key} has cast NPCs`);
         const trips = T.of(config);
@@ -456,7 +456,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         }
         assert.ok(!away.has(config.player.startRoom));
         // the blog pipeline's opt-out: `interior` for the airports, `"blog": false` for the city and the rail stop
-        assert.ok(config.rooms[HOME].interior && config.rooms[HANEDA].interior && config.rooms.KonbiniSanFranbourne1.interior);
+        assert.ok(config.rooms[HOME].interior && config.rooms[HANEDA].interior && config.rooms.KonbiniSanFranbourne_53_27.interior);
         assert.strictEqual(config.rooms[CITY].blog, false);
         assert.strictEqual(config.rooms.HanedaStation.blog, false);
         for (const [key, room] of Object.entries(config.rooms)) if (!away.has(key)) assert.ok(room.blog !== false, `${key} is closed to the blog`);
@@ -471,7 +471,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         assert.ok(P.list(config).filter((p) => p.overseas).length === 1);
         assert.strictEqual(P.of(config, CITY), CITY);
         assert.strictEqual(P.of(config, HOME), CITY);
-        assert.strictEqual(P.of(config, 'KonbiniSanFranbourne1'), CITY);
+        assert.strictEqual(P.of(config, 'KonbiniSanFranbourne_53_27'), CITY);
         assert.strictEqual(P.of(config, HANEDA), 'TokyoCity');
         assert.strictEqual(P.of(config, 'HanedaStation'), 'TokyoCity');
         assert.strictEqual(P.whereText(config, CITY), `${config.rooms[CITY].name} (overseas)`);

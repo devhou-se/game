@@ -5,7 +5,7 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, realConfig, worldWi
             assert.ok(room.name && room.name.trim(), `${key} has no name`);
             if (/^Konbini|Station$/.test(key)) assert.notStrictEqual(room.name, key, `${key} shows its room key`);
         }
-        assert.strictEqual(rooms.KonbiniSapporo1.name, '7-Eleven · Sapporo');
+        assert.strictEqual(rooms.KonbiniSapporo_39_37.name, '7-Eleven · Sapporo');
         assert.strictEqual(rooms.SapporoStation.name, 'Sapporo Station');
         assert.strictEqual(rooms.TokyoStation.name, 'Tokyo Station');
     });

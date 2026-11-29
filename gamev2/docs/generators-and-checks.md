@@ -236,7 +236,7 @@ A new interior is a short script that puts shared blocks together and adds only 
    `stand(key, x, foot, w, h)`, a piece `h` rows tall of which only the `foot` row is solid, so it is walked
    behind; `railing_row(y, taken)`, the tube railing in every gap of a row (stations, airports). Beside them
    `rg.png_size`, `rg.register_metadata(cfg, keys)` and `rg.find_sprites(room, keys)` (every tile of a room
-   with one of those keys, in the `(y, x)` order stores and halls are numbered in). One meaning per name: a
+   with one of those keys, in the `(y, x)` order a town's buildings are numbered in). One meaning per name: a
    generator defines no `solid`, `prop` or `stand` of its own, and the only local `place` is a town
    generator's one line that adds `_0_0`.
 2. **The door in the host room**, in `roomgen.py` beside the kept-door rules: `rg.open_door(host_room, cell,
@@ -245,10 +245,12 @@ A new interior is a short script that puts shared blocks together and adds only 
    a new one, so a re-run moves nothing); `rg.shut_door(host_room, cell, prefix)` takes the transporter
    into a `<prefix>...` room off the cell, and seals the cell only where a doorway of that kind
    (`OWNED_DOORS`) still stands on it and no other door is left there, so the cell of a building that is
-   gone stays as the town left it. **When a building goes** (issue #243): a generator that numbers its rooms
+   gone stays as the town left it. **When a building goes** (issue #243): a generator that keys its rooms
    per town ends its run with `rg.drop_stale(cfg, host, prefix, opened, stale)`, which shuts every door of
    that prefix on a cell the run did not open (`opened`), deletes the rooms in `stale` (the ones of that host
-   the run did not build: the highest numbers, since the rest are renumbered) and returns the `shut` /
+   the run did not build: the building's own room where rooms are keyed by their door cell, konbinis,
+   discount stores and worship halls, issue #531; the highest numbers for a `find_houses` kind, whose rooms
+   are still renumbered) and returns the `shut` /
    `removed` lines to print, a room's NPCs named if it had any. `rg.save_config` then deletes
    `tiled/<key>.tmj` of every room that was loaded and is not saved (`deleted  tiled/...`). It never deletes
    through a symlinked `tiled/` (a test's scratch copy linking the committed maps): the map is printed as
@@ -296,8 +298,9 @@ What a new interior has to decide beyond that:
 
 - **Who keeps its door through a town rebuild**: a row in `roomgen.OWNED_DOORS` and a `{host, door}` marker on
   the room (the `tearoom=` above), or `roomgen.kept_door` in the town's own generator.
-- **What happens when its building is removed**: if its rooms are numbered per town, it calls
-  `rg.drop_stale` before it saves (above), and a run with no argument also visits a host that a marker
+- **What happens when its building is removed**: if it keys its rooms per town, it calls
+  `rg.drop_stale` before it saves (above): the room that goes is the building's own (a `find_houses` kind
+  still renumbers the rest), and a run with no argument also visits a host that a marker
   names and no door is wired in any more (`generate_shrines.wired_hosts`), so the town that lost its only
   one is cleaned up too. `tools/tests/stale-interiors.test.js` has a case per generator: add one.
 - **`shopEnabled=False`, unless it is a store.** `interior: true` alone makes every counter a konbini's

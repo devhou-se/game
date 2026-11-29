@@ -82,10 +82,10 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
         // the government hall is a landmark: sealed, no way in
         assert.ok(solid(5, 16) && !doorAt(5, 16));
         // the way in to the other interiors of the north is untouched
-        assert.strictEqual(doorAt(18, 18).targetRoom, 'DonTakoteSapporo');
+        assert.strictEqual(doorAt(18, 18).targetRoom, 'DonTakoteSapporo_18_18');
         // every door of the town is one of: the station's pair, the konbini, the store, a lobby, a shop - no house is
         // left - and the five hidden seam cells into Asahikawa (#444, #494, #513, tools/hokkaido.py)
-        const kinds = room.transporters.map((t) => t.targetRoom.replace(/\d+$/, '')).sort();
+        const kinds = room.transporters.map((t) => t.targetRoom.replace(/(_\d+_\d+|\d+)$/, '')).sort();
         assert.deepStrictEqual([...new Set(kinds)], ['Asahikawa', 'ChikagaiSapporo', 'DonTakoteSapporo', 'KonbiniSapporo', 'LobbySapporo', 'SapporoStation', 'ShopSapporo']);
     });
 
@@ -439,9 +439,9 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
             assert.ok(ids.length >= 2 && ids.length <= 3 && ids.every((id) => catalogue.has(id)), `${menu}: ${ids}`);
         }
         // the 7-Eleven: on the arcade, same room key and name (the Stamp Card's), its door pairs both ways
-        const k = cfg.rooms.KonbiniSapporo1, kd = doorAt(39, 37);
+        const k = cfg.rooms.KonbiniSapporo_39_37, kd = doorAt(39, 37);
         assert.strictEqual(k.name, '7-Eleven · Sapporo');
-        assert.ok(kd && kd.targetRoom === 'KonbiniSapporo1' && !solid(39, 37) && fam(39, 38) === 'arcade-brick-autotile');
+        assert.ok(kd && kd.targetRoom === 'KonbiniSapporo_39_37' && !solid(39, 37) && fam(39, 38) === 'arcade-brick-autotile');
         for (const t of k.transporters) assert.deepStrictEqual([t.targetRoom, t.targetX, t.targetY], ['Sapporo', 39, 38]);
         assert.ok(k.transporters.some((t) => t.gridX === kd.targetX && t.gridY === kd.targetY + 1), 'you arrive just inside its mat');
         // nothing is left of the old door by the Clock Tower: the tree moved off the lane stands its trunk there (#513)

@@ -120,10 +120,10 @@ them over the player, see `occlusion.md`.)
   28/29 where the paving changes: `dotonbori` (2,9)-(47,28), its label stand (31,18), and `shinsekai`
   (2,29)-(47,44), stand (20,40); the boat pier's label stands at (14,18) and the gate's at (20,29), in
   Shinsekai. One lobby, `LobbyOsaka1` "Lobby · Osaka", and no house room (#396). The discount store by the
-  arch opens into `DonTakoteOsaka` (issue #91, see Shop). A **Family Mart**
+  arch opens into `DonTakoteOsaka_15_16` (issue #91, see Shop). A **Family Mart**
   (issue #374), the world's one store of the second konbini chain, stands at the top of Shinsekai with its
   back to the avenue: building (11,29), door (12,32), its `FM` pole sign at (14,30), solid at its foot
-  (14,31). The door leads into `KonbiniOsaka1`, "Family Mart · Osaka", built by `generate_konbinis.py
+  (14,31). The door leads into `KonbiniOsaka_12_32`, "Family Mart · Osaka", built by `generate_konbinis.py
   Osaka` as every konbini is (see "Konbini interiors per host"); `generate_osaka.py` keeps the door it
   wired (`rg.kept_door`) and seals it until the store exists, so build `generate_osaka.py`,
   `generate_konbinis.py Osaka`, then `generate_osaka.py` again. The tower stands on the street's axis, so a shrub garden fills the ground behind
@@ -137,8 +137,8 @@ them over the player, see `occlusion.md`.)
   keep this list in step with it. Entered through an interior:
   - the okonomiyaki front (`osaka-okonomiyaki-front`, 19,16), on the Dotonbori bank, into `ShopOsaka1`
     (`okonomiyaki`, #472); the crab house (`osaka-crab-restaurant`, 30,16) into `ShopOsaka2` (`crab`); the
-    discount store (15,16) into `DonTakoteOsaka`;
-  - in Shinsekai: the Family Mart (12,32) into `KonbiniOsaka1`, the kushikatsu counter (`osaka-oni-kushikatsu`,
+    discount store (15,16) into `DonTakoteOsaka_15_16`;
+  - in Shinsekai: the Family Mart (12,32) into `KonbiniOsaka_12_32`, the kushikatsu counter (`osaka-oni-kushikatsu`,
     6,37) into `ShopOsaka3` (`generic`), the shogi parlour (`osaka-shogi-parlour`, 10,37) into `ShopOsaka4`
     (`shogi`, #470), the gyoza izakaya (`osaka-gyoza-izakaya`, 15,37) into `ShopOsaka5` (`izakaya`, #471), the
     retro arcade (`osaka-retro-arcade`, 34,37) into `ShopOsaka6` (`arcade`, #473), the shooting gallery
@@ -208,7 +208,7 @@ the cell in front of its door can be walked to (`node tools/play.js reach <Room>
 
 - **Already open**: Tokyo Station, Senso-ji, the palace (its hall and shrine), every shrine and pagoda, the
   izakaya, Don Quijote, Sapporo Station, the Susukino tenant building, Sendai's pub and kiln, Fukuoka Tower,
-  Canal City, Dazaifu's hall (`ShrineFukuoka2`), Hakata Station, the station with the clocks, the airport
+  Canal City, Dazaifu's hall (`ShrineFukuoka_47_48`), Hakata Station, the station with the clocks, the airport
   terminal. Fukuoka has no sealed landmark.
 - **Gateways you walk through, not buildings**: the Kaminarimon (Market), the Imperial Palace gate, the
   Dotonbori arch, the Shinsekai gate, the Tanukikoji and ramen-alley gates, the Nagamachi gate
@@ -336,7 +336,7 @@ the board) and sits detached, north-north-east of Tokyo, in `devhouse.world`.
   a two-tier stone wall, up a seven-row flight of steps, with **Date Masamune** on his plinth on the steps'
   axis and the great hall's foundations laid out in paving. North, downtown: an office tower, the **pub** (its
   door opens: "The Sendai pub"), a
-  7-Eleven (`KonbiniSendai1`, `generate_konbinis.py Sendai`) under an apartment block, vending machines.
+  7-Eleven (`KonbiniSendai_39_20`, `generate_konbinis.py Sendai`) under an apartment block, vending machines.
   North-east, **Zuihoden** on a two-row landing at the head of six steps, in a solid cedar grove behind an
   earthen wall. South-west, the **Nikka distillery** kiln house with casks and autumn maples - one landmark
   for the Sakunami / Yamadera day trip; its door opens into the tasting bar ("The Nikka distillery's tasting
@@ -364,7 +364,7 @@ the board) and sits detached, north-north-east of Tokyo, in `devhouse.world`.
   `plaster` and `footing` are the courses `generate_kansai_art.py` imports for Himeji. The earthen wall is 1x2 and tiles side by side; the gate is 4x3 with a two-cell gateway and
   wing walls that meet the wall's coping.
 - **Build order**: `generate_sendai_art.py`, `make_prefabs.py`, `generate_sendai.py`, `generate_konbinis.py
-  Sendai`, `generate_stations.py`, `config_to_tiled.py Sendai SendaiStation KonbiniSendai1`, `play.js lint`
+  Sendai`, `generate_stations.py`, `config_to_tiled.py Sendai SendaiStation KonbiniSendai_39_20`, `play.js lint`
   for the three, `make_worldmap.py`.
 - Blog NPCs can be sent to `the Aoba Castle ruins`, `Zuihoden`, `the HUB pub`, `the Nikka distillery` and
   `Matsushima bay` (`LANDMARKS`, all `rooms: ('Sendai',)`), besides the generic 7-Eleven / vending / pond
@@ -397,7 +397,7 @@ station: the owner's rule is that small places are walked to from their town, no
 - **Kanazawa** (`tools/generate_kanazawa.py`): rail, platform and station house across the north; the main
   street comes down to **the avenue** (rows 30-32). North-west, **Higashi Chaya**: four teahouses and two
   shops over a paved lane. On the avenue's north side, downtown: a machiya, the **whisky bar**, an office
-  tower, a 7-Eleven (`KonbiniKanazawa1`, `generate_konbinis.py Kanazawa`). North-east, **Kanazawa Castle**:
+  tower, a 7-Eleven (`KonbiniKanazawa_20_28`, `generate_konbinis.py Kanazawa`). North-east, **Kanazawa Castle**:
   the **Ishikawa gate** (8x4; the gateway, columns 3-4 of the sprite, is open all the way through) and behind
   it grounds with the keep's foundations and nothing on them ("no castle", "under reconstruction" - the
   cones). Between the gate and the avenue, **Kenrokuen**: the pond with the two-legged **Kotoji lantern** on
@@ -442,7 +442,7 @@ station: the owner's rule is that small places are walked to from their town, no
   `generate_house_art.py`, `generate_houses.py --shops Kanazawa`,
   `generate_stations.py`,
   the three maps in `../devhouse.world` (as `hokuriku.AT` places them), `config cities.HokurikuCity`,
-  `sync_cities.py`, `config_to_tiled.py Kanazawa Shirakawago Toyama KanazawaStation KonbiniKanazawa1 HouseKanazawa1..4 HouseToyama1..3
+  `sync_cities.py`, `config_to_tiled.py Kanazawa Shirakawago Toyama KanazawaStation KonbiniKanazawa_20_28 HouseKanazawa1..4 HouseToyama1..3
   ShopKanazawa1..5`,
   `play.js lint` for those and `HokurikuCity`, `make_worldmap.py`. In `devhouse.world` the region stands
   north-west of Tokyo and west of Sapporo (its box is x -112..-2, y -100..-34 in world
@@ -598,7 +598,7 @@ Himeji and Okayama" below.
   (`nara-kasuga-torii`, 4x4 at (31,24), its own art and not the kit's `torii-red`, which made Kansai worse
   than its distinctness baseline), up a gravel approach lined with **stone lanterns** (`nara-stone-lantern`,
   1x2, nineteen) round a cedar wood, to the stock `shrine-red` at (42,24), whose door (44,30) leads into its
-  worship hall `ShrineNara1`, named "Kasuga Taisha" (`generate_shrines.py` `NAMES`). The nineteenth
+  worship hall `ShrineNara_44_30`, named "Kasuga Taisha" (`generate_shrines.py` `NAMES`). The nineteenth
   lantern, at the plaza's south-east corner, closes the one cell behind the shrine's roof (42,24). The
   lanterns are unlit at night, like Sendai's (`DayNight.js` halos `-lanterns`, not `-lantern`: keep the key
   singular). Every Nara sprite answers a bump (`flavour` rows). No station, no railway, no bin, no building
@@ -680,8 +680,8 @@ Himeji and Okayama" below.
   `generate_lakebiwa.py`, `generate_nara.py`, `generate_osaka.py`,
   `generate_shrines.py Nara`, the maps in `../devhouse.world` (as `kansai.AT` places them: the city's (0,0)
   is world cell (-258,31), which is Okayama's corner now) and `config cities.KansaiCity`, `sync_cities.py`,
-  `districts.py`, `config_to_tiled.py Osaka Himeji Okayama Nara LakeBiwa ShrineNara1`, `play.js lint` for
-  `Osaka`, `Himeji`, `Okayama`, `Nara`, `LakeBiwa`, `ShrineNara1` and `KansaiCity`,
+  `districts.py`, `config_to_tiled.py Osaka Himeji Okayama Nara LakeBiwa ShrineNara_44_30`, `play.js lint` for
+  `Osaka`, `Himeji`, `Okayama`, `Nara`, `LakeBiwa`, `ShrineNara_44_30` and `KansaiCity`,
   `make_worldmap.py`, `check_distinct.py` (its row is `Kansai`). Every planned district is built; a new
   one would add its generator, add the district to `AT`, `SIZE`, `JOINS`, `BUILT` and
   `cities.KansaiCity.rooms`, re-run the neighbours' generators (their edge opens) and drop its stub from
@@ -934,7 +934,7 @@ pipeline has placed someone there.
   down: west, an upright sign (`tanukikoji-end-sign`), the souvenir shop (18,34), the **TANUKI KOJI gate**
   (`tanukikoji-gate` at (21,34): you walk through its two middle columns, 22-23, from Minami-Odori; its outer
   columns are solid; the board fades while you are under it), the crab shop (25,34), a sign; east, a sign, the
-  drugstore (35,34), the town's 7-Eleven (38,34, `KonbiniSapporo1`, same key and name as before the move), a
+  drugstore (35,34), the town's 7-Eleven (38,34, `KonbiniSapporo_39_37`, same name as before the move), a
   sign and the 7-Eleven's own. Its south row (rows 40-42, `tanukikoji-south-row-a` / `-b` alternating) is the
   backs of the next street's shops: the top row is roof only and overhangs the street's southern row (walked
   under; Occlusion fades the module), the two rows below are solid and stand where the south fence did. The
@@ -979,7 +979,7 @@ pipeline has placed someone there.
     stands on it).
   - **Heiwa-dori** is the pedestrian street on `heiwa-paving-autotile` (rows 10-12 from the alley gate to the
     station's far end, with a leg down to the bridgehead). One row of fronts, feet on row 9: the town's
-    **7-Eleven** ((12,6), door (13,9), `KonbiniAsahikawa1`), a second-hand bookshop (door (17,9),
+    **7-Eleven** ((12,6), door (13,9), `KonbiniAsahikawa_13_9`), a second-hand bookshop (door (17,9),
     `ShopAsahikawa1`, the BOOKS floor, list `books`, issue #478), a sake shop, a bakery and a woodcraft shop
     (`ShopAsahikawa2..4`, see Shop floors). Two ice
     sculptures, benches and the street's own lamps (`heiwa-lamp-post`) stand on the setts; a door front and a
@@ -1100,14 +1100,15 @@ pipeline has placed someone there.
   street sprite (`seven-eleven_0_0`, `family-mart_0_0`) gives the name its room goes by ("7-Eleven ·
   Shiba Park 1", "Family Mart · Osaka") and the tobacco wall carrying the chain's plate; every chain's building
   is the 7-Eleven's footprint and door, and every store the same kit inside, so the shop rules do not
-  know the chains apart. A host's stores are numbered together (`Konbini<Host><n>`), whatever their
-  chain. With host names it (re)builds only those hosts' stores (`generate_konbinis.py Sapporo`), leaving every other konbini room untouched.
+  know the chains apart. A store's room key is `Konbini<Host>_<x>_<y>`, its door cell in the host
+  (`interiors.key_of`, issue #531), whatever its chain; only the number in a host's display names follows
+  door order, and a host's stores are numbered together. With host names it (re)builds only those hosts' stores (`generate_konbinis.py Sapporo`), leaving every other konbini room untouched.
   `generate_sapporo.py` re-seals the konbini door, so run it after every Sapporo regeneration. (The
   discount store's door is wired by `generate_sapporo.py` itself and survives a regeneration; its
   interior is `generate_discount_stores.py Sapporo`.) **Removing a store** (issue #243): take the building
   out of the host, then run the generator for that host (`generate_konbinis.py Market`,
-  `generate_discount_stores.py Sapporo`). The stores are renumbered in door order, and the run deletes the
-  room nothing claims any more (`removed  KonbiniMarket6 ...`), its `tiled/` map and the door that led into
+  `generate_discount_stores.py Sapporo`). The run deletes the removed store's own room
+  (`removed  KonbiniMarket_48_34 ...`) and renames no other, its `tiled/` map and the door that led into
   it (`roomgen.drop_stale`, `generators-and-checks.md` "Interior building blocks"); there is nothing to
   delete by hand, and `check_generators.py` fails for a map left without a room.
 - **Konbini interiors** (issue #221): a store is a Pokémon Mart's plan dressed as a 7-Eleven, a lit
@@ -1141,7 +1142,7 @@ pipeline has placed someone there.
   `generate_asahikawa.py` (then `generate_konbinis.py Asahikawa`, `generate_houses.py Asahikawa` and `--shops Asahikawa`), `generate_konbinis.py Sapporo`, `generate_discount_stores.py Sapporo`,
   `generate_stations.py` (the towns fence and seal themselves - `b.finish()`; the station's way out is
   `TOWN_DOORS` there), `generate_houses.py Sapporo` and `generate_houses.py --lobbies Sapporo`, `generate_chikagai.py Sapporo` (see Underground arcades), then
-  `config_to_tiled.py Sapporo Asahikawa SapporoStation KonbiniSapporo1 DonTakoteSapporo`
+  `config_to_tiled.py Sapporo Asahikawa SapporoStation KonbiniSapporo_39_37 DonTakoteSapporo_18_18`
   and the House / Lobby rooms
   (it takes any number of rooms and fails, writing nothing, on a name that is not a room - #102) and
   `node tools/play.js lint <Room>` (lint reads the Tiled map).
@@ -1171,7 +1172,7 @@ after the existing stations in `tools/generate_stations.py`); it sits detached, 
   pedestrian **avenue** (columns 29-32) is the spine, north to south: the station house and its forecourt ->
   a signalled zebra crossing over the **downtown street** (rows 20-22, asphalt; high-rises and **Fukuoka Tower**
   on its plaza by the beach to the west - the door in its foot is a lift up to its observation deck,
-  `DeckFukuoka1`: see "Fukuoka Tower's deck" - the station plaza with the 7-Eleven `KonbiniFukuoka1` to the east)
+  `DeckFukuoka1`: see "Fukuoka Tower's deck" - the station plaza with the 7-Eleven `KonbiniFukuoka_50_18` to the east)
   -> between **Canal City** with its fountain (west; the mall's doors open into its atrium, `MallFukuoka1`:
   see "Canal City's atrium") and **Kushida shrine** - a `shrine-red` hall with a
   Yamakasa float beside it - the machiya and a pagoda (east) -> **the ramen river street** -> the bridge ->
@@ -1199,7 +1200,7 @@ after the existing stations in `tools/generate_stations.py`); it sits detached, 
   `dirt-outside-autotile`, and adds `fukuoka-tower` to config `game.lookUp.sprites`.
 - **Build order**: `generate_fukuoka_art.py`, `make_prefabs.py`, `generate_fukuoka.py`,
   `generate_konbinis.py Fukuoka`, `generate_stations.py`, then
-  `config_to_tiled.py Fukuoka FukuokaStation KonbiniFukuoka1`, `play.js lint` for the three, `make_worldmap.py`.
+  `config_to_tiled.py Fukuoka FukuokaStation KonbiniFukuoka_50_18`, `play.js lint` for the three, `make_worldmap.py`.
 - Blog NPCs can be sent to `Fukuoka Tower`, `the yatai stalls`, `Kushida shrine`, `Canal City`,
   `Dazaifu Tenmangu` and `Hakata Station` (`LANDMARKS`, all `rooms: ('Fukuoka',)`, as Sendai's are - each
   label names one place; `Hakata Station` is the forecourt, anchored on the station house's doorway sprite,
@@ -1228,7 +1229,7 @@ and the blog pipeline never offers it (`"blog": false` on the room, see `blog-pi
   it, and both can be ridden - the room's `tramways`, issue #245; "Shuttles" in `ambient-traffic.md`); the **painted ladies** (six terraces, each on a higher footing than the last) standing on a
   bluestone wall of **street art** with two **coffee windows** let into it, the **laneway** along its foot;
   the plaza with the **pointy pyramid** beside the **arts-centre spire** (both in `game.lookUp.sprites`), a glass
-  tower, vending machines and the 7-Eleven `KonbiniSanFranbourne1`; the **brown river** (solid, rowers on it)
+  tower, vending machines and the 7-Eleven `KonbiniSanFranbourne_53_27`; the **brown river** (solid, rowers on it)
   under the **red suspension bridge** - the deck is the avenue, and you walk between the legs of both towers
   (only the leg cells collide); the yellow **station with the clocks** over its door, drawn as Flinders Street
   Station seen from its corner (yellow render and red brick, the copper dome, `FLINDERS ST` and the nine
@@ -1528,10 +1529,11 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
 - A new shopfront elsewhere is a row in `roomgen.SHOP_DOORS`, one in `SHOP_TYPES` and one in `tools/shopfronts.py`
   `FRONTS` naming its layout key (and a `Shop.VENUES` row if it sells something else); a front that stays shut
   gets a `FRONTS` row saying why. See `generators-and-checks.md`, "Shopfronts".
-- **A room whose key changes** (a front opened earlier in door order renumbers the rest) gets a row in
+- **A room whose key changes** (a front opened earlier in door order renumbers the rest; a konbini, discount
+  store or worship hall that moves to another door cell, issue #531) gets a row in
   `config.json` `roomRenames` (old key -> new key, issue #486): `AchievementManager.load` moves a returning
   player's saved "Paint the board" cells (`gamev2_painted_tiles`) to the new key, merged with any it has, and
-  saves. The table is empty until a rename needs it; a unit test (`room-renames.test.js`) holds that every old key
+  saves, and `Shop.load` moves the stamp card's stamps the same way (`Stamps.renamed`, issue #531). It holds the 25 numbered konbini, discount-store and hall keys of #531; a unit test (`room-renames.test.js`) holds that every old key
   is no longer a room and every new one is.
 
 ### Tower lobbies: a door into every high-rise (issue #216)
@@ -1648,11 +1650,12 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
 ### Shrine worship halls (issue #212)
 
 A shrine hall is enterable: its top step (the `shrine` / `shrine-red` prefab's door cell, building cell
-`(1, 4)`) carries a hidden transporter into a worship hall of its own, `Shrine<Host><n>` (HUD: `Shrine | Asakusa`, the host's display name).
-Every hall in the world has one: **Tokyo** (`ShrineTokyo1`, Palace Shrine), **Market** and **Park**
-(`ShrineMarket1`, `ShrinePark1`), **Kanazawa** (`ShrineKanazawa1`, blue, standard; Asahikawa's
-`ShrineAsahikawa1` went when the zoo gate was built where its shrine stood, #219) and **Fukuoka**'s two, both red and large: Kushida Shrine (`ShrineFukuoka1`) and Dazaifu Tenmangu
-(`ShrineFukuoka2`). Dazaifu's hall is its own sprite (`dazaifu-hall`, stamped sealed right across): its door is
+`(1, 4)`) carries a hidden transporter into a worship hall of its own, `Shrine<Host>_<x>_<y>` by its door
+cell (issue #531; HUD: `Shrine | Asakusa`, the host's display name).
+Every hall in the world has one: **Tokyo** (`ShrineTokyo_30_20`, Palace Shrine), **Market** and **Park**
+(`ShrineMarket_44_15`, `ShrinePark_41_13`), **Kanazawa** (`ShrineKanazawa_45_42`, blue, standard; Asahikawa's
+`ShrineAsahikawa1` went when the zoo gate was built where its shrine stood, #219) and **Fukuoka**'s two, both red and large: Kushida Shrine (`ShrineFukuoka_38_30`) and Dazaifu Tenmangu
+(`ShrineFukuoka_47_48`). Dazaifu's hall is its own sprite (`dazaifu-hall`, stamped sealed right across): its door is
 building cell `(3, 4)`, the right half of its two-wide steps, in line with the bridge
 (`roomgen.SHRINE_DOORS` has a row per hall tile).
 
@@ -1664,8 +1667,8 @@ building cell `(3, 4)`, the right half of its two-wide steps, in line with the b
   `config_to_tiled`, lint, the five gates).
 - **Removing a hall** (issue #243): take it out of the host and re-run the generator, with the host or with
   no argument (a town named by a hall's `shrine` marker is visited even when its last door is gone). The
-  halls left are renumbered in door order, and the room nothing claims any more, its `tiled/` map and the
-  door into it are deleted by the run (`roomgen.drop_stale`); nothing is deleted by hand.
+  removed hall's own room, its `tiled/` map and the door into it are deleted by the run, and no other hall
+  is renamed (`roomgen.drop_stale`); nothing is deleted by hand.
 - **A town generator keeps the door.** A generated town rebuilds its room and stamps the hall sealed;
   `roomgen.save_config` then puts the door back exactly as it does a house's (`keep_house_doors`, see House
   interiors): the hall's room carries `shrine: {host, door, look, size}`, and `'Shrine'` is a row of
@@ -1698,7 +1701,7 @@ building cell `(3, 4)`, the right half of its two-wide steps, in line with the b
   columns its head would stand on the foot of the pair by the box), plaques and tied fortunes on both sides
   and twice the hanging lanterns. `HALLS` maps a hall's
   tile to its door cell, `NAMES` gives a hall its own name: Kushida, Dazaifu Tenmangu, and the hall inside the
-  palace moat, "Palace Shrine" (`ShrineTokyo1`) - "Shrine · Imperial Palace" would not fit a phone's one-row
+  palace moat, "Palace Shrine" (`ShrineTokyo_30_20`) - "Shrine · Imperial Palace" would not fit a phone's one-row
   HUD bar at 667x375 (issue #219). A name of its own does not make a hall large: `LARGE` lists those.
 - **Lantern light.** The room is `interior` (never offered to the blog pipeline, no day/night grade) and
   `lanternLight`: at night only, `DayNight.gradeFor` dims it warm (`LANTERN_NIGHT`) and every `*-lanterns*`
@@ -1771,7 +1774,7 @@ and text helpers from `generate_station_art.py`, and `pane`, `foliage` from `gen
 **What "the palace" is on the map.** Inside the moat of the Tokyo district `Tokyo` (display name "Imperial
 Palace") stands one long blue-roofed building: a central hall, three `temple-hallway` pieces either side of
 it and a three-storey tower (`pagoda-roof` over `pagoda-floor`) at each end. The central hall is the `shrine`
-prefab and opens into its worship hall, "Palace Shrine" (`ShrineTokyo1`, see above): that door is untouched.
+prefab and opens into its worship hall, "Palace Shrine" (`ShrineTokyo_30_20`, see above): that door is untouched.
 The towers are the palace's own doors: the foot of each (building cell `(1, 2)` of its `pagoda-floor`:
 `Tokyo` 19,22 and 41,22) carries a hidden transporter into ONE interior, `PalaceHallTokyo1` (HUD: `Palace
 Hall`, the Map footer `Palace Hall (in Tokyo)`). You come in at the foot of a side corridor and go out by
@@ -1831,7 +1834,7 @@ either door: the west mats put you on 19,23, the east mats on 41,23, so the hall
 name "Asakusa") stands one great red-roofed hall laid from tiles (`shrine-walls` under `red-shrine-top-parts`),
 twelve cells wide, its double door at the top of four `castle-stairs`: the hall the `Senso-ji temple` landmark
 hangs on. It is not the district's shrine: that is the smaller `shrine-red` prefab east of it (43,11), which
-keeps its own door and worship hall (`ShrineMarket1`, "Shrine · Asakusa", see "Shrine worship halls"). The
+keeps its own door and worship hall (`ShrineMarket_44_15`, "Shrine · Asakusa", see "Shrine worship halls"). The
 temple hall was sealed; its two door leaves (`shrine-walls_2_2` at `Market` 27,15 and 28,15) each carry a
 hidden transporter into ONE interior, `TempleMarket1` (HUD: `Senso-ji`, the Map footer `Senso-ji (in Tokyo)`).
 You arrive inside the leaf you walked through and leave onto the step below it (27,16 / 28,16).

@@ -64,7 +64,7 @@ OFFICE_PREFIX = 'Office'
 # sprite on Collidables -> its door cells, relative to the sprite's top-left
 # cell (the top step of the `shrine` / `shrine-red` prefab; Dazaifu's own hall).
 SHRINE_DOORS = {'shrine-building_0_0': [(1, 4)], 'dazaifu-hall_0_0': [(3, 4)]}
-SHRINE_PREFIX = 'Shrine'    # rooms.Shrine<Town><n>, the worship halls generate_shrines.py owns
+SHRINE_PREFIX = 'Shrine'    # rooms.Shrine<Town>_<x>_<y> (its door cell), the worship halls generate_shrines.py owns
 # The shopfronts the same generator gives a small shop floor (issue #219, stage 3,
 # `generate_houses.py --shops`): the sprite -> its door cells. Tanukikoji's three,
 # Susukino's karaoke bar (stage 4), Asahikawa's (stage B): three of Heiwa-dori's
@@ -692,12 +692,15 @@ def shut_door(host_room, cell, prefix):
 
 
 def drop_stale(cfg, host, prefix, opened, stale):
-    """What a generator that numbers its rooms per town (`prefix`<host><n>) runs
+    """What a generator that keys its rooms per town (`prefix`<host>...) runs
     once it has built `host`'s rooms, to clean up after a building that is gone
-    (issue #243). Every door of `host` that leads into a `prefix`... room from a
-    cell that is not in `opened` (the door cells this run opened) is shut
-    (shut_door): the old door of a removed building, also when renumbering has
-    left it pointing into a room that is still built. Every room in `stale` (the
+    (issue #243). A room keyed by its door cell (konbinis, discount stores,
+    worship halls, issue #531) that goes is the removed building's own; rooms
+    numbered in door order (find_houses' kinds) renumber. Every door of `host`
+    that leads into a `prefix`... room from a cell that is not in `opened` (the
+    door cells this run opened) is shut (shut_door): the old door of a removed
+    building, also when renumbering has left it pointing into a room that is
+    still built. Every room in `stale` (the
     keys of the host's rooms this run did not build) is deleted; save_config then
     deletes its Tiled map. Returns the report lines, one per door and per room."""
     room = cfg['rooms'][host]

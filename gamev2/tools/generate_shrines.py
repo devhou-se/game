@@ -5,7 +5,7 @@ A shrine hall in a town is the `shrine` / `shrine-red` prefab (or Dazaifu's own
 hall): until this ran it was sealed. This builds one interior room per hall
 and opens the hall's door onto it, the way generate_konbinis.py does for a
 7-Eleven:
-  * rooms.Shrine<Host><n> is rebuilt from scratch (any NPCs it holds are kept);
+  * rooms.Shrine<Host>_<x>_<y> is rebuilt from scratch (any NPCs it holds are kept);
   * the host's door cell is unsealed and a hidden transporter wired onto it,
     replaced in place so a re-run leaves config.json byte-identical;
   * the room's exit mats lead back to the cell in front of the door.
@@ -13,8 +13,9 @@ Nothing else in the host is touched. A town generator that rebuilds the host
 seals the hall again and knows nothing of this door: roomgen.save_config puts it
 back (OWNED_DOORS / keep_house_doors, the mechanism that keeps a house's door).
 A hall that is no longer on the host's map loses its room, the room's
-tiled/*.tmj and its old door on the next run (roomgen.drop_stale, issue #243;
-halls are numbered per town, so it is the highest number that goes).
+tiled/*.tmj and its old door on the next run (roomgen.drop_stale, issue #243).
+A hall is keyed Shrine<Host>_<x>_<y> by its own door cell, so it is that hall's
+room that goes and no other is renamed (issue #531).
 
 What is inside (art: tools/generate_shrine_art.py, the garland rope from
 tools/extract_shrine.py): the inner sanctuary on a raised floor at the back,
@@ -102,7 +103,7 @@ def find_halls():
             look = look or ROOFS.get(tops.get(f'{x - 1},{y - 2}'))
             assert look, f'{host}: the hall at {x},{y} has no shrine roof over it'
             halls.append({
-                'host': host, 'key': f'{PREFIX}{host}{n}', 'look': look,
+                'host': host, 'key': interiors.key_of(PREFIX, host, (x + dx, y + dy)), 'look': look,
                 'size': 'large' if (host, key) in LARGE else 'standard',
                 'name': NAMES.get((host, key), interiors.named(cfg, 'Shrine', host, n if len(found) > 1 else None)),
                 'door': (x + dx, y + dy), 'front': (x + dx, y + dy + 1),

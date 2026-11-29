@@ -697,7 +697,7 @@ def test_city_reach(cfg):
     assert [d[0] for d in districts] == names
     assert min(d[1] for d in districts) == 0 and min(d[2] for d in districts) == 0
     assert dict((d[0], d[1:3]) for d in districts)['Tokyo'] == (82, 1), districts     # Karuizawa and Shinjuku are the 82 columns west of it (#505)
-    assert b.city_districts(cfg, 'Sendai') is None and b.city_districts(cfg, 'KonbiniMarket1') is None
+    assert b.city_districts(cfg, 'Sendai') is None and b.city_districts(cfg, 'KonbiniMarket_38_23') is None
     for name in names:
         assert b.city_districts(cfg, name) == districts
 
@@ -706,7 +706,7 @@ def test_city_reach(cfg):
     # filter"); nobody is judged from the seams alone. Since #215 also the two
     # tower doors of the palace, both into its one audience hall
     assert [t['targetRoom'] for t in cfg['rooms']['Tokyo']['transporters']
-            if t['targetRoom'] not in names] == ['ShrineTokyo1', 'PalaceHallTokyo1', 'PalaceHallTokyo1']
+            if t['targetRoom'] not in names] == ['ShrineTokyo_30_20', 'PalaceHallTokyo1', 'PalaceHallTokyo1']
     reach = {name: b.reachable_cells(cfg, name) for name in names}
     for name in names:
         assert reach[name], f'{name}: nothing reachable'
@@ -1592,12 +1592,12 @@ def test_districts(cfg):
         assert [d['name'] for d in cfg['districts'][key]] == [name], key
     assert cfg['cities']['TokyoCity']['name'] == 'Tokyo' and cfg['rooms']['TokyoStation']['name'] == 'Tokyo Station'
     # an interior names its host by the host's display name
-    assert cfg['rooms']['KonbiniMarket1']['name'] == '7-Eleven · Asakusa 1'
-    assert cfg['rooms']['DonTakoteMarket']['name'] == 'Don Quijote · Asakusa'
+    assert cfg['rooms']['KonbiniMarket_38_23']['name'] == '7-Eleven · Asakusa 1'
+    assert cfg['rooms']['DonTakoteMarket_48_29']['name'] == 'Don Quijote · Asakusa'
     assert cfg['rooms']['HouseMarket1']['name'] == 'House · Asakusa 1'
-    assert cfg['rooms']['ShrineMarket1']['name'] == 'Shrine · Asakusa'
-    assert cfg['rooms']['ShrineTokyo1']['name'] == 'Palace Shrine'      # its own name: the host's is too long for a phone's bar
-    assert cfg['rooms']['KonbiniPark1']['name'] == '7-Eleven · Shiba Park 1'
+    assert cfg['rooms']['ShrineMarket_44_15']['name'] == 'Shrine · Asakusa'
+    assert cfg['rooms']['ShrineTokyo_30_20']['name'] == 'Palace Shrine'      # its own name: the host's is too long for a phone's bar
+    assert cfg['rooms']['KonbiniPark_25_7']['name'] == '7-Eleven · Shiba Park 1'
     # what a post about Asakusa or the palace names is a spot of that district
     for room_key, label, cell in (('Market', 'Senso-ji temple', (26, 17)), ('Market', 'the temple gate', (26, 24)),
                                   ('Market', 'the izakaya', (6, 38)), ('Tokyo', 'the Imperial Palace gate', (28, 34)),

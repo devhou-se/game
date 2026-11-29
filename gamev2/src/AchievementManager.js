@@ -56,6 +56,20 @@ class AchievementManager {
     }
 
     /**
+     * The key a room saved as `key` has now: `renames` followed while it has
+     * the key, stopping before a key already seen (A -> B, B -> C ends at C).
+     */
+    static renamedKey(key, renames) {
+        let to = key;
+        const seen = new Set([key]);
+        while (renames && Object.prototype.hasOwnProperty.call(renames, to) && !seen.has(renames[to])) {
+            to = renames[to];
+            seen.add(to);
+        }
+        return to;
+    }
+
+    /**
      * Move each renamed room's painted cells to its new key, merged into any
      * the new key already has, and drop the old entry. A chain of renames
      * (A -> B, B -> C) ends at the last key. True if `painted` changed.
@@ -63,12 +77,7 @@ class AchievementManager {
     static applyRenames(painted, renames) {
         let changed = false;
         for (const old of Object.keys(painted)) {
-            let to = old;
-            const seen = new Set([old]);
-            while (renames && Object.prototype.hasOwnProperty.call(renames, to) && !seen.has(renames[to])) {
-                to = renames[to];
-                seen.add(to);
-            }
+            const to = AchievementManager.renamedKey(old, renames);
             if (to === old) continue;
             const into = painted[to] || (painted[to] = new Set());
             for (const k of painted[old]) into.add(k);

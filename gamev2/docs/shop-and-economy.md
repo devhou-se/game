@@ -86,7 +86,7 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
   7-Eleven stands off the wall like that now, and `generate_konbinis.py` refuses a plan that leaves
   floor the door does not reach: `Interior.room()` in `tools/interiors.py`, for every interior on it).
   `play.js check` reports every room's lint errors too (`WorldModel.lintProblems`, issue #178), so a
-  store cut off from its door shows up there as `KonbiniMarket1: lint shop-no-front: ...`.
+  store cut off from its door shows up there as `KonbiniMarket_38_23: lint shop-no-front: ...`.
   `check` exits 1 when it lists any problem, like `lint` (issue #188), so a script or CI step can gate on it.
   The Tokyo city has no open cell that cannot be walked to (issue #196): the yard behind the Tokyo
   shrine hall, the floor under Market's wing roofs and the odd cell boxed in by bushes or lanterns carry
@@ -98,7 +98,7 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
   door - see "Konbini interiors" in `landmarks-and-towns.md`. Keep NPC spots and
   door arrivals off the cell in front of a machine's cabinet.
 - **Don Quijote** (issue #91): every `discount-store` facade has a shop floor -
-  `DonTakoteMarket`, `DonTakoteOsaka`, `DonTakoteSapporo` (HUD: `Don Quijote | Osaka`, name `Don Quijote · Osaka`; the room's
+  `DonTakoteMarket_48_29`, `DonTakoteOsaka_15_16`, `DonTakoteSapporo_18_18` (HUD: `Don Quijote | Osaka`, name `Don Quijote · Osaka`; the room's
   `shopTitle: "DON QUIJOTE"` titles the till's list instead of `KONBINI` - `Shop.titleFor`), built
   by `tools/generate_discount_stores.py [Host ...]` on the konbini pattern. 27x19 room, one
   fixed box (so a town generator can wire its door without running it first): the facade's own
@@ -119,7 +119,7 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
   `shopMenu: "discount"`, so the checkout opens the chain's one list (above) and the goods are flavour;
   it is `neonLight`, so the glow spots its sign, posters, lamps, wagons and till declare
   (`spriteMetadata` `glow`, `src/utils/Glows.js`) pulse and flicker at every hour under a light dimming
-  grade (`DayNight.NEON`). The room keys (`DonTakote<Host>`: a stamp card is saved by them) and the sprite
+  grade (`DayNight.NEON`). The room keys (`DonTakote<Host>_<x>_<y>`, the door cell, issue #531: a stamp card is saved by them) and the sprite
   keys (`don-takote-*`) keep the parody name the store had until #442; the name a player reads is Don Quijote.
   **Doors**: `generate_osaka.py` and `generate_sapporo.py` stamp the facade with
   `seal=False` and add `don.door_transporter(host, door)` themselves, so regenerating the
@@ -233,7 +233,9 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
   key bindings.
 - **Save blob** `localStorage.gamev2_shop`:
   `{ v: 4, money, items: {id: count}, effects: {drink|food: {id, until}}, used: {id: count}, caught: {id: count},
-  energy, stamps: {place: 1}, hints: {low: 1} }`,
+  energy, stamps: {place: 1}, hints: {low: 1} }`
+  (a stamp is saved by room key; `Shop.load` moves one saved under an old key to its new one through
+  `config.json` `roomRenames`, `Stamps.renamed`, issue #531),
   plus `omikuji: {date, i}` once a fortune has been drawn at a shrine or in the temple's fortune drawers (one field for both: `ShrineVisit`, see "Shrine worship
   halls" in `landmarks-and-towns.md`; `Shop.omikujiOf` drops anything that is not one). The wallet also pays
   the shrine's offering (¥5; the temple's box and a pagoda's are the same offering) and fortune (¥100): neither is a purchase, so neither feeds the energy meter
@@ -554,6 +556,10 @@ kind of panel and closes the same way). Buying anything stamps the place, once:
 - the vending machines of an area - `vending:<room>`, the district underfoot in the stitched city
   (so Market's machines are one stamp, Park's another);
 - the izakaya bar gives no stamp.
+
+A room that is renamed takes its stamp along: `Shop.load` reads the saved card through `config.json`
+`roomRenames` (`Stamps.renamed`, the chain rule of `AchievementManager.renamedKey`; `vending:<room>` too),
+and the next save writes the new keys (issue #531).
 
 The card lists every store from config (`Stamps.stores(config)`), so a new town's konbini is on it
 with no code change. Rewards are paid when the count of stamps reaches a milestone

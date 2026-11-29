@@ -83,8 +83,8 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
             assert.deepStrictEqual({ ...hit }, { kind: menu, group: 'shop', footprint: true }, `${key}: a bump on the counter opens its list`);
         }
         // the 7-Eleven: its door pairs both ways, and it is the town's one store
-        const k = cfg.rooms.KonbiniAsahikawa1, kd = doorAt(13, 9);
-        assert.ok(kd && kd.targetRoom === 'KonbiniAsahikawa1' && !solid(13, 9) && reach.has('13,10'));
+        const k = cfg.rooms.KonbiniAsahikawa_13_9, kd = doorAt(13, 9);
+        assert.ok(kd && kd.targetRoom === 'KonbiniAsahikawa_13_9' && !solid(13, 9) && reach.has('13,10'));
         assert.strictEqual(k.name, '7-Eleven · Asahikawa');
         for (const t of k.transporters) assert.deepStrictEqual([t.targetRoom, t.targetX, t.targetY], ['Asahikawa', 13, 10]);
         assert.ok(/ALL_HOSTS \+= \['Asahikawa'\]/.test(fs.readFileSync(path.join(GV2, 'tools', 'generate_konbinis.py'), 'utf8')));

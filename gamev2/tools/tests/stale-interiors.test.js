@@ -1,7 +1,8 @@
 // Issue #243: when a building is taken out of a town, the next run of its interior generator drops the
 // building's room, the room's tiled/*.tmj and its old door (roomgen.drop_stale, shut_door, save_config).
-// Buildings are numbered per town in (y, x) order of their doors, so the room that goes is the highest
-// number: the rest move down one.
+// Houses, lobbies, shops and pagodas are numbered per town in (y, x) order of their doors, so the room that
+// goes is the highest number: the rest move down one. Konbinis, discount stores and worship halls are keyed by
+// their own door cell (issue #531): the room that goes is the building's own, and no other room is renamed.
 module.exports = ({ test, assert, fs, path, GV2 }) => {
     const { spawnSync } = require('child_process');
     const os = require('os');
@@ -186,21 +187,27 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         });
     });
 
-    test('a shrine hall taken out of a town: generate_shrines.py drops the last hall\'s room, its map and the old door (#243)', () => {
+    // a room as it was, but for its display name (which still carries its number in door order)
+    const unnamed = (room) => { const { name, ...rest } = room; return rest; };
+
+    test('a shrine hall taken out of a town: generate_shrines.py drops that hall\'s own room, its map and the old door, and renames no other (#243, #531)', () => {
         scratch((s) => {
             const before = start(s), c = s.read();
-            // a town with two halls loses its first: the second becomes Shrine<Host>1
+            // a town with two halls loses its first in door order: the second keeps its key and its room
             const host = hostsOf(c, 'shrine').find((h) => marked(c, 'shrine', h).length === 2);
-            const [first, second] = marked(c, 'shrine', host).map(([, r]) => r.shrine.door);
+            const [[gone, first], [kept, second]] = marked(c, 'shrine', host).map(([k, r]) => [k, r.shrine.door])
+                .sort(([, a], [, b]) => byDoor(a, b));
+            assert.strictEqual(gone, `Shrine${host}_${first[0]}_${first[1]}`);
             demolish(c, host, first, HALLS, false);
             s.write(c);
             const out = s.run('tools/generate_shrines.py', host);
-            const after = pruned(s, before, out, [`Shrine${host}2`], 'tools/generate_shrines.py', host);
-            assert.deepStrictEqual(after.rooms[`Shrine${host}1`].shrine.door, second);
-            assert.deepStrictEqual(doorsInto(after, host, 'Shrine'), { [cell(...second)]: `Shrine${host}1` }, 'one door, into the hall that stands');
+            const after = pruned(s, before, out, [gone], 'tools/generate_shrines.py', host);
+            assert.deepStrictEqual(after.rooms[kept].shrine.door, second);
+            assert.deepStrictEqual(unnamed(after.rooms[kept]), unnamed(before.c.rooms[kept]), `${kept} is the room it was`);
+            assert.deepStrictEqual(doorsInto(after, host, 'Shrine'), { [cell(...second)]: kept }, 'one door, into the hall that stands');
             assert.ok(!(cell(...first) in tiles(after.rooms[host], 'Colliders')), 'a collider was left on the old door cell');
             // the mats of the hall that stands lead out in front of its own door
-            for (const t of after.rooms[`Shrine${host}1`].transporters) {
+            for (const t of after.rooms[kept].transporters) {
                 assert.deepStrictEqual([t.targetRoom, t.targetX, t.targetY], [host, second[0], second[1] + 1]);
             }
         });
@@ -223,38 +230,40 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         });
     });
 
-    // the 7-Elevens of the hosts, from the room keys: { host: [[door, key], ...] in store order }
+    // the 7-Elevens of the hosts, from the room keys: { host: [[door, key], ...] in (y, x) order of their doors }
     const konbinis = (c) => {
         const out = {};
         for (const [host, room] of Object.entries(c.rooms)) {
-            const stores = room.transporters.filter((t) => new RegExp(`^Konbini${host}\\d+$`).test(t.targetRoom))
+            const stores = room.transporters.filter((t) => new RegExp(`^Konbini${host}_\\d+_\\d+$`).test(t.targetRoom))
                 .map((t) => [[t.gridX, t.gridY], t.targetRoom]).sort(([a], [b]) => byDoor(a, b));
             if (stores.length) out[host] = stores;
         }
         return out;
     };
 
-    test('a 7-Eleven taken out of a host: generate_konbinis.py drops the last store\'s room, its map and the old door (#243)', () => {
+    test('a 7-Eleven taken out of a host: generate_konbinis.py drops that store\'s own room, its map and the old door, and renames no other; put back, it renames none (#243, #531)', () => {
         scratch((s) => {
             const before = start(s), c = s.read();
-            // a host with several stores loses its first: every other store moves down one
+            // a host with several stores loses its first in door order: every other store keeps its key and its room
             const [host, stores] = Object.entries(konbinis(c)).find(([, list]) => list.length >= 3);
-            const n = stores.length;
-            assert.deepStrictEqual(stores.map(([, k]) => k), stores.map((_, i) => `Konbini${host}${i + 1}`), 'numbered in (y, x) order');
-            demolish(c, host, stores[0][0], SEVEN, false);
+            for (const [d, k] of stores) assert.strictEqual(k, `Konbini${host}_${d[0]}_${d[1]}`, 'keyed by its own door cell');
+            const [[door, gone], ...rest] = stores;
+            demolish(c, host, door, SEVEN, false);
             s.write(c);
             const out = s.run('tools/generate_konbinis.py', host);
-            const after = pruned(s, before, out, [`Konbini${host}${n}`], 'tools/generate_konbinis.py', host);
-            const want = {};
-            stores.slice(1).forEach(([d], i) => { want[cell(...d)] = `Konbini${host}${i + 1}`; });
-            assert.deepStrictEqual(doorsInto(after, host, 'Konbini'), want, 'the stores that still stand, renumbered in (y, x) order');
-            assert.ok(!(cell(...stores[0][0]) in tiles(after.rooms[host], 'Colliders')), 'a collider was left on the old door cell');
-            // each store is the one behind its door: its mat leads out in front of it
-            stores.slice(1).forEach(([d], i) => {
-                for (const t of after.rooms[`Konbini${host}${i + 1}`].transporters) {
-                    assert.deepStrictEqual([t.targetRoom, t.targetX, t.targetY], [host, d[0], d[1] + 1]);
-                }
-            });
+            const after = pruned(s, before, out, [gone], 'tools/generate_konbinis.py', host);
+            const want = doorsInto(before.c, host, 'Konbini');
+            delete want[cell(...door)];
+            assert.deepStrictEqual(doorsInto(after, host, 'Konbini'), want, 'the stores that still stand, on their own keys');
+            assert.ok(!(cell(...door) in tiles(after.rooms[host], 'Colliders')), 'a collider was left on the old door cell');
+            for (const [, k] of rest) assert.deepStrictEqual(unnamed(after.rooms[k]), unnamed(before.c.rooms[k]), `${k} is the room it was`);
+
+            // the other way round: a store added first in door order renames no room
+            const again = s.read();
+            again.rooms[host] = before.c.rooms[host];
+            s.write(again);
+            s.run('tools/generate_konbinis.py', host);
+            assert.deepStrictEqual(s.read(), before.c, 'the store put back is the room it was, and every other is too');
         });
     });
 
@@ -270,11 +279,11 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         });
     });
 
-    test('a discount store taken out of a host: generate_discount_stores.py drops its room, its map and its door (#243)', () => {
+    test('a discount store taken out of a host: generate_discount_stores.py drops its room, its map and its door (#243, #531)', () => {
         scratch((s) => {
             const before = start(s), c = s.read();
-            const host = Object.keys(c.rooms).filter((h) => `DonTakote${h}` in c.rooms).sort().pop();
-            const key = `DonTakote${host}`, door = c.rooms[host].transporters.find((t) => t.targetRoom === key);
+            const host = Object.keys(c.rooms).filter((h) => c.rooms[h].transporters.some((t) => t.targetRoom.startsWith('DonTakote'))).sort().pop();
+            const door = c.rooms[host].transporters.find((t) => t.targetRoom.startsWith('DonTakote')), key = door.targetRoom;
             demolish(c, host, [door.gridX, door.gridY], DON, false);
             s.write(c);
             const out = s.run('tools/generate_discount_stores.py', host);

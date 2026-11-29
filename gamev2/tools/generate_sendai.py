@@ -16,7 +16,7 @@ station house door on the north side leads into the SendaiStation interior
           warlord"), and the terrace's south edge looks out over the town
   N       downtown: an office tower, the British-style PUB the baseball finals
           were watched in, vending machines; across the main street a 7-Eleven
-          (its door leads into KonbiniSendai1) under an apartment block
+          (its door leads into KonbiniSendai_39_20) under an apartment block
   NE      ZUIHODEN, Masamune's mausoleum: a black-and-gold hall at the top of
           six stone steps ("so many stairs", post 491), in a cedar grove
           behind an earthen wall
@@ -53,10 +53,10 @@ Run from gamev2/:
     python3 tools/generate_sendai_art.py          # sprites (needs Pillow)
     python3 tools/make_prefabs.py
     python3 tools/generate_sendai.py
-    python3 tools/generate_konbinis.py Sendai     # KonbiniSendai1 + its door (first build, or the store moved)
+    python3 tools/generate_konbinis.py Sendai     # KonbiniSendai_39_20 + its door (first build, or the store moved)
     python3 tools/generate_stations.py            # builds SendaiStation + registry
-    python3 tools/config_to_tiled.py Sendai SendaiStation KonbiniSendai1
-    node tools/play.js lint Sendai SendaiStation KonbiniSendai1
+    python3 tools/config_to_tiled.py Sendai SendaiStation KonbiniSendai_39_20
+    node tools/play.js lint Sendai SendaiStation KonbiniSendai_39_20
     python3 tools/make_worldmap.py
 """
 import random

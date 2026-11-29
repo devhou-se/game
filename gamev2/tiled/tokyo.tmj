@@ -24467,7 +24467,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShrineTokyo1"
+       "value": "ShrineTokyo_30_20"
       },
       {
        "name": "targetX",

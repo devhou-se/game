@@ -11,8 +11,8 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, shopWith }
         if (game('typeof Interactions') === 'undefined') load('utils/Interactions.js');   // once: other tests load it too
         return game('Interactions');
     };
-    const STORES = ['DonTakoteMarket', 'DonTakoteOsaka', 'DonTakoteSapporo'];
-    const HOSTS = { DonTakoteMarket: 'Market', DonTakoteOsaka: 'Osaka', DonTakoteSapporo: 'Sapporo' };
+    const STORES = ['DonTakoteMarket_48_29', 'DonTakoteOsaka_15_16', 'DonTakoteSapporo_18_18'];
+    const HOSTS = { DonTakoteMarket_48_29: 'Market', DonTakoteOsaka_15_16: 'Osaka', DonTakoteSapporo_18_18: 'Sapporo' };
     const GOODS = ['snacks', 'home', 'toys', 'beauty', 'drinks', 'party'].map((k) => `don-takote-goods-${k}_0_0`);
     const SPRITES = {
         'don-takote-floor_0_0': [64, 64], 'don-takote-goods-snacks_0_0': [64, 64], 'don-takote-goods-home_0_0': [64, 64],
@@ -63,7 +63,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, shopWith }
     test('don quijote: a Dagashi bought at the checkout is saved and stamps the card (#373)', () => {
         const s = shopWith({ v: 4, money: 2000, items: {}, energy: 50 });
         s.shop.scene.config = config;
-        s.shop.scene.roomManager = { currentRoom: 'DonTakoteSapporo', currentDistrict: () => 'DonTakoteSapporo' };
+        s.shop.scene.roomManager = { currentRoom: 'DonTakoteSapporo_18_18', currentDistrict: () => 'DonTakoteSapporo_18_18' };
         Object.assign(s.shop, { visible: true, mode: 'buy', kind: 'discount', selected: 0, qty: 1 });
         s.shop.refreshStock();
         assert.deepStrictEqual(s.shop.stock.map(i => i.id), ['green-tea', 'canned-coffee', 'melon-pan', 'dagashi', 'fishing-rod', 'bicycle']);
@@ -73,7 +73,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, shopWith }
         assert.ok(/stamp 1 on your card$/.test(toast), toast);
         assert.strictEqual(s.saved().money, 1880);
         assert.strictEqual(s.saved().items.dagashi, 1);
-        assert.strictEqual(s.saved().stamps.DonTakoteSapporo, 1);
+        assert.strictEqual(s.saved().stamps.DonTakoteSapporo_18_18, 1);
     });
 
     test('don quijote: every store is one loud floor on the fixed box, mirrored or turned by its seed (#430)', () => {

@@ -20580,7 +20580,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "DonTakoteSapporo"
+       "value": "DonTakoteSapporo_18_18"
       },
       {
        "name": "targetX",
@@ -20728,7 +20728,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "KonbiniSapporo1"
+       "value": "KonbiniSapporo_39_37"
       },
       {
        "name": "targetX",

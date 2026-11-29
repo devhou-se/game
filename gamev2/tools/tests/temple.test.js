@@ -36,13 +36,13 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
         const tops = tiles(host, 'Tops');
         assert.ok(/^red-shrine-top-parts_/.test(c.tilePalette[tops['27,14']]) && /^red-shrine-top-parts_/.test(c.tilePalette[tops['28,14']]));
         // the district's shrine is another building, keeps its own door and its own worship hall
-        const shrine = host.transporters.filter((t) => t.targetRoom === 'ShrineMarket1');
+        const shrine = host.transporters.filter((t) => t.targetRoom === 'ShrineMarket_44_15');
         assert.deepStrictEqual(shrine.map((t) => [t.gridX, t.gridY]), [[44, 15]]);
         assert.strictEqual(c.tilePalette[wall['43,11']], 'shrine-building_0_0');
-        assert.strictEqual(c.rooms.ShrineMarket1.name, 'Shrine · Asakusa');
-        assert.ok(!c.rooms.ShrineMarket1.temple && c.rooms.ShrineMarket1.shrine.host === HOST);
+        assert.strictEqual(c.rooms.ShrineMarket_44_15.name, 'Shrine · Asakusa');
+        assert.ok(!c.rooms.ShrineMarket_44_15.temple && c.rooms.ShrineMarket_44_15.shrine.host === HOST);
         // and the district gained exactly these two doors
-        assert.deepStrictEqual(host.transporters.filter((t) => /^(Temple|Shrine|PalaceHall)/.test(t.targetRoom)).map((t) => t.targetRoom), ['ShrineMarket1', KEY, KEY]);
+        assert.deepStrictEqual(host.transporters.filter((t) => /^(Temple|Shrine|PalaceHall)/.test(t.targetRoom)).map((t) => t.targetRoom), ['ShrineMarket_44_15', KEY, KEY]);
         assert.deepStrictEqual(Object.keys(c.rooms).filter((k) => /^Temple/.test(k)), [KEY], 'Senso-ji only: Zuihoden and the others wait for their city');
     });
 

@@ -21266,7 +21266,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "DonTakoteOsaka"
+       "value": "DonTakoteOsaka_15_16"
       },
       {
        "name": "targetX",
@@ -21969,7 +21969,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "KonbiniOsaka1"
+       "value": "KonbiniOsaka_12_32"
       },
       {
        "name": "targetX",
