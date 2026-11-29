@@ -78,6 +78,21 @@ under the car lists the line in the inspector (its district's own cells, stops a
 shuttle that a bump boards it). A standing shuttle is solid in the game but not in the model, so its cells still
 read as walkable.
 
+On a phone (a screen up to 800px wide or 500px tall, so on its side too: `PHONE` in `studio.js` and the same
+media query in `index.html`) the map is the screen. One finger pans, two fingers pinch to zoom about the point
+between them, a tap inspects a cell; the page behind does not scroll, bounce or zoom. The header is the date
+and its two buttons and one more button that opens the side panel, which holds the date scrubber, the "as"
+picker, the layers and Stitched (moved there from the header by `arrange`), then Problems and Rooms. The panel
+is not laid over the map: open, it takes the lower half of the screen upright and a column beside the map on
+its side, and the map keeps the rest. A tap on a cell opens it with the cell's details first, and brings the
+cell back into view if the panel covered it; choosing a room or a problem shuts it and takes the map there; a
+tap on empty ground shuts it. Edit is not offered. The gesture arithmetic is `WorldModel.zoomAt` and
+`WorldModel.pinch`, with the zoom's limits `ZOOM_MIN` / `ZOOM_MAX` (a view that starts further out than
+`ZOOM_MIN`, the whole world fitted to a phone, is left there rather than pulled in).
+
+Room names never lie over each other, on any screen: the largest rooms are named first and a name that would
+cover one already drawn is left out until the map is zoomed in far enough for both (`WorldModel.tagsShown`).
+
 It has no logic of its own: `tools/world-model.js` (rooms, collision, NPC dates, interactions, the
 problem survey) is shared with `tools/play.js`, so the page and the terminal tool always agree.
 

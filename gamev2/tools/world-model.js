@@ -444,6 +444,39 @@ class WorldModel {
         return cells.length ? cells[at <= 0 ? cells.length - 1 : at - 1] : null;
     }
 
+    // The Studio's view is { x, y, z }: the world cell at the stage's top-left corner and the pixels a
+    // cell takes. zoomAt sets the zoom to `z` (held between ZOOM_MIN and ZOOM_MAX) keeping the world
+    // point under the stage pixel (mx, my) where it is: the mouse wheel, and each step of a pinch. A
+    // view already further out than ZOOM_MIN (the whole world fitted on a phone) is not pulled in by
+    // zooming out: it stays as far out as it is.
+    static zoomAt(view, mx, my, z) {
+        z = Math.max(Math.min(WorldModel.ZOOM_MIN, view.z), Math.min(WorldModel.ZOOM_MAX, z));
+        return { x: view.x + mx / view.z - mx / z, y: view.y + my / view.z - my / z, z };
+    }
+
+    // Two fingers that were at `from` ([[x, y], [x, y]], stage pixels) when the view was `view` and are
+    // now at `to`: the view zoomed by how far they spread and moved so that the world point that was
+    // midway between them is midway between them still. Fingers that only slide together pan it.
+    static pinch(view, from, to) {
+        const mid = (p) => [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2];
+        const gap = (p) => Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]);
+        const [ax, ay] = mid(from), [bx, by] = mid(to);
+        const zoomed = WorldModel.zoomAt(view, ax, ay, view.z * gap(to) / (gap(from) || 1));
+        return { x: zoomed.x - (bx - ax) / zoomed.z, y: zoomed.y - (by - ay) / zoomed.z, z: zoomed.z };
+    }
+
+    // Which of the name tags ({ x, y, w, h } on screen, the most important first) are drawn: each one
+    // that does not lie over a tag already kept, so zoomed out the big rooms keep their names and the
+    // small ones show theirs as they come apart.
+    static tagsShown(tags) {
+        const kept = [];
+        return tags.map((t) => {
+            const clear = kept.every((k) => t.x >= k.x + k.w || k.x >= t.x + t.w || t.y >= k.y + k.h || k.y >= t.y + t.h);
+            if (clear) kept.push(t);
+            return clear;
+        });
+    }
+
     /**
      * The streetcars of a runtime room: its districts' config `tramways` as src/AmbientTrams.js runs
      * them (none where that file is not loaded), in the room's cells. Each line also has `room` (the
@@ -892,5 +925,8 @@ class WorldModel {
         return out;
     }
 }
+
+WorldModel.ZOOM_MIN = 1.5;
+WorldModel.ZOOM_MAX = 64;
 
 if (typeof window !== 'undefined') window.WorldModel = WorldModel;

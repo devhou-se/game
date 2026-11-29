@@ -43,6 +43,52 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
         assert.ok(!('Nowhere' in at), 'a room with no town is not pulled anywhere');
     });
 
+    test('studio on a phone: a pinch zooms about the fingers, sliding them pans, and the zoom keeps its limits (#431)', () => {
+        const zoomAt = game('WorldModel.zoomAt'), pinch = game('WorldModel.pinch'), tagsShown = game('WorldModel.tagsShown');
+        const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
+        const view = { x: 10, y: 20, z: 8 };
+        const under = (v, px, py) => [v.x + px / v.z, v.y + py / v.z];
+        // the wheel: the world point under the pointer stays under it
+        const zoomed = zoomAt(view, 100, 60, 16);
+        assert.strictEqual(zoomed.z, 16);
+        near(under(zoomed, 100, 60)[0], under(view, 100, 60)[0]);
+        near(under(zoomed, 100, 60)[1], under(view, 100, 60)[1]);
+        assert.strictEqual(zoomAt(view, 0, 0, 1000).z, 64, 'no closer than ZOOM_MAX');
+        assert.strictEqual(zoomAt(view, 0, 0, 0.01).z, 1.5, 'no further than ZOOM_MIN');
+        // the whole world fitted on a phone is further out than ZOOM_MIN: zooming out leaves it there, zooming in works
+        const far = { x: 0, y: 0, z: 0.5 };
+        assert.strictEqual(zoomAt(far, 50, 50, 0.2).z, 0.5);
+        assert.strictEqual(zoomAt(far, 50, 50, 0.9).z, 0.9);
+        // two fingers spread to twice as far apart about the same middle: twice the zoom, the middle's world point kept
+        const from = [[100, 200], [200, 200]];
+        const out = pinch(view, from, [[50, 200], [250, 200]]);
+        assert.strictEqual(out.z, 16);
+        near(under(out, 150, 200)[0], under(view, 150, 200)[0]);
+        near(under(out, 150, 200)[1], under(view, 150, 200)[1]);
+        // slid together without spreading: a pan by exactly that much, no zoom
+        const slid = pinch(view, from, [[130, 160], [230, 160]]);
+        assert.strictEqual(slid.z, 8);
+        near(slid.x, view.x - 30 / 8);
+        near(slid.y, view.y + 40 / 8);
+        // spread and moved at once: the point that was between the fingers is between them still
+        const both = pinch(view, from, [[60, 300], [360, 300]]);
+        assert.strictEqual(both.z, 24);
+        near(under(both, 210, 300)[0], under(view, 150, 200)[0]);
+        near(under(both, 210, 300)[1], under(view, 150, 200)[1]);
+        // fingers on the same spot do not divide by nothing
+        assert.ok(Number.isFinite(pinch(view, [[5, 5], [5, 5]], [[0, 5], [10, 5]]).z));
+        // name tags: the first of two that overlap is kept, one that only touches is not an overlap
+        const tags = [{ x: 0, y: 0, w: 50, h: 20 }, { x: 40, y: 10, w: 50, h: 20 }, { x: 50, y: 0, w: 30, h: 10 }, { x: 0, y: 20, w: 50, h: 20 }];
+        assert.deepStrictEqual(tagsShown(tags), [true, false, true, true]);
+        assert.deepStrictEqual(tagsShown([]), []);
+        // the page and the script agree on what a phone is, and the page does not scroll or zoom under the map
+        const html = fs.readFileSync(path.join(GV2, 'studio', 'index.html'), 'utf8'), js = fs.readFileSync(path.join(GV2, 'studio', 'studio.js'), 'utf8');
+        const query = /const PHONE = matchMedia\('([^']+)'\)/.exec(js)[1];
+        assert.ok(html.includes(`@media ${query} {`), 'index.html has no media query for studio.js PHONE');
+        assert.ok(/#stage \{[^}]*touch-action: none/.test(html) && /viewport-fit=cover/.test(html) && /user-scalable=no/.test(html));
+        assert.ok(!/1\.5, Math\.min\(64/.test(js), 'the wheel has its own zoom limits again');
+    });
+
     test('studio: a second click on the selected cell picks the district underneath', () => {
         const stackPick = game('WorldModel.stackPick');
         const palace = { room: 'Palace', x: 38, y: 21 }, park = { room: 'Park', x: 38, y: 3 };

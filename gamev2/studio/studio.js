@@ -10,6 +10,8 @@ const $ = (id) => document.getElementById(id);
 const canvas = $('view');
 const ctx = canvas.getContext('2d');
 const stage = $('stage');
+// a phone, upright or on its side: the layout of index.html's media query
+const PHONE = matchMedia('(max-width: 800px), (max-height: 500px)');
 
 const S = {
     model: null, images: {}, rooms: {}, order: [], dates: [], dateIndex: 0,
@@ -855,19 +857,27 @@ function draw() {
     }
 
     ctx.font = `bold ${Math.max(13, Math.min(20, z * 2.2))}px Pixel, monospace`;
-    const tag = (name, cx, cy) => {
+    const tags = [];
+    const tag = (name, cx, cy, area) => {
         const w = ctx.measureText(name).width, h = parseInt(ctx.font.slice(5), 10) + 6;
-        ctx.fillStyle = COLOR.ink;
-        ctx.fillRect(sx(cx), sy(cy), w + 12, h);
-        ctx.fillStyle = COLOR.paper;
-        ctx.fillText(name, sx(cx) + 6, sy(cy) + h - 6);
+        tags.push({ name, x: sx(cx), y: sy(cy), w: w + 12, h, area });
     };
     for (const k of shown) {
         const r = S.rooms[k];
         // a city is named by its districts, each at its own corner
-        if (r.members) for (const mem of r.members) tag(mem.key, r.x + mem.x, r.y + mem.y);
-        else tag(k, r.x, r.y);
+        if (r.members) for (const mem of r.members) tag(mem.key, r.x + mem.x, r.y + mem.y, mem.w * mem.h);
+        else tag(k, r.x, r.y, r.w * r.h);
     }
+    // the biggest rooms keep their names where tags would lie over each other
+    tags.sort((a, b) => b.area - a.area);
+    WorldModel.tagsShown(tags).forEach((on, i) => {
+        if (!on) return;
+        const t = tags[i];
+        ctx.fillStyle = COLOR.ink;
+        ctx.fillRect(t.x, t.y, t.w, t.h);
+        ctx.fillStyle = COLOR.paper;
+        ctx.fillText(t.name, t.x + 6, t.y + t.h - 6);
+    });
 
     ctx.strokeStyle = COLOR.torii;
     ctx.lineWidth = 3;
@@ -1103,6 +1113,7 @@ function inspect() {
 function select(room, x, y, pan) {
     S.selected = { room, x, y };
     S.active = 0;
+    if (PHONE.matches) panel(!pan);
     if (pan) {
         const r = S.rooms[room];
         S.view.z = Math.max(S.view.z, 14);
@@ -1110,7 +1121,39 @@ function select(room, x, y, pan) {
         S.view.y = r.y + y + 0.5 - stage.clientHeight / 2 / S.view.z;
     }
     inspect();
+    if (PHONE.matches && !pan) reveal();
     draw();
+}
+
+// On a phone the side panel takes its place from the map, so it is open or shut: shut, the map is
+// the screen; open, the map keeps the rest. The header's controls move into it (arrange).
+function panel(open) {
+    if (document.body.classList.contains('open') === open) return;
+    document.body.classList.toggle('open', open);
+    $('menu').setAttribute('aria-pressed', open);
+    if (open) document.querySelector('aside').scrollTop = 0;
+    resize();
+}
+
+function arrange() {
+    const phone = PHONE.matches;
+    $('controls').hidden = !phone;
+    if (phone) $('controls').append($('scrub'), $('more'));
+    else {
+        $('dates').append($('scrub'));
+        $('source').before($('more'));
+        panel(false);
+    }
+    resize();
+}
+
+// The selected cell is brought back onto the map when the panel opening has covered it.
+function reveal() {
+    const r = S.rooms[S.selected.room], z = S.view.z;
+    const px = (r.x + S.selected.x + 0.5 - S.view.x) * z, py = (r.y + S.selected.y + 0.5 - S.view.y) * z;
+    if (px >= z && px <= stage.clientWidth - z && py >= z && py <= stage.clientHeight - z) return;
+    S.view.x = r.x + S.selected.x + 0.5 - stage.clientWidth / 2 / z;
+    S.view.y = r.y + S.selected.y + 0.5 - stage.clientHeight / 2 / z;
 }
 
 function focusRoom(k) {
@@ -1119,6 +1162,7 @@ function focusRoom(k) {
 }
 
 function focusRect(x, y, w, h) {
+    if (PHONE.matches) panel(false);
     S.view.z = Math.min(stage.clientWidth / (w + 4), stage.clientHeight / (h + 6));
     S.view.x = x + w / 2 - stage.clientWidth / 2 / S.view.z;
     S.view.y = y + h / 2 - stage.clientHeight / 2 / S.view.z;
@@ -1152,6 +1196,9 @@ function bind() {
     $('scrub').oninput = (e) => { S.dateIndex = Number(e.target.value); refresh(); };
     $('as').onchange = (e) => { S.model.as = e.target.value; refresh(); };
     window.addEventListener('resize', resize);
+    $('menu').onclick = () => panel(!document.body.classList.contains('open'));
+    PHONE.addEventListener('change', arrange);
+    arrange();
 
     $('edit').onclick = startEdit;
     $('search').oninput = library;
@@ -1174,8 +1221,27 @@ function bind() {
     };
 
     let drag = null;
+    // two fingers down pinch: the view follows them from where it was when the second one landed
+    const touches = new Map();
+    let pinch = null;
+    const spot = (e) => { const box = stage.getBoundingClientRect(); return [e.clientX - box.left, e.clientY - box.top]; };
+    const lift = (e) => {
+        if (!touches.delete(e.pointerId) || !pinch) return false;
+        pinch = null;
+        return true;
+    };
+    stage.addEventListener('pointercancel', (e) => { lift(e); drag = null; stage.classList.remove('dragging'); });
     stage.addEventListener('pointerdown', (e) => {
         stage.setPointerCapture(e.pointerId);
+        if (e.pointerType === 'touch') {
+            touches.set(e.pointerId, spot(e));
+            if (touches.size === 2 && !S.paint && !S.moving) {
+                drag = null;
+                pinch = { view: { ...S.view }, from: [...touches.values()] };
+                return;
+            }
+            if (touches.size > 2) return;
+        }
         const c = at(e);
         const plain = S.edit && e.button === 0 && !e.shiftKey && !S.arm && !S.retarget;
         if (plain && c && S.tool === 'solid') {
@@ -1194,6 +1260,11 @@ function bind() {
         drag = { x: e.clientX, y: e.clientY, vx: S.view.x, vy: S.view.y, moved: false };
     });
     stage.addEventListener('pointermove', (e) => {
+        if (touches.has(e.pointerId)) touches.set(e.pointerId, spot(e));
+        if (pinch) {
+            if (touches.size === 2) Object.assign(S.view, WorldModel.pinch(pinch.view, pinch.from, [...touches.values()]));
+            return draw();
+        }
         const c = at(e);
         S.hover = c;
         if (S.paint) {
@@ -1219,6 +1290,8 @@ function bind() {
     });
     stage.addEventListener('pointerup', (e) => {
         stage.classList.remove('dragging');
+        // the finger left behind by a pinch does not tap, and does not drag until it is put down again
+        if (lift(e) || (e.pointerType === 'touch' && touches.size)) { drag = null; return; }
         if (S.paint) {
             const paint = S.paint;
             S.paint = null;
@@ -1253,16 +1326,13 @@ function bind() {
             else { const from = S.linkFrom; S.linkFrom = null; linkCells(from, c); }
             draw();
         } else if (c) select(c.room, c.x, c.y, false);
-        else { S.selected = null; inspect(); draw(); }
+        else { S.selected = null; if (PHONE.matches) panel(false); inspect(); draw(); }
     });
     stage.addEventListener('wheel', (e) => {
         e.preventDefault();
         const box = stage.getBoundingClientRect();
         const mx = e.clientX - box.left, my = e.clientY - box.top;
-        const wx = S.view.x + mx / S.view.z, wy = S.view.y + my / S.view.z;
-        S.view.z = Math.max(1.5, Math.min(64, S.view.z * Math.exp(-e.deltaY * 0.0015)));
-        S.view.x = wx - mx / S.view.z;
-        S.view.y = wy - my / S.view.z;
+        Object.assign(S.view, WorldModel.zoomAt(S.view, mx, my, S.view.z * Math.exp(-e.deltaY * 0.0015)));
         draw();
     }, { passive: false });
 }
