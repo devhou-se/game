@@ -354,7 +354,9 @@ above in the pack's tile, and held by the same test file. Kenrokuen's lanterns, 
 and path tiles (#386) are drawn the same way; the ground tiles and the bridge are flat, and `2a3151` at alpha 90
 is their only translucent colour. The station dome and bus stop, Teramachi's stair, gate and hall and the
 Chaya lane's nine tiles (#387) are drawn the same way: the gate and hall under hipped roofs seen from above,
-the dome's glass dark under a slanted glare; the stair and the lane tiles are flat.
+the dome's glass dark under a slanted glare; the stair and the lane tiles are flat. The samurai gate, the Nagamachi
+canal's two banks and Katamachi's andon post (#434) are drawn the same way: the gate under a hipped roof of
+the pack's kawara seen from above, the andon unlit, the banks flat ground tiles.
 
 Sendai's distillery-yard pieces in `tools/generate_sendai_town_art.py` (the still house, the cask rack, the red
 maple and Yamadera; #344, part of #339) are drawn in the look with `house_look` and `generate_sendai_art`'s
