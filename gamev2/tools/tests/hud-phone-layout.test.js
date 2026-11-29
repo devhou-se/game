@@ -239,7 +239,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         assert.deepStrictEqual(notHouses(bare[744]), stations.filter(n => n.length > 13).concat('Imperial Palace', NAMED, abroad, LONG_SHOPS).sort());
         // and its shogi parlour (#473): "Shogi parlour" (13) is as long as "Sapporo house", so the date at 667x375 only
         assert.ok(bare[744].has('Kanazawa Station') && !bare[744].has('Tokyo Station'));
-        assert.deepStrictEqual(notHouses(bare[715]), stations.concat('Shirakawa-go', 'Imperial Palace', 'Palace Shrine', 'Kasuga Taisha', NAMED, abroad, LONG_SHOPS, 'Shogi parlour · Osaka').sort());
+        assert.deepStrictEqual(notHouses(bare[715]), stations.concat('Shirakawa-go', 'Imperial Palace', 'Palace Shrine', 'Kasuga Taisha', NAMED, abroad, LONG_SHOPS, 'Shogi parlour · Osaka', 'Gyoza izakaya · Osaka').sort());
         // the three renamed districts and Park, on a lead-in day: Asakusa and Marunouchi count down on both phones
         assert.strictEqual(bar(744, 'Asakusa', '¥5,000', '2027-02-10'), 'Asakusa | devhouse 3 in 8 days | ¥5,000');
         assert.strictEqual(bar(715, 'Asakusa', '¥5,000', '2027-02-10'), 'Asakusa | devhouse 3 in 8d | ¥5,000');

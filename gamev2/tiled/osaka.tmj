@@ -10,7 +10,7 @@
  "tileheight": 64,
  "infinite": false,
  "nextlayerid": 12,
- "nextobjectid": 111,
+ "nextobjectid": 112,
  "properties": [
   {
    "name": "gv2room",
@@ -20747,7 +20747,7 @@
     38,
     38,
     38,
-    38,
+    0,
     38,
     38,
     38,
@@ -21895,7 +21895,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopOsaka6"
+       "value": "ShopOsaka7"
       },
       {
        "name": "targetX",
@@ -21932,7 +21932,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopOsaka7"
+       "value": "ShopOsaka8"
       },
       {
        "name": "targetX",
@@ -22006,7 +22006,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopOsaka5"
+       "value": "ShopOsaka6"
       },
       {
        "name": "targetX",
@@ -22101,6 +22101,43 @@
     },
     {
      "id": 110,
+     "name": "transporter",
+     "point": true,
+     "x": 992.0,
+     "y": 2400.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "ShopOsaka5"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 111,
      "name": "boundary",
      "x": 0,
      "y": 0,

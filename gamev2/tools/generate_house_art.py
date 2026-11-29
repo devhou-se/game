@@ -97,6 +97,16 @@ a colour of this file's sprites in SWAP, not in the constant.
     shogi-in-shelf_0_0          1x1  a low cabinet of folding boards and piece boxes, a chess clock on top
     (the two boards are one drawing, shogi_board, with a different game on each)
 
+  Shinsekai's gyoza izakaya, Osaka (issue #471), the same look; the kanji are PixelMplus12
+    gyoza-in-wall_0_0           1x1  a beam, pink-cream plaster, a rail and dark boards (solid)
+    gyoza-in-menu_0_0           3x1  on the wall: four menu strips between two red lanterns
+    gyoza-in-noren_0_0          2x1  on the wall: the way to the kitchen under a 餃子 noren
+    gyoza-in-grill_0_0          2x1  the small grill: a pan of gyoza frying, one under its lid
+    gyoza-in-shelf_0_0          3x1  the back shelf: bottles, flasks, plates, a stack of steamers
+    gyoza-in-counter-a_0_0      2x1  the counter's end: soy, vinegar, chili oil, chopsticks, saucers
+    gyoza-in-counter-b_0_0      3x1  the counter: two plates of gyoza, two beers, a saucer
+
+
 Deterministic and idempotent (no source image): rewrites the PNGs in
   the karaoke bar (issue #372): house_look.py's helpers and ink outline, sheet
   colours as drawn (nothing of it goes through SWAP)
@@ -2411,6 +2421,233 @@ def shogi_shelf():
     return im
 
 
+# ---- Shinsekai's gyoza izakaya (issue #471) ----
+# The house look again, as the crab shop's: ramp tones, the Izakaya's timber and the ink, rectangles, pixel
+# access and 1-bit PixelMplus12 (the strips' 餃子 炒飯 麦酒 枝豆, the noren's 餃子). Both counter lengths start
+# from one drawing, gyoza_counter, so they join edge to edge.
+GYOZA = ['..bgbgb..',
+         '.bpbpbpb.',
+         'ppppppppp',
+         'pppppppps',
+         '.sssssss.']
+GYOZA_S = ['.bgbg.',          # the same dumpling at a plate's or a pan's size
+           'pppppp',
+           '.ssss.']
+
+
+def _gyoza(rows=GYOZA):
+    return hl.pixmap(rows, {'b': _T('orange', 2), 'g': _T('gold', 1), 'p': _T('cream', 3), 's': _T('cream', 2)})
+
+
+def gyoza_wall():
+    """The front's ground floor under its plaster storey: a beam, pink-cream plaster, a rail, dark boards.
+    Tiles sideways and fills its cell."""
+    im = hl.canvas(32, 32)
+    W = TIMBER
+    for y, c in ((0, W[4]), (1, W[3]), (2, W[3]), (3, W[0])):
+        f(im, (0, y, 31, y), c)
+    f(im, (0, 4, 31, 12), PK[3])
+    f(im, (0, 4, 31, 4), CR[2])
+    f(im, (0, 12, 31, 12), CR[2])
+    for x, y in ((5, 7), (13, 9), (22, 6), (27, 10), (18, 11)):
+        dot(im, x, y, CR[2])
+    f(im, (0, 13, 31, 13), W[4])
+    f(im, (0, 14, 31, 14), W[2])
+    f(im, (0, 15, 31, 31), W[1])
+    for x in range(0, 32, 8):
+        f(im, (x, 15, x, 30), W[2])
+        f(im, (x + 7, 15, x + 7, 30), W[0])
+    f(im, (0, 31, 31, 31), W[0])
+    return im
+
+
+def gyoza_menu():
+    """3x1, hung on the wall: four paper strips of the menu on a rail between two red lanterns."""
+    im = hl.canvas(96, 32)
+    W = TIMBER
+    f(im, (8, 1, 87, 2), W[2])                  # the rail
+    f(im, (8, 1, 87, 1), W[4])
+    for i, (s, ink) in enumerate((('餃子', RD[1]), ('炒飯', NT[2]), ('麦酒', NT[2]), ('枝豆', NT[2]))):
+        x = 11 + 20 * i
+        f(im, (x, 3, x + 13, 30), CR[3])
+        f(im, (x + 13, 3, x + 13, 30), CR[2])
+        f(im, (x, 30, x + 13, 30), CR[2])
+        f(im, (x, 3, x + 12, 3), CR[1])          # in the rail's shadow
+        hl.text(im, x + 1, 5, s, ink, vertical=True)
+    omiyage_lantern(im, 0)
+    omiyage_lantern(im, 88)
+    hl.outline(im)
+    return im
+
+
+def gyoza_noren():
+    """2x1, hung on the wall: the way to the kitchen under a blue 餃子 noren."""
+    im = hl.canvas(64, 32)
+    hl.scanlines(im, (6, 2, 57, 31), _T('night', 2), _T('night', 3))          # the way through to the back
+    W = TIMBER
+    f(im, (4, 0, 59, 1), W[2]); f(im, (4, 0, 59, 0), W[4])
+    f(im, (4, 2, 5, 31), W[3]); f(im, (4, 2, 4, 31), W[4])
+    f(im, (58, 2, 59, 31), W[1]); f(im, (59, 2, 59, 31), W[0])
+    f(im, (2, 4, 61, 5), _T('gold', 1)); f(im, (2, 4, 61, 4), _T('gold', 2))   # the pole
+    f(im, (2, 6, 61, 6), _T('night', 1))
+    for x in (5, 19, 33, 47):
+        hl.shade(im, (x, 6, x + 12, 23), hl.material('blue', 1))
+        f(im, (x + 12, 6, x + 12, 23), _T('blue', 0))
+        f(im, (x, 6, x + 12, 6), _T('blue', 2))
+    hl.text(im, 20, 9, '餃', _T('cream', 3), _T('blue', 0))
+    hl.text(im, 34, 9, '子', _T('cream', 3), _T('blue', 0))
+    hl.stamp(im, _gyoza(), 6, 13)
+    hl.stamp(im, _gyoza(), 48, 13)
+    hl.outline(im)
+    return im
+
+
+def _pan(im, x, y):
+    """A round iron pan seen from the front, 22x9, its handle off the left: (x, y) its top left."""
+    hl.fill(im, (x + 2, y, x + 19, y + 8), _T('night', 2))
+    hl.fill(im, (x, y + 2, x + 21, y + 6), _T('night', 2))
+    hl.fill(im, (x + 3, y + 1, x + 18, y + 6), _T('steel', 0))
+    hl.fill(im, (x + 1, y + 3, x + 20, y + 5), _T('steel', 0))
+    hl.fill(im, (x + 3, y + 1, x + 18, y + 1), _T('steel', 1))
+    hl.fill(im, (x + 3, y + 8, x + 18, y + 8), _T('night', 1))
+
+
+def gyoza_grill():
+    """2x1: the small gyoza grill: a steel range, a pan of gyoza frying open on the left and one under its
+    lid on the right, blue flames under them, steam over the lid."""
+    im = hl.canvas(64, 32)
+    hl.fill(im, (1, 10, 62, 13), _T('steel', 4)); hl.fill(im, (1, 10, 62, 10), _T('steel', 5))
+    hl.fill(im, (1, 13, 62, 13), _T('steel', 3))
+    hl.shade(im, (1, 14, 62, 30), hl.material('steel', 2))
+    hl.fill(im, (1, 14, 62, 14), _T('steel', 1))
+    hl.fill(im, (62, 14, 62, 30), _T('steel', 1))
+    hl.fill(im, (6, 18, 57, 25), _T('night', 3)); hl.fill(im, (6, 18, 57, 18), _T('night', 2))   # the oven door
+    hl.fill(im, (8, 20, 55, 20), _T('steel', 4))
+    for x in (14, 46):                                              # the knobs
+        hl.fill(im, (x, 27, x + 3, 29), _T('steel', 5)); hl.fill(im, (x + 3, 28, x + 3, 29), _T('steel', 3))
+    for x0 in (8, 38):                                              # the flames, under each pan
+        for x in range(x0, x0 + 18, 2):
+            dot(im, x, 13, _T('blue', 4) if x % 4 else _T('blue', 3))
+    _pan(im, 5, 4)
+    s = _gyoza(GYOZA_S)
+    for x, y in ((8, 4), (14, 4), (20, 4), (8, 7), (14, 7), (20, 7)):
+        hl.stamp(im, s, x - 1, y)
+    _pan(im, 36, 4)
+    hl.fill(im, (39, 3, 54, 6), TIMBER[3]); hl.fill(im, (39, 3, 54, 3), TIMBER[4])   # the lid
+    hl.fill(im, (37, 6, 56, 7), TIMBER[2]); hl.fill(im, (37, 7, 56, 7), TIMBER[1])
+    hl.fill(im, (45, 2, 48, 2), TIMBER[0])
+    for x, y in ((41, 2), (42, 1), (51, 2), (52, 1)):              # steam off the lid
+        dot(im, x, y, _T('steel', 5) if y == 2 else _T('cream', 3))
+    hl.outline(im)
+    return im
+
+
+def gyoza_shelf():
+    """3x1: the back shelf: beer bottles and sake flasks on the top board, plates and bowls below, and a
+    stack of bamboo steamers on its right third."""
+    im = hl.canvas(96, 32)
+    W = TIMBER
+    f(im, (1, 1, 94, 30), W[0])                  # the back
+    for x0 in (1, 91):                           # the uprights
+        f(im, (x0, 1, x0 + 3, 30), W[3]); f(im, (x0, 1, x0, 30), W[5]); f(im, (x0 + 3, 1, x0 + 3, 30), W[1])
+    f(im, (1, 1, 94, 2), W[4]); f(im, (1, 1, 94, 1), W[5])          # the top
+    for y in (14, 27):                          # the boards
+        f(im, (5, y, 90, y + 2), W[4]); f(im, (5, y, 90, y), W[5]); f(im, (5, y + 2, 90, y + 2), W[2])
+        f(im, (5, y + 3, 90, y + 3), W[1])
+    f(im, (1, 29, 94, 30), W[2])
+    for i, x in enumerate(range(7, 60, 6)):     # bottles and flasks, on the top board
+        if i % 3 == 2:
+            f(im, (x + 1, 6, x + 2, 7), CR[3])
+            f(im, (x, 8, x + 3, 13), CR[3]); f(im, (x + 3, 8, x + 3, 13), CR[2])
+            f(im, (x, 10, x + 3, 10), BL[2])
+        else:
+            f(im, (x + 1, 4, x + 2, 7), OR[0])
+            f(im, (x, 8, x + 3, 13), OR[0]); f(im, (x, 8, x, 13), W[3])
+            f(im, (x, 10, x + 3, 11), CR[2])
+    for x in (7, 23, 39):                       # plates stacked, and a bowl on each
+        for y in (25, 23, 21):
+            f(im, (x, y, x + 10, y + 1), CR[3]); f(im, (x, y + 1, x + 10, y + 1), CR[2])
+        f(im, (x + 2, 18, x + 8, 20), RD[1]); f(im, (x + 3, 18, x + 7, 18), RD[2])
+    f(im, (55, 22, 62, 26), BL[2]); f(im, (55, 22, 62, 22), BL[3]); f(im, (56, 26, 61, 26), BL[1])   # a bowl
+    for y in (8, 14, 20):                       # the steamers, on the right third, over both boards
+        f(im, (67, y, 86, y + 5), GD[2])
+        f(im, (67, y + 1, 86, y + 1), GD[1]); f(im, (67, y + 5, 86, y + 5), GD[1])
+        f(im, (86, y, 86, y + 5), GD[0])
+    f(im, (69, 5, 84, 7), GD[1]); f(im, (69, 5, 84, 5), GD[2]); f(im, (75, 3, 78, 4), GD[0])   # the lid
+    f(im, (67, 26, 86, 26), GD[0])
+    hl.outline(im)
+    return im
+
+
+def gyoza_counter(w):
+    """The counter, `w` wide, drawn edge to edge so lengths join: a timber top, its shadow, a boarded
+    front with a seam every 8px (on x % 8 == 4, so no seam is an end column), a foot. What stands on it is
+    the caller's, within x 3..w-4."""
+    im = hl.canvas(w, 32)
+    W = TIMBER
+    f(im, (0, 8, w - 1, 17), W[4])
+    f(im, (0, 8, w - 1, 8), W[5])
+    f(im, (0, 17, w - 1, 17), W[3])
+    for x in range(6, w - 8, 13):
+        f(im, (x, 11 + x % 3, x + 4, 11 + x % 3), W[3])
+    f(im, (0, 18, w - 1, 18), W[1])
+    f(im, (0, 19, w - 1, 28), W[2])
+    f(im, (0, 19, w - 1, 19), W[3])
+    for x in range(4, w, 8):
+        f(im, (x, 20, x, 28), W[1])
+        f(im, (x + 1, 20, x + 1, 28), W[3])
+    f(im, (0, 29, w - 1, 30), W[0])
+    return im
+
+
+def gyoza_counter_a():
+    """2x1: the counter's end: a tray of soy, vinegar and chili oil, a pot of chopsticks, dipping saucers."""
+    im = gyoza_counter(64)
+    f(im, (6, 9, 27, 11), TIMBER[1]); f(im, (6, 9, 27, 9), TIMBER[2])          # the tray
+    f(im, (9, 1, 12, 2), RD[1])                                                # soy, its red cap
+    f(im, (8, 3, 13, 9), NT[2]); f(im, (8, 3, 8, 9), NT[4])
+    f(im, (16, 2, 17, 3), CR[1])                                               # vinegar
+    f(im, (15, 4, 18, 9), CR[3]); f(im, (18, 4, 18, 9), CR[2])
+    f(im, (21, 5, 26, 9), RD[1]); f(im, (21, 5, 26, 5), RD[2]); f(im, (22, 4, 25, 4), CR[2])   # chili oil
+    f(im, (33, 5, 40, 12), BL[2]); f(im, (33, 5, 33, 12), BL[3]); f(im, (40, 5, 40, 12), BL[1])   # the pot
+    for x in (34, 36, 38):
+        f(im, (x, 0, x, 4), TIMBER[5] if x % 4 else TIMBER[3])
+    for y in (12, 10, 8):                                                      # the saucers
+        f(im, (45, y, 56, y + 1), CR[3]); f(im, (45, y + 1, 56, y + 1), CR[2])
+    f(im, (47, 8, 54, 8), BL[2])
+    hl.outline(im)
+    return im
+
+
+def _plate(im, x):
+    """A white plate with a blue rim, five browned gyoza in a row on it: 28 wide from x."""
+    f(im, (x, 11, x + 27, 13), CR[3]); f(im, (x + 1, 14, x + 26, 14), CR[2])
+    f(im, (x, 11, x + 27, 11), BL[2])
+    s = _gyoza(GYOZA_S)
+    for i in range(5):
+        hl.stamp(im, s, x + 1 + 5 * i, 9)
+
+
+def _mug(im, x):
+    """A mug of beer, its handle on the right: 9 wide from x."""
+    f(im, (x, 3, x + 6, 12), GD[2]); f(im, (x + 1, 4, x + 1, 11), CR[2])
+    f(im, (x + 6, 3, x + 6, 12), GD[1])
+    f(im, (x, 1, x + 6, 3), CR[3]); f(im, (x + 1, 0, x + 5, 0), CR[3])
+    f(im, (x + 7, 5, x + 8, 5), ST[5]); f(im, (x + 8, 5, x + 8, 10), ST[5]); f(im, (x + 7, 10, x + 8, 10), ST[5])
+
+
+def gyoza_counter_b():
+    """3x1: the counter, on it two plates of gyoza, two mugs of beer and a dipping saucer."""
+    im = gyoza_counter(96)
+    _plate(im, 4)
+    _mug(im, 33)
+    f(im, (43, 11, 49, 12), CR[3]); f(im, (44, 10, 48, 10), NT[3]); f(im, (43, 12, 49, 12), CR[2])   # a saucer of soy
+    _mug(im, 51)
+    _plate(im, 62)
+    hl.outline(im)
+    return im
+
+
 SPRITES = {      # key: (builder, tileNames label)
     'home-tatami-green_w': (tatami('green', 'w'), 'home-tatami'),
     'home-tatami-green_e': (tatami('green', 'e'), 'home-tatami'),
@@ -2512,6 +2749,13 @@ SPRITES = {      # key: (builder, tileNames label)
     'shogi-in-board-b_0_0': (shogi_board('b'), 'shogi-in-board-b'),
     'shogi-in-desk_0_0': (shogi_desk, 'shogi-in-desk'),
     'shogi-in-shelf_0_0': (shogi_shelf, 'shogi-in-shelf'),
+    'gyoza-in-wall_0_0': (gyoza_wall, 'gyoza-in-wall'),
+    'gyoza-in-menu_0_0': (gyoza_menu, 'gyoza-in-menu'),
+    'gyoza-in-noren_0_0': (gyoza_noren, 'gyoza-in-noren'),
+    'gyoza-in-grill_0_0': (gyoza_grill, 'gyoza-in-grill'),
+    'gyoza-in-shelf_0_0': (gyoza_shelf, 'gyoza-in-shelf'),
+    'gyoza-in-counter-a_0_0': (gyoza_counter_a, 'gyoza-in-counter-a'),
+    'gyoza-in-counter-b_0_0': (gyoza_counter_b, 'gyoza-in-counter-b'),
 }
 
 

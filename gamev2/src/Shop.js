@@ -1038,6 +1038,9 @@ Shop.VENUES = {
     // Shinsekai's shogi parlour (ShopOsaka4, a Shop<Town><n> room's `shopMenu`, issue #473): tea over a long
     // game, off the catalogue, at the keeper's desk - no stamp, no fish bought
     shogi: { title: 'SHOGI PARLOUR', sells: i => ['green-tea', 'canned-coffee', 'onigiri'].includes(i.id) },
+    // Shinsekai's gyoza izakaya (a Shop<Town><n> room's `shopMenu`, issue #471): the izakaya's drinks and food
+    // over its counter - no stamp, no fish bought, nothing grilled
+    gyoza:     { title: 'GYOZA IZAKAYA', sells: i => i.where === 'izakaya' },
     // CoCo Ichibanya in Osaka (issue #376; tools/generate_coco.py, the room's `shopMenu`): its three curries,
     // eaten at the counter as the ramen is - no stamp
     curry:     { title: 'COCO ICHIBANYA', sells: i => i.where === 'curry' },

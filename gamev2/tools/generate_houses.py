@@ -68,7 +68,7 @@ lift on the back wall that is the only way in and out (OFFICE).
 A THIRD KIND, THE SHOP (issue #219, `--shops`): a shopfront in
 roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukino's
 karaoke bar, four in Asahikawa, Kyu-Karuizawa Ginza's three, Osaka's crab
-house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house and shogi parlour) gets a
+house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house and shogi parlour and gyoza izakaya) gets a
 door into a `Shop<Town><n>` room, by the same rules. THE SHOP FLOOR is
 one of a few layouts. SHOP, for most: a white back wall with posters, shelves
 against it, seven by five cells of floor, a counter with a till, a plant in
@@ -93,7 +93,9 @@ till) across the room open at the keeper's east end, crates by the door (the
 targets, the prizes, the rack and the crates say a line); SHOGI, Shinsekai's shogi parlour (issue #473), on
 tatami under a plaster-and-post wall hung with name tags and a framed 王将, three low boards with a home's
 cushion either side of each (`flat`: laid on the floor and walked over), the keeper's desk (the till) and a
-shelf of boards at the back, boards inside the door. The room is
+shelf of boards at the back, boards inside the door; IZAKAYA, Shinsekai's gyoza
+izakaya (issue #471), on the Izakaya's boards, a counter the width of the room
+with five stools at it and a grill, a shelf and a 餃子 noren behind it. The room is
 named by what the front sells (SHOP_TYPES: 'Souvenirs · Sapporo'), its shelves
 are that type's, and a bump on the counter opens the shop list of that type
 (`shopMenu`, a row of Shop.VENUES: a short list of things it sells, or the crab
@@ -296,6 +298,20 @@ CRAB = dict(wall='wwNnnww',
             door=3, ground=lambda c, r: 'crabshop-floor_0_0', back='crabshop-wall_0_0',
             kit={'N': ('crabshop-noren_0_0', 3), 'V': ('crabshop-tank_0_0', 2), 'K': ('crabshop-counter_0_0', 2),
                  'I': ('crabshop-ice_0_0', 2), 'X': ('crabshop-crates_0_0', 1)})
+# Shinsekai's gyoza izakaya (issue #471): the cook's side shut behind a counter the width of the room - the
+# gyoza grill, the back shelf under the menu strips, the way to the kitchen under the 餃子 noren - five stools
+# at the counter, and the customer's side open
+IZAKAYA = dict(wall='wwMmmNn',
+               floor=['GgSss__',
+                      'AaBbbAa',
+                      '.TTTTT.',
+                      '.......',
+                      '......X'],
+               door=3, back='gyoza-in-wall_0_0',
+               ground=lambda c, r: f"izakaya-in-floor-{'ab'[(c + r) % 2]}_0_0",
+               kit={'M': ('gyoza-in-menu_0_0', 3), 'N': ('gyoza-in-noren_0_0', 2), 'G': ('gyoza-in-grill_0_0', 2),
+                    'S': ('gyoza-in-shelf_0_0', 3), 'A': ('gyoza-in-counter-a_0_0', 2),
+                    'B': ('gyoza-in-counter-b_0_0', 3), 'X': ('osaka-beer-crates_0_0', 1)})
 # Osaka's okonomiyaki house (issue #472): the cook's side shut behind a counter the width of the room - a
 # dresser either side of the back range, under the sign, the copper hood and the menu plaques - an iron
 # teppan in the middle of the counter with three stools at it, and the customer's side open
@@ -339,7 +355,8 @@ SHOGI = dict(wall='NnnwFfw',
 # a layout key (the `interior` of the front's row in tools/shopfronts.py FRONTS) -> its layout. `generic` is
 # today's eight fronts on the plain SHOP floor only, never a new front (#448)
 SHOP_LAYOUTS = {'generic': SHOP, 'ramenya': RAMEN, 'omiyage': OMIYAGE, 'drugstore': DRUGSTORE, 'crab': CRAB,
-                'okonomiyaki': OKONOMIYAKI, 'shateki': GALLERY, 'shogi': SHOGI}
+                'okonomiyaki': OKONOMIYAKI, 'shateki': GALLERY, 'shogi': SHOGI,
+                'izakaya': IZAKAYA}
 # what a shopfront sells: the sprite family -> (room label, Shop.VENUES id, its shelves)
 SHOP_TYPES = {
     'tanukikoji-shop-souvenir': ('Souvenirs', 'omiyage', 'office-shelf-snacks_0_0'),    # its layout has no S
@@ -360,13 +377,15 @@ SHOP_TYPES = {
     'osaka-oni-kushikatsu': ('Kushikatsu', 'kushikatsu', 'office-shelf-drinks_0_0'),
     'osaka-tachinomi': ('Stand bar', 'standbar', 'office-shelf-drinks_0_0'),
     'osaka-dragon-ramen': ('Ramen', 'ramenya', 'office-shelf-drinks_0_0'),
+    'osaka-gyoza-izakaya': ('Gyoza izakaya', 'gyoza', 'office-shelf-drinks_0_0'),    # its layout has no S
     'osaka-okonomiyaki-front': ('Okonomiyaki', 'okonomiyaki', 'office-shelf-drinks_0_0'),    # its layout has no S (#472)
     # Osaka (issue #474): Shinsekai's shooting gallery
     'osaka-shooting-gallery': ('Shooting gallery', 'shateki', 'office-shelf-snacks_0_0'),    # its layout has no S
     'osaka-shogi-parlour': ('Shogi parlour', 'shogi', 'office-shelf-drinks_0_0'),    # its layout has no S (#473)
 }
 SHOP_FLAVOUR = ('office-counter2', 'izakaya-in-bar', 'omiyage-in-counter', 'drugstore-in-counter', 'crabshop-counter', 'crabshop-tank', 'crabshop-ice',
-                'okonomiyaki-in-counter', 'shateki-in-counter', 'shogi-in-desk', 'shogi-in-board', 'shogi-in-shelf')   # every till is reached from below
+                'okonomiyaki-in-counter', 'shateki-in-counter', 'shogi-in-desk', 'shogi-in-board', 'shogi-in-shelf',
+                'gyoza-in-counter')   # every till is reached from below
 # Susukino's karaoke bar (issue #372): a room of its own on the shop's floor (SW x SH, the same door column):
 #   wall:  Bbb the wall of bottles (3x2)   Ss the karaoke screen (2x2)   w padded wall
 #   floor: . free   Ccc the bar (3x1: tap, glasses, the till)   T a stool (a seat)   M the microphone stand   K a speaker

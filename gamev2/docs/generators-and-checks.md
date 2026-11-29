@@ -531,6 +531,9 @@ so they join with no ink between them); `tools/tests/osaka.test.js` holds the ni
 The shogi parlour of Shinsekai (issue #473) is drawn in the look by the section after the okonomiyaki house's
 (`shogi-in-*`: wall, name-tag board, the framed `王将` in PixelMplus12, the two boards, which are one drawing with a
 different game on each, the keeper's desk and the shelf); `tools/tests/shogi-parlour.test.js` holds the seven.
+Shinsekai's gyoza izakaya's seven `gyoza-in-*` sprites (issue #471: wall, menu strips, noren, grill, shelf and the
+counter's two lengths, both drawn from one `gyoza_counter` so they join) are `generate_house_art.py`'s too, held
+the same way by `tools/tests/gyoza-izakaya.test.js`.
 
 ## Asset Generation
 

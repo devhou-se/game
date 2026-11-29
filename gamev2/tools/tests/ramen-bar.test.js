@@ -1,4 +1,4 @@
-// The two ramen bars (issues #367 and #441): ShopAsahikawa4 and ShopOsaka7 are tools/generate_houses.py's RAMEN
+// The two ramen bars (issues #367 and #441): ShopAsahikawa4 and ShopOsaka8 are tools/generate_houses.py's RAMEN
 // layout, built by build_shop from the kit already in the game: the Izakaya's wall, bar, casks and stools, a home's
 // kitchen and fridge, Asahikawa's stock pots and the crab shop's tile. The bar is the till (Interactions.js' venue
 // rule, the room's shopMenu 'ramenya'), reached only from one of its six stools.
@@ -9,7 +9,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
     const named = (r, n) => Object.fromEntries(Object.entries(layer(r, n)).map(([xy, t]) => [xy, name(t)]));
     const plain = (v) => JSON.parse(JSON.stringify(v));
     const VOID = 'office-void-autotile_center';
-    const ROOMS = { ShopAsahikawa4: ['Ramen · Asahikawa', 'Asahikawa', [5, 13]], ShopOsaka7: ['Ramen · Osaka', 'Osaka', [45, 37]] };
+    const ROOMS = { ShopAsahikawa4: ['Ramen · Asahikawa', 'Asahikawa', [5, 13]], ShopOsaka8: ['Ramen · Osaka', 'Osaka', [45, 37]] };
 
     test('ramen bar: the two ramen shops are one bar - a kitchen behind the bar, six stools, one open row (#441)', () => {
         const coll = {};
@@ -42,7 +42,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
             assert.deepStrictEqual(r.shop, { host, door: [dx, dy], type: 'ramenya' });
             assert.deepStrictEqual(r.transporters, [{ gridX: 9, gridY: 10, hidden: true, targetRoom: host, targetX: dx, targetY: dy + 1 }]);
         }
-        assert.deepStrictEqual(cfg.rooms.ShopAsahikawa4.layers, cfg.rooms.ShopOsaka7.layers, 'the two bars are the same room');
+        assert.deepStrictEqual(cfg.rooms.ShopAsahikawa4.layers, cfg.rooms.ShopOsaka8.layers, 'the two bars are the same room');
     });
 
     test('ramen bar: the bar is the till, and reached only from a stool (#441)', () => {
