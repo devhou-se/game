@@ -218,11 +218,10 @@ b.stamp('lantern-red', 56, 30)
 # ---- THE RAMEN RIVER STREET: yatai along the promenade, facing the river. A
 #      hedge runs behind the row; between the stalls stand posts strung with
 #      paper lanterns (they glow at night - DayNight lights every `-lanterns`
-#      tile) ----------------------------------------------------------------------
+#      tile). Every stall is a ramen stall (issue #437) ----------------------------
 STALLS = [10, 14, 18, 22, 26, 34, 38, 42, 46, 50]
-KINDS = ('ramen', 'yakitori', 'oden')
-for i, x in enumerate(STALLS):
-    b.stamp(f'yatai-{KINDS[i % 3]}', x, YATAI_Y)
+for x in STALLS:
+    b.stamp('yatai-ramen', x, YATAI_Y)
 POSTS = [13, 17, 21, 25, 37, 41, 45, 49, 53]
 for x in POSTS:
     b.stamp('yatai-lanterns', x, YATAI_Y + 1)

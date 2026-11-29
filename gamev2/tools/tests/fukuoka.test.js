@@ -107,7 +107,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         const stalls = where(/^yatai-(ramen|yakitori|oden)_/);
         assert.ok(stalls.length >= 10, `night-market scale: ${stalls.length} stalls`);
         assert.strictEqual(new Set(stalls.map(([, y]) => y)).size, 1, 'one row');
-        assert.deepStrictEqual([...new Set(stalls.map(([, , k]) => k.split('_')[0]))].sort(), ['yatai-oden', 'yatai-ramen', 'yatai-yakitori']);
+        assert.deepStrictEqual([...new Set(stalls.map(([, , k]) => k.split('_')[0]))], ['yatai-ramen'], 'every stall is a ramen stall (#437)');
         const y0 = stalls[0][1], river = room.waterways[0];
         assert.ok(river.row - (y0 + 3) >= 2 && river.row - (y0 + 3) <= 4, 'the stalls stand a promenade back from the water');
         for (const [x, y, k] of stalls) {

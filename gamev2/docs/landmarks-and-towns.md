@@ -1024,12 +1024,13 @@ after the existing stations in `tools/generate_stations.py`); it sits detached, 
   see "Canal City's atrium") and **Kushida shrine** - a `shrine-red` hall with a
   Yamakasa float beside it - the machiya and a pagoda (east) -> **the ramen river street** -> the bridge ->
   Ohori Park's pond (south-west) and **Dazaifu Tenmangu** (south-east) -> the south lane.
-- **The ramen river street**: ten **yatai** (rows 34-36: `yatai-ramen|yakitori|oden`, 3x3, solid all over)
+- **The ramen river street**: ten ramen **yatai** (rows 34-36: `yatai-ramen`, 3x3, solid all over; issue #437)
   face a two-row promenade and the bank; a hedge runs behind the row and behind every gap in it, so the stalls
   are only ever seen from the front. Between them stand `yatai-lanterns` posts: the key holds `-lanterns`, so
-  `DayNight` lights them at night with the lanterns and lamp posts (no code change). A bump on a ramen yatai
+  `DayNight` lights them at night with the lanterns and lamp posts (no code change). A bump on any yatai
   opens YATAI (`Shop.VENUES.yatai`: Tonkotsu Ramen, eaten there; issue #367) and its middle stool, (x+1, 36),
-  is a seat to order from; the yakitori and oden carts sell nothing.
+  is a seat to order from. The `yatai-yakitori` and `yatai-oden` sprites are still drawn but placed nowhere,
+  and sell nothing.
 - **The Naka river** (rows 40-42, from the first column east of the waterline to the east edge of the map) is
   the room's one `waterways` entry, built exactly like Osaka's canal (`pond-autotile` edge-n / center / edge-s,
   parapet and shade tiles on the four-cell deck, `under` columns 29-32), so it carries the ambient boats and

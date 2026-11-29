@@ -4379,9 +4379,9 @@ def scenes(built, outdir):
     s.put('fukuoka-neon-bar_0_0', 0, 5); s.put('fukuoka-pub_0_0', 6, 5)
     s.put('fukuoka-nakasu-gate_0_0', 10, 6)
     s.put('fukuoka-motsunabe-shop_0_0', 20, 5)
-    for i, x in enumerate((1, 5, 14, 18)):
-        s.put(('yatai-ramen_0_0', 'yatai-yakitori_0_0', 'yatai-oden_0_0')[i % 3], x, 8)
-    s.put('yatai-ramen_0_0', 14, 5); s.put('yatai-oden_0_0', 17, 5)
+    for x in (1, 5, 14, 18):
+        s.put('yatai-ramen_0_0', x, 8)
+    s.put('yatai-ramen_0_0', 14, 5); s.put('yatai-ramen_0_0', 17, 5)
     for x in range(24):
         s.put('fukuoka-river-rail-lanterns_0_0' if x % 4 == 1 else 'fukuoka-river-rail_0_0', x, 10)
     for x, y in ((10, 7), (11, 9), (3, 9), (7, 9), (16, 9), (20, 9), (5, 6), (22, 6), (13, 6), (9, 9)):
