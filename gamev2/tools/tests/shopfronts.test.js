@@ -127,6 +127,31 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         assert.ok(doc.includes('tools/shopfronts.py') && doc.includes('FRONTS'), 'docs/generators-and-checks.md names the table');
     });
 
+    test('shopfronts: the Shinsekai gacha fronts and sign tower A say why they are shut, and the docs list Osaka (#476)', () => {
+        const out = python([
+            'out["rows"] = {k: v for k, v in sf.FRONTS.items() if k.startswith("osaka-")}',
+            'out["landmark"] = sf.LANDMARK',
+            'cfg = json.load(open("config.json"))',
+            'out["fronts"] = [dict(f, origin=list(f["origin"])) for f in sf.survey(cfg, sf.door_sprites()) if f["room"] == "Osaka"]',
+        ].join('\n'));
+        for (const key of ['osaka-gacha-row', 'osaka-gacha-single']) {
+            const reason = out.rows[key].shut;
+            assert.ok(reason && /pavement/.test(reason) && /no entrance/.test(reason), `${key}: ${reason}`);
+            assert.ok(!/#\d+/.test(reason), `${key} names no issue: ${reason}`);
+        }
+        assert.strictEqual(out.rows['osaka-sign-tower-a'].shut, 'a sign tower, not a shop (drawn, not placed)');
+        const doc = fs.readFileSync(path.join(GV2, 'docs', 'landmarks-and-towns.md'), 'utf8');
+        const list = doc.slice(doc.indexOf("**Osaka's shopfronts, entered or shut**"), doc.indexOf('**Adding a landmark**'));
+        assert.ok(list.length > 0, "docs/landmarks-and-towns.md has the list");
+        for (const f of out.fronts) {
+            const row = out.rows[f.family];
+            if (!row || !row.interior) continue;
+            assert.ok(f.leads.length === 1 && list.includes('`' + f.leads[0] + '`'), `${f.family}: the list names ${f.leads}`);
+        }
+        // landmarks have no door to audit: the survey table lists them, this list says so in prose
+        for (const key of Object.keys(out.rows)) if (out.rows[key].shut !== out.landmark) assert.ok(list.includes('`' + key + '`'), `the list names ${key}`);
+    });
+
     test('shopfronts: a landmark is a front like any other (#498)', () => {
         const out = python([
             'cfg = json.load(open("config.json"))',

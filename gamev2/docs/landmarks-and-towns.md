@@ -115,7 +115,7 @@ them over the player, see `occlusion.md`.)
   `ShopOsaka1`, the crab house (30,16) into `ShopOsaka2`, and in Shinsekai the kushikatsu counter (6,37), the
   shogi parlour (10,37), the gyoza izakaya (15,37), the retro arcade (34,37) into `Arcade · Osaka` (a room of its own: cabinets, crane
   machines and a prize counter, nothing sold), the shooting gallery (39,37), the tachinomi (41,37) and the dragon
-  ramen shop (45,37) into `ShopOsaka3..9`; sign tower A stays shut. No takoyaki stand (the wheel's box can spare no cell), and the
+  ramen shop (45,37) into `ShopOsaka3..9`; sign tower A and the gacha fronts stay shut (see "Osaka's shopfronts" below). No takoyaki stand (the wheel's box can spare no cell), and the
   sprinter billboard, sign tower B and the wheel mall are drawn but not placed. Two districts, split at rows
   28/29 where the paving changes: `dotonbori` (2,9)-(47,28), its label stand (31,18), and `shinsekai`
   (2,29)-(47,44), stand (20,40); the boat pier's label stands at (14,18) and the gate's at (20,29), in
@@ -132,6 +132,26 @@ them over the player, see `occlusion.md`.)
   the fences. `OsakaStation` is registered in `tools/generate_stations.py`
   (`STATIONS` / `TOWN_DOORS`) and so in config `stations`; in `devhouse.world` Osaka sits where
   `tools/kansai.py` puts it, with Himeji against its west edge and Nara against its east edge (see "Kansai").
+- **Osaka's shopfronts, entered or shut** (issue #476): the record is `tools/shopfronts.py` `FRONTS`, and
+  `python3 tools/shopfronts.py` (or `check_generators.py shopfronts`) lists every front as the world has it;
+  keep this list in step with it. Entered through an interior:
+  - the okonomiyaki front (`osaka-okonomiyaki-front`, 19,16), on the Dotonbori bank, into `ShopOsaka1`
+    (`okonomiyaki`, #472); the crab house (`osaka-crab-restaurant`, 30,16) into `ShopOsaka2` (`crab`); the
+    discount store (15,16) into `DonTakoteOsaka`;
+  - in Shinsekai: the Family Mart (12,32) into `KonbiniOsaka1`, the kushikatsu counter (`osaka-oni-kushikatsu`,
+    6,37) into `ShopOsaka3` (`generic`), the shogi parlour (`osaka-shogi-parlour`, 10,37) into `ShopOsaka4`
+    (`shogi`, #470), the gyoza izakaya (`osaka-gyoza-izakaya`, 15,37) into `ShopOsaka5` (`izakaya`, #471), the
+    retro arcade (`osaka-retro-arcade`, 34,37) into `ShopOsaka6` (`arcade`, #473), the shooting gallery
+    (`osaka-shooting-gallery`, 39,37) into `ShopOsaka7` (`shateki`, #474), the tachinomi (`osaka-tachinomi`,
+    41,37) into `ShopOsaka8` (`generic`) and the dragon ramen shop (`osaka-dragon-ramen`, 45,37) into
+    `ShopOsaka9` (`ramenya`).
+
+  Shut, and why:
+  - the two gacha fronts, `osaka-gacha-row` (12,36) and `osaka-gacha-single` (36,36): capsule machines standing
+    on the pavement, with no entrance (no door is drawn, so the audit lists them as `no door drawn`);
+  - sign tower A (`osaka-sign-tower-a`): a sign tower, not a shop, and drawn but not placed (`stands nowhere`);
+  - the landmarks, Tsutenkaku and the Shinsekai gate (and the boat pier and the wheel on the bank): looked at,
+    not entered; they draw no door, so they are not fronts and the audit does not list them.
 - **Adding a landmark**: put a cell-aligned PNG in `assets/sprites/` (register `spriteMetadata` with
   `anchorX = 32/width`, `anchorY = 32/height`, plus `tileNames`), add a prefab spec to
   `tools/make_prefabs.py` (colliders = the base cells only), stamp it from the room generator, and add it to
