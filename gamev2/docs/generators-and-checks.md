@@ -11,7 +11,7 @@ committed world: it runs each one in a scratch copy and fails, naming the rooms 
 would change (issue #107, see "Generated rooms stay regenerable"). It also re-seeds every room with
 `config_to_tiled.py` and fails if a committed `tiled/*.tmj` would change (a config edit whose map was not
 re-seeded), and runs the art / prefab tools (`make_prefabs`, `generate_hokkaido`, `_sendai_art`, `_fukuoka_art`, `_hokuriku_art`, `_sapporo_art`, `_sanfranbourne_art`, `_tsutenkaku`, `_tokyo_art`,
-`_discount_art`, `_cooler_art`, `_office_art`, `_konbini_art`, `_seven_eleven_art`, `_station_art`, `_house_art`, `_shrine_art`, `make_snow_tiles`, `make_road_tiles`, `make_bridge_tiles`, `generate_ads`, `generate_cast`, the
+`_discount_art`, `_cooler_art`, `_office_art`, `_konbini_art`, `_seven_eleven_art`, `_station_art`, `_house_art`, `_ramen_bar_art`, `_shrine_art`, `make_snow_tiles`, `make_road_tiles`, `make_bridge_tiles`, `generate_ads`, `generate_cast`, the
 `extract_*.py` scripts, `extract_station` among them) and fails if `assets/sprites`, `assets/ads`, `assets/map`, `tiled/prefabs` or `config.json` would
 change (issues #186, #193). Last it runs `make_worldmap.py --pil` and fails if `assets/map/world-map.png` or
 `world-map.json` would change (issue #270, see "The world map"). Run it after any edit to a
@@ -625,6 +625,15 @@ PixelMplus12, dark glass with a slanted glare either side of the doors on the mi
 seven `coco-in-*` pieces of its room (two cream floor tiles, the back wall plain, with the menu and with the
 kitchen pass, the counter, the table). Rectangles and points only, sheet colours only (`coco.test.js` holds
 them), gold only as the dim lamp `c6a663` / `e3c587`; it registers the eight sprites. Needs Pillow.
+
+`tools/generate_ramen_bar_art.py [--sheet out.png]` draws the ramen bars' own kit (issue #443), the five
+`ramenya-in-*` pieces `generate_houses.py`'s `RAMEN` layout furnishes `ShopAsahikawa5` and `ShopOsaka9` with, in
+the house look with the Izakaya's timber: `ramenya-in-range` (4x2: a fryer, the noodle boiler, two stock pots and
+their steam, which alone is not inked), `ramenya-in-prep` (2x2, the prep table), `ramenya-in-wall-noren` (3x2, a
+length of the Izakaya's wall with the kitchen pass under a red ラーメン noren), `ramenya-in-counter` (6x1, bowls of
+ramen on it; the till) and `ramenya-in-stool` (1x1, a seat facing the counter). The noren piece is drawn on
+`generate_izakaya_art.bay`, so a change to the Izakaya's wall shows as `DRIFT generate_ramen_bar_art.py`: re-run it.
+It registers the five sprites; `ramen-bar.test.js` holds them to the look. Needs Pillow.
 
 `tools/generate_seven_eleven_art.py [--preview out.png]` draws `seven-eleven_0_0`, the 7-Eleven on the
 street (issue #89): 3x4 cells, a one-storey store drawn in the manner of the GuttyKreum city pack - the flat

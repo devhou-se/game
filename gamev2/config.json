@@ -137704,26 +137704,22 @@
           "collision": false,
           "name": "Collidables",
           "tiles": {
-            "10,3": 1062,
-            "10,4": 489,
-            "10,8": 369,
+            "10,4": 1266,
+            "10,8": 1268,
             "11,3": 1062,
-            "11,8": 369,
+            "11,8": 1268,
             "12,3": 1062,
             "12,4": 490,
             "12,6": 1069,
             "6,3": 1062,
-            "6,4": 489,
-            "6,7": 1066,
-            "6,8": 369,
+            "6,4": 1265,
+            "6,7": 1267,
+            "6,8": 1268,
             "7,3": 1062,
-            "7,8": 369,
-            "8,3": 1062,
-            "8,4": 1004,
-            "8,8": 369,
-            "9,3": 1062,
-            "9,4": 1004,
-            "9,8": 369
+            "7,8": 1268,
+            "8,3": 1264,
+            "8,8": 1268,
+            "9,8": 1268
           },
           "z": 5
         },
@@ -145465,26 +145461,22 @@
           "collision": false,
           "name": "Collidables",
           "tiles": {
-            "10,3": 1062,
-            "10,4": 489,
-            "10,8": 369,
+            "10,4": 1266,
+            "10,8": 1268,
             "11,3": 1062,
-            "11,8": 369,
+            "11,8": 1268,
             "12,3": 1062,
             "12,4": 490,
             "12,6": 1069,
             "6,3": 1062,
-            "6,4": 489,
-            "6,7": 1066,
-            "6,8": 369,
+            "6,4": 1265,
+            "6,7": 1267,
+            "6,8": 1268,
             "7,3": 1062,
-            "7,8": 369,
-            "8,3": 1062,
-            "8,4": 1004,
-            "8,8": 369,
-            "9,3": 1062,
-            "9,4": 1004,
-            "9,8": 369
+            "7,8": 1268,
+            "8,3": 1264,
+            "8,8": 1268,
+            "9,8": 1268
           },
           "z": 5
         },
@@ -169211,6 +169203,31 @@
         }
       ]
     },
+    "ramenya-in-counter_0_0": {
+      "anchorX": 0.0833,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramenya-in-prep_0_0": {
+      "anchorX": 0.25,
+      "anchorY": 0.25,
+      "frameCount": 1
+    },
+    "ramenya-in-range_0_0": {
+      "anchorX": 0.125,
+      "anchorY": 0.25,
+      "frameCount": 1
+    },
+    "ramenya-in-stool_0_0": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramenya-in-wall-noren_0_0": {
+      "anchorX": 0.1667,
+      "anchorY": 0.25,
+      "frameCount": 1
+    },
     "red-centre-roof_0_0": {
       "anchorX": 0.1667,
       "anchorY": 0.5,
@@ -172597,6 +172614,11 @@
     "ramen-narrow-front_0_0": "ramen-narrow-front",
     "ramen-shoyu-front_0_0": "ramen-shoyu-front",
     "ramen-stockpot_0_0": "ramen-stockpot",
+    "ramenya-in-counter_0_0": "ramenya-in-counter",
+    "ramenya-in-prep_0_0": "ramenya-in-prep",
+    "ramenya-in-range_0_0": "ramenya-in-range",
+    "ramenya-in-stool_0_0": "ramenya-in-stool",
+    "ramenya-in-wall-noren_0_0": "ramenya-in-wall-noren",
     "red-centre-roof_0_0": "red-centre-roof",
     "red-lanterns_3_1": "red-lanterns",
     "red-lanterns_4_1": "red-lanterns",
@@ -174280,7 +174302,12 @@
     "bookshop-in-shelf_0_0",
     "bookshop-in-table_0_0",
     "bookshop-in-counter_0_0",
-    "bookshop-in-pile_0_0"
+    "bookshop-in-pile_0_0",
+    "ramenya-in-wall-noren_0_0",
+    "ramenya-in-range_0_0",
+    "ramenya-in-prep_0_0",
+    "ramenya-in-counter_0_0",
+    "ramenya-in-stool_0_0"
   ],
   "trips": [
     {

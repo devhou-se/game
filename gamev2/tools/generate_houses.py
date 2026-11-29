@@ -74,9 +74,11 @@ door into a `Shop<Town><n>` room, by the same rules. THE SHOP FLOOR is
 one of a few layouts. SHOP, for most: a white back wall with posters, shelves
 against it, seven by five cells of floor, a counter with a till, a plant in
 each front corner and the mat below the middle. RAMEN, for a ramen shop
-(SHOP_LAYOUTS, issues #367 and #441), is a ramen bar: the Izakaya's wall, bar,
-casks and stools, a home's kitchen and fridge, Asahikawa's stock pots and the
-crab shop's tile, a bar reached only from a stool, so you order sitting down.
+(SHOP_LAYOUTS, issues #367, #441 and #443), is a ramen bar: the Izakaya's wall
+with the kitchen pass under its noren, the range and prep table, the counter
+and stools of generate_ramen_bar_art.py, a home's fridge, the Izakaya's casks
+and the crab shop's tile, a counter reached only from a stool, so you order
+sitting down.
 SHOP reuses the konbini's furniture. A layout may bring
 its own floor, wall and furniture (`ground`, `back`, `kit`, issue #371):
 OMIYAGE, Tanukikoji's souvenir shop, on boards under a plaster-and-timber
@@ -118,7 +120,8 @@ Which layout a front gets is its row in tools/shopfronts.py (FRONTS, issue #453)
 every other front stays shut; SHOP_LAYOUTS and SHOP_BUILDERS are keyed by that row's layout key.
 
 Art: tools/extract_house_interior.py (floorboards, a house plant) and
-tools/generate_house_art.py (everything else, the lobby's too). Run both first.
+tools/generate_house_art.py (everything else, the lobby's too; the ramen bars' kit is
+tools/generate_ramen_bar_art.py's). Run them first.
 
 Run from gamev2/:
     python3 tools/generate_houses.py Asahikawa [<Town> ...]   # build / rebuild those towns' houses
@@ -276,7 +279,8 @@ OFFICE_WALL = {'p': ('lobby-wall_0_0', 1)}
 # for one that changes along the wall (issue #478) (the wall is
 # as many rows deep as it is tall, and a wall of two rows or more is inside the boundary, issue #441); and `kit`,
 # a character -> (sprite, cells wide[, rows tall]) of its own pieces: on `wall` hung on the wall, on `floor` a
-# prop, or with rows a tall piece standing on this, its foot cell, its top over the rows above; and `flat`
+# prop, or with rows a tall piece standing on this, its foot cell, its top over the rows above; on `wall`, an
+# entry with rows is a length of the wall itself, as deep as it (issue #443); and `flat`
 # (issue #473), a character -> sprite laid on the floor and walked over (Over Floor: a cushion); and (issue #477)
 # `hung`, (sprite, column, row) of pieces hung from the ceiling (the sprite's top-left floor cell, on Tops,
 # nothing solid: a lamp), and `flags`, room flags on top of shopEnabled / shopMenu (lanternLight). A
@@ -290,17 +294,19 @@ SHOP = dict(wall='wpwwwpw',
                    '.......',
                    'P.....P'],
             door=3)
-# a ramen bar (issues #367 and #441): a kitchen behind a bar that can only be reached from a stool
-RAMEN = dict(wall='wwwwwww',          # two rows of the Izakaya's plaster-and-timber wall
-             floor=['KkOOKkR',     # the kitchen: sink and hob, two stock pots, sink and hob, a fridge
+# a ramen bar (issues #367, #441 and #443): a kitchen behind a counter that can only be reached from a stool
+RAMEN = dict(wall='wwNnnww',          # the Izakaya's wall, two rows; in the middle the kitchen pass under its noren
+             floor=['GgggMmR',     # the kitchen: the range (fryer, noodle boiler, stock pots), the prep table, a fridge
                     '_______',     # the cook's aisle: floor nobody walks
-                    'NnnnnnQ',     # the bar (the till), closed by a stack of sake casks
-                    'TTTTTT.',     # a stool at every place
+                    'KkkkkkQ',     # the counter (the till), closed by a stack of sake casks
+                    'UUUUUU.',     # a stool at every place
                     '.......'],    # the customers' side, open
              door=3, back='izakaya-in-wall_0_0',
              ground=lambda c, r: 'crabshop-floor_0_0' if r < 2 else f"izakaya-in-floor-{'ab'[(c + r) % 2]}_0_0",
-             kit={'K': ('home-kitchen_0_0', 2, 2), 'O': ('ramen-stockpot_0_0', 1, 2), 'R': ('home-fridge_0_0', 1, 2),
-                  'N': ('izakaya-in-bar_0_0', 6), 'Q': ('izakaya-in-casks_0_0', 1, 2)})
+             kit={'N': ('ramenya-in-wall-noren_0_0', 3, 2), 'G': ('ramenya-in-range_0_0', 4, 2),
+                  'M': ('ramenya-in-prep_0_0', 2, 2), 'R': ('home-fridge_0_0', 1, 2),
+                  'K': ('ramenya-in-counter_0_0', 6), 'Q': ('izakaya-in-casks_0_0', 1, 2),
+                  'U': ('ramenya-in-stool_0_0', 1)})
 # Tanukikoji's souvenir shop (issue #371): racks of boxed sweets, the counter, crates and gift boxes on boards
 OMIYAGE = dict(wall='wwNnnww',
                floor=['Rr...Rr',
@@ -451,7 +457,7 @@ SHOP_TYPES = {
     'kanazawa-chaya-a': ('Teahouse', 'teahouse', 'office-shelf-drinks_0_0'),
     'kanazawa-chaya-b': ('Teahouse', 'teahouse', 'office-shelf-drinks_0_0'),
 }
-SHOP_FLAVOUR = ('office-counter2', 'izakaya-in-bar', 'omiyage-in-counter', 'drugstore-in-counter', 'crabshop-counter', 'crabshop-tank', 'crabshop-ice',
+SHOP_FLAVOUR = ('office-counter2', 'ramenya-in-counter', 'omiyage-in-counter', 'drugstore-in-counter', 'crabshop-counter', 'crabshop-tank', 'crabshop-ice',
                 'okonomiyaki-in-counter', 'shateki-in-counter', 'shogi-in-desk', 'shogi-in-board', 'shogi-in-shelf',
                 'gyoza-in-counter', 'whisky-in-counter',
                 'bookshop-in-counter', 'bookshop-in-table', 'bookshop-in-shelf')   # every till is reached from below
@@ -671,11 +677,18 @@ def build_shop(name, host, front, family):
     posters = ['office-poster-menu_0_0', 'office-poster-photo_0_0']
     back = layout.get('back', 'office-wall-white_0_0')
     depth = 1 if callable(back) else rg.sprite_cells(back)[1]    # one row of it, as a konbini's, unless its tile is taller
-    it.back_wall([(c, back(c) if callable(back) else back, 1) for c in range(SW)], depth, view=depth > 1)
+    pieces, c = [], 0                 # west to east: the wall's tile, or a kit piece with rows in place of it
+    while c < SW:
+        piece = kit.get(layout['wall'][c], ())
+        key, w = piece[:2] if len(piece) == 3 else (back(c) if callable(back) else back, 1)
+        assert len(piece) < 3 or piece[2] == depth, f'{key} is not as deep as the wall'
+        pieces.append((c, key, w))
+        c += w
+    it.back_wall(pieces, depth, view=depth > 1)
     for c, ch in enumerate(layout['wall']):
         if ch == 'p':
             it.put('Other', c, -1, posters.pop(0))
-        elif ch in kit:
+        elif ch in kit and len(kit[ch]) == 2:
             it.put('Other', c, -1, kit[ch][0])
     for r, row in enumerate(layout['floor']):
         assert len(row) == SW, row
@@ -800,7 +813,7 @@ SHOP_BUILDERS = {'bar': build_bar, 'arcade': build_arcade, 'chaya-bengara': buil
 
 
 # the stools a till is ordered from (src/utils/Seats.js): a counter behind one is bumped from it
-STOOLS = ('izakaya-stool', 'whisky-in-stool')
+STOOLS = ('izakaya-stool', 'whisky-in-stool', 'ramenya-in-stool')
 
 
 def check_interior(name, it, flavour=FLAVOUR, wide=('home-kotatsu', 'home-irori')):

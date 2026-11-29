@@ -41,7 +41,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         ShopOsaka5: ['osaka-gyoza-izakaya', 15, 37, 'Gyoza izakaya · Osaka', 'gyoza', 'gyoza-in-counter-b_0_0'],
         ShopOsaka7: ['osaka-shooting-gallery', 39, 37, 'Shooting gallery · Osaka', 'shateki', 'shateki-in-counter_0_0'],
         ShopOsaka8: ['osaka-tachinomi', 41, 37, 'Stand bar · Osaka', 'standbar', 'office-counter2_0_0'],
-        ShopOsaka9: ['osaka-dragon-ramen', 45, 37, 'Ramen · Osaka', 'ramenya', 'izakaya-in-bar_0_0'],
+        ShopOsaka9: ['osaka-dragon-ramen', 45, 37, 'Ramen · Osaka', 'ramenya', 'ramenya-in-counter_0_0'],
     };
     // and the fifth you walk into, Shinsekai's retro arcade (#470), which sells nothing: its room found by its marker
     const ARCADE = ['osaka-retro-arcade', 34, 37];
@@ -165,7 +165,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.ok(!venues.kushikatsu.buys && !venues.kushikatsu.grills, 'it buys no fish and grills none');
         // the ramen shop is the bar you sit at (#367, #441): six stools under it
         const r6 = cfg.rooms.ShopOsaka9, coll = (r6.layers.find((l) => l.name === 'Collidables') || {}).tiles || {};
-        const stools = Object.keys(coll).filter((xy) => name(coll[xy]) === 'izakaya-stool_0_0').sort();
+        const stools = Object.keys(coll).filter((xy) => name(coll[xy]) === 'ramenya-in-stool_0_0').sort();
         assert.deepStrictEqual(stools, ['10,8', '11,8', '6,8', '7,8', '8,8', '9,8']);
         // walking it: from the station's door front through the gate to each door, in and out, stitched and not
         for (const stitch of [true, false]) {

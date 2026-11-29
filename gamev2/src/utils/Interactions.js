@@ -28,7 +28,7 @@ const Interactions = {
         { kind: 'drinks', group: 'shop', pattern: /^(office-(shelf-drinks|shelf-glass|fridge|freezer)|konbini-coffee)/, footprint: true, room: 'konbini' },
         { kind: 'snacks', group: 'shop', pattern: /^(office-shelf-snacks|konbini-(chiller|gondola-(snacks|noodles|bread)))/, footprint: true, room: 'konbini' },
         { kind: 'venue', group: 'shop', pattern: /^(office-counter2|izakaya-in-bar|karaoke-in-bar|crabshop-counter|don-takote-till|shateki-in-counter)/, footprint: true, room: 'venue' },
-        { kind: 'venue', group: 'shop', pattern: /^(omiyage|drugstore|bookshop)-in-counter/, footprint: true, room: 'venue' },
+        { kind: 'venue', group: 'shop', pattern: /^(omiyage|drugstore|bookshop|ramenya)-in-counter/, footprint: true, room: 'venue' },   // and the ramen bars' counter, bumped from its stools (#443)
         // CoCo Ichibanya's counter in Osaka (tools/generate_coco.py, issue #376): bumped from its stools
         { kind: 'venue', group: 'shop', pattern: /^coco-in-counter/, footprint: true, room: 'venue' },
         // the Higashi Chaya teahouses of Kanazawa (issue #475, tools/generate_houses.py CHAYA): the low table

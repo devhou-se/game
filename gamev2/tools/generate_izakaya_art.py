@@ -147,6 +147,7 @@ BEAM, RAIL, FOOT = 6, 42, 62
 
 
 def bay(im, x0, w):
+    """A length of the back wall, w wide from x0. generate_ramen_bar_art.py draws its pass on it (a change here drifts that tool)."""
     x1 = x0 + w - 1
     fill(im, (x0, 0, x1, 0), INK)
     fill(im, (x0, 1, x1, BEAM), W[1])           # the beam

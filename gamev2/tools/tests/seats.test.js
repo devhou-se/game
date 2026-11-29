@@ -26,6 +26,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         // [sprite key, kind, the way you face on it (none: the way you came), whether a piece of it is drawn over you]
         const families = [
             ['izakaya-stool_0_0', 'stool', undefined, false],
+            ['ramenya-in-stool_0_0', 'stool', 'up', false],
             ['devhouse-stool_0_0', 'stool', undefined, false],
             ['devhouse-garden-seat_0_0', 'stool', undefined, false],
             ['devhouse-chair-n_0_0', 'chair', 'down', false],

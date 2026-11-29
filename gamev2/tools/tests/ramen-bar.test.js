@@ -1,6 +1,7 @@
-// The two ramen bars (issues #367 and #441): ShopAsahikawa5 and ShopOsaka9 are tools/generate_houses.py's RAMEN
-// layout, built by build_shop from the kit already in the game: the Izakaya's wall, bar, casks and stools, a home's
-// kitchen and fridge, Asahikawa's stock pots and the crab shop's tile. The bar is the till (Interactions.js' venue
+// The two ramen bars (issues #367, #441 and #443): ShopAsahikawa5 and ShopOsaka9 are tools/generate_houses.py's RAMEN
+// layout, built by build_shop. The kit is tools/generate_ramen_bar_art.py's (#443): the range, the prep table, the
+// kitchen pass under its noren (a length of the Izakaya's wall), the counter and the stools; with them a home's
+// fridge, the Izakaya's wall and casks and the crab shop's tile. The counter is the till (Interactions.js' venue
 // rule, the room's shopMenu 'ramenya'), reached only from one of its six stools.
 module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
     const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
@@ -13,10 +14,10 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
 
     test('ramen bar: the two ramen shops are one bar - a kitchen behind the bar, six stools, one open row (#441)', () => {
         const coll = {};
-        for (let x = 6; x <= 12; x++) coll[`${x},3`] = 'izakaya-in-wall_0_0';
-        Object.assign(coll, { '6,4': 'home-kitchen_0_0', '10,4': 'home-kitchen_0_0', '8,4': 'ramen-stockpot_0_0',
-            '9,4': 'ramen-stockpot_0_0', '12,4': 'home-fridge_0_0', '12,6': 'izakaya-in-casks_0_0', '6,7': 'izakaya-in-bar_0_0' });
-        for (let x = 6; x <= 11; x++) coll[`${x},8`] = 'izakaya-stool_0_0';
+        for (const x of [6, 7, 11, 12]) coll[`${x},3`] = 'izakaya-in-wall_0_0';
+        Object.assign(coll, { '8,3': 'ramenya-in-wall-noren_0_0', '6,4': 'ramenya-in-range_0_0', '10,4': 'ramenya-in-prep_0_0',
+            '12,4': 'home-fridge_0_0', '12,6': 'izakaya-in-casks_0_0', '6,7': 'ramenya-in-counter_0_0' });
+        for (let x = 6; x <= 11; x++) coll[`${x},8`] = 'ramenya-in-stool_0_0';
         const solid = [];
         for (let y = 3; y <= 7; y++) for (let x = 6; x <= 12; x++) solid.push(`${x},${y}`);
         for (let x = 6; x <= 11; x++) solid.push(`${x},8`);
@@ -46,18 +47,19 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
         assert.deepStrictEqual(cfg.rooms[asahikawa].layers, cfg.rooms[osaka].layers, 'the two bars are the same room');
     });
 
-    test('ramen bar: the bar is the till, and reached only from a stool (#441)', () => {
+    test('ramen bar: the counter is the till, and reached only from a stool facing it (#441, #443)', () => {
         if (game('typeof Interactions') === 'undefined') load('utils/Interactions.js');
         const I = game('Interactions'), venues = game('Shop.VENUES'), S = game('Seats');
         for (const key of Object.keys(ROOMS)) {
             const r = cfg.rooms[key], solid = (x, y) => `${x},${y}` in layer(r, 'Colliders');
-            assert.deepStrictEqual(plain(I.match('izakaya-in-bar_0_0', r, venues)), { kind: 'ramenya', group: 'shop', footprint: true }, key);
+            assert.deepStrictEqual(plain(I.match('ramenya-in-counter_0_0', r, venues)), { kind: 'ramenya', group: 'shop', footprint: true }, key);
             const placed = new Set(r.layers.filter((l) => l.name !== 'Colliders').flatMap((l) => Object.values(l.tiles).map(name)));
-            for (const k of placed) if (k !== 'izakaya-in-bar_0_0') assert.strictEqual(I.match(k, r, venues), null, `${key}: ${k}`);
-            assert.strictEqual(S.match('izakaya-stool_0_0').kind, 'stool');
+            for (const k of placed) if (k !== 'ramenya-in-counter_0_0') assert.strictEqual(I.match(k, r, venues), null, `${key}: ${k}`);
+            const seat = S.match('ramenya-in-stool_0_0');
+            assert.deepStrictEqual(plain([seat.kind, seat.pose.face, seat.pose.dy]), ['stool', 'up', -10], 'the stool faces the bar');
             for (let x = 6; x <= 11; x++) {
                 assert.ok(solid(x, 7), `${key}: the bar at ${x},7`);
-                assert.strictEqual(named(r, 'Collidables')[`${x},8`], 'izakaya-stool_0_0', `${key}: a stool at ${x},8`);
+                assert.strictEqual(named(r, 'Collidables')[`${x},8`], 'ramenya-in-stool_0_0', `${key}: a stool at ${x},8`);
                 assert.ok(solid(x, 8) && !solid(x, 9), `${key}: a seat at ${x},8, free floor behind it`);
             }
             // nothing beside the bar or the kitchen is free floor: the casks close its east end, the aisle is shut
@@ -90,10 +92,64 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
         }
         for (const host of ['Asahikawa', 'Osaka']) assert.deepStrictEqual(plain(world.lint(host).errors), {}, `${host}: lint`);
     });
+
+    test('ramen bar: the kit is drawn in the house look: doubled pixels, sheet colours, a small palette, inked silhouettes (#443)', () => {
+        const png = require(path.join(GV2, 'tools', 'png'));
+        const hex = (d, i) => [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
+        const sheets = new Set();
+        const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+            const p = path.join(dir, e.name);
+            if (e.isDirectory()) walk(p);
+            else if (e.name.endsWith('.png') && !e.name.startsWith('preview')) {
+                const { data } = png.decode(fs.readFileSync(p));
+                for (let i = 0; i < data.length; i += 4) if (data[i + 3] === 255) sheets.add(hex(data, i));
+            }
+        });
+        walk(path.join(GV2, '..', 'art-source', 'GuttyKreum'));
+        // piece -> [cells wide, cells tall, standing (inked round, its bottom rows clear)]
+        const PIECES = { range: [4, 2, true], prep: [2, 2, true], 'wall-noren': [3, 2, false], counter: [6, 1, true], stool: [1, 1, true] };
+        for (const [piece, [cw, ch, standing]] of Object.entries(PIECES)) {
+            const key = `ramenya-in-${piece}_0_0`;
+            const { width: w, height: h, data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', key + '.png')));
+            assert.deepStrictEqual([w, h], [64 * cw, 64 * ch], key);
+            const r4 = (v) => Math.round(v * 10000) / 10000;
+            assert.deepStrictEqual(cfg.spriteMetadata[key], { frameCount: 1, anchorX: r4(1 / (2 * cw)), anchorY: r4(1 / (2 * ch)) }, key);
+            assert.strictEqual(cfg.tileNames[key], `ramenya-in-${piece}`, key);
+            const at = (x, y) => (y * w + x) * 4;
+            for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+                const v = data.readUInt32BE(at(x, y));
+                assert.ok([[1, 0], [0, 1], [1, 1]].every(([dx, dy]) => data.readUInt32BE(at(x + dx, y + dy)) === v), `${key}: (${x},${y}) is not a 2x2 block`);
+            }
+            const counts = new Map();
+            let opaque = 0;
+            for (let i = 0; i < data.length; i += 4) {
+                assert.ok(data[i + 3] === 0 || data[i + 3] === 255, `${key}: alpha ${data[i + 3]}`);
+                if (data[i + 3] === 255) { opaque++; counts.set(hex(data, i), (counts.get(hex(data, i)) || 0) + 1); }
+            }
+            assert.deepStrictEqual([...counts.keys()].filter((col) => !sheets.has(col)), [], `${key}: colours in no GuttyKreum sheet`);
+            const [lo, hi] = piece === 'stool' ? [8, 16] : [8, 24];
+            assert.ok(counts.size >= lo && counts.size <= hi, `${key}: ${counts.size} colours`);
+            for (const [col, n] of counts) assert.ok(n * 2 <= opaque, `${key}: ${col} covers ${n} of ${opaque} pixels`);
+            if (!standing) continue;
+            const clear = (x, y) => x < 0 || y < 0 || x >= w || y >= h || data[at(x, y) + 3] === 0;
+            for (let x = 0; x < w; x++) assert.ok(clear(x, h - 1) && clear(x, h - 2), `${key}: its bottom two rows are clear`);
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+                if (!clear(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => clear(x + dx, y + dy))) {
+                    const c = hex(data, at(x, y));
+                    if (piece === 'range' && y < 64 && (c === 'fafcfd' || c === 'dae2e4')) continue;    // the steam is not inked
+                    assert.strictEqual(c, '0a1627', `${key}: (${x},${y}) is on the silhouette and not ink`);
+                }
+            }
+        }
+        const check = fs.readFileSync(path.join(GV2, 'tools', 'check_generators.py'), 'utf8');
+        assert.ok(check.includes("'generate_ramen_bar_art'") && check.indexOf("'generate_ramen_bar_art'") < check.indexOf('ART_TOOLS += [WORLDMAP]'),
+            'check_generators.py runs the art tool, before the world map');
+    });
+
     test('ramen bar: every ramen counter in the world has a stool you can sit on - the stalls, the yatai, the two bars (#497)', () => {
         const { world } = worldWith(false);
         const COUNTERS = { Sapporo: /^susukino-ramen-stall-[ab]_/, Fukuoka: /^yatai-ramen_/,
-            ...Object.fromEntries(Object.keys(ROOMS).map((room) => [room, /^izakaya-stool_/])) };
+            ...Object.fromEntries(Object.keys(ROOMS).map((room) => [room, /^ramenya-in-stool_/])) };
         for (const [room, pattern] of Object.entries(COUNTERS)) {
             world.enter(room, 0, 0);
             world.seats = null;

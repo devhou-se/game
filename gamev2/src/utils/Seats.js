@@ -49,6 +49,8 @@ const Seats = {
         // Susukino's karaoke bar (issue #372) and Kanazawa's whisky bar (issue #477, the same stool in leather and
         // brass): a stool at the bar; and the karaoke sofa seen from behind, facing the screen
         { kind: 'stool', pattern: /^(karaoke|whisky)-in-stool_/, pose: { face: 'up', dy: -10 } },
+        // the ramen bars' stool (issue #443): at the counter to its north, the karaoke stool's build
+        { kind: 'stool', pattern: /^ramenya-in-stool_/, pose: { face: 'up', dy: -10 } },
         { kind: 'sofa', pattern: /^karaoke-in-sofa_/, pose: { face: 'up', dy: -28, cover: [0, 0, 128, 64] } },
         // Shinsekai's retro arcade (issue #470): a stool either side of a table cabinet, named for its side, facing the game
         { kind: 'stool', pattern: /^arcade-in-stool-w_/, pose: { face: 'right', dy: -10 } },

@@ -1376,18 +1376,20 @@ their own, CHAYA) are `ShopKanazawa1..4` (see Kanazawa). The whisky bar downtown
 
 - **A few layouts**. `SHOP`, for most: a white back wall with two posters, two shelves either side against it, seven
   by five cells of floor, a counter with a till, a plant in each front corner, the mat below the middle. `RAMEN`,
-  for a front whose `tools/shopfronts.py` `FRONTS` row says `ramenya` (issues #367 and #441), is a ramen bar, back to front: two rows of the
-  Izakaya's `izakaya-in-wall`; a small kitchen on the crab shop's `crabshop-floor` tile (`home-kitchen` twice, two of
-  Asahikawa's steaming `ramen-stockpot`s between them, `home-fridge`); a closed cook's aisle; the Izakaya's bar
-  (`izakaya-in-bar`, six cells, the till: the `venue` rule takes it in a room with a `shopMenu`) closed by a stack of
-  `izakaya-in-casks`; six `izakaya-stool` seats in front of it; one open row of the Izakaya's boards for customers,
-  and the lobby's mat. The bar is only reached from a stool (`check_interior` and `play.js lint` allow that). All of
-  it is sprites the game already had; #443 draws the bar's own art. A `SHOP_LAYOUTS` row may
+  for a front whose `tools/shopfronts.py` `FRONTS` row says `ramenya` (issues #367, #441 and #443), is a ramen bar, back to front: two rows of the
+  Izakaya's `izakaya-in-wall` with the kitchen pass under its noren in the middle (`ramenya-in-wall-noren`, a length of
+  the wall); a small kitchen on the crab shop's `crabshop-floor` tile (`ramenya-in-range` with its steaming stock pots,
+  `ramenya-in-prep`, `home-fridge`); a closed cook's aisle; the counter (`ramenya-in-counter`, six cells, the till: the
+  `venue` rule takes it in a room with a `shopMenu`) closed by a stack of `izakaya-in-casks`; six `ramenya-in-stool`
+  seats in front of it that face the counter; one open row of the Izakaya's boards for customers, and the lobby's mat.
+  The counter is only reached from a stool (`check_interior` and `play.js lint` allow that). The `ramenya-in-*` kit is
+  `tools/generate_ramen_bar_art.py`'s. A `SHOP_LAYOUTS` row may
   also bring its own floor, wall and furniture (issue #371): `ground` (`key_of(c, r)`, the floor and the doorway's
   cell), `back` (the wall tile, or `key_of(c)` for a wall that changes along its length, issue #478: the wall is as many rows deep as the tile is tall, and a wall of two rows or more is
   inside the boundary, as the karaoke bar's, so a phone shows it whole) and `kit` (a layout character -> (sprite,
   cells wide[, rows tall]): on `wall` hung on the wall, on `floor` a prop, or with rows a tall piece standing on
-  this, its foot cell, drawn over the rows above; a lower-case letter only shows the cells a wide piece covers);
+  this, its foot cell, drawn over the rows above; on `wall`, an entry with rows is a length of the wall itself, as
+  deep as it; a lower-case letter only shows the cells a wide piece covers);
   and `flat` (issue #473: a layout character -> a sprite laid on Over Floor and walked over, a cushion).
   `_` on `floor` is closed floor: a collider and nothing placed (#441). `OMIYAGE`, Tanukikoji's
   souvenir shop: `home-wood-floor` boards, the `omiyage-in-wall` plaster-and-timber wall, the `北海道みやげ` sign
