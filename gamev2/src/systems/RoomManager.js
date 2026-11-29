@@ -779,12 +779,24 @@ class RoomManager {
         return { x0: Math.min(...xs) * GS, x1: Math.max(...xs) * GS };
     }
 
-    /** The rows it spans, likewise ({y0, y1}). */
+    /**
+     * The rows it spans, likewise ({y0, y1}), from one row higher when
+     * something hangs on the back wall there: a shop with a one-row back
+     * wall has it on the row above its outline, and its noren and menu
+     * strips (layer Other) are signage the player has to see.
+     */
     contentRows(roomKey) {
         const room = this.rooms[roomKey];
         if (!room || !room.boundary || !room.boundary.length) return null;
         const ys = room.boundary.map(([, y]) => y), GS = this.scene.GRID_SIZE;
-        return { y0: Math.min(...ys) * GS, y1: Math.max(...ys) * GS };
+        const xs = room.boundary.map(([x]) => x), x0 = Math.min(...xs), x1 = Math.max(...xs);
+        let top = Math.min(...ys);
+        const hung = (room.layers || []).find(layer => layer.name === 'Other');
+        if (hung && Object.keys(hung.tiles || {}).some(key => {
+            const [x, y] = key.split(',').map(Number);
+            return y === top - 1 && x >= x0 && x < x1;
+        })) top--;
+        return { y0: top * GS, y1: Math.max(...ys) * GS };
     }
 
     /**

@@ -78,6 +78,31 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         assert.ok(/this\.hudBarCover = this\.hudBarHeight \* zoom;\s*this\.applyRoomBounds\(/.test(src));
     });
 
+    test('a shop whose one-row back wall is above its outline is held with its hung signage under the HUD bar (#511)', () => {
+        const RM = game('RoomManager'), config = realConfig();
+        const outline = [[6, 5], [13, 5], [13, 10], [10, 10], [10, 11], [9, 11], [9, 10], [6, 10]];
+        const other = (tiles) => [{ name: 'Collidables', tiles: { '7,4': 1, '6,3': 1 } }, { name: 'Other', tiles }];
+        const rm = { scene: { GRID_SIZE: 64 }, rooms: {
+            Hung: { boundary: outline, layers: other({ '9,4': 1 }) },
+            Bare: { boundary: outline, layers: other({}) },
+            Beside: { boundary: outline, layers: other({ '13,4': 1, '5,4': 1, '9,3': 1 }) },
+            Old: { boundary: outline } } };
+        const rows = (key) => JSON.stringify(RM.prototype.contentRows.call(rm, key));
+        // a noren on the row above the outline: the room's top is that row
+        assert.strictEqual(rows('Hung'), '{"y0":256,"y1":704}');
+        // nothing hung there, hung outside the room's columns or higher up, or no layers: the outline as before
+        for (const key of ['Bare', 'Beside', 'Old']) assert.strictEqual(rows(key), '{"y0":320,"y1":704}', key);
+        // the 2x landscape phone (480 world px under a 34.4px bar): the wall row is just under the bar, the door at the foot
+        const held = RM.heldRows(RM.prototype.contentRows.call(rm, 'Hung'), 480, 34.4);
+        assert.ok(Math.abs(held.y + 34.4 - 256) < 1e-9 && Math.abs(held.y + held.height - 704) < 1e-9, JSON.stringify(held));
+        // the rooms the ticket names hang their signage there
+        for (const key of ['ShopOsaka1', 'ShopOsaka3']) {
+            const def = config.rooms[key];
+            assert.strictEqual(RM.prototype.contentRows.call({ scene: rm.scene, rooms: { [key]: def } }, key).y0,
+                (Math.min(...def.boundary.map(([, y]) => y)) - 1) * 64, key);
+        }
+    });
+
     test('the Map overlay draws the towns larger on a portrait phone, and as before elsewhere (#197)', () => {
         const fit = game('UIScale.mapFit');
         const map = JSON.parse(fs.readFileSync(path.join(GV2, 'assets', 'map', 'world-map.json'), 'utf8'));
