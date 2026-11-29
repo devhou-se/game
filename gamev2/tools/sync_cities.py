@@ -7,7 +7,7 @@ needs each member room's position in world CELLS, but devhouse.world — where
 those positions are authored, by dragging maps around in Tiled — lives at the
 repo root and is not deployed. So the offsets are copied into config.json:
 
-    "cities": { "TokyoCity": { "rooms": [ {"room": "Tokyo", "x": 0, "y": 1}, ... ] } }
+    "cities": { "TokyoCity": { "rooms": [ {"room": "Tokyo", "x": 34, "y": 1}, ... ] } }
 
     python3 tools/sync_cities.py            # rewrite the x/y of every listed room
     python3 tools/sync_cities.py --check    # exit 1 (loudly) if they disagree

@@ -278,35 +278,51 @@ Every town is made of named areas, and the data says so: config `districts`, key
 - **Is a city its own?** `tools/check_distinct.py` (`generators-and-checks.md`) measures how much art each
   city shares with the others; a rebuild must not make a city worse.
 
-### Shinjuku, Tokyo's street of high-rises (issue #94)
+### Shinjuku, Tokyo's street of high-rises (issues #94, #505)
 
 Market and Palace are ported maps with no free street front, so two towers were all either could take. The
-street of high-rises is a district of its own, `Shinjuku` (34x36), in what was wood west of the west road of
-Palace and Park, and the fifth district of the stitched Tokyo ("Shinjuku is the fifth district" in
-`stitched-city.md`: where it sits, its seam with Palace, `?stitch=0`). It is generated:
-`tools/generate_shinjuku.py` (on `hokuriku.Kit`, in `check_generators.py`), then
-`tools/generate_houses.py --lobbies Shinjuku`. No art of its own and no palette entry: every sprite is the
-city kit's. Tokyo, Market, Palace and Park lose no tile to it.
+street of high-rises is a district of its own, `Shinjuku` (37x46), and the sixth district of the stitched Tokyo
+("Shinjuku is a district" in `stitched-city.md`: where it sits, its seams, `?stitch=0`). #94 built it as a
+dead-end street in the wood south-west of the palace; #505 (part 3 of the Tokyo redesign, `tokyo-redesign.md`)
+rebuilt it **directly west of `Tokyo`, on Tokyo's rows** (its row n is Tokyo's row n), at city cell `(0,1)`,
+between Karuizawa and the palace. It is generated: `tools/generate_shinjuku.py` (on `hokuriku.Kit`, in
+`check_generators.py`; the layout and the seams are `tools/tokyo.py`), then `tools/generate_houses.py --lobbies
+Shinjuku`. No art of its own and no palette entry: every sprite is the city kit's.
 
-- **The avenue** is rows 14-16, the road between Palace and Park carried on west over the west road (the
-  T-junction there is a crossroads now). It runs from column 4 to the west road, a pavement two cells deep either side,
-  a zebra crossing on columns 22-23 under two signals (`traffic-light` stamped at `(21,11)`, its foot on the
-  north pavement, and at `(24,15)`, its foot on the south one; `TrafficLights` runs them like any other), and it ends at column 4 in a
-  capped turning box with a bus bay (`bus-stop` at `(4,17)`): a road that leaves a junction leads
-  somewhere (#240).
-- **Nine towers, every one with a lobby** (see Tower lobbies). Five stand on row 11 along the north
-  pavement: flats `(4,4)`, the glass tower `(10,2)`, the blue office block `(15,1)`, the ochre one
-  `(21,4)`, the lower flats `(26,6)`. Four stand on row 29 in the south block, facing a promenade (rows
-  30-32) that the pavement reaches down both sides of the block: the blue block `(5,19)`, the glass tower
-  `(12,20)`, flats `(18,22)`, the ochre block `(25,22)`. Two vending machines (`(9,10)`, `(14,10)`) and a
-  utility pole stand between the northern towers; the rest is wood. No rubbish bins.
-- **The district** (`districts.py`) is "Shinjuku", bounds `(2,2)-(32,32)`, standing cell `(16,13)`; its one
-  named spot is "the vending machines". The blog pipeline may place a Tokyo post there like in any district.
+- **East: Tokyo's west road.** Shinjuku's last three columns lie over Tokyo's first three, and Shinjuku is last
+  in `cities.TokyoCity.rooms`, so it owns them: columns 34-35 are Tokyo's west pavement and column 36 the west
+  road's kerb (`road-corner-nw` at row 2, `road-edge-left`, plain road across the avenue, the first column of
+  Tokyo's west zebra on rows 22-23). Tokyo's fence, gate lanterns and its west-crossing signal there drop out
+  of the city, so Shinjuku draws that signal (`traffic-light` foot `(35,21)`).
+- **The avenue** is rows 41-43, Tokyo's south road carried on west from column 36 to a capped turning box at
+  column 2 (no centre line on columns 3-4), with a bus bay (`bus-stop` at `(4,40)`); pavements two cells deep
+  either side (rows 39-40 and 44-45); a zebra on columns 22-23 under two signals, feet `(21,40)` and `(24,45)`
+  (in the barrier's row, so row 44 stays open).
+- **The Karuizawa gate** is the west end, `(0,41..42)` (`flat-grey-brick-autotile_center`, the only open cells
+  of column 0): Tokyo's west gate moved 34 columns west, with the same dressing laid on Shinjuku's side
+  because the overlap hides Tokyo's: a `lantern-red` either side (heads `(1,39)`, `(1,43)`) and the city's
+  barrier (`fence-barriers_*`) down column 0 and along row 45, put on after `Builder.finish()` so it is not
+  made into garden pickets (do not run `fix_fences.py` on Shinjuku).
+- **The promenade** is rows 21-24 from Tokyo's west zebra to column 2, a row of `sakura-small` along its south
+  side (feet on row 24, columns 5, 9, ..., 29). A two-cell **west walk** (columns 2-3, rows 25-38) joins it to
+  the avenue's north pavement, so the avenue's towers stand in a block ringed by pavement.
+- **Nine towers, every one with a lobby** (see Tower lobbies), numbered by their doors in (y, x) order and
+  ordered so that every `LobbyShinjuku<n>` kept its kind of tower through the rebuild. Four stand on row 20
+  facing the promenade: flats `(7,13)`, the glass tower `(14,11)`, the blue office block `(20,10)`, the ochre
+  one `(27,13)`. Five stand on row 38 facing the avenue: the lower flats `(5,33)`, the blue block `(11,28)`,
+  the glass tower `(17,29)`, flats `(22,31)`, the ochre block `(28,31)`. Two vending machines (`(10,37)`,
+  `(16,37)`) and a utility pole stand between the avenue's towers; the rest is wood. No rubbish bins.
+- **Until #506** the two kerb cells `(36,44..45)` south of the avenue read as a one-cell stub between
+  Shinjuku's and Tokyo's south pavements: Park's west road runs there once #506 moves Park.
+- **The district** (`districts.py`) is "Shinjuku", bounds `(2,21)-(33,40)` (the promenade, the west walk, the
+  block and the avenue's north pavement), standing cell `(16,23)`; its one named spot is "the vending machines".
+  The blog pipeline may place a Tokyo post there like in any district.
 - **Is Tokyo still its own?** The towers are the kit's, which Osaka and Fukuoka also use, so Tokyo's numbers
-  in `check_distinct.py` moved (buildings 0.16 to 0.19, own art 55% to 53%; it still passes all three
-  targets) and its baseline entry records that (`generators-and-checks.md`).
-- **Checks**: `tools/tests/shinjuku.test.js` (the district in the city, the kerb column, the crossing, the
-  seam both ways, every tower's door and lobby, the walk in from the Palace/Park road, stitched and
+  in `check_distinct.py` moved when #94 added them (buildings 0.16 to 0.19, own art 55% to 53%; it still
+  passes all three targets) and its baseline entry records that (`generators-and-checks.md`).
+- **Checks**: `tools/tests/shinjuku.test.js` (where it sits and `tokyo.py`'s table, the east columns and the
+  kerb line, the avenue and its crossing, the gate and its dressing, the seams both ways, every tower's door
+  and lobby, the walk from Karuizawa to Tokyo and from Tokyo's zebra round the block, stitched and
   `--stitch=0`); `shinjuku-avenue` and `phone-landscape-avenue` in the browser regression.
 
 ### Sendai, the samurai town (issue #66)
@@ -778,16 +794,16 @@ design may shift it by blockout, but not change what it is or which side of what
   | Approach | a hairpin climb through the courts | a level stroll along the bank | one straight flight of stone steps, 2 wide and 5 rows long, up through the pines from a spur of the cycle path |
   | Water | a moat under a white wall | the river, the keep's stone base on its bank | none of its own: the open lake, below and west of the cycle path; no moat, bridge or bank |
 
-### Karuizawa: out of Tokyo's west gate, on foot (issues #68, #256; parts #260, #261, #262, #263)
+### Karuizawa: out of the west gate, on foot (issues #68, #256; parts #260, #261, #262, #263)
 
 The mountain resort devhouse 2's Damian and Julia went to on 1-2 November 2025. A small place with NO
 station, walked to from its town like Shirakawa-go and Toyama: it is the **fifth district of `TokyoCity`**, a
 48x40 generated room (`tools/generate_karuizawa.py`, art from `tools/generate_karuizawa_art.py`) at world cell
-`(-48, 8)`, west of the `Tokyo` room, entered through Tokyo's west gate (see The west gate in
-`stitched-city.md`: the same generator reopens it).
+`(-48, 8)`, entered through the west gate at the end of Shinjuku's avenue (Shinjuku `(0, 41..42)`, which
+#505 rebuilt between Karuizawa and the `Tokyo` room; see The west gate in `stitched-city.md`).
 
 - **What is there now** (part 1: the room and the gate; part 2: the Ginza; room cells): the gate on the east edge, `(47, 34..35)`,
-  on Tokyo's own brick; a two-cell packed-dirt road (`dirt-outside-autotile`) west from it along rows 34-35 to
+  on the same brick as Shinjuku's gate end; a two-cell packed-dirt road (`dirt-outside-autotile`) west from it along rows 34-35 to
   column 14, then north up columns 14-15 to row 10 (the bay at its head is below). The **fingerpost**
   (`karuizawa-fingerpost_0_0`, 1x2) stands on the verge inside the gate, foot at `(44, 33)`, beside the cell
   the gate lands you on with `?stitch=0`; bumping it reads which way is Tokyo and which Karuizawa
@@ -1533,7 +1549,7 @@ towns, no tower skipped. Asahikawa, Tokyo, Park, Shirakawa-go and Toyama have no
 | Sapporo | `LobbySapporo1..3` "Lobby · Sapporo 1..3" | its own office blocks (#219): the brick one in the Clock Tower block (51,13), onto the lane (#513); the glass one west of the station plaza (12,16); Susukino's neon corner building (35,46) |
 | Market (Asakusa) | `LobbyMarket1` "Lobby · Asakusa" | highrise-yellow (16,29) |
 | Palace (Marunouchi) | `LobbyPalace1..2` "Lobby · Marunouchi 1..2" | highrise-yellow (49,13); midrise-apartment (42,15) |
-| Shinjuku | `LobbyShinjuku1..9` "Lobby · Shinjuku 1..9" | the street of high-rises (#94). North of the avenue: highrise-apartment (6,11); -glass (11,11)+(12,11); -blue (17,11); -yellow (22,11); midrise-apartment (28,11). The south block: highrise-blue (7,29); -glass (13,29)+(14,29); -apartment (20,29); -yellow (26,29) |
+| Shinjuku | `LobbyShinjuku1..9` "Lobby · Shinjuku 1..9" | the street of high-rises (#94, rebuilt by #505). On the promenade: highrise-apartment (9,20); -glass (15,20)+(16,20); -blue (22,20); -yellow (28,20). On the avenue: midrise-apartment (7,38); highrise-blue (13,38); -glass (18,38)+(19,38); -apartment (24,38); -yellow (29,38) |
 | Fukuoka | `LobbyFukuoka1..4` "Lobby · Fukuoka 1..4" | highrise-glass (17,18)+(18,18); -blue (22,18); -yellow (26,18); midrise-apartment (38,18) |
 | Sendai | `LobbySendai1` "Lobby · Sendai" | highrise-yellow (23,20) |
 | Kanazawa | `LobbyKanazawa1..2` "Lobby · Kanazawa 1..2" | highrise-yellow (15,28); midrise-apartment (28,28) |

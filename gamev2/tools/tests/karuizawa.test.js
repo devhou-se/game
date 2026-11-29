@@ -1,5 +1,6 @@
 // Karuizawa (issues #68, #256; #260 is part 1): the fifth district of the stitched TokyoCity, out of
-// Tokyo's west gate. tools/generate_karuizawa.py builds the room and reopens the gate e3cb4d0d fenced.
+// Tokyo's west gate, which is Shinjuku's west gate since #505 rebuilt Shinjuku between them (GATE_HOST).
+// tools/generate_karuizawa.py builds the room; tools/tokyo.py has the gate's seams.
 // Part 2 (#261) is Kyu-Karuizawa Ginza: three shopfronts where the road in turns north, each with a shop
 // floor behind its door (tools/generate_houses.py --shops Karuizawa).
 // #262 is part 3: Shiraito Falls over its pool, the bus stop, the corn stall and the larch woods.
@@ -7,7 +8,7 @@
 module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWith }) => {
     const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
     const name = (t) => (typeof t === 'number' ? cfg.tilePalette[t] : t) || '';
-    const KEY = 'Karuizawa', HOST = 'Tokyo', BRICK = 'flat-grey-brick-autotile_center';
+    const KEY = 'Karuizawa', HOST = 'Tokyo', GATE_HOST = 'Shinjuku', BRICK = 'flat-grey-brick-autotile_center';
     const W = 48, H = 40;
     const layer = (room, n) => ((cfg.rooms[room].layers || []).find((l) => l.name === n) || {}).tiles || {};
     const solid = (room, x, y) => `${x},${y}` in layer(room, 'Colliders');
@@ -22,8 +23,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         const room = cfg.rooms[KEY];
         assert.deepStrictEqual([room.name, room.worldWidth / 64, room.worldHeight / 64], [KEY, W, H]);
         assert.ok(!room.interior, 'it is an outdoor room');
-        // where it stands: its east edge on Tokyo's west edge, its gate rows 34-35 on Tokyo's rows 41-42
-        assert.deepStrictEqual([offset[KEY].x - offset[HOST].x, offset[KEY].y - offset[HOST].y], [-W, 7]);
+        // where it stands: its east edge on Shinjuku's west edge, its gate rows 34-35 on Shinjuku's rows 41-42 (#505)
+        assert.deepStrictEqual([offset[KEY].x - offset[GATE_HOST].x, offset[KEY].y - offset[GATE_HOST].y], [-W, 7]);
         const world = JSON.parse(fs.readFileSync(path.join(GV2, '..', 'devhouse.world'), 'utf8'));
         assert.deepStrictEqual(world.maps.find((m) => m.fileName === 'gamev2/tiled/karuizawa.tmj'),
             { fileName: 'gamev2/tiled/karuizawa.tmj', x: -W * 64, y: 8 * 64, width: W * 64, height: H * 64 });
@@ -46,20 +47,20 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.deepStrictEqual(plain(P.arrival(config, KEY)), { room: KEY, x: 44, y: 34 });
         // no track tile: the city's ambient train runs on the topmost track row of the whole city room
         assert.deepStrictEqual(tilesOf(KEY).filter(([k]) => k.startsWith('train-track')), []);
-        assert.deepStrictEqual(room.transporters.map((t) => t.targetRoom), [HOST, HOST, 'ShopKaruizawa1', 'ShopKaruizawa2', 'ShopKaruizawa3'],
+        assert.deepStrictEqual(room.transporters.map((t) => t.targetRoom), [GATE_HOST, GATE_HOST, 'ShopKaruizawa1', 'ShopKaruizawa2', 'ShopKaruizawa3'],
             'the gate and the three shop doors are the only ways in or out');
-        // one generator builds the room and owns the gate cells of the ported Tokyo map
+        // one generator builds the room (and writes nothing outside it: Shinjuku's side of the gate is generate_shinjuku.py's)
         const py = fs.readFileSync(path.join(GV2, 'tools', 'check_generators.py'), 'utf8');
         assert.ok(/GENERATORS \+= \['generate_karuizawa'\]/.test(py) && /ART_TOOLS \+= \['generate_karuizawa_art'\]/.test(py));
     });
 
-    test('Karuizawa: the gate is Tokyo\'s west gate, open both ways on the same brick, and the only open cells on the room\'s edge (#260)', () => {
-        const gate = cfg.rooms[KEY].transporters.filter((t) => t.targetRoom === HOST);
-        assert.deepStrictEqual(gate, [seam(W - 1, 34, HOST, 3, 41), seam(W - 1, 35, HOST, 3, 42)]);
-        assert.deepStrictEqual(cfg.rooms[HOST].transporters.filter((t) => t.targetRoom === KEY),
+    test('Karuizawa: the gate is Shinjuku\'s west gate, open both ways on the same brick, and the only open cells on the room\'s edge (#260, #505)', () => {
+        const gate = cfg.rooms[KEY].transporters.filter((t) => t.targetRoom === GATE_HOST);
+        assert.deepStrictEqual(gate, [seam(W - 1, 34, GATE_HOST, 3, 41), seam(W - 1, 35, GATE_HOST, 3, 42)]);
+        assert.deepStrictEqual(cfg.rooms[GATE_HOST].transporters.filter((t) => t.targetRoom === KEY),
             [seam(0, 41, KEY, W - 4, 34), seam(0, 42, KEY, W - 4, 35)]);
         const floor = (room, x, y) => name(layer(room, 'Floor')[`${x},${y}`]);
-        for (const [room, other] of [[KEY, HOST], [HOST, KEY]]) {
+        for (const [room, other] of [[KEY, GATE_HOST], [GATE_HOST, KEY]]) {
             for (const t of cfg.rooms[room].transporters.filter((s) => s.targetRoom === other)) {
                 assert.ok(!solid(room, t.gridX, t.gridY) && !solid(other, t.targetX, t.targetY), `${room} ${t.gridX},${t.gridY}: the seam or its landing cell is solid`);
                 // the cell across the edge is the same city cell + 1, the same ground, and it leads back
@@ -94,7 +95,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.deepStrictEqual(Object.keys(layer(KEY, 'Floor')).filter((xy) => onEdge(xy) && /^road-/.test(floor(KEY, ...xy.split(',').map(Number)))), []);
     });
 
-    test('Karuizawa: Tokyo -> through the west gate -> up the road -> back on foot, stitched and with ?stitch=0 (#260)', () => {
+    test('Karuizawa: Shinjuku -> through the west gate -> up the road -> back on foot, stitched and with ?stitch=0 (#260, #505)', () => {
         for (const stitch of [true, false]) {
             const { world } = worldWith(stitch);
             const rm = world.roomManager, tag = stitch ? 'stitched' : '?stitch=0';
@@ -112,28 +113,28 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
                 }
                 assert.deepStrictEqual(here(), [room, x, y], tag);
             };
-            world.enter(HOST, 6, 41);
+            world.enter(GATE_HOST, 6, 41);
             if (stitch) {
                 assert.strictEqual(world.here().city, 'TokyoCity');
                 const city = rm.rooms.TokyoCity;
-                assert.deepStrictEqual([city.worldWidth / 64, city.worldHeight / 64], [165, 109], 'the city is 48 columns wider and no taller');
-                assert.strictEqual(rm.resolve(HOST, 0, 0).x, W, 'Tokyo starts where Karuizawa ends');
+                assert.deepStrictEqual([city.worldWidth / 64, city.worldHeight / 64], [199, 109], 'the city is 48 columns wider than its districts east of the gate and no taller');
+                assert.strictEqual(rm.resolve(GATE_HOST, 0, 0).x, W, 'Shinjuku starts where Karuizawa ends');
                 assert.strictEqual(rm.resolve(KEY, 0, 0).x, 0, 'Karuizawa is the west edge of the city');
                 walk(KEY, 14, 12);
                 assert.deepStrictEqual([fades, crossings], [0, 1], `${tag}: one district change on the way out, no fade`);
-                walk(HOST, 6, 42);
+                walk(GATE_HOST, 6, 42);
                 assert.deepStrictEqual([fades, crossings], [0, 2], `${tag}: and one on the way back`);
             } else {
                 assert.strictEqual(world.here().city, null);
-                walk(HOST, 1, 41);
+                walk(GATE_HOST, 1, 41);
                 const out = world.step('w');
-                assert.deepStrictEqual(plain(out.transported), { from: HOST, to: KEY }, `${tag}: the gate cell is the door`);
+                assert.deepStrictEqual(plain(out.transported), { from: GATE_HOST, to: KEY }, `${tag}: the gate cell is the door`);
                 assert.deepStrictEqual(here(), [KEY, 44, 34]);
                 walk(KEY, 14, 12);
                 walk(KEY, 46, 35);
                 const back = world.step('e');
-                assert.deepStrictEqual(plain(back.transported), { from: KEY, to: HOST });
-                assert.deepStrictEqual(here(), [HOST, 3, 42]);
+                assert.deepStrictEqual(plain(back.transported), { from: KEY, to: GATE_HOST });
+                assert.deepStrictEqual(here(), [GATE_HOST, 3, 42]);
                 assert.deepStrictEqual([fades, crossings], [0, 0], `${tag}: nothing else on the way is a door`);
             }
         }
@@ -168,7 +169,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
     const near = (x, y) => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter(([nx, ny]) => nx >= 0 && ny >= 0 && nx < W && ny < H);
     // every cell that can be walked to from the gate, as the gate test counts them
     const onFoot = () => {
-        const todo = cfg.rooms[HOST].transporters.filter((t) => t.targetRoom === KEY).map((t) => [t.targetX, t.targetY]);   // where the gate lands you
+        const todo = cfg.rooms[GATE_HOST].transporters.filter((t) => t.targetRoom === KEY).map((t) => [t.targetX, t.targetY]);   // where the gate lands you
         const seen = new Set(todo.map((c) => c.join()));
         while (todo.length) {
             for (const [nx, ny] of near(...todo.pop())) {
@@ -220,7 +221,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         for (const [what, box] of [['falls', FALLS], ['stall', STALL], ['bus stop', { x0: 18, y0: 8, x1: 18, y1: 8 }]]) {
             assert.ok(cells(box).some(([x, y]) => near(x, y).some((c) => seen.has(c.join()))), `nobody can stand beside the ${what}`);
         }
-        // ...and the walk is a real one, stitched and not: Tokyo's side of the gate to the falls, the stall, the stop
+        // ...and the walk is a real one, stitched and not: Shinjuku's side of the gate to the falls, the stall, the stop
         for (const stitch of [true, false]) {
             const { world } = worldWith(stitch);
             const rm = world.roomManager;
@@ -341,11 +342,12 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.ok(!T.membersByRoom(config, '2025-11-03', {}).some((g) => g.room === KEY), 'somebody stays on after the 2nd');
 
         // 2 November, playing Bailey: Julia here, Dylan at Lake Biwa (in Osaka until #382) and Damian in Toyama
-        // are one each, all outdoors, and Karuizawa is the nearest to home (one walk through the gate), so the
-        // day opens beside Julia. Until this ticket it opened in Osaka, beside Dylan. Measured over every
-        // devhouse 2 day and character: this is the only start that moved by this ticket
+        // are one each, all outdoors, and Karuizawa is the nearest to home (along Shinjuku's avenue and through
+        // the gate: two hops since #505), so the day opens beside Julia. Until this ticket it opened in Osaka,
+        // beside Dylan. Measured over every devhouse 2 day and character: this is the only start that moved by
+        // this ticket (and #505 moved none)
         const hops = T.hopsFrom(config, HOST);
-        assert.ok(hops[KEY] === 1 && hops[KEY] < hops.Osaka && hops[KEY] < hops.LakeBiwa && hops[KEY] < hops.Toyama,
+        assert.ok(hops[KEY] === 2 && hops[KEY] < hops.Osaka && hops[KEY] < hops.LakeBiwa && hops[KEY] < hops.Toyama,
             JSON.stringify([hops[KEY], hops.Osaka, hops.LakeBiwa, hops.Toyama]));
         for (const newPlayer of [false, true]) {
             const at = T.startFor(config, '2025-11-02', { played: 'bailey', newPlayer });
@@ -418,7 +420,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.deepStrictEqual(sells('lounge'), ['highball', 'nama-beer', 'vodka-redbull']);
         assert.strictEqual(game('Shop.titleFor')('lounge', cfg.rooms.ShopKaruizawa3), 'LOUNGE');
         assert.ok(!venues.lounge.buys && !venues.lounge.grills, 'the lounge buys no fish and grills none');
-        // walking it: in from Tokyo, into each shop through its door and out again onto the street
+        // walking it: in from Shinjuku, into each shop through its door and out again onto the street
         for (const stitch of [true, false]) {
             const { world } = worldWith(stitch);
             const rm = world.roomManager, tag = stitch ? 'stitched' : '?stitch=0';
@@ -430,9 +432,9 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
                 for (const dir of route) assert.ok(world.step(dir).moved, `${tag}: blocked on the way to ${room} ${x},${y}`);
                 assert.deepStrictEqual(here(), [room, x, y], tag);
             };
-            world.enter(HOST, 6, 41);
+            world.enter(GATE_HOST, 6, 41);
             if (!stitch) {
-                walk(HOST, 1, 41);
+                walk(GATE_HOST, 1, 41);
                 assert.ok(world.step('w').transported, `${tag}: the gate cell is the door`);
             }
             for (const [key, [x]] of Object.entries(shops)) {

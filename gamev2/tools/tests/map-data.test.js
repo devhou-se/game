@@ -200,7 +200,10 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, realConfig, worldWi
         const cityTop = Math.min(...config.cities.TokyoCity.rooms.map((r) => at[r.room.toLowerCase()].y));
         for (const k of ['sapporo', 'asahikawa']) assert.ok(at[k].y + at[k].height <= cityTop, `${k} is north of Tokyo`);
         assert.ok(mid('asahikawa').x > mid('sapporo').x && mid('asahikawa').y < mid('sapporo').y, 'Asahikawa is north-east of Sapporo');
-        assert.ok(Math.abs(mid('sapporo').x - mid('tokyo').x) < at.tokyo.width / 2, 'Sapporo is about due north of Tokyo');
+        // (of the city's box: the tokyo map is its middle district since Shinjuku was rebuilt west of it, #505)
+        const cityMaps = config.cities.TokyoCity.rooms.map((r) => at[r.room.toLowerCase()]);
+        const cityMid = (Math.min(...cityMaps.map((m) => m.x)) + Math.max(...cityMaps.map((m) => m.x + m.width))) / 2;
+        assert.ok(Math.abs(mid('sapporo').x - cityMid) < at.tokyo.width / 2, 'Sapporo is about due north of Tokyo');
         // Osaka is west of every Tokyo district and south of Tokyo itself, further west than it is south
         const cityWest = Math.min(...config.cities.TokyoCity.rooms.map((r) => at[r.room.toLowerCase()].x));
         assert.ok(at.osaka.x + at.osaka.width <= cityWest, 'Osaka is west of the Tokyo city');

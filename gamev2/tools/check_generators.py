@@ -83,8 +83,8 @@ GENERATORS += ['generate_himeji']            # Kansai: Himeji, stitched to Osaka
 GENERATORS += ['generate_okayama']           # ...and Okayama, west of Himeji (issue #267)
 GENERATORS += ['generate_nara']              # ...and Nara, east of Osaka (issue #268)
 GENERATORS += ['generate_lakebiwa']          # ...and Lake Biwa, north of Nara (issue #380)
-GENERATORS += ['generate_karuizawa']         # Karuizawa, and Tokyo's west gate into it (issue #260)
-GENERATORS += ['generate_shinjuku']          # Tokyo's street of high-rises (issue #94)
+GENERATORS += ['generate_karuizawa']         # Karuizawa, out of Shinjuku's west gate (issues #260, #505)
+GENERATORS += ['generate_shinjuku']          # Shinjuku west of the palace, and Tokyo's two gate seams into it (issues #94, #505)
 # config `districts` from tools/districts.py: last, it reads where the landmarks of every room stand (issue #219)
 GENERATORS += ['districts']
 # config_to_tiled.py, run over every room that has a committed tiled/*.tmj

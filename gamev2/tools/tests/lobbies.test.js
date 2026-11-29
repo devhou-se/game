@@ -101,16 +101,16 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
             Kanazawa: [['LobbyKanazawa1', 'Lobby · Kanazawa 1', 'highrise-yellow_0_0', [[15, 28]]],
                 ['LobbyKanazawa2', 'Lobby · Kanazawa 2', 'midrise-apartment_0_0', [[28, 28]]]],
             SanFranbourne: [['LobbySanFranbourne1', 'Lobby · San Franbourne', 'highrise-glass_0_0', [[47, 27], [48, 27]]]],
-            // the street of high-rises (#94): five towers north of the avenue, four in the south block
-            Shinjuku: [['LobbyShinjuku1', 'Lobby · Shinjuku 1', 'highrise-apartment_0_0', [[6, 11]]],
-                ['LobbyShinjuku2', 'Lobby · Shinjuku 2', 'highrise-glass_0_0', [[11, 11], [12, 11]]],
-                ['LobbyShinjuku3', 'Lobby · Shinjuku 3', 'highrise-blue_0_0', [[17, 11]]],
-                ['LobbyShinjuku4', 'Lobby · Shinjuku 4', 'highrise-yellow_0_0', [[22, 11]]],
-                ['LobbyShinjuku5', 'Lobby · Shinjuku 5', 'midrise-apartment_0_0', [[28, 11]]],
-                ['LobbyShinjuku6', 'Lobby · Shinjuku 6', 'highrise-blue_0_0', [[7, 29]]],
-                ['LobbyShinjuku7', 'Lobby · Shinjuku 7', 'highrise-glass_0_0', [[13, 29], [14, 29]]],
-                ['LobbyShinjuku8', 'Lobby · Shinjuku 8', 'highrise-apartment_0_0', [[20, 29]]],
-                ['LobbyShinjuku9', 'Lobby · Shinjuku 9', 'highrise-yellow_0_0', [[26, 29]]]],
+            // the skyscraper district (#94, rebuilt by #505): four towers on the promenade, five on the avenue
+            Shinjuku: [['LobbyShinjuku1', 'Lobby · Shinjuku 1', 'highrise-apartment_0_0', [[9, 20]]],
+                ['LobbyShinjuku2', 'Lobby · Shinjuku 2', 'highrise-glass_0_0', [[15, 20], [16, 20]]],
+                ['LobbyShinjuku3', 'Lobby · Shinjuku 3', 'highrise-blue_0_0', [[22, 20]]],
+                ['LobbyShinjuku4', 'Lobby · Shinjuku 4', 'highrise-yellow_0_0', [[28, 20]]],
+                ['LobbyShinjuku5', 'Lobby · Shinjuku 5', 'midrise-apartment_0_0', [[7, 38]]],
+                ['LobbyShinjuku6', 'Lobby · Shinjuku 6', 'highrise-blue_0_0', [[13, 38]]],
+                ['LobbyShinjuku7', 'Lobby · Shinjuku 7', 'highrise-glass_0_0', [[18, 38], [19, 38]]],
+                ['LobbyShinjuku8', 'Lobby · Shinjuku 8', 'highrise-apartment_0_0', [[24, 38]]],
+                ['LobbyShinjuku9', 'Lobby · Shinjuku 9', 'highrise-yellow_0_0', [[29, 38]]]],
         };
         // Sendai's block of flats is the 7-Eleven's: the store stands across its door, so it has no lobby of its own
         const inUse = { Sendai: 1 };

@@ -165,11 +165,17 @@ y  0                                                   +-----------------+
   - nine towers, each with its lobby (`generate_houses.py --lobbies Shinjuku`); the city kit's sprites, no
     new art; no `train-track*` tile; no bins.
 
-  Targets: five towers with their feet on row 38 facing the avenue; four with their feet on row 20 facing a
-  brick promenade on rows 21-24 that runs east to the pavement at Tokyo's west crossing; the turning box on
-  columns 2-4 with the bus bay; the zebra and two signals on the avenue; trees elsewhere.
-- **`Karuizawa`** - the map is kept. `generate_karuizawa.py` stops writing Tokyo's two gate cells and points
-  its own gate at Shinjuku (#505); the fingerpost, the gate's dressing, `karuizawa.test.js` and the docs
+  Built (#505): five towers with their feet on row 38 facing the avenue (midrise-apartment, -blue, -glass,
+  -apartment, -yellow, west to east) and four on row 20 facing a brick promenade on rows 21-24 that runs east
+  to the pavement at Tokyo's west crossing (highrise-apartment, -glass, -blue, -yellow), so every
+  `LobbyShinjuku<n>` kept its kind of tower; `sakura-small` along the promenade; a two-cell west walk
+  (columns 2-3) joining the promenade to the avenue, so the avenue's towers stand in a ringed block; the
+  turning box on columns 2-4 with the bus bay at (4,40); the zebra on columns 22-23 and two signals on the
+  avenue; Tokyo's lantern pair at the gate and its barrier down column 0 and along row 45; wood elsewhere.
+  Until #506 the kerb cells (36,44..45) are a one-cell stub between the two south pavements. The layout and
+  seams are `tools/tokyo.py`; `generate_shinjuku.py` pins Tokyo's two gate seams.
+- **`Karuizawa`** - the map is kept. `generate_karuizawa.py` stopped writing Tokyo's two gate cells and points
+  its own gate at Shinjuku (#505, built); the fingerpost, the gate's dressing, `karuizawa.test.js` and the docs
   follow in #508. World y stays 8, so its rows 34-35 are Shinjuku's rows 41-42.
 - **`TokyoCity`** - key kept, `rooms` order kept. `drop` removed (#504); `patch` rewritten for Park's new
   neighbours (#506); `backdrop.edges` kept (Park's west kerb south of city row 46 is still drawn by it);
@@ -177,8 +183,8 @@ y  0                                                   +-----------------+
 
 ### Links
 
-What the player walks, and the hidden seam transporters `?stitch=0` needs (targets; both sides of a seam
-change in the same ticket):
+What the player walks, and the hidden seam transporters `?stitch=0` needs (targets until their ticket is
+built; both sides of a seam change in the same ticket). The #505 rows are built as listed:
 
 | Between | Stitched | Seam, each way | Ticket |
 |---|---|---|---|
@@ -246,7 +252,7 @@ One at a time, each leaving a playable world:
 | Ticket | Status |
 |---|---|
 | #504 | built |
-| #505 | not built |
+| #505 | built |
 | #506 | not built |
 | #507 | not built |
 | #508 | not built |

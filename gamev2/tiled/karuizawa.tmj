@@ -12419,7 +12419,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "Tokyo"
+       "value": "Shinjuku"
       },
       {
        "name": "targetX",
@@ -12456,7 +12456,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "Tokyo"
+       "value": "Shinjuku"
       },
       {
        "name": "targetX",

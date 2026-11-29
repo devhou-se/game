@@ -696,7 +696,7 @@ def test_city_reach(cfg):
     districts = b.city_districts(cfg, 'Market')
     assert [d[0] for d in districts] == names
     assert min(d[1] for d in districts) == 0 and min(d[2] for d in districts) == 0
-    assert dict((d[0], d[1:3]) for d in districts)['Tokyo'] == (48, 1), districts     # Karuizawa is the 48 columns west of it
+    assert dict((d[0], d[1:3]) for d in districts)['Tokyo'] == (82, 1), districts     # Karuizawa and Shinjuku are the 82 columns west of it (#505)
     assert b.city_districts(cfg, 'Sendai') is None and b.city_districts(cfg, 'KonbiniMarket1') is None
     for name in names:
         assert b.city_districts(cfg, name) == districts

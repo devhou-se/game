@@ -2,38 +2,38 @@
   "maps": [
     {
       "fileName": "gamev2/tiled/tokyo.tmj",
-      "x": 0,
+      "x": 2176,
       "y": 64,
       "width": 3776,
       "height": 2944
     },
     {
       "fileName": "gamev2/tiled/market.tmj",
-      "x": 3712,
+      "x": 5888,
       "y": 0,
       "width": 3776,
       "height": 3072
     },
     {
       "fileName": "gamev2/tiled/palace.tmj",
-      "x": 3712,
+      "x": 5888,
       "y": 3008,
       "width": 3776,
       "height": 1408
     },
     {
       "fileName": "gamev2/tiled/park.tmj",
-      "x": 3712,
+      "x": 5888,
       "y": 4160,
       "width": 3776,
       "height": 2816
     },
     {
       "fileName": "gamev2/tiled/shinjuku.tmj",
-      "x": 1536,
-      "y": 3264,
-      "width": 2176,
-      "height": 2304
+      "x": 0,
+      "y": 64,
+      "width": 2368,
+      "height": 2944
     },
     {
       "fileName": "gamev2/tiled/karuizawa.tmj",

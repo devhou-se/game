@@ -1106,7 +1106,7 @@ async function desktop(shared) {
         });
 
         // 4a --------------------------------------------------------------- the street of high-rises (issue #94)
-        // off the Palace/Park road onto Shinjuku's avenue, to a tower, into its lobby and out again
+        // off Tokyo's south road onto Shinjuku's avenue (#505), to a tower, into its lobby and out again
         await cleanly('shinjuku-avenue', async () => {
             let key = null;
             const keys = { down: (dx, dy) => { key = keyFor(dx, dy); return page.keyboard.down(key); }, up: () => page.keyboard.up(key) };

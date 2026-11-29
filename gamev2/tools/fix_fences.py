@@ -18,8 +18,9 @@ import roomgen as rg
 
 cfg = rg.load_config()
 
-# Tokyo/Market/Park use fence-barriers as ported road barriers — intentional:
-# do not name them. (The rooms this pass was written for, the made-up towns,
+# Tokyo/Market/Park use fence-barriers as ported road barriers, and Shinjuku
+# lays the same barrier on the city's edge (generate_shinjuku.py, #505) —
+# intentional: do not name them. (The rooms this pass was written for, the made-up towns,
 # are gone: issue #68.)
 ROOMS = sys.argv[1:]
 if not ROOMS:

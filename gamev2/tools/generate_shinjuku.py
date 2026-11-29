@@ -1,119 +1,149 @@
 #!/usr/bin/env python3
-"""generate_shinjuku.py — "Shinjuku", the street of high-rises west of
-Marunouchi (issue #94).
+"""generate_shinjuku.py — "Shinjuku", the skyscraper district west of the
+Imperial Palace (issue #94; rebuilt there by #505, part 3 of #484).
 
-Market and Palace are ported maps with no free street frontage, so the towers
-issue #18 asked for stand here instead: a fifth district of the stitched
-`TokyoCity` (config `cities`, src/systems/CityStitcher.js), in what was the
-wood west of the Palace/Park west road. Nothing of Tokyo, Market, Palace or
-Park is moved or removed.
+A district of the stitched `TokyoCity` (config `cities`,
+src/systems/CityStitcher.js), directly west of `Tokyo` on Tokyo's rows: its
+row n is Tokyo's row n, and its last three columns lie over Tokyo's first
+three (tools/tokyo.py has the table and the seams; docs/tokyo-redesign.md is
+the plan). Shinjuku is last in cities.TokyoCity.rooms, so it owns them.
 
-  east    the district's last column is the WEST KERB of the west road (the
-          city's backdrop drew it there until now). On rows 14-16 it is open
-          road: the road between Palace and Park (Palace rows 18-20, Park rows
-          0-2) carries on west through its junction as Shinjuku's avenue, and
-          the junction is a crossroads
-  north   five towers standing on row 11, one of each kind, vending machines
-          between two of them, wood behind and between
-  middle  the avenue, a pavement either side, a zebra crossing under two
-          signals. It ends in the west at a turning box with a bus bay beside
-          it: a road that leaves a junction leads somewhere
-  south   the south block: four towers standing on row 29, trees round them,
-          opening onto a promenade that joins the avenue's pavements at both
-          ends of the block
+  east      columns 34-35 are Tokyo's west pavement and column 36 the west
+            road's kerb, drawn here because the overlap hides Tokyo's own
+            (and its signal at the west zebra, and its gate lanterns and fence)
+  avenue    rows 41-43: Tokyo's south road carried west, past a zebra
+            crossing under two signals, to a turning box with a bus bay
+            beside it and the Karuizawa gate (x = 0, rows 41-42). Tokyo's
+            lantern pair and its barrier are laid again on this side: down
+            column 0 and along row 45, the city's edge
+  promenade rows 21-24, from Tokyo's west zebra, under small cherry trees:
+            four towers stand on row 20, wood behind them
+  block     five towers standing on row 38 on the avenue's north pavement,
+            vending machines between them, wood behind; a two-cell walk down
+            the west side (columns 2-3) joins the promenade to the avenue, so
+            the block is ringed by pavement
 
-Every tower opens into a lobby (LobbyShinjuku1-9): tools/generate_houses.py
---lobbies Shinjuku finds them and wires their doors, and roomgen.save_config
-keeps those doors when this generator rebuilds the room.
+Every tower opens into a lobby (LobbyShinjuku1-9, numbered in (y, x) order of
+their doors, so the promenade's are 1-4): tools/generate_houses.py --lobbies
+Shinjuku finds them and wires their doors, and roomgen.save_config keeps those
+doors when this generator rebuilds the room.
 
 There is no new art: the towers are the prefabs of tools/make_prefabs.py, the
 road, the pavement and the wood are what the rest of the city is made of.
 Deterministic and idempotent: rebuilds rooms.Shinjuku from scratch each run,
-keeping any NPCs the blog pipeline has placed there. It also pins Palace's
-side of the seam (three hidden transporters, for `?stitch=0`) and adds the
+keeping any NPCs the blog pipeline has placed there. It also pins Tokyo's
+side of the avenue's seam (its two gate cells' hidden transporters, for
+`?stitch=0`; nothing else of Tokyo's ported map is touched) and adds the
 district to cities.TokyoCity.rooms when it is not there; where it sits is
-../devhouse.world's to say (tools/sync_cities.py).
+../devhouse.world's to say (tools/sync_cities.py). Do not run
+tools/fix_fences.py on it: the barrier is put on after Builder.finish(),
+which would make garden pickets of it.
 
 Run from gamev2/:  python3 tools/generate_shinjuku.py
 Build order for a first build, or after moving a tower:
     python3 tools/generate_shinjuku.py
+    python3 tools/generate_karuizawa.py             # its seams lead into Shinjuku
+    python3 tools/sync_cities.py                    # before generate_houses: it judges the doors in the city
     python3 tools/generate_houses.py --lobbies Shinjuku
-    python3 tools/sync_cities.py
     python3 tools/districts.py
-    python3 tools/config_to_tiled.py Shinjuku Palace LobbyShinjuku1 ... LobbyShinjuku9
-    python3 tools/make_worldmap.py                  (needs Pillow)
+    python3 tools/config_to_tiled.py Shinjuku Tokyo Karuizawa LobbyShinjuku1 ... LobbyShinjuku9
+    python3 tools/make_worldmap.py --pil            (needs Pillow)
 """
 import random
 import roomgen as rg
 from roomgen import rect
 import hokuriku as hk
+import tokyo as tk
 
 cfg = rg.load_config()
 
-W, H = 34, 36
-AT = (24, 51)                     # in TokyoCity's cells; devhouse.world is the truth (sync_cities.py)
-KERB = W - 1                      # the west road's west kerb (the city's column 57)
-AVE = 14                          # the avenue: rows 14-16 (the city's 65-67, the Palace/Park road carried on west)
-FRONT_N, FRONT_S = 11, 29         # the rows the two rows of towers stand on
-NORTH = [('highrise-apartment', 4, 5, 8), ('highrise-glass', 10, 4, 10), ('highrise-blue', 15, 5, 11),
-         ('highrise-yellow', 21, 4, 8), ('midrise-apartment', 26, 5, 6)]          # prefab, x, w, h
-SOUTH = [('highrise-blue', 5, 5, 11), ('highrise-glass', 12, 4, 10), ('highrise-apartment', 18, 5, 8),
-         ('highrise-yellow', 25, 4, 8)]
+W, H = tk.SIZE['Shinjuku']
+KERB = W - 1                      # Tokyo's west kerb (its column 2)
+AVE = tk.AVENUE[0]                # the avenue: rows 41-43, Tokyo's south road carried on west
+PROM = (21, 24)                   # the promenade's rows, from Tokyo's west zebra (Tokyo (2..4, 22..23))
+FRONT_P, FRONT_A = 20, 38         # the rows the promenade's and the avenue's towers stand on
+PROMENADE = [('highrise-apartment', 7, 5, 8), ('highrise-glass', 14, 4, 10), ('highrise-blue', 20, 5, 11),
+             ('highrise-yellow', 27, 4, 8)]                                     # prefab, x, w, h
+AVENUE = [('midrise-apartment', 5, 5, 6), ('highrise-blue', 11, 5, 11), ('highrise-glass', 17, 4, 10),
+          ('highrise-apartment', 22, 5, 8), ('highrise-yellow', 28, 4, 8)]
 CROSSING = (22, 23)               # the zebra crossing's columns
-ROAD_ROW = 18                     # Palace: the first row of the road the avenue carries on (rows 18-20, at x = 0)
-IN = 3                            # a seam transporter lands this many cells inside the neighbour
+SAKURA = range(5, 30, 4)          # the promenade's trees, feet on its south row
+BRICK = 'flat-grey-brick-autotile'
 
 b = rg.Builder(W, H)
 k = hk.Kit(b)
-rng = random.Random(94)
+rng = random.Random(505)
 
 b.fill('grass-autotile')
 
-# ---- the pavements: one each side of the avenue, the promenade, the two walks that join them ----
-b.autotile('flat-grey-brick-autotile',
-           sorted(set(rect(2, AVE - 2, KERB - 1, AVE - 1) + rect(2, AVE + 3, KERB - 1, AVE + 4)
-                      + rect(2, AVE, 3, AVE + 2)                                  # round the avenue's west end
-                      + rect(2, AVE + 5, 3, FRONT_S + 3) + rect(KERB - 2, AVE + 5, KERB - 1, FRONT_S + 3)
-                      + rect(2, FRONT_S + 1, KERB - 1, FRONT_S + 3))))
+# ---- the pavements: either side of the avenue round to the gate, the promenade, the west walk, -------
+# ---- Tokyo's west pavement (not on the avenue's rows: the road runs through there) -------------------
+b.autotile(BRICK, sorted(set(rect(0, AVE - 2, KERB - 1, AVE - 1) + rect(0, AVE + 3, KERB - 1, AVE + 4)
+                             + rect(0, AVE, 1, AVE + 2)                          # the gate end
+                             + rect(2, PROM[0], KERB - 1, PROM[1])               # the promenade
+                             + rect(2, PROM[1] + 1, 3, FRONT_A)                  # the west walk
+                             + rect(KERB - 2, 0, KERB - 1, AVE - 1) + rect(KERB - 2, AVE + 3, KERB - 1, H - 1)
+                             + rect(KERB, 0, KERB, 1))))
+b.put('Floor', KERB, 0, f'{BRICK}_edge-n')        # the pavement runs on into Tokyo
+b.put('Floor', KERB, 1, f'{BRICK}_edge-s')
+for y in tk.GATE:
+    b.put('Floor', 0, y, f'{BRICK}_center')       # the same brick as Karuizawa's gate cells
 
-# ---- the avenue, and the west road's kerb it leaves through ---------------------------------------
-k.road_h(4, KERB - 1, AVE, cap_w=True)
-for y in range(H):
-    b.put('Floor', KERB, y, 'road-plain_0_0' if AVE <= y <= AVE + 2 else 'road-edge-left_0_0')
-for x in (5, 6) + CROSSING:       # the turning box at the west end, and no centre line under the zebra
+# ---- the avenue, and the kerb of Tokyo's west road it runs on through ----------------------------------
+k.road_h(2, KERB - 1, AVE, cap_w=True)
+for x in (3, 4) + CROSSING:       # the turning box at the west end, and no centre line under the zebra
     b.put('Floor', x, AVE + 1, 'road-plain_0_0')
+for y in range(2, H):
+    b.put('Floor', KERB, y, 'road-corner-nw_0_0' if y == 2 else 'road-plain_0_0' if y in tk.AVENUE
+          else 'road-edge-left_0_0')
+for y in (22, 23):                # Tokyo's west zebra, its first column
+    b.put('Over Floor', KERB, y, 'crossing-v-left_0_0')
 for x in CROSSING:
     b.stamp('crossing-h', x, AVE)
 b.stamp('traffic-light', CROSSING[0] - 1, AVE - 3)        # feet on the north pavement
-b.stamp('traffic-light', CROSSING[1] + 1, AVE + 1)        # feet on the south pavement
+b.stamp('traffic-light', CROSSING[1] + 1, AVE + 2)        # feet in the barrier's row: row 44 stays open
+b.stamp('traffic-light', KERB - 1, PROM[0] - 2)           # Tokyo's west-crossing signal, which the overlap hides
 
 # ---- the towers -------------------------------------------------------------------------------------
-for name, x, w, h in NORTH:
-    k.building(name, x, FRONT_N - h + 1, w)
-for name, x, w, h in SOUTH:
-    k.building(name, x, FRONT_S - h + 1, w)
-b.stamp('vending-white', 9, FRONT_N - 1); b.stamp('vending-red', 14, FRONT_N - 1)
-b.stamp('utility-pole', 20, FRONT_N - 2)
-BUS = (4, AVE + 3)
-b.stamp('bus-stop', *BUS); b.solid(*BUS)                  # the bus bay the avenue ends at
+for name, x, w, h in PROMENADE:
+    k.building(name, x, FRONT_P - h + 1, w)
+for name, x, w, h in AVENUE:
+    k.building(name, x, FRONT_A - h + 1, w)
+b.stamp('vending-white', 10, FRONT_A - 1); b.stamp('vending-red', 16, FRONT_A - 1)
+b.stamp('utility-pole', 27, FRONT_A - 2)
+BUS = (4, AVE - 1)
+b.stamp('bus-stop', *BUS); b.solid(*BUS)                  # the bus bay beside the turning box
 
-# ---- wood: behind and between the towers, round the south block, along the edges ---------------------
-k.woods(0, 0, KERB - 1, FRONT_N, ['tree-green'], rng)
-k.woods(0, FRONT_N + 1, 1, H - 1, ['tree-green'], rng)
-k.woods(4, AVE + 5, KERB - 3, FRONT_S, ['tree-green'], rng)
-k.woods(2, FRONT_S + 4, KERB - 1, H - 1, ['tree-green'], rng)
+# ---- the gate: Tokyo's lantern pair, on this side of it now ------------------------------------------
+b.stamp('lantern-red', 1, AVE - 2); b.stamp('lantern-red', 1, AVE + 2)
+for x in SAKURA:
+    b.stamp('sakura-small', x, PROM[1] - 1)
+
+# ---- wood: behind the promenade's towers, west of the walk, inside the block ---------------------------
+k.woods(0, 0, KERB - 3, FRONT_P, ['tree-green'], rng)
+k.woods(0, PROM[0], 1, FRONT_A, ['tree-green'], rng)
+k.woods(4, PROM[1] + 1, KERB - 3, FRONT_A, ['tree-green'], rng, over=0)   # no crown over the promenade's sakura
 
 # NPCs are placed here by the blog pipeline (tools/blog_to_npc.py) - keep them.
 prev = cfg['rooms'].get('Shinjuku', {})
-seams = [rg.transporter(KERB, AVE + i, 'Palace', IN, ROAD_ROW + i, hidden=True) for i in range(3)]
 k.dress()         # no invisible walls: a bare collider beside open ground becomes a shrub
 b.finish()
+
+# ---- the city's edge: Tokyo's barrier, down column 0 and along row 45 (after finish(): not pickets) -----
+fence = [((0, y), 'fence-barriers_0_2') for y in (AVE - 2, AVE - 1, AVE + 2, AVE + 3)] + [((0, H - 1), 'fence-barriers_0_3')]
+fence += [((x, H - 1), 'fence-barriers_1_2') for x in range(1, KERB) if x != CROSSING[1] + 1]   # but the signal's foot
+for (x, y), key in fence:
+    b.put('Collidables', x, y, key)
+    b.solid(x, y)
+
+seams = tk.seams('Shinjuku')
 cfg['rooms']['Shinjuku'] = b.room('Shinjuku', npcs=prev.get('npcs', []), transporters=rg.kept_order(prev, seams))
-for i in range(3):                # Palace is a ported map: its side of the seam is pinned, nothing else touched
-    rg.pin(cfg['rooms']['Palace']['transporters'],
-           rg.transporter(0, ROAD_ROW + i, 'Shinjuku', KERB - IN, AVE + i, hidden=True))
-if not any(m['room'] == 'Shinjuku' for m in cfg['cities']['TokyoCity']['rooms']):
-    cfg['cities']['TokyoCity']['rooms'].append({'room': 'Shinjuku', 'x': AT[0], 'y': AT[1]})
+for t in tk.seams('Tokyo'):       # Tokyo is a ported map: its side of the seam is pinned, nothing else touched
+    rg.pin(cfg['rooms']['Tokyo']['transporters'], t)
+if not any(m['room'] == 'Shinjuku' for m in cfg['cities'][tk.CITY]['rooms']):
+    x, y = tk.AT['Shinjuku']
+    cfg['cities'][tk.CITY]['rooms'].append({'room': 'Shinjuku', 'x': x + tk.ORIGIN[0], 'y': y + tk.ORIGIN[1]})
 rg.save_config(cfg)
-print(f'Shinjuku {W}x{H}; the avenue on rows {AVE}-{AVE + 2}, {len(NORTH)} towers standing on row {FRONT_N} '
-      f'and {len(SOUTH)} on row {FRONT_S}, the crossing on columns {CROSSING}, the bus bay at {BUS}')
+print(f'Shinjuku {W}x{H}; the avenue on rows {AVE}-{AVE + 2} to the gate (x=0, rows {tk.GATE}), '
+      f'{len(PROMENADE)} towers on the promenade (row {FRONT_P}) and {len(AVENUE)} on the avenue (row {FRONT_A}), '
+      f'the crossing on columns {CROSSING}, the bus bay at {BUS}')

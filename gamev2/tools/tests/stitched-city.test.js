@@ -75,9 +75,19 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         legacy.enter('Tokyo', 57, 22);
         assert.strictEqual(JSON.stringify(legacy.step('e').transported), '{"from":"Tokyo","to":"Market"}');
         assert.strictEqual(legacy.survey(null, { npcs: false }).problems.length, 0);
-        // both agree on what can be reached, district by district
+        // both agree on what can be reached, district by district, over the cells each district owns in its city: where
+        // two overlap, the earlier one's own map is not what the city plays there (Shinjuku's pavement over Tokyo's
+        // west fence, #505)
         const legacyReach = legacy.reachByRoom(legacy.survey(null, { npcs: false }).reach);
-        for (const k of Object.keys(byRoom)) assert.strictEqual(Array.from(legacyReach[k]).sort().join(' '), Array.from(byRoom[k]).sort().join(' '), k);
+        const owned = (k) => (xy) => {
+            if (!rm.memberOf[k]) return true;
+            const at = rm.resolve(k, ...xy.split(',').map(Number));
+            return rm.districtsAt(at.x, at.y, rm.memberOf[k].city.key)[0].room === k;
+        };
+        for (const k of Object.keys(byRoom)) {
+            const mine = owned(k);
+            assert.strictEqual(Array.from(legacyReach[k]).filter(mine).sort().join(' '), Array.from(byRoom[k]).filter(mine).sort().join(' '), k);
+        }
     });
 
     test('a cell two districts share is walkable by the later district\'s map', () => {
@@ -235,9 +245,14 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         const city = worldWith(true).world, alone = worldWith(false).world;
         const before = city.state();
         for (const k of ['Tokyo', 'Market', 'Palace', 'Park']) {
-            const cells = [...city.blockedIn(k)].sort();
+            // over the cells the district owns: Shinjuku's pavement covers Tokyo's west fence (#505)
+            const rm = city.roomManager, mine = (xy) => {
+                const at = rm.resolve(k, ...xy.split(',').map(Number));
+                return rm.districtsAt(at.x, at.y, rm.memberOf[k].city.key)[0].room === k;
+            };
+            const cells = [...city.blockedIn(k)].filter(mine).sort();
             assert.ok(cells.length > 0, k);
-            assert.deepStrictEqual(cells, [...alone.blockedIn(k)].sort(), k);
+            assert.deepStrictEqual(cells, [...alone.blockedIn(k)].filter(mine).sort(), k);
         }
         assert.deepStrictEqual(city.state(), before, 'the player is left where it was');
         assert.strictEqual(city.blockedIn('TokyoCity').size, (city.enter('TokyoCity', 0, 0), city.blocked.size), 'a whole city keeps its own cells');

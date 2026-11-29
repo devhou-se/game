@@ -19,11 +19,11 @@ apartment blocks get a lobby from the same tool (`--lobbies`; twenty-four in the
 
 | Prefab | Cells | Placed in |
 |---|---|---|
-| `highrise-yellow` (ochre office block) | 4x8 | Market (15,22), Palace (48,6), Shinjuku (21,4) and (25,22) |
-| `highrise-blue` (blue-grey office block) | 5x11 | Osaka (3,7), Shinjuku (15,1) and (5,19) |
-| `highrise-glass` (curtain-wall tower) | 4x10 | Shinjuku (10,2) and (12,20) |
-| `highrise-apartment` (tiled-balcony flats) | 5x8 | Shinjuku (4,4) and (18,22) |
-| `midrise-apartment` (the same block, two floors lower) | 5x6 | Palace (40,10), feet on the forecourt edge; Shinjuku (26,6) |
+| `highrise-yellow` (ochre office block) | 4x8 | Market (15,22), Palace (48,6), Shinjuku (27,13) and (28,31) |
+| `highrise-blue` (blue-grey office block) | 5x11 | Osaka (3,7), Shinjuku (20,10) and (11,28) |
+| `highrise-glass` (curtain-wall tower) | 4x10 | Shinjuku (14,11) and (17,29) |
+| `highrise-apartment` (tiled-balcony flats) | 5x8 | Shinjuku (7,13) and (22,31) |
+| `midrise-apartment` (the same block, two floors lower) | 5x6 | Palace (40,10), feet on the forecourt edge; Shinjuku (5,33) |
 | `sapporo-office-brick` / `sapporo-office-glass` (Sapporo's own office blocks, `roof=1`: only the top row is walk-behind) | 4x7 / 5x6 | Sapporo (49,7) / (10,11) - each with a lobby |
 | `discount-store` (the "Don Quijote") | 5x8 | Market (46,22), Osaka (13,9) by the Dotonbori arch, Sapporo (16,11) - each with an interior |
 | `mos-front` (MOS Burger, `roof=1`; `door=1`) | 3x4 | Osaka (45,13), the east end of Dotonbori's north bank - opens into `MosOsaka1` (issue #377, see "MOS Burger in Osaka" in `landmarks-and-towns.md`; art `tools/generate_mos_art.py`) |
@@ -83,7 +83,7 @@ All art comes from `tools/extract_street.py` (run it before `make_prefabs.py`); 
   have a heavily worn second stripe that reads as a glitch in game. The Japanese City `GK_JC_A5_2` crossings are on a much darker asphalt - not those.
 - **Where**: signalled crossings in Tokyo (south road at the palace path, west road), Market (north road on the
   temple axis, east road, south road at the torii), Palace (east road), Park (south road, east road), Shinjuku
-  (the avenue, columns 22-23, issue #94) and Osaka (where the main street meets Canal-side Avenue, columns 23-26); props
+  (the avenue, columns 22-23, issues #94 and #505) and Osaka (where the main street meets Canal-side Avenue, columns 23-26); props
   scattered through those.
 - **Osaka's roads** (issues #106 / #151 / #396, `generate_osaka.py`): **Canal-side Avenue** is the room's
   one road - rows 25-27, the standard `road-edge-top` / `road-div-horizontal` / `road-edge-bottom`, pavements

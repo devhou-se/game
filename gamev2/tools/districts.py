@@ -96,9 +96,9 @@ DISTRICTS = {
     ],
     'Shinjuku': [
         d('shinjuku', 'Shinjuku',
-          'the skyscraper district: an avenue of office towers and blocks of flats west of Marunouchi, '
-          'a zebra crossing under the signals, vending machines, the bus bay at the end of the avenue',
-          (2, 2, 32, 32), stand=(16, 13)),
+          'the skyscraper district west of the Imperial Palace: office towers and flats on an avenue that runs on '
+          'to the Karuizawa gate, a promenade under small cherry trees, a zebra crossing, a bus bay',
+          (2, 21, 33, 40), stand=(16, 23)),
     ],
     'Park': [
         d('park', 'Shiba Park',
