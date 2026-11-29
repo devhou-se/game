@@ -563,7 +563,7 @@ class GameScene extends Phaser.Scene {
             for (const raw of this.config.rooms[roomKey].npcs) {
                 const resolved = resolveNpc(raw, npcDate);
                 const shouldExist = Trips.spawns(resolved, played, drinkingOpponent) &&
-                    !(resolved && resolved.local && looks.has(baseOf(resolved.sprite)));
+                    !(resolved && resolved.local && looks.has(Trips.baseOf(resolved.sprite)));
                 const idx = room.npcs.findIndex(n => n.name === raw.name && n.homeRoom === roomKey);
 
                 if (shouldExist && idx === -1) {

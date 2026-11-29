@@ -102,4 +102,34 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
             assert.ok(n >= 2 && n <= 3, `${key} has ${n} townsfolk`);
         }
     });
+
+    // The page loads Trips as a class on window, not its methods as globals: a bare `baseOf(...)` in
+    // GameScene.syncNpcPresence threw at boot and the game never started (#532). The terminal tools did not
+    // see it, since tools/world-model.js has its own `baseOf`. `of`, `cell`, `cycle` and `list` are skipped:
+    // they are common words (`for (... of (...))`, a local `cell(...)`) that do not mean Trips.
+    test('no game script calls a Trips method bare, as if the page defined it globally (#532)', () => {
+        const trips = fs.readFileSync(path.join(GV2, 'src', 'utils', 'Trips.js'), 'utf8');
+        const names = [...trips.matchAll(/^\s*static\s+(\w+)\s*\(/gm)].map((m) => m[1])
+            .filter((n) => !['of', 'cell', 'cycle', 'list'].includes(n));
+        assert.ok(names.includes('baseOf'), 'Trips.baseOf is found');
+        const files = [];
+        const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+            const p = path.join(dir, e.name);
+            if (e.isDirectory()) walk(p);
+            else if (e.name.endsWith('.js') && e.name !== 'Trips.js') files.push(p);
+        });
+        walk(path.join(GV2, 'src'));
+        const bare = [];
+        for (const file of files) {
+            const lines = fs.readFileSync(file, 'utf8').split('\n').map((l) => l.replace(/\/\/.*$/, ''));
+            const text = lines.join('\n');
+            for (const n of names) {
+                const defined = new RegExp(`function\\s+${n}\\b|\\b(const|let|var)\\s+${n}\\b|^\\s*(static\\s+|async\\s+)?${n}\\s*\\([^)]*\\)\\s*\\{`, 'm');
+                if (defined.test(text)) continue;
+                const call = new RegExp(`(?<![.\\w$])${n}\\s*\\(`);
+                lines.forEach((l, i) => { if (call.test(l)) bare.push(`${path.relative(GV2, file)}:${i + 1} ${n}(`); });
+            }
+        }
+        assert.deepStrictEqual(bare, [], 'call these as Trips.<name>(...)');
+    });
 };
