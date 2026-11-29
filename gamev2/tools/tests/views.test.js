@@ -444,6 +444,12 @@ module.exports = (helpers) => {
         };
     })();
     const hex = (d, i) => [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
+    /** The colours of a picture's pixels (alpha > 0) that are in none of the sheets. */
+    const offSheet = (key, known) => {
+        const { data } = picture(key), off = new Set();
+        for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 0 && !known.has(hex(data, i))) off.add(hex(data, i));
+        return [...off];
+    };
     const DECK_ART = ['floor-a', 'floor-b', 'side-w', 'side-e', 'wall-front', 'lift-w', 'lift-e', 'doorlight', 'binoculars', 'compass', 'locks',
         'bench', 'lift-sign', 'downlight', 'window-1', 'window-2', 'window-3', 'window-4', 'window-5', 'window-6']
         .map((p) => `deck-in-${p}_0_0`).concat(['view-lift', 'view-fukuoka-near', 'view-fukuoka-far', 'view-fukuoka-lights']);
@@ -452,11 +458,7 @@ module.exports = (helpers) => {
         const known = sheetColours();
         if (!known) { console.log('    (skipped: art-source/GuttyKreum is not here)'); return; }
         assert.strictEqual(DECK_ART.length, 24);
-        for (const key of DECK_ART) {
-            const { data } = picture(key), off = new Set();
-            for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 0 && !known.has(hex(data, i))) off.add(hex(data, i));
-            assert.deepStrictEqual([...off], [], `${key}: colours in no GuttyKreum sheet`);
-        }
+        for (const key of DECK_ART) assert.deepStrictEqual(offSheet(key, known), [], `${key}: colours in no GuttyKreum sheet`);
     });
 
     test('the view\'s night lights are the pack\'s dim gold, its bright, cool and red, lit in the same 7760 pixels as before the redraw (#321)', () => {
@@ -684,6 +686,37 @@ module.exports = (helpers) => {
         let foot = 0;
         for (let x = 0; x < pod.width; x++) if (alpha(pod, x, pod.height - 12) > 0) foot++;
         assert.ok(foot > 40, 'it stands on the ground');
+    });
+
+    // the wheel's pictures in the house look (#433): every colour a sheet's, the night's lights where they were
+    test('the wheel ride\'s four pictures are drawn in GuttyKreum sheet colours only (#433)', () => {
+        const known = sheetColours();
+        if (!known) { console.log('    (skipped: art-source/GuttyKreum is not here)'); return; }
+        for (const key of ['view-gondola', 'view-dotonbori-near', 'view-dotonbori-far', 'view-dotonbori-lights']) {
+            assert.deepStrictEqual(offSheet(key, known), [], `${key}: colours in no GuttyKreum sheet`);
+        }
+    });
+
+    test('the wheel ride\'s night lights are the lamps\' gold, the windows\' and the boards\' paint, lit in the same 35540 pixels as before the redraw (#433)', () => {
+        const im = picture('view-dotonbori-lights'), { data } = im, used = new Set(), alphas = Buffer.alloc(im.width * im.height);
+        let lit = 0;
+        for (let i = 0; i < data.length; i += 4) {
+            alphas[i / 4] = data[i + 3];
+            if (data[i + 3] > 0) { lit++; used.add(hex(data, i)); }
+        }
+        const lamps = ['c6a663', 'f3d890', 'd1e2eb', 'd16b56'], boards = ['f3da98', 'e77f6a', '5a86de', '93c297', 'fafcfd', 'ff9b92', '2c2d51'];
+        assert.deepStrictEqual([...used].filter((c) => !lamps.includes(c) && !boards.includes(c)), [], 'only lamp and board colours');
+        // a different count or alpha means the tool's random stream moved, or something drawn on the lights picture did
+        assert.strictEqual(lit, 35540);
+        assert.strictEqual(require('crypto').createHash('sha256').update(alphas).digest('hex'), 'cb04e9a7b0f8e3033032ef434849f364eb646f06fe9f63de9f284d19c3e482cd');
+    });
+
+    test('the wheel\'s art tool draws its view and its gondola with rectangles, level and upright lines and points, and settles what it works out (#433)', () => {
+        const art = I.tool('generate_wheel_art.py'), at = art.indexOf('# ---- the view south from the wheel');
+        assert.ok(at > 0);
+        const view = art.slice(at);                // boarding(), above it, is the wheel-boarding sprite's
+        for (const call of ['ellipse(', 'polygon(', 'arc(', 'chord(', 'pieslice(', 'rounded_rectangle(', 'mix(']) assert.ok(!view.includes(call), call);
+        assert.ok(/from generate_tower_deck_art import \([^)]*\btint\b/.test(art), 'tint() from the tower tool');
     });
 
     test('the boarding gondola keeps the wheel\'s 4 px grid, and what the tool adds is in sheet colours: the lamp f3d890, the shade 2a3151 at 90 (#300)', () => {

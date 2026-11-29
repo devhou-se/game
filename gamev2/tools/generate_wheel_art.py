@@ -8,6 +8,15 @@ preview's night / framed / sheet) it imports: shaded pixel art drawn at half
 size and pixel-doubled, every scatter seeded, nothing lettered, so a re-run is
 identical on any machine.
 
+THE HOUSE LOOK (#433; docs/generators-and-checks.md). The four pictures are
+GuttyKreum sheet colours only: every colour is a named sheet hex, anything
+worked out (a shade, a tone in haze) goes through tint(), and what fades with
+distance is a ladder of sheet tones, each step joined to the last by one
+dithered row (fade()). They are drawn with rectangles, level and upright lines
+and points only (and the tower tool's oval() and slant(), which are those). The
+`rnd` calls and everything drawn on the lights picture keep their number,
+order and place: tools/tests/views.test.js holds the lit pixels.
+
 The sprite:
   wheel-boarding          2x2 a gondola down at the ground with its door open,
                           on a boarding step: the fourth of the three that hang
@@ -50,11 +59,11 @@ import sys
 
 from PIL import Image, ImageDraw
 
-from generate_pub_art import INK, WHITE, BRASS, BRASS_HI, BRASS_DK, STEEL, STEEL_HI, STEEL_DK, GLOW, GLOW_HI, new, box, mix, bar, register
+from generate_pub_art import INK, WHITE, BRASS, BRASS_HI, BRASS_DK, STEEL, STEEL_HI, STEEL_DK, GLOW, GLOW_HI, new, rgb, box, bar, register
 from generate_tower_deck_art import (
-    HAZE, SEA, SEA_DEEP, GRASS, GRASS_HI, GRASS_DK, PAVE, PAVE_HI, PAVE_DK, ROAD, ROAD_DK, LINE, GLASS, GLASS_HI, GLASS_DK,
-    WALLS, RED, RED_HI, LIT, LIT_HI, LIT_COOL, LIT_RED,
-    sky, cloud, water, block, tree, lamp, person, picture, register_pictures, night, framed, sheet,
+    HAZE, SEA_DEEP, GRASS, GRASS_HI, GRASS_DK, PAVE, PAVE_HI, PAVE_DK, ROAD, LINE, GLASS, GLASS_HI, GLASS_DK,
+    WALLS, RED, RED_HI, RED_DK, LIT, LIT_HI, LIT_COOL, LIT_RED, PATH, PATH_DK, SURF, PAINT, RUBBER, STUD,
+    tint, oval, slant, sky, cloud, water, block, tree, lamp, person, picture, register_pictures, night, framed, sheet,
 )
 
 # ---- the boarding gondola ---------------------------------------------------------------------
@@ -112,10 +121,55 @@ FRONT = 318                 # the feet of the fronts along the canal
 CANAL = (332, 371)          # the water's rows
 BANK = 386                  # the paving of the bank you left starts here
 STREET = 86                 # the middle column of the street that runs south from the first bridge
-BRIDGES = ((74, 98, (206, 206, 216), (146, 150, 190)), (238, 260, (196, 206, 200), (70, 120, 110)))    # x0, x1, deck, parapet
+BRIDGES = ((74, 98, rgb('bfd2db'), rgb('9599bb')), (238, 260, rgb('bcc7cc'), rgb('506b6b')))    # x0, x1, deck, parapet
 TOWER = (196, 122)          # Tsutenkaku: its middle column, the row its feet are on
 
-BOARDS = [(250, 200, 70), (244, 96, 84), (90, 150, 230), (96, 190, 150), (246, 240, 226), (236, 130, 180)]
+# the view's palette: sheet colours only. Ladders are module-level lists, as settle() caches by the list's id.
+YELLOW, CORAL, BLUE, MINT, PAPER, PINK = PAINT['yellow'], PAINT['red'], PAINT['blue'], rgb('93c297'), WHITE, rgb('ff9b92')
+BOARDS = [YELLOW, CORAL, BLUE, MINT, PAPER, PINK]       # six: rnd.choice(BOARDS) is layout
+DARK_BOARD = GLASS_DK                                    # the one dark board, and a mark on a pale one
+GROUND = [rgb(h) for h in '94a2a8 868da9 78768a 646e86 53596d'.split()]          # under the town, far to near
+PAVING = [rgb(h) for h in 'bfd2db b7c3e3 b0b5d7'.split()]                        # the street from the bridge
+PLAIN = [rgb(h) for h in 'bfd2db bcc7cc adb2c2 a4b0b5 949bb2 868da9'.split()]    # far's plain
+HILL, HILL_HI = rgb('b7c3e3'), rgb('bbe9ff')
+CANAL_FAR, CANAL_SHADE = rgb('4e75b6'), rgb('314b8e')
+WALK_JOINT = rgb('c2ac9e')
+SHIRTS = (PAINT['red'], WHITE, PAINT['blue'], PAINT['yellow'])
+# a star as the boards show one, '#' a pixel
+STAR = ('......#......', '.....###.....', '.....###.....', '....#####....', '#############', '.###########.',
+        '..#########..', '...#######...', '..#########..', '..####.####..', '.###.....###.')
+
+
+def fade(d, y0, y1, ladder, span=lambda y: (0, VW - 1)):
+    """Rows y0..y1 stepping down `ladder`, each step joined to the one before by one dithered row."""
+    last = None
+    for y in range(y0, y1 + 1):
+        tone = tint(ladder[0], ladder[-1], (y - y0) / (y1 - y0), ladder)
+        x0, x1 = span(y)
+        d.line([x0, y, x1, y], fill=tone)
+        if last not in (None, tone):
+            for x in range(x0 + y % 2, x1 + 1, 2):
+                d.point((x, y), fill=last)
+        last = tone
+
+
+def pixmap(t, x, y, rows, fill):
+    """A hand-set shape, '#' a pixel, its top-left at (x, y)."""
+    for r, row in enumerate(rows):
+        for c, ch in enumerate(row):
+            if ch == '#':
+                t.point((x + c, y + r), fill=fill)
+
+
+def hull(d, x0, x1, y0, y1, aft, fore, fill):
+    """A boat side on, in rows y0..y1: its ends drawn in by `aft` (at x0) and `fore` (at x1) px at
+    the keel; INK all round."""
+    n = y1 - y0
+    for r in range(n + 1):
+        a, b = x0 + aft * r // n, x1 - fore * r // n
+        d.line([a, y0 + r, b, y0 + r], fill=INK if r in (0, n) else fill)
+        d.point((a, y0 + r), fill=INK)
+        d.point((b, y0 + r), fill=INK)
 
 
 def far_layer():
@@ -125,20 +179,18 @@ def far_layer():
     for x, y, w in ((14, 34, 40), (92, 20, 52), (170, 50, 30), (226, 30, 44), (60, 62, 22), (254, 66, 20), (140, 70, 16)):
         cloud(d, x, y, w)
     # the hills the plain ends at, palest of all
-    hill = mix((126, 156, 178), HAZE, 0.55)
     for x in range(VW):
-        top = HORIZON - 5 - round(5 * math.sin(x / 37) + 3 * math.sin(x / 11 + 2) + 2 * math.sin(x / 5))
-        d.line([x, max(top, HORIZON - 14), x, HORIZON], fill=hill)
+        top = max(HORIZON - 5 - round(5 * math.sin(x / 37) + 3 * math.sin(x / 11 + 2) + 2 * math.sin(x / 5)), HORIZON - 14)
+        d.line([x, top, x, HORIZON], fill=HILL)
+        d.point((x, top), fill=HILL_HI)
     # the plain: streets, paler the further off
-    for y in range(HORIZON + 1, FAR_H):
-        t = (y - HORIZON) / (FAR_H - HORIZON)
-        d.line([0, y, VW - 1, y], fill=mix(mix(PAVE_DK, HAZE, 0.78), mix(ROAD, HAZE, 0.4), t))
+    fade(d, HORIZON + 1, FAR_H - 1, PLAIN)
     # the one tall slab on the far side of town, over everything
-    d.rectangle([232, HORIZON - 24, 241, HORIZON + 8], fill=mix(GLASS_HI, HAZE, 0.62))
-    d.line([232, HORIZON - 24, 232, HORIZON + 8], fill=mix(WHITE, HAZE, 0.5))
-    d.line([241, HORIZON - 24, 241, HORIZON + 8], fill=mix(GLASS, HAZE, 0.6))
+    d.rectangle([232, HORIZON - 24, 241, HORIZON + 8], fill=tint(GLASS_HI, HAZE, 0.62))
+    d.line([232, HORIZON - 24, 232, HORIZON + 8], fill=tint(WHITE, HAZE, 0.5))
+    d.line([241, HORIZON - 24, 241, HORIZON + 8], fill=tint(GLASS, HAZE, 0.6))
     for y in range(HORIZON - 21, HORIZON + 6, 3):
-        d.line([234, y, 239, y], fill=mix(GLASS, HAZE, 0.7))
+        d.line([234, y, 239, y], fill=tint(GLASS, HAZE, 0.7))
     # block after block, out to the hills: each row's feet lower, its blocks bigger and clearer
     foot = HORIZON + 4
     while foot < FAR_H + 24:
@@ -156,21 +208,27 @@ def far_layer():
 def tsutenkaku(d, dl, x, foot):
     """Tsutenkaku, small and a long way off: splayed legs, the shaft with its sign down it, the
     two-tier head, the mast. Lit at night: the sign, the head, the light on the mast."""
-    steel, dk, hi = mix((204, 208, 220), HAZE, 0.3), mix((120, 126, 150), HAZE, 0.3), mix(WHITE, HAZE, 0.15)
-    edge = mix(INK, HAZE, 0.35)
-    d.polygon([(x - 8, foot), (x - 3, foot - 17), (x + 3, foot - 17), (x + 8, foot)], fill=steel, outline=edge)
-    d.polygon([(x - 4, foot), (x - 1, foot - 11), (x + 1, foot - 11), (x + 4, foot)], fill=(0, 0, 0, 0))     # between the legs
-    d.line([x - 4, foot, x - 1, foot - 11], fill=edge)
-    d.line([x + 4, foot, x + 1, foot - 11], fill=edge)
+    steel, dk, hi = tint((204, 208, 220), HAZE, 0.3), tint((120, 126, 150), HAZE, 0.3), tint(WHITE, HAZE, 0.15)
+    edge = tint(INK, HAZE, 0.35)
+    for i in range(18):                                              # the legs, row by row up from the feet
+        y, out = foot - i, 8 - i * 5 // 17
+        d.line([x - out, y, x + out, y], fill=edge if i == 0 else steel)     # standing on their feet
+        d.point((x - out, y), fill=edge)
+        d.point((x + out, y), fill=edge)
+        if i < 11:                                                   # between the legs
+            gap = 4 - i * 3 // 11
+            d.line([x - gap + 1, y, x + gap - 1, y], fill=(0, 0, 0, 0))
+            d.point((x - gap, y), fill=edge)
+            d.point((x + gap, y), fill=edge)
     for y, w in ((foot - 5, 6), (foot - 11, 4)):
         d.line([x - w, y, x + w, y], fill=dk)
     d.rectangle([x - 3, foot - 31, x + 3, foot - 17], fill=steel, outline=edge)
     d.line([x - 2, foot - 30, x - 2, foot - 18], fill=hi)
-    d.rectangle([x - 1, foot - 29, x + 1, foot - 19], fill=mix(RED, HAZE, 0.2))
+    d.rectangle([x - 1, foot - 29, x + 1, foot - 19], fill=tint(RED, HAZE, 0.2))
     d.rectangle([x - 7, foot - 36, x + 7, foot - 31], fill=steel, outline=edge)
-    d.line([x - 6, foot - 34, x + 6, foot - 34], fill=mix(GLASS, HAZE, 0.2))
+    d.line([x - 6, foot - 34, x + 6, foot - 34], fill=tint(GLASS, HAZE, 0.2))
     d.rectangle([x - 5, foot - 41, x + 5, foot - 36], fill=hi, outline=edge)
-    d.line([x - 4, foot - 39, x + 4, foot - 39], fill=mix(GLASS, HAZE, 0.2))
+    d.line([x - 4, foot - 39, x + 4, foot - 39], fill=tint(GLASS, HAZE, 0.2))
     d.rectangle([x - 2, foot - 44, x + 2, foot - 41], fill=steel, outline=edge)
     d.line([x, foot - 52, x, foot - 44], fill=edge)
     for y in range(foot - 29, foot - 18, 2):
@@ -182,32 +240,39 @@ def tsutenkaku(d, dl, x, foot):
         dl.point((x + dx, foot - 1), fill=LIT)
 
 
-def motif(t, kind, x, y, w, h, ink):
-    """What a board shows, drawn on `t` (the picture, then its lights): nothing is lettered."""
+def motif(t, kind, x, y, w, h, ink, ground):
+    """What a board shows, drawn on `t` (the picture, then its lights): nothing is lettered.
+    Everything stays inside the board's rectangle, which is filled on both first."""
     cx, cy = x + w // 2, y + h // 2
     if kind == 'sun':
-        for a in range(0, 360, 30):
-            t.line([cx, cy, cx + round((h // 2 - 1) * 1.5 * math.cos(math.radians(a))), cy + round((h // 2 - 1) * math.sin(math.radians(a)))], fill=ink)
-        t.ellipse([cx - 3, cy - 3, cx + 3, cy + 3], fill=(250, 250, 246))
+        for s in (1, -1):
+            t.line([cx + 5 * s, cy, cx + 9 * s, cy], fill=ink)
+            t.line([cx, cy + 5 * s, cx, cy + 6 * s], fill=ink)
+            slant(t, cx + 4 * s, cy - 4, 3, ink, dx=s)               # up and out
+            slant(t, cx + 6 * s, cy + 6, 3, ink, dx=-s)              # down and out
+        oval(t, cx - 3, cy - 3, cx + 3, cy + 3, PAPER)
     elif kind == 'fish':
-        t.ellipse([cx - 6, cy - 3, cx + 4, cy + 3], fill=ink)
-        t.polygon([(cx + 3, cy), (cx + 8, cy - 3), (cx + 8, cy + 3)], fill=ink)
-        t.point((cx - 4, cy - 1), fill=(250, 250, 246))
+        oval(t, cx - 6, cy - 3, cx + 4, cy + 3, ink)
+        for i, tx in enumerate(range(cx + 5, cx + 9)):               # the tail, widening
+            t.line([tx, cy - i, tx, cy + i], fill=ink)
+        t.point((cx - 4, cy - 1), fill=DARK_BOARD)
     elif kind == 'octopus':
-        t.ellipse([cx - 5, cy - 5, cx + 5, cy + 2], fill=ink)
+        oval(t, cx - 5, cy - 5, cx + 5, cy + 2, ink)
         for dx in (-5, -2, 1, 4):
-            t.line([cx + dx, cy + 2, cx + dx + (1 if dx > 0 else -1), cy + 5], fill=ink)
-        t.point((cx - 2, cy - 2), fill=(250, 250, 246))
-        t.point((cx + 2, cy - 2), fill=(250, 250, 246))
+            out = 1 if dx > 0 else -1
+            t.line([cx + dx, cy + 3, cx + dx, cy + 4], fill=ink)
+            t.point((cx + dx + out, cy + 5), fill=ink)
+        t.point((cx - 2, cy - 2), fill=PAPER)
+        t.point((cx + 2, cy - 2), fill=PAPER)
     elif kind == 'stripes':
         for i, sx in enumerate(range(x + 2, x + w - 2, 3)):
             t.rectangle([sx, y + 2, sx + 1, y + h - 3], fill=BOARDS[i % len(BOARDS)])
     elif kind == 'star':
-        t.polygon([(cx, cy - 5), (cx + 2, cy - 1), (cx + 6, cy - 1), (cx + 3, cy + 1), (cx + 4, cy + 5), (cx, cy + 3), (cx - 4, cy + 5),
-                   (cx - 3, cy + 1), (cx - 6, cy - 1), (cx - 2, cy - 1)], fill=ink)
+        pixmap(t, cx - 6, cy - 5, STAR, ink)
     elif kind == 'rings':
-        for r in (5, 3, 1):
-            t.ellipse([cx - r * 1.4, cy - r, cx + r * 1.4, cy + r], outline=ink)
+        oval(t, cx - 7, cy - 5, cx + 7, cy + 5, ground, outline=ink)
+        oval(t, cx - 4, cy - 3, cx + 4, cy + 3, ground, outline=ink)
+        t.line([cx - 1, cy, cx + 1, cy], fill=ink)
     elif kind == 'bars':
         for sy in range(y + 2, y + h - 2, 3):
             t.line([x + 2, sy, x + w - 3, sy], fill=ink)
@@ -217,7 +282,7 @@ def board(d, dl, x, y, w, h, ground, kind, ink):
     """A signboard on a front: its ground and what is on it, the same on the lights picture."""
     for t in (d, dl):
         t.rectangle([x, y, x + w - 1, y + h - 1], fill=ground)
-        motif(t, kind, x, y, w, h, ink)
+        motif(t, kind, x, y, w, h, ink, ground)
     d.rectangle([x - 1, y - 1, x + w, y + h], outline=INK)
 
 
@@ -235,14 +300,11 @@ def near_layers():
     tsutenkaku(d, dl, *TOWER)
 
     # ---- the ground under the town: streets, paler the further off ---------------------------
+    fade(d, SKYLINE, FRONT, GROUND)
+    fade(d, SKYLINE, FRONT, PAVING, span=lambda y: (STREET - street_half(y), STREET + street_half(y)))    # the street from the bridge
     for y in range(SKYLINE, FRONT + 1):
-        t = (y - SKYLINE) / (FRONT - SKYLINE)
-        d.line([0, y, VW - 1, y], fill=mix(mix(ROAD, HAZE, 0.5), ROAD, t))
-    for y in range(SKYLINE, FRONT + 1):                              # the street from the bridge
-        hw, t = street_half(y), (y - SKYLINE) / (FRONT - SKYLINE)
-        d.line([STREET - hw, y, STREET + hw, y], fill=mix(mix(PAVE, HAZE, 0.5), PAVE, t))
         if y % 9 < 5:
-            d.point((STREET, y), fill=mix(mix(LINE, HAZE, 0.5), LINE, t))
+            d.point((STREET, y), fill=LINE)
     for y in range(SKYLINE + 14, FRONT - 6, 11):                     # its lamps, either side
         hw = street_half(y)
         for x in (STREET - hw + 1, STREET + hw - 1):
@@ -278,14 +340,14 @@ def near_layers():
     # ---- the fronts along the canal, and their boards ----------------------------------------
     fronts = [(0, 30, 52, WALLS[2], 'stripes'), (32, 40, 62, WALLS[1], 'octopus'), (101, 37, 58, WALLS[4], 'sun'), (140, 32, 48, WALLS[0], 'fish'),
               (174, 30, 64, WALLS[3], 'star'), (206, 30, 54, WALLS[6], 'rings'), (263, 25, 60, WALLS[5], 'bars')]
-    grounds = [(246, 240, 226), (246, 240, 226), (244, 96, 84), (90, 150, 230), (60, 62, 90), (250, 200, 70), (96, 190, 150)]
-    inks = [INK, (244, 96, 84), (250, 200, 70), (250, 250, 246), (250, 200, 70), (244, 96, 84), (250, 250, 246)]
+    grounds = [PAPER, PAPER, CORAL, BLUE, DARK_BOARD, YELLOW, MINT]
+    inks = [INK, CORAL, YELLOW, PAPER, YELLOW, CORAL, DARK_BOARD]
     for i, (x, w, h, wall, kind) in enumerate(fronts):
         top = block(d, dl, rnd, x, FRONT, w, h, wall, roof=7, pitch=(6, 7), pane=(4, 4), lit=0.55)
         bw, bh = min(w - 6, 26), 15
         bx, by = x + (w - bw) // 2, FRONT - h + 5
         board(d, dl, bx, by, bw, bh, grounds[i], kind, inks[i])
-        d.rectangle([x + 2, top + 2, x + 2 + w // 4, top + 4], fill=mix(wall, INK, 0.3))                # plant on its roof
+        d.rectangle([x + 2, top + 2, x + 2 + w // 4, top + 4], fill=tint(wall, INK, 0.3))                # plant on its roof
         # the shop at its foot: an awning, the lit window under it
         awn = BOARDS[(i * 2 + 1) % len(BOARDS)]
         d.rectangle([x + 2, FRONT - 9, x + w - 3, FRONT - 1], fill=GLASS_DK)
@@ -300,10 +362,10 @@ def near_layers():
             d.rectangle([x + w - 6, by + bh + 3, x + w - 2, FRONT - 15], outline=INK)
 
     # ---- the river walk under them -----------------------------------------------------------
-    d.rectangle([0, FRONT + 1, VW - 1, CANAL[0] - 1], fill=(214, 196, 160))
-    d.line([0, FRONT + 1, VW - 1, FRONT + 1], fill=(238, 224, 192))
+    d.rectangle([0, FRONT + 1, VW - 1, CANAL[0] - 1], fill=PATH_DK)
+    d.line([0, FRONT + 1, VW - 1, FRONT + 1], fill=PATH)
     for x in range(0, VW, 6):
-        d.line([x, FRONT + 2, x, CANAL[0] - 3], fill=(196, 176, 140))
+        d.line([x, FRONT + 2, x, CANAL[0] - 3], fill=WALK_JOINT)
     d.line([0, CANAL[0] - 3, VW - 1, CANAL[0] - 3], fill=STEEL_DK)                                       # its rail
     for x in range(3, VW, 8):
         d.line([x, CANAL[0] - 4, x, CANAL[0] - 2], fill=STEEL_DK)
@@ -312,39 +374,39 @@ def near_layers():
         if not any(x0 - 4 < x < x1 + 4 for x0, x1, _, _ in BRIDGES):
             lamp(d, dl, x, CANAL[0] - 4, 8)
     for i, x in enumerate((8, 22, 46, 58, 110, 126, 150, 168, 186, 214, 226, 268, 280)):
-        person(d, x, FRONT + 8 + (i % 3), ((236, 96, 96), WHITE, (90, 150, 230), (250, 200, 70))[i % 4])
+        person(d, x, FRONT + 8 + (i % 3), SHIRTS[i % 4])
 
     # ---- the canal ---------------------------------------------------------------------------
-    water(d, rnd, VW, CANAL[0], CANAL[1], far=mix(SEA, GLASS_DK, 0.25), near=SEA_DEEP, glints=0.02)
-    d.line([0, CANAL[0], VW - 1, CANAL[0]], fill=mix(SEA_DEEP, INK, 0.5))                                # the wall's shade
+    water(d, rnd, VW, CANAL[0], CANAL[1], far=CANAL_FAR, near=SEA_DEEP, glints=0.02)
+    d.line([0, CANAL[0], VW - 1, CANAL[0]], fill=CANAL_SHADE)                             # the wall's shade
     for i, (x, w, h, wall, kind) in enumerate(fronts):                                                 # what the boards throw on it
-        col = grounds[i] if grounds[i] != (60, 62, 90) else inks[i]
+        col = grounds[i] if grounds[i] != DARK_BOARD else inks[i]
         for y in range(CANAL[0] + 3, CANAL[0] + 20, 2):
             a = 150 - (y - CANAL[0]) * 6
             sx = x + 5 + rnd.randrange(0, 4)
             dl.line([sx, y, sx + w - 12 - rnd.randrange(0, 5), y], fill=col + (a,))
     # the sightseeing boat, and a smaller one going the other way
     bx, by = 138, 348
-    d.polygon([(bx, by + 3), (bx + 4, by + 9), (bx + 46, by + 9), (bx + 52, by + 3)], fill=(250, 200, 70), outline=INK)
+    hull(d, bx, bx + 52, by + 3, by + 9, 4, 6, YELLOW)
     d.rectangle([bx + 6, by - 2, bx + 44, by + 3], fill=WHITE, outline=INK)
-    d.line([bx + 7, by - 1, bx + 43, by - 1], fill=(244, 96, 84))
+    d.line([bx + 7, by - 1, bx + 43, by - 1], fill=CORAL)
     for x in range(bx + 9, bx + 43, 5):
         d.rectangle([x, by + 1, x + 2, by + 2], fill=GLASS_DK)
         dl.rectangle([x, by + 1, x + 2, by + 2], fill=LIT_HI)
     for i in range(8):
-        d.line([bx + 54 + i * 5, by + 9 + i // 3, bx + 57 + i * 5, by + 9 + i // 3], fill=(214, 236, 255))
+        d.line([bx + 54 + i * 5, by + 9 + i // 3, bx + 57 + i * 5, by + 9 + i // 3], fill=SURF)
     dl.point((bx - 1, by + 5), fill=LIT_HI)
     sx, sy = 34, 360
-    d.polygon([(sx, sy), (sx + 3, sy + 5), (sx + 18, sy + 5), (sx + 20, sy)], fill=WHITE, outline=INK)
-    d.rectangle([sx + 8, sy - 3, sx + 14, sy], fill=(90, 150, 230), outline=INK)
+    hull(d, sx, sx + 20, sy, sy + 5, 3, 2, WHITE)
+    d.rectangle([sx + 8, sy - 3, sx + 14, sy], fill=BLUE, outline=INK)
     for i in range(5):
-        d.line([sx - 4 - i * 5, sy + 5 + i // 2, sx - 1 - i * 5, sy + 5 + i // 2], fill=(214, 236, 255))
+        d.line([sx - 4 - i * 5, sy + 5 + i // 2, sx - 1 - i * 5, sy + 5 + i // 2], fill=SURF)
     dl.point((sx + 21, sy + 2), fill=LIT_HI)
 
     # ---- the bank you left: the rocks, the grass, the paving ----------------------------------
     d.rectangle([0, CANAL[1] + 1, VW - 1, NEAR_H - 1], fill=GRASS)
     for x in range(-2, VW, 7):                                       # the rock rim
-        d.ellipse([x, CANAL[1] - 1, x + 7, CANAL[1] + 5], fill=(244, 244, 248) if (x // 7) % 2 else (214, 218, 232), outline=INK)
+        oval(d, x, CANAL[1] - 1, x + 7, CANAL[1] + 5, WHITE if (x // 7) % 2 else LINE, outline=INK)
         d.line([x + 2, CANAL[1] + 1, x + 4, CANAL[1] + 1], fill=WHITE)
     for _ in range(90):
         x, y = rnd.randrange(VW), rnd.randrange(CANAL[1] + 7, BANK - 1)
@@ -358,7 +420,7 @@ def near_layers():
 
     # ---- the bridges: over the walk's edge, the water and the rocks, and on down the bank -----
     for x0, x1, deck, rail in BRIDGES:
-        d.rectangle([x0 + 3, CANAL[0] + 1, x1 + 5, CANAL[1]], fill=mix(SEA_DEEP, INK, 0.35))            # its shade on the water
+        d.rectangle([x0 + 3, CANAL[0] + 1, x1 + 5, CANAL[1]], fill=CANAL_SHADE)                               # its shade on the water
         d.rectangle([x0, CANAL[0] - 6, x1, NEAR_H - 1], fill=deck)
         d.rectangle([x0 + 4, CANAL[1] + 6, x1 - 4, NEAR_H - 1], fill=ROAD)
         for y in range(CANAL[1] + 9, NEAR_H, 8):
@@ -366,15 +428,15 @@ def near_layers():
         for x in (x0, x1 - 2):
             d.rectangle([x, CANAL[0] - 6, x + 2, CANAL[1] + 5], fill=rail, outline=INK)
             for y in range(CANAL[0] - 2, CANAL[1] + 3, 6):
-                d.point((x + 1, y), fill=mix(rail, WHITE, 0.5))
-        d.line([x0 + 3, CANAL[0] - 6, x1 - 3, CANAL[0] - 6], fill=mix(deck, INK, 0.25))
+                d.point((x + 1, y), fill=tint(rail, WHITE, 0.5))
+        d.line([x0 + 3, CANAL[0] - 6, x1 - 3, CANAL[0] - 6], fill=tint(deck, INK, 0.25))
         for y in range(CANAL[0], CANAL[1], 7):
-            d.line([x0 + 4, y, x1 - 4, y], fill=mix(deck, INK, 0.12))
+            d.line([x0 + 4, y, x1 - 4, y], fill=tint(deck, INK, 0.12))
         for x in (x0 - 1, x1 + 1):
             for foot in (CANAL[0] - 2, CANAL[1] + 8):
                 lamp(d, dl, x, foot, 7)
     for i, (x, y) in enumerate(((80, 344), (90, 356), (84, 366), (244, 350), (252, 340), (248, 364))):
-        person(d, x, y, ((236, 96, 96), WHITE, (90, 150, 230))[i % 3])
+        person(d, x, y, SHIRTS[i % 3])
 
     # ---- on the bank: lamps, a tree or two, who is waiting for the wheel -----------------------
     for x, y, r in ((18, 384, 6), (214, 383, 6), (282, 384, 5)):
@@ -382,13 +444,26 @@ def near_layers():
     for x in (48, 128, 190, 228):
         lamp(d, dl, x, NEAR_H - 6, 16)
     for i, (x, y) in enumerate(((30, 396), (62, 398), (118, 396), (142, 398), (168, 397), (206, 396), (270, 398))):
-        person(d, x, y, ((236, 96, 96), WHITE, (90, 150, 230), (250, 200, 70))[i % 4], s=2)
+        person(d, x, y, SHIRTS[i % 4], s=2)
     return im, li
 
 
 # ---- the gondola from inside ---------------------------------------------------------------------
-SHELL, SHELL_HI, SHELL_DK, SHELL_PALE, SHELL_PALE_DK = RED, RED_HI, (160, 78, 66), (255, 226, 224), (228, 206, 204)
-SEAT, SEAT_HI, SEAT_DK = (133, 85, 62), (176, 122, 88), (113, 65, 42)
+SHELL, SHELL_HI, SHELL_DK, SHELL_LINE, SHELL_PALE, SHELL_PALE_DK = RED, RED_HI, RED_DK, rgb('8a3a22'), rgb('ffe2e0'), rgb('e4cecc')
+SEAT, SEAT_HI, SEAT_DK = rgb('85553e'), rgb('b07c63'), rgb('71412a')
+NOTICE = rgb('e4cecc')
+SHELL_TOP, SHELL_BOTTOM, SHELL_R = 28, 319, 44     # the round shell's rows, and the radius of its corners
+
+
+def inset(i):
+    """How far row i of the shell's first (or last) SHELL_R rows is cut back at either side: its corners."""
+    return SHELL_R - math.isqrt(SHELL_R * SHELL_R - (SHELL_R - i) ** 2) if i < SHELL_R else 0
+
+
+def shell_run(y):
+    """The shell's columns on row y, first and last."""
+    c = inset(min(y - SHELL_TOP, SHELL_BOTTOM - y))
+    return 2 + c, 317 - c
 
 
 def gondola_frame():
@@ -406,7 +481,7 @@ def gondola_frame():
     d.line([139, 46, 180, 46], fill=GLOW)
     for x in range(20, 300, 12):                                     # the shell's ribs
         if not 128 < x < 190:
-            d.line([x, 31, x, 48], fill=mix(SHELL_DK, INK, 0.25))
+            d.line([x, 31, x, 48], fill=SHELL_LINE)
     for x in (wx - 20, wx + ww + 19):                                # rivets down the wall either side
         for y in range(70, 292, 12):
             d.point((x, y), fill=SHELL_HI)
@@ -416,10 +491,10 @@ def gondola_frame():
             d.point((x, y), fill=SHELL_HI)
             d.point((x, y + 1), fill=SHELL_DK)
     # on the head of the wall: a notice (the wheel, and which way it turns), a grille
-    box(d, 62, 70, 96, 96, (246, 240, 226))
-    d.ellipse([70, 73, 88, 91], outline=RED)
-    for a in range(0, 360, 45):
-        d.point((79 + round(9 * math.cos(math.radians(a))), 82 + round(9 * math.sin(math.radians(a)))), fill=GLASS)
+    box(d, 62, 70, 96, 96, NOTICE)
+    oval(d, 70, 73, 88, 91, NOTICE, outline=RED)
+    for dx, dy in ((9, 0), (6, 6), (0, 9), (-6, 6), (-9, 0), (-6, -6), (0, -9), (6, -6)):
+        d.point((79 + dx, 82 + dy), fill=GLASS)
     d.line([79, 82, 79, 93], fill=INK)
     box(d, 226, 72, 258, 94, SHELL_DK)
     for y in range(76, 92, 4):
@@ -435,11 +510,11 @@ def gondola_frame():
         d.line([x0 + 1, 277, x1 - 1, 277], fill=SEAT_DK)
         for x in range(x0 + 12, x1 - 6, 14):
             d.line([x, 279, x, 295], fill=SEAT_DK)
-    d.rectangle([0, 298, 319, 319], fill=(52, 54, 74))
+    d.rectangle([0, 298, 319, 319], fill=RUBBER)
     d.line([0, 298, 319, 298], fill=INK)
     for y in range(303, 318, 5):
         for x in range(10 + (y % 2) * 3, 312, 7):
-            d.point((x, y), fill=(84, 88, 112))
+            d.point((x, y), fill=STUD)
     # the window's frame, and the glass: a hole
     bar(d, wx - 8, wy - 8, wx + ww + 7, wy + wh + 7, SHELL_PALE, WHITE, SHELL_PALE_DK)
     d.rectangle([wx - 2, wy - 2, wx + ww + 1, wy + wh + 1], fill=SHELL_DK, outline=INK)
@@ -449,7 +524,7 @@ def gondola_frame():
         d.line([x - 1, wy, x - 1, wy + wh - 1], fill=SHELL)
     for x0, y0, n in ((wx + 16, wy + 6, 30), (wx + 24, wy + 6, 18), (wx + 196, wy + 30, 26)):          # light on the glass
         for i in range(n):
-            d.point((x0 + i // 2, y0 + i), fill=(255, 255, 255, 46))
+            d.point((x0 + i // 2, y0 + i), fill=WHITE + (46,))
     # the grab rail across it
     for x in (wx + 12, wx + ww - 16):
         box(d, x, wy + wh - 30, x + 3, wy + wh - 1, STEEL_DK)
@@ -458,17 +533,27 @@ def gondola_frame():
     # cut to the pod's round shell, and hung from the wheel's arm
     im, d = new(320, 320)
     mask = Image.new('L', (320, 320), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([2, 28, 317, 319], radius=44, fill=255)
+    m = ImageDraw.Draw(mask)
+    for y in range(SHELL_TOP, SHELL_BOTTOM + 1):
+        x0, x1 = shell_run(y)
+        m.line([x0, y, x1, y], fill=255)
     bar(d, 108, 16, 211, 27, STEEL, STEEL_HI, STEEL_DK)
     d.rectangle([150, 0, 169, 20], fill=STEEL, outline=INK)
     d.line([152, 1, 152, 19], fill=STEEL_HI)
     d.line([167, 1, 167, 19], fill=STEEL_DK)
     for x in (116, 203):
-        d.ellipse([x - 3, 19, x + 3, 25], fill=STEEL_DK, outline=INK)
+        oval(d, x - 3, 19, x + 3, 25, STEEL_DK, outline=INK)
     im.paste(body, (0, 0), mask)
-    d.rounded_rectangle([2, 28, 317, 319], radius=44, outline=INK)
-    d.arc([4, 30, 92, 118], 180, 270, fill=SHELL_HI)                 # light along the shell's shoulders
-    d.arc([227, 30, 315, 118], 270, 360, fill=mix(SHELL_DK, INK, 0.3))
+    for y in range(SHELL_TOP, SHELL_BOTTOM + 1):                     # its outline: every pixel of it with a side outside it
+        x0, x1 = shell_run(y)
+        for x in range(x0, x1 + 1):
+            if any(not (SHELL_TOP <= ny <= SHELL_BOTTOM and shell_run(ny)[0] <= nx <= shell_run(ny)[1])
+                   for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))):
+                d.point((x, y), fill=INK)
+    for i in range(SHELL_R):                                         # light along the shell's shoulders, shade on the far one
+        reach = inset(i - 1) - 1 if i else inset(i)
+        d.line([4 + inset(i), 30 + i, 4 + max(inset(i), reach), 30 + i], fill=SHELL_HI)
+        d.line([315 - max(inset(i), reach), 30 + i, 315 - inset(i), 30 + i], fill=SHELL_LINE)
     return im
 
 
