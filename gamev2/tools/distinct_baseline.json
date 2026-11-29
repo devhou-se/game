@@ -1,8 +1,8 @@
 {
   "Fukuoka": {
-    "buildings": 0.174,
-    "own": 0.262,
-    "sprites": 0.365
+    "buildings": 0.182,
+    "own": 0.225,
+    "sprites": 0.372
   },
   "Hokkaido": {
     "buildings": 0.013,
@@ -20,9 +20,9 @@
     "sprites": 0.246
   },
   "SanFranbourne": {
-    "buildings": 0.13,
+    "buildings": 0.143,
     "own": 0.688,
-    "sprites": 0.321
+    "sprites": 0.327
   },
   "Sendai": {
     "buildings": 0.214,
@@ -30,8 +30,8 @@
     "sprites": 0.544
   },
   "Tokyo": {
-    "buildings": 0.167,
+    "buildings": 0.172,
     "own": 0.6,
-    "sprites": 0.313
+    "sprites": 0.318
   }
 }
