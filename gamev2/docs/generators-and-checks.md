@@ -386,6 +386,16 @@ lamps only, never a tube, and the night colour comes from the glow spots in `PIE
 pixels. `neon()` and `dim()` are shared with the Nakasu gate and were not changed. They are held by
 `tools/tests/fukuoka-food-night-art.test.js`.
 
+Osaka's Shinsekai in `tools/generate_osaka_art.py` (#427, part of #296): the five fronts (oni kushikatsu, retro
+arcade, shooting gallery, shogi parlour, tachinomi), the lucky idol, the two pufferfish, the gacha machines, the
+lantern post and the beer crates are drawn in the look, in the section between the two #427 markers, with its
+own `SK_` colours and `sk_` helpers. Their roofs are seen from above, the glass is dark (`pane()`), lamps are
+`c6a663`, the arcade's GAME is a neon tube by #354's rule, and the night light comes from the glow spots in
+`PIECES`' `lit`, which were not moved. The two ground families (retro paving and the boardwalk) keep their
+patterns and kerbs, recoloured to the sheets with one dithered kerb row. Not yet in the look: the arch (#300),
+the Tsutenkaku (#428), the Dotonbori pieces (#426). They are held by
+`tools/tests/osaka-shinsekai-art.test.js`.
+
 Osaka's station front and wheel mall in `tools/generate_osaka_art.py` (#429, part of #296) are drawn in the
 look, in one marked section with its own `SF_` palette and `sf_` helpers. The station's roof is glass seen from
 above in three bands of the blue ramp, the bays and doors dark glass under `c6a663` lamp strips with what is

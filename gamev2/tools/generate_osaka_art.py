@@ -46,14 +46,17 @@ Dotonbori (the canal)
   osaka-menu-board_0_0          1x1  an A-frame menu board
   osaka-boardwalk-autotile_*         the canal promenade: dark ironwood planks
                                      running east-west, a steel edge with studs
+                                     (house look, #427)
 Shinsekai
   osaka-tsutenkaku_0_0         8x13  Tsutenkaku in shaded steel, open lattice
                                      you see through, on the placeholder's
                                      exact silhouette and cells
-  osaka-oni-kushikatsu_0_0      4x5  a kushikatsu shop under a huge scowling
-                                     oni: tiger skin, iron club, one skewer
-  osaka-retro-arcade_0_0        4x5  a retro game arcade: GAME in bulbs, lit
-                                     cabinets, a giant joystick on the roof
+  osaka-oni-kushikatsu_0_0      4x5  a kushikatsu shop, the huge scowling oni
+                                     sat on its roof: tiger skin, iron club,
+                                     one skewer
+  osaka-retro-arcade_0_0        4x5  a retro game arcade: GAME as a pink tube,
+                                     cabinets behind dark glass, a giant
+                                     joystick on the roof
   osaka-shooting-gallery_0_0    3x4  a cork-gun gallery: a giant target and rifle
   osaka-shogi-parlour_0_0       3x4  a shogi parlour under a giant shogi piece
   osaka-tachinomi_0_0           3x4  a standing bar in tin and timber
@@ -65,10 +68,17 @@ Shinsekai
   osaka-fugu-sign_0_0           2x2  the same fish on a wall bracket
   osaka-gacha-row_0_0           2x2  eight capsule machines, two high
   osaka-gacha-single_0_0        1x2  two capsule machines, one on the other
-  osaka-shinsekai-lanterns_0_0  1x2  a post of white paper lanterns (halo)
+  osaka-shinsekai-lanterns_0_0  1x2  a post of paper lanterns (halo)
   osaka-beer-crates_0_0         1x1  stacked bottle crates
   osaka-retro-paving-autotile_*      retro tiled paving: cream and rose
                                      checker, teal insets, a dark red border
+
+Shinsekai's fronts and street pieces (all of the list above but the
+Tsutenkaku and the arch) and the two ground families are in the house look
+(#427, part of #296): the sheets' colours only, rectangles and pixels, roofs
+seen from above, dark glass, lamps in the pack's dim gold, a navy outline,
+drawn in the section between the two #427 markers. The station front,
+Dotonbori, the arch and the tower are not yet.
 
 This tool writes the PNGs into assets/sprites/ and registers in config.json
 only the families in PLACED, the ones generate_osaka.py places (spriteMetadata
@@ -104,6 +114,8 @@ from generate_hokkaido import (rgb, canvas, outline, CLEAR, INK, NAVY,          
 from generate_sapporo_art import glyphs, glass_door, lantern, star                         # noqa: E402
 from generate_kanazawa_art import FONT as _FONT, KANA as _KANA, h3, shade, night, save_png  # noqa: E402
 import art_register                                                                         # noqa: E402
+import house_look as hl                                                                     # noqa: E402
+from generate_sendai_art import pane, roof_tile                                             # noqa: E402
 
 SPR = 'assets/sprites'
 # what generate_osaka.py places (issues #396, #397), and so what main() registers in config.json
@@ -635,41 +647,45 @@ def family(role, tex, kerb, kw):
     return im
 
 
-DECKING = (rgb('6e4b3c'), rgb('654436'), rgb('775242'), rgb('6a4839'))
+# The two grounds in the house look (#427): sheet colours only, each tile and plank lit from the upper left,
+# each kerb a lip, a jointed face and one dithered row of its shadow.
+DECKING = (rgb('68422d'), rgb('5a3827'), rgb('71412a'), rgb('68422d'))     # ironwood, a tone a row of planks
+DECK_HI, DECK_GAP, DECK_BUTT, DECK_GRAIN = rgb('7f513b'), rgb('2a2636'), rgb('4d3326'), rgb('594b45')
+EDGE_STEEL, SCREW, STUD = (rgb('a4b0b5'), rgb('848295'), rgb('575f79')), rgb('a4b0b5'), rgb('c6a663')
 
 
 def board_kerb(m, along):
     if m == 1 and along % 8 == 3:
-        return rgb('ffe9a8')                                      # footlight studs in the steel edge
-    return (STEEL, STEEL_LO, STEEL_DK)[m]
+        return STUD                                               # footlight studs: the pack's dim lamp gold
+    if m == 2:
+        return EDGE_STEEL[2] if along % 2 else DECK_GAP
+    return EDGE_STEEL[m]
 
 
-RETRO = (rgb('ead9bd'), rgb('d99a86'), rgb('e3cfae'), rgb('cf8c7a'))
+RETRO = (rgb('e4cecc'), rgb('c69f96'), rgb('e6d6cd'), rgb('d7b6ab'))       # cream, rose, a worn tile of each
+RETRO_HI, RETRO_JOINT = (rgb('fafcfd'), rgb('d7b6ab')), rgb('be9e8c')
+INSET_HI, INSET, INSET_LO = rgb('93c297'), rgb('508582'), rgb('395050')
+BORDER_HI, BORDER, BORDER_LO = rgb('d16b56'), rgb('aa4d31'), rgb('8a3a22')
 
 
 def retro_tex(x, y):
-    """Retro tiled paving: an 8px checker of cream and dusty rose, a teal inset
-    where four tiles meet, worn here and there."""
-    tx, ty = x // 8, y // 8
+    """Retro tiled paving: an 8px checker of cream and dusty rose, each tile lit along its top row and
+    west column, a teal inset over every second crossing of the joints, worn here and there."""
+    u, v = (x + 2) % 16, (y + 2) % 16
+    if u < 3 and v < 3:
+        return INSET_HI if u == 0 or v == 0 else (INSET_LO if u == 2 or v == 2 else INSET)
     if x % 8 == 7 or y % 8 == 7:
-        return rgb('b99f86')
-    ix, iy = (x + 4) % 16, (y + 4) % 16
-    if ix in (2, 3, 4) and iy in (2, 3, 4) and not (ix == 3 and iy == 3):
-        return TEAL if (ix + iy) % 2 == 0 else TEAL_LO
-    if ix == 3 and iy == 3:
-        return TEAL_HI
-    c = RETRO[((tx + ty) % 2) + (2 if h3(tx, ty, 5) < 60 else 0)]
+        return RETRO_JOINT
+    tx, ty = x // 8, y // 8
     if x % 8 == 0 or y % 8 == 0:
-        return rgb('f4e8d2') if (tx + ty) % 2 == 0 else rgb('e2a896')
-    return c
+        return RETRO_HI[(tx + ty) % 2]
+    return RETRO[((tx + ty) % 2) + (2 if h3(tx, ty, 5) < 60 else 0)]
 
 
 def retro_kerb(m, along):
-    if m == 0:
-        return rgb('9c4a3c') if along % 8 != 7 else rgb('6b3a2c')
-    if m == 1:
-        return rgb('b9684a') if along % 8 != 7 else rgb('6b3a2c')
-    return rgb('6b3a2c')
+    if m == 2:
+        return BORDER_LO if along % 2 else RETRO_JOINT
+    return BORDER_LO if along % 8 == 7 else (BORDER_HI, BORDER)[m]
 
 
 def ground(fam):
@@ -682,117 +698,6 @@ def ground(fam):
 # Shinsekai
 # ==============================================================================
 BACK = rgb('475069')                     # what shows through a lattice: the far side of it, in shade
-
-
-def cabinet(d, x, y, screen, body=DARK):
-    """An arcade cabinet seen through the window: marquee, lit screen, panel."""
-    d.rectangle([x, y, x + 11, y + 30], fill=body)
-    d.line([(x, y), (x, y + 30)], fill=rgb('4a4258'))
-    d.rectangle([x + 1, y + 1, x + 10, y + 4], fill=screen[1])
-    d.rectangle([x + 1, y + 7, x + 10, y + 16], fill=screen[0])
-    d.line([(x + 1, y + 7), (x + 10, y + 7)], fill=WHITE)
-    d.point((x + 3, y + 11), fill=WHITE); d.point((x + 7, y + 13), fill=screen[1]); d.point((x + 5, y + 10), fill=INK)
-    d.rectangle([x, y + 18, x + 11, y + 21], fill=rgb('5a5268'))
-    d.point((x + 3, y + 18), fill=VERM); d.point((x + 3, y + 17), fill=VERM)
-    d.point((x + 7, y + 19), fill=YEL); d.point((x + 9, y + 19), fill=CYAN)
-
-
-def _arcade_front():
-    im, d = canvas(4, 4)                 # 128 x 128
-    d.rectangle([6, 22, 121, 125], fill=VIOLET)
-    d.line([(6, 22), (6, 125)], fill=rgb('7a5cb0')); d.rectangle([116, 22, 121, 125], fill=VIOLET_LO)
-    bar(d, 4, 18, 123, 22, PINK, PINK_HI, PINK_DK)
-    # the marquee
-    board(d, 10, 26, 117, 54, NIGHT, rim=INK)
-    ctext(d, 'GAME', 64, 30, YEL_HI, 3, shadow=PINK)
-    heart = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...']
-    glyphs(d, [heart], 16, 34, PINK, 1); d.point((17, 35), fill=WHITE)
-    bot = ['#.....#', '##...##', '#######', '#.###.#', '#######', '.#####.']             # an invented pixel critter
-    glyphs(d, [bot], 104, 34, CYAN, 1)
-    for y in (57, 60):                                                                # chevron stripes
-        for x in range(7, 116, 6):
-            d.line([(x, y + 2), (x + 2, y), (x + 4, y + 2)], fill=TEAL_HI if y == 57 else PINK_HI)
-    # the front: cabinets behind glass, the door, a crane machine
-    d.rectangle([8, 66, 61, 118], fill=INK)
-    d.rectangle([9, 67, 60, 117], fill=rgb('2b2444'))
-    cabinet(d, 12, 82, (CYAN, PINK)); cabinet(d, 28, 82, (LIME, YEL)); cabinet(d, 44, 82, (PINK_HI, CYAN))
-    for x in range(10, 60, 4):                                                        # a string of bulbs in the window
-        d.point((x, 70 + (x // 4) % 2), fill=(WARM, PINK_HI, CYAN)[(x // 4) % 3])
-    d.rectangle([9, 113, 60, 117], fill=rgb('40365e'))
-    for x in range(9, 60, 8):
-        d.rectangle([x, 113, x + 3, 117], fill=rgb('5b4f80'))
-    d.rectangle([8, 66, 61, 118], outline=PINK)
-    glass_door(d, 66, 78, 93, 125, frame=INK)
-    board(d, 66, 66, 93, 76, TEAL_DK, rim=INK, lamp=False); ctext(d, 'OPEN', 80, 68, CYAN, 1)
-    d.rectangle([98, 66, 119, 118], fill=INK)                                         # the crane machine
-    d.rectangle([99, 67, 118, 100], fill=rgb('cfeafc'))
-    d.line([(99, 67), (118, 67)], fill=WHITE); d.line([(101, 69), (101, 96)], fill=WHITE)
-    d.line([(108, 67), (108, 78)], fill=STEEL_DK); d.line([(105, 79), (111, 79)], fill=STEEL_DK)
-    d.line([(105, 79), (105, 82)], fill=STEEL_DK); d.line([(111, 79), (111, 82)], fill=STEEL_DK)
-    for i, (x, y) in enumerate(((102, 94), (107, 92), (112, 95), (115, 91), (104, 89), (110, 97))):
-        c = (PINK, YEL, TEAL, VERM, LIME, CYAN)[i]
-        d.rectangle([x, y, x + 3, y + 3], fill=c); d.point((x, y), fill=WHITE)
-    d.rectangle([99, 101, 118, 117], fill=PINK); d.line([(99, 101), (118, 101)], fill=PINK_HI)
-    d.rectangle([102, 106, 108, 112], fill=INK); d.ellipse([112, 105, 115, 108], fill=YEL)
-    d.rectangle([6, 119, 121, 125], fill=VIOLET_DK)
-    d.rectangle([4, 126, 123, 127], fill=STONE_LO)
-    return im
-
-
-TIN, TIN_HI, TIN_LO, TIN_DK = rgb('8fa39c'), rgb('b9cbc2'), rgb('6c807c'), rgb('4e5e5e')
-RUST = rgb('a8623c')
-
-
-def tachinomi():
-    im, d = canvas(3, 4)                 # 96 x 128
-    # the upper wall: corrugated tin gone to rust at the seams
-    for x in range(6, 90):
-        c = (TIN_HI, TIN, TIN, TIN_LO)[x % 4]
-        d.line([(x, 36), (x, 84)], fill=c)
-    for x, y, n in ((8, 70, 12), (40, 78, 6), (84, 44, 10), (60, 38, 4), (20, 38, 5)):
-        for k in range(n):
-            d.point((x + (k * 5) % 7, y + k), fill=RUST)
-    d.rectangle([86, 36, 89, 84], fill=TIN_DK)
-    d.rectangle([4, 32, 91, 36], fill=TIN_LO); d.line([(4, 32), (91, 32)], fill=TIN_HI)
-    for x in range(6, 90, 4):
-        d.point((x, 35), fill=TIN_DK)
-    board(d, 12, 42, 72, 56, VERM, rim=VERM_DK, lamp=False, hi=VERM_HI)
-    ctext(d, 'TACHINOMI', 42, 46, WHITE, 1)
-    d.rectangle([12, 60, 34, 80], fill=YEL_HI); d.rectangle([12, 60, 34, 80], outline=TIMBER_DK)   # a beer poster
-    d.rectangle([18, 67, 26, 77], fill=AMBER); d.rectangle([18, 64, 26, 67], fill=WHITE)
-    d.rectangle([27, 69, 29, 74], fill=AMBER); d.point((28, 71), fill=YEL_HI)
-    d.rectangle([38, 60, 58, 80], fill=TEAL_HI); d.rectangle([38, 60, 58, 80], outline=TIMBER_DK)  # and a faded one
-    d.ellipse([43, 64, 53, 74], fill=VERM_HI); d.line([(41, 77), (55, 77)], fill=TEAL_DK)
-    chochin(d, 72, 56, 14, 22, VERM, VERM_HI, VERM_DK)
-    kana(d, ['sake'], 76, 64, WHITE, 1)
-    # the lean-to and the open front
-    for y in range(7):
-        d.line([(3 - y // 2, 85 + y), (92 + y // 2, 85 + y)], fill=TIN_LO if y in (0, 6) else TIN)
-        for x in range(4, 92, 4):
-            d.point((x, 85 + y), fill=TIN_DK)
-    d.line([(3, 85), (92, 85)], fill=TIN_HI)
-    d.rectangle([6, 93, 89, 125], fill=TIMBER); d.rectangle([85, 93, 89, 125], fill=TIMBER_DK)
-    d.rectangle([8, 95, 31, 125], fill=TIMBER_DK)                                # the bar, open to the street
-    d.rectangle([9, 96, 30, 110], fill=WARM)
-    for x in (11, 15, 25):                                                       # bottles on the back shelf
-        d.rectangle([x, 99, x + 2, 106], fill=(TEAL_DK, rgb('7a4a1c'), VERM_LO)[x % 3]); d.point((x + 1, 98), fill=WHITE)
-    person(d, 20, 97, WHITE, hair=rgb('8a8078'))
-    d.rectangle([8, 111, 31, 114], fill=WOOD); d.line([(8, 111), (31, 111)], fill=rgb('d2a58c'))
-    d.rectangle([9, 115, 30, 125], fill=TIMBER_LO)
-    for x in range(12, 30, 5):
-        d.line([(x, 115), (x, 125)], fill=TIMBER_DK)
-    for x in (11, 26):                                                           # mugs on the counter
-        d.rectangle([x, 107, x + 3, 110], fill=AMBER); d.line([(x, 107), (x + 3, 107)], fill=WHITE)
-    doorway(d, 34, 95, 61, 125, rgb('7a4a34'), rgb('553224'), mark=PAPER)
-    for y0 in (104, 115):                                                        # crates by the door
-        d.rectangle([68, y0, 83, y0 + 10], fill=YEL); d.line([(68, y0), (83, y0)], fill=YEL_HI)
-        d.rectangle([70, y0 + 3, 81, y0 + 5], fill=YEL_DK); d.line([(68, y0 + 10), (83, y0 + 10)], fill=YEL_DK)
-        d.rectangle([80, y0, 83, y0 + 10], fill=YEL_LO)
-    for x in range(70, 82, 4):
-        d.rectangle([x, 101, x + 1, 103], fill=rgb('7a4a1c')); d.point((x, 101), fill=YEL_HI)
-    d.rectangle([3, 126, 92, 127], fill=STONE_LO)
-    outline(im)
-    return im
 
 
 def shinsekai_arch():
@@ -839,67 +744,6 @@ def shinsekai_arch():
         y = int(round(top(x))) + 27
         d.line([(x + 4, y - 1), (x + 4, y)], fill=INK)
         chochin(d, x, y, 9, 12, WHITE, WHITE, PAPER_LO, mark=VERM if i % 2 == 0 else TEAL)
-    outline(im)
-    return im
-
-
-GACHA = (VERM, YEL, TEAL, PINK, INDIGO_HI, LIME, rgb('f08a3c'), WHITE)
-
-
-def gacha_machine(d, x, y, w, h, i):
-    body = GACHA[i % len(GACHA)]
-    d.rectangle([x, y, x + w - 1, y + h - 1], fill=body)
-    d.line([(x, y), (x, y + h - 1)], fill=WHITE); d.line([(x + w - 1, y), (x + w - 1, y + h - 1)], fill=STONE_DK)
-    d.line([(x, y + h - 1), (x + w - 1, y + h - 1)], fill=STONE_DK)
-    wy = y + 2
-    d.rectangle([x + 1, wy, x + w - 2, wy + h // 2 - 2], fill=rgb('dff1fb'))    # the capsule window
-    d.line([(x + 1, wy), (x + w - 2, wy)], fill=WHITE)
-    for k in range((w - 3) // 3):                                               # capsules: a coloured half, a clear half
-        for j in range(2):
-            cxx, cyy = x + 2 + k * 3 + (j % 2), wy + 2 + j * 4 + (h // 2 - 8) // 2
-            d.rectangle([cxx, cyy, cxx + 1, cyy + 1], fill=GACHA[(i * 3 + k + j * 2) % len(GACHA)])
-            d.point((cxx, cyy + 2), fill=WHITE)
-    ly = wy + h // 2
-    d.rectangle([x + 1, ly, x + w // 2 - 1, y + h - 3], fill=WHITE)             # the card
-    d.rectangle([x + 2, ly + 1, x + w // 2 - 2, ly + 3], fill=GACHA[(i + 3) % len(GACHA)])
-    d.ellipse([x + w // 2 + 1, ly, x + w - 3, ly + w // 2 - 4], fill=STEEL)     # the knob
-    d.point((x + w // 2 + 2, ly + 1), fill=WHITE)
-    d.rectangle([x + w // 2 + 1, y + h - 4, x + w - 3, y + h - 3], fill=INK)    # the chute
-
-
-def gacha_row():
-    im, d = canvas(2, 2)                 # 64 x 64
-    board(d, 8, 2, 55, 13, VERM, rim=VERM_DK, lamp=False, hi=VERM_HI)
-    ctext(d, 'GACHA', 32, 4, YEL_HI, 1)
-    for r in range(2):
-        for i in range(4):
-            gacha_machine(d, 2 + i * 15, 14 + r * 23, 15, 23, i + r * 5)
-    d.rectangle([1, 60, 62, 63], fill=STONE_DK); d.line([(1, 60), (62, 60)], fill=STONE_LO)
-    outline(im)
-    return im
-
-
-def gacha_single():
-    im, d = canvas(1, 2)                 # 32 x 64
-    d.rectangle([9, 10, 22, 13], fill=YEL); d.line([(9, 10), (22, 10)], fill=YEL_HI)
-    star(d, 16, 8, 4, VERM)
-    gacha_machine(d, 8, 14, 16, 23, 2); gacha_machine(d, 8, 37, 16, 23, 6)
-    d.rectangle([7, 60, 24, 63], fill=STONE_DK); d.line([(7, 60), (24, 60)], fill=STONE_LO)
-    outline(im)
-    return im
-
-
-def shinsekai_lanterns():
-    im, d = canvas(1, 2)                 # 32 x 64
-    d.rectangle([15, 6, 16, 60], fill=TIMBER); d.line([(15, 6), (15, 60)], fill=TIMBER_HI)
-    d.rectangle([12, 60, 19, 63], fill=STONE_LO); d.line([(12, 60), (19, 60)], fill=STONE)
-    d.rectangle([2, 8, 29, 9], fill=TIMBER); d.line([(2, 8), (29, 8)], fill=TIMBER_HI)
-    d.rectangle([13, 3, 18, 6], fill=KAWARA); d.line([(13, 3), (18, 3)], fill=KAWARA_HI)
-    chochin(d, 2, 11, 10, 14, WHITE, WHITE, PAPER_LO, mark=VERM)
-    chochin(d, 20, 11, 10, 14, WHITE, WHITE, PAPER_LO, mark=TEAL)
-    d.rectangle([6, 30, 25, 31], fill=TIMBER); d.line([(6, 30), (25, 30)], fill=TIMBER_HI)
-    chochin(d, 4, 33, 9, 12, VERM, VERM_HI, VERM_DK, mark=WHITE)
-    chochin(d, 19, 33, 9, 12, WHITE, WHITE, PAPER_LO, mark=VERM)
     outline(im)
     return im
 
@@ -2257,319 +2101,874 @@ def tsutenkaku():
     return im
 
 
+# ---- the house look (#427): Shinsekai's fronts and street pieces in the sheets' colours, rectangles and pixels only ----
+SK_RED_HI, SK_RED, SK_RED_LO, SK_RED_DK = rgb('e78d7b'), rgb('d16b56'), rgb('aa4d31'), rgb('8a3a22')
+SK_GOLD_HI, SK_LAMP, SK_GOLD_LO, SK_GOLD_DK = rgb('f3d890'), rgb('c6a663'), rgb('a7843b'), rgb('86624f')
+SK_OCHRE, SK_OCHRE_LO = rgb('e3c587'), rgb('c6aa71')
+SK_WHITE, SK_CREAM, SK_CREAM_MID, SK_CREAM_LO, SK_CREAM_DK = (rgb(c) for c in 'fafcfd e4cecc d7b6ab be9e8c 8e7366'.split())
+SK_STEEL_TOP, SK_STEEL_HI, SK_STEEL, SK_STEEL_LO, SK_STEEL_DK = (rgb(c) for c in 'dae2e4 a4b0b5 848295 575f79 47485d'.split())
+SK_CHAR, SK_CHAR_LO = rgb('2a2636'), rgb('191c2a')
+SK_WOOD_HI, SK_WOOD, SK_WOOD_MID, SK_WOOD_LO = rgb('bb8971'), rgb('aa775f'), rgb('7f513b'), rgb('5a3827')
+SK_MINT_HI, SK_MINT, SK_MINT_MID, SK_MINT_LO, SK_MINT_DK = (rgb(c) for c in 'b1dfdc 93c297 6c8e7f 508582 395050'.split())
+SK_VIOLET_HI, SK_VIOLET, SK_VIOLET_LO, SK_VIOLET_DK = (rgb(c) for c in '8f72b6 5c527d 444679 3c396d'.split())
+SK_PINK, SK_PINK_MID, SK_PINK_DK = rgb('ff9b92'), rgb('bb6479'), rgb('83374f')
+SK_BLUE_HI, SK_BLUE, SK_BLUE_MID, SK_BLUE_DK = (rgb(c) for c in 'bbe9ff 7db9fa 425faa 314b8e'.split())
+SK_RUST, SK_RUST_DK = rgb('ce6a42'), rgb('904a37')
+SK_GLASS, SK_GLARE = rgb('2c2d51'), rgb('4b6396')                       # pane()'s glass and its glare
+SK_FUGU = (rgb('be9e8c'), rgb('a68777'), rgb('8e7366'), rgb('7c5d56'))   # the fish's spotted back, lit to dark
+
+# (hi, base, lo, dk) ramps for sk_ball, a capsule machine's body, a crate
+SK_P_RED = (SK_RED_HI, SK_RED, SK_RED_LO, SK_RED_DK)
+SK_P_GOLD = (SK_GOLD_HI, SK_LAMP, SK_GOLD_LO, SK_GOLD_DK)
+SK_P_OCHRE = (SK_OCHRE, SK_OCHRE_LO, SK_GOLD_LO, SK_GOLD_DK)
+SK_P_MINT = (SK_MINT_HI, SK_MINT, SK_MINT_MID, SK_MINT_LO)
+SK_P_BLUE = (SK_BLUE_HI, SK_BLUE, SK_BLUE_MID, SK_BLUE_DK)
+SK_P_PINK = (SK_PINK, SK_PINK_MID, SK_PINK_DK, rgb('5b283b'))
+SK_P_VIOLET = (SK_VIOLET_HI, SK_VIOLET, SK_VIOLET_LO, SK_VIOLET_DK)
+SK_P_CREAM = (SK_WHITE, SK_CREAM, SK_CREAM_MID, SK_CREAM_LO)
+SK_P_CHAR = (SK_STEEL_LO, SK_CHAR, SK_CHAR_LO, SK_CHAR_LO)
+
+SK_STAR = hl.pixmap(['...#...', '...#...', '#######', '.#####.', '..###..', '.##.##.', '.#...#.'], {'#': SK_WHITE})
+SK_HEART = hl.pixmap(['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'], {'#': SK_WHITE})
+SK_EYE = hl.pixmap(['.www.', 'wwwww', 'wwkkw', 'wwkkw', '.www.'], {'w': SK_WHITE, 'k': SK_CHAR})
+# 16 directions round a circle, a thousandth of the radius: spikes, rays
+SK_COS = (981, 831, 556, 195, -195, -556, -831, -981, -981, -831, -556, -195, 195, 556, 831, 981)
+SK_SIN = (195, 556, 831, 981, 981, 831, 556, 195, -195, -556, -831, -981, -981, -831, -556, -195)
+
+
+def sk_tiles(d, x0, y0, x1, y1, base, hi, joint, w=8, h=4):
+    """Glazed wall tile in courses: a lit top row to each, a joint under it, every other course shifted."""
+    for y in range(y0, y1 + 1):
+        r = (y - y0) % h
+        for x in range(x0, x1 + 1):
+            c = joint if r == h - 1 or (x - x0 + (w // 2 if (y - y0) // h % 2 else 0)) % w == w - 1 else (
+                hi if r == 0 else base)
+            d.point((x, y), fill=c)
+
+
+def sk_boards(d, x0, y0, x1, y1, tones, w=6):
+    """Upright boards: a lit edge and a dark joint to each, the grain a few darker pixels. tones = (hi, base, lo)."""
+    hi, base, lo = tones
+    for x in range(x0, x1 + 1):
+        k = (x - x0) % w
+        for y in range(y0, y1 + 1):
+            c = lo if k == w - 1 else (hi if k == 0 else base)
+            if k not in (0, w - 1) and h3(x // w, y // 3, 6) % 9 == 0:
+                c = lo
+            d.point((x, y), fill=c)
+
+
+def sk_courses(d, x0, y0, x1, y1, tones, h=5):
+    """Boards laid flat in courses: each lit along its top row, a joint under it. tones = (hi, base, joint)."""
+    hi, base, joint = tones
+    for y in range(y0, y1 + 1):
+        r = (y - y0) % h
+        d.rectangle([x0, y, x1, y], fill=joint if r == h - 1 else (hi if r == 0 else base))
+
+
+def sk_tin(d, x0, y0, x1, y1, base, hi, lo, dk, ridge=None):
+    """A ribbed tin roof seen from above: a ridge cap, a rib every 6, two dark rows at the eave."""
+    d.rectangle([x0, y0, x1, y1], fill=base)
+    for x in range(x0, x1 + 1, 6):
+        d.rectangle([x, y0 + 3, x, y1], fill=lo)
+        d.rectangle([x + 1, y0 + 3, min(x + 1, x1), y1 - 3], fill=hi)
+    top, mid, low = ridge or (SK_STEEL_TOP, SK_STEEL_HI, SK_STEEL_LO)
+    d.rectangle([x0, y0, x1, y0 + 2], fill=mid); d.rectangle([x0, y0, x1, y0], fill=top)
+    d.rectangle([x0, y0 + 2, x1, y0 + 2], fill=low)
+    d.rectangle([x0, y1 - 2, x1, y1 - 1], fill=lo); d.rectangle([x0, y1, x1, y1], fill=dk)
+
+
+def sk_deck(d, x0, y0, x1, y1, top=SK_STEEL_HI):
+    """A flat roof seen from above: a steel coping lit at the top and left, a grey deck in panels."""
+    d.rectangle([x0, y0, x1, y1], fill=SK_STEEL)
+    for y in range(y0 + 2, y1 - 1):
+        for x in range(x0 + 2, x1 - 1):
+            if (x - x0) % 12 == 7 or (y - y0 + (x - x0) // 12 * 4) % 9 == 5:
+                d.point((x, y), fill=SK_STEEL_LO)
+    d.rectangle([x0, y0, x1, y0], fill=top); d.rectangle([x0, y0 + 1, x1, y0 + 1], fill=SK_STEEL_HI)
+    d.rectangle([x0, y0, x0, y1], fill=top); d.rectangle([x0 + 1, y0 + 1, x0 + 1, y1], fill=SK_STEEL_HI)
+    d.rectangle([x1 - 1, y0 + 1, x1, y1], fill=SK_STEEL_LO)
+    d.rectangle([x0, y1 - 1, x1, y1 - 1], fill=SK_STEEL_HI); d.rectangle([x0, y1, x1, y1], fill=SK_STEEL_LO)
+
+
+def sk_housing(d, x0, y0, x1, y1, shadow, top=SK_STEEL_HI):
+    """A sign board's steel housing: the lip lightest, the bottom and right darkest, and the lip's one
+    row of shadow on the face."""
+    d.rectangle([x0, y0, x1, y1], fill=SK_STEEL)
+    d.rectangle([x0, y0, x1, y0], fill=top); d.rectangle([x0, y0, x0, y1], fill=SK_STEEL_HI)
+    d.rectangle([x1, y0, x1, y1], fill=SK_STEEL_LO); d.rectangle([x0, y1, x1, y1], fill=SK_STEEL_LO)
+    d.rectangle([x0 + 1, y0 + 1, x1 - 1, y0 + 1], fill=shadow)
+
+
+def sk_noren(d, x0, y0, x1, y1, cloth, hi, lo, n=3, rod=None):
+    """A split curtain on a rod: n panels, each lit down its left edge and dark down its right, the
+    hems a pixel uneven."""
+    d.rectangle([x0 - 1, y0 - 1, x1 + 1, y0 - 1], fill=rod or SK_WOOD_LO)
+    w = (x1 - x0 + 1) // n
+    for k in range(n):
+        a = x0 + k * w
+        b = x1 if k == n - 1 else a + w - 2
+        y = y1 - (k % 2)
+        d.rectangle([a, y0, b, y], fill=cloth)
+        d.rectangle([a, y0, a, y], fill=hi); d.rectangle([b, y0, b, y], fill=lo)
+
+
+def sk_lantern(d, x, y, w, h, body, hi, lo, mark=None, cap=SK_CHAR):
+    """A paper lantern, unlit: a ribbed drum between two dark caps, a mark on its face."""
+    d.rectangle([x + 1, y, x + w - 2, y], fill=cap); d.rectangle([x + 1, y + h - 1, x + w - 2, y + h - 1], fill=cap)
+    d.rectangle([x, y + 1, x + w - 1, y + h - 2], fill=body)
+    d.rectangle([x, y + 1, x, y + h - 2], fill=hi); d.rectangle([x + w - 1, y + 1, x + w - 1, y + h - 2], fill=lo)
+    for ry in range(y + 3, y + h - 2, 3):
+        d.rectangle([x + 1, ry, x + w - 2, ry], fill=lo)
+    if mark:
+        m = x + w // 2
+        d.rectangle([m - 1, y + h // 2 - 2, m, y + h // 2 + 1], fill=mark)
+
+
+def sk_step(d, x0, y0, x1, y1):
+    """The stone step under a front."""
+    d.rectangle([x0, y0, x1, y1], fill=SK_STEEL)
+    d.rectangle([x0, y0, x1, y0], fill=SK_STEEL_HI); d.rectangle([x0, y1, x1, y1], fill=SK_STEEL_LO)
+    for x in range(x0 + 11, x1, 16):
+        d.rectangle([x, y0 + 1, x, y1], fill=SK_STEEL_LO)
+
+
+def sk_kawara(im, x0, y0, x1, y1):
+    """The pack's tiled roof seen from above, its courses counted from y0."""
+    px = im.load()
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            px[x, y] = roof_tile(x, y - y0)
+
+
+def sk_neon(d, fn, tube, halo):
+    """A neon tube: fn(dx, dy, colour) drawn at the four 1px offsets in the halo, then in place in the tube."""
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        fn(dx, dy, halo)
+    fn(0, 0, tube)
+
+
+def sk_ball(im, cx2, cy2, rx2, ry2, tones, keep=None):
+    """A filled ellipse by integer test in doubled coordinates (its centre and radii are halves), lit
+    from the upper left: tones = (hi, base, lo, dk). keep(nx, ny), the offsets scaled to +-1000,
+    limits it to a part."""
+    hi, base, lo, dk = tones
+    px = im.load()
+    for y in range((cy2 - ry2) // 2, (cy2 + ry2) // 2 + 1):
+        for x in range((cx2 - rx2) // 2, (cx2 + rx2) // 2 + 1):
+            u, v = 2 * x + 1 - cx2, 2 * y + 1 - cy2
+            if u * u * ry2 * ry2 + v * v * rx2 * rx2 > rx2 * rx2 * ry2 * ry2:
+                continue
+            nx, ny = u * 1000 // rx2, v * 1000 // ry2
+            if keep and not keep(nx, ny):
+                continue
+            t = (55 * nx + 70 * ny) // 100
+            if t > 660:
+                c = dk
+            elif t > 280:
+                c = lo
+            elif t < -420 and nx * nx + ny * ny < 780000:
+                c = hi
+            else:
+                c = base
+            px[x, y] = c
+
+
+def sk_ring(d, cx, cy, r, col):
+    """A ring a pixel thick, by the integer circle test."""
+    for y in range(cy - r, cy + r + 1):
+        for x in range(cx - r, cx + r + 1):
+            q = (x - cx) * (x - cx) + (y - cy) * (y - cy)
+            if r * r - r < q <= r * r + r:
+                d.point((x, y), fill=col)
+
+
+def sk_limb(d, pts, w, tones):
+    """A limb through pts, w wide, a rectangle a step: its west (or top) pixel lit, its east (or bottom)
+    one dark. tones = (hi, base, lo)."""
+    hi, base, lo = tones
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        steps = max(abs(x1 - x0), abs(y1 - y0), 1)
+        flat = abs(x1 - x0) > abs(y1 - y0)
+        for n in range(steps + 1):
+            x, y = x0 + (x1 - x0) * n // steps, y0 + (y1 - y0) * n // steps
+            if flat:
+                t = y - w // 2
+                d.rectangle([x, t, x, t + w - 1], fill=base)
+                d.point((x, t), fill=hi); d.point((x, t + w - 1), fill=lo)
+            else:
+                l = x - w // 2
+                d.rectangle([l, y, l + w - 1, y], fill=base)
+                d.point((l, y), fill=hi); d.point((l + w - 1, y), fill=lo)
+
+
+def sk_text2(im, x, y, s, colour, shadow=None, vertical=False):
+    """PixelMplus12 stamped twice a pixel apart: a 2px stroke, the shadow (+1, +1) under it."""
+    if shadow:
+        hl.text(im, x + 2, y + 1, s, shadow, vertical=vertical)
+        hl.text(im, x + 1, y + 1, s, shadow, vertical=vertical)
+    hl.text(im, x, y, s, colour, vertical=vertical)
+    w, h = hl.text(im, x + 1, y, s, colour, vertical=vertical)
+    return w + 1, h
+
+
 def oni(im, d, cx, cy):
-    """The shop's mascot: a scowling red oni, wild-haired and horned, a tiger
-    skin across his chest, an iron club in one fist and one giant skewer in the
-    other."""
-    TIGER = (YEL_HI, YEL, YEL_LO, YEL_DK)
-    ball(im, cx, cy + 32, 32, 16, P_RED)                                          # bare red shoulders
-    d.polygon([(cx - 30, cy + 27), (cx - 14, cy + 19), (cx + 28, cy + 31), (cx + 28, cy + 36), (cx - 30, cy + 36)], fill=TIGER[1])
-    d.line([(cx - 30, cy + 27), (cx - 14, cy + 19), (cx + 28, cy + 31)], fill=TIGER[0])
-    for x in range(cx - 24, cx + 26, 7):                                          # its stripes
-        d.line([(x, cy + 24 + (x - cx + 24) // 6), (x - 3, cy + 35)], fill=INK, width=2)
-    # the club (west fist) and the skewer (east fist)
-    club = [(cx - 40, cy + 30), (cx - 45, cy - 30)]
-    tube(d, club, 6, 13, P_IRON)
-    for k in range(7):
-        t = 0.3 + k * 0.1
-        x, y = club[0][0] + (club[1][0] - club[0][0]) * t, club[0][1] + (club[1][1] - club[0][1]) * t
-        for s in (-1, 1):
-            d.rectangle([round(x) + s * (3 + k // 3) - (s < 0), round(y), round(x) + s * (3 + k // 3) + (s > 0), round(y) + 1],
-                        fill=STEEL_HI if s < 0 else STEEL)
-    ball(im, cx - 45, cy - 31, 6, 4, P_IRON)
-    skewer(im, d, (cx + 40, cy + 30), (cx + 44, cy - 30), ((0.42, 'fry'), (0.6, 'green'), (0.78, 'shrimp'), (0.94, 'fry')))
+    """The shop's mascot sat on its roof: a scowling red oni, wild-haired and horned, a tiger skin
+    across his chest, an iron club in one fist and one giant skewer in the other."""
+    sk_ball(im, 2 * cx, 2 * (cy + 20), 64, 30, SK_P_RED)                              # bare red shoulders
+    for y in range(cy + 13, cy + 27):                                                # the tiger skin, slung across
+        a = cx - 28 + max(0, cy + 19 - y) * 2
+        b = cx + 26 - max(0, y - (cy + 22)) * 3
+        d.rectangle([a, y, b, y], fill=SK_OCHRE if y < cy + 15 else SK_OCHRE_LO)
+        for x in range(a + 2, b - 1, 7):                                             # its stripes
+            d.rectangle([x + (y - cy) // 3, y, x + (y - cy) // 3 + 1, y], fill=SK_CHAR)
+    for s in (-1, 1):                                                                # arms and fists
+        sk_limb(d, [(cx + s * 24, cy + 20), (cx + s * 34, cy + 16), (cx + s * 39, cy + 12)], 8,
+                (SK_RED_HI, SK_RED, SK_RED_LO))
+        d.rectangle([cx + s * 34 - 2, cy + 11, cx + s * 34 + 2, cy + 20], fill=SK_OCHRE)        # a wristband
+        d.rectangle([cx + s * 34 + 2, cy + 11, cx + s * 34 + 2, cy + 20], fill=SK_GOLD_LO)
+    # the club (west): iron, studded; the skewer (east): one stick of fried pieces
+    sk_limb(d, [(cx - 41, cy + 18), (cx - 43, cy - 2)], 5, (SK_STEEL_HI, SK_STEEL, SK_STEEL_LO))
+    sk_limb(d, [(cx - 43, cy - 2), (cx - 45, cy - 26)], 9, (SK_STEEL_HI, SK_STEEL, SK_STEEL_LO))
+    for k in range(5):
+        y = cy - 22 + k * 5
+        x = cx - 45 + k // 2
+        d.rectangle([x - 5 - (k % 2), y, x - 5, y + 1], fill=SK_STEEL_HI)
+        d.rectangle([x + 4, y + 2, x + 5 + (k % 2), y + 3], fill=SK_STEEL_LO)
+        d.point((x - 1 + (k % 2) * 2, y + 1), fill=SK_CREAM)
+    sk_ball(im, 2 * (cx - 45), 2 * (cy - 27), 12, 8, (SK_STEEL_HI, SK_STEEL, SK_STEEL_LO, SK_STEEL_LO))
+    sk_limb(d, [(cx + 41, cy + 18), (cx + 44, cy - 31)], 2, (SK_WOOD, SK_WOOD_MID, SK_WOOD_LO))
+    for t, (rx2, ry2) in zip((cy - 24, cy - 14, cy - 4), ((12, 10), (14, 10), (12, 10))):
+        x = cx + 44 - (t - cy + 31) // 16
+        sk_ball(im, 2 * x + 1, 2 * t, rx2, ry2, (SK_GOLD_HI, SK_LAMP, SK_GOLD_LO, SK_GOLD_LO))
+        d.point((x - 2, t + 1), fill=SK_GOLD_LO); d.point((x + 2, t - 1), fill=SK_GOLD_LO)
     for s in (-1, 1):
-        tube(d, [(cx + s * 24, cy + 28), (cx + s * 34, cy + 24), (cx + s * 40, cy + 18)], 10, 9, P_RED)
-        ball(im, cx + s * 40, cy + 16, 8, 7, P_RED)
+        sk_ball(im, 2 * (cx + s * 40), 2 * (cy + 11), 16, 14, SK_P_RED)             # the fists
         for k in (-3, 0, 3):
-            d.line([(cx + s * 40 - 5, cy + 16 + k), (cx + s * 40 + 4, cy + 16 + k)], fill=VERM_LO)
-        d.rectangle([cx + s * 34 - 2, cy + 20, cx + s * 34 + 2, cy + 27], fill=YEL)          # a gold wristband
-        d.line([(cx + s * 34 - 2, cy + 20), (cx + s * 34 - 2, cy + 27)], fill=YEL_HI)
-        tube(d, [(cx + s * 9, cy - 16), (cx + s * 15, cy - 26), (cx + s * 14, cy - 31)], 6, 1.5, P_HORN)   # horns
-    HAIR = (rgb('4d566b'), rgb('23283a'), rgb('171b2b'), INK)
-    for dx, dy, r in ((-17, -13, 6), (17, -13, 6), (-10, -20, 6), (10, -20, 6), (-3, -23, 7), (4, -24, 6), (-21, -5, 5), (21, -5, 5)):
-        ball(im, cx + dx, cy + dy, r, r, HAIR)                                    # a mop of tight black curls
-    ball(im, cx, cy, 23, 21, P_RED)
-    for dx in (-13, -5, 3, 11):
-        ball(im, cx + dx, cy - 17, 5, 4, HAIR)
-    for s in (-1, 1):                                                             # the scowl
-        d.line([(cx + s * 16, cy - 10), (cx + s * 4, cy - 4)], fill=INK, width=3)
-        d.ellipse([cx + s * 9 - 3, cy - 4, cx + s * 9 + 3, cy + 2], fill=YEL_HI)
-        d.rectangle([cx + s * 8 - 1, cy - 3, cx + s * 8, cy], fill=INK)
-    ball(im, cx, cy + 5, 5, 4, (VERM_HI, VERM_HI, VERM, VERM_LO))                 # nose
-    d.arc([cx - 13, cy + 9, cx + 13, cy + 25], 200, 340, fill=INK, width=2)       # a turned-down mouth
-    for s in (-1, 1):
-        d.polygon([(cx + s * 9 - 2, cy + 14), (cx + s * 9 + 2, cy + 14), (cx + s * 9, cy + 8)], fill=WHITE)
+            d.rectangle([cx + s * 40 - 4, cy + 11 + k, cx + s * 40 + 3, cy + 11 + k], fill=SK_RED_LO)
+        sk_limb(d, [(cx + s * 9, cy - 14), (cx + s * 14, cy - 22), (cx + s * 15, cy - 29)], 3,
+                (SK_WHITE, SK_CREAM, SK_CREAM_LO))                                   # horns
+    for dx, dy, r in ((-17, -11, 6), (17, -11, 6), (-11, -17, 6), (11, -17, 6), (-4, -20, 6), (4, -20, 6),
+                      (-20, -3, 5), (20, -3, 5)):
+        sk_ball(im, 2 * (cx + dx), 2 * (cy + dy), 2 * r, 2 * r, SK_P_CHAR)          # a mop of tight black curls
+    sk_ball(im, 2 * cx, 2 * cy, 40, 38, SK_P_RED)                                    # the head
+    for dx in (-12, -4, 4, 12):
+        sk_ball(im, 2 * (cx + dx), 2 * (cy - 16), 10, 8, SK_P_CHAR)
+    for s in (-1, 1):                                                                # the scowl
+        sk_limb(d, [(cx + s * 15, cy - 9), (cx + s * 4, cy - 4)], 3, (SK_CHAR, SK_CHAR, SK_CHAR_LO))
+        d.rectangle([cx + s * 9 - 3, cy - 3, cx + s * 9 + 2, cy], fill=SK_OCHRE)
+        d.rectangle([cx + s * 8 - 1, cy - 2, cx + s * 8, cy], fill=SK_CHAR)
+    sk_ball(im, 2 * cx, 2 * (cy + 4), 10, 8, (SK_RED_HI, SK_RED_HI, SK_RED, SK_RED_LO))   # nose
+    for x, y in ((-9, 13), (-6, 12), (-3, 11), (3, 11), (6, 12), (9, 13)):          # a turned-down mouth
+        d.rectangle([cx + x - 1, cy + y, cx + x + 1, cy + y + 1], fill=SK_CHAR)
+    d.rectangle([cx - 2, cy + 10, cx + 2, cy + 11], fill=SK_CHAR)
+    for s in (-1, 1):                                                                # fangs, up
+        d.rectangle([cx + s * 7 - 1, cy + 8, cx + s * 7, cy + 11], fill=SK_WHITE)
+        d.point((cx + s * 7 - 1, cy + 8), fill=SK_CREAM)
 
 
 def oni_kushikatsu():
+    """A kushikatsu shop, 4x5: a flat roof seen from above with the oni sat on it, ochre tile, a red
+    board in a steel housing, a row of paper lanterns, a red and cream awning, and a timber ground
+    floor with a dark glass window and the door under a red noren."""
     im, d = canvas(4, 5)                 # 128 x 160
-    facade_tile(d, 6, 60, 121, 157, pal=(rgb('f0d27a'), rgb('fbe9a8'), rgb('d3ae56'), rgb('a8843c')))
-    bar(d, 4, 56, 123, 60, VERM, VERM_HI, VERM_DK)
+    sk_deck(d, 4, 44, 123, 59)
     oni(im, d, 64, 34)
-    board(d, 10, 68, 117, 88, VERM, rim=VERM_DK, hi=VERM_HI)
-    ckana(d, ['kushi', 'ka', 'tsu'], 64, 70, WHITE, 2, shadow=VERM_DK)
-    star(d, 24, 78, 5, YEL_HI); star(d, 103, 78, 5, YEL_HI)
+    # ---- the ochre tile front, the board and the lanterns -----------------------------
+    sk_tiles(d, 6, 60, 121, 113, SK_OCHRE, SK_WHITE, SK_OCHRE_LO)
+    d.rectangle([6, 60, 121, 60], fill=SK_STEEL_LO)                                  # the coping's shadow
+    d.rectangle([117, 61, 121, 113], fill=SK_OCHRE_LO)
+    sk_housing(d, 10, 66, 117, 89, SK_RED_DK)
+    hl.scanlines(im, (11, 68, 116, 88), SK_RED, SK_RED_LO)
+    d.rectangle([11, 88, 116, 88], fill=SK_RED_DK)
+    sk_text2(im, 46, 72, '串カツ', SK_WHITE, shadow=SK_RED_DK)
+    for x in (22, 99):
+        hl.stamp(im, SK_STAR, x + 1, 74, SK_RED_DK); hl.stamp(im, SK_STAR, x, 73, SK_OCHRE)
+    d.rectangle([10, 90, 117, 90], fill=SK_OCHRE_LO)                                 # the board's shadow
+    d.rectangle([8, 92, 119, 92], fill=SK_CHAR)                                       # the lanterns' wire
     for i, x in enumerate(range(9, 114, 12)):
-        chochin(d, x, 92, 9, 11, WHITE, WHITE, PAPER_LO, mark=VERM if i % 2 == 0 else INK)
-    stripes(d, 4, 106, 123, 112, YEL, VERM, 5, lo=rgb('a8843c'))
-    d.rectangle([8, 114, 119, 157], fill=TIMBER)
-    lit_window(d, 10, 118, 58, 142, frame=TIMBER_DK)
-    for i, x in enumerate((20, 34, 48)):                                          # customers at the counter
-        person(d, x, 126, (INDIGO, TEAL_DK, VERM_LO)[i], hair=(INK, rgb('8a8078'), TIMBER_LO)[i])
-    d.rectangle([11, 139, 57, 141], fill=WOOD)
-    d.rectangle([10, 143, 58, 157], fill=TIMBER_LO)
-    for x in range(14, 58, 6):
-        d.line([(x, 144), (x, 157)], fill=TIMBER_DK)
-    doorway(d, 66, 119, 93, 157, VERM, VERM_DK, mark=WHITE)
-    d.rectangle([99, 116, 116, 152], fill=WHITE); d.rectangle([99, 116, 116, 152], outline=VERM)   # the sauce rule
-    kana(d, ['so', 'bar', 'su'], 104, 121, VERM, 1, vertical=True)
-    d.line([(102, 147), (113, 147)], fill=INK)
-    d.rectangle([6, 158, 121, 159], fill=STONE_LO)
-    outline(im)
+        sk_lantern(d, x, 93, 9, 11, SK_CREAM, SK_WHITE, SK_CREAM_LO, mark=SK_RED_LO if i % 2 == 0 else SK_CHAR)
+    # ---- the awning, stripes seen from above, its scalloped hem ---------------------------
+    for y in range(105, 114):
+        for x in range(4, 124):
+            red = (x - 4) // 6 % 2 == 0
+            c = (SK_RED if red else SK_WHITE) if y < 111 else (SK_RED_LO if red else SK_CREAM_LO)
+            if y == 105:
+                c = SK_RED_HI if red else SK_WHITE
+            if y == 113 and (x - 4) % 6 in (0, 5):
+                continue
+            d.point((x, y), fill=c)
+    # ---- the ground floor: timber, a dark glass window, the door ---------------------------
+    sk_boards(d, 8, 114, 119, 153, (SK_WOOD, SK_WOOD_MID, SK_WOOD_LO))
+    d.rectangle([8, 114, 119, 115], fill=SK_CHAR)                                    # the awning's shadow
+    d.rectangle([9, 117, 59, 143], fill=SK_WOOD_LO)
+    pane(d, 10, 118, 58, 142)
+    d.rectangle([10, 136, 58, 137], fill=SK_WOOD_MID); d.rectangle([10, 136, 58, 136], fill=SK_WOOD)   # the counter seen through
+    d.rectangle([34, 118, 34, 142], fill=SK_WOOD_LO)
+    d.rectangle([9, 144, 59, 145], fill=SK_CREAM_LO); d.rectangle([9, 145, 59, 145], fill=SK_WOOD_LO)   # the sill
+    d.rectangle([65, 118, 94, 153], fill=SK_WOOD_LO)                                 # the door (cell 2, 4)
+    pane(d, 66, 121, 79, 153); pane(d, 81, 121, 93, 153)
+    d.rectangle([80, 121, 80, 153], fill=SK_WOOD_MID)
+    d.rectangle([78, 138, 78, 143], fill=SK_OCHRE); d.rectangle([82, 138, 82, 143], fill=SK_OCHRE)  # the pulls
+    sk_noren(d, 66, 120, 93, 133, SK_RED, SK_RED_HI, SK_RED_LO, n=3)
+    d.rectangle([98, 116, 116, 152], fill=SK_RED_LO)                                 # the sauce rule, a cream notice
+    d.rectangle([99, 117, 115, 151], fill=SK_CREAM); d.rectangle([99, 117, 115, 117], fill=SK_WHITE)
+    hl.text(im, 102, 120, 'ソース', SK_RED, vertical=True)
+    d.rectangle([101, 147, 113, 148], fill=SK_RED_LO)
+    sk_step(d, 4, 154, 123, 157)
+    outline(im, NAVY)
     return im
+
+
+def sk_game(d, x, y, col):
+    """GAME hand-set in 2px strokes, 10 x 14 a letter on a 13 pitch."""
+    G = ((0, 0, 9, 1), (0, 0, 1, 13), (0, 12, 9, 13), (8, 7, 9, 13), (5, 7, 9, 8), (8, 0, 9, 2))
+    A = ((0, 2, 1, 13), (8, 2, 9, 13), (2, 0, 7, 1), (1, 1, 1, 2), (8, 1, 8, 2), (0, 7, 9, 8))
+    M = ((0, 0, 1, 13), (8, 0, 9, 13), (2, 1, 3, 4), (4, 4, 5, 7), (6, 1, 7, 4))
+    E = ((0, 0, 1, 13), (0, 0, 9, 1), (0, 6, 7, 7), (0, 12, 9, 13))
+    for i, letter in enumerate((G, A, M, E)):
+        for a, b, c, e in letter:
+            d.rectangle([x + i * 13 + a, y + b, x + i * 13 + c, y + e], fill=col)
 
 
 def retro_arcade():
-    """The arcade with a joystick the size of a car on its roof."""
+    """A retro game arcade, 4x5: a flat roof seen from above carrying a dark console with a joystick
+    the size of a car, violet cladding under a pink cornice, a dark marquee with GAME as a pink tube,
+    mint and pink chevrons, a dark glass window onto three cabinets, glass doors under OPEN, and a
+    crane machine."""
     im, d = canvas(4, 5)                 # 128 x 160
-    im.paste(_arcade_front(), (0, 32))
-    d.polygon([(34, 52), (94, 52), (88, 38), (40, 38)], fill=DARK)                # the console it stands in
-    d.polygon([(40, 38), (88, 38), (86, 34), (42, 34)], fill=rgb('5a5268'))
-    d.line([(42, 34), (86, 34)], fill=rgb('7a7090')); d.line([(34, 52), (40, 38)], fill=rgb('4a4258'))
-    d.rectangle([34, 50, 94, 52], fill=INK)
-    ball(im, 50, 36, 6, 3, (rgb('7a7090'), rgb('3a3348'), INK, INK))               # the gate
-    bar(d, 48, 12, 52, 36, STEEL, WHITE, STEEL_DK)
-    ball(im, 50, 11, 11, 11, P_RED)
-    ball(im, 70, 37, 6, 4, P_GOLD); ball(im, 82, 39, 6, 4, P_TEAL)                # two fat buttons
-    d.line([(64, 41), (76, 41)], fill=YEL_DK); d.line([(76, 43), (88, 43)], fill=TEAL_DK)
-    outline(im)
+    sk_deck(d, 4, 40, 123, 55)
+    # ---- the console on the roof, its stick and buttons -----------------------------------
+    d.rectangle([33, 32, 95, 52], fill=SK_CHAR)
+    d.rectangle([33, 32, 95, 33], fill=SK_STEEL); d.rectangle([33, 32, 33, 52], fill=SK_STEEL)
+    d.rectangle([95, 33, 95, 52], fill=SK_STEEL_LO); d.rectangle([33, 52, 95, 52], fill=SK_STEEL_LO)
+    d.rectangle([34, 34, 94, 34], fill=SK_STEEL_LO)
+    sk_ball(im, 100, 74, 16, 8, (SK_STEEL_LO, SK_STEEL_LO, SK_VIOLET_DK, SK_VIOLET_DK))   # the gate
+    d.rectangle([48, 14, 51, 37], fill=SK_STEEL); d.rectangle([48, 14, 48, 37], fill=SK_STEEL_HI)
+    d.rectangle([51, 14, 51, 37], fill=SK_STEEL_LO)
+    sk_ball(im, 100, 24, 21, 21, (SK_PINK, SK_RED, SK_RED_LO, SK_PINK_DK))
+    sk_ball(im, 140, 80, 12, 8, (SK_LAMP, SK_LAMP, SK_GOLD_LO, SK_GOLD_LO))             # two fat buttons
+    sk_ball(im, 164, 84, 12, 8, (SK_MINT, SK_MINT, SK_MINT_DK, SK_MINT_DK))
+    for x, y in ((40, 47), (44, 47), (48, 47)):
+        d.rectangle([x, y, x + 1, y + 1], fill=SK_STEEL_LO)
+    # ---- the front: violet cladding, a pink cornice -----------------------------------------
+    for x in range(6, 122):
+        k = (x - 6) % 16
+        c = SK_VIOLET_HI if k == 0 else (SK_VIOLET_DK if k == 15 else SK_VIOLET)
+        d.rectangle([x, 56, x, 153], fill=c if x < 116 else SK_VIOLET_LO)
+    for y in range(64, 153, 24):
+        d.rectangle([6, y, 121, y], fill=SK_VIOLET_DK)
+    d.rectangle([4, 54, 123, 58], fill=SK_PINK_MID); d.rectangle([4, 54, 123, 54], fill=SK_PINK)
+    d.rectangle([4, 58, 123, 58], fill=SK_PINK_DK)
+    # ---- the marquee: a dark scanlined board in steel, unlit bulbs round it --------------------
+    sk_housing(d, 10, 60, 117, 87, SK_CHAR_LO)
+    hl.scanlines(im, (12, 63, 115, 85), SK_CHAR_LO, SK_CHAR)
+    for x in range(13, 116, 4):
+        d.point((x, 61), fill=SK_LAMP); d.point((x, 86), fill=SK_LAMP)
+    for y in range(64, 86, 4):
+        d.point((11, y), fill=SK_LAMP); d.point((116, y), fill=SK_LAMP)
+    sk_neon(d, lambda dx, dy, c: sk_game(d, 39 + dx, 67 + dy, c), SK_PINK, SK_PINK_DK)
+    heart, bot = (['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'],
+                  ['#.....#', '##...##', '#######', '#.###.#', '#######', '.#####.', '.#...#.'])
+    hl.stamp(im, hl.pixmap(heart, {'#': SK_PINK}), 19, 70)
+    hl.stamp(im, hl.pixmap(bot, {'#': SK_BLUE}), 100, 69)
+    d.rectangle([102, 72, 102, 72], fill=SK_CHAR); d.rectangle([104, 72, 104, 72], fill=SK_CHAR)
+    # ---- a band of chevrons --------------------------------------------------------------
+    d.rectangle([6, 89, 121, 95], fill=SK_VIOLET_DK)
+    for x0 in range(6, 115, 8):
+        col = SK_MINT if (x0 // 8) % 2 else SK_PINK
+        for k in range(4):
+            d.rectangle([x0 + k, 93 - k, x0 + k, 93 - k], fill=col)
+            d.rectangle([x0 + 6 - k, 93 - k, x0 + 6 - k, 93 - k], fill=col)
+    # ---- the window onto three cabinets --------------------------------------------------
+    d.rectangle([7, 97, 62, 151], fill=SK_PINK_DK)
+    pane(d, 8, 98, 61, 150)
+    for i, (scr, dark) in enumerate(((SK_PINK, SK_PINK_DK), (SK_BLUE, SK_BLUE_DK), (SK_MINT, SK_MINT_DK))):
+        x = 12 + i * 16
+        d.rectangle([x, 112, x + 11, 150], fill=SK_CHAR)
+        d.rectangle([x, 112, x + 11, 115], fill=dark)
+        d.rectangle([x + 2, 118, x + 9, 127], fill=dark)
+        d.rectangle([x + 3, 119, x + 8, 126], fill=scr)
+        d.rectangle([x + 4, 121, x + 5, 122], fill=dark); d.rectangle([x + 6, 124, x + 7, 124], fill=dark)
+        d.rectangle([x, 130, x + 11, 132], fill=SK_STEEL_LO)
+        d.point((x + 3, 129), fill=SK_RED); d.point((x + 7, 131), fill=SK_LAMP)
+    # ---- the doors, under OPEN --------------------------------------------------------------
+    d.rectangle([65, 97, 94, 153], fill=SK_STEEL_LO)
+    d.rectangle([66, 99, 93, 110], fill=SK_BLUE_DK); d.rectangle([66, 110, 93, 110], fill=SK_CHAR)
+    hl.text(im, 69, 101, 'OPEN', SK_BLUE)
+    pane(d, 66, 113, 79, 153); pane(d, 81, 113, 93, 153)
+    d.rectangle([80, 113, 80, 153], fill=SK_STEEL)
+    d.rectangle([77, 130, 77, 137], fill=SK_STEEL_HI); d.rectangle([83, 130, 83, 137], fill=SK_STEEL_HI)
+    # ---- the crane machine -------------------------------------------------------------------
+    d.rectangle([97, 97, 120, 151], fill=SK_STEEL)
+    d.rectangle([97, 97, 97, 151], fill=SK_STEEL_HI); d.rectangle([120, 97, 120, 151], fill=SK_STEEL_LO)
+    pane(d, 99, 99, 118, 128, step=8)
+    d.rectangle([108, 101, 109, 109], fill=SK_STEEL_HI); d.rectangle([106, 110, 111, 111], fill=SK_STEEL_HI)
+    d.rectangle([105, 112, 105, 114], fill=SK_STEEL_HI); d.rectangle([112, 112, 112, 114], fill=SK_STEEL_HI)
+    for i, (x, y) in enumerate(((100, 124), (104, 122), (109, 124), (113, 121), (102, 119), (110, 119), (115, 125))):
+        c = (SK_PINK, SK_LAMP, SK_MINT, SK_BLUE, SK_RED, SK_PINK, SK_MINT)[i]
+        d.rectangle([x, y, x + 3, y + 3], fill=c); d.rectangle([x + 3, y + 1, x + 3, y + 3], fill=SK_CHAR)
+    d.rectangle([99, 130, 118, 149], fill=SK_PINK_MID); d.rectangle([99, 130, 118, 130], fill=SK_PINK)
+    d.rectangle([118, 130, 118, 149], fill=SK_PINK_DK)
+    d.rectangle([102, 135, 108, 142], fill=SK_CHAR); d.rectangle([112, 135, 115, 138], fill=SK_LAMP)
+    d.rectangle([6, 152, 121, 153], fill=SK_VIOLET_DK)
+    sk_step(d, 4, 154, 123, 157)
+    outline(im, NAVY)
     return im
 
 
-KOMA, KOMA_HI, KOMA_LO, KOMA_DK = rgb('e2bd7a'), rgb('f6dca0'), rgb('bb9150'), rgb('8a6636')
-
-
 def shogi_parlour():
+    """A shogi parlour, 3x4: a kawara roof seen from above with a giant boxwood king standing through
+    it, black boards upstairs with two lattice windows, a kawara pent roof, and a timber ground floor:
+    a dark glass window onto a board, the door under a brown noren, a cream board reading 将棋."""
     im, d = canvas(3, 4)                 # 96 x 128
-    # upper storey: dark boards, a tiled roof
-    d.rectangle([6, 44, 89, 84], fill=TIMBER)
-    for y in range(48, 84, 5):
-        d.line([(6, y), (89, y)], fill=TIMBER_LO)
-    d.line([(6, 44), (6, 84)], fill=TIMBER_HI); d.rectangle([85, 44, 89, 84], fill=TIMBER_DK)
-    pent_roof(d, 6, 34, 89, 10)
-    d.rectangle([14, 29, 81, 33], fill=KAWARA_LO); d.line([(14, 29), (81, 29)], fill=KAWARA_HI)
+    sk_kawara(im, 2, 26, 93, 43)
+    d.rectangle([2, 23, 93, 25], fill=SK_STEEL); d.rectangle([2, 23, 93, 23], fill=SK_STEEL_HI)   # the ridge cap
+    d.rectangle([2, 25, 93, 25], fill=SK_STEEL_LO)
+    # ---- upstairs: black boards, two lattice windows ------------------------------------------
+    sk_boards(d, 5, 44, 90, 84, (SK_STEEL_LO, SK_CHAR, hl.INK))
+    d.rectangle([5, 44, 90, 45], fill=hl.INK)                                        # the eave's shadow
     for x in (9, 72):
-        lit_window(d, x, 54, x + 14, 72, frame=TIMBER_DK, bars=4)
-    # the giant piece: the king, one clean character
-    pts = [(48, 12), (65, 23), (70, 80), (26, 80), (31, 23)]
-    d.polygon(pts, fill=KOMA)
-    d.polygon([(48, 12), (65, 23), (70, 80), (63, 80), (59, 25), (48, 17)], fill=KOMA_LO)
-    d.line([(48, 12), (31, 23), (26, 80)], fill=KOMA_HI)
-    d.line([(26, 80), (70, 80)], fill=KOMA_DK)
-    for y in range(28, 78, 9):
-        d.line([(32, y), (36, y + 1)], fill=KOMA_LO)                             # the grain
-    kana(d, ['king'], 38, 34, INK, 3)
-    d.rectangle([44, 62, 51, 69], fill=VERM); d.rectangle([46, 64, 49, 67], fill=KOMA)   # the maker's seal
-    # the front
-    d.rectangle([6, 94, 89, 125], fill=TIMBER); d.rectangle([85, 94, 89, 125], fill=TIMBER_DK)
-    pent_roof(d, 4, 85, 91, 8)
-    doorway(d, 34, 97, 61, 125, rgb('7a4a34'), rgb('553224'), mark=PAPER)
-    d.rectangle([8, 99, 30, 117], fill=TIMBER_DK)                               # two players at a board
-    d.rectangle([9, 100, 29, 116], fill=WARM)
-    d.rectangle([11, 104, 15, 109], fill=INK); d.rectangle([10, 110, 16, 116], fill=INDIGO)
-    d.rectangle([23, 104, 27, 109], fill=rgb('8a8078')); d.rectangle([22, 110, 28, 116], fill=TEAL_DK)
-    d.rectangle([12, 106, 15, 109], fill=SKIN); d.rectangle([23, 106, 26, 109], fill=SKIN)
-    d.rectangle([16, 112, 22, 116], fill=KOMA); d.line([(16, 112), (22, 112)], fill=KOMA_HI)
-    d.line([(18, 113), (18, 116)], fill=KOMA_DK); d.line([(20, 113), (20, 116)], fill=KOMA_DK)
-    d.rectangle([8, 118, 30, 125], fill=TIMBER_LO)
-    d.rectangle([69, 82, 81, 124], fill=PAPER); d.rectangle([69, 82, 81, 124], outline=TIMBER_DK)   # the signboard
-    text(d, 'SHOGI', 73, 84, INK, 1, vertical=True)
-    d.rectangle([3, 126, 92, 127], fill=STONE_LO)
-    outline(im)
+        d.rectangle([x - 1, 53, x + 15, 73], fill=SK_WOOD_LO)
+        pane(d, x, 54, x + 14, 72, step=8)
+        for bx in range(x + 3, x + 14, 4):
+            d.rectangle([bx, 54, bx, 72], fill=SK_WOOD_LO)
+        for by in (60, 66):
+            d.rectangle([x, by, x + 14, by], fill=SK_WOOD_LO)
+        d.rectangle([x - 1, 74, x + 15, 74], fill=SK_WOOD_MID)
+    # ---- the giant piece, a row at a time --------------------------------------------------------
+    for y in range(12, 81):
+        if y < 23:
+            a, b = 48 - (y - 12) * 17 // 11, 48 + (y - 12) * 17 // 11
+        else:
+            a, b = 31 - (y - 23) * 5 // 57, 65 + (y - 23) * 5 // 57
+        d.rectangle([a, y, b, y], fill=SK_OCHRE)
+        d.rectangle([a, y, a + 1, y], fill=SK_GOLD_HI)
+        d.rectangle([b - 5, y, b, y], fill=SK_OCHRE_LO); d.rectangle([b - 1, y, b, y], fill=SK_GOLD_LO)
+        if y < 23 and y > 12:
+            d.point((b - 6, y), fill=SK_OCHRE_LO)
+    d.rectangle([27, 77, 69, 80], fill=SK_OCHRE_LO); d.rectangle([27, 80, 69, 80], fill=SK_GOLD_LO)   # the foot
+    for x, y in ((35, 28), (37, 41), (34, 63), (58, 33), (56, 66), (40, 73)):
+        d.rectangle([x, y, x + 2, y], fill=SK_OCHRE_LO)                              # the grain
+    for a, b, c, e in ((37, 31, 59, 32), (39, 44, 57, 45), (35, 58, 61, 59), (47, 31, 48, 59)):
+        d.rectangle([a, b, c, e], fill=SK_CHAR)                                      # 王
+    d.rectangle([43, 63, 52, 72], fill=SK_RED); d.rectangle([43, 63, 52, 63], fill=SK_RED_LO)   # the maker's seal
+    d.rectangle([45, 65, 50, 70], fill=SK_OCHRE); d.rectangle([46, 66, 49, 69], fill=SK_RED_LO)
+    # ---- the pent roof, the ground floor -----------------------------------------------------------
+    sk_kawara(im, 1, 85, 94, 93)
+    sk_boards(d, 5, 94, 90, 121, (SK_WOOD, SK_WOOD_MID, SK_WOOD_LO))
+    d.rectangle([5, 94, 90, 95], fill=SK_CHAR)
+    d.rectangle([7, 98, 31, 118], fill=SK_WOOD_LO)
+    pane(d, 8, 99, 30, 117)
+    d.rectangle([12, 110, 23, 117], fill=SK_OCHRE_LO); d.rectangle([12, 110, 23, 110], fill=SK_OCHRE)   # a board's corner
+    for x in range(14, 23, 3):
+        d.rectangle([x, 111, x, 117], fill=SK_GOLD_LO)
+    d.rectangle([25, 113, 29, 117], fill=SK_RED); d.rectangle([25, 113, 29, 113], fill=SK_RED_HI)   # two cushions
+    d.rectangle([9, 114, 11, 117], fill=SK_RED); d.rectangle([9, 114, 11, 114], fill=SK_RED_HI)
+    d.rectangle([33, 96, 62, 121], fill=SK_WOOD_LO)                                  # the door (cell 1, 3)
+    pane(d, 34, 99, 47, 121); pane(d, 49, 99, 61, 121)
+    d.rectangle([48, 99, 48, 121], fill=SK_WOOD_MID)
+    sk_noren(d, 34, 98, 61, 108, SK_WOOD_MID, SK_WOOD, SK_WOOD_LO, n=3)
+    d.rectangle([68, 97, 82, 121], fill=SK_WOOD_LO)                                  # the board reading 将棋
+    d.rectangle([69, 98, 81, 120], fill=SK_CREAM); d.rectangle([69, 98, 81, 98], fill=SK_WHITE)
+    hl.text(im, 70, 98, '将棋', SK_CHAR, vertical=True)
+    sk_step(d, 2, 122, 93, 125)
+    outline(im, NAVY)
     return im
 
 
 def shooting_gallery():
-    """A cork-gun shooting gallery in mint boards: a giant target and a giant
-    cork rifle on the roof, prizes on stepped shelves, rifles on the counter."""
+    """A cork-gun shooting gallery, 3x4: a low red tin roof seen from above carrying a giant target and
+    a giant cork rifle, mint boards, SHATEKI in red on cream, and the open stall: prizes on stepped
+    shelves under a string of bulbs, the keeper, rifles and corks on the counter, red stars below."""
     im, d = canvas(3, 4)                 # 96 x 128
-    MINT, MINT_HI, MINT_LO, MINT_DK = rgb('9fd6c0'), rgb('c8eedd'), rgb('78b39e'), rgb('4f8a78')
-    d.rectangle([5, 42, 90, 125], fill=MINT)
-    for y in range(46, 125, 5):
-        d.line([(5, y), (90, y)], fill=MINT_LO)
-    d.line([(5, 42), (5, 125)], fill=MINT_HI); d.rectangle([86, 42, 90, 125], fill=MINT_LO)
-    bar(d, 3, 38, 92, 42, VERM, VERM_HI, VERM_DK)
-    # the rifle, lying along the roof, and the target
-    d.polygon([(40, 30), (58, 24), (62, 30), (52, 37), (42, 37)], fill=WOOD_LO)   # the stock
-    d.line([(40, 30), (58, 24)], fill=WOOD); d.polygon([(42, 37), (52, 37), (50, 33)], fill=WOOD_DK)
-    tube(d, [(58, 27), (90, 16)], 5, 4, P_IRON)
-    d.rectangle([89, 13, 93, 17], fill=DOUGH_LO); d.point((89, 13), fill=DOUGH_HI)   # the cork in its muzzle
-    d.line([(62, 31), (66, 36), (70, 31)], fill=P_IRON[1])                        # the trigger guard
-    for r, c in ((19, VERM_DK), (18, VERM), (14, WHITE), (10, VERM), (6, WHITE), (3, YEL)):
-        d.ellipse([26 - r, 20 - r, 26 + r, 20 + r], fill=c)
-    d.arc([8, 2, 44, 38], 150, 270, fill=VERM_HI)
-    d.rectangle([29, 13, 33, 17], fill=DOUGH_LO); d.point((29, 13), fill=DOUGH_HI)   # a cork, stuck just off the gold
-    # the name, in red on cream
-    d.rectangle([5, 46, 90, 64], fill=VERM_DK); d.rectangle([6, 47, 89, 63], fill=PAPER)
-    ctext(d, 'SHATEKI', 48, 49, VERM, 2)
-    # the open stall
-    d.rectangle([8, 68, 87, 108], fill=rgb('3a2a2c'))
-    d.rectangle([8, 68, 87, 71], fill=WARM)
-    for i, x in enumerate(range(10, 87, 5)):
-        d.point((x, 73 + (i % 2)), fill=(WARM, PINK_HI, CYAN)[i % 3])
-    prizes = (VERM, YEL, TEAL, PINK, INDIGO_HI, LIME, WHITE)
-    for j, sy in enumerate((84, 94, 104)):                                        # prizes on stepped shelves
-        d.rectangle([10 + j * 2, sy, 66 - j * 2, sy + 1], fill=WOOD); d.line([(10 + j * 2, sy + 2), (66 - j * 2, sy + 2)], fill=WOOD_DK)
-        for i, x in enumerate(range(13 + j * 2, 62 - j * 2, 7)):
-            c = prizes[(i * 2 + j * 3) % 7]
-            if (i + j) % 3 == 0:
-                ball(im, x + 2, sy - 3, 3, 3, (WHITE, c, c, INK))                 # a soft toy
-                d.point((x + 1, sy - 4), fill=INK); d.point((x + 3, sy - 4), fill=INK)
+    sk_tin(d, 3, 30, 92, 41, SK_RED, SK_RED_HI, SK_RED_LO, SK_RED_DK, ridge=(SK_STEEL_HI, SK_STEEL_HI, SK_STEEL_LO))
+    # ---- the rifle along the roof, and the target -----------------------------------------------
+    sk_limb(d, [(41, 33), (57, 27)], 6, (SK_WOOD_HI, SK_WOOD, SK_WOOD_MID))
+    sk_limb(d, [(57, 26), (88, 15)], 3, (SK_STEEL_HI, SK_STEEL, SK_STEEL_LO))
+    d.rectangle([88, 12, 91, 15], fill=SK_CREAM_LO); d.point((88, 12), fill=SK_CREAM)  # the cork in its muzzle
+    d.rectangle([61, 31, 61, 34], fill=SK_STEEL_LO); d.rectangle([62, 34, 65, 34], fill=SK_STEEL_LO)
+    px = im.load()
+    for y in range(1, 40):
+        for x in range(7, 46):
+            q = (x - 26) * (x - 26) + (y - 20) * (y - 20)
+            if q > 19 * 19 + 19:
+                continue
+            r = 0
+            while r < 6 and q > ((3, 7, 10, 13, 16, 19)[r]) ** 2 + (3, 7, 10, 13, 16, 19)[r]:
+                r += 1
+            c = (SK_LAMP, SK_WHITE, SK_RED, SK_WHITE, SK_RED, SK_RED_LO)[r]
+            if r == 5 and (x - 26) + (y - 20) < -6:
+                c = SK_RED_HI
+            if r == 0 and x < 26 and y < 20:
+                c = SK_GOLD_HI
+            if c == SK_WHITE and (x - 26) + (y - 20) > 8:
+                c = SK_CREAM
+            px[x, y] = c
+    d.rectangle([30, 13, 33, 16], fill=SK_CREAM_LO); d.point((30, 13), fill=SK_CREAM)   # a cork, just off the gold
+    # ---- mint boards, the name ---------------------------------------------------------------------
+    sk_courses(d, 5, 42, 90, 121, (SK_MINT_HI, SK_MINT, SK_MINT_MID))
+    for y in range(42, 122):
+        d.rectangle([85, y, 90, y], fill=SK_MINT_LO if (y - 42) % 5 == 4 else SK_MINT_MID)
+    d.rectangle([5, 42, 90, 42], fill=SK_RED_DK)                                     # the roof's shadow
+    d.rectangle([6, 46, 89, 64], fill=SK_RED_LO); d.rectangle([6, 46, 89, 46], fill=SK_RED)
+    hl.scanlines(im, (8, 48, 87, 62), SK_WHITE, SK_CREAM)
+    d.rectangle([8, 48, 87, 48], fill=SK_CREAM_LO)
+    hl.text(im, 28, 51, 'SHATEKI', SK_RED_LO)
+    # ---- the open stall ----------------------------------------------------------------------------
+    d.rectangle([8, 67, 87, 104], fill=SK_CHAR)
+    d.rectangle([8, 67, 87, 69], fill=SK_CHAR_LO)
+    d.rectangle([9, 71, 86, 71], fill=SK_CHAR_LO)                                    # the bulbs' cord
+    for i, x in enumerate(range(11, 86, 6)):
+        d.rectangle([x, 72, x + 1, 73], fill=SK_LAMP)
+        if i % 3 == 0:
+            d.point((x, 72), fill=SK_GOLD_HI)
+    goods = (SK_RED, SK_MINT, SK_CREAM, SK_OCHRE, SK_RED_HI, SK_MINT_HI)
+    for j, sy in enumerate((83, 92, 101)):                                           # prizes on stepped shelves
+        d.rectangle([10 + j * 2, sy, 66 - j * 2, sy], fill=SK_WOOD); d.rectangle([10 + j * 2, sy + 1, 66 - j * 2, sy + 1], fill=SK_WOOD_MID)
+        for i, x in enumerate(range(13 + j * 2, 61 - j * 2, 7)):
+            c = goods[(i * 2 + j * 3) % len(goods)]
+            if (i + j) % 3 == 0:                                                     # a soft toy
+                d.rectangle([x, sy - 5, x + 4, sy - 1], fill=c); d.rectangle([x + 1, sy - 6, x + 3, sy - 6], fill=c)
+                d.point((x + 1, sy - 4), fill=SK_CHAR_LO); d.point((x + 3, sy - 4), fill=SK_CHAR_LO)
             else:
-                d.rectangle([x, sy - 6 + (i % 2), x + 4, sy - 1], fill=c); d.line([(x, sy - 6 + (i % 2)), (x + 4, sy - 6 + (i % 2))], fill=WHITE)
-    person(d, 77, 84, VERM, cap=WHITE)
-    d.rectangle([5, 105, 90, 109], fill=WOOD); d.line([(5, 105), (90, 105)], fill=rgb('d2a58c'))
-    d.line([(5, 109), (90, 109)], fill=WOOD_DK)
-    for x in (12, 36):                                                            # rifles laid ready, a dish of corks
-        d.rectangle([x, 102, x + 6, 104], fill=WOOD_LO); d.line([(x + 6, 102), (x + 20, 102)], fill=P_IRON[1])
-        d.line([(x + 6, 103), (x + 18, 103)], fill=P_IRON[2])
-    d.rectangle([62, 102, 70, 104], fill=WHITE); d.line([(63, 101), (69, 101)], fill=DOUGH_LO)
-    d.rectangle([5, 110, 90, 125], fill=MINT)
-    for x in range(5, 90, 6):
-        d.line([(x, 111), (x, 125)], fill=MINT_LO)
-    d.rectangle([86, 110, 90, 125], fill=MINT_LO)
-    for x in (20, 48, 76):
-        star(d, x, 118, 5, VERM, edge=VERM_DK)
-    d.rectangle([3, 126, 92, 127], fill=STONE_LO)
-    outline(im)
+                t = sy - 6 + (i % 2)
+                d.rectangle([x, t, x + 4, sy - 1], fill=c); d.rectangle([x, t, x + 4, t], fill=SK_WHITE)
+                d.rectangle([x + 4, t + 1, x + 4, sy - 1], fill=SK_CREAM_LO)
+    d.rectangle([74, 80, 80, 81], fill=SK_WHITE); d.rectangle([75, 79, 79, 79], fill=SK_WHITE)   # the keeper
+    d.rectangle([75, 82, 79, 86], fill=SK_CREAM_MID); d.rectangle([75, 82, 79, 82], fill=SK_CHAR_LO)
+    d.point((76, 84), fill=SK_CHAR_LO); d.point((78, 84), fill=SK_CHAR_LO)
+    d.rectangle([72, 87, 82, 103], fill=SK_RED); d.rectangle([72, 87, 72, 103], fill=SK_RED_HI)
+    d.rectangle([82, 87, 82, 103], fill=SK_RED_LO)
+    d.rectangle([5, 104, 90, 107], fill=SK_WOOD); d.rectangle([5, 104, 90, 104], fill=SK_WOOD_HI)   # the counter
+    d.rectangle([5, 107, 90, 107], fill=SK_WOOD_MID)
+    for x in (12, 36):                                                               # rifles laid ready
+        d.rectangle([x, 101, x + 6, 103], fill=SK_WOOD_MID); d.rectangle([x, 101, x + 6, 101], fill=SK_WOOD_HI)
+        d.rectangle([x + 7, 102, x + 19, 102], fill=SK_STEEL); d.rectangle([x + 7, 103, x + 17, 103], fill=SK_STEEL_LO)
+    d.rectangle([62, 102, 70, 103], fill=SK_WHITE); d.rectangle([62, 103, 70, 103], fill=SK_CREAM_LO)   # a dish of corks
+    for x in (63, 66, 68):
+        d.point((x, 101), fill=SK_CREAM_LO)
+    # ---- upright boards below, three stars ----------------------------------------------------------
+    sk_boards(d, 5, 108, 90, 121, (SK_MINT_HI, SK_MINT, SK_MINT_MID))
+    d.rectangle([85, 108, 90, 121], fill=SK_MINT_MID)
+    for x in (17, 45, 73):
+        hl.stamp(im, SK_STAR, x + 1, 112, SK_RED_LO); hl.stamp(im, SK_STAR, x, 111, SK_RED)
+    sk_step(d, 3, 122, 92, 125)
+    outline(im, NAVY)
+    return im
+
+
+def tachinomi():
+    """A standing bar, 3x4: a rusting tin roof seen from above, corrugated tin wall, TACHINOMI on a
+    red board, two posters, a big red lantern, a tin lean-to over a timber ground floor: the bar
+    hatch open (bottles, the keeper, mugs) and a lattice glass door under a brown noren."""
+    im, d = canvas(3, 4)                 # 96 x 128
+    sk_tin(d, 3, 20, 92, 35, SK_STEEL, SK_STEEL_HI, SK_STEEL_LO, SK_STEEL_DK,
+           ridge=(SK_STEEL_HI, SK_STEEL_HI, SK_STEEL_LO))
+    for x, y in ((14, 27), (15, 28), (38, 25), (61, 30), (62, 30), (80, 26), (27, 31), (71, 24)):
+        d.point((x, y), fill=SK_RUST_DK)                                            # rust specks
+    # ---- the wall: corrugated tin, rust at the seams ---------------------------------------------
+    for x in range(5, 91):
+        c = (SK_STEEL_HI, SK_STEEL, SK_STEEL, SK_STEEL_LO)[(x - 5) % 4] if x < 86 else SK_STEEL_LO
+        d.rectangle([x, 36, x, 84], fill=c)
+    for x, y, n in ((8, 70, 12), (40, 78, 6), (82, 44, 10), (60, 38, 4), (20, 38, 5), (88, 60, 9)):
+        for k in range(n):
+            d.point((x + (k * 3) % 5 - 2 + (k % 2), y + k), fill=SK_RUST_DK)
+    d.rectangle([5, 36, 90, 36], fill=SK_STEEL_DK)
+    d.rectangle([11, 41, 73, 57], fill=SK_RED_LO)                                    # the board
+    hl.scanlines(im, (12, 42, 72, 56), SK_RED, SK_RED_HI)
+    d.rectangle([12, 56, 72, 56], fill=SK_RED_LO)
+    hl.text(im, 16, 45, 'TACHINOMI', SK_WHITE, shadow=SK_RED_LO)
+    d.rectangle([11, 58, 73, 58], fill=SK_STEEL_LO)
+    d.rectangle([12, 61, 33, 80], fill=SK_CREAM); d.rectangle([12, 61, 33, 61], fill=SK_WHITE)   # a poster: a mug
+    d.rectangle([33, 62, 33, 80], fill=SK_CREAM_LO); d.rectangle([12, 80, 33, 80], fill=SK_CREAM_LO)
+    d.rectangle([17, 68, 25, 77], fill=SK_OCHRE_LO); d.rectangle([17, 68, 17, 77], fill=SK_OCHRE)
+    d.rectangle([16, 65, 26, 67], fill=SK_WHITE)
+    d.rectangle([26, 70, 28, 74], fill=SK_OCHRE_LO); d.rectangle([26, 71, 26, 73], fill=SK_CREAM)
+    d.rectangle([37, 61, 58, 80], fill=SK_MINT_HI); d.rectangle([58, 62, 58, 80], fill=SK_MINT)   # a faded one
+    d.rectangle([37, 80, 58, 80], fill=SK_MINT)
+    for y in range(64, 76):
+        for x in range(42, 54):
+            if (2 * x - 95) ** 2 + (2 * y - 139) ** 2 <= 144:
+                d.point((x, y), fill=SK_RED if x + y < 116 else SK_RED_LO)
+    d.rectangle([40, 77, 55, 77], fill=SK_MINT)
+    d.rectangle([78, 54, 78, 55], fill=SK_CHAR)
+    sk_lantern(d, 71, 56, 15, 22, SK_RED, SK_RED_HI, SK_RED_LO)
+    d.rectangle([73, 61, 83, 72], fill=SK_RED)
+    hl.text(im, 73, 61, '酒', SK_CREAM)
+    # ---- the lean-to and the ground floor ---------------------------------------------------------
+    for y in range(85, 93):
+        for x in range(2, 94):
+            c = (SK_STEEL_HI, SK_STEEL, SK_STEEL, SK_STEEL_LO)[x % 4]
+            if y == 85:
+                c = SK_STEEL_HI
+            if y == 92:
+                c = SK_STEEL_LO if x % 2 else SK_STEEL_DK
+            d.point((x, y), fill=c)
+    sk_boards(d, 5, 93, 90, 121, (SK_WOOD, SK_WOOD_MID, SK_WOOD_LO))
+    d.rectangle([5, 93, 90, 94], fill=SK_CHAR)
+    d.rectangle([7, 95, 32, 121], fill=SK_WOOD_LO)                                   # the bar hatch, open
+    d.rectangle([8, 96, 31, 110], fill=SK_CHAR)
+    d.rectangle([8, 101, 31, 101], fill=SK_WOOD_MID)                                 # the back shelf
+    for i, x in enumerate((10, 13, 26, 29)):
+        c = (SK_MINT, SK_WOOD_LO, SK_RED_LO, SK_MINT)[i]
+        d.rectangle([x, 97, x + 1, 100], fill=c); d.point((x, 97), fill=SK_STEEL_HI)
+    d.rectangle([17, 98, 22, 103], fill=SK_CREAM); d.rectangle([17, 98, 22, 98], fill=SK_STEEL_DK)   # the keeper
+    d.point((18, 100), fill=SK_CHAR); d.point((21, 100), fill=SK_CHAR)
+    d.rectangle([14, 104, 25, 110], fill=SK_WHITE); d.rectangle([14, 104, 14, 110], fill=SK_CREAM)
+    d.rectangle([25, 104, 25, 110], fill=SK_CREAM_LO)
+    d.rectangle([7, 110, 32, 112], fill=SK_WOOD_MID); d.rectangle([7, 110, 32, 110], fill=SK_WOOD)   # the counter
+    d.rectangle([7, 112, 32, 112], fill=SK_WOOD_MID)
+    for x in (10, 27):                                                               # mugs on it
+        d.rectangle([x, 106, x + 3, 109], fill=SK_OCHRE_LO); d.rectangle([x, 106, x + 3, 106], fill=SK_WHITE)
+        d.rectangle([x + 4, 107, x + 4, 108], fill=SK_OCHRE_LO)
+    for x in range(8, 32):
+        d.rectangle([x, 113, x, 121], fill=SK_WOOD_MID if (x - 8) % 5 else SK_WOOD_LO)
+    d.rectangle([33, 95, 62, 121], fill=SK_WOOD_LO)                                  # the door (cell 1, 3)
+    pane(d, 34, 98, 47, 121); pane(d, 49, 98, 61, 121)
+    for x in (38, 43, 53, 57):
+        d.rectangle([x, 98, x, 121], fill=SK_WOOD_MID)
+    for y in (104, 110, 116):
+        d.rectangle([34, y, 61, y], fill=SK_WOOD_MID)
+    d.rectangle([48, 98, 48, 121], fill=SK_WOOD)
+    sk_noren(d, 34, 97, 61, 106, SK_WOOD_MID, SK_WOOD, SK_WOOD_LO, n=3)
+    for y0 in (102, 112):                                                            # crates by the door
+        d.rectangle([66, y0, 83, y0 + 9], fill=SK_OCHRE_LO); d.rectangle([66, y0, 83, y0], fill=SK_OCHRE)
+        d.rectangle([66, y0, 66, y0 + 9], fill=SK_OCHRE); d.rectangle([83, y0 + 1, 83, y0 + 9], fill=SK_GOLD_LO)
+        d.rectangle([66, y0 + 9, 83, y0 + 9], fill=SK_GOLD_LO); d.rectangle([70, y0 + 2, 79, y0 + 3], fill=SK_GOLD_LO)
+    for x in range(68, 82, 4):
+        d.rectangle([x, 97, x + 1, 101], fill=SK_WOOD_LO); d.rectangle([x, 96, x + 1, 96], fill=SK_STEEL_HI)
+    sk_step(d, 2, 122, 93, 125)
+    outline(im, NAVY)
     return im
 
 
 def lucky_idol():
-    """Shinsekai's own idol, invented: Fuku-san, a round gold owl painted like a
-    daruma, its belly rubbed bright by passers-by."""
+    """Shinsekai's own idol, invented: Fuku-san, a round gold owl painted like a daruma, its belly
+    rubbed bright by passers-by, on a cut stone plinth."""
     im, d = canvas(2, 3)                 # 64 x 96
     cx = 32
-    # the plinth: stone, a red cloth, a plaque
-    d.rectangle([9, 68, 54, 93], fill=STONE)
-    d.line([(9, 68), (9, 93)], fill=WHITE); d.rectangle([49, 68, 54, 93], fill=STONE_LO)
-    d.line([(9, 80), (54, 80)], fill=STONE_LO); d.rectangle([7, 90, 56, 93], fill=STONE_LO)
-    d.line([(7, 90), (56, 90)], fill=STONE)
-    d.rectangle([7, 64, 56, 69], fill=VERM); d.line([(7, 64), (56, 64)], fill=VERM_HI)
-    d.line([(7, 69), (56, 69)], fill=VERM_DK)
-    for x in range(9, 56, 4):
-        d.point((x, 70), fill=YEL)
-    d.rectangle([21, 73, 43, 86], fill=YEL_LO); d.rectangle([22, 74, 42, 85], fill=YEL)
-    kana(d, ['fu', 'ku'], 25, 76, VERM_DK, 1)
-    # the owl
-    BRZ = (YEL_HI, YEL, YEL_LO, YEL_DK)
-    for s in (-1, 1):                                                            # ear tufts
-        d.polygon([(cx + s * 18, 30), (cx + s * 17, 8), (cx + s * 5, 20)], fill=YEL if s < 0 else YEL_LO)
-        d.line([(cx + s * 17, 9), (cx + s * 8, 19)], fill=YEL_HI if s < 0 else YEL)
-    ball(im, cx, 42, 23, 24, BRZ)
-    for s in (-1, 1):                                                            # folded wings
-        ball(im, cx + s * 20, 48, 5, 13, (YEL, YEL_LO, YEL_DK, YEL_DK))
+    # ---- the plinth: cut stone in courses, a red cloth, a gold-tone plaque ----------------
+    d.rectangle([9, 70, 54, 93], fill=SK_STEEL)
+    for y in (76, 83, 90):
+        d.rectangle([9, y, 54, y], fill=SK_STEEL_LO)
+    for y0, y1, xs in ((70, 75, (30,)), (77, 82, (20, 42)), (84, 89, (31,)), (91, 93, (18, 44))):
+        for x in xs:
+            d.rectangle([x, y0, x, y1], fill=SK_STEEL_LO)
+    d.rectangle([9, 70, 10, 93], fill=SK_STEEL_HI); d.rectangle([51, 70, 54, 93], fill=SK_STEEL_LO)
+    d.rectangle([7, 91, 56, 93], fill=SK_STEEL); d.rectangle([7, 91, 56, 91], fill=SK_STEEL_HI)
+    d.rectangle([7, 93, 56, 93], fill=SK_STEEL_LO)
+    d.rectangle([7, 64, 56, 69], fill=SK_RED); d.rectangle([7, 64, 56, 64], fill=SK_RED_HI)
+    d.rectangle([7, 68, 56, 69], fill=SK_RED_LO)
+    for x in range(8, 56, 2):                                   # the cloth's fringe, one dithered row
+        d.point((x, 70), fill=SK_RED_LO)
+    d.rectangle([20, 73, 43, 87], fill=SK_GOLD_LO); d.rectangle([21, 74, 42, 86], fill=SK_LAMP)
+    d.rectangle([21, 74, 42, 74], fill=SK_GOLD_HI); d.rectangle([21, 86, 42, 86], fill=SK_GOLD_DK)
+    hl.text(im, 26, 75, '福', SK_RED_DK)
+    # ---- the owl --------------------------------------------------------------------------
+    for s in (-1, 1):                                           # ear tufts, stepped
+        for y in range(8, 26):
+            k = (y - 8) * 10 // 17
+            a, b = (cx - 18, cx - 17 + k) if s < 0 else (cx + 17 - k, cx + 18)
+            d.rectangle([a, y, b, y], fill=SK_LAMP if s < 0 else SK_GOLD_LO)
+            d.point((a if s < 0 else b, y), fill=SK_GOLD_HI if s < 0 else SK_GOLD_DK)
+    sk_ball(im, 2 * cx, 84, 46, 48, SK_P_GOLD)
+    for s in (-1, 1):                                           # folded wings
+        sk_ball(im, 2 * (cx + s * 20), 96, 10, 26, (SK_LAMP, SK_GOLD_LO, SK_GOLD_DK, SK_GOLD_DK))
         for y in (42, 48, 54):
-            d.arc([cx + s * 20 - 4, y - 3, cx + s * 20 + 4, y + 3], 20, 160, fill=YEL_DK)
-    ball(im, cx, 56, 13, 9, (WHITE, YEL_HI, YEL_HI, YEL))                        # the rubbed belly
-    for y, n in ((52, 3), (57, 4), (62, 3)):                                     # feathers, in scallops
+            d.rectangle([cx + s * 20 - 2, y, cx + s * 20 + 2, y], fill=SK_GOLD_DK)
+    sk_ball(im, 2 * cx, 114, 26, 18, (SK_WHITE, SK_GOLD_HI, SK_GOLD_HI, SK_LAMP))   # the rubbed belly
+    for y, n in ((53, 3), (57, 4), (61, 3)):                    # feathers, in scallops
         for k in range(n):
             x = cx - (n - 1) * 3 + k * 6
-            d.arc([x - 3, y - 3, x + 3, y + 3], 20, 160, fill=YEL_LO)
-    d.pieslice([cx - 9, 40, cx + 9, 54], 0, 180, fill=VERM)                      # a red bib
-    d.line([(cx - 9, 47), (cx + 9, 47)], fill=VERM_HI); d.rectangle([cx - 1, 49, cx, 51], fill=YEL_HI)
-    for s in (-1, 1):                                                            # daruma's painted face: great round eyes
-        ball(im, cx + s * 9, 33, 9, 9, (WHITE, rgb('fbf1dc'), DOUGH, DOUGH_LO))
-        d.ellipse([cx + s * 9 - 9, 24, cx + s * 9 + 9, 42], outline=YEL_DK)
-        d.ellipse([cx + s * 8 - 4, 30, cx + s * 8 + 4, 38], fill=INK)
-        d.rectangle([cx + s * 8 - 2, 31, cx + s * 8 - 1, 32], fill=WHITE)
-        d.line([(cx + s * 2, 26), (cx + s * 16, 20)], fill=INK, width=3)         # sweeping brows
-        d.line([(cx + s * 16, 20), (cx + s * 19, 23)], fill=INK, width=2)
-    d.polygon([(cx - 4, 39), (cx + 3, 39), (cx, 46), (cx - 1, 46)], fill=rgb('f08a3c'))   # the beak
-    d.line([(cx - 4, 39), (cx + 3, 39)], fill=YEL_HI)
-    for s in (-1, 1):                                                            # talons on the cloth
+            d.point((x - 2, y), fill=SK_LAMP); d.point((x + 2, y), fill=SK_LAMP)
+            d.rectangle([x - 1, y + 1, x + 1, y + 1], fill=SK_LAMP)
+    sk_ball(im, 2 * cx, 92, 18, 14, SK_P_RED, keep=lambda nx, ny: ny > 0)          # a red bib
+    d.rectangle([cx - 1, 50, cx, 51], fill=SK_GOLD_HI)
+    for s in (-1, 1):                                           # daruma's painted face: great round eyes
+        sk_ball(im, 2 * (cx + s * 9), 66, 18, 18, SK_P_CREAM)
+        sk_ring(d, cx + s * 9, 33, 9, SK_GOLD_DK)
+        d.rectangle([cx + s * 8 - 3, 31, cx + s * 8 + 2, 37], fill=SK_CHAR)
+        d.rectangle([cx + s * 8 - 2, 30, cx + s * 8 + 1, 38], fill=SK_CHAR)
+        d.rectangle([cx + s * 8 - 2, 32, cx + s * 8 - 1, 33], fill=SK_WHITE)
+        sk_limb(d, [(cx + s * 3, 25), (cx + s * 16, 19), (cx + s * 19, 22)], 3, (SK_STEEL_LO, SK_CHAR, SK_CHAR_LO))
+    for y, (a, b) in enumerate(((cx - 4, cx + 3), (cx - 3, cx + 2), (cx - 2, cx + 1), (cx - 2, cx + 1),
+                                (cx - 1, cx), (cx - 1, cx))):
+        d.rectangle([a, 40 + y, b, 40 + y], fill=SK_RUST)        # the beak
+        d.point((b, 40 + y), fill=SK_RUST_DK)
+    for s in (-1, 1):                                           # talons on the cloth
         for k in (-3, 0, 3):
-            d.rectangle([cx + s * 9 + k - 1, 64, cx + s * 9 + k, 67], fill=rgb('f08a3c'))
-        d.line([(cx + s * 9 - 4, 64), (cx + s * 9 + 3, 64)], fill=FRY_HI)
-    outline(im)
+            d.rectangle([cx + s * 9 + k - 1, 63, cx + s * 9 + k, 66], fill=SK_RUST)
+            d.point((cx + s * 9 + k, 66), fill=SK_RUST_DK)
+    outline(im, NAVY)
     return im
 
 
 def fugu(im, d, cx, cy):
-    """The paper pufferfish, lit from inside."""
-    for k in range(20):                                                          # spikes all round
-        a = math.radians(k * 18 + 9)
-        x0, y0 = cx + 21 * math.cos(a), cy + 19 * math.sin(a)
-        d.line([(x0, y0), (cx + 25 * math.cos(a), cy + 23 * math.sin(a))], fill=DOUGH if y0 > cy else rgb('b0895e'))
-    d.polygon([(cx - 20, cy - 2), (cx - 27, cy - 8), (cx - 26, cy + 5)], fill=rgb('c9a070'))     # fins
-    d.polygon([(cx + 20, cy - 2), (cx + 27, cy - 8), (cx + 26, cy + 5)], fill=rgb('8f6a46'))
-    ball(im, cx, cy, 22, 20, (WHITE, rgb('fff3cf'), rgb('f0d79c'), rgb('cfa868')))               # the lit belly
-    ball(im, cx, cy, 22, 20, (rgb('d9b888'), rgb('b8905e'), rgb('8f6a46'), rgb('6b4c36')), a1=-3)   # the back
-    for dx, dy in ((-10, -15), (0, -17), (10, -14), (-5, -10), (6, -9), (-14, -8), (14, -7)):    # spots
-        d.rectangle([cx + dx, cy + dy, cx + dx + 1, cy + dy + 1], fill=rgb('5f4434'))
-    for y in (cy + 4, cy + 10, cy + 15):                                         # the paper's ribs
-        w = 20 * math.sqrt(max(0, 1 - ((y - cy) / 20.0) ** 2))
-        d.line([(cx - w + 2, y), (cx + w - 3, y)], fill=rgb('e6c98c'))
+    """The paper pufferfish, unlit: a cream belly, a brown spotted back, short spikes all round, fins,
+    paper ribs, big eyes, red lips and a red tassel."""
+    rx, ry = 21, 19
+    for k in range(16):                                         # spikes all round
+        for t in range(1, 4):
+            x, y = cx + (rx + t) * SK_COS[k] // 1000, cy + (ry + t) * SK_SIN[k] // 1000
+            d.point((x, y), fill=SK_FUGU[3] if SK_SIN[k] < 0 else SK_CREAM_LO)
+    for s in (-1, 1):                                           # fins, stepped
+        for k in range(3):
+            x = cx + s * (rx + 1 + k)
+            d.rectangle([x, cy - 3 - k * 2, x, cy + 3 - k], fill=SK_FUGU[2] if s > 0 else SK_FUGU[1])
+    sk_ball(im, 2 * cx, 2 * cy, 2 * rx, 2 * ry, (SK_WHITE, SK_CREAM, SK_CREAM_MID, SK_CREAM_LO))
+    sk_ball(im, 2 * cx, 2 * cy, 2 * rx, 2 * ry, SK_FUGU, keep=lambda nx, ny: ny < -150 + (nx * nx) // 4000)
+    for dx, dy in ((-10, -15), (0, -17), (10, -14), (-5, -10), (6, -10), (-14, -8), (14, -7), (-1, -13)):   # spots
+        d.rectangle([cx + dx, cy + dy, cx + dx + 1, cy + dy + 1], fill=SK_WOOD_LO)
+    px = im.load()
+    for y in (cy + 5, cy + 10, cy + 15):                        # the paper's ribs, on the belly only
+        for x in range(cx - rx + 2, cx + rx - 1):
+            if px[x, y] in (SK_CREAM, SK_CREAM_MID):
+                px[x, y] = SK_CREAM_LO if x > cx + 6 else SK_CREAM_MID
     for s in (-1, 1):
-        d.ellipse([cx + s * 10 - 4, cy - 6, cx + s * 10 + 4, cy + 2], fill=WHITE)
-        d.ellipse([cx + s * 10 - 2, cy - 4, cx + s * 10 + 1, cy], fill=INK)
-        d.point((cx + s * 10 - 1, cy - 3), fill=WHITE)
-    d.ellipse([cx - 4, cy + 4, cx + 4, cy + 10], fill=VERM)                      # pouting lips
-    d.line([(cx - 3, cy + 7), (cx + 3, cy + 7)], fill=VERM_DK)
-    d.point((cx - 2, cy + 5), fill=VERM_HI)
-    d.line([(cx, cy + 21), (cx, cy + 25)], fill=INK)                             # a tassel
-    d.rectangle([cx - 2, cy + 25, cx + 1, cy + 33], fill=VERM); d.line([(cx - 2, cy + 25), (cx - 2, cy + 33)], fill=VERM_HI)
+        hl.stamp(im, SK_EYE, cx + s * 10 - 2, cy - 7)
+        d.point((cx + s * 10 - 1, cy - 6), fill=SK_FUGU[3])
+    d.rectangle([cx - 3, cy + 4, cx + 2, cy + 8], fill=SK_RED)                     # pouting lips
+    d.rectangle([cx - 3, cy + 6, cx + 2, cy + 6], fill=SK_RED_LO)
+    d.point((cx - 2, cy + 4), fill=SK_RED_HI)
+    d.rectangle([cx, cy + ry + 1, cx, cy + ry + 4], fill=SK_CHAR)                 # a tassel
+    d.rectangle([cx - 1, cy + ry + 5, cx + 1, cy + ry + 12], fill=SK_RED)
+    d.rectangle([cx - 1, cy + ry + 5, cx - 1, cy + ry + 12], fill=SK_RED_HI)
+    d.rectangle([cx + 1, cy + ry + 5, cx + 1, cy + ry + 12], fill=SK_RED_LO)
 
 
 def fugu_lantern():
     im, d = canvas(2, 3)                 # 64 x 96
-    d.rectangle([7, 8, 9, 91], fill=TIMBER); d.line([(7, 8), (7, 91)], fill=TIMBER_HI)        # the post and its bracket
-    d.rectangle([4, 91, 12, 95], fill=STONE_LO); d.line([(4, 91), (12, 91)], fill=STONE)
-    d.rectangle([7, 10, 42, 11], fill=TIMBER); d.line([(7, 10), (42, 10)], fill=TIMBER_HI)
-    d.line([(9, 24), (22, 12)], fill=TIMBER_LO)
-    d.line([(38, 12), (38, 21)], fill=INK)
+    d.rectangle([7, 8, 9, 90], fill=SK_WOOD_MID)                # the post, its bracket and brace
+    d.rectangle([7, 8, 7, 90], fill=SK_WOOD); d.rectangle([9, 8, 9, 90], fill=SK_WOOD_LO)
+    d.rectangle([4, 90, 12, 94], fill=SK_STEEL); d.rectangle([4, 90, 12, 90], fill=SK_STEEL_HI)
+    d.rectangle([12, 90, 12, 94], fill=SK_STEEL_LO); d.rectangle([4, 94, 12, 94], fill=SK_STEEL_LO)
+    d.rectangle([7, 10, 42, 12], fill=SK_WOOD_MID); d.rectangle([7, 10, 42, 10], fill=SK_WOOD)
+    d.rectangle([7, 12, 42, 12], fill=SK_WOOD_LO)
+    sk_limb(d, [(10, 24), (22, 13)], 2, (SK_WOOD, SK_WOOD_MID, SK_WOOD_LO))
+    d.rectangle([38, 13, 38, 22], fill=SK_CHAR)
     fugu(im, d, 38, 43)
-    outline(im)
+    outline(im, NAVY)
     return im
 
 
 def fugu_sign():
     """The same fish for a shopfront: hung from an iron wall bracket, no post."""
     im, d = canvas(2, 2)                 # 64 x 64
-    d.rectangle([2, 1, 5, 9], fill=P_IRON[1]); d.line([(2, 1), (2, 9)], fill=P_IRON[0])        # the wall plate
-    d.rectangle([5, 3, 40, 4], fill=P_IRON[1]); d.line([(5, 3), (40, 3)], fill=P_IRON[0])
-    d.arc([6, 4, 20, 16], 180, 270, fill=P_IRON[2]); d.arc([36, 0, 44, 8], 270, 90, fill=P_IRON[1])
-    d.line([(33, 5), (33, 8)], fill=INK)
+    d.rectangle([2, 1, 5, 10], fill=SK_STEEL); d.rectangle([2, 1, 2, 10], fill=SK_STEEL_HI)      # the wall plate
+    d.rectangle([5, 1, 5, 10], fill=SK_STEEL_LO)
+    d.rectangle([5, 3, 38, 4], fill=SK_STEEL); d.rectangle([5, 3, 38, 3], fill=SK_STEEL_HI)
+    d.rectangle([5, 4, 38, 4], fill=SK_STEEL_LO)
+    sk_limb(d, [(6, 12), (14, 5)], 2, (SK_STEEL_HI, SK_STEEL, SK_STEEL_LO))          # its brace
+    d.rectangle([37, 2, 39, 2], fill=SK_STEEL_HI); d.rectangle([39, 3, 39, 5], fill=SK_STEEL_LO)   # the curl
+    d.rectangle([33, 5, 33, 8], fill=SK_CHAR)
     fugu(im, d, 33, 29)
-    outline(im)
+    outline(im, NAVY)
+    return im
+
+
+def gacha_machine(d, x, y, w, h, ramp, k, caps=None):
+    """One capsule machine: a body in its ramp lit down the west edge, a dark glass capsule window
+    with glare and capsules as 2px dots, a cream card with a colour stripe, a steel knob, a dark chute."""
+    hi, base, lo = ramp[:3]
+    d.rectangle([x, y, x + w - 1, y + h - 1], fill=base)
+    d.rectangle([x, y, x + w - 1, y], fill=hi); d.rectangle([x, y, x, y + h - 1], fill=hi)
+    d.rectangle([x + w - 1, y + 1, x + w - 1, y + h - 1], fill=lo); d.rectangle([x, y + h - 1, x + w - 1, y + h - 1], fill=lo)
+    wx0, wy0, wx1, wy1 = x + 2, y + 2, x + w - 3, y + h // 2
+    pane(d, wx0, wy0, wx1, wy1, step=7)
+    caps = caps or (SK_RED_HI, SK_MINT, SK_BLUE, SK_PINK, SK_CREAM, SK_OCHRE)
+    n = 0
+    for cy in range(wy1 - 2, wy0 + 2, -3):                      # capsules piled from the bottom up
+        for cx in range(wx0 + 1 + (cy % 2), wx1 - 1, 3):
+            if (cx + cy + k) % 5 == 0 and cy < wy0 + 6:
+                continue
+            d.rectangle([cx, cy, cx + 1, cy + 1], fill=caps[(n + k) % len(caps)])
+            n += 1
+    ly = wy1 + 2
+    d.rectangle([x + 2, ly, x + w // 2 - 1, y + h - 4], fill=SK_CREAM)          # the card
+    d.rectangle([x + 2, ly + 1, x + w // 2 - 1, ly + 2], fill=ramp[2])
+    kx = x + w // 2 + 1
+    d.rectangle([kx, ly, kx + 3, ly + 3], fill=SK_STEEL_HI); d.rectangle([kx + 3, ly, kx + 3, ly + 3], fill=SK_STEEL_LO)
+    d.rectangle([kx, ly + 3, kx + 3, ly + 3], fill=SK_STEEL_LO)
+    d.rectangle([kx, y + h - 5, kx + 3, y + h - 3], fill=SK_CHAR)               # the chute
+
+
+def gacha_row():
+    """Eight capsule machines, two high and four across, under a red board."""
+    im, d = canvas(2, 2)                 # 64 x 64
+    d.rectangle([7, 1, 56, 13], fill=SK_RED_DK)
+    hl.scanlines(im, (8, 2, 55, 12), SK_RED, SK_RED_LO)
+    d.rectangle([8, 2, 55, 2], fill=SK_RED_HI)
+    hl.text(im, 18, 3, 'GACHA', SK_CREAM, shadow=SK_RED_DK)
+    ramps = (SK_P_RED, SK_P_MINT, SK_P_BLUE, SK_P_OCHRE)
+    for r in range(2):
+        for i in range(4):
+            gacha_machine(d, 2 + i * 15, 14 + r * 23, 15, 23, ramps[(i + r * 2) % 4], i + r * 4)
+    d.rectangle([1, 60, 62, 62], fill=SK_STEEL); d.rectangle([1, 60, 62, 60], fill=SK_STEEL_HI)
+    d.rectangle([1, 62, 62, 62], fill=SK_STEEL_LO)
+    outline(im, NAVY)
+    return im
+
+
+def gacha_single():
+    """Two capsule machines, one on the other, under a gold-tone bar and a red star."""
+    im, d = canvas(1, 2)                 # 32 x 64
+    d.rectangle([9, 11, 22, 13], fill=SK_OCHRE_LO); d.rectangle([9, 11, 22, 11], fill=SK_OCHRE)
+    d.rectangle([9, 13, 22, 13], fill=SK_GOLD_LO)
+    hl.stamp(im, SK_STAR, 13, 3, SK_RED); d.point((16, 3), fill=SK_RED_HI); d.rectangle([15, 4, 15, 5], fill=SK_RED_HI)
+    caps = (SK_RED_HI, SK_CREAM, SK_OCHRE, SK_RED)
+    gacha_machine(d, 8, 14, 16, 23, SK_P_RED, 2, caps); gacha_machine(d, 8, 37, 16, 23, SK_P_OCHRE, 5, caps)
+    d.rectangle([7, 60, 24, 62], fill=SK_STEEL); d.rectangle([7, 60, 24, 60], fill=SK_STEEL_HI)
+    d.rectangle([7, 62, 24, 62], fill=SK_STEEL_LO)
+    outline(im, NAVY)
+    return im
+
+
+def shinsekai_lanterns():
+    """The lantern street's lamp: a timber post under a small tiled cap, two cross arms, four paper lanterns."""
+    im, d = canvas(1, 2)                 # 32 x 64
+    d.rectangle([15, 6, 17, 59], fill=SK_WOOD_MID); d.rectangle([15, 6, 15, 59], fill=SK_WOOD)
+    d.rectangle([17, 6, 17, 59], fill=SK_WOOD_LO)
+    d.rectangle([11, 58, 21, 62], fill=SK_STEEL); d.rectangle([11, 58, 21, 58], fill=SK_STEEL_HI)
+    d.rectangle([21, 58, 21, 62], fill=SK_STEEL_LO); d.rectangle([11, 62, 21, 62], fill=SK_STEEL_LO)
+    d.rectangle([12, 2, 20, 5], fill=SK_STEEL_LO); d.rectangle([12, 2, 20, 2], fill=SK_STEEL_HI)   # the cap
+    for x in range(13, 20, 2):
+        d.rectangle([x, 3, x, 4], fill=SK_STEEL)
+    for y, a, b in ((8, 2, 29), (30, 5, 26)):                   # the cross arms
+        d.rectangle([a, y, b, y + 1], fill=SK_WOOD_MID); d.rectangle([a, y, b, y], fill=SK_WOOD)
+    sk_lantern(d, 2, 11, 10, 14, SK_CREAM, SK_WHITE, SK_CREAM_LO, mark=SK_RED_LO)
+    sk_lantern(d, 20, 11, 10, 14, SK_CREAM, SK_WHITE, SK_CREAM_LO)
+    hl.stamp(im, SK_HEART, 22, 15, SK_LAMP)                     # the street's heart, in the pack's lamp gold
+    sk_lantern(d, 4, 33, 9, 12, SK_RED, SK_RED_HI, SK_RED_LO, mark=SK_CREAM)
+    sk_lantern(d, 19, 33, 9, 12, SK_CREAM, SK_WHITE, SK_CREAM_LO, mark=SK_RED_LO)
+    outline(im, NAVY)
     return im
 
 
 def beer_crates():
-    """Empties out the back of a bar: bottle crates stacked two and one, the
-    brown bottles standing in them."""
+    """Empties out the back of a bar: bottle crates stacked two and one, the brown bottles standing in them."""
     im, d = canvas(1, 1)
 
-    def crate(x, y, pal, bottles):
-        base, hi, lo, dk = pal
+    def crate(x, y, ramp, bottles):
+        hi, base, lo, dk = ramp
         if bottles:
             for bx in range(x + 2, x + 13, 3):
-                d.rectangle([bx, y - 5, bx + 1, y - 1], fill=rgb('7a4a1c')); d.point((bx, y - 5), fill=rgb('b9783a'))
-                d.line([(bx, y - 6), (bx + 1, y - 6)], fill=YEL_HI)
+                d.rectangle([bx, y - 5, bx + 1, y - 1], fill=SK_WOOD_LO); d.point((bx, y - 4), fill=SK_GOLD_LO)
+                d.rectangle([bx, y - 6, bx + 1, y - 6], fill=SK_LAMP)
         d.rectangle([x, y, x + 14, y + 9], fill=base)
-        d.line([(x, y), (x + 14, y)], fill=hi); d.line([(x, y), (x, y + 9)], fill=hi)
-        d.line([(x + 14, y + 1), (x + 14, y + 9)], fill=lo); d.line([(x, y + 9), (x + 14, y + 9)], fill=dk)
-        d.rectangle([x + 4, y + 2, x + 10, y + 3], fill=INK)                      # the hand hole
+        d.rectangle([x, y, x + 14, y], fill=hi); d.rectangle([x, y, x, y + 9], fill=hi)
+        d.rectangle([x + 14, y + 1, x + 14, y + 9], fill=lo); d.rectangle([x, y + 9, x + 14, y + 9], fill=dk)
+        d.rectangle([x + 4, y + 2, x + 10, y + 3], fill=dk)                      # the hand hole
+        d.rectangle([x + 1, y + 5, x + 13, y + 5], fill=lo)
         for sx in (x + 2, x + 7, x + 12):
-            d.line([(sx, y + 5), (sx, y + 8)], fill=lo)                           # ribs
-        d.line([(x + 1, y + 5), (x + 13, y + 5)], fill=lo)
+            d.rectangle([sx, y + 6, sx, y + 8], fill=lo)                         # ribs
 
-    crate(2, 20, P_GOLD, False)
-    crate(3, 10, P_RED, True)
-    crate(16, 20, (TEAL_HI, TEAL, TEAL_LO, TEAL_DK), True)
-    outline(im)
+    crate(2, 20, SK_P_OCHRE, False)
+    crate(3, 10, SK_P_RED, True)
+    crate(16, 20, SK_P_MINT, True)
+    outline(im, NAVY)
     return im
+# ---- end of the house look (#427) ----
 
 
 def board_tex(x, y):
@@ -2578,15 +2977,15 @@ def board_tex(x, y):
     row = y // 8
     v = (x + (3, 19, 11, 27)[row]) % 32
     if y % 8 == 7:
-        return rgb('3a2822')
+        return DECK_GAP
     if v == 31:
-        return rgb('4a3229')
+        return DECK_BUTT
     if v in (1, 29) and y % 8 == 3:
-        return rgb('b3a595')                                      # a screw head either side of the joint
-    if y % 8 == 0:
-        return rgb('86614f')
+        return SCREW                                              # a screw head either side of the joint
+    if y % 8 == 0 or v == 0:
+        return DECK_HI
     if h3(x // 4, y, 17) < 26:
-        return rgb('5e4034')
+        return DECK_GRAIN
     return DECKING[row]
 
 
@@ -2788,39 +3187,46 @@ PIECES = [
         door=[[2, 4]], solid=rows(4, 2, 4),
         lit=[L(2, 2.45, G_RED, 1.7, 0.6, ry=0.5), L(2, 3.05, G_PAPER, 1.8, 0.4, ry=0.4), L(1.05, 4.05, G_WARM, 0.9, 0.6),
              L(2.5, 4.45, G_WARM, 0.7, 0.6), L(2, 1.0, G_RED, 1.3, 0.3)]),
-     'Shinsekai\'s kushikatsu shop, a yellow tiled front under a huge scowling mascot: an invented red oni '
-     'with a mop of black curls between his horns, fangs up, a tiger skin across his chest and gold '
-     'wristbands, a studded iron club in one fist and one giant skewer in the other. The skewer character '
-     'and ka-tsu in white on red, a row of lanterns, three customers at the counter, an open doorway with a '
-     'parted red noren (third cell), a sauce notice. A folk demon, not the real chain\'s chef.'),
+     "Shinsekai's kushikatsu shop in the house look: a flat roof seen from above with a huge scowling "
+     'mascot sat on it, an invented red oni with a mop of black curls between cream horns, fangs up, a '
+     'tiger skin across his chest and ochre wristbands, a studded iron club in one fist and one giant '
+     'skewer of fried pieces in the other. Ochre tile in courses, the skewer character and ka-tsu in white '
+     'on a red board in a steel housing, a row of unlit paper lanterns, a red and cream awning, and a '
+     'timber ground floor: a dark glass window onto the counter, glass doors under a parted red noren '
+     "(third cell), a cream sauce notice. A folk demon, not the real chain's chef."),
     ('osaka-retro-arcade_0_0', retro_arcade, (4, 5), SK, dict(
         door=[[2, 4]], solid=rows(4, 3, 4),
         lit=[L(2, 2.25, G_YEL, 1.8, 0.6, ry=0.6, flicker=True), L(1.1, 3.9, G_CYAN, 1.0, 0.6), L(1.1, 4.1, G_PINK, 0.9, 0.3),
              L(3.4, 3.7, 0xdff1fb, 0.7, 0.6), L(2.5, 4.2, G_COOL, 0.7, 0.4), L(1.55, 0.35, G_RED, 0.6, 0.4)]),
-     'A retro game arcade in violet and pink with a joystick the size of a car on its roof (a red ball on '
-     'a steel stick in a dark console, two fat buttons): GAME in bulbs between a pixel heart and an '
-     'invented pixel critter, three lit cabinets behind a pink-framed window, glass doors under OPEN, a '
-     'crane machine full of prizes.'),
+     'A retro game arcade in the house look: a flat roof seen from above carrying a dark console with a '
+     'joystick the size of a car (a red ball on a steel stick, two fat buttons), violet cladding under a '
+     'pink cornice, GAME as a pink neon tube on a dark scanlined marquee ringed with unlit bulbs between a '
+     'pixel heart and an invented pixel critter, mint and pink chevrons, a dark glass window onto three '
+     'cabinets, glass doors under OPEN (third cell), a crane machine full of prizes.'),
     ('osaka-shooting-gallery_0_0', shooting_gallery, (3, 4), SK, dict(
         solid=rows(3, 2, 3),
         lit=[L(1.5, 1.72, G_PAPER, 1.3, 0.35, ry=0.4), L(1.5, 2.75, G_WARM, 1.4, 0.6, ry=0.7), L(0.8, 0.62, G_RED, 0.7, 0.3)]),
-     'A cork-gun shooting gallery in mint-green boards with red trim: a giant red and white target and a '
-     'giant cork rifle on the roof, SHATEKI in red on cream, an open stall with prizes and soft toys on '
-     'stepped shelves under a string of bulbs, the keeper, rifles and a dish of corks on the counter, red '
-     'stars on the counter front. A stall: no door.'),
+     'A cork-gun shooting gallery in the house look: a low red tin roof seen from above carrying a giant '
+     'red and white target with a cork in it and a giant cork rifle, mint boards in courses, SHATEKI in '
+     'red on a cream board, the open stall dark inside under a string of unlit bulbs with prizes and soft '
+     'toys on stepped shelves and the keeper at its east end, rifles and a dish of corks on the counter, '
+     'red stars on the boards under it. A stall: no door.'),
     ('osaka-shogi-parlour_0_0', shogi_parlour, (3, 4), SK, dict(
         door=[[1, 3]], solid=rows(3, 2, 3),
         lit=[L(0.5, 1.95, G_WARM, 0.5, 0.5), L(2.5, 1.95, G_WARM, 0.5, 0.5), L(0.6, 3.4, G_WARM, 0.6, 0.6),
              L(1.5, 3.45, G_WARM, 0.7, 0.6)]),
-     'A shogi parlour in dark boards under tiled roofs, a giant wooden shogi piece standing through the '
-     'eaves with one clean character on it (the king) over a red seal; two players at a board in the '
-     'window, an open doorway with a parted brown noren, SHOGI down a paper sign.'),
+     'A shogi parlour in the house look: a kawara roof seen from above with a giant boxwood shogi piece '
+     'standing through it (the king, over a red seal), black boards upstairs with two dark lattice '
+     'windows, a kawara pent roof, and a timber ground floor: a dark glass window onto a board and two '
+     'cushions, glass doors under a parted brown noren (second cell), a cream board reading shogi.'),
     ('osaka-tachinomi_0_0', tachinomi, (3, 4), SK, dict(
         door=[[1, 3]], solid=rows(3, 2, 3),
         lit=[L(2.45, 2.1, G_RED, 0.7, 0.8), L(0.62, 3.2, G_WARM, 0.7, 0.7), L(1.5, 3.45, G_WARM, 0.7, 0.55)]),
-     'A standing bar in rusting corrugated tin: TACHINOMI on a red board, two faded posters, a big red '
-     'lantern, a tin lean-to over a bar hatch open to the street (bottles, the keeper, mugs) in the first '
-     'cell and an open doorway with a parted brown noren and a step in the second, beer crates beside it.'),
+     'A standing bar in the house look: a rusting tin roof seen from above, corrugated tin walls rusting '
+     'at the seams, TACHINOMI in white on a red board, two posters (a mug, a red disc), a big red lantern '
+     'with sake on it, a tin lean-to over a timber ground floor: the bar hatch open and dark (bottles, the '
+     'keeper, mugs on the counter) in the first cell, a lattice glass door under a parted brown noren in '
+     'the second, two crates of bottles beside it.'),
     ('osaka-shinsekai-arch_0_0', shinsekai_arch, (5, 4), SK, dict(
         solid=[[0, 3], [4, 3]], walk=[[1, 3], [2, 3], [3, 3]],
         lit=[L(2.5, 0.9, G_RED, 2.4, 0.5, ry=0.7), L(2.5, 1.55, G_PAPER, 2.2, 0.5, ry=0.5), L(2.5, 0.3, G_YEL, 0.5, 0.7)]),
@@ -2829,29 +3235,33 @@ PIECES = [
      'beneath. Walk through its three middle cells; only the post cells are solid.'),
     ('osaka-lucky-idol_0_0', lucky_idol, (2, 3), SK, dict(
         solid=[[0, 2], [1, 2]], lit=[L(1, 1.3, G_YEL, 0.9, 0.25)]),
-     'Shinsekai\'s own lucky idol, invented: Fuku-san, a round gold owl painted like a daruma (great round '
-     'eyes under sweeping black brows, ear tufts, an orange beak, a red bib), its feathered belly rubbed '
-     'bright, on a stone plinth with a red cloth and a plaque reading fu-ku. Neither a beckoning cat nor '
-     'the real seated imp. A thing to bump (rub its belly for luck).'),
+     "Shinsekai's own lucky idol, invented: Fuku-san, a round gold owl painted like a daruma (great round "
+     'eyes under sweeping dark brows, ear tufts, an orange beak, a red bib), its feathered belly rubbed '
+     'bright, on a cut stone plinth with a red cloth and a gold plaque reading fuku. Neither a beckoning '
+     'cat nor the real seated imp. A thing to bump (rub its belly for luck).'),
     ('osaka-fugu-lantern_0_0', fugu_lantern, (2, 3), SK, dict(
         solid=[[0, 2]], walk=[[1, 2]], lit=[L(1.2, 1.35, 0xffe0a0, 1.1, 0.9)]),
-     'A giant paper pufferfish hung from a post\'s bracket: spikes all round, a lit cream belly under a '
-     'brown spotted back, big eyes, pouting lips, a red tassel. Only the post\'s cell is solid; you walk '
-     'under the fish. For a street corner; over a shopfront use osaka-fugu-sign.'),
+     "A giant paper pufferfish hung from a post's bracket, unlit by day: spikes all round, a cream belly "
+     "with paper ribs under a brown spotted back, big eyes, pouting lips, a red tassel. Only the post's "
+     'cell is solid; you walk under the fish. For a street corner; over a shopfront use osaka-fugu-sign.'),
     ('osaka-fugu-sign_0_0', fugu_sign, (2, 2), SK, dict(
         walk=[[0, 1], [1, 1]], lit=[L(1.03, 0.9, 0xffe0a0, 1.0, 0.9)]),
      'The same pufferfish for a shopfront: hung from an iron wall bracket, no post, nothing solid. Overlay '
-     'it on a front\'s upper rows (it is drawn over the tachinomi in the preview) on a layer above the building.'),
+     "it on a front's upper rows (it is drawn over the tachinomi in the preview) on a layer above the "
+     'building.'),
     ('osaka-gacha-row_0_0', gacha_row, (2, 2), SK, dict(
         solid=[[0, 1], [1, 1]], lit=[L(1, 1.1, 0xdff1fb, 1.0, 0.35)]),
-     'Eight capsule machines, two high and four across, each its own colour, under a GACHA board.'),
+     'Eight capsule machines, two high and four across, in red, mint, blue and ochre, each a dark glass '
+     'window of capsules over a card and a steel knob, under a red GACHA board.'),
     ('osaka-gacha-single_0_0', gacha_single, (1, 2), SK, dict(solid=[[0, 1]], lit=[L(0.5, 1.1, 0xdff1fb, 0.6, 0.35)]),
-     'Two capsule machines, one on the other: ends a row, or stands by a shop door.'),
+     'Two capsule machines, one on the other, red and ochre, under a gold bar and a red star: ends a row, '
+     'or stands by a shop door.'),
     ('osaka-shinsekai-lanterns_0_0', shinsekai_lanterns, (1, 2), SK, dict(solid=[[0, 1]]),
-     'A timber post of four paper lanterns (three white, one red). Its key holds -lanterns, so DayNight '
-     'gives it a halo with no data: the lantern street\'s lamp.'),
+     'A timber post of four unlit paper lanterns (three cream, one red, one with a gold heart) under a '
+     "small cap. Its key holds -lanterns, so DayNight gives it a halo with no data: the lantern street's "
+     'lamp.'),
     ('osaka-beer-crates_0_0', beer_crates, (1, 1), 'any', dict(solid=[[0, 0]]),
-     'Empties out the back of a bar: three bottle crates (yellow, red on top of it, teal beside), hand '
+     'Empties out the back of a bar: three bottle crates (ochre, red on top of it, mint beside), hand '
      'holes and ribs, brown bottles with gold caps standing in two of them.'),
 ]
 FAMILIES = [
