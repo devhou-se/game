@@ -68,8 +68,8 @@ lift on the back wall that is the only way in and out (OFFICE).
 A THIRD KIND, THE SHOP (issue #219, `--shops`): a shopfront in
 roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukino's
 karaoke bar, four in Asahikawa, Kyu-Karuizawa Ginza's three, Osaka's crab
-house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house, shogi parlour, gyoza izakaya and Kanazawa's four Higashi
-Chaya teahouses) gets a
+house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house, shogi parlour, gyoza izakaya,
+Kanazawa's four Higashi Chaya teahouses and its whisky bar) gets a
 door into a `Shop<Town><n>` room, by the same rules. THE SHOP FLOOR is
 one of a few layouts. SHOP, for most: a white back wall with posters, shelves
 against it, seven by five cells of floor, a counter with a till, a plant in
@@ -96,7 +96,10 @@ tatami under a plaster-and-post wall hung with name tags and a framed 王将, th
 cushion either side of each (`flat`: laid on the floor and walked over), the keeper's desk (the till) and a
 shelf of boards at the back, boards inside the door; IZAKAYA, Shinsekai's gyoza
 izakaya (issue #471), on the Izakaya's boards, a counter the width of the room
-with five stools at it and a grill, a shelf and a 餃子 noren behind it. The room is
+with five stools at it and a grill, a shelf and a 餃子 noren behind it; WHISKY, Kanazawa's whisky bar (issue #477), on the
+Izakaya's boards under a dark green panelled wall, a back-bar of bottles against it, the counter (the till) in
+front of it open at its east end, five stools that are seats, three casks that say a line, two brass lamps
+`hung` over the bar, and the room `lanternLight` (`flags`): at night it dims and the lamps glow. The room is
 named by what the front sells (SHOP_TYPES: 'Souvenirs · Sapporo'), its shelves
 are that type's, and a bump on the counter opens the shop list of that type
 (`shopMenu`, a row of Shop.VENUES: a short list of things it sells, or the crab
@@ -247,7 +250,9 @@ OFFICE_WALL = {'p': ('lobby-wall_0_0', 1)}
 # as many rows deep as it is tall, and a wall of two rows or more is inside the boundary, issue #441); and `kit`,
 # a character -> (sprite, cells wide[, rows tall]) of its own pieces: on `wall` hung on the wall, on `floor` a
 # prop, or with rows a tall piece standing on this, its foot cell, its top over the rows above; and `flat`
-# (issue #473), a character -> sprite laid on the floor and walked over (Over Floor: a cushion). A
+# (issue #473), a character -> sprite laid on the floor and walked over (Over Floor: a cushion); and (issue #477)
+# `hung`, (sprite, column, row) of pieces hung from the ceiling (the sprite's top-left floor cell, on Tops,
+# nothing solid: a lamp), and `flags`, room flags on top of shopEnabled / shopMenu (lanternLight). A
 # lower-case letter only shows the cells a wide piece covers and places nothing.
 SW, SH = 7, 5
 SX, SY = (ROOM_W - SW) // 2, 5
@@ -355,11 +360,25 @@ SHOGI = dict(wall='NnnwFfw',
              kit={'N': ('shogi-in-nameboard_0_0', 3), 'F': ('shogi-in-frame_0_0', 2), 'D': ('shogi-in-desk_0_0', 1),
                   'H': ('shogi-in-shelf_0_0', 1), 'A': ('shogi-in-board-a_0_0', 1), 'G': ('shogi-in-board-b_0_0', 1)},
              flat={'y': 'home-zabuton-indigo_0_0', 'z': 'home-zabuton-red_0_0'})
+# Kanazawa's whisky bar (issue #477): the back-bar against the wall, the counter (the till) in front of it,
+# open at its east end, five stools, a cask at the bar's end and in each front corner, two lamps over the bar
+WHISKY = dict(wall='wwwwwww',          # two rows of panelled wall
+              floor=['AaaaaaQ',     # the back-bar (6x2, standing on this row), a cask
+                     'Kkkkkk.',     # the counter
+                     'HHHHH..',     # a stool at five places; the sixth is stood at
+                     '.......',
+                     'Q.....Q'],
+              door=3, back='whisky-in-wall_0_0',
+              ground=lambda c, r: f"izakaya-in-floor-{'ab'[(c + r) % 2]}_0_0",
+              kit={'A': ('whisky-in-backbar_0_0', 6, 2), 'K': ('whisky-in-counter_0_0', 6),
+                   'H': ('whisky-in-stool_0_0', 1), 'Q': ('whisky-in-cask_0_0', 1)},
+              hung=[('whisky-in-lamp_0_0', 1, -1), ('whisky-in-lamp_0_0', 4, -1)],
+              flags=dict(lanternLight=True))        # at night it dims and its lamps glow (DayNight, Glows)
 # a layout key (the `interior` of the front's row in tools/shopfronts.py FRONTS) -> its layout. `generic` is
 # today's eight fronts on the plain SHOP floor only, never a new front (#448)
 SHOP_LAYOUTS = {'generic': SHOP, 'ramenya': RAMEN, 'omiyage': OMIYAGE, 'drugstore': DRUGSTORE, 'crab': CRAB,
                 'okonomiyaki': OKONOMIYAKI, 'shateki': GALLERY, 'shogi': SHOGI,
-                'izakaya': IZAKAYA}
+                'izakaya': IZAKAYA, 'whisky': WHISKY}
 # what a shopfront sells: the sprite family -> (room label, Shop.VENUES id, its shelves)
 SHOP_TYPES = {
     'tanukikoji-shop-souvenir': ('Souvenirs', 'omiyage', 'office-shelf-snacks_0_0'),    # its layout has no S
@@ -385,13 +404,15 @@ SHOP_TYPES = {
     # Osaka (issue #474): Shinsekai's shooting gallery
     'osaka-shooting-gallery': ('Shooting gallery', 'shateki', 'office-shelf-snacks_0_0'),    # its layout has no S
     'osaka-shogi-parlour': ('Shogi parlour', 'shogi', 'office-shelf-drinks_0_0'),    # its layout has no S (#473)
+    # Kanazawa (issue #477): Higashi Chaya's whisky bar
+    'kanazawa-whisky-bar': ('Whisky bar', 'whisky', 'office-shelf-drinks_0_0'),    # its layout has no S
     # Kanazawa (issue #475): the Higashi Chaya teahouses, a room of their own (CHAYA); the low table sells
     'kanazawa-chaya-a': ('Teahouse', 'teahouse', 'office-shelf-drinks_0_0'),
     'kanazawa-chaya-b': ('Teahouse', 'teahouse', 'office-shelf-drinks_0_0'),
 }
 SHOP_FLAVOUR = ('office-counter2', 'izakaya-in-bar', 'omiyage-in-counter', 'drugstore-in-counter', 'crabshop-counter', 'crabshop-tank', 'crabshop-ice',
                 'okonomiyaki-in-counter', 'shateki-in-counter', 'shogi-in-desk', 'shogi-in-board', 'shogi-in-shelf',
-                'gyoza-in-counter')   # every till is reached from below
+                'gyoza-in-counter', 'whisky-in-counter')   # every till is reached from below
 # Susukino's karaoke bar (issue #372): a room of its own on the shop's floor (SW x SH, the same door column):
 #   wall:  Bbb the wall of bottles (3x2)   Ss the karaoke screen (2x2)   w padded wall
 #   floor: . free   Ccc the bar (3x1: tap, glasses, the till)   T a stool (a seat)   M the microphone stand   K a speaker
@@ -615,13 +636,16 @@ def build_shop(name, host, front, family):
                 it.prop('office-counter2_0_0', c, r, 2)
             elif ch == 'T':
                 it.prop('izakaya-stool_0_0', c, r)
+    for key, c, r in layout.get('hung', ()):
+        it.put('Tops', c, r, key)
 
     # the way out: one cell below the floor, the mat on it
     (arrive,) = it.doorway(layout['door'], host, front, n=1, mat=ground)
     it.put('Over Floor', layout['door'], SH, 'lobby-mat_0_0')
     room = it.room(name,
                    shopEnabled=False,                # not a store: no stamp, and the shelves are only to look at...
-                   shopMenu=menu)                    # ...but the counter sells this type's short list (Shop.VENUES)
+                   shopMenu=menu,                    # ...but the counter sells this type's short list (Shop.VENUES)
+                   **layout.get('flags', {}))
     check_interior(name, it, flavour=SHOP_FLAVOUR, wide=())
     return room, arrive
 
@@ -689,13 +713,17 @@ def build_chaya(name, host, front, family):
 SHOP_BUILDERS = {'bar': build_bar, 'chaya-bengara': build_chaya, 'chaya-gunjo': build_chaya}
 
 
+# the stools a till is ordered from (src/utils/Seats.js): a counter behind one is bumped from it
+STOOLS = ('izakaya-stool', 'whisky-in-stool')
+
+
 def check_interior(name, it, flavour=FLAVOUR, wide=('home-kotatsu', 'home-irori')):
     """Every flavour object of a finished home (lobby, shop) can be bumped from the
     cell in front of it, or from a stool there that is got on from a cell in front of
     it (a ramen counter). (That every free cell can be walked to from the way in is
     Interior.room's own check; `it.reached` is what it found.)"""
     things = it.b.L['Collidables']
-    stool = lambda x, y: f'{x},{y}' in things and rg._pal[things[f'{x},{y}']].startswith('izakaya-stool')
+    stool = lambda x, y: f'{x},{y}' in things and rg._pal[things[f'{x},{y}']].startswith(STOOLS)
     front = lambda x, y: (x, y) in it.reached or (stool(x, y) and (x, y + 1) in it.reached)
     bumps = 0
     for xy, idx in things.items():

@@ -2831,6 +2831,214 @@ def gyoza_counter_b():
     return im
 
 
+# ---- Kanazawa's whisky bar (issue #477; tools/generate_houses.py WHISKY) ----------------
+# The #371 section's helpers and TIMBER, sheet colours only, rectangles and single pixels, lit from the upper
+# left; the ink outline on every piece but the wall tile. Dark timber, oxblood leather and brass, the bottles in
+# amber, gold, orange, green and brown glass; the mirror is the night ramp (the pack's dark glass), the bulb cream.
+WHISKY_GLASS = (GD[1], GD[2], OR[2], GN[3], OR[0])      # amber, gold, orange, green, brown
+WHISKY_LIGHT = {GD[1]: GD[2], GD[2]: CR[2], OR[2]: OR[3], GN[3]: GN[4], OR[0]: OR[1]}    # the light down a bottle's side
+
+
+def whisky_wall():
+    """1x2, the back wall: a timber beam, dark green plaster in its shadow, a brass rail, a timber wainscot
+    with a seam every 8px, the skirting. Tiles sideways and fills its cells."""
+    im = hl.canvas(32, 64)
+    W = TIMBER
+    f(im, (0, 0, 31, 3), W[1])                  # the beam
+    f(im, (0, 0, 31, 0), W[2])
+    f(im, (0, 3, 31, 3), W[0])
+    hl.scanlines(im, (0, 5, 31, 37), GN[0], GN[1])  # the plaster
+    f(im, (0, 4, 31, 4), NT[2])                 # in the beam's shadow
+    for x, y in ((6, 10), (21, 16), (12, 24), (27, 30), (3, 34)):
+        dot(im, x, y, GN[2])
+    f(im, (0, 38, 31, 38), GD[1])               # the brass rail
+    f(im, (0, 39, 31, 39), GD[0])
+    f(im, (0, 40, 31, 60), W[2])                # the wainscot
+    f(im, (0, 40, 31, 40), W[3])
+    for x in range(7, 32, 8):
+        f(im, (x, 41, x, 60), W[1])
+    f(im, (0, 61, 31, 61), W[1])                # the skirting
+    f(im, (0, 62, 31, 63), W[0])
+    return im
+
+
+def whisky_bottle(im, x, y, c, tall):
+    """A whisky bottle standing on y (its foot on y - 1), 4 wide: a body, a neck, a dark cap, a cream label."""
+    f(im, (x, y - tall + 4, x + 3, y - 1), c)
+    f(im, (x + 1, y - tall + 1, x + 2, y - tall + 3), c)
+    f(im, (x + 1, y - tall, x + 2, y - tall), hl.INK)       # the cap
+    f(im, (x, y - tall + 4, x, y - 2), WHISKY_LIGHT.get(c, c))     # light down its left side
+    f(im, (x + 1, y - 5, x + 3, y - 4), CR[2])              # the label
+
+
+def whisky_backbar():
+    """6x2: the back-bar. Upper cell: a dark timber frame of three bays, a dark mirror in each with two shelves
+    of whisky bottles; lower cell: the worktop with decanters, upturned tumblers and an ice bucket, cupboards
+    with brass knobs under it, a kick board."""
+    im = hl.canvas(192, 64)
+    W = TIMBER
+    lit(im, 1, 1, 190, 62, W[1], W[2], W[0])    # the frame
+    f(im, (1, 1, 190, 2), W[2])
+    f(im, (1, 1, 190, 1), W[3])
+    for b in range(3):
+        x0 = 4 + b * 62
+        x1 = x0 + 59
+        f(im, (x0, 4, x1, 29), NT[3])           # the mirror
+        for i in range(10):                     # its glare, slanted
+            dot(im, x0 + 44 + i, 13 - i, NT[4])
+            dot(im, x0 + 45 + i, 13 - i, NT[4])
+        for shelf, y in enumerate((16, 28)):    # bottles stand on each board
+            for n in range(9):
+                x = x0 + 2 + n * 6 + shelf % 2 * 2
+                if x + 3 > x1 - 1:
+                    continue
+                k = (n * 3 + shelf * 2 + b) % 5
+                whisky_bottle(im, x, y, WHISKY_GLASS[k], 9 + (n + shelf + b) % 3)
+            f(im, (x0, y, x1, y), W[4])
+            f(im, (x0, y + 1, x1, y + 1), W[2])
+    for x in (63, 125):                         # the posts between the bays
+        f(im, (x, 3, x + 2, 30), W[2])
+        f(im, (x, 3, x, 30), W[3])
+    f(im, (2, 30, 189, 31), W[1])
+    # the worktop and what stands on it
+    f(im, (2, 38, 189, 40), W[4])
+    f(im, (2, 38, 189, 38), W[5])
+    f(im, (2, 41, 189, 41), W[0])
+    f(im, (2, 32, 189, 37), W[0])               # the back of the worktop, in shadow
+    for x in (14, 90, 150):                     # decanters, cut glass with whisky in them
+        f(im, (x, 31, x + 1, 33), ST[4])
+        f(im, (x - 2, 34, x + 3, 37), GD[1])
+        f(im, (x - 2, 34, x - 2, 37), GD[2])
+        f(im, (x - 2, 34, x + 3, 34), ST[5])
+    for x in (30, 35, 40, 106, 111, 166, 171):  # tumblers, upturned
+        f(im, (x, 34, x + 3, 37), ST[4])
+        f(im, (x, 34, x, 37), ST[5])
+        f(im, (x, 37, x + 3, 37), ST[3])
+    f(im, (54, 32, 61, 37), ST[3])              # the ice bucket, ice in it
+    f(im, (54, 32, 54, 37), ST[4])
+    f(im, (55, 32, 60, 32), ST[5])
+    f(im, (54, 34, 61, 34), ST[2])
+    # the cupboards
+    f(im, (2, 42, 189, 58), W[1])
+    for b in range(6):
+        x0 = 4 + b * 31
+        lit(im, x0, 43, x0 + 28, 57, W[2], W[3], W[0])
+        f(im, (x0 + 3, 46, x0 + 25, 54), W[1])
+        dot(im, x0 + (24 if b % 2 == 0 else 4), 50, GD[2])     # the knobs meet in the middle of a pair
+    f(im, (2, 59, 189, 61), W[0])               # the kick board
+    f(im, (2, 59, 189, 59), W[1])
+    hl.outline(im)
+    return im
+
+
+def whisky_counter():
+    """6x1: the counter from the customers' side, the till: a top of dark timber, a panelled front, a brass foot
+    rail; on it a bottle and two glasses of whisky on coasters, an ice bucket and tongs, a dish of nuts and a
+    small brass till at the east end."""
+    im = hl.canvas(192, 32)
+    W = TIMBER
+    f(im, (1, 8, 190, 17), W[3])                # the top, and its grain
+    f(im, (1, 8, 190, 8), W[4])
+    f(im, (1, 17, 190, 17), W[2])
+    for x in range(8, 180, 21):
+        f(im, (x, 10 + x % 3, x + 6, 10 + x % 3), W[2])
+        f(im, (x + 10, 14 - x % 2, x + 13, 14 - x % 2), W[2])
+    f(im, (1, 18, 190, 18), W[0])               # its shadow
+    f(im, (1, 19, 190, 26), W[1])               # the panelled front
+    for x in range(1, 190, 16):
+        lit(im, x + 2, 20, x + 13, 25, W[1], W[2], W[0])
+    f(im, (1, 27, 190, 27), GD[2])              # the brass foot rail
+    f(im, (1, 28, 190, 28), GD[1])
+    f(im, (1, 29, 190, 29), GD[0])
+    whisky_bottle(im, 22, 13, GD[1], 12)        # a bottle, two glasses on coasters
+    for x in (34, 74):
+        f(im, (x - 1, 12, x + 5, 13), CR[1])
+        f(im, (x, 7, x + 3, 11), ST[4])
+        f(im, (x, 9, x + 3, 11), GD[2])
+        f(im, (x, 7, x, 11), ST[5])
+    f(im, (110, 5, 118, 12), ST[3])             # the ice bucket, the tongs beside it
+    f(im, (110, 5, 110, 12), ST[4])
+    f(im, (111, 5, 117, 6), ST[5])
+    f(im, (110, 8, 118, 8), ST[2])
+    f(im, (121, 11, 128, 11), ST[4])
+    f(im, (121, 12, 127, 12), ST[2])
+    f(im, (138, 10, 148, 12), CR[3])            # a dish of nuts
+    f(im, (138, 12, 148, 12), CR[1])
+    for x in range(140, 147, 2):
+        dot(im, x, 9, OR[2])
+        dot(im, x + 1, 10, OR[1])
+    lit(im, 164, 2, 184, 13, GD[2], GD[2], GD[0])   # the till: brass, its keys, a dark window
+    f(im, (167, 4, 181, 6), NT[3])
+    f(im, (169, 5, 174, 5), CR[2])
+    for x in range(167, 182, 3):
+        dot(im, x, 9, CR[3])
+        dot(im, x, 11, GD[1])
+    hl.outline(im)
+    return im
+
+
+def whisky_stool():
+    """1x1: the karaoke bar's stool (K_STOOL) in oxblood leather and brass."""
+    im = hl.canvas(32, 32)
+    art = hl.pixmap(K_STOOL, {'h': RD[2], 'p': RD[1], 'l': RD[0], 'g': GD[2], 'd': GD[1], 's': GD[0]})
+    f(im, (10, 28, 21, 28), NT[2])              # its shadow on the boards
+    hl.stamp(im, art, 8, 11)
+    hl.outline(im)
+    return im
+
+
+def whisky_cask():
+    """1x1: a cask stood on end: its head seen from above in stepped rows, a bung in it; staves, three hoops."""
+    im = hl.canvas(32, 32)
+    W = TIMBER
+    rows = ((5, 10, 21), (6, 7, 24), (7, 5, 26), (8, 4, 27), (9, 4, 27), (10, 5, 26), (11, 7, 24), (12, 10, 21))
+    for y, x0, x1 in rows:                      # the head, the hoop round it
+        f(im, (x0, y, x1, y), W[4])
+        dot(im, x0, y, ST[3])
+        dot(im, x1, y, ST[2])
+    f(im, (10, 5, 21, 5), ST[4])
+    f(im, (10, 12, 21, 12), ST[2])
+    for y in (7, 9, 11):                        # the boards of the head
+        f(im, (8, y, 23, y), W[3])
+    f(im, (17, 8, 19, 9), W[0])                 # the bung
+    dot(im, 17, 8, W[2])
+    for y in range(13, 29):                     # the staves, bellied in the middle
+        w = 1 if 16 <= y <= 25 else 0
+        x0, x1 = 4 - w, 27 + w
+        f(im, (x0, y, x1, y), W[2])
+        for x in range(x0 + 4, x1, 5):
+            dot(im, x, y, W[1])
+        f(im, (x0, y, x0 + 1, y), W[3])
+        f(im, (x1 - 1, y, x1, y), W[0])
+    for y in (14, 20, 26):                      # three steel hoops
+        f(im, (3, y, 28, y + 1), ST[2])
+        f(im, (3, y, 28, y), ST[3])
+        dot(im, 4, y, ST[4])
+    hl.outline(im)
+    return im
+
+
+def whisky_lamp():
+    """1x2, hung (on Tops): a cord down the middle, a brass cap, a brass shade widening, a dim bulb under it."""
+    im = hl.canvas(32, 64)
+    f(im, (15, 1, 16, 37), NT[2])               # the cord
+    f(im, (15, 1, 15, 37), ST[1])
+    f(im, (13, 38, 18, 39), GD[1])              # the cap
+    f(im, (13, 38, 18, 38), GD[2])
+    for y in range(40, 50):                     # the shade, lit on its left
+        w = 3 + (y - 40)
+        x0, x1 = 15 - w // 2 - 1, 16 + w // 2 + 1
+        f(im, (x0, y, x1, y), GD[1])
+        f(im, (x0, y, x0 + 1, y), GD[2])
+        f(im, (x1 - 1, y, x1, y), GD[0])
+    f(im, (7, 49, 24, 49), GD[0])               # its rim
+    f(im, (13, 50, 18, 52), CR[2])              # the bulb, dim
+    f(im, (14, 50, 15, 50), CR[3])
+    hl.outline(im)
+    return im
+
+
+
 SPRITES = {      # key: (builder, tileNames label)
     'home-tatami-green_w': (tatami('green', 'w'), 'home-tatami'),
     'home-tatami-green_e': (tatami('green', 'e'), 'home-tatami'),
@@ -2946,6 +3154,12 @@ SPRITES = {      # key: (builder, tileNames label)
     'gyoza-in-shelf_0_0': (gyoza_shelf, 'gyoza-in-shelf'),
     'gyoza-in-counter-a_0_0': (gyoza_counter_a, 'gyoza-in-counter-a'),
     'gyoza-in-counter-b_0_0': (gyoza_counter_b, 'gyoza-in-counter-b'),
+    'whisky-in-wall_0_0': (whisky_wall, 'whisky-in-wall'),
+    'whisky-in-backbar_0_0': (whisky_backbar, 'whisky-in-backbar'),
+    'whisky-in-counter_0_0': (whisky_counter, 'whisky-in-counter'),
+    'whisky-in-stool_0_0': (whisky_stool, 'whisky-in-stool'),
+    'whisky-in-cask_0_0': (whisky_cask, 'whisky-in-cask'),
+    'whisky-in-lamp_0_0': (whisky_lamp, 'whisky-in-lamp'),
 }
 
 

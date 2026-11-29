@@ -359,7 +359,9 @@ station: the owner's rule is that small places are walked to from their town, no
   Higashi Chaya can be walked into too (issue #475, `generate_houses.py --shops Kanazawa`, see Shop floors):
   doors (5,18), (9,18), (13,18), (17,18) into `ShopKanazawa1..4`, "Teahouse · Kanazawa 1..4"; behind the indigo
   noren (`kanazawa-chaya-a`, 1 and 3) the blue room on gold tatami (`chaya-gunjo`), behind the cream ones
-  (`kanazawa-chaya-b`, 2 and 4) the red room on green tatami (`chaya-bengara`).
+  (`kanazawa-chaya-b`, 2 and 4) the red room on green tatami (`chaya-bengara`). The **whisky bar** can be
+  walked into too (issue #477): its door (10,28) opens into `Whisky bar · Kanazawa` (`ShopKanazawa5`, the WHISKY
+  floor, see Shop floors).
 - **Shirakawa-go** (`tools/generate_shirakawago.py`): the road in ends at a bus bay under a bear warning; the
   **suspension footbridge** (`shirakawa-bridge`, 8x2: the lower row is the deck, flat with `depthBias: -200`,
   the upper row its far cable) is the only way over the river - the deck row's six water cells are the only
@@ -390,7 +392,7 @@ station: the owner's rule is that small places are walked to from their town, no
   `generate_stations.py`,
   the three maps in `../devhouse.world` (as `hokuriku.AT` places them), `config cities.HokurikuCity`,
   `sync_cities.py`, `config_to_tiled.py Kanazawa Shirakawago Toyama KanazawaStation KonbiniKanazawa1 HouseKanazawa1..4 HouseToyama1..3
-  ShopKanazawa1..4`,
+  ShopKanazawa1..5`,
   `play.js lint` for those and `HokurikuCity`, `make_worldmap.py`. In `devhouse.world` the region stands
   north-west of Tokyo and west of Sapporo (its box is x -112..-2, y -100..-34 in world
   cells), east of Fukuoka's east edge - Fukuoka stays the westernmost map - and across Sendai's band of latitude.
@@ -1320,7 +1322,8 @@ in door order, so opening the okonomiyaki front, whose door sorts first, moved t
 shogi parlour moved the three after it up one.) The ramen shop sells `ramenya`, not `ramen`: that is Susukino's stall list, and a ramen room
 sits you at its bar (as Asahikawa's).
 **And to Kanazawa** (#475): Higashi Chaya's four teahouses (`Teahouse · Kanazawa 1..4`, list `teahouse`, a room of
-their own, CHAYA) are `ShopKanazawa1..4` (see Kanazawa).
+their own, CHAYA) are `ShopKanazawa1..4` (see Kanazawa). The whisky bar downtown (#477, `Whisky bar · Kanazawa`, list
+`whisky`, the WHISKY floor) is `ShopKanazawa5` (tests find it by its `shop` marker, not its key).
 
 - **A few layouts**. `SHOP`, for most: a white back wall with two posters, two shelves either side against it, seven
   by five cells of floor, a counter with a till, a plant in each front corner, the mat below the middle. `RAMEN`,
@@ -1369,7 +1372,16 @@ their own, CHAYA) are `ShopKanazawa1..4` (see Kanazawa).
   floor; a counter the width of the room (`gyoza-in-counter-a` at each end, `gyoza-in-counter-b` between); five
   `izakaya-stool` seats in front of it (the Izakaya's stools, so `Seats.js` already seats them) and the street's
   beer crates in a front corner. The whole counter is the till (`venue` rule, list `gyoza`), reached from a stool or
-  on foot at either end. Its seven `gyoza-in-*` sprites are `generate_house_art.py`'s, in the house look. The twelve sprites (`omiyage-in-*`, `drugstore-in-*`) are
+  on foot at either end. Its seven `gyoza-in-*` sprites are `generate_house_art.py`'s, in the house look.
+  `WHISKY`,
+  Kanazawa's whisky bar (issue #477): the Izakaya's boards under a two-row `whisky-in-wall` of dark green plaster and a
+  timber wainscot; a six-cell back-bar of bottles before a dark mirror (`whisky-in-backbar`, standing against the
+  wall), the counter (`whisky-in-counter`, the till) right in front of it, open at its east end; five
+  `whisky-in-stool` seats (the karaoke stool's rule in `Seats.js`; up from one opens the list); a cask
+  (`whisky-in-cask`, says a line) at the bar's end and in each front corner; two `whisky-in-lamp`s `hung` over the
+  bar (the layout key `hung`: pieces on `Tops`, nothing solid). Its `flags` (a second layout key: room flags on top
+  of `shopEnabled` / `shopMenu`) make the room `lanternLight`, so at night it dims and the lamps and the back-bar
+  glow (`Glows.SPRITES`). Its six `whisky-in-*` sprites are in the house look. The twelve sprites (`omiyage-in-*`, `drugstore-in-*`) are
   `tools/generate_house_art.py`'s, in the house look; their counters open the list, and the sign, racks, boxes,
   shelves and baskets say a line (`Interactions.js`).
 - **A room of its own** (`SHOP_BUILDERS`: layout key -> builder, used instead of `build_shop`; the karaoke bar's
@@ -1396,7 +1408,7 @@ their own, CHAYA) are `ShopKanazawa1..4` (see Kanazawa).
   `Crab shop · Sapporo`, `Drugstore · Sapporo`, `Karaoke bar · Sapporo` (numbered only where a town has several
   of one type).
 - **It sells**: the room is `interior`, `shopEnabled: false` (not a store: no stamp, no Konbini Pilgrim, the
-  shelves are only to look at) and `shopMenu: souvenirs | omiyage | crab | drugstore | bar | standbar | bakery | ramenya | lounge | kushikatsu | shateki | shogi | gyoza | teahouse`, so a bump on the counter opens that
+  shelves are only to look at) and `shopMenu: souvenirs | omiyage | crab | drugstore | bar | standbar | bakery | ramenya | lounge | kushikatsu | shateki | shogi | gyoza | teahouse | whisky`, so a bump on the counter opens that
   row of `Shop.VENUES` - a short list, mostly off the existing catalogue; `crab` sells four seafood foods of its own (issue #370); `omiyage` (Tanukikoji's souvenir
   shop, issue #371) sells three Hokkaido sweets of its own and the drugstore adds Ukon Tonic (see Shop). The room's `shop` marker is
   `{host, door, type}`.

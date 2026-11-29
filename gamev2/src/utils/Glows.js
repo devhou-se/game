@@ -262,6 +262,16 @@ Glows.SPRITES = {
     'distillery-in-wall-window_0_0': [
         { x: 1.0, y: 1.3, r: 1.5, ry: 1.3, color: Glows.COOL, a: 0.45 },
     ],
+    // Kanazawa's whisky bar (issue #477, art: tools/generate_house_art.py; the room is `lanternLight`).
+    // 1x2: a brass lamp hung over the bar, its dim bulb
+    'whisky-in-lamp_0_0': [
+        { x: 0.5, y: 1.6, r: 1.6, color: 0xffb860 },
+    ],
+    // 6x2: the back-bar, its bottles before the mirror
+    'whisky-in-backbar_0_0': [
+        { x: 1.5, y: 0.6, r: 1.8, ry: 0.8, color: Glows.WARM, a: 0.5 },
+        { x: 4.5, y: 0.6, r: 1.8, ry: 0.8, color: Glows.WARM, a: 0.5 },
+    ],
     // inside a pagoda (issue #214, art: tools/generate_pagoda_art.py; `lanternLight` too).
     // 1x2: the iron lantern hung on every storey
     'pagoda-in-toro-hang_0_0': [

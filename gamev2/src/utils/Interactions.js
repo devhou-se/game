@@ -45,6 +45,8 @@ const Interactions = {
         { kind: 'venue', group: 'shop', pattern: /^okonomiyaki-in-counter/, footprint: true, room: 'venue' },
         // the keeper's desk of Shinsekai's shogi parlour (tools/generate_houses.py SHOGI, issue #473) is its till
         { kind: 'venue', group: 'shop', pattern: /^shogi-in-desk/, footprint: true, room: 'venue' },
+        // Kanazawa's whisky bar (tools/generate_houses.py WHISKY, issue #477): the counter is the till, bumped from a stool
+        { kind: 'venue', group: 'shop', pattern: /^whisky-in-counter/, footprint: true, room: 'venue' },
         { kind: 'water', group: 'water', pattern: /^(office-watercooler|konbini-water)/, footprint: true, room: 'konbini' },
         // inside a shrine's worship hall (tools/generate_shrines.py; src/ShrineVisit.js)
         { kind: 'offering', group: 'shrine', pattern: /^shrine-in-saisen/, footprint: true },
@@ -125,6 +127,8 @@ const Interactions = {
         { kind: 'shogi-ranks', group: 'flavour', pattern: /^shogi-in-nameboard/, footprint: true, say: 'wooden name tags in order of rank. the top row has not changed in thirty years' },
         { kind: 'shogi-osho', group: 'flavour', pattern: /^shogi-in-frame/, footprint: true, say: 'osho: the king. shinsekai still sings about the man who played here' },
         { kind: 'shogi-shelf', group: 'flavour', pattern: /^shogi-in-shelf/, footprint: true, say: 'folding boards, pieces worn smooth, and a clock that ticks louder than anyone talks' },
+        // Kanazawa's whisky bar (issue #477)
+        { kind: 'whisky-cask', group: 'flavour', pattern: /^whisky-in-cask/, footprint: true, say: 'a sherry cask, long since emptied. lean in close and it still smells of raisins' },
         // the station with the clocks in San Franbourne (issue #246, tools/generate_flinders.py): the clocks on the
         // gate line are a clock (Time Travel), the departures board and the ticket machines say a line
         { kind: 'clock', group: 'clock', pattern: /^flinders-in-clocks/, footprint: true },

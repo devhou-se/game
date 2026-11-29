@@ -1058,6 +1058,9 @@ Shop.VENUES = {
     // the cocktail lounge of Kyu-Karuizawa Ginza (issue #261; a Shop<Town><n> room's `shopMenu`): three
     // drinks off the catalogue, over the counter; no stamp, no fish bought
     lounge:  { title: 'LOUNGE',          sells: i => ['highball', 'vodka-redbull', 'nama-beer'].includes(i.id) },
+    // Kanazawa's whisky bar (issue #477; a Shop<Town><n> room's `shopMenu`): the one whisky in the catalogue,
+    // over the counter; no stamp, no fish bought
+    whisky:  { title: 'WHISKY BAR',      sells: i => i.id === 'highball' },
     // the Higashi Chaya teahouses of Kanazawa (issue #475; a Shop<Town><n> room's `shopMenu`): green tea over the
     // low table; no stamp, no fish bought
     teahouse: { title: 'TEAHOUSE',       sells: i => i.id === 'green-tea' },

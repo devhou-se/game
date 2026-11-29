@@ -80,7 +80,7 @@ FRONTS = {
     # Kanazawa
     'kanazawa-chaya-a': dict(interior='chaya-gunjo'),
     'kanazawa-chaya-b': dict(interior='chaya-bengara'),
-    'kanazawa-whisky-bar': dict(shut='no interior yet (#458)'),
+    'kanazawa-whisky-bar': dict(interior='whisky'),
     # Toyama
     'toyama-ramen': dict(shut='no interior yet (#458)'),
     'toyama-glass-museum': dict(shut=LANDMARK),

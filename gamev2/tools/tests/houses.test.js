@@ -393,10 +393,12 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         assert.deepStrictEqual(mine.map(([, r]) => { const [x, y] = r.house.door; return name(sprites[`${x - 2},${y - 4}`]) || name(sprites[`${x - 1},${y}`]); }),
             ['machiya-red_0_0', 'machiya-blue_0_0', 'machiya-black_0_0', 'building-entrance-2_0_0']);
         // the doors that were there are still there, and the houses' are the only new ones (the two towers'
-        // doors into their lobbies came with #216: lobbies.test.js; the teahouses' with #475: kanazawa-teahouses.test.js)
+        // doors into their lobbies came with #216: lobbies.test.js; the teahouses' with #475: kanazawa-teahouses.test.js; the whisky bar's, found by its marker, with #477)
         const others = town.transporters.filter((t) => !/^House/.test(t.targetRoom)).map((t) => t.targetRoom);
-        assert.deepStrictEqual([...new Set(others)].sort(), ['KanazawaStation', 'KonbiniKanazawa1', 'LobbyKanazawa1', 'LobbyKanazawa2',
-            'Shirakawago', 'ShopKanazawa1', 'ShopKanazawa2', 'ShopKanazawa3', 'ShopKanazawa4', 'ShrineKanazawa1']);
+        const whisky = Object.keys(c.rooms).filter((k) => c.rooms[k].shop && c.rooms[k].shop.host === 'Kanazawa' && c.rooms[k].shop.type === 'whisky');
+        assert.strictEqual(whisky.length, 1, 'the whisky bar');
+        assert.deepStrictEqual([...new Set(others)].sort(), ['KanazawaStation', 'KonbiniKanazawa1', 'LobbyKanazawa1', 'LobbyKanazawa2', 'Shirakawago',
+            'ShopKanazawa1', 'ShopKanazawa2', 'ShopKanazawa3', 'ShopKanazawa4', 'ShrineKanazawa1', ...whisky].sort());
         assert.strictEqual(town.transporters.length, others.length + 4);
         const station = town.transporters.find((t) => t.targetRoom === 'KanazawaStation');
         for (const stitch of [true, false]) {

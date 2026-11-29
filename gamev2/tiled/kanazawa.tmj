@@ -10,7 +10,7 @@
  "tileheight": 64,
  "infinite": false,
  "nextlayerid": 12,
- "nextobjectid": 323,
+ "nextobjectid": 324,
  "properties": [
   {
    "name": "gv2room",
@@ -25156,7 +25156,7 @@
     45,
     45,
     45,
-    45,
+    0,
     45,
     45,
     45,
@@ -27209,6 +27209,43 @@
     },
     {
      "id": 322,
+     "name": "transporter",
+     "point": true,
+     "x": 672.0,
+     "y": 1824.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "ShopKanazawa5"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 323,
      "name": "boundary",
      "x": 0,
      "y": 0,
