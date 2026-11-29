@@ -104,7 +104,7 @@ them over the player, see `occlusion.md`.)
   its one road and the main street meets it at a signalled crossing (#396, see Street accessories); the
   ground is banded - grey brick to row 16, boardwalk on rows 17-19 and the quay on row 23, retro paving on
   rows 29-43 (#396). On it (#397): the north bank's fronts with their feet on row 16 (the office block, the
-  Devhouse with a neon pole either side, Dan Takote, the okonomiyaki front (18,13), the arch, the crab
+  Devhouse with a neon pole either side, Don Quijote, the okonomiyaki front (18,13), the arch, the crab
   restaurant (29,12), the wheel, MOS Burger (45,13)); on the boardwalk the boat pier (11,17), whose sign row
   is the one way west to the Devhouse and the office block's doors, and a canal rail on row 19, open at the
   pier's gate, the deck and under the wheel (columns 32-44); the Shinsekai gate (22,25) at the south end of
@@ -207,7 +207,7 @@ the cell in front of its door can be walked to (`node tools/play.js reach <Room>
 **Looked at and left out:**
 
 - **Already open**: Tokyo Station, Senso-ji, the palace (its hall and shrine), every shrine and pagoda, the
-  izakaya, Dan Takote, Sapporo Station, the Susukino tenant building, Sendai's pub and kiln, Fukuoka Tower,
+  izakaya, Don Quijote, Sapporo Station, the Susukino tenant building, Sendai's pub and kiln, Fukuoka Tower,
   Canal City, Dazaifu's hall (`ShrineFukuoka2`), Hakata Station, the station with the clocks, the airport
   terminal. Fukuoka has no sealed landmark.
 - **Gateways you walk through, not buildings**: the Kaminarimon (Market), the Imperial Palace gate, the
@@ -1135,7 +1135,7 @@ pipeline has placed someone there.
   27 sprites drawn by `tools/generate_konbini_art.py [--preview out.png]` (procedural, needs Pillow, in
   `check_generators.py`, in the house look; `konbini-wall-tobacco-fm` is the tobacco wall with Family Mart's
   `FM` plate, issue #374): run it before `generate_konbinis.py` when the kit changes. The Tanukikoji
-  shop floors keep the `office-*` furniture; no Dan Takote does: every store has the one loud sales floor of
+  shop floors keep the `office-*` furniture; no Don Quijote does: every store has the one loud sales floor of
   its own (issues #373, #430, see Shop). Tests: `tools/tests/konbini.test.js`.
 - **Build order**: `make_snow_tiles.py`, `generate_hokkaido.py`, `generate_sapporo_art.py`, `generate_asahikawa_art.py`, `make_prefabs.py`, `generate_sapporo.py`,
   `generate_asahikawa.py` (then `generate_konbinis.py Asahikawa`, `generate_houses.py Asahikawa` and `--shops Asahikawa`), `generate_konbinis.py Sapporo`, `generate_discount_stores.py Sapporo`,
@@ -2409,7 +2409,7 @@ plus `tools/generate_devhouse_art.py`.
 
 | | Tokyo | Osaka |
 |---|---|---|
-| Where | Minato: the paved square north of Tokyo Tower's plaza, in the district `Park` | Dotonbori, beside Dan Takote, on the lot the black townhouse had |
+| Where | Minato: the paved square north of Tokyo Tower's plaza, in the district `Park` | Dotonbori, beside Don Quijote, on the lot the black townhouse had |
 | Outside | `devhouse-tokyo` (5x8, six storeys under a flat roof seen from above), stamped at `Park` 10,9 | `devhouse-osaka` (3x7, four storeys, the roof garden seen from above inside a tiled eave), `b.stamp('devhouse-osaka', 9, 10)` in `generate_osaka.py` |
 | Street door | `Park` 13,16; you leave onto 13,17 | `Osaka` 10,16; you leave onto 10,17 |
 | Rooms | `DevhouseTokyo1F..6F` | `DevhouseOsaka1F..4F` |

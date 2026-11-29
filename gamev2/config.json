@@ -711,13 +711,13 @@
           53,
           41
         ],
-        "description": "Senso-ji temple and its five-storey pagoda, the lantern gate, the stall street up to the temple, crowds, the Dan Takote discount store, an izakaya, konbini",
+        "description": "Senso-ji temple and its five-storey pagoda, the lantern gate, the stall street up to the temple, crowds, the Don Quijote discount store, an izakaya, konbini",
         "key": "asakusa",
         "name": "Asakusa",
         "spots": [
           "Senso-ji temple",
           "the 7-Eleven",
-          "the Dan Takote discount store",
+          "the Don Quijote discount store",
           "the fox statues",
           "the izakaya",
           "the pagoda",
@@ -858,11 +858,11 @@
           47,
           28
         ],
-        "description": "the neon canal and its bridge, the Dotonbori arch, giant food signs, the crab sign, okonomiyaki, bars, the boat pier, the Dan Takote discount store and its ferris wheel",
+        "description": "the neon canal and its bridge, the Dotonbori arch, giant food signs, the crab sign, okonomiyaki, bars, the boat pier, the Don Quijote discount store and its ferris wheel",
         "key": "dotonbori",
         "name": "Dotonbori",
         "spots": [
-          "the Dan Takote discount store",
+          "the Don Quijote discount store",
           "the Dotonbori arch",
           "the Dotonbori boat pier",
           "the Dotonbori ferris wheel",
@@ -965,11 +965,11 @@
           20,
           19
         ],
-        "description": "west of the station: the red-brick former Hokkaido government office, the KITA office block and the Dan Takote discount store, open all night",
+        "description": "west of the station: the red-brick former Hokkaido government office, the KITA office block and the Don Quijote discount store, open all night",
         "key": "akarenga",
         "name": "Akarenga block",
         "spots": [
-          "the Dan Takote discount store"
+          "the Don Quijote discount store"
         ],
         "stand": [
           12,
@@ -13207,12 +13207,12 @@
           "z": 5
         }
       ],
-      "name": "Dan Takote \u00b7 Asakusa",
+      "name": "Don Quijote \u00b7 Asakusa",
       "neonLight": true,
       "npcs": [],
       "objects": [],
       "shopMenu": "discount",
-      "shopTitle": "DAN TAKOTE",
+      "shopTitle": "DON QUIJOTE",
       "transporters": [
         {
           "gridX": 12,
@@ -14152,12 +14152,12 @@
           "z": 5
         }
       ],
-      "name": "Dan Takote \u00b7 Osaka",
+      "name": "Don Quijote \u00b7 Osaka",
       "neonLight": true,
       "npcs": [],
       "objects": [],
       "shopMenu": "discount",
-      "shopTitle": "DAN TAKOTE",
+      "shopTitle": "DON QUIJOTE",
       "transporters": [
         {
           "gridX": 12,
@@ -15097,12 +15097,12 @@
           "z": 5
         }
       ],
-      "name": "Dan Takote \u00b7 Sapporo",
+      "name": "Don Quijote \u00b7 Sapporo",
       "neonLight": true,
       "npcs": [],
       "objects": [],
       "shopMenu": "discount",
-      "shopTitle": "DAN TAKOTE",
+      "shopTitle": "DON QUIJOTE",
       "transporters": [
         {
           "gridX": 12,
@@ -84035,7 +84035,7 @@
             "vertical": false
           },
           "dialogue": [
-            "Dan Takote never closes. I have tested this.",
+            "Don Quijote never closes. I have tested this.",
             "You go in for one thing and come out with a bag."
           ],
           "directionalSprites": {

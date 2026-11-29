@@ -20,7 +20,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
     // office floors' desk and chair, drawn with the lobby's (generate_house_art.py, house-art.test.js, #462)
     const LEFT = ['office-clock_0_0', 'office-poster-chart_0_0', 'office-fridge_0_0', 'office-void-autotile_center',
         'office-desk-computer_0_0', 'office-chair_0_0'];
-    // drawn, and placed by no room today (the last six were the Dan Takote stores' until their own floor, #430)
+    // drawn, and placed by no room today (the last six were the Don Quijote stores' until their own floor, #430)
     const SPARE = ['office-counter_0_0', 'office-watercooler_0_0', 'office-plant-b_0_0', 'office-freezer_0_0', 'office-cabinet_0_0',
         'office-boxes-small_0_0', 'office-boxes-large_0_0', 'office-floor-autotile_center'];
     const sprite = (key) => png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', key + '.png')));

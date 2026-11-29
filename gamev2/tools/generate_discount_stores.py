@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""generate_discount_stores.py — the Dan Takote interiors (issue #91).
+"""generate_discount_stores.py — the Don Quijote interiors (issue #91).
 
 Every `discount-store` facade in a host town gets its own shop floor, wired to
 its door both ways, on the generate_konbinis.py pattern - only bigger and
@@ -13,7 +13,7 @@ the door. All of it is drawn by tools/generate_discount_art.py. No rubbish bins
 
 It is a store through the existing rules: the room is `interior: true` with a
 `shopMenu` of `discount`, so src/utils/Interactions.js opens the checkout on
-Shop.VENUES.discount's short list (titled DAN TAKOTE, one list for the chain)
+Shop.VENUES.discount's short list (titled DON QUIJOTE, one list for the chain)
 and the goods are flavour; a purchase stamps the card. The room is `neonLight`:
 the glow spots of its sign, posters, lamps and wagons (spriteMetadata `glow`)
 pulse and flicker at every hour (src/DayNight.js).
@@ -66,7 +66,7 @@ ARRIVE = (MID, BOTTOM)                       # where you come in: just inside th
 
 POPS = ['don-takote-pop-yen_0_0', 'don-takote-pop-sale_0_0']
 FLOOR = 'don-takote-floor_0_0'
-NAME, TITLE = 'Dan Takote', 'DAN TAKOTE'
+NAME, TITLE = 'Don Quijote', 'DON QUIJOTE'
 
 KINDS = 'shtbdp'      # gondolas: snacks, home, toys, beauty, drinks, party
 SOLID = {'s': 'don-takote-goods-snacks_0_0', 'h': 'don-takote-goods-home_0_0', 't': 'don-takote-goods-toys_0_0',

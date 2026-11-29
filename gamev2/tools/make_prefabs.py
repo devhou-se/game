@@ -178,7 +178,7 @@ PREFABS = {
     'devhouse-tokyo':     building(5, 8, door=3),
     'devhouse-osaka':     building(3, 7, door=1),
     'midrise-apartment':  building(5, 6, door=2),
-    # the discount store ("Don Quijote"): generated parody sign over the facade
+    # the discount store (Don Quijote): its sign drawn over the facade
     'discount-store':     building(5, 8, door=2),
     # MOS Burger in Osaka (issue #377; art: tools/generate_mos_art.py): the parapet and the roof
     # sign are walked behind, the glass door is the middle of the bottom row (tools/generate_mos.py)

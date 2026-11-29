@@ -175,7 +175,7 @@ b.stamp('dotonbori-arch', *ARCH)
 b.stamp('lantern-red', 20, 10); b.stamp('lantern-red', 29, 10)
 
 # ---- west of the street: an office block, the trips' own four-storey house and
-#      the discount store (ダン・タコーテ — Dotonbori's Don Quijote, by the arch
+#      the discount store (ドン・キホーテ - Dotonbori's Don Quijote, by the arch
 #      and across from its ferris wheel). City buildings come from
 #      tools/extract_city.py; all feet on row 16-17 so the row reads as one
 #      street front. Doors sealed here: the discount store's opens into

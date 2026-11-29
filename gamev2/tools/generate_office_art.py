@@ -24,7 +24,7 @@ game's 2x2 grid in the house look (issues #301 and #415).
 They were slices of the old office pack: Material colours, no ink, four of them
 pasted a pixel off the grid; nothing drew them. The keys, sizes and anchors
 stay, so no map or config.json changes: tools/generate_houses.py (the shop
-floors) places them as before; the Dan Takote stores have their own floor (#430)
+floors) places them as before; the Don Quijote stores have their own floor (#430)
 and place none but the void. Not drawn
 here: office-fridge (tools/generate_cooler_art.py); office-void-autotile, the
 dark round every interior, which other tools' walls are drawn to meet; and
@@ -176,7 +176,7 @@ def poster_photo():
     return im
 
 
-# ---- the rest of the kit (issue #415): the shop floors' and Dan Takote's furniture, wall and floors ----
+# ---- the rest of the kit (issue #415): the shop floors' and Don Quijote's furniture, wall and floors ----
 SNOW = hl.RAMPS['snow']
 BEIGE = [hl.rgb(t) for t in 'ac9f96 c2ac9e d7d0ba e6d6cd'.split()]     # the warm floor: seam, the darker tile, the lighter, the lit edge
 
@@ -484,7 +484,7 @@ def wall_white():
 
 def vinyl(a, b, hi, lo):
     """A floor of vinyl tiles, four a cell, `a` and `b` by turns: lit top and left, a seam bottom and right
-    (as tools/generate_discount_art.py lays the Dan Takote floor). A tile: no ink."""
+    (as tools/generate_discount_art.py lays the Don Quijote floor). A tile: no ink."""
     def draw():
         im = hl.canvas(32, 32)
         for ty in range(2):

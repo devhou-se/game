@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""generate_discount_art.py — interior signage for the Dan Takote discount
+"""generate_discount_art.py — interior signage for the Don Quijote discount
 store (issue #91): the pieces tools/generate_discount_stores.py dresses the
 shop floor with.
 
@@ -7,7 +7,7 @@ shop floor with.
   don-takote-wall_0_0      1x1  back-wall panel, lower row: gold over the blue price band
   don-takote-wall-top_0_0  1x1  back-wall panel, upper row: plain gold under a red trim
   don-takote-pop-yen_0_0   1x1  wall POP card: red ¥ on a gold card
-  don-takote-pop-sale_0_0  1x1  wall POP card: the octopus mascot on blue
+  don-takote-pop-sale_0_0  1x1  wall POP card: the penguin on gold
 
 and the sales floor of Sapporo's store (issue #373), drawn with
 tools/house_look.py only:
@@ -27,7 +27,7 @@ comes from the upper left on every piece, and the shop's loud yellow is the
 pack's dim gold. Only the sign's LETTERING comes from the facade sprite
 (assets/sprites/discount-store_0_0.png, drawn by tools/extract_city.py), and
 only as a mask: which cells are ink, by luminance, recoloured here. The board,
-its band and studs, the octopus mascot, the panels and the cards are drawn.
+its band and studs, the penguin, the panels and the cards are drawn.
 So it needs no Japanese font (unlike extract_city.py) - re-run it after
 extract_city.py changes the sign.
 
@@ -44,6 +44,8 @@ from PIL import Image, ImageDraw
 
 from generate_hokkaido import outline, rgb
 from generate_sendai_art import P_SHADE
+import house_look as hl
+from extract_city import PENGUIN
 
 FACADE = 'assets/sprites/discount-store_0_0.png'
 INK, EDGE = rgb('0a1627'), rgb('172459')
@@ -52,6 +54,7 @@ GOLD_LIT, GOLD_HI, GOLD, GOLD_LO = rgb('f3d890'), rgb('e3c587'), rgb('c6a663'), 
 RED_LIT, RED_HI, RED, RED_LO = rgb('e78d7b'), rgb('d16b56'), rgb('aa4d31'), rgb('8a3a22')
 BLUE_HI, BLUE, BLUE_LO = rgb('588cc6'), rgb('425faa'), rgb('314b8e')
 SLATE = rgb('5b6c79')
+ORANGE_HI, ORANGE = rgb('f6a583'), rgb('ce6a42')
 
 
 def double(im):
@@ -65,53 +68,34 @@ def lettering():
     px = im.load()
     lum = lambda x, y: (299 * px[x, y][0] + 587 * px[x, y][1] + 114 * px[x, y][2]) // 1000
     name = [(x, y) for y in range(9, 45) for x in range(38, 156) if lum(x, y) < 110]
-    hook = [(x, y) for y in range(47, 61) for x in range(4, 156) if lum(x, y) > 150]
+    hook = [(x, y) for y in range(47, 62) for x in range(4, 156) if lum(x, y) > 150]
     return name, hook
 
 
-def octopus(im, cx, cy, r):
-    """The red octopus off the facade, drawn: a round head cut flat at the
-    bottom, a hem, legs every few pixels alternately long and short, square
-    eyes and a straight mouth; lit from the upper left and edged in navy."""
+PENGUIN_SMALL = ['..........WW..',
+                 '....HHhh.WWw..',
+                 '...HhhhhhhR...',
+                 '..WWWWWWWWWw..',
+                 '..Bbbbbbbbbd..',
+                 '.BbWWWbbWWWbd.',
+                 '.BWkWWWWWWkWd.',
+                 '.BWWWWOOWWWWd.',
+                 '.BbWWWooWWWbd.',
+                 'BBbWWWWWWWWbdd',
+                 'Bd.bWWWWWWwb.d',
+                 '...bWWWWWwwd..',
+                 '...dbbbbbbdd..',
+                 '..OOOo..OOOo..',
+                 '..oooo..oooo..']
+
+
+def penguin(im, rows, x, y):
+    """The store's penguin (the facade's drawing, or the small one) in this module's tones, edged in navy,
+    the edge's top left at (x, y)."""
+    colours = dict(H=RED_LIT, h=RED_HI, R=RED, W=WHITE, w=WHITE_LO, B=BLUE_HI, b=BLUE, d=BLUE_LO, k=INK,
+                   O=ORANGE_HI, o=ORANGE)
     layer = Image.new('RGBA', im.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    big = r > 8
-    hw = lambda dy: math.isqrt(r * r - dy * dy + r) if -r <= dy < r - 2 else -1
-    inside = lambda x, dy: abs(x - cx) <= hw(dy)
-    for dy in range(-r, r - 2):
-        for x in range(cx - hw(dy), cx + hw(dy) + 1):
-            # a ball: a lit rim on the upper left, a shaded one on the lower right
-            c = RED_HI if not inside(x - 2, dy - 2) else RED_LO if not inside(x + 2, dy + 2) else RED
-            d.point((x, cy + dy), c)
-    # the legs: 2 wide every 5, a gap showing between them (every 4 when small), off a hem row
-    leg, step, n = (2, 5, 5) if big else (2, 4, 4)
-    x0 = cx - (n * step - (step - leg)) // 2
-    hem = cy + r - 2
-    d.rectangle([x0, hem, x0 + n * step - (step - leg) - 1, hem], fill=RED)
-    d.point((x0, hem), RED_HI)
-    long_, short = (8, 5) if big else (4, 2)
-    for i in range(n):
-        x = x0 + i * step
-        y1 = hem + (long_ if i % 2 == 0 else short)
-        d.rectangle([x, hem + 1, x + leg - 1, y1], fill=RED)
-        d.rectangle([x + leg - 1, hem + 1, x + leg - 1, y1], fill=RED_LO)
-        if big:
-            d.point((x, hem + 1), RED_HI)
-    # the face
-    if big:
-        for ex in (cx - 6, cx + 4):
-            d.rectangle([ex, cy - 3, ex + 2, cy], fill=WHITE)
-            d.rectangle([ex, cy, ex + 2, cy], fill=WHITE_LO)
-            d.point((ex + 1, cy - 1), INK)
-        d.rectangle([cx - 3, cy + 4, cx + 3, cy + 4], fill=INK)
-        d.rectangle([cx - 6, cy - 6, cx - 5, cy - 6], fill=RED_LIT)
-    else:
-        for ex in (cx - 4, cx + 3):
-            d.rectangle([ex, cy - 1, ex + 1, cy], fill=WHITE)
-        d.point((cx - 3, cy), INK)
-        d.point((cx + 3, cy), INK)
-        d.rectangle([cx - 1, cy + 2, cx + 1, cy + 2], fill=INK)
-        d.rectangle([cx - 3, cy - 4, cx - 2, cy - 4], fill=RED_LIT)
+    layer.alpha_composite(hl.pixmap(rows, colours), (x + 1, y + 1))
     outline(layer, EDGE)
     im.alpha_composite(layer)
 
@@ -119,7 +103,7 @@ def octopus(im, cx, cy, r):
 def sign():
     """The rooftop board, hung on the back wall: gold board in a red frame with
     its marquee studs, the name in ink, the blue band with the hook line, the
-    octopus."""
+    penguin."""
     W, H = 160, 64
     im = Image.new('RGBA', (W, H), GOLD_HI)
     d = ImageDraw.Draw(im)
@@ -143,10 +127,11 @@ def sign():
     name, hook = lettering()
     for cells, shade, ink in ((name, GOLD, INK), (hook, BLUE_LO, WHITE)):
         for x, y in cells:
-            d.point((x + 1, y + 1), shade)
+            if y + 1 <= 61:                                 # no shade on the frame under the band
+                d.point((x + 1, y + 1), shade)
         for x, y in cells:
             d.point((x, y), ink)
-    octopus(im, 21, 25, 11)
+    penguin(im, PENGUIN, 10, 15)
     return double(im)
 
 
@@ -230,13 +215,12 @@ def pop_yen():
 
 
 def pop_sale():
-    im, d = card(BLUE, BLUE_HI, BLUE_LO, WHITE, WHITE_LO)
-    octopus(im, 16, 15, 6)
+    im, d = card(GOLD_HI, GOLD_LIT, GOLD, BLUE, BLUE_LO)       # yellow: a blue penguin is lost on blue
+    penguin(im, PENGUIN_SMALL, 8, 8)
     return double(im)
 
 
 # ---- the sales floor (issue #373): tools/house_look.py only ------------------------------
-import house_look as hl
 
 T = hl.tone
 STOCK = {

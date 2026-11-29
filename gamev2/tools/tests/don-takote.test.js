@@ -1,6 +1,7 @@
-// The Dan Takote stores (issues #373, #430): every store is one loud sales floor (tools/generate_discount_stores.py,
+// The Don Quijote stores (issues #373, #430): every store is one loud sales floor (tools/generate_discount_stores.py,
 // drawn by tools/generate_discount_art.py) lit by its own signs at every hour (`neonLight`), with the chain's short
-// list over its checkout; a purchase is saved and stamped. The room and sprite keys keep the old spelling.
+// list over its checkout; a purchase is saved and stamped. The room and sprite keys keep the parody name the
+// store had until #442; the name a player reads is Don Quijote.
 module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, shopWith }) => {
     const png = require(path.join(GV2, 'tools', 'png'));
     const config = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
@@ -24,7 +25,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, shopWith }
         'don-takote-beacon_0_0': [64, 64],
     };
 
-    test('dan takote: the discount list is four everyday goods and Dagashi, sold nowhere else (#373)', () => {
+    test('don quijote: the discount list is four everyday goods and Dagashi, sold nowhere else (#373)', () => {
         const VENUES = game('Shop.VENUES'), items = Array.from(game('Shop.DEFAULT_ITEMS'));
         assert.deepStrictEqual(items.filter(VENUES.discount.sells).map(i => i.id),
             ['green-tea', 'canned-coffee', 'melon-pan', 'dagashi', 'fishing-rod', 'bicycle']);
@@ -34,12 +35,12 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, shopWith }
         assert.ok(VENUES.discount.buys, 'it still buys fish');
         const titleFor = game('Shop.titleFor');
         for (const key of STORES) {
-            assert.strictEqual(titleFor('discount', config.rooms[key]), 'DAN TAKOTE', key);
-            assert.strictEqual(titleFor('counter', config.rooms[key]), 'DAN TAKOTE', key);
+            assert.strictEqual(titleFor('discount', config.rooms[key]), 'DON QUIJOTE', key);
+            assert.strictEqual(titleFor('counter', config.rooms[key]), 'DON QUIJOTE', key);
         }
     });
 
-    test('dan takote: in every store the checkout opens the discount list, the rest is flavour or nothing (#373, #430)', () => {
+    test('don quijote: in every store the checkout opens the discount list, the rest is flavour or nothing (#373, #430)', () => {
         const VENUES = game('Shop.VENUES'), I = interactions();
         const flavour = {
             'don-takote-wagon_0_0': 'bargain-wagon', 'don-takote-pallet_0_0': 'pallet', 'don-takote-goods-tower_0_0': 'stacked-goods',
@@ -59,7 +60,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, shopWith }
         }
     });
 
-    test('dan takote: a Dagashi bought at the checkout is saved and stamps the card (#373)', () => {
+    test('don quijote: a Dagashi bought at the checkout is saved and stamps the card (#373)', () => {
         const s = shopWith({ v: 4, money: 2000, items: {}, energy: 50 });
         s.shop.scene.config = config;
         s.shop.scene.roomManager = { currentRoom: 'DonTakoteSapporo', currentDistrict: () => 'DonTakoteSapporo' };
@@ -75,13 +76,13 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, shopWith }
         assert.strictEqual(s.saved().stamps.DonTakoteSapporo, 1);
     });
 
-    test('dan takote: every store is one loud floor on the fixed box, mirrored or turned by its seed (#430)', () => {
+    test('don quijote: every store is one loud floor on the fixed box, mirrored or turned by its seed (#430)', () => {
         const pictures = new Set();
         for (const store of STORES) {
             const room = config.rooms[store], host = HOSTS[store];
             assert.deepStrictEqual([room.shopMenu, room.shopTitle, room.interior, room.neonLight, room.shopEnabled],
-                ['discount', 'DAN TAKOTE', true, true, undefined], store);
-            assert.ok(room.name.startsWith('Dan Takote · '), room.name);
+                ['discount', 'DON QUIJOTE', true, true, undefined], store);
+            assert.ok(room.name.startsWith('Don Quijote · '), room.name);
             assert.deepStrictEqual(room.boundary, [[4, 4], [23, 4], [23, 14], [15, 14], [15, 15], [12, 15], [12, 14], [4, 14]]);
             const door = config.rooms[host].transporters.find((t) => t.targetRoom === store);
             assert.deepStrictEqual(room.transporters.map((t) => [t.gridX, t.gridY, t.targetRoom]), [12, 13, 14].map((x) => [x, 14, host]), store);
@@ -117,7 +118,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, shopWith }
         assert.strictEqual(pictures.size, STORES.length, 'no two stores are the same picture');
     });
 
-    test('dan takote: a neonLight interior is lit at every hour, and every store has halos that pulse (#430)', () => {
+    test('don quijote: a neonLight interior is lit at every hour, and every store has halos that pulse (#430)', () => {
         const src = (f) => fs.readFileSync(path.join(GV2, 'src', f), 'utf8');
         if (!game('typeof DayNight !== "undefined"')) vm.runInContext(src('DayNight.js'), ctx, { filename: 'DayNight.js' });
         if (!game('typeof Glows !== "undefined"')) vm.runInContext(src('utils/Glows.js'), ctx, { filename: 'Glows.js' });
@@ -134,7 +135,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, shopWith }
         }
     });
 
-    test('dan takote: the sales floor sprites are in the sheets\' colours, at their sizes (#373, #430)', () => {
+    test('don quijote: the sales floor sprites are in the sheets\' colours, at their sizes (#373, #430)', () => {
         const hex = (d, i) => [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
         const known = new Set();
         const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
@@ -175,5 +176,34 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, shopWith }
             assert.ok(Math.max(...counts.values()) <= opaque / 2, `${key}: one colour covers over half`);
             assert.ok(sticker || counts.has('0a1627'), `${key}: no ink outline`);
         }
+    });
+
+    test('don quijote: the store goes by its real name and its penguin (#442)', () => {
+        for (const store of STORES) {
+            assert.ok(config.rooms[store].name.startsWith('Don Quijote · '), config.rooms[store].name);
+            assert.strictEqual(config.rooms[store].shopTitle, 'DON QUIJOTE', store);
+        }
+        assert.strictEqual(game('Shop.titleFor')('discount'), 'DON QUIJOTE');
+        const text = JSON.stringify(config);
+        assert.ok(!/D[ao]n Takote/i.test(text) && !text.includes('タコーテ'), 'the old name is gone from config');
+        for (const host of ['Market', 'Osaka', 'Sapporo']) {
+            const lists = Object.values(config.districts[host] || {}).filter((d) => (d.spots || []).includes('the Don Quijote discount store'));
+            assert.strictEqual(lists.length, 1, `${host}: one district holds the store's spot`);
+        }
+        // the sign is a picture: its text is read from the tool that draws it
+        const tool = fs.readFileSync(path.join(GV2, 'tools', 'extract_city.py'), 'utf8');
+        assert.ok(tool.includes("text='ドン・キホーテ'") && tool.includes("sub='驚安の殿堂'"), 'the sign reads ドン・キホーテ over 驚安の殿堂');
+        // where the mascot stands on the facade: a blue penguin, not a red octopus
+        const im = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', 'discount-store_0_0.png')));
+        const count = (cs) => {
+            let n = 0;
+            for (let y = 34; y <= 80; y++) for (let x = 16; x <= 60; x++) {
+                const i = (y * im.width + x) * 4;
+                if (im.data[i + 3] === 255 && cs.includes(im.data.slice(i, i + 3).toString('hex'))) n++;
+            }
+            return n;
+        };
+        assert.ok(count(['5a86de', '425faa', '314b8e']) > count(['e78d7b', 'd16b56', 'aa4d31', '8a3a22']), 'the mascot is blue');
+        assert.ok(count(['fafcfd']) > 0, 'the mascot has a white face');
     });
 };

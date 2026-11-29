@@ -219,7 +219,7 @@ const Interactions = {
         { kind: 'magazines', group: 'flavour', pattern: /^konbini-magazines/, footprint: true, say: 'this week\'s manga, thick as a brick and taped shut' },
         { kind: 'ice-cream', group: 'flavour', pattern: /^konbini-freezer/, footprint: true, say: 'ice cream, whatever the season. the lid is cold enough to stick to' },
         { kind: 'sundries', group: 'flavour', pattern: /^konbini-gondola-daily/, footprint: true, say: 'umbrellas, socks, phone chargers. everything you forgot to pack' },
-        // the Dan Takote stores (issues #373, #430): the gondolas and racks, the bargain wagons, the pallets of stock
+        // the Don Quijote stores (issues #373, #430): the gondolas and racks, the bargain wagons, the pallets of stock
         // and the patrol lamps sell nothing
         { kind: 'stacked-goods', group: 'flavour', pattern: /^don-takote-goods/, footprint: true, say: 'stacked to the ceiling: socks, rice cookers, a horse mask. somewhere in here is what you came for' },
         { kind: 'bargain-wagon', group: 'flavour', pattern: /^don-takote-wagon/, footprint: true, say: 'the bargain wagon. everything in it is 99 yen and none of it is what you came in for' },

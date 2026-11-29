@@ -1434,7 +1434,7 @@ def test_generator_check_skips():
     """check_generators covers generate_ads and generate_cast, and lists a tool
     it cannot run here as skipped rather than failed: every art tool without
     Pillow (#193). None waits on a system font: the ads (#279) and the Don
-    Takote sign (#346) are set in the game's own PixelMplus12."""
+    Quijote sign (#346) are set in the game's own PixelMplus12."""
     cg = check_generators
     assert {'generate_ads', 'generate_cast', 'extract_city'} < set(cg.ART_TOOLS)
     assert not hasattr(cg, 'FONT_TOOLS') and not hasattr(cg, 'have_jp_font')
@@ -1522,7 +1522,7 @@ def test_sync_cities_anywhere():
 # the four placements issue #219 moved to the place each post is about: (NPC, date) -> (room, cell)
 REPLACED_219 = {
     ('Bailey', '2025-11-01'): ('Market', (26, 17)),         # Senso-ji: the foot of the hall's steps
-    ('Julia', '2025-11-01'): ('Market', (49, 30)),          # four Don Quijotes: beside the Dan Takote's doors
+    ('Julia', '2025-11-01'): ('Market', (49, 30)),          # four Don Quijotes: beside the store's doors
     ('Dylan', '2025-11-01'): ('Market', (6, 38)),           # the izakaya night: beside its door, not in front
     ('Damian', '2025-11-12'): ('Okayama', (13, 27)),        # Hakata to Okayama: Korakuen's lawn beside the first crane (issues #267, #276; it was Hakata's platform)
     ('Damian', '2025-11-14'): ('Nara', (35, 10)),           # the day in Nara: in front of the Great Buddha Hall (issue #268; it was Osaka's canal bank)
@@ -1593,7 +1593,7 @@ def test_districts(cfg):
     assert cfg['cities']['TokyoCity']['name'] == 'Tokyo' and cfg['rooms']['TokyoStation']['name'] == 'Tokyo Station'
     # an interior names its host by the host's display name
     assert cfg['rooms']['KonbiniMarket1']['name'] == '7-Eleven · Asakusa 1'
-    assert cfg['rooms']['DonTakoteMarket']['name'] == 'Dan Takote · Asakusa'
+    assert cfg['rooms']['DonTakoteMarket']['name'] == 'Don Quijote · Asakusa'
     assert cfg['rooms']['HouseMarket1']['name'] == 'House · Asakusa 1'
     assert cfg['rooms']['ShrineMarket1']['name'] == 'Shrine · Asakusa'
     assert cfg['rooms']['ShrineTokyo1']['name'] == 'Palace Shrine'      # its own name: the host's is too long for a phone's bar
@@ -1615,14 +1615,14 @@ def test_districts(cfg):
     asakusa = cfg['districts']['Market'][0]
     assert f"- Market · Asakusa (area): {asakusa['description']}" in offer
     assert '- Market · Senso-ji temple (in Asakusa)' in offer and '- Tokyo · the palace moat (in Imperial Palace)' in offer
-    assert '- Sapporo · the Dan Takote discount store (in Akarenga block)' in offer
+    assert '- Sapporo · the Don Quijote discount store (in Akarenga block)' in offer
     bare = copy.deepcopy(cfg)
     bare['districts']['Sapporo'] = [d for d in bare['districts']['Sapporo'] if d['key'] != 'akarenga']
-    assert b.offer_lines(bare, ['Sapporo · the Dan Takote discount store']) == '- Sapporo · the Dan Takote discount store', \
+    assert b.offer_lines(bare, ['Sapporo · the Don Quijote discount store']) == '- Sapporo · the Don Quijote discount store', \
         'a spot in no district is offered bare'
     # the six spots that stood in no district (issue #392): five are in one now, and Osaka's vending
     # machines, on the station front (a threshold, not a district), are not offered at all
-    for spot_id, name in (('Sapporo · the Dan Takote discount store', 'Akarenga block'),
+    for spot_id, name in (('Sapporo · the Don Quijote discount store', 'Akarenga block'),
                           ('Fukuoka · the 7-Eleven', 'Tenjin'), ('Fukuoka · the vending machines', 'Tenjin'),
                           ('Fukuoka · the pond', 'Ohori Park'), ('Fukuoka · the sakura trees', 'Ohori Park')):
         assert (b.district_at(cfg, *spots[spot_id]) or {}).get('name') == name, (spot_id, name)

@@ -16,7 +16,7 @@
  * at night it dims a little and its lanterns glow; by day it is untouched -
  * and one whose light is the sky's ("daylight": true, the observation deck up
  * Fukuoka Tower, all window): it is graded by the hour exactly as the street is.
- * One lit by its own signs ("neonLight": true, the Dan Takote stores) is the
+ * One lit by its own signs ("neonLight": true, the Don Quijote stores) is the
  * same at every hour: dimmed a little, its glow spots always on.
  *
  * ?tod=dawn|day|dusk|night pins the period for testing.
@@ -194,7 +194,7 @@ DayNight.GRADES = {
 /** A lantern-lit interior at night: dimmer and warmer than the street outside. */
 DayNight.LANTERN_NIGHT = { color: 0xa890a8, alpha: 1.0, lights: true };
 
-/** An interior lit by its own signs ("neonLight": Dan Takote): the same at every hour, its glow spots always on. */
+/** An interior lit by its own signs ("neonLight": Don Quijote): the same at every hour, its glow spots always on. */
 DayNight.NEON = { color: 0xd8d0ec, alpha: 1.0, lights: true };
 
 if (typeof window !== 'undefined') window.DayNight = DayNight;

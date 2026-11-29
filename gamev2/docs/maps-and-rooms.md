@@ -60,7 +60,7 @@ Rooms are defined in `config.json` and loaded into `GameScene.rooms`. Each room 
     the date is the lead-in countdown (`devhouse 3 in 8 days | February 10 2027`, issue #164, see Trips
     and Dates), and only when the line still ends two `HUD_PADDING`s short of the `menu` button with
     it: `GameScene.layoutHUD()` measures title | room | date | wallet with the HUD's own text objects and
-    shortens, then drops, the countdown where it does not fit (the konbini, the Dan Takotes: long room
+    shortens, then drops, the countdown where it does not fit (the konbini, the Don Quijotes: long room
     names), so the wallet is never pushed under the button. On a small
     screen the same routine goes on to drop the game's title and then to wrap the date and wallet to a
     second row, where the countdown comes back if the row has room (see Small Viewports and Touch). Anything

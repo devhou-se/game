@@ -1,8 +1,8 @@
-// The Dan Takote signage (tools/generate_discount_art.py) and the konbini drinks cooler
+// The Don Quijote signage (tools/generate_discount_art.py) and the konbini drinks cooler
 // (tools/generate_cooler_art.py) in the house look (issue #295): the same keys, sizes and anchors,
 // every colour one the GuttyKreum sheets use, and shading, not a recolour.
 module.exports = ({ test, assert, fs, path, GV2, require }) => {
-    test('the Dan Takote signage and the drinks cooler keep their sizes and draw in the pack palette', () => {
+    test('the Don Quijote signage and the drinks cooler keep their sizes and draw in the pack palette', () => {
         const png = require('./png');
         const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
         const PALETTE = new Set([
@@ -10,10 +10,11 @@ module.exports = ({ test, assert, fs, path, GV2, require }) => {
             'f3d890', 'e3c587', 'c6a663', 'a7843b', 'd1e2eb', 'a4b0b5', '94a2a8', '575c6d',
             'e78d7b', 'd16b56', 'aa4d31', '8a3a22', '5b6c79', '444f5e',
             '7db9fa', '588cc6', '425faa', '314b8e', '83af6f', '678e57', '508582', '4a6262',
-            '2c2d51', '2a3151', '4b6396', '8689a6',
+            '2c2d51', '2a3151', '4b6396', '8689a6', 'f6a583', 'ce6a42',
         ]);
         const OLD = ['ffffff', '000000', 'f9c22e', '1155a8', '1c1c22', 'c62828', 'b3e5fc', '039be5'];
         const GOLD = ['f3d890', 'e3c587', 'c6a663', 'a7843b'], RED = ['e78d7b', 'd16b56', 'aa4d31', '8a3a22'];
+        const BLUE = ['588cc6', '425faa', '314b8e'];
         const STEEL = ['d1e2eb', 'a4b0b5', '94a2a8', '575c6d'];
         const SPRITES = {
             'don-takote-sign': [320, 128, 0.1, 0.25, 1], 'don-takote-wall': [64, 64, 0.5, 0.5, undefined],
@@ -55,8 +56,14 @@ module.exports = ({ test, assert, fs, path, GV2, require }) => {
         // shaded, not recoloured: a ramp of each piece's colour
         const has = (set, ramp, n, what) => assert.ok(ramp.filter((c) => set.has(c)).length >= n, what);
         has(colours(ims['don-takote-sign']), GOLD, 3, 'the sign board is lit and shaded');
-        has(colours(ims['don-takote-sign'], 12, 20, 70, 90), RED, 4, 'the octopus on the sign is lit and shaded');
-        has(colours(ims['don-takote-pop-sale'], 14, 14, 50, 50), RED, 4, 'the octopus on the card is lit and shaded');
+        // the penguin (#442): blue, lit and shaded, in its red cap, its face white
+        const onSign = colours(ims['don-takote-sign'], 12, 20, 70, 90), onCard = colours(ims['don-takote-pop-sale'], 14, 14, 50, 50);
+        has(onSign, BLUE, 3, 'the penguin on the sign is lit and shaded');
+        has(onSign, RED, 3, 'the penguin on the sign wears its red cap');
+        assert.ok(onSign.has('fafcfd'), 'the penguin on the sign has a white face');
+        has(onCard, BLUE, 3, 'the penguin on the card is lit and shaded');
+        has(onCard, RED, 2, 'the penguin on the card wears its red cap');
+        assert.ok(onCard.has('fafcfd'), 'the penguin on the card has a white face');
         for (const wall of ['don-takote-wall', 'don-takote-wall-top']) has(colours(ims[wall]), GOLD, 3, `${wall}: a lit and a shaded edge`);
         has(colours(ims['office-fridge']), STEEL, 4, 'the cooler is lit and shaded steel');
     });

@@ -9,7 +9,7 @@ GuttyKreum tile sheets in ../art-source/GuttyKreum into gamev2 sprites.
   midrise-apartment_0_0   5x6   the same block two floors lower (fits a forecourt)
   discount-store_0_0      5x8   the multi-storey discount store ("Don Quijote"):
                                 Dotonbori department-store facade + glass doors
-                                under a generated yellow/blue parody sign
+                                under its yellow sign
   machiya-black/red/blue_0_0  5x5  two-storey Kyoto townhouse shopfront
                                 (Japanese City, GK_JC_C_2 — three roof colours)
 
@@ -30,8 +30,9 @@ and the pixels are the same size as the houses, konbini and floors next door.
 
 The discount store's sign is drawn here in the house look (tools/house_look.py),
 built like the ad pool's boards in tools/generate_ads.py, its text in the game's
-own fonts/PixelMplus12-Grid.ttf (issue #346), and like that pool it carries no
-real branding: ダン・タコーテ ("Dan Takote", an octopus instead of a penguin).
+own fonts/PixelMplus12-Grid.ttf (issue #346). It is the real chain's sign, by the
+owner's decision in #442: ドン・キホーテ, its blue penguin and its tagline 驚安の殿堂,
+drawn here in the house look.
 
 Registers every key in config.json spriteMetadata + tileNames (the game only
 loads a tile that has a spriteMetadata entry). Needs Pillow.
@@ -140,30 +141,30 @@ def apartment(floors):
 
 
 # ---- discount store (GK_DB_B department-store facade + generated sign) ---------
-SIGN = dict(text='ダン・タコーテ', sub='なんでも激安  24h')
-# the octopus mascot, one character a pixel (house_look.pixmap): H lit, h base, R and r
-# the shadow side, W the eyes' whites, k the pupils and mouth, p the cheeks
-OCTOPUS = ['.......HHHHHH.......',
-           '.....HHHhhhhhRR.....',
-           '....HHhhhhhhhhhRR...',
-           '...HHhhhhhhhhhhhRr..',
-           '..HHhhhhhhhhhhhhhRr.',
-           '..Hhhhhhhhhhhhhhhhr.',
-           '.HhhhWWWhhhhWWWhhhRr',
-           '.HhhWWWkkhhWWWkkhhRr',
-           '.HhhWWWkkhhWWWkkhhRr',
-           '.HhhhWWWhhhhWWWhhhRr',
-           '.hhpphhhhhhhhhpphhRr',
-           '.hhhhhhhkkkkhhhhhRRr',
-           '..hhhhhhhhhhhhhhRRr.',
-           '..rhhhhhhhhhhhhRRrr.',
-           '.hhhhhhhhhhhhhhhhRr.',
-           'HhR.HhR.HhR.HhR.HhR.',
-           'HhR.HhR.HhR.HhR.HhR.',
-           'HhR.HhR.HhR.HhR.HhR.',
-           '.hR..hR.HhR.hR..hRR.',
-           '.hRR.hR..hR.hR.hR...',
-           '..R..RR..RR.RR..R...']
+SIGN = dict(text='ドン・キホーテ', sub='驚安の殿堂')
+# the penguin in its red nightcap, one character a pixel (house_look.pixmap): H h R the cap lit, base and
+# shaded; W w white and its shade; B b d the blue lit, base and shaded; k the eyes; O o the beak and feet
+PENGUIN = ['........HHhh........',
+           '......HHhhhhhR......',
+           '.....HhhhhhhhhRR.WW.',
+           '....HhhhhhhhhhhRRWWw',
+           '...WWWWWWWWWWWWWwWw.',
+           '...wWWWWWWWWWWWww...',
+           '..BBbbbbbbbbbbbbdd..',
+           '.BBbbWWWbbbbWWWbbdd.',
+           '.BbbWWWWWbbWWWWWbbd.',
+           '.BbWWkkWWWWWWkkWWbd.',
+           '.BbWWkkWWOOWWkkWWbd.',
+           '.BbWWWWWOOOOWWWWWbd.',
+           '.BbbWWWWWooWWWWWbbd.',
+           'BBbbbWWWWWWWWWWbbbdd',
+           'BbdbbWWWWWWWWWWbbdbd',
+           'Bd.bbWWWWWWWWWwbb.dd',
+           '...bbbWWWWWWWwwbd...',
+           '...dbbbWWWWWwwbbd...',
+           '....dbbbbbbbbbdd....',
+           '...OOOOo....OOOOo...',
+           '...ooooo....ooooo...']
 BAND = 13       # the sub's band: a lit top row and the 12 rows of the text, as the ads have it
 
 
@@ -172,8 +173,8 @@ def store_sign(w, h):
     tools/house_look.py draws) so its pixels match the facade's once everything
     is scaled. Built like the ad pool's boards (tools/generate_ads.py): a steel
     housing edged in ink, a shaded gold face with a row of marquee bulbs, the
-    octopus mascot and the name in blue with an ink shadow, the hook on a blue band; the text in
-    the game's PixelMplus12. Parody name, no real branding."""
+    penguin in its red nightcap and the name in ink with a gold shadow, the chain's tagline on a blue
+    band; the text in the game's PixelMplus12. The real chain's sign, by the owner's decision (#442)."""
     im = hl.canvas(w, h)
     # the housing, lit from the upper left, then the ink round it (the corners stay clear)
     hl.fill(im, (1, 1, 1, h - 2), hl.tone('steel', 4))
@@ -198,20 +199,21 @@ def store_sign(w, h):
         hl.fill(im, (x, y0 + 2, x + 1, y0 + 3), hl.tone('red', 1))
         hl.fill(im, (x, y0 + 2, x, y0 + 2), hl.tone('red', 3))
     # the mascot on the left, the name centred in what is left of the face below the bulbs
-    colours = dict(H=hl.tone('red', 3), h=hl.tone('red', 2), R=hl.tone('red', 1), r=hl.tone('red', 0),
-                   W=hl.tone('cream', 3), k=hl.INK, p=hl.tone('pink', 2))
-    octo = hl.canvas(len(OCTOPUS[0]) + 2, len(OCTOPUS) + 2)
-    hl.stamp(octo, hl.pixmap(OCTOPUS, colours), 1, 1)
-    hl.outline(octo)
+    colours = dict(H=hl.tone('red', 3), h=hl.tone('red', 2), R=hl.tone('red', 1), W=hl.tone('cream', 3),
+                   w=hl.tone('steel', 5), B=hl.tone('blue', 3), b=hl.tone('blue', 2), d=hl.tone('blue', 1), k=hl.INK,
+                   O=hl.tone('orange', 3), o=hl.tone('orange', 2))
+    peng = hl.canvas(len(PENGUIN[0]) + 2, len(PENGUIN) + 2)
+    hl.stamp(peng, hl.pixmap(PENGUIN, colours), 1, 1)
+    hl.outline(peng)
     fy0 = y0 + 5
     fh = y1 - fy0 + 1
-    hl.stamp(im, octo, x0 + 6, fy0 + (fh - octo.height) // 2)
-    nx0 = x0 + 6 + octo.width
+    hl.stamp(im, peng, x0 + 6, fy0 + (fh - peng.height) // 2)
+    nx0 = x0 + 6 + peng.width
     # the name in bold: its ink stamped twice a pixel apart, the shadow under both
     name = hl.text_mask(SIGN['text'])
     tw, th = name.width + 1, name.height
     x, y = nx0 + (x1 + 1 - nx0 - tw) // 2, fy0 + (fh - th) // 2
-    for colour, dy in ((hl.INK, 1), (hl.tone('blue', 1), 0)):
+    for colour, dy in ((hl.tone('gold', 1), 1), (hl.INK, 0)):
         for dx in (0, 1):
             im.paste(colour, (x + dx + dy, y + dy), name)
     return im

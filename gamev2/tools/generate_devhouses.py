@@ -11,7 +11,7 @@ The houses the trips stayed in, built from their real floor plans:
           3F the kitchen and the long table, 4F and 6F beds, 5F the tatami
           room, a long table on cushions, and the bath.
   Osaka   four floors on Dotonbori: the `devhouse-osaka` townhouse beside Don
-          Takote (tools/generate_osaka.py stamps it, sealed). 1F the kitchen
+          Quijote (tools/generate_osaka.py stamps it, sealed). 1F the kitchen
           and the tall table, 2F and 3F bedrooms, and on top a tatami room
           that opens onto a zen garden on the roof.
 

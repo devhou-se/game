@@ -20,7 +20,7 @@ generated room, a map or a generator. One entry, `shopfronts`, runs no tool: it 
 for (issue #453, see "Shopfronts" below). The room and map checks take a few seconds and need no Pillow; the
 art tools are listed as `skip` without it, so use `/Library/Developer/CommandLineTools/usr/bin/python3
 tools/check_generators.py` to cover them (ten seconds). None needs a system font: `generate_ads` (#279) and
-`extract_city`'s Dan Takote sign (#346) set their text in the game's own PixelMplus12, so they are checked wherever
+`extract_city`'s Don Quijote sign (#346) set their text in the game's own PixelMplus12, so they are checked wherever
 Pillow is.
 
 The `extract_*.py` tools cut their sprites from the source sheets in `../art-source/GuttyKreum` (the
@@ -304,7 +304,7 @@ What a new interior has to decide beyond that:
   (`Interactions.js`, `Energy.isStore`). `room()` sets `interior` and nothing else.
 - `lanternLight` / `shopMenu` if it wants them, and a rule in `Shop.VENUES` / `Interactions.js` for anything a
   bump should open. `daylight` for a room that is all window (Fukuoka Tower's deck): it is graded by the hour
-  as the street is (`DayNight.gradeFor`). `neonLight` for a room lit by its own signs (the Dan Takote stores):
+  as the street is (`DayNight.gradeFor`). `neonLight` for a room lit by its own signs (the Don Quijote stores):
   the same light at every hour, its glow spots always on.
 - **Who draws the mat**: a `front_wall` threshold, or `doorway(mat=<Floor key>)` (or `mat=key_of`, as
   `floor` takes, where the cells differ). `doorway` draws nothing otherwise, and an exit cell left on the
@@ -405,7 +405,7 @@ clear; a steel housing, its lip `dae2e4` lightest, the bottom and right darkest,
 shadow on the face; a lit face in scanlines or a painted one shaded, the text on it, the sub on a band along
 the bottom.
 
-The sales floor of every Dan Takote (`generate_discount_art.py`, issues #373 and #430) is drawn with these
+The sales floor of every Don Quijote (`generate_discount_art.py`, issues #373 and #430) is drawn with these
 helpers only: a floor tile, six gondola cells and a rack two cells tall, a pallet, a bargain wagon, a checkout,
 baskets, a patrol lamp and two hanging banners, each object 8 to 16 colours with none over half of it and an
 ink outline; two wall posters (8 to 24 colours) and a floor sticker (3 to 8, flat: no outline). `tools/tests/don-takote.test.js` holds them to the
@@ -611,7 +611,7 @@ shelves (`office-shelf-drinks`, `-snacks`, `-glass`), `office-freezer`, `office-
 (`office-floor-autotile`, `office-warm-autotile`) (issue #415). The wall and floors are tiles: opaque, no
 ink. Not drawn there: `office-fridge` (`generate_cooler_art.py`), `office-void-autotile` (the pagodas' and
 the temple's walls are painted to meet its `0c0c11`), and `office-clock` / `office-poster-chart`, placed by
-nothing: redraw one before placing it again. Since the Dan Takote stores got their own floor (issue #430),
+nothing: redraw one before placing it again. Since the Don Quijote stores got their own floor (issue #430),
 `office-plant-b`, `office-freezer`, `office-cabinet`, both piles of cartons and `office-floor-autotile` are
 drawn and placed by no room, with `office-counter` and `office-watercooler`. `office-art.test.js` holds all of it and fails on any other
 `office-*` PNG.

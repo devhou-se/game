@@ -86,7 +86,7 @@ DISTRICTS = {
     'Market': [
         d('asakusa', 'Asakusa',
           'Senso-ji temple and its five-storey pagoda, the lantern gate, the stall street up to the temple, '
-          'crowds, the Dan Takote discount store, an izakaya, konbini',
+          'crowds, the Don Quijote discount store, an izakaya, konbini',
           (4, 2, 53, 41), stand=(28, 27)),
     ],
     'Palace': [
@@ -119,7 +119,7 @@ DISTRICTS = {
           (21, 6, 33, 19), stand=(26, 15)),
         d('akarenga', 'Akarenga block',
           'west of the station: the red-brick former Hokkaido government office, the KITA office block and '
-          'the Dan Takote discount store, open all night',
+          'the Don Quijote discount store, open all night',
           (2, 6, 20, 19), stand=(12, 19)),
         d('clock-tower', 'Clock Tower block',
           'the Sapporo Clock Tower on dark setts beside a red-brick office block',
@@ -154,7 +154,7 @@ DISTRICTS = {
     'Osaka': [
         d('dotonbori', 'Dotonbori',
           'the neon canal and its bridge, the Dotonbori arch, giant food signs, the crab sign, okonomiyaki, bars, '
-          'the boat pier, the Dan Takote discount store and its ferris wheel',
+          'the boat pier, the Don Quijote discount store and its ferris wheel',
           (2, 9, 47, 28), stand=(31, 18)),
         d('shinsekai', 'Shinsekai',
           'the Shinsekai gate, Tsutenkaku Tower, retro arcades and game shops, kushikatsu, gyoza and ramen, '
