@@ -340,12 +340,17 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         }
         // the rooms it is too long for today: Marunouchi's lobbies and San Franbourne's
         assert.deepStrictEqual(tooLong.sort(), ['Lobby · Marunouchi 1 -> Lobby 1', 'Lobby · Marunouchi 2 -> Lobby 2', 'Lobby · San Franbourne -> Lobby']);
+        // and every house: its town leads too, but San Franbourne's keep their number instead (#469)
+        const tooLongHouses = [];
         for (const def of Object.values(config.rooms).filter((r) => r.house)) {
             const brief = hudBrief(hudName(def.name)), town = config.rooms[def.house.host].name || def.house.host;
-            assert.strictEqual(brief, `${town} house`, def.name);
+            const led = `${town} house`, n = (def.name.match(/ \d+$/) || [''])[0];
+            assert.strictEqual(brief, led.length <= MAX ? led : 'House' + n, def.name);
+            if (brief !== led) tooLongHouses.push(`${def.name} -> ${brief}`);
             // and it fits the one-row bar of both phones with the short date and a full wallet's worth of room
             for (const width of [744, 715]) assert.ok(10 + 16 * `${brief} | Feb 10 2027 | ¥5,000`.length + 10 + 64 + 10 <= width, `${brief} at ${width}`);
         }
+        assert.deepStrictEqual(tooLongHouses.sort(), ['House · San Franbourne 1 -> House 1', 'House · San Franbourne 2 -> House 2']);
     });
 
     test('the rotate prompt is for a portrait phone, once per turn into portrait, twice a session (#111, #199)', () => {

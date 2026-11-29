@@ -10,7 +10,7 @@
  "tileheight": 64,
  "infinite": false,
  "nextlayerid": 12,
- "nextobjectid": 145,
+ "nextobjectid": 147,
  "properties": [
   {
    "name": "gv2room",
@@ -27396,11 +27396,11 @@
     42,
     0,
     42,
-    42,
+    0,
     42,
     0,
     42,
-    42,
+    0,
     42,
     0,
     0,
@@ -28582,6 +28582,80 @@
     },
     {
      "id": 144,
+     "name": "transporter",
+     "point": true,
+     "x": 288.0,
+     "y": 2912.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "HouseSanFranbourne1"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 10
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 145,
+     "name": "transporter",
+     "point": true,
+     "x": 544.0,
+     "y": 2912.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "HouseSanFranbourne2"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 10
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 146,
      "name": "boundary",
      "x": 0,
      "y": 0,

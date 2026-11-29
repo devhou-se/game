@@ -167,7 +167,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         for (const t of back) assert.deepStrictEqual([t.targetX, t.targetY], [into.gridX, into.gridY + 1], 'you step out in front of the station house door');
         assert.deepStrictEqual(Object.values(cfg.stations).filter((s) => ['Shirakawago', 'Toyama'].includes(s.town)), [], 'you walk to the small places');
         for (const r of ['Shirakawago', 'Toyama']) {
-            assert.ok(cfg.rooms[r].transporters.every((t) => DISTRICTS.includes(t.targetRoom)), `${r} has a door that is not a seam`);
+            // ...or a house's: Toyama's three machiya open (#469)
+            assert.ok(cfg.rooms[r].transporters.every((t) => DISTRICTS.includes(t.targetRoom) || /^House/.test(t.targetRoom)), `${r} has a door that is not a seam or a house's`);
             assert.ok(!Object.keys(sprites[r]).some((k) => k.startsWith('train-track')), `${r} has a railway`);
         }
     });

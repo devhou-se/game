@@ -89,11 +89,12 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         assert.deepStrictEqual(plain(config.rooms.HanedaStation.transporters.map((t) => [t.targetRoom, t.targetX, t.targetY])),
             [[HANEDA, ...config.airports[HANEDA].entry], [HANEDA, ...config.airports[HANEDA].entry]]);
         assert.ok(config.rooms[HANEDA].transporters.every((t) => t.targetRoom === 'HanedaStation'), 'Haneda leads nowhere but its station');
-        // the only doors into the city are its own airport's, its own konbini's, its glass tower's lobby's (#216)
-        // and the station with the clocks' (#246)
+        // the only doors into the city are its own airport's, its own konbini's, its glass tower's lobby's (#216),
+        // the station with the clocks' (#246) and its two houses' (#469)
+        const own = [HOME, 'KonbiniSanFranbourne1', 'LobbySanFranbourne1', 'FlindersSanFranbourne1', 'HouseSanFranbourne1', 'HouseSanFranbourne2'];
         for (const [key, room] of Object.entries(config.rooms)) {
             for (const t of room.transporters || []) {
-                if (t.targetRoom === CITY) assert.ok(key === HOME || key === 'KonbiniSanFranbourne1' || key === 'LobbySanFranbourne1' || key === 'FlindersSanFranbourne1', `${key} has a door into the home city`);
+                if (t.targetRoom === CITY) assert.ok(own.includes(key), `${key} has a door into the home city`);
                 if (t.targetRoom === HOME) assert.strictEqual(key, CITY, `${key} has a door into the home airport`);
             }
         }
@@ -297,7 +298,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         }
     });
 
-    test('the home city: one name, every landmark standing and walkable-to, sealed houses, a lit night (#218)', () => {
+    test('the home city: one name, every landmark standing and walkable-to, its houses open, a lit night (#218, #469)', () => {
         const config = realConfig(), room = config.rooms[CITY];
         assert.deepStrictEqual(size(room), [60, 60]);
         // the name is written once in config: the room's. The Map, the board and the footer read it from there
@@ -376,10 +377,12 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         const lit = where(room, /lamp-post|-lanterns/);
         assert.ok(lit.length >= 30 && lit.some(([, , k]) => /^sfb-oval-lamp-post/.test(k)), `${lit.length} lamps`);
         assert.ok(!room.interior, 'the city has a day and a night');
-        // houses stay sealed, no bins, and the konbini is the usual interior; the glass tower's pair of doors
-        // open into its lobby (#216) and the station's into its concourse (#246), the only other ways off the street
-        assert.ok(!Object.keys(config.rooms).some((k) => k.startsWith('House' + CITY)), 'no house interiors yet');
-        assert.ok(room.transporters.every((t) => [HOME, 'KonbiniSanFranbourne1', 'LobbySanFranbourne1', 'FlindersSanFranbourne1'].includes(t.targetRoom)));
+        // no bins, and the konbini is the usual interior; the two townhouses open into houses (#469), the glass
+        // tower's pair of doors into its lobby (#216) and the station's into its concourse (#246), the only other
+        // ways off the street
+        assert.deepStrictEqual(Object.keys(config.rooms).filter((k) => k.startsWith('House' + CITY)).sort(), ['HouseSanFranbourne1', 'HouseSanFranbourne2']);
+        assert.ok(room.transporters.every((t) => [HOME, 'KonbiniSanFranbourne1', 'LobbySanFranbourne1', 'FlindersSanFranbourne1',
+            'HouseSanFranbourne1', 'HouseSanFranbourne2'].includes(t.targetRoom)));
         const [glass] = where(room, /^highrise-glass_/);
         assert.deepStrictEqual(plain(room.transporters.filter((t) => t.targetRoom === 'LobbySanFranbourne1').map((t) => [t.gridX, t.gridY, t.hidden])),
             [[glass[0] + 1, glass[1] + 9, true], [glass[0] + 2, glass[1] + 9, true]]);

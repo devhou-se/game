@@ -92,7 +92,9 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
             assert.deepStrictEqual(room.npcs, [], `${key}: nobody lives here yet`);
             const town = c.rooms[room.house.host].name || room.house.host;
             assert.ok(new RegExp(`^House · ${town}( \\d+)?$`).test(room.name), room.name);
-            assert.strictEqual(game('hudBrief')(game('hudName')(room.name)), `${town} house`, room.name);
+            // a town too long for the narrowest phone's bar ("San Franbourne house") keeps the number instead
+            const led = `${town} house`, brief = led.length <= 15 ? led : `House${room.name.slice(`House · ${town}`.length)}`;
+            assert.strictEqual(game('hudBrief')(game('hudName')(room.name)), brief, room.name);
             assert.ok(fs.existsSync(path.join(GV2, 'tiled', key.toLowerCase() + '.tmj')), `${key} has no Tiled map`);
         }
         // no two houses of a town share a name
@@ -332,17 +334,18 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         });
     });
 
-    test('the roll-out: houses in Asahikawa, Fukuoka, Kanazawa, Market and Sendai, and nowhere else (#208)', () => {
+    test('the roll-out: houses in Asahikawa, Fukuoka, Kanazawa, Market, San Franbourne, Sendai and Toyama, and nowhere else (#208, #469)', () => {
         const c = cfg(), name = (t) => c.tilePalette[t];
         const byTown = {};
         for (const [key, room] of houses(c)) (byTown[room.house.host] = byTown[room.house.host] || []).push(Number(key.match(/\d+$/)[0]));
         for (const list of Object.values(byTown)) list.sort((a, b) => a - b);
         // a skipped house keeps its number: Sendai 1 stands inside a walled compound (and 6..10 along the
         // south wall have no cell to stand on at their doors), so Sendai's start at 2
-        // (and 5..7 of Kanazawa are the roofs seen over Nagamachi's walls, in compounds nobody can walk into)
+        // (and 5..7 of Kanazawa are the roofs seen over Nagamachi's walls, in compounds nobody can walk into;
+        // Toyama 4 is the old house in the south woods, which are solid throughout)
         assert.deepStrictEqual(byTown, {
             Asahikawa: [1, 2, 3], Fukuoka: [1, 2, 3, 4], Kanazawa: [1, 2, 3, 4], Market: [1, 2, 3],
-            Sendai: [2, 3, 4, 5],     // Sapporo has none: its last six townhouses went when Tanukikoji was built (#219, stage 3)
+            SanFranbourne: [1, 2], Sendai: [2, 3, 4, 5], Toyama: [1, 2, 3],     // Sapporo has none: its last six townhouses went when Tanukikoji was built (#219, stage 3)
         });                           // nor Osaka: Shinsekai's two went when its ground was rebuilt (#396)
         assert.deepStrictEqual(Object.keys(c.rooms).filter((k) => /^House(Sapporo|Osaka)/.test(k)), []);
         assert.deepStrictEqual(fs.readdirSync(path.join(GV2, 'tiled')).filter((f) => /^house(sapporo|osaka)/.test(f)), []);

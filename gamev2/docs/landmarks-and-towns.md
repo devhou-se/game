@@ -314,6 +314,8 @@ station: the owner's rule is that small places are walked to from their town, no
   the **Glass Art Museum**, the **tram stop** and `toyama-tram-rail` (plain Floor tiles, not `train-track`: no
   ambient train). The **tram** is not a tile: it runs the rails end to end, stops under the shelter and can be
   ridden (the room's `tramways` entry, issue #245; see "Shuttles" in `ambient-traffic.md`).
+  Its three machiya on the old street can be walked into (`HouseToyama1..3`, `generate_houses.py Toyama`,
+  #469); the old house in the south woods stays sealed, as nobody can reach its door (see House interiors).
 - **No invisible walls**: every generator ends with `Kit.dress()` (`hokuriku.py`), which gives any bare
   collider a walker can touch a shrub (what `play.js lint` reports as `stray-collision`).
 - **The Map** (a map of Japan, `hud-input-touch.md`) has a dot for each of the three: `config.places` has
@@ -324,10 +326,10 @@ station: the owner's rule is that small places are walked to from their town, no
   west road in from Kanazawa and on Toyama's south road in from Shirakawa-go (`Places.arrival`: a town
   with no station is entered from the side nearest a station).
 - **Build order**: `generate_hokuriku_art.py`, `make_prefabs.py`, `generate_kanazawa.py`,
-  `generate_shirakawago.py`, `generate_toyama.py`, `generate_konbinis.py Kanazawa`, `generate_houses.py Kanazawa`,
+  `generate_shirakawago.py`, `generate_toyama.py`, `generate_konbinis.py Kanazawa`, `generate_houses.py Kanazawa Toyama`,
   `generate_stations.py`,
   the three maps in `../devhouse.world` (as `hokuriku.AT` places them), `config cities.HokurikuCity`,
-  `sync_cities.py`, `config_to_tiled.py Kanazawa Shirakawago Toyama KanazawaStation KonbiniKanazawa1 HouseKanazawa1..4`,
+  `sync_cities.py`, `config_to_tiled.py Kanazawa Shirakawago Toyama KanazawaStation KonbiniKanazawa1 HouseKanazawa1..4 HouseToyama1..3`,
   `play.js lint` for those and `HokurikuCity`, `make_worldmap.py`. In `devhouse.world` the region stands
   north-west of Tokyo and west of Sapporo (its box is x -112..-2, y -100..-34 in world
   cells), east of Fukuoka's east edge - Fukuoka stays the westernmost map - and across Sendai's band of latitude.
@@ -1116,11 +1118,12 @@ and the blog pipeline never offers it (`"blog": false` on the room, see `blog-pi
   the oval, pier, rail and fog are drawn flat on purpose. The airport kit and the two flight pictures are in
   the house look (#332: a `172459` silhouette, `pane` glass, screens off, unlit gold; the wall and the carpet
   flat on purpose; `plane-sky` six flat hours).
-- **Houses are sealed** (`generate_houses.py` has not been run for this town's houses), and there are no
-  rubbish bins. The glass tower's pair of doors (47,27) and (48,27) open into `LobbySanFranbourne1` (see Tower
+- **The two townhouses on the south row** (4,45) and (8,45) open into `HouseSanFranbourne1..2` (see House
+  interiors; `generate_houses.py SanFranbourne`, #469), and there are no rubbish bins. The glass tower's pair of doors (47,27) and (48,27) open into `LobbySanFranbourne1` (see Tower
   lobbies; `generate_houses.py --lobbies SanFranbourne`, kept through a rebuild of the town).
 - **Built by** `generate_sanfranbourne_art.py` -> `generate_airports.py` -> `generate_sanfranbourne.py` ->
-  `generate_konbinis.py SanFranbourne` -> `generate_stations.py` (the Haneda stop) -> `config_to_tiled.py` ->
+  `generate_konbinis.py SanFranbourne` -> `generate_stations.py` (the Haneda stop) ->
+  `generate_houses.py SanFranbourne` -> `config_to_tiled.py` ->
   `make_worldmap.py`. `devhouse.world` has it far to the south-east of every Japan map.
 - **On the Map** it is the one `overseas` place: a little plane in the sea south-east of Honshu on a dashed
   course off the corner of the picture (config `places.SanFranbourne`: `overseas: true`, and a `geo` that is a
@@ -1140,7 +1143,7 @@ arguments it rebuilds every town that already has houses, and a re-run on an unc
 A town is given its houses by `.agent-queue/items/houses_apply.sh <Town> ...`, which runs the art tools,
 the generator, `config_to_tiled` and lint for the rooms touched, then the five checks.
 
-**Which towns have them** (18 houses; asserted by `houses.test.js`, "the roll-out"):
+**Which towns have them** (23 houses; asserted by `houses.test.js`, "the roll-out"):
 
 | Town | Houses | Stay sealed |
 |---|---|---|
@@ -1150,11 +1153,13 @@ the generator, `config_to_tiled` and lint for the rooms touched, then the five c
 | Market (a Tokyo district) | `HouseMarket1..3` (the shopfront townhouses on the south street) | the Izakaya's house keeps its own door |
 | Osaka | none: Shinsekai's two townhouses went when its ground was rebuilt (#396) | - (the black townhouse's lot on Dotonbori is the Devhouse now, see "The Devhouses") |
 | Sapporo | none: its last six townhouses went when Tanukikoji was built (#219, stage 3) | - |
+| San Franbourne | `HouseSanFranbourne1..2` (the two townhouses on the south row, #469) | - |
 | Sendai | `HouseSendai2..5` (the machiya row, one townhouse on the south lane) | 1: the courtyard house behind its earthen wall; 6..10: the row behind the south wall - nobody can stand at their doors, so the numbers are kept and unused |
+| Toyama (a district of Hokuriku) | `HouseToyama1..3`: the three machiya on Iwase's old street (#469) | 4: the old house (the Airbnb) in the south woods, which are solid throughout - nobody can stand at its door (25,30), so the number is kept and unused |
 
 Palace, Park, Tokyo and Shirakawa-go have no
-houses; Toyama's old street has not been given its own yet. A door in a district of a stitched city (Market
-in Tokyo, Kanazawa in Hokuriku) is like a konbini's there: the transporter and the way
+houses. A door in a district of a stitched city (Market
+in Tokyo, Kanazawa and Toyama in Hokuriku) is like a konbini's there: the transporter and the way
 back are in the district's own cells (`RoomManager.resolve`), with stitching on or `?stitch=0`.
 A machiya's doorway is the one cell of its footprint you can step onto (`sendai.test.js` and
 `kanazawa.test.js` allow exactly that cell, for a machiya that is a house).
