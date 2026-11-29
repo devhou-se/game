@@ -775,7 +775,9 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
                     if (hit) (kinds[`${hit.group}/${hit.kind}`] = kinds[`${hit.group}/${hit.kind}`] || []).push([x, y]);
                 }
             }
-            assert.deepStrictEqual(Object.keys(kinds).sort(), ['career/desk', 'career/lift', 'flavour/directory'], key);
+            assert.deepStrictEqual(Object.keys(kinds).sort(), ['career/desk', 'career/lift', 'flavour/directory', 'npc/npc'], key);
+            // the receptionist behind the desk is somebody to talk to (#468), not a second desk
+            assert.deepStrictEqual(kinds['npc/npc'].map(([x, y]) => world.interactionAt(x, y).npc.name), ['Receptionist'], key);
             for (const [x, y] of found['lobby-desk_0_0']) assert.strictEqual(world.interactionAt(x, y).kind, 'desk', key);
             for (const [x, y] of found['lobby-lift_0_0']) assert.strictEqual(world.interactionAt(x, y).kind, 'lift', key);
             assert.ok(kinds['career/desk'].length >= 2 && kinds['career/lift'].length >= 4, `${key}: ${JSON.stringify(kinds)}`);

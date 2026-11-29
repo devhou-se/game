@@ -65955,7 +65955,32 @@
         "host": "Fukuoka"
       },
       "name": "Lobby \u00b7 Fukuoka 1",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -66428,7 +66453,32 @@
         "host": "Fukuoka"
       },
       "name": "Lobby \u00b7 Fukuoka 2",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -66901,7 +66951,32 @@
         "host": "Fukuoka"
       },
       "name": "Lobby \u00b7 Fukuoka 3",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -67374,7 +67449,32 @@
         "host": "Fukuoka"
       },
       "name": "Lobby \u00b7 Fukuoka 4",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -67847,7 +67947,32 @@
         "host": "Kanazawa"
       },
       "name": "Lobby \u00b7 Kanazawa 1",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -68320,7 +68445,32 @@
         "host": "Kanazawa"
       },
       "name": "Lobby \u00b7 Kanazawa 2",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -68793,7 +68943,32 @@
         "host": "Market"
       },
       "name": "Lobby \u00b7 Asakusa",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -69266,7 +69441,32 @@
         "host": "Osaka"
       },
       "name": "Lobby \u00b7 Osaka",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -69739,7 +69939,32 @@
         "host": "Palace"
       },
       "name": "Lobby \u00b7 Marunouchi 1",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -70212,7 +70437,32 @@
         "host": "Palace"
       },
       "name": "Lobby \u00b7 Marunouchi 2",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -70689,7 +70939,32 @@
         "host": "SanFranbourne"
       },
       "name": "Lobby \u00b7 San Franbourne",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -71162,7 +71437,32 @@
         "host": "Sapporo"
       },
       "name": "Lobby \u00b7 Sapporo 1",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -71635,7 +71935,32 @@
         "host": "Sapporo"
       },
       "name": "Lobby \u00b7 Sapporo 2",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -72108,7 +72433,32 @@
         "host": "Sapporo"
       },
       "name": "Lobby \u00b7 Sapporo 3",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -72581,7 +72931,32 @@
         "host": "Sendai"
       },
       "name": "Lobby \u00b7 Sendai",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -73054,7 +73429,32 @@
         "host": "Shinjuku"
       },
       "name": "Lobby \u00b7 Shinjuku 1",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -73531,7 +73931,32 @@
         "host": "Shinjuku"
       },
       "name": "Lobby \u00b7 Shinjuku 2",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -74004,7 +74429,32 @@
         "host": "Shinjuku"
       },
       "name": "Lobby \u00b7 Shinjuku 3",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -74477,7 +74927,32 @@
         "host": "Shinjuku"
       },
       "name": "Lobby \u00b7 Shinjuku 4",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -74950,7 +75425,32 @@
         "host": "Shinjuku"
       },
       "name": "Lobby \u00b7 Shinjuku 5",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -75423,7 +75923,32 @@
         "host": "Shinjuku"
       },
       "name": "Lobby \u00b7 Shinjuku 6",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -75900,7 +76425,32 @@
         "host": "Shinjuku"
       },
       "name": "Lobby \u00b7 Shinjuku 7",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -76373,7 +76923,32 @@
         "host": "Shinjuku"
       },
       "name": "Lobby \u00b7 Shinjuku 8",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -76846,7 +77421,32 @@
         "host": "Shinjuku"
       },
       "name": "Lobby \u00b7 Shinjuku 9",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in!",
+            "After work? Step up to the desk. The lifts want a pass."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 5,
+          "name": "Receptionist",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [

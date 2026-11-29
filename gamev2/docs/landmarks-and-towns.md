@@ -1500,7 +1500,11 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
   (Software Engineer, Designer, Software Architect; each keeps its own record), and a bump on a lift, once
   you hold the pass, opens a shift in the job held (without it, a line pointing at the desk). Both are rules
   in `Interactions.js`, group `career`; the directory is still a `flavour` line and says three teams are
-  hiring. Every lobby has the job, and one built later has it without an edit.
+  hiring. Every lobby has the job, and one built later has it without an edit. **A receptionist** (issue
+  #468, `RECEPTIONIST` in the generator) stands behind the middle of the desk, on the floor row above it, so
+  the desk is still walked up to from the row below: a staff NPC (`staff: true`, `stationary: true`, #492,
+  see `maps-and-rooms.md`) in Sam's sprite with a two-line greeting, never counted as the cast. Talking to
+  them is only the greeting; the job is the desk's.
 - **An office floor** (issue #463, not in any tower yet): `OFFICE` and `build_office(name, host, front, lift)`
   in the same generator, on the lobby's eleven by six floor and panelling: two rows of desks
   (`office-desk-computer`, the computer is the desk's own sprite) with an office chair, a seat facing up, on

@@ -177,13 +177,19 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         });
     });
 
-    test('a lobby is one design: a desk, two lifts, plants, seating and a directory, nobody in it, nothing sold (#216)', () => {
+    test('a lobby is one design: a desk, two lifts, plants, seating, a directory and a receptionist, nothing sold (#216, #468)', () => {
         const c = cfg(), name = (t) => c.tilePalette[t];
         const looks = new Set();
         for (const [key, room] of lobbies(c)) {
             assert.strictEqual(room.interior, true, `${key}: not an interior - the blog pipeline could place a post in it`);
             assert.strictEqual(room.shopEnabled, false, key);
-            assert.deepStrictEqual(room.npcs, [], key);
+            // one receptionist, staff (#492), standing still on the floor behind the middle of the desk
+            assert.strictEqual(room.npcs.length, 1, key);
+            const [desk] = room.npcs;
+            assert.deepStrictEqual([desk.name, desk.staff, desk.stationary, desk.trip, desk.states], ['Receptionist', true, true, undefined, undefined], key);
+            assert.ok(desk.dialogue.length >= 1 && desk.dialogue.every((l) => typeof l === 'string' && l.length), key);
+            const [dx, dy] = Object.entries(tiles(room, 'Collidables')).find(([, t]) => name(t) === 'lobby-desk_0_0')[0].split(',').map(Number);
+            assert.ok(desk.gridY === dy - 1 && desk.gridX >= dx && desk.gridX < dx + 3, `${key}: the receptionist is not behind the desk`);
             assert.ok(!room.house, `${key}: a lobby is not a house`);
             const town = c.rooms[room.lobby.host].name || room.lobby.host;
             assert.ok(new RegExp(`^Lobby · ${town}( \\d+)?$`).test(room.name), room.name);
@@ -204,7 +210,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         assert.strictEqual(new Set(names).size, names.length, names.join(', '));
     });
 
-    test('you can walk into every lobby by each of its doors, bump the directory, the desk and a lift, and leave (#216, #226)', () => {
+    test('you can walk into every lobby by each of its doors, bump the directory, the desk, a lift and the receptionist, and leave (#216, #226, #468)', () => {
         const { world, config } = worldWith(false);
         for (const [key, room] of Object.entries(config.rooms).filter(([, r]) => r.lobby)) {
             const host = room.lobby.host, mat = room.transporters[0], [fx, fy] = room.lobby.doors[0];
@@ -222,7 +228,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
             // every free cell can be walked to, and what can be bumped from them is the directory (a line) and the job (the desk, a lift)
             world.enter(key, mat.gridX, mat.gridY - 1);
             const floor = tiles(room, 'Floor'), solid = tiles(room, 'Colliders');
-            const free = new Set(Object.keys(floor).filter((cell) => floor[cell] !== 'office-void-autotile_center' && !(cell in solid)));
+            const staff = new Set(room.npcs.map((n) => `${n.gridX},${n.gridY}`));
+            const free = new Set(Object.keys(floor).filter((cell) => floor[cell] !== 'office-void-autotile_center' && !(cell in solid) && !staff.has(cell)));
             const seen = new Set([`${mat.gridX},${mat.gridY - 1}`]), todo = [[mat.gridX, mat.gridY - 1]];
             const said = {};
             while (todo.length) {
@@ -231,12 +238,13 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
                     const cell = `${tx},${ty}`;
                     if (free.has(cell) && !seen.has(cell)) { seen.add(cell); todo.push([tx, ty]); }
                     const hit = world.interactionAt(tx, ty);
+                    if (hit && hit.kind === 'npc') { assert.strictEqual(hit.npc.name, 'Receptionist', key); said.npc = hit.npc.dialogue; continue; }
                     if (hit) { assert.strictEqual(hit.group, hit.kind === 'directory' ? 'flavour' : 'career', `${key}: ${hit.kind}`); said[hit.kind] = hit.say; }
                 }
             }
             assert.strictEqual(seen.size, free.size, `${key}: floor nobody can reach`);
             assert.ok(free.size >= 50, `${key}: only ${free.size} cells to walk on`);
-            assert.deepStrictEqual(Object.keys(said).sort(), ['desk', 'directory', 'lift'], key);
+            assert.deepStrictEqual(Object.keys(said).sort(), ['desk', 'directory', 'lift', 'npc'], key);
             assert.deepStrictEqual([typeof said.directory, said.desk, said.lift], ['string', undefined, undefined], key);
         }
     });

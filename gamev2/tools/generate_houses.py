@@ -226,6 +226,11 @@ LOBBY_WALL = {'p': ('lobby-wall_0_0', 1), 'L': ('lobby-lift_0_0', 2), 'D': ('lob
 LOBBY_FURNITURE = {'P': ('lobby-plant_0_0', 1), 'R': ('lobby-desk_0_0', 3), 'S': ('lobby-sofa_0_0', 2),
                    'B': ('lobby-sofa-back_0_0', 2), 'T': ('lobby-table_0_0', 2)}
 LOBBY_FLAVOUR = ('lobby-directory', 'lobby-lift')
+# who stands behind the desk (issue #468): staff, not the cast (#492), on the floor cell behind its middle,
+# so the player still walks up to the desk from the row in front of it
+RECEPTIONIST = dict(name='Receptionist', sprite='sam', at=(2, 1),
+                    dialogue=['Welcome in!',
+                              "After work? Step up to the desk. The lifts want a pass."])
 
 # An office floor up a tower (issue #463), reached by its lift only: the lobby's size and kit, read the same way:
 #   wall:  p panelling (the lift is put on it at the column build_office is given)
@@ -581,7 +586,11 @@ def build_lobby(name, host, front):
     # the entrance: one cell below the floor, the mat on it; you arrive just inside the doors
     (arrive,) = it.doorway(LOBBY['door'], host, front, n=1, mat='lobby-floor_a')
     it.put('Over Floor', LOBBY['door'], LH, 'lobby-mat_0_0')
-    room = it.room(name, shopEnabled=False)          # nothing in it sells
+    fx, fy = RECEPTIONIST['at']
+    assert LOBBY['floor'][fy][fx] == '.' and LOBBY['floor'][fy + 1][fx] in 'Rr', 'the receptionist is not behind the desk'
+    desk = rg.make_npc(RECEPTIONIST['name'], RECEPTIONIST['sprite'], *it.cell(fx, fy), RECEPTIONIST['dialogue'],
+                       staff=True, stationary=True)
+    room = it.room(name, npcs=[desk], shopEnabled=False)          # nothing in it sells
     check_interior(name, it, flavour=LOBBY_FLAVOUR, wide=('lobby-lift',))
     return room, arrive
 

@@ -154,7 +154,7 @@ module.exports = ({ test, assert, fs, path, GV2, ctx, game, realConfig, castOn, 
         let lobby = null;
         const { world, config } = worldWith(false, (config) => {
             lobby = Object.keys(config.rooms).find(k => k.startsWith('Lobby'));
-            assert.strictEqual((config.rooms[lobby].npcs || []).length, 0, `${lobby} has nobody of its own`);
+            assert.deepStrictEqual((config.rooms[lobby].npcs || []).map(n => [n.name, n.staff]), [['Receptionist', true]], `${lobby} has its receptionist (#468)`);
             const base = { sprite: 'sam_front', gridOffsetX: 0, gridOffsetY: 0, dialogue: ['Welcome.', 'The lift is at the back.'], stationary: true };
             config.rooms[lobby].npcs = [
                 { ...base, name: 'Receptionist', gridX: 1, gridY: 1, staff: true },
