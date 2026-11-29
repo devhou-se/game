@@ -259,7 +259,7 @@ class WorldModel {
         if (i.kind === 'guestbook') return 'signs the visitors\' book (free, once a game day; kept in the save)';
         if (i.kind === 'pond') return 'casts a fishing line (needs the fishing rod); a catch goes into the bag to sell';
         if (i.kind === 'clock') return 'opens the time-travel date picker';
-        if (i.kind === 'desk') return 'the reception desk: signs you on for a job in the tower (free); afterwards reads your title back';
+        if (i.kind === 'desk') return 'the reception desk: asks which of three jobs you want (free; each job keeps its own record)';
         if (i.kind === 'lift' && i.group === 'career') return 'the lift up to work: a shift of tickets for pay (needs the staff pass from the reception desk)';
         if (i.kind === 'wheel') return 'rides the wheel: one turn, the view over Dotonbori, and back on this cell';
         if (i.group === 'flavour') return `says: "${i.say}"`;

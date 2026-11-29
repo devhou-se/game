@@ -892,7 +892,7 @@ class GameScene extends Phaser.Scene {
     /**
      * The job (issue #226; menu -> Career): the title, the tickets merged, the
      * shifts worked and the money earned, what is left to the next promotion
-     * and the whole ladder (Career.LEVELS) with your step picked out. Before
+     * and the whole ladder of the job held (Career.JOBS) with your step picked out. Before
      * you are hired it says which towns have a tower that is hiring
      * (Career.where, from config). The achievements overlay's kind of panel,
      * closed the same way (ESC, a click or tap), through the same input branch.
@@ -902,7 +902,8 @@ class GameScene extends Phaser.Scene {
         const cam = this.cameras.main, W = cam.width, H = cam.height;
         const shop = this.shop, career = shop.career;
         const towns = Array.from(new Set(Career.where(this.config).map(w => w.name)));
-        const pw = 640, ph = career ? 250 + Career.LEVELS.length * 30 : 250 + towns.length * 32;
+        const job = Career.jobOf(career), record = Career.recordOf(career);
+        const pw = 640, ph = career ? 276 + job.levels.length * 30 : 250 + towns.length * 32;
         const px = (W - pw) / 2, py = (H - ph) / 2;
         const objs = [];
         const overlay = this.add.graphics();
@@ -923,14 +924,15 @@ class GameScene extends Phaser.Scene {
         const cx = W / 2;
         text(cx, py + 34, 'CAREER', '32px', true);
         if (career) {
-            const level = Career.levelOf(career.merged), next = Career.next(career.merged);
-            text(cx, py + 80, level.title, '28px', true, '#ffd700');
-            text(cx, py + 118, `${Career.count(career.merged)} · ${career.shifts} shift${career.shifts === 1 ? '' : 's'} · earned ${shop.fmt(career.earned)}`,
+            const level = Career.levelOf(record.merged, job.levels), next = Career.next(record.merged, job.levels);
+            text(cx, py + 70, job.name, '20px', false, '#bbbbbb');
+            text(cx, py + 106, level.title, '28px', true, '#ffd700');
+            text(cx, py + 144, `${Career.count(record.merged)} · ${record.shifts} shift${record.shifts === 1 ? '' : 's'} · earned ${shop.fmt(record.earned)}`,
                 '20px', false, '#bbbbbb');
-            text(cx, py + 150, next ? `${next.left} more to ${next.title}` : 'nowhere left to go but meetings', '20px', false, '#66ff88');
+            text(cx, py + 176, next ? `${next.left} more to ${next.title}` : 'nowhere left to go but meetings', '20px', false, '#66ff88');
             // the ladder: the steps behind you white, yours gold, the ones ahead grey
-            Career.LEVELS.forEach((row, i) => {
-                const y = py + 198 + i * 30, mine = row === level;
+            job.levels.forEach((row, i) => {
+                const y = py + 224 + i * 30, mine = row === level;
                 const color = mine ? '#ffd700' : (row.at < level.at ? '#ffffff' : '#888888');
                 text(px + 70, y, row.title, '20px', mine, color, 0);
                 text(px + 320, y, `${row.len} arrows`, '20px', mine, color, 0);

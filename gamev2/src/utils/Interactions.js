@@ -63,9 +63,9 @@ const Interactions = {
         { kind: 'first-aid', group: 'flavour', pattern: /^drugstore-in-shelf-aid/, footprint: true, say: 'plasters, eye drops, heat packs for your pockets. sapporo in february, sorted' },
         { kind: 'sale-basket', group: 'flavour', pattern: /^drugstore-in-basket/, footprint: true, say: 'the sale basket. everything in it is 10% off something' },
         // a tower's lobby (issue #216, the same generator): the directory board says a line...
-        { kind: 'directory', group: 'flavour', pattern: /^lobby-directory/, footprint: true, say: 'engineering is hiring, the directory says. ask at the desk' },
+        { kind: 'directory', group: 'flavour', pattern: /^lobby-directory/, footprint: true, say: 'three teams are hiring, the directory says. ask at the desk' },
         // ...and the reception desk and the lifts are the job (issue #226; src/Career.js): the desk
-        // signs you on, a lift takes you up to a shift
+        // asks which of three jobs (#459), a lift takes you up to a shift in it
         { kind: 'desk', group: 'career', pattern: /^lobby-desk/, footprint: true },
         { kind: 'lift', group: 'career', pattern: /^lobby-lift/, footprint: true },
         // the palace's audience hall (issue #215): the armour, the swords, the guard's post

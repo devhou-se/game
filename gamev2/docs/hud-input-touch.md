@@ -39,7 +39,8 @@ synthesize the same keys (d-pad → WASD, A → SPACE, B → ESC, sprint pill �
   `lastKeyState.up / .down` in step, so an up or down held on the tram does not move the menu's selection
 - **Menu / overlays**: ESC toggles the menu (and closes any overlay), W/S or ↑/↓ navigate, SPACE/ENTER activates
 - **Dialogue**: SPACE/ENTER advances, ESC closes
-- **A shift at the job** (`Career`, see "Career" in `shop-and-economy.md`): SPACE/ENTER starts a shift and, on the
+- **A shift at the job** (`Career`, see "Career" in `shop-and-economy.md`): at the reception desk ↑/↓ (W/S, the
+  d-pad) choose a job, SPACE/ENTER takes it (a click or tap on a row takes that one) and ESC leaves; SPACE/ENTER starts a shift and, on the
   result, offers another; arrows / WASD (the d-pad) type the row; ESC clocks off mid-shift and leaves from the
   ready and result screens. Presses are judged as directions, so ↑ and W are the same press, and a d-pad
   diagonal (two keys at once) counts when one of the two is the arrow wanted

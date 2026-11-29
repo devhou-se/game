@@ -185,7 +185,8 @@ class Shop {
         this.omikuji = Shop.omikujiOf(raw.omikuji);
         // the palace's visitors' book, {date, n}, once it has been signed (PalaceVisit; absent in older blobs)
         this.guestbook = Shop.guestbookOf(raw.guestbook);
-        // the job in the towers, {merged, shifts, earned}, once signed on at a reception desk (Career; absent in older blobs)
+        // the jobs in the towers, { job, jobs: { id: {merged, shifts, earned} } }, once signed on at a reception desk
+        // (Career; absent in older blobs; a single record from before #459 is the Software Engineer's)
         this.career = Shop.careerOf(raw.career);
 
         // effects are saved as {id, until}; the numbers come back from the
@@ -858,14 +859,30 @@ Shop.guestbookOf = (raw) => {
 };
 
 /**
- * The saved career as {merged, shifts, earned} (lifetime tickets, shifts worked, yen paid), or null for
- * anything without a usable `merged`. `merged` is the title: a damaged counter beside it reads as 0 and
- * does not cost the player the ladder.
+ * The saved career as { job, jobs } (issue #459): `jobs` a record {merged, shifts, earned} (lifetime
+ * tickets, shifts worked, yen paid) for every job in Career.JOBS ever taken, `job` the one held; null when
+ * there is none. A record is anything with a usable `merged`: that is the title, so a damaged counter beside
+ * it reads as 0 and does not cost the player the ladder. Unknown jobs and records without one are dropped.
+ * The old shape, one record, is the Software Engineer's.
  */
 Shop.careerOf = (raw) => {
     const count = (v) => (typeof v === 'number' && isFinite(v) && v >= 0 ? Math.floor(v) : null);
-    if (!raw || typeof raw !== 'object' || count(raw.merged) == null) return null;
-    return { merged: count(raw.merged), shifts: count(raw.shifts) || 0, earned: count(raw.earned) || 0 };
+    const record = (r) => (r && typeof r === 'object' && count(r.merged) != null
+        ? { merged: count(r.merged), shifts: count(r.shifts) || 0, earned: count(r.earned) || 0 } : null);
+    if (!raw || typeof raw !== 'object') return null;
+    const ids = Career.JOBS.map(job => job.id);
+    if (!raw.jobs || typeof raw.jobs !== 'object') {
+        const old = record(raw);
+        return old ? { job: ids[0], jobs: { [ids[0]]: old } } : null;
+    }
+    const jobs = {};
+    for (const id of ids) {
+        const r = Object.prototype.hasOwnProperty.call(raw.jobs, id) ? record(raw.jobs[id]) : null;
+        if (r) jobs[id] = r;
+    }
+    const kept = ids.filter(id => jobs[id]);
+    if (!kept.length) return null;
+    return { job: kept.includes(raw.job) ? raw.job : kept[0], jobs };
 };
 
 /** How long a toast stays up before it fades — longer lines get longer. */

@@ -236,9 +236,13 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
   the shrine's offering (¥5; the temple's box and a pagoda's are the same offering) and fortune (¥100): neither is a purchase, so neither feeds the energy meter
   nor stamps the Stamp Card. And `guestbook: {date, n}` once the palace's visitors' book has been signed
   (`PalaceVisit`, see "The palace's audience hall" there; `Shop.guestbookOf`): the day it was last signed and
-  how many times in all. And `career: {merged, shifts, earned}` once the reception desk of a tower lobby has
-  signed you on (`Career`, see "Career" below; `Shop.careerOf` keeps a whole one and drops anything else, so a
-  dented field is no job, never a crash): lifetime tickets merged, shifts worked and yen earned at the job.
+  how many times in all. And `career: { job, jobs: { <id>: {merged, shifts, earned} } }` once the reception
+  desk of a tower lobby has signed you on (`Career`, see "Career" below): `job` is the job held and `jobs` a
+  record for every job ever taken (lifetime tickets merged, shifts worked and yen earned in it).
+  `Shop.careerOf` keeps every whole record of a job in `Career.JOBS` and drops anything else (an unknown job, a
+  record without a usable `merged`), so a dented field is no job, never a crash; a held `job` with no record
+  falls to the first job kept. A save from before #459 has one record, `{merged, shifts, earned}`: it loads as
+  the Software Engineer's and is written in the new shape on the next save (`v` stays 4).
   All three fields are absent until used, and a blob without them loads and saves unchanged.
   `until` is an absolute epoch-ms expiry, so buffs survive reloads and room changes
   and lapse on time; on load it is clamped to the item's own duration and effects
@@ -282,9 +286,16 @@ are in "Tower lobbies" in `landmarks-and-towns.md`). Code only: the desk and the
 there, in every lobby, and a lobby built later has the job without an edit. One go at it is a
 **shift**, in the code, the copy and here - never a sprint, because SHIFT sprints.
 
-- **The loop**: bump the **reception desk** and you are signed on (a toast; the saved `career` is the
-  staff pass, and from then on the desk reads your title back: `Career.signOn`, `Career.status`). Bump
-  a **lift** with the pass and the overlay opens on its ready screen; without it a toast points at the
+- **The loop**: bump the **reception desk** and it asks which job you would like (#459): the Career
+  overlay opens on its `desk` screen, one row a job (`Career.desk`: its name, and its title and tickets
+  if you have held it, or what it starts as if not), the cursor on the job held. ↑/↓ (the d-pad) move
+  it, SPACE/ENTER (A) take the job, a click or tap on a row takes that one at once, ESC (B) leaves with
+  nothing changed. Taking a job is `Career.signOn(career, id)`: the first time it starts a record at
+  zero beside any others and toasts the hire line (`Staff pass: Design Intern. The lifts go up to design
+  now.`); every other time it goes back to that job's record as it was left and toasts its status
+  (`Career.status`). Nothing is ever reset; taking the job you already hold saves nothing. The saved
+  `career` is the staff pass. Bump a **lift** with the pass and the overlay opens on the ready screen of
+  the job held (its floor as the heading, `DESIGN`, `ARCHITECTURE`); without it a toast points at the
   desk. The building directory says who is hiring. All three are rules in `Interactions.RULES` (the
   desk and the lift in group `career`, kinds `desk` and `lift`; the directory is still `flavour`).
   One answer per bump: a key held against the desk is the same bump until it is let go
@@ -299,9 +310,17 @@ there, in every lobby, and a lobby built later has the job without an edit. One 
   clock running out. The money reaches the wallet once, when the shift ends (`Career.settle`, one
   `shop.save()`), and nothing is saved while it runs. It costs nothing to start and nothing to fail:
   no energy, no stake.
-- **The ladder** (`Career.LEVELS`; `Career.levelOf(merged)` is the row, `Career.next` the promotion
-  ahead). Lifetime tickets merged decide the title; the title is locked in as a shift starts, so a
-  promotion earned mid-shift shows on the result (`PROMOTED: ...`) and pays from the next one.
+- **The jobs** (`Career.JOBS`, in the desk's order): **Software Engineer** (floor `engineering`, the
+  ladder `Career.LEVELS` below), **Designer** (`design`: Design Intern, Junior Designer, Designer, Senior
+  Designer, Lead Designer, Art Director) and **Software Architect** (`architecture`: Trainee Architect,
+  Junior Architect, Architect, Senior Architect, Principal Architect, Chief Architect). All three play
+  the arrow game for now (#460 and #461 give the Designer and the Architect their own). Each job's
+  record is its own: a shift pays into the record of the job held, locked in as it starts with the
+  level (`Career.recordOf`, `Career.booked`).
+- **The ladder** (a job's `levels`; `Career.levelOf(merged, levels)` is the row, `Career.next` the
+  promotion ahead). Lifetime tickets merged in that job decide its title; the title is locked in as a
+  shift starts, so a promotion earned mid-shift shows on the result (`PROMOTED: ...`) and pays from the
+  next one. The engineer's:
 
   | Title | from tickets | row | clock | a ticket | clean bonus | a clean shift |
   |---|---|---|---|---|---|---|
@@ -311,6 +330,21 @@ there, in every lobby, and a lobby built later has the job without an edit. One 
   | Senior Engineer | 50 | 6 | 30 s | ¥55 | ¥100 | ¥375 |
   | Staff Engineer | 90 | 7 | 35 s | ¥80 | ¥125 | ¥525 |
   | Principal Engineer | 150 | 8 | 40 s | ¥110 | ¥200 | ¥750 |
+
+  The other two have the same thresholds, rows and clocks, and a clean shift pays the same at each
+  step (¥80 to ¥750); what differs is the split between the ticket and the clean bonus:
+
+  | step | Designer: a ticket / bonus | Architect: a ticket / bonus |
+  |---|---|---|
+  | 1 | ¥8 / ¥40 | ¥12 / ¥20 |
+  | 2 | ¥16 / ¥70 | ¥24 / ¥30 |
+  | 3 | ¥30 / ¥100 | ¥40 / ¥50 |
+  | 4 | ¥45 / ¥150 | ¥62 / ¥65 |
+  | 5 | ¥65 / ¥200 | ¥90 / ¥75 |
+  | 6 | ¥90 / ¥300 | ¥125 / ¥125 |
+
+  The Designer is paid mostly for the clean shift, the Architect mostly by the ticket: a shift that runs
+  out of clock pays most as an Architect and least as a Designer.
 
 - **The clock** is one second an arrow, never under twenty: `Career.clockMs(len, focus)` =
   max(`MIN_CLOCK_MS`, `TICKETS` x `len` x `ARROW_MS`) + `focus` seconds. Every level asks the same
@@ -349,28 +383,32 @@ there, in every lobby, and a lobby built later has the job without an edit. One 
   for a 15 s round with ¥2,000 at risk. So an Intern earns more than the free round and less than
   half of fishing, and only a Principal on a keyboard passes it. Pay per key press rises with
   every step, with and without the bonus, so a promotion is never a pay cut; `career.test.js` holds
-  the table to that and pins its two ends and the ¥11,160.
+  the table to that and pins its two ends and the ¥11,160. A clean shift pays the same in every job, so
+  the table holds for all three; only the split differs.
 - **Where it shows**: the menu's **Career** row (`GameScene.showCareer`, the achievements
   overlay's panel, as the Stamp Card is) - before you are hired, the towns with a tower that is
-  hiring (`Career.where(config)`: every room with a `lobby`, named by its town); after, the title,
-  tickets merged, shifts worked, yen earned, what is left to the next title and the whole ladder
-  with your step picked out. Two achievements (`AchievementManager.careerProgress()`, listed in the
-  Achievements overlay): **First Paycheck** (merge a ticket) and **Principal Engineer** (reach the
-  top of the ladder), toasted once from the shift that earns them.
+  hiring (`Career.where(config)`: every room with a `lobby`, named by its town); after, the job held,
+  its title, tickets merged, shifts worked, yen earned, what is left to the next title and its whole
+  ladder with your step picked out. Two achievements (`AchievementManager.careerProgress()`, listed in
+  the Achievements overlay): **First Paycheck** (merge a ticket, in any job) and **Principal Engineer**
+  (reach the top of the engineer's ladder, whatever job is held), toasted once from the shift that
+  earns them.
 - **Phones**: the row is at most 8 arrows of `Career.CELL` (56) canvas px, 448 of the panel's 760;
-  every hint goes through `Hints.text` (`A to start    B to leave`, `d-pad to type    B to clock
-  off`).
-- **To add a job** (design, say): it is a second ladder and a second set of ticket names, not a
-  second game. Give `LEVELS` and `TICKET_NAMES` a key per job, keep the job's key in the saved
-  `career`, and let the desk's rule (or a second desk kind in `Interactions.RULES`) say which one
-  it signs you on for; `press`, `clockMs`, `settle` and the overlay do not care what the tickets
-  are called. To take the job out again, the list is at the top of `src/Career.js`.
-- Tests: `tools/tests/career.test.js` (the ladder and the balance model, the clock, the five
-  judging rules, the key reader, whole stubbed shifts - clean, a miss, clocked off, time up,
-  promoted - the save blob, the coffee, the card, the achievements, every lobby's desk and lifts in
-  the world model); the browser regression's `career-shift` (a whole shift with real keys in a
-  real lobby), `menu-entries` (the Career card) and `phone-landscape-touch` (a ticket typed on the
-  d-pad, a thumb rolled into a diagonal, B clocks off).
+  every hint goes through `Hints.text` (`d-pad to choose    A to take the job    B to leave`, `A to
+  start    B to leave`, `d-pad to type    B to clock off`).
+- **To add a job**: a row in `Career.JOBS` (`id`, `name`, `floor`, `levels`), its ladder on the same
+  thresholds and rows with a clean shift paying the same (`career.test.js` holds every job to the
+  invariants). The desk lists it, `Shop.careerOf` keeps its record, and the lift, the shift and the
+  Career card read it from the job held. A job's own game instead of the arrows is #460 and #461. To
+  take the job out again, the list is at the top of `src/Career.js`.
+- Tests: `tools/tests/career.test.js` (the three ladders and the balance model, the desk's choice
+  and its records - kept apart, never reset by a re-pick - the clock, the five judging rules, the key
+  reader, whole stubbed shifts - clean, a miss, clocked off, time up, promoted, a designer's - the save
+  blob and the old single record read as the engineer's, the coffee, the card, the achievements, every
+  lobby's desk and lifts in the world model); the browser regression's `career-desk` (the choice with
+  real keys), `career-shift` (a whole shift with real keys in a real lobby), `menu-entries` (the Career
+  card) and `phone-landscape-touch` (the desk on the d-pad and A and B, a ticket typed on the d-pad, a
+  thumb rolled into a diagonal, B clocks off).
 
 ### Energy and the stamp card (issue #209)
 

@@ -2,11 +2,16 @@
  * Career — a software job in the office towers (issue #226): a way to earn
  * that is not fishing.
  *
- *   bump the reception desk  you are signed on (the saved `career` in the shop's
- *                            blob is the staff pass); afterwards the desk reads
- *                            your title back. A toast, nothing else.
+ *   bump the reception desk  it asks which job (Career.JOBS, issue #459): one
+ *                            more screen of this overlay. Taking a job signs you
+ *                            on to it (the saved `career` in the shop's blob is
+ *                            the staff pass) or goes back to it; a toast says so.
  *   bump a lift              without the pass, a line pointing at the desk; with
- *                            it, a shift opens.
+ *                            it, a shift in the job held opens.
+ *
+ * Each job keeps its own record, {merged, shifts, earned}: the saved career is
+ * { job, jobs: { id: record } }, `job` the one held. Taking a job again goes
+ * back to its record as it was left; nothing is ever reset.
  *
  * A shift is Career.TICKETS tickets against a clock. Each ticket is a commit
  * line and a row of arrows: press them in order (arrows / WASD / the d-pad). A
@@ -43,11 +48,13 @@
 class Career {
     constructor(scene) {
         this.scene = scene;
-        this.state = 'idle';        // idle | ready | playing | result
+        this.state = 'idle';        // idle | desk | ready | playing | result
         this.objs = [];
         this.bump = null;           // the last bump { cell, dx, dy }, while its key is still down: a held key bumps every frame
         this.clockEvent = null;
         this.finishEvent = null;
+        this.job = Career.JOBS[0];  // the job the shift in play is in, locked in with the level
+        this.pick = 0;              // the desk's row picked
         this.level = Career.LEVELS[0];
         this.merged = 0;            // tickets merged in the shift in play
         this.names = [];            // the shift's ticket names
@@ -91,7 +98,7 @@ class Career {
         if (!this.isActive()) this.bump = ShrineVisit.held(this.bump, heading);
     }
 
-    /** The player bumped a cell: sign on at the desk / take the lift up to a shift. True when there was something. */
+    /** The player bumped a cell: the desk's choice of jobs / take the lift up to a shift. True when there was something. */
     check(gridX, gridY) {
         const scene = this.scene, shop = scene.shop;
         if (this.isActive() || scene.roomManager.isTransitioning) return false;
@@ -103,12 +110,10 @@ class Career {
         this.bump = { cell, dx: Math.sign(gridX - from.gridX), dy: Math.sign(gridY - from.gridY) };
         if (!fresh) return true;
         if (hit.kind === 'desk') {
-            const out = Career.signOn(shop.career);
-            if (out.fresh) {
-                shop.career = out.career;
-                shop.save();
-            }
-            shop.toast(out.line);
+            this.read();    // the key held against the desk is not a press in the choice
+            this.pick = Career.desk(shop.career).pick;
+            this.state = 'desk';
+            this.render();
             return true;
         }
         if (!shop.career) {
@@ -121,11 +126,23 @@ class Career {
         return true;
     }
 
+    /** Take the desk's job `i` (the row picked, or the one tapped): signed on, or back to its record. */
+    take(i = this.pick) {
+        const shop = this.scene.shop, out = Career.signOn(shop.career, Career.JOBS[i].id);
+        if (out.career) {
+            shop.career = out.career;
+            shop.save();
+        }
+        this.leave();
+        shop.toast(out.line);
+    }
+
     begin() {
         const shop = this.scene.shop;
         this.clearTimers();
-        // the title and the coffee are locked in as the shift starts
-        this.level = Career.levelOf(shop.career.merged);
+        // the job, the title and the coffee are locked in as the shift starts
+        this.job = Career.jobOf(shop.career);
+        this.level = Career.levelOf(Career.recordOf(shop.career).merged, this.job.levels);
         this.clockMs = Career.clockMs(this.level.len, shop.buff('focus'));
         this.merged = 0;
         this.names = Career.names(Math.random);
@@ -166,8 +183,8 @@ class Career {
         this.clearTimers();
         const done = () => (achievements ? achievements.careerProgress() : []).filter(a => a.complete).map(a => a.name);
         const before = done();
-        const out = Career.settle(shop.career, this.level, this.merged, clean);
-        shop.career = out.career;
+        const out = Career.settle(Career.recordOf(shop.career), this.level, this.merged, clean, this.job.levels);
+        shop.career = Career.booked(shop.career, out.record);
         this.adjustWallet(out.pay + out.bonus);
         this.outcome = {
             head: clean ? 'SHIFT COMPLETE' : quit ? 'CLOCKED OFF' : 'TIME\'S UP',
@@ -194,6 +211,7 @@ class Career {
         this.objs.forEach(o => o.destroy());
         this.objs = [];
         this.row = null;
+        this.jobRows = null;
         this.read();    // the key that closed it is not a press in the world
     }
 
@@ -201,6 +219,16 @@ class Career {
 
     /** One frame of input, as Career.read hands it over: { dirs, held, confirm, esc }. */
     act({ dirs, held, confirm, esc }) {
+        if (this.state === 'desk') {
+            if (esc) return this.leave();
+            if (confirm) return this.take();
+            const next = Career.choose(this.pick, dirs);
+            if (next !== this.pick) {
+                this.pick = next;
+                this.paint();
+            }
+            return;
+        }
         if (this.state === 'ready') {
             if (esc) return this.leave();
             if (confirm) return this.begin();
@@ -265,6 +293,16 @@ class Career {
             o.setScrollFactor(0); o.setDepth(2002); objs.push(o); return o;
         };
 
+        // the desk: one strip a job, a click or tap on it takes the job (StationPicker's rows)
+        this.jobRows = Career.JOBS.map((job, i) => {
+            const y = 176 + 84 * i;
+            const hit = scene.add.rectangle(W / 2, py + y, pw - 48, 72, 0xffffff, 0);
+            hit.setScrollFactor(0); hit.setDepth(2002); objs.push(hit);
+            hit.setInteractive({ useHandCursor: true });
+            hit.on('pointerdown', () => { if (this.state === 'desk') this.take(i); });
+            return { hit, name: text(y - 14, '24px', true), line: text(y + 16, '18px', false, '#9aa7b0') };
+        });
+        this.noteText = text(414, '16px', false, '#9aa7b0');
         this.headText = text(44, '32px', true, '#5fd38d');
         this.nameText = text(100, '26px', true);
         // the ready screen
@@ -294,12 +332,25 @@ class Career {
             o.setVisible(!!value);
             if (color) o.setFill(color);
         };
-        const ready = state === 'ready', playing = state === 'playing', result = state === 'result';
-        const level = playing ? this.level : Career.levelOf(shop.career.merged);
+        const desk = state === 'desk', ready = state === 'ready', playing = state === 'playing', result = state === 'result';
+        // at the desk there may be no career yet: nothing there reads the record
+        const job = playing ? this.job : Career.jobOf(shop.career), record = Career.recordOf(shop.career);
+        const level = desk ? null : playing ? this.level : Career.levelOf(record.merged, job.levels);
         const focus = ready ? shop.buff('focus') : 0;
 
-        put(this.headText, ready ? 'ENGINEERING' : playing ? `TICKET ${this.merged + 1}/${Career.TICKETS}` : this.outcome.head);
-        put(this.nameText, ready ? level.title : playing ? this.names[this.merged] : `${this.outcome.merged}/${Career.TICKETS} merged`);
+        put(this.headText, desk ? 'RECEPTION' : ready ? job.floor.toUpperCase()
+            : playing ? `TICKET ${this.merged + 1}/${Career.TICKETS}` : this.outcome.head);
+        put(this.nameText, desk ? 'which job would you like?' : ready ? level.title
+            : playing ? this.names[this.merged] : `${this.outcome.merged}/${Career.TICKETS} merged`);
+        const rows = Career.desk(shop.career).rows;
+        (this.jobRows || []).forEach((o, i) => {
+            const row = rows[i], picked = desk && i === this.pick;
+            put(o.name, desk && (picked ? `[ ${row.name} ]` : row.name), picked ? '#ffd700' : '#ffffff');
+            put(o.line, desk && row.line, row.current ? '#5fd38d' : '#9aa7b0');
+            o.hit.setFillStyle(0xffffff, picked ? 0.08 : 0);
+            o.hit.setVisible(desk);
+        });
+        put(this.noteText, desk && 'each job keeps its own tickets, shifts and pay');
         put(this.termsText, ready && Career.terms(level, focus, n => this.money(n)));
         put(this.rulesText, ready && 'press the arrows in order. a wrong one fails the build and the ticket starts again');
         put(this.coffeeText, ready && focus > 0 && `coffee: +${focus}s on the clock`);
@@ -309,10 +360,11 @@ class Career {
         this.statusText.setVisible(playing);
         put(this.payText, result && `+${this.money(this.outcome.pay)}`);
         put(this.bonusText, result && this.outcome.bonus > 0 && `clean shift +${this.money(this.outcome.bonus)}`);
-        const next = result && Career.next(shop.career.merged);
+        const next = result && Career.next(record.merged, job.levels);
         put(this.nextText, result && (this.outcome.promoted ? `PROMOTED: ${this.outcome.promoted}`
             : next ? `${next.left} more to ${next.title}` : ''), result && this.outcome.promoted ? '#ffd700' : '#9aa7b0');
-        put(this.hintText, Hints.text(scene, ready ? 'SPACE to start    ESC to leave'
+        put(this.hintText, Hints.text(scene, desk ? '↑/↓ to choose    SPACE to take the job    ESC to leave'
+            : ready ? 'SPACE to start    ESC to leave'
             : playing ? 'arrows to type    ESC to clock off' : 'SPACE for another shift    ESC to leave'));
         this.paintRow();
         if (playing) this.updateClock();
@@ -355,6 +407,35 @@ Career.LEVELS = [
     { title: 'Principal Engineer', at: 150, len: 8, pay: 110, bonus: 200 },
 ];
 
+/**
+ * The jobs the desk offers, in its order (issue #459): the name, the floor the
+ * lift goes up to and the job's own ladder. Every ladder has the engineer's
+ * thresholds and row lengths, because the game is the same; a clean shift pays
+ * the same in every job (5 x pay + bonus), so no job out-earns another played
+ * well; what differs is the split: the Designer is paid mostly for the clean
+ * shift, the Architect mostly by the ticket. In each ladder pay, pay a press
+ * and a clean shift's pay a press rise at every step (career.test.js).
+ */
+Career.JOBS = [
+    { id: 'engineer', name: 'Software Engineer', floor: 'engineering', levels: Career.LEVELS },
+    { id: 'designer', name: 'Designer', floor: 'design', levels: [
+        { title: 'Design Intern',       at: 0,   len: 3, pay: 8,   bonus: 40 },
+        { title: 'Junior Designer',     at: 10,  len: 4, pay: 16,  bonus: 70 },
+        { title: 'Designer',            at: 25,  len: 5, pay: 30,  bonus: 100 },
+        { title: 'Senior Designer',     at: 50,  len: 6, pay: 45,  bonus: 150 },
+        { title: 'Lead Designer',       at: 90,  len: 7, pay: 65,  bonus: 200 },
+        { title: 'Art Director',        at: 150, len: 8, pay: 90,  bonus: 300 },
+    ] },
+    { id: 'architect', name: 'Software Architect', floor: 'architecture', levels: [
+        { title: 'Trainee Architect',   at: 0,   len: 3, pay: 12,  bonus: 20 },
+        { title: 'Junior Architect',    at: 10,  len: 4, pay: 24,  bonus: 30 },
+        { title: 'Architect',           at: 25,  len: 5, pay: 40,  bonus: 50 },
+        { title: 'Senior Architect',    at: 50,  len: 6, pay: 62,  bonus: 65 },
+        { title: 'Principal Architect', at: 90,  len: 7, pay: 90,  bonus: 75 },
+        { title: 'Chief Architect',     at: 150, len: 8, pay: 125, bonus: 125 },
+    ] },
+];
+
 /** Tickets in a shift. */
 Career.TICKETS = 5;
 /** The clock: this long for every arrow in the shift... */
@@ -395,15 +476,27 @@ Career.TICKET_NAMES = [
     'feat: a button that says ok',
 ];
 
-/** The LEVELS row for `merged` lifetime tickets: the last one whose `at` it has reached. */
-Career.levelOf = (merged) => {
+/** The JOBS row with this id; the first (the engineer) for anything else. */
+Career.job = (id) => Career.JOBS.find(job => job.id === id) || Career.JOBS[0];
+
+/** The job a saved career holds (the engineer with none). */
+Career.jobOf = (career) => Career.job(career && career.job);
+
+/** The held job's record, {merged, shifts, earned}, or null when never hired. */
+Career.recordOf = (career) => (career ? career.jobs[career.job] : null);
+
+/** A new career with the held job's record replaced by `record`. */
+Career.booked = (career, record) => ({ job: career.job, jobs: Object.assign({}, career.jobs, { [career.job]: record }) });
+
+/** The `levels` row (a job's ladder; the engineer's by default) for `merged` lifetime tickets: the last one whose `at` it has reached. */
+Career.levelOf = (merged, levels = Career.LEVELS) => {
     const n = Number(merged) || 0;
-    return Career.LEVELS.reduce((best, level) => (level.at <= n ? level : best), Career.LEVELS[0]);
+    return levels.reduce((best, level) => (level.at <= n ? level : best), levels[0]);
 };
 
-/** The next promotion as { title, left } (tickets still to merge), or null at the top. */
-Career.next = (merged) => {
-    const up = Career.LEVELS[Career.LEVELS.indexOf(Career.levelOf(merged)) + 1];
+/** The next promotion on `levels` as { title, left } (tickets still to merge), or null at the top. */
+Career.next = (merged, levels = Career.LEVELS) => {
+    const up = levels[levels.indexOf(Career.levelOf(merged, levels)) + 1];
     return up ? { title: up.title, left: up.at - (Number(merged) || 0) } : null;
 };
 
@@ -483,37 +576,65 @@ Career.press = (seq, at, dirs, held) => {
 /** "12 tickets merged". */
 Career.count = (merged) => `${merged} ${merged === 1 ? 'ticket' : 'tickets'} merged`;
 
-/** A career in one line: the title, the tickets, what is left to the next one. */
-Career.status = (career) => {
-    const level = Career.levelOf(career.merged), next = Career.next(career.merged);
-    return `${level.title} · ${Career.count(career.merged)} · ` +
+/** A record in one line, on `levels`: the title, the tickets, what is left to the next one. */
+Career.status = (record, levels = Career.LEVELS) => {
+    const level = Career.levelOf(record.merged, levels), next = Career.next(record.merged, levels);
+    return `${level.title} · ${Career.count(record.merged)} · ` +
         (next ? `${next.left} more to ${next.title}` : 'nowhere left to go but meetings');
 };
 
 /**
- * The reception desk: { fresh, career, line }. `career` is the saved one (null
- * when never hired). Hired once: after that nothing changes, `career` is
- * absent and the line is the status.
+ * The reception desk takes job `id`: { fresh, career, line }, never changing
+ * the `career` it is given (the saved one, null when never hired).
+ *   never taken     fresh, `career` with a new record for it, held; the hire line.
+ *   another job     not fresh, `career` with the same records and it held; its status.
+ *   the job held    not fresh, no `career` (nothing to save); its status.
  */
-Career.signOn = (career) => {
-    if (career) return { fresh: false, line: Career.status(career) };
-    return {
-        fresh: true, career: { merged: 0, shifts: 0, earned: 0 },
-        line: 'You fill in a form. Staff pass: Intern. The lifts go up to engineering now.',
-    };
+Career.signOn = (career, id) => {
+    const job = Career.job(id), jobs = career ? career.jobs : {}, record = jobs[job.id];
+    if (!record) {
+        return {
+            fresh: true, career: { job: job.id, jobs: Object.assign({}, jobs, { [job.id]: { merged: 0, shifts: 0, earned: 0 } }) },
+            line: `You fill in a form. Staff pass: ${job.levels[0].title}. The lifts go up to ${job.floor} now.`,
+        };
+    }
+    const line = Career.status(record, job.levels);
+    return career.job === job.id ? { fresh: false, line } : { fresh: false, career: { job: job.id, jobs: Object.assign({}, jobs) }, line };
 };
 
 /**
- * Close a shift played at `level` with `merged` tickets: { career, pay, bonus,
- * promoted }. `career` is a new object with the shift added, `pay` the tickets'
- * money, `bonus` the level's when the shift was `clean`, `promoted` the new
- * title when the tickets crossed a threshold (else null).
+ * The desk's choice: { rows, pick }. One row a job, { id, name, line, current }:
+ * the title and the tickets for a job with a record (and "your job" on the one
+ * held), what it starts as for one never taken. `pick` is the held job's row.
  */
-Career.settle = (career, level, merged, clean) => {
+Career.desk = (career) => {
+    const rows = Career.JOBS.map(job => {
+        const record = career && career.jobs[job.id], current = !!career && career.job === job.id;
+        const line = record ? `${Career.levelOf(record.merged, job.levels).title} · ${Career.count(record.merged)}` + (current ? ' · your job' : '')
+            : `new · starts as ${job.levels[0].title}`;
+        return { id: job.id, name: job.name, line, current };
+    });
+    return { rows, pick: Math.max(0, rows.findIndex(row => row.current)) };
+};
+
+/** The desk's row after one frame's directions: down alone one on, up alone one back, round; anything else stays. */
+Career.choose = (pick, dirs, n = Career.JOBS.length) => {
+    const down = dirs.includes('down'), up = dirs.includes('up');
+    if (down === up) return pick;
+    return (pick + (down ? 1 : -1) + n) % n;
+};
+
+/**
+ * Close a shift played at `level` with `merged` tickets: { record, pay, bonus,
+ * promoted }. `record` is a new object with the shift added, `pay` the tickets'
+ * money, `bonus` the level's when the shift was `clean`, `promoted` the new
+ * title on `levels` when the tickets crossed a threshold (else null).
+ */
+Career.settle = (record, level, merged, clean, levels = Career.LEVELS) => {
     const pay = merged * level.pay, bonus = clean ? level.bonus : 0;
-    const after = { merged: career.merged + merged, shifts: career.shifts + 1, earned: career.earned + pay + bonus };
-    const title = Career.levelOf(after.merged).title;
-    return { career: after, pay, bonus, promoted: title !== Career.levelOf(career.merged).title ? title : null };
+    const after = { merged: record.merged + merged, shifts: record.shifts + 1, earned: record.earned + pay + bonus };
+    const title = Career.levelOf(after.merged, levels).title;
+    return { record: after, pay, bonus, promoted: title !== Career.levelOf(record.merged, levels).title ? title : null };
 };
 
 /**

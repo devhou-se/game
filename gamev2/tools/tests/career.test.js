@@ -21,27 +21,38 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         const up = (...names) => names.forEach((n) => { keys[n].isDown = false; });
         return { keys, justDown, down, up };
     };
-    // A Career on the ready screen with no Phaser behind it: `career` is the saved one, `focus` the
-    // coffee's seconds. `tap(...keys)` is one frame with those keys pressed (and let go after it);
-    // `type()` taps the arrow the row wants; `ticket()` types a row to its end.
-    const shiftWith = (saved, focus, touch) => {
+    // A Career on the ready screen with no Phaser behind it: `record` is the saved one of `job`, the job
+    // held, `focus` the coffee's seconds. `tap(...keys)` is one frame with those keys pressed (and let go
+    // after it); `type()` taps the arrow the row wants; `ticket()` types a row to its end.
+    const shiftWith = (record, focus, touch, job = 'engineer') => {
+        const saved = record ? { job, jobs: { [job]: record } } : null;
         const Career = career();
         const text = () => ({ text: '', visible: true, setText(v) { this.text = v; }, setVisible(v) { this.visible = v; }, setFill() {} });
         const row = { clear() {}, fillStyle() {}, fillTriangle() {}, fillRect() {}, lineStyle() {}, strokeRect() {} };
         const board = keyboard(), toasts = [], timers = [];
         const timer = (extra) => { const t = Object.assign({ removed: false, remove() { this.removed = true; } }, extra); timers.push(t); return t; };
         const shop = { money: 1000, career: saved, saves: 0, save() { this.saves++; }, fmt: (n) => '¥' + n,
-            buff: (k) => (k === 'focus' ? (focus || 0) : 0), toast: (m) => toasts.push(m) };
-        const scene = { shop, updateHUD() {}, touchControls: { enabled: !!touch },
+            buff: (k) => (k === 'focus' ? (focus || 0) : 0), toast: (m) => toasts.push(m), isVisible: () => false };
+        // a lobby of two cells for check(): the desk at 5,6 and a lift at 5,3, the player at 5,5
+        const cells = { '5,6': { kind: 'desk', group: 'career' }, '5,3': { kind: 'lift', group: 'career' } };
+        const scene = { shop, updateHUD() {}, touchControls: { enabled: !!touch }, player: { gridX: 5, gridY: 5 },
+            dialogueManager: { isVisible: () => false },
+            roomManager: { isTransitioning: false, interactionAt: (x, y, group) => (group === 'career' && cells[`${x},${y}`]) || null },
             time: { now: 0, addEvent: (o) => timer(o), delayedCall: (delay, callback) => timer({ delay, callback }) },
             achievementManager: game('Object.create(AchievementManager.prototype)') };
         scene.achievementManager.scene = scene;
         const g = game('Object.create(Career.prototype)');
-        Object.assign(g, { scene, keys: board.keys, justDown: board.justDown, objs: [], bump: null, state: 'ready',
+        Object.assign(g, { scene, keys: board.keys, justDown: board.justDown, objs: [], bump: null, state: saved ? 'ready' : 'idle',
             level: Career.LEVELS[0], merged: 0, names: [], seq: [], at: 0, flashUntil: 0, outcome: null,
             row, rowGeometry: { x: 640, y: 400 } });
-        for (const name of ['head', 'name', 'terms', 'rules', 'coffee', 'clock', 'status', 'pay', 'bonus', 'next', 'hint']) g[name + 'Text'] = text();
-        g.paint();
+        for (const name of ['head', 'name', 'terms', 'rules', 'coffee', 'clock', 'status', 'pay', 'bonus', 'next', 'hint', 'note']) g[name + 'Text'] = text();
+        // render() builds the desk's three rows afresh each time the overlay opens; leave() drops them
+        const rows = () => Career.JOBS.map(() => ({ hit: { alpha: 0, visible: false, setFillStyle(c, a) { this.alpha = a; }, setVisible(v) { this.visible = v; } },
+            name: text(), line: text() }));
+        g.jobRows = rows();
+        g.job = Career.JOBS[0]; g.pick = 0;
+        g.render = () => { g.jobRows = rows(); g.paint(); };
+        if (saved) g.paint();
         const tap = (...names) => { board.down(...names); g.handleInput(); board.up(...names); };
         const type = (wasd) => tap(Career.KEYS[g.seq[g.at]][wasd ? 1 : 0]);
         const ticket = () => { const n = g.seq.length - g.at; for (let i = 0; i < n; i++) type(i % 2); };
@@ -59,7 +70,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         const title = (n) => Career.levelOf(n).title;
         assert.deepStrictEqual([0, 9, 10, 149, 150, 9999].map(title),
             ['Intern', 'Intern', 'Junior Engineer', 'Staff Engineer', 'Principal Engineer', 'Principal Engineer']);
-        assert.deepStrictEqual(plain([0, 9, 10, 149].map(Career.next)), [
+        assert.deepStrictEqual(plain([0, 9, 10, 149].map((n) => Career.next(n))), [
             { title: 'Junior Engineer', left: 10 }, { title: 'Junior Engineer', left: 1 },
             { title: 'Engineer', left: 15 }, { title: 'Principal Engineer', left: 1 }]);
         assert.strictEqual(Career.next(150), null);
@@ -179,61 +190,249 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         const Career = career(), L = Career.LEVELS;
         const before = { merged: 3, shifts: 1, earned: 30 }, frozen = JSON.stringify(before);
         assert.deepStrictEqual(plain(Career.settle(before, L[0], 5, true)),
-            { career: { merged: 8, shifts: 2, earned: 110 }, pay: 50, bonus: 30, promoted: null });
-        assert.strictEqual(JSON.stringify(before), frozen, 'settle changed the career it was given');
+            { record: { merged: 8, shifts: 2, earned: 110 }, pay: 50, bonus: 30, promoted: null });
+        assert.strictEqual(JSON.stringify(before), frozen, 'settle changed the record it was given');
         assert.deepStrictEqual(plain(Career.settle(before, L[0], 3, false)),
-            { career: { merged: 6, shifts: 2, earned: 60 }, pay: 30, bonus: 0, promoted: null });
+            { record: { merged: 6, shifts: 2, earned: 60 }, pay: 30, bonus: 0, promoted: null });
         // nothing merged: nothing paid, and it was still a shift
         assert.deepStrictEqual(plain(Career.settle(before, L[0], 0, false)),
-            { career: { merged: 3, shifts: 2, earned: 30 }, pay: 0, bonus: 0, promoted: null });
+            { record: { merged: 3, shifts: 2, earned: 30 }, pay: 0, bonus: 0, promoted: null });
         // 9 -> 10 is the promotion; 8 -> 9 is not; the pay is the level the shift was played at
         assert.strictEqual(Career.settle({ merged: 8, shifts: 0, earned: 0 }, L[0], 1, false).promoted, null);
         const up = plain(Career.settle({ merged: 9, shifts: 4, earned: 100 }, L[0], 1, false));
-        assert.deepStrictEqual(up, { career: { merged: 10, shifts: 5, earned: 110 }, pay: 10, bonus: 0, promoted: 'Junior Engineer' });
+        assert.deepStrictEqual(up, { record: { merged: 10, shifts: 5, earned: 110 }, pay: 10, bonus: 0, promoted: 'Junior Engineer' });
         assert.strictEqual(Career.settle({ merged: 145, shifts: 0, earned: 0 }, L[4], 5, true).promoted, 'Principal Engineer');
         assert.strictEqual(Career.settle({ merged: 150, shifts: 0, earned: 0 }, L[5], 5, true).promoted, null);
-        assert.deepStrictEqual(plain(Career.settle({ merged: 150, shifts: 0, earned: 0 }, L[5], 5, true)).career, { merged: 155, shifts: 1, earned: 750 });
+        assert.deepStrictEqual(plain(Career.settle({ merged: 150, shifts: 0, earned: 0 }, L[5], 5, true)).record, { merged: 155, shifts: 1, earned: 750 });
     });
 
-    test('the reception desk hires once, then reads the title back (#226)', () => {
+    test('three jobs, each a ladder of six titles on the same thresholds and rows; a clean shift pays the same in each (#459)', () => {
+        const Career = career(), J = plain(Career.JOBS);
+        assert.deepStrictEqual(J.map((j) => [j.id, j.name, j.floor]), [
+            ['engineer', 'Software Engineer', 'engineering'], ['designer', 'Designer', 'design'], ['architect', 'Software Architect', 'architecture']]);
+        assert.strictEqual(Career.JOBS[0].levels, Career.LEVELS);
+        const levels = (id) => J.find((j) => j.id === id).levels;
+        assert.deepStrictEqual(levels('designer').map((l) => l.title),
+            ['Design Intern', 'Junior Designer', 'Designer', 'Senior Designer', 'Lead Designer', 'Art Director']);
+        assert.deepStrictEqual(levels('architect').map((l) => l.title),
+            ['Trainee Architect', 'Junior Architect', 'Architect', 'Senior Architect', 'Principal Architect', 'Chief Architect']);
+        assert.deepStrictEqual(levels('designer').map((l) => [l.at, l.len, l.pay, l.bonus]),
+            [[0, 3, 8, 40], [10, 4, 16, 70], [25, 5, 30, 100], [50, 6, 45, 150], [90, 7, 65, 200], [150, 8, 90, 300]]);
+        assert.deepStrictEqual(levels('architect').map((l) => [l.at, l.len, l.pay, l.bonus]),
+            [[0, 3, 12, 20], [10, 4, 24, 30], [25, 5, 40, 50], [50, 6, 62, 65], [90, 7, 90, 75], [150, 8, 125, 125]]);
+        const T = Career.TICKETS, titles = [];
+        for (const job of J) {
+            const L = job.levels;
+            assert.deepStrictEqual(L.map((l) => [l.at, l.len]), plain(Career.LEVELS).map((l) => [l.at, l.len]), job.id);
+            assert.deepStrictEqual(L.map((l) => T * l.pay + l.bonus), [80, 150, 250, 375, 525, 750], job.id);
+            for (let i = 1; i < L.length; i++) {
+                const a = L[i - 1], b = L[i];
+                assert.ok(b.at > a.at && b.len > a.len && b.pay > a.pay, b.title);
+                assert.ok(b.pay / b.len > a.pay / a.len, `${b.title}: a ticket's key presses pay less than ${a.title}'s`);
+                assert.ok((T * b.pay + b.bonus) / (T * b.len) > (T * a.pay + a.bonus) / (T * a.len), `${b.title}: a clean shift pays less a press than ${a.title}'s`);
+            }
+            let paid = 0;
+            for (let merged = 0; merged < 150; merged += T) { const l = Career.levelOf(merged, Career.job(job.id).levels); paid += T * l.pay + l.bonus; }
+            assert.strictEqual(paid, 11160, job.id);
+            titles.push(...L.map((l) => l.title));
+        }
+        assert.strictEqual(new Set(titles).size, 18, 'two jobs share a title');
+        // a job is found by id; anything else is the engineer
+        assert.strictEqual(Career.job('designer').name, 'Designer');
+        for (const id of [undefined, null, 'x', 'toString']) assert.strictEqual(Career.job(id).id, 'engineer', String(id));
+        assert.strictEqual(Career.jobOf(null).id, 'engineer');
+        assert.strictEqual(Career.recordOf(null), null);
+        assert.strictEqual(Career.levelOf(30, Career.job('designer').levels).title, 'Designer');
+        assert.deepStrictEqual(plain(Career.next(149, Career.job('architect').levels)), { title: 'Chief Architect', left: 1 });
+    });
+
+    test('the desk\'s choice: three rows, what each starts as or where it stands, the cursor on the job held and round both ways (#459)', () => {
         const Career = career();
-        const first = plain(Career.signOn(null));
-        assert.deepStrictEqual(first, { fresh: true, career: { merged: 0, shifts: 0, earned: 0 },
+        assert.deepStrictEqual(plain(Career.desk(null)), { pick: 0, rows: [
+            { id: 'engineer', name: 'Software Engineer', line: 'new · starts as Intern', current: false },
+            { id: 'designer', name: 'Designer', line: 'new · starts as Design Intern', current: false },
+            { id: 'architect', name: 'Software Architect', line: 'new · starts as Trainee Architect', current: false }] });
+        const held = { job: 'designer', jobs: { engineer: { merged: 14, shifts: 3, earned: 300 }, designer: { merged: 1, shifts: 1, earned: 8 } } };
+        assert.deepStrictEqual(plain(Career.desk(held)), { pick: 1, rows: [
+            { id: 'engineer', name: 'Software Engineer', line: 'Junior Engineer · 14 tickets merged', current: false },
+            { id: 'designer', name: 'Designer', line: 'Design Intern · 1 ticket merged · your job', current: true },
+            { id: 'architect', name: 'Software Architect', line: 'new · starts as Trainee Architect', current: false }] });
+        const choose = Career.choose;
+        assert.strictEqual(choose(0, ['down']), 1);
+        assert.strictEqual(choose(1, ['down']), 2);
+        assert.strictEqual(choose(2, ['down']), 0);
+        assert.strictEqual(choose(1, ['up']), 0);
+        assert.strictEqual(choose(0, ['up']), 2);
+        assert.strictEqual(choose(0, ['down', 'right']), 1);
+        for (const dirs of [[], ['up', 'down'], ['left'], ['right'], ['left', 'right']]) assert.strictEqual(choose(1, dirs), 1, dirs.join(' '));
+    });
+
+    test('the desk hires a job the first time and goes back to its record every other time, never resetting it (#459)', () => {
+        const Career = career();
+        const first = plain(Career.signOn(null, 'engineer'));
+        assert.deepStrictEqual(first, { fresh: true, career: { job: 'engineer', jobs: { engineer: { merged: 0, shifts: 0, earned: 0 } } },
             line: 'You fill in a form. Staff pass: Intern. The lifts go up to engineering now.' });
-        const again = plain(Career.signOn(first.career));
-        assert.deepStrictEqual(again, { fresh: false, line: 'Intern · 0 tickets merged · 10 more to Junior Engineer' });
+        // a bare null id is the engineer, as before
+        assert.deepStrictEqual(plain(Career.signOn(null)), first);
+        const worked = { job: 'engineer', jobs: { engineer: { merged: 14, shifts: 3, earned: 300 } } }, frozen = JSON.stringify(worked);
+        // the job held: nothing to save, the status read back
+        assert.deepStrictEqual(plain(Career.signOn(worked, 'engineer')), { fresh: false, line: 'Junior Engineer · 14 tickets merged · 11 more to Engineer' });
+        // a new job: its own record at zero beside the engineer's, which is kept as it was
+        const design = plain(Career.signOn(worked, 'designer'));
+        assert.deepStrictEqual(design, { fresh: true,
+            career: { job: 'designer', jobs: { engineer: { merged: 14, shifts: 3, earned: 300 }, designer: { merged: 0, shifts: 0, earned: 0 } } },
+            line: 'You fill in a form. Staff pass: Design Intern. The lifts go up to design now.' });
+        // back to the engineer: the same records, the job switched, the title as it was left
+        const back = plain(Career.signOn(design.career, 'engineer'));
+        assert.deepStrictEqual(back, { fresh: false, career: { job: 'engineer', jobs: design.career.jobs },
+            line: 'Junior Engineer · 14 tickets merged · 11 more to Engineer' });
+        assert.strictEqual(JSON.stringify(worked), frozen, 'signOn changed the career it was given');
+        assert.strictEqual(plain(Career.signOn(worked, 'architect')).line, 'You fill in a form. Staff pass: Trainee Architect. The lifts go up to architecture now.');
         assert.strictEqual(Career.status({ merged: 1, shifts: 1, earned: 10 }), 'Intern · 1 ticket merged · 9 more to Junior Engineer');
         assert.strictEqual(Career.status({ merged: 60, shifts: 12, earned: 2000 }), 'Senior Engineer · 60 tickets merged · 30 more to Staff Engineer');
         assert.strictEqual(Career.status({ merged: 150, shifts: 30, earned: 11160 }), 'Principal Engineer · 150 tickets merged · nowhere left to go but meetings');
+        assert.strictEqual(Career.status({ merged: 150 }, Career.job('designer').levels), 'Art Director · 150 tickets merged · nowhere left to go but meetings');
         // a toast, like the other visits' lines: nothing in it a phone has to wrap twice
-        for (const merged of [0, 9, 150, 99999]) assert.ok(Career.status({ merged }).length <= 80);
+        for (const job of Career.JOBS) {
+            for (const merged of [0, 9, 89, 150, 99999]) assert.ok(Career.status({ merged }, job.levels).length <= 80, `${job.id} ${merged}`);
+            assert.ok(Career.signOn(null, job.id).line.length <= 100, job.id);
+        }
     });
 
-    test('the career is saved in the shop\'s blob once hired; anything without a usable count of tickets is not a job (#226)', () => {
+    test('settling a designer\'s shift promotes on the designer\'s ladder (#459)', () => {
+        const Career = career(), L = Career.job('designer').levels;
+        assert.deepStrictEqual(plain(Career.settle({ merged: 9, shifts: 4, earned: 100 }, L[0], 5, true, L)),
+            { record: { merged: 14, shifts: 5, earned: 180 }, pay: 40, bonus: 40, promoted: 'Junior Designer' });
+        assert.strictEqual(Career.settle({ merged: 0, shifts: 0, earned: 0 }, L[0], 5, true, L).promoted, null);
+        const booked = plain(Career.booked({ job: 'designer', jobs: { engineer: { merged: 3, shifts: 1, earned: 30 }, designer: { merged: 0, shifts: 0, earned: 0 } } },
+            { merged: 5, shifts: 1, earned: 80 }));
+        assert.deepStrictEqual(booked, { job: 'designer', jobs: { engineer: { merged: 3, shifts: 1, earned: 30 }, designer: { merged: 5, shifts: 1, earned: 80 } } });
+    });
+
+    test('the career is saved in the shop\'s blob once hired, a record a job; an old single record is the Software Engineer\'s (#226, #459)', () => {
         const none = shopWith({ money: 700, items: {} });
         assert.strictEqual(none.shop.career, null);
         none.shop.save();
         assert.ok(!('career' in none.saved()), 'a player who was never hired saves no career');
         assert.strictEqual(none.saved().v, 4);
 
-        const hired = shopWith({ v: 4, money: 700, items: {}, career: { merged: 12, shifts: 3, earned: 240 } });
-        assert.deepStrictEqual(plain(hired.shop.career), { merged: 12, shifts: 3, earned: 240 });
-        assert.strictEqual(hired.shop.money, 700);
-        hired.shop.save();
-        assert.deepStrictEqual(hired.saved().career, { merged: 12, shifts: 3, earned: 240 });
-        assert.deepStrictEqual(plain(shopWith(hired.saved()).shop.career), { merged: 12, shifts: 3, earned: 240 });
+        // a save from before #459: one record, which becomes the engineer's and is saved in the new shape
+        const old = shopWith({ v: 4, money: 700, items: {}, career: { merged: 12, shifts: 3, earned: 240 } });
+        const engineer = { job: 'engineer', jobs: { engineer: { merged: 12, shifts: 3, earned: 240 } } };
+        assert.deepStrictEqual(plain(old.shop.career), engineer);
+        assert.strictEqual(old.shop.money, 700);
+        old.shop.save();
+        assert.deepStrictEqual(old.saved().career, engineer);
+        assert.deepStrictEqual(plain(shopWith(old.saved()).shop.career), engineer);
 
-        for (const junk of ['x', -1, {}, { merged: 'x' }, { merged: -1 }, { merged: null, shifts: 3 }, [], true]) {
+        const three = { job: 'architect', jobs: { engineer: { merged: 12, shifts: 3, earned: 240 }, designer: { merged: 0, shifts: 0, earned: 0 },
+            architect: { merged: 60, shifts: 12, earned: 2000 } } };
+        const all = shopWith({ v: 4, money: 700, items: {}, career: three });
+        assert.deepStrictEqual(plain(all.shop.career), three);
+        all.shop.save();
+        assert.deepStrictEqual(plain(shopWith(all.saved()).shop.career), three);
+
+        const careerOf = (raw) => plain(shopWith({ money: 700, items: {}, career: raw }).shop.career);
+        for (const junk of ['x', -1, {}, { merged: 'x' }, { merged: -1 }, { merged: null, shifts: 3 }, [], true,
+            { jobs: {} }, { job: 'engineer', jobs: { engineer: 'x' } }, { job: 'pilot', jobs: { pilot: { merged: 3 } } }]) {
             const { shop } = shopWith({ money: 700, items: {}, career: junk });
             assert.strictEqual(shop.career, null, JSON.stringify(junk));
             assert.strictEqual(shop.money, 700);
         }
+        // an unknown job is dropped, and so is a dented record; the others are kept
+        assert.deepStrictEqual(careerOf({ job: 'designer', jobs: { designer: { merged: 4, shifts: 1, earned: 40 }, pilot: { merged: 9 }, engineer: { merged: 'x' } } }),
+            { job: 'designer', jobs: { designer: { merged: 4, shifts: 1, earned: 40 } } });
+        // a job held with no record falls to the first kept
+        assert.deepStrictEqual(careerOf({ job: 'engineer', jobs: { architect: { merged: 2 }, designer: { merged: 4 } } }),
+            { job: 'designer', jobs: { designer: { merged: 4, shifts: 0, earned: 0 }, architect: { merged: 2, shifts: 0, earned: 0 } } });
+        assert.deepStrictEqual(careerOf({ jobs: { architect: { merged: 2 } } }), { job: 'architect', jobs: { architect: { merged: 2, shifts: 0, earned: 0 } } });
         // the tickets are the title: a damaged counter beside them reads as nothing and does not cost the ladder
         for (const dented of [{ merged: 40 }, { merged: 40, shifts: null, earned: -3 }, { merged: 40.9, shifts: 'x', earned: {} }]) {
-            const { shop } = shopWith({ money: 700, items: {}, career: dented });
-            assert.deepStrictEqual(plain(shop.career), { merged: 40, shifts: 0, earned: 0 }, JSON.stringify(dented));
-            assert.strictEqual(shop.money, 700);
+            assert.deepStrictEqual(careerOf(dented), { job: 'engineer', jobs: { engineer: { merged: 40, shifts: 0, earned: 0 } } }, JSON.stringify(dented));
+            assert.deepStrictEqual(careerOf({ job: 'designer', jobs: { designer: dented } }), { job: 'designer', jobs: { designer: { merged: 40, shifts: 0, earned: 0 } } });
         }
+    });
+
+    test('at the desk: a bump opens the choice, ESC leaves it, ↓ and SPACE hire the Designer, a tapped row takes its job (#459)', () => {
+        const { g, shop, board, tap, toasts } = shiftWith(null);
+        const bump = () => { g.scene.time.now += 1000; g.hold({ x: 0, y: 0 }); return g.check(5, 6); };
+        const names = () => plain(g.jobRows.map((r) => r.name.text)), lines = () => plain(g.jobRows.map((r) => r.line.text));
+        board.down('s');    // the key that bumped the desk
+        assert.strictEqual(bump(), true);
+        assert.deepStrictEqual([g.state, shop.saves, toasts.length, shop.career], ['desk', 0, 0, null]);
+        assert.ok(Object.values(board.keys).every((k) => !k._justDown), 'the bump\'s key was left as a press in the choice');
+        board.up('s');
+        assert.deepStrictEqual([g.headText.text, g.nameText.text, g.noteText.text],
+            ['RECEPTION', 'which job would you like?', 'each job keeps its own tickets, shifts and pay']);
+        assert.deepStrictEqual(names(), ['[ Software Engineer ]', 'Designer', 'Software Architect']);
+        assert.deepStrictEqual(lines(), ['new · starts as Intern', 'new · starts as Design Intern', 'new · starts as Trainee Architect']);
+        assert.deepStrictEqual(plain(g.jobRows.map((r) => [r.hit.alpha, r.hit.visible])), [[0.08, true], [0, true], [0, true]]);
+        assert.strictEqual(g.hintText.text, '↑/↓ to choose    SPACE to take the job    ESC to leave');
+        // the shift's lines are not on the desk's screen
+        for (const name of ['terms', 'rules', 'coffee', 'clock', 'status', 'pay', 'bonus', 'next']) assert.strictEqual(g[name + 'Text'].visible, false, name);
+        // ESC: closed, nothing saved, nothing said
+        tap('esc');
+        assert.deepStrictEqual([g.state, shop.saves, toasts.length, shop.career], ['idle', 0, 0, null]);
+        // ↓ then SPACE: the Designer, saved once, the hire line, closed
+        assert.strictEqual(bump(), true);
+        tap('down');
+        assert.strictEqual(g.pick, 1);
+        assert.deepStrictEqual(names(), ['Software Engineer', '[ Designer ]', 'Software Architect']);
+        tap('left'); tap('right');
+        assert.strictEqual(g.pick, 1, 'sideways moved the cursor');
+        tap('space');
+        assert.deepStrictEqual([g.state, shop.saves], ['idle', 1]);
+        assert.deepStrictEqual(toasts.splice(0), ['You fill in a form. Staff pass: Design Intern. The lifts go up to design now.']);
+        assert.deepStrictEqual(plain(shop.career), { job: 'designer', jobs: { designer: { merged: 0, shifts: 0, earned: 0 } } });
+        // the direction still held against the desk is the same bump: it does not open again
+        g.hold({ x: 0, y: 1 });
+        assert.strictEqual(g.check(5, 6), true);
+        assert.strictEqual(g.state, 'idle');
+        // the next bump opens on the job held; a tapped row takes its job at once
+        assert.strictEqual(bump(), true);
+        assert.strictEqual(g.pick, 1);
+        assert.deepStrictEqual(lines(), ['new · starts as Intern', 'Design Intern · 0 tickets merged · your job', 'new · starts as Trainee Architect']);
+        g.take(2);
+        assert.deepStrictEqual([g.state, shop.saves, plain(shop.career).job], ['idle', 2, 'architect']);
+        assert.deepStrictEqual(Object.keys(plain(shop.career).jobs).sort(), ['architect', 'designer']);
+        assert.deepStrictEqual(toasts.splice(0), ['You fill in a form. Staff pass: Trainee Architect. The lifts go up to architecture now.']);
+        // back to the Designer: its record as it was, and the status
+        assert.strictEqual(bump(), true);
+        tap('up'); tap('enter');
+        assert.deepStrictEqual([plain(shop.career).job, shop.saves], ['designer', 3]);
+        assert.deepStrictEqual(toasts.splice(0), ['Design Intern · 0 tickets merged · 10 more to Junior Designer']);
+        // an arrow pressed at the desk is the desk's: nothing is left raised for the world as it closes
+        assert.strictEqual(bump(), true);
+        board.down('up', 'w');
+        g.handleInput();
+        board.down('esc', 'a');
+        g.handleInput();
+        assert.strictEqual(g.state, 'idle');
+        assert.ok(Object.values(board.keys).every((k) => !k._justDown), 'a press was left for the world');
+    });
+
+    test('each job keeps its own record: a designer\'s shift plays the designer\'s ladder and pays into that record only (#459)', () => {
+        const { g, shop, tap, ticket, Career } = shiftWith({ merged: 14, shifts: 3, earned: 300 });
+        assert.strictEqual(g.nameText.text, 'Junior Engineer');
+        shop.career = Career.signOn(shop.career, 'designer').career;
+        g.paint();
+        assert.deepStrictEqual([g.headText.text, g.nameText.text, g.termsText.text],
+            ['DESIGN', 'Design Intern', '5 tickets · 20s · ¥8 a ticket · +¥40 for a clean shift']);
+        tap('space');
+        assert.deepStrictEqual([g.job.id, g.level.title, g.seq.length], ['designer', 'Design Intern', 3]);
+        for (let n = 0; n < 5; n++) ticket();
+        assert.strictEqual(shop.money, 1080);
+        assert.deepStrictEqual(plain(shop.career), { job: 'designer', jobs: {
+            engineer: { merged: 14, shifts: 3, earned: 300 }, designer: { merged: 5, shifts: 1, earned: 80 } } });
+        assert.deepStrictEqual([g.payText.text, g.bonusText.text, g.nextText.text], ['+¥40', 'clean shift +¥40', '5 more to Junior Designer']);
+        // back at the engineer, the title is the one left
+        shop.career = Career.signOn(shop.career, 'engineer').career;
+        tap('enter');
+        assert.deepStrictEqual([g.state, g.headText.text, g.nameText.text], ['ready', 'ENGINEERING', 'Junior Engineer']);
+        shop.career = Career.signOn(shop.career, 'architect').career;
+        g.paint();
+        assert.deepStrictEqual([g.headText.text, g.nameText.text, g.termsText.text],
+            ['ARCHITECTURE', 'Trainee Architect', '5 tickets · 20s · ¥12 a ticket · +¥20 for a clean shift']);
     });
 
     test('a canned coffee is five seconds more on the work clock while it lasts (#226)', () => {
@@ -323,7 +522,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         }
         assert.strictEqual(g.state, 'result');
         assert.strictEqual(shop.money, 1080);
-        assert.deepStrictEqual(plain(shop.career), { merged: 5, shifts: 1, earned: 80 });
+        assert.deepStrictEqual(plain(shop.career.jobs.engineer), { merged: 5, shifts: 1, earned: 80 });
         assert.strictEqual(shop.saves, 1, 'saved once, as the shift ended');
         assert.deepStrictEqual([g.headText.text, g.nameText.text, g.payText.text, g.bonusText.text, g.nextText.text],
             ['SHIFT COMPLETE', '5/5 merged', '+¥50', 'clean shift +¥30', '5 more to Junior Engineer']);
@@ -334,7 +533,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         g.finish(false);
         g.finish(true);
         assert.strictEqual(shop.money, 1080);
-        assert.strictEqual(shop.career.shifts, 1);
+        assert.strictEqual(shop.career.jobs.engineer.shifts, 1);
         // another shift from the result screen: the ready screen again, then a second pay packet and no second toast
         tap('enter');
         assert.strictEqual(g.state, 'ready');
@@ -342,7 +541,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         tap('space');
         for (let n = 0; n < 5; n++) ticket();
         assert.strictEqual(shop.money, 1160);
-        assert.deepStrictEqual(plain(shop.career), { merged: 10, shifts: 2, earned: 160 });
+        assert.deepStrictEqual(plain(shop.career.jobs.engineer), { merged: 10, shifts: 2, earned: 160 });
         assert.strictEqual(g.nextText.text, 'PROMOTED: Junior Engineer');
         assert.strictEqual(toasts.length, 1);
         // ESC leaves: the overlay is gone and no press is left for the world
@@ -390,7 +589,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         quit.tap('esc');
         assert.strictEqual(quit.g.state, 'result');
         assert.strictEqual(quit.shop.money, 1020);
-        assert.deepStrictEqual(plain(quit.shop.career), { merged: 2, shifts: 1, earned: 20 });
+        assert.deepStrictEqual(plain(quit.shop.career.jobs.engineer), { merged: 2, shifts: 1, earned: 20 });
         assert.deepStrictEqual([quit.g.headText.text, quit.g.nameText.text, quit.g.payText.text, quit.g.bonusText.visible],
             ['CLOCKED OFF', '2/5 merged', '+¥20', false]);
         quit.tap('esc');
@@ -403,7 +602,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         assert.strictEqual(slow.g.state, 'result');
         assert.deepStrictEqual([slow.g.headText.text, slow.g.nameText.text, slow.g.payText.text], ['TIME\'S UP', '0/5 merged', '+¥0']);
         assert.strictEqual(slow.shop.money, 1000);
-        assert.deepStrictEqual(plain(slow.shop.career), { merged: 0, shifts: 1, earned: 0 });
+        assert.deepStrictEqual(plain(slow.shop.career.jobs.engineer), { merged: 0, shifts: 1, earned: 0 });
         assert.deepStrictEqual(slow.toasts, [], 'nothing merged is no paycheck');
         // ESC and the fifth merge on one frame: the ESC is the frame's answer and nothing is paid twice
         const both = shiftWith({ merged: 0, shifts: 0, earned: 0 });
@@ -413,7 +612,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         both.tap(both.Career.KEYS[both.g.seq[2]][0], 'esc');
         assert.strictEqual(both.g.state, 'result');
         assert.strictEqual(both.shop.money, 1040);
-        assert.strictEqual(both.shop.career.shifts, 1);
+        assert.strictEqual(both.shop.career.jobs.engineer.shifts, 1);
     });
 
     test('a player nine tickets in is promoted on the result, and plays the next shift at the new title (#226)', () => {
@@ -425,7 +624,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         assert.strictEqual(g.seq.length, 3);
         for (let n = 0; n < 4; n++) ticket();
         assert.strictEqual(shop.money, 1080);
-        assert.deepStrictEqual(plain(shop.career), { merged: 14, shifts: 4, earned: 170 });
+        assert.deepStrictEqual(plain(shop.career.jobs.engineer), { merged: 14, shifts: 4, earned: 170 });
         assert.strictEqual(g.nextText.text, 'PROMOTED: Junior Engineer');
         tap('space');
         assert.deepStrictEqual([g.state, g.nameText.text, g.termsText.text],
@@ -504,6 +703,10 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
             return out;
         };
         const keyboardLines = lines(false);
+        // the desk's line, both ways (#459)
+        const desk = (touch) => { const { g } = shiftWith(null, 0, touch); g.check(5, 6); return g.hintText.text; };
+        assert.strictEqual(desk(false), '↑/↓ to choose    SPACE to take the job    ESC to leave');
+        assert.strictEqual(desk(true), 'd-pad to choose    A to take the job    B to leave');
         assert.deepStrictEqual(keyboardLines, ['SPACE to start    ESC to leave', 'arrows to type    ESC to clock off', 'SPACE for another shift    ESC to leave']);
         assert.deepStrictEqual(lines(true), ['A to start    B to leave', 'd-pad to type    B to clock off', 'A for another shift    B to leave']);
         const Hints = game('Hints');
@@ -539,6 +742,13 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         assert.deepStrictEqual(rows({ merged: 1, shifts: 1, earned: 10 }), [['First Paycheck', 1, 1, true], ['Principal Engineer', 0, 5, false]]);
         assert.deepStrictEqual(rows({ merged: 60, shifts: 1, earned: 10 }), [['First Paycheck', 1, 1, true], ['Principal Engineer', 3, 5, false]]);
         assert.deepStrictEqual(rows({ merged: 150, shifts: 30, earned: 11160 }), [['First Paycheck', 1, 1, true], ['Principal Engineer', 5, 5, true]]);
+        // First Paycheck is a ticket in any job; Principal Engineer is the engineer's ladder whatever job is held (#459)
+        assert.deepStrictEqual(rows({ job: 'designer', jobs: { designer: { merged: 1, shifts: 1, earned: 8 } } }),
+            [['First Paycheck', 1, 1, true], ['Principal Engineer', 0, 5, false]]);
+        assert.deepStrictEqual(rows({ job: 'designer', jobs: { designer: { merged: 150, shifts: 30, earned: 11160 } } }),
+            [['First Paycheck', 1, 1, true], ['Principal Engineer', 0, 5, false]]);
+        assert.deepStrictEqual(rows({ job: 'architect', jobs: { engineer: { merged: 150, shifts: 30, earned: 11160 }, architect: { merged: 0, shifts: 0, earned: 0 } } }),
+            [['First Paycheck', 1, 1, true], ['Principal Engineer', 5, 5, true]]);
         const { shop } = shopWith({ money: 100, items: {} });
         const all = plain(shop.scene.achievementManager.itemProgress());
         assert.deepStrictEqual(all.slice(-2).map((a) => a.desc), ['Merge a ticket at work', 'Reach the top of the ladder']);
@@ -570,11 +780,11 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
             for (const [x, y] of found['lobby-lift_0_0']) assert.strictEqual(world.interactionAt(x, y).kind, 'lift', key);
             assert.ok(kinds['career/desk'].length >= 2 && kinds['career/lift'].length >= 4, `${key}: ${JSON.stringify(kinds)}`);
             assert.strictEqual(world.describe(world.interactionAt(...kinds['career/desk'][0])),
-                'the reception desk: signs you on for a job in the tower (free); afterwards reads your title back');
+                'the reception desk: asks which of three jobs you want (free; each job keeps its own record)');
             assert.strictEqual(world.describe(world.interactionAt(...kinds['career/lift'][0])),
                 'the lift up to work: a shift of tickets for pay (needs the staff pass from the reception desk)');
             assert.strictEqual(world.describe(world.interactionAt(...kinds['flavour/directory'][0])),
-                'says: "engineering is hiring, the directory says. ask at the desk"');
+                'says: "three teams are hiring, the directory says. ask at the desk"');
             const lint = world.lint(key);
             assert.strictEqual(JSON.stringify([lint.errors, lint.warns]), '[{},{}]', key);
         }
@@ -584,7 +794,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         assert.ok(play.includes('D drinking game  J job  letters are NPCs'));
     });
 
-    test('a bump at the desk or a lift: hired once, a pass asked for, one answer a bump, and the overlay only with the pass (#226)', () => {
+    test('a bump at the desk or a lift: the desk asks, a pass asked for, one answer a bump, and the overlay only with the pass (#226)', () => {
         const Career = career(), board = keyboard();
         const toasts = [], cells = { '5,6': { kind: 'desk', group: 'career' }, '5,3': { kind: 'lift', group: 'career' } };
         const shop = { money: 1000, career: null, saves: 0, save() { this.saves++; }, fmt: (n) => '¥' + n, buff: () => 0,
@@ -599,19 +809,23 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         assert.strictEqual(g.check(5, 3), true);
         assert.deepStrictEqual(toasts.splice(0), ['the lift wants a pass. the reception desk hands them out']);
         assert.deepStrictEqual([g.state, rendered, shop.career, shop.saves], ['idle', 0, null, 0]);
+        g.paint = () => {};
         // the key still held against it is the same bump: no second toast
         scene.time.now += 5000; g.hold({ x: 0, y: -1 });
         assert.strictEqual(g.check(5, 3), true);
         assert.deepStrictEqual(toasts, []);
-        // the desk hires, and saves
+        // the desk asks which job: the choice is open, nothing saved, no toast; SPACE takes the first, and saves
         scene.time.now += 1000; g.hold({ x: 0, y: 0 });
         scene.player = { gridX: 5, gridY: 5 };
         assert.strictEqual(g.check(5, 6), true);
+        assert.deepStrictEqual([g.state, rendered, toasts.length, shop.saves], ['desk', 1, 0, 0]);
+        board.down('space'); g.handleInput(); board.up('space');
         assert.deepStrictEqual(toasts.splice(0), ['You fill in a form. Staff pass: Intern. The lifts go up to engineering now.']);
-        assert.deepStrictEqual([plain(shop.career), shop.saves], [{ merged: 0, shifts: 0, earned: 0 }, 1]);
-        // a second bump reads the title back and saves nothing
+        assert.deepStrictEqual([g.state, plain(shop.career), shop.saves], ['idle', { job: 'engineer', jobs: { engineer: { merged: 0, shifts: 0, earned: 0 } } }, 1]);
+        // a second bump, the same job taken: the title read back and nothing saved
         scene.time.now += 1000; g.hold({ x: 0, y: 0 });
         assert.strictEqual(g.check(5, 6), true);
+        board.down('enter'); g.handleInput(); board.up('enter');
         assert.deepStrictEqual(toasts.splice(0), ['Intern · 0 tickets merged · 10 more to Junior Engineer']);
         assert.strictEqual(shop.saves, 1);
         // the lift with the pass: the ready screen, and the key held to bump it is not a press in it
@@ -619,7 +833,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         scene.player = { gridX: 5, gridY: 4 };
         board.down('up', 'w');
         assert.strictEqual(g.check(5, 3), true);
-        assert.deepStrictEqual([g.state, rendered, toasts.length], ['ready', 1, 0]);
+        assert.deepStrictEqual([g.state, rendered, toasts.length], ['ready', 3, 0]);
         assert.ok(Object.values(board.keys).every((k) => !k._justDown));
         // open: a bump is not answered twice; nor in a room fade, a conversation or a shop
         assert.strictEqual(g.check(5, 6), false);
@@ -641,11 +855,11 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         g.leave();
         g.hold({ x: 0, y: -1 });
         assert.strictEqual(g.check(5, 3), true);
-        assert.deepStrictEqual([g.state, rendered], ['idle', 1]);
+        assert.deepStrictEqual([g.state, rendered], ['idle', 3]);
         // let go once it is closed, the bump is over: the next one opens the lift again
         g.hold({ x: 0, y: 0 });
         assert.strictEqual(g.bump, null);
         assert.strictEqual(g.check(5, 3), true);
-        assert.deepStrictEqual([g.state, rendered], ['ready', 2]);
+        assert.deepStrictEqual([g.state, rendered], ['ready', 4]);
     });
 };

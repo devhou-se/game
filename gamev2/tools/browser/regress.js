@@ -1230,6 +1230,82 @@ async function desktop(shared) {
 
         await cleanly('devhouse-stair-held', async () => devhouseStair(page, house));
 
+        // 5c --------------------------------------------------------------- the reception desk's choice of three jobs (#459)
+        await cleanly('career-desk', async () => {
+            // the job is saved: start unhired whatever ran before, and leave the save as it was found
+            const kept = await page.evaluate(() => {
+                const { s } = __t, kept = { career: s.shop.career, money: s.shop.money };
+                s.shop.career = null; s.shop.save();
+                return kept;
+            });
+            try {
+                const job = await page.evaluate(() => {
+                    const { s, rm } = __t, lobby = Career.where(s.config)[0];
+                    if (!lobby) return null;
+                    const mat = s.config.rooms[lobby.room].transporters[0];
+                    __t.place(lobby.room, mat.gridX, mat.gridY - 1);
+                    const { w, h } = __t.size(), spot = {};
+                    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+                        if (!__t.open(x, y) || !__t.quiet(x, y, 0)) continue;
+                        for (const [dx, dy] of __t.DIRS) {
+                            const hit = rm.interactionAt(x + dx, y + dy, 'career');
+                            if (hit && !__t.free(x + dx, y + dy) && !spot[hit.kind]) spot[hit.kind] = { x, y, dx, dy };
+                        }
+                    }
+                    return { room: lobby.room, desk: spot.desk, lift: spot.lift, names: Career.JOBS.map(j => j.name),
+                        designer: Career.signOn(null, 'designer').line, engineer: Career.signOn(null, 'engineer').line };
+                });
+                need(job && job.desk && job.lift, { noDeskOrLiftToBump: job });
+                const bump = async (at, expr) => {
+                    await page.evaluate(c => __t.place(__t.rm.currentRoom, c.x, c.y), at);
+                    await idle(page);
+                    return press(page, keyFor(at.dx, at.dy), expr);
+                };
+                const shown = () => page.evaluate(() => {
+                    const c = __t.s.career, cam = __t.s.cameras.main, texts = c.objs.filter(o => o.type === 'Text' && o.visible);
+                    return { state: c.state, pick: c.pick, overlays: __t.overlays(), toast: __t.s.shop.toastText(), career: __t.s.shop.career,
+                        saved: JSON.parse(localStorage.getItem('gamev2_shop')).career || null, menu: __t.s.menuManager.isVisible(),
+                        texts: texts.map(o => o.text), hint: c.hintText ? c.hintText.text : null,
+                        inPanel: texts.every(o => { const b = o.getBounds(); return b.x >= (cam.width - 760) / 2 && b.right <= (cam.width + 760) / 2 && b.y >= (cam.height - 490) / 2 && b.bottom <= (cam.height + 490) / 2; }) };
+                });
+                // a bump opens the choice: the three jobs and the hint in the panel, nothing saved
+                need(await bump(job.desk, '__t.s.career.state === "desk"'), 'a bump on the desk did not open the choice');
+                const desk = await shown();
+                need(desk.overlays.join() === 'career' && desk.inPanel && desk.texts.includes('RECEPTION') && desk.texts.includes(`[ ${job.names[0]} ]`)
+                    && job.names.slice(1).every(n => desk.texts.includes(n)) && /SPACE to take the job/.test(desk.hint) && desk.saved === null && desk.career === null, { deskChoice: desk });
+                await page.screenshot({ path: path.join(SHOTS, 'regress_career_desk.png') });
+                // ↓ and ENTER: the Designer
+                need(await press(page, 'ArrowDown', '__t.s.career.pick === 1'), 'ArrowDown did not move the pick');
+                need(await press(page, 'Enter', `!__t.s.career.isActive() && __t.s.shop.toastText() === ${JSON.stringify(job.designer)}`), { designerNotHired: await shown() });
+                const designer = await shown();
+                need(designer.overlays.length === 0 && designer.saved && designer.saved.job === 'designer' && designer.saved.jobs.designer.merged === 0, { designerNotSaved: designer });
+                // again: the cursor is on the Designer; ↑ and SPACE take the Engineer, and both records are kept
+                need(await bump(job.desk, '__t.s.career.state === "desk"'), 'the second bump on the desk did not open the choice');
+                need((await shown()).pick === 1, { pickNotOnTheJobHeld: await shown() });
+                need(await press(page, 'ArrowUp', '__t.s.career.pick === 0'), 'ArrowUp did not move the pick');
+                need(await press(page, ' ', `!__t.s.career.isActive() && __t.s.shop.toastText() === ${JSON.stringify(job.engineer)}`), { engineerNotHired: await shown() });
+                const both = await shown();
+                need(both.saved.job === 'engineer' && Object.keys(both.saved.jobs).sort().join() === 'designer,engineer', { bothNotSaved: both });
+                // again, ESC: closed, nothing changed, and that ESC does not open the menu
+                need(await bump(job.desk, '__t.s.career.state === "desk"'), 'the third bump on the desk did not open the choice');
+                need(await press(page, 'Escape', '!__t.s.career.isActive()'), 'ESC did not leave the desk');
+                await frames(page);
+                const left = await shown();
+                need(left.overlays.length === 0 && !left.menu && JSON.stringify(left.saved) === JSON.stringify(both.saved), { afterEsc: left, before: both.saved });
+                // the lift goes up to the job held
+                need(await bump(job.lift, '__t.s.career.state === "ready"'), 'the lift did not open the shift');
+                need((await shown()).texts.includes('ENGINEERING'), { liftNotTheEngineers: await shown() });
+                need(await press(page, 'Escape', '!__t.s.career.isActive()'), 'ESC did not leave the lift');
+            } finally {
+                await page.evaluate((k) => {
+                    const { s } = __t;
+                    if (s.career.isActive()) s.career.leave();
+                    s.shop.career = k.career; s.shop.money = k.money; s.shop.save(); s.updateHUD();
+                    __t.home();
+                }, kept).catch(() => {});
+            }
+        });
+
         // 5c --------------------------------------------------------------- a job in a tower: the desk, the lift, a shift
         await cleanly('career-shift', async () => {
             // the job is saved: start unhired whatever ran before, and leave the save as it was found
@@ -1270,11 +1346,14 @@ async function desktop(shared) {
                 // the lift before the desk: it wants the pass, and nothing opens
                 const shut = await bump(job.lift, '/pass/.test(__t.s.shop.toastText() || "")');
                 need(shut.ok && /desk/.test(shut.toast) && shut.overlays.length === 0 && shut.career === null, { liftWithoutThePass: shut });
-                // the desk hires
-                const hired = await bump(job.desk, `__t.s.shop.toastText() === ${JSON.stringify(job.hired)}`);
-                need(hired.ok && hired.overlays.length === 0 && hired.career && hired.career.merged === 0, { deskDidNotHire: hired, want: job.hired });
+                // the desk asks which job (#459); SPACE takes the first, the Software Engineer, and hires
+                const asked = await bump(job.desk, '__t.s.career.state === "desk"');
+                need(asked.ok && asked.overlays.join() === 'career' && asked.career === null, { deskDidNotAsk: asked });
+                need(await press(page, ' ', `!__t.s.career.isActive() && __t.s.shop.toastText() === ${JSON.stringify(job.hired)}`), { deskDidNotHire: await page.evaluate('__t.s.shop.toastText()'), want: job.hired });
+                const hired = await page.evaluate('({ pos: __t.pos(), overlays: __t.overlays(), career: __t.s.shop.career })');
+                need(hired.overlays.length === 0 && hired.career && hired.career.jobs.engineer.merged === 0, { deskDidNotHire: hired, want: job.hired });
                 need(hired.pos.x === job.desk.x && hired.pos.y === job.desk.y, { walkedIntoTheDesk: hired.pos, desk: job.desk });
-                need(await page.evaluate('JSON.parse(localStorage.getItem("gamev2_shop")).career.merged === 0'), 'the pass was not saved');
+                need(await page.evaluate('JSON.parse(localStorage.getItem("gamev2_shop")).career.jobs.engineer.merged === 0'), 'the pass was not saved');
                 // the lift with the pass: the ready screen, and the key still held is not a press in it
                 const up = await bump(job.lift, '__t.s.career.state === "ready"');
                 need(up.ok && up.overlays.join() === 'career' && up.pos.x === job.lift.x && up.pos.y === job.lift.y, { liftDidNotOpenTheShift: up });
@@ -1317,7 +1396,8 @@ async function desktop(shared) {
                 need(end.state === 'result' && end.inPanel && end.texts.includes('SHIFT COMPLETE') && end.texts.includes(`${job.tickets}/${job.tickets} merged`), { result: end });
                 need(end.money === first.money + job.clean, { paid: end.money - first.money, want: job.clean });
                 const saved = await page.evaluate('JSON.parse(localStorage.getItem("gamev2_shop"))');
-                need(saved.career && saved.career.merged === job.tickets && saved.career.shifts === 1 && saved.career.earned === job.clean && saved.money === end.money, { saved: saved.career, money: saved.money });
+                const record = saved.career && saved.career.jobs.engineer;
+                need(record && record.merged === job.tickets && record.shifts === 1 && record.earned === job.clean && saved.money === end.money, { saved: saved.career, money: saved.money });
                 await page.screenshot({ path: path.join(SHOTS, 'regress_career_result.png') });
                 // ESC leaves: nobody moved, nothing is left up, and that ESC does not open the menu
                 need(await press(page, 'Escape', '!__t.s.career.isActive()'), 'ESC did not leave the result');
@@ -2272,6 +2352,56 @@ async function phones() {
             const b = await page.evaluate('(r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }))(document.querySelector("#touch-controls .tc-b").getBoundingClientRect())');
             need(await tap(page, b, '__t.s.menuManager.isVisible()'), 'a tap on B did not open the menu');
             need(await tap(page, b, '!__t.s.menuManager.isVisible()'), 'a second tap on B did not close the menu');
+
+            // the desk on the touch pad (#459): the d-pad bumps it and moves the pick, A takes the job, B leaves
+            const keptCareer = await page.evaluate(() => {
+                const { s, rm } = __t, lobby = Career.where(s.config)[0], kept = s.shop.career;
+                if (!lobby) return { kept, desk: null };
+                const mat = s.config.rooms[lobby.room].transporters[0];
+                __t.place(lobby.room, mat.gridX, mat.gridY - 1);
+                s.shop.career = null;
+                const { w, h } = __t.size();
+                for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+                    if (!__t.open(x, y) || !__t.quiet(x, y, 0)) continue;
+                    for (const [dx, dy] of __t.DIRS) {
+                        const hit = rm.interactionAt(x + dx, y + dy, 'career');
+                        if (hit && hit.kind === 'desk' && !__t.free(x + dx, y + dy)) return __t.place(lobby.room, x, y) && { kept, desk: { x, y, dx, dy }, line: Career.signOn(null, 'designer').line };
+                    }
+                }
+                return { kept, desk: null };
+            });
+            const desk = keptCareer.desk;
+            need(desk, 'no desk with a free cell in front of it in the first tower lobby');
+            await idle(page);
+            {
+                const NAME = { '1,0': 'right', '-1,0': 'left', '0,1': 'down', '0,-1': 'up' }, GLYPH = { right: '▶', left: '◀', down: '▼', up: '▲' };
+                const at = (dir) => { const a = st.arrows.find(q => q.label === GLYPH[dir]); return { x: Math.round(a.x), y: Math.round(a.y) }; };
+                const deskShown = () => page.evaluate('(c => ({ state: c.state, pick: c.pick, hint: c.hintText ? c.hintText.text : null, overlays: __t.overlays(), menu: __t.s.menuManager.isVisible(), career: __t.s.shop.career, toast: __t.s.shop.toastText() }))(__t.s.career)');
+                await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at(NAME[`${desk.dx},${desk.dy}`])] });
+                const asked = await until(page, '__t.s.career.state === "desk"', 2000);
+                await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+                need(asked && await until(page, '__t.keysUp()', 5000), { dpadBumpDidNotOpenTheDesk: await deskShown() });
+                need((await deskShown()).hint === 'd-pad to choose    A to take the job    B to leave', { deskHint: await deskShown() });
+                await frames(page);
+                await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at('down')] });
+                const moved = await until(page, '__t.s.career.pick === 1', 1500);
+                await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+                need(moved && await until(page, '__t.keysUp()', 5000), { downDidNotMoveThePick: await deskShown() });
+                await frames(page);
+                await page.screenshot({ path: path.join(SHOTS, 'regress_phone_career_desk.png') });
+                const tapA = { x: Math.round((st.a[0] + st.a[2]) / 2), y: Math.round((st.a[1] + st.a[3]) / 2) };
+                need(await tap(page, tapA, `!__t.s.career.isActive() && __t.s.shop.toastText() === ${JSON.stringify(keptCareer.line)}`), { aDidNotHire: await deskShown() });
+                need((await deskShown()).career.job === 'designer', { notTheDesigner: await deskShown() });
+                // again, and B leaves: the menu stays shut
+                await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at(NAME[`${desk.dx},${desk.dy}`])] });
+                const again = await until(page, '__t.s.career.state === "desk"', 2000);
+                await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+                need(again && await until(page, '__t.keysUp()', 5000), { secondDpadBumpDidNotOpenTheDesk: await deskShown() });
+                need(await tap(page, b, '!__t.s.career.isActive()'), 'a tap on B did not leave the desk');
+                const shut = await deskShown();
+                need(shut.overlays.length === 0 && !shut.menu, { afterB: shut });
+                await page.evaluate((k) => { __t.s.shop.career = k; __t.s.shop.save(); }, keptCareer.kept);
+            }
 
             // a shift at work on the touch pad (issue #226): the d-pad bumps the lift and types, A starts, B clocks off and leaves
             const job = await page.evaluate(() => {

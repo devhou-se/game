@@ -44,8 +44,8 @@ A "see X" in the text names a section; if it is not in this file, the index in [
   (see "The palace's audience hall" in `landmarks-and-towns.md`)
 - `src/TempleVisit.js` - Wafting the incense, the offering box and the fortune drawers inside a temple's main hall; the
   fortune is the shrines' omikuji, decided by `ShrineVisit` (see "The temple's main hall" in `landmarks-and-towns.md`)
-- `src/Career.js` - The job in the office towers: signing on at a tower lobby's reception desk, a shift of arrow-row
-  tickets up the lifts, the ladder of titles and what it pays (see "Career" in `shop-and-economy.md`)
+- `src/Career.js` - The job in the office towers: the reception desk's choice of three jobs (`Career.JOBS`, one
+  saved record each), a shift of arrow-row tickets up the lifts, each job's ladder of titles and what it pays (see "Career" in `shop-and-economy.md`)
 - `src/MenuManager.js` - In-game menu system (ESC key toggle)
 - `src/Energy.js` - The rules of the energy meter and the konbini stamp card (`Energy`, `Stamps`: pure functions, no Phaser);
   `Shop` holds the state and draws the meter (see "Energy and the stamp card" in `shop-and-economy.md`)

@@ -1353,10 +1353,11 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
   building directory, eleven by six cells of chequered polished floor, the reception desk, a sofa either
   side of a glass table, a palm in each corner, and the entrance mat one cell below the middle of the
   floor. You arrive just above the mat. **The lobby is where the job is** (issue #226, `src/Career.js`,
-  see "Career" in `shop-and-economy.md`): a bump on the reception desk signs you on and afterwards reads
-  your title back, and a bump on a lift, once you hold the pass, opens a shift (without it, a line pointing
-  at the desk). Both are rules in `Interactions.js`, group `career`; the directory is still a `flavour`
-  line and says engineering is hiring. Every lobby has the job, and one built later has it without an edit.
+  see "Career" in `shop-and-economy.md`): a bump on the reception desk asks which of three jobs you want
+  (Software Engineer, Designer, Software Architect; each keeps its own record), and a bump on a lift, once
+  you hold the pass, opens a shift in the job held (without it, a line pointing at the desk). Both are rules
+  in `Interactions.js`, group `career`; the directory is still a `flavour` line and says three teams are
+  hiring. Every lobby has the job, and one built later has it without an edit.
 - **An office floor** (issue #463, not in any tower yet): `OFFICE` and `build_office(name, host, front, lift)`
   in the same generator, on the lobby's eleven by six floor and panelling: two rows of desks
   (`office-desk-computer`, the computer is the desk's own sprite) with an office chair, a seat facing up, on
