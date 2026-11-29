@@ -67,7 +67,7 @@ lift on the back wall that is the only way in and out (OFFICE).
 A THIRD KIND, THE SHOP (issue #219, `--shops`): a shopfront in
 roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukino's
 karaoke bar, four in Asahikawa, Kyu-Karuizawa Ginza's three, Osaka's crab
-house, kushikatsu counter, stand bar, ramen shop, shooting gallery and okonomiyaki house) gets a
+house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house and shogi parlour) gets a
 door into a `Shop<Town><n>` room, by the same rules. THE SHOP FLOOR is
 one of a few layouts. SHOP, for most: a white back wall with posters, shelves
 against it, seven by five cells of floor, a counter with a till, a plant in
@@ -89,7 +89,10 @@ in it and three stools at the teppan, the customer's side open; GALLERY, Shinsek
 gallery (issue #474), on boards under a mint-boarded wall hung with paper
 targets, a shelf of prizes and a rifle rack, two rows of lane, a counter (the
 till) across the room open at the keeper's east end, crates by the door (the
-targets, the prizes, the rack and the crates say a line). The room is
+targets, the prizes, the rack and the crates say a line); SHOGI, Shinsekai's shogi parlour (issue #473), on
+tatami under a plaster-and-post wall hung with name tags and a framed 王将, three low boards with a home's
+cushion either side of each (`flat`: laid on the floor and walked over), the keeper's desk (the till) and a
+shelf of boards at the back, boards inside the door. The room is
 named by what the front sells (SHOP_TYPES: 'Souvenirs · Sapporo'), its shelves
 are that type's, and a bump on the counter opens the shop list of that type
 (`shopMenu`, a row of Shop.VENUES: a short list of things it sells, or the crab
@@ -237,7 +240,8 @@ OFFICE_WALL = {'p': ('lobby-wall_0_0', 1)}
 # A layout may also bring (issue #371) `ground`, key_of(c, r) for the floor; `back`, the wall tile (the wall is
 # as many rows deep as it is tall, and a wall of two rows or more is inside the boundary, issue #441); and `kit`,
 # a character -> (sprite, cells wide[, rows tall]) of its own pieces: on `wall` hung on the wall, on `floor` a
-# prop, or with rows a tall piece standing on this, its foot cell, its top over the rows above. A
+# prop, or with rows a tall piece standing on this, its foot cell, its top over the rows above; and `flat`
+# (issue #473), a character -> sprite laid on the floor and walked over (Over Floor: a cushion). A
 # lower-case letter only shows the cells a wide piece covers and places nothing.
 SW, SH = 7, 5
 SX, SY = (ROOM_W - SW) // 2, 5
@@ -317,10 +321,24 @@ GALLERY = dict(wall='GgTttRr',
                door=3, ground=lambda c, r: 'home-wood-floor_0_0', back='shateki-in-wall_0_0',
                kit={'G': ('shateki-in-prizes_0_0', 2), 'T': ('shateki-in-targets_0_0', 3), 'R': ('shateki-in-rack_0_0', 2),
                     'K': ('shateki-in-counter_0_0', 6), 'X': ('shateki-in-crate_0_0', 1)})
+# Shinsekai's shogi parlour (issue #473): tatami under a plaster-and-post wall hung with the club's name tags
+# and a framed 王将, the keeper's desk (the till) and a shelf of boards in the back corners, three boards on
+# their legs with a cushion either side of each (a home's zabuton: sat on where you stop), boards inside the door
+SHOGI = dict(wall='NnnwFfw',
+             floor=['D.....H',
+                    '.y.y.y.',
+                    '.A.G.A.',
+                    '.z.z.z.',
+                    '.......'],
+             door=3, back='shogi-in-wall_0_0',
+             ground=lambda c, r: 'home-wood-floor_0_0' if r >= 4 else f"home-tatami-green_{'we'[(c + r) % 2]}",
+             kit={'N': ('shogi-in-nameboard_0_0', 3), 'F': ('shogi-in-frame_0_0', 2), 'D': ('shogi-in-desk_0_0', 1),
+                  'H': ('shogi-in-shelf_0_0', 1), 'A': ('shogi-in-board-a_0_0', 1), 'G': ('shogi-in-board-b_0_0', 1)},
+             flat={'y': 'home-zabuton-indigo_0_0', 'z': 'home-zabuton-red_0_0'})
 # a layout key (the `interior` of the front's row in tools/shopfronts.py FRONTS) -> its layout. `generic` is
 # today's eight fronts on the plain SHOP floor only, never a new front (#448)
 SHOP_LAYOUTS = {'generic': SHOP, 'ramenya': RAMEN, 'omiyage': OMIYAGE, 'drugstore': DRUGSTORE, 'crab': CRAB,
-                'okonomiyaki': OKONOMIYAKI, 'shateki': GALLERY}
+                'okonomiyaki': OKONOMIYAKI, 'shateki': GALLERY, 'shogi': SHOGI}
 # what a shopfront sells: the sprite family -> (room label, Shop.VENUES id, its shelves)
 SHOP_TYPES = {
     'tanukikoji-shop-souvenir': ('Souvenirs', 'omiyage', 'office-shelf-snacks_0_0'),    # its layout has no S
@@ -344,9 +362,10 @@ SHOP_TYPES = {
     'osaka-okonomiyaki-front': ('Okonomiyaki', 'okonomiyaki', 'office-shelf-drinks_0_0'),    # its layout has no S (#472)
     # Osaka (issue #474): Shinsekai's shooting gallery
     'osaka-shooting-gallery': ('Shooting gallery', 'shateki', 'office-shelf-snacks_0_0'),    # its layout has no S
+    'osaka-shogi-parlour': ('Shogi parlour', 'shogi', 'office-shelf-drinks_0_0'),    # its layout has no S (#473)
 }
 SHOP_FLAVOUR = ('office-counter2', 'izakaya-in-bar', 'omiyage-in-counter', 'drugstore-in-counter', 'crabshop-counter', 'crabshop-tank', 'crabshop-ice',
-                'okonomiyaki-in-counter', 'shateki-in-counter')   # every till is reached from below
+                'okonomiyaki-in-counter', 'shateki-in-counter', 'shogi-in-desk', 'shogi-in-board', 'shogi-in-shelf')   # every till is reached from below
 # Susukino's karaoke bar (issue #372): a room of its own on the shop's floor (SW x SH, the same door column):
 #   wall:  Bbb the wall of bottles (3x2)   Ss the karaoke screen (2x2)   w padded wall
 #   floor: . free   Ccc the bar (3x1: tap, glasses, the till)   T a stool (a seat)   M the microphone stand   K a speaker
@@ -513,6 +532,7 @@ def build_shop(name, host, front, family):
     it = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
     ground = layout.get('ground', lambda c, r: 'office-warm-autotile_center')
     kit = layout.get('kit', {})
+    flat = layout.get('flat', {})
     it.floor(ground)
     assert len(layout['wall']) == SW and len(layout['floor']) == SH, 'the shop does not fit its floor'
     posters = ['office-poster-menu_0_0', 'office-poster-photo_0_0']
@@ -533,6 +553,8 @@ def build_shop(name, host, front, family):
                     it.stand(key, c, r, w, tall[0])
                 else:
                     it.prop(key, c, r, w)
+            elif ch in flat:
+                it.put('Over Floor', c, r, flat[ch])
             elif ch == '_':
                 it.solid(c, r)
             elif ch == 'S':

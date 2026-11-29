@@ -521,6 +521,9 @@ so that tool now reads `fonts/PixelMplus12-Grid.ttf` and is run from `gamev2/`.
 The okonomiyaki house of Osaka (issue #472) is drawn in the look by the section after it (`okonomiyaki-in-*`: wall,
 sign, hood, menu, range, dresser and the counter's three lengths, which start from one drawing, `okonomi_counter`,
 so they join with no ink between them); `tools/tests/osaka.test.js` holds the nine sprites and the join.
+The shogi parlour of Shinsekai (issue #473) is drawn in the look by the section after the okonomiyaki house's
+(`shogi-in-*`: wall, name-tag board, the framed `王将` in PixelMplus12, the two boards, which are one drawing with a
+different game on each, the keeper's desk and the shelf); `tools/tests/shogi-parlour.test.js` holds the seven.
 
 ## Asset Generation
 

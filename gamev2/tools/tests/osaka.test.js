@@ -30,15 +30,17 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         ['osaka-tachinomi', 40, 34, 3, 4, 41], ['osaka-dragon-ramen', 44, 33, 4, 5, 45],
         ['osaka-shooting-gallery', 37, 34, 3, 4, 39],
     ];
-    // the six fronts you can walk into: the room, its front, its door, its name, what its till sells and the till
-    // (rooms are numbered in door order, so the okonomiyaki house, #472, is the first)
+    // the seven fronts you can walk into: the room, its front, its door, its name, what its till sells and the till
+    // (rooms are numbered in door order, so the okonomiyaki house, #472, is the first and the shogi parlour, #473,
+    // the fourth)
     const SHOPS = {
         ShopOsaka1: ['osaka-okonomiyaki-front', 19, 16, 'Okonomiyaki · Osaka', 'okonomiyaki', 'okonomiyaki-in-counter-till_0_0'],
         ShopOsaka2: ['osaka-crab-restaurant', 30, 16, 'Crab house · Osaka', 'crab', 'crabshop-counter_0_0'],
         ShopOsaka3: ['osaka-oni-kushikatsu', 6, 37, 'Kushikatsu · Osaka', 'kushikatsu', 'office-counter2_0_0'],
-        ShopOsaka4: ['osaka-shooting-gallery', 39, 37, 'Shooting gallery · Osaka', 'shateki', 'shateki-in-counter_0_0'],
-        ShopOsaka5: ['osaka-tachinomi', 41, 37, 'Stand bar · Osaka', 'standbar', 'office-counter2_0_0'],
-        ShopOsaka6: ['osaka-dragon-ramen', 45, 37, 'Ramen · Osaka', 'ramenya', 'izakaya-in-bar_0_0'],
+        ShopOsaka4: ['osaka-shogi-parlour', 10, 37, 'Shogi parlour · Osaka', 'shogi', 'shogi-in-desk_0_0'],
+        ShopOsaka5: ['osaka-shooting-gallery', 39, 37, 'Shooting gallery · Osaka', 'shateki', 'shateki-in-counter_0_0'],
+        ShopOsaka6: ['osaka-tachinomi', 41, 37, 'Stand bar · Osaka', 'standbar', 'office-counter2_0_0'],
+        ShopOsaka7: ['osaka-dragon-ramen', 45, 37, 'Ramen · Osaka', 'ramenya', 'izakaya-in-bar_0_0'],
     };
     const OPEN = Object.values(SHOPS).map(([, x, y]) => `${x},${y}`);
 
@@ -56,7 +58,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.strictEqual(cfg.game.lookUp.sprites['osaka-tsutenkaku'], 0, 'you can look up at it');
     });
 
-    test('Osaka: the fronts stand on their rows, their doors sealed but the six shops\' (#397, #398, #472, #474)', () => {
+    test('Osaka: the fronts stand on their rows, their doors sealed but the seven shops\' (#397, #398, #472, #473, #474)', () => {
         const { name, layer, colliders } = osaka();
         const coll = layer('Collidables');
         for (const [key, x, y, , h, door] of FRONTS) {
@@ -127,7 +129,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.deepStrictEqual([...ds.shinsekai.spots].sort(), ['Tsutenkaku Tower', 'the Shinsekai gate']);
     });
 
-    test('Osaka: six fronts are shops you walk into - the okonomiyaki house, the crab house, the kushikatsu counter, the shooting gallery, the stand bar and the ramen shop (#398, #472, #474)', () => {
+    test('Osaka: seven fronts are shops you walk into - the okonomiyaki house, the crab house, the kushikatsu counter, the shogi parlour, the shooting gallery, the stand bar and the ramen shop (#398, #472, #473, #474)', () => {
         const { name, colliders } = osaka();
         const cfg = JSON.parse(JSON.stringify(realConfig()));      // out of the game's realm
         if (game('typeof Interactions') === 'undefined') load('utils/Interactions.js');
@@ -153,7 +155,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.strictEqual(game('Shop.titleFor')('kushikatsu', cfg.rooms.ShopOsaka3), 'KUSHIKATSU');
         assert.ok(!venues.kushikatsu.buys && !venues.kushikatsu.grills, 'it buys no fish and grills none');
         // the ramen shop is the bar you sit at (#367, #441): six stools under it
-        const r6 = cfg.rooms.ShopOsaka6, coll = (r6.layers.find((l) => l.name === 'Collidables') || {}).tiles || {};
+        const r6 = cfg.rooms.ShopOsaka7, coll = (r6.layers.find((l) => l.name === 'Collidables') || {}).tiles || {};
         const stools = Object.keys(coll).filter((xy) => name(coll[xy]) === 'izakaya-stool_0_0').sort();
         assert.deepStrictEqual(stools, ['10,8', '11,8', '6,8', '7,8', '8,8', '9,8']);
         // walking it: from the station's door front through the gate to each door, in and out, stitched and not

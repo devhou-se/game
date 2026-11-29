@@ -34,6 +34,8 @@ const Interactions = {
         // the okonomiyaki house's counter in Osaka (tools/generate_houses.py OKONOMIYAKI, issue #472): every length
         // is the till, bumped from its stools or from the floor at either end
         { kind: 'venue', group: 'shop', pattern: /^okonomiyaki-in-counter/, footprint: true, room: 'venue' },
+        // the keeper's desk of Shinsekai's shogi parlour (tools/generate_houses.py SHOGI, issue #473) is its till
+        { kind: 'venue', group: 'shop', pattern: /^shogi-in-desk/, footprint: true, room: 'venue' },
         { kind: 'water', group: 'water', pattern: /^(office-watercooler|konbini-water)/, footprint: true, room: 'konbini' },
         // inside a shrine's worship hall (tools/generate_shrines.py; src/ShrineVisit.js)
         { kind: 'offering', group: 'shrine', pattern: /^shrine-in-saisen/, footprint: true },
@@ -109,6 +111,11 @@ const Interactions = {
         { kind: 'shateki-prizes', group: 'flavour', pattern: /^shateki-in-prizes/, footprint: true, say: 'the big prizes stand at the back and a cork has never moved one. the caramels fall easily' },
         { kind: 'shateki-rack', group: 'flavour', pattern: /^shateki-in-rack/, footprint: true, say: 'cork rifles, each bent a little its own way. that, you are told, is the game' },
         { kind: 'shateki-crate', group: 'flavour', pattern: /^shateki-in-crate/, footprint: true, say: 'spare prizes in a crate: caramels, a soft toy, more caramels' },
+        // Shinsekai's shogi parlour (issue #473): the boards, the name tags, the frame and the shelf say a line
+        { kind: 'shogi-board', group: 'flavour', pattern: /^shogi-in-board/, footprint: true, say: 'a game left mid-move. the rook is in trouble, and it is somebody else\'s turn' },
+        { kind: 'shogi-ranks', group: 'flavour', pattern: /^shogi-in-nameboard/, footprint: true, say: 'wooden name tags in order of rank. the top row has not changed in thirty years' },
+        { kind: 'shogi-osho', group: 'flavour', pattern: /^shogi-in-frame/, footprint: true, say: 'osho: the king. shinsekai still sings about the man who played here' },
+        { kind: 'shogi-shelf', group: 'flavour', pattern: /^shogi-in-shelf/, footprint: true, say: 'folding boards, pieces worn smooth, and a clock that ticks louder than anyone talks' },
         // the station with the clocks in San Franbourne (issue #246, tools/generate_flinders.py): the clocks on the
         // gate line are a clock (Time Travel), the departures board and the ticket machines say a line
         { kind: 'clock', group: 'clock', pattern: /^flinders-in-clocks/, footprint: true },

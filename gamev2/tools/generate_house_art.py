@@ -86,6 +86,17 @@ a colour of this file's sprites in SWAP, not in the constant.
     okonomiyaki-in-counter-till_0_0    2x1  the counter: chopsticks, small plates, the till
     (the three counter pieces are one drawing, okonomi_counter, so they join with no outline between them)
 
+  the shogi parlour of Shinsekai, Osaka (issue #473; tools/generate_houses.py SHOGI), in the house look in
+  sheet colours that SWAP leaves alone; the frame's 王将 is PixelMplus12
+    shogi-in-wall_0_0           1x1  a timber beam, sand plaster, a dark boarded wainscot, a post (tiles sideways)
+    shogi-in-nameboard_0_0      3x1  on the wall: the club's wooden name tags on two rails, in order of rank
+    shogi-in-frame_0_0          2x1  on the wall: 王将 on paper in a wide mount, a red seal
+    shogi-in-board-a_0_0        1x1  a kaya board on its legs, the game at its start
+    shogi-in-board-b_0_0        1x1  the same board, a middle game, pieces in hand on the stands
+    shogi-in-desk_0_0           1x1  the keeper's desk (the till): a cash tin, a teapot, two cups, the ledger
+    shogi-in-shelf_0_0          1x1  a low cabinet of folding boards and piece boxes, a chess clock on top
+    (the two boards are one drawing, shogi_board, with a different game on each)
+
 Deterministic and idempotent (no source image): rewrites the PNGs in
   the karaoke bar (issue #372): house_look.py's helpers and ink outline, sheet
   colours as drawn (nothing of it goes through SWAP)
@@ -2227,6 +2238,179 @@ def okonomi_till():
     return im
 
 
+# ---- the shogi parlour of Shinsekai, Osaka (issue #473; tools/generate_houses.py SHOGI) ----
+# The #371 section's helpers and TIMBER, sheet colours only, rectangles and single pixels, the frame's 王将 in
+# PixelMplus12; the ink outline (hl.INK) on every piece but the wall tile. The front's timber: dark boards, pale
+# kaya for the boards and the name tags. The two boards are one drawing, shogi_board, with a game on each.
+def shogi_wall():
+    """1x1, the back wall: a timber beam, sand plaster, a dark boarded wainscot, a post at its west edge so
+    the posts stand a cell apart. Tiles sideways and fills its cell."""
+    im = hl.canvas(32, 32)
+    W = TIMBER
+    f(im, (0, 0, 31, 0), W[2])                  # the beam
+    f(im, (0, 1, 31, 2), W[1])
+    f(im, (0, 3, 31, 3), W[0])
+    f(im, (0, 4, 31, 17), CR[2])                # the plaster, in the beam's shadow at the top
+    f(im, (0, 4, 31, 4), CR[1])
+    for x, y in ((7, 8), (19, 6), (26, 12), (12, 14), (22, 16)):
+        dot(im, x, y, CR[1])
+    for x, y in ((10, 9), (24, 7), (16, 11), (5, 15)):
+        dot(im, x, y, CR[3])
+    f(im, (0, 18, 31, 18), W[3])                # the wainscot: a rail, boards with a seam every 8px, a foot
+    f(im, (0, 19, 31, 30), W[1])
+    for x in range(7, 32, 8):
+        f(im, (x, 19, x, 30), W[0])
+    f(im, (0, 31, 31, 31), W[0])
+    f(im, (0, 4, 0, 31), W[3])                  # the post, lit on its west face
+    f(im, (1, 4, 1, 31), W[2])
+    f(im, (2, 4, 2, 31), W[1])
+    return im
+
+
+def shogi_nameboard():
+    """3x1, hung on the wall: the club's ranking board, two rails of upright wooden name tags in a lit timber
+    frame, every sixth tag's name in red, one peg on the lower rail empty."""
+    im = hl.canvas(96, 32)
+    W = TIMBER
+    lit(im, 2, 2, 93, 29, W[2], W[4], W[0])     # the frame
+    f(im, (4, 4, 91, 27), W[1])                 # the board
+    f(im, (4, 4, 91, 4), W[0])
+    n = 0
+    for top in (6, 17):                         # the two rails of tags
+        f(im, (5, top - 1, 90, top - 1), W[0])
+        for i, x in enumerate(range(6, 87, 5)):
+            if top == 17 and i == 13:           # the empty peg
+                dot(im, x + 1, top, W[3])
+                continue
+            f(im, (x, top, x + 3, top + 8), W[5])
+            f(im, (x, top, x + 3, top), CR[2])
+            f(im, (x, top, x, top + 8), CR[2])
+            ink = RD[1] if n % 6 == 5 else NT[2]
+            f(im, (x + 2, top + 2, x + 2, top + 3), ink)
+            f(im, (x + 1 + n % 2, top + 5, x + 2, top + 5), ink)
+            if n % 3:
+                dot(im, x + 2, top + 7, ink)
+            n += 1
+    hl.outline(im)
+    return im
+
+
+def shogi_frame():
+    """2x1, hung on the wall: 王将 on paper in a wide mount, a dark frame, a red seal at the paper's foot."""
+    im = hl.canvas(64, 32)
+    W = TIMBER
+    lit(im, 6, 3, 57, 28, W[1], W[3], W[0])     # the frame
+    f(im, (8, 5, 55, 26), CR[2])                # the mount
+    f(im, (17, 9, 46, 22), CR[3])               # the paper
+    hl.text(im, 19, 10, '王将', NT[2])
+    f(im, (43, 18, 45, 20), RD[1])              # the seal
+    dot(im, 43, 18, RD[2])
+    hl.outline(im)
+    return im
+
+
+# the two games, a row of the board from the far side (gote's) to the near: o a piece, p a promoted one
+SHOGI_GAMES = {
+    'a': ['ooooooooo', '.o.....o.', 'ooooooooo', '.........', '.........', '.........',
+          'ooooooooo', '.o.....o.', 'ooooooooo'],
+    'b': ['o......oo', '..o....oo', 'o.o...ooo', '...o.p...', '....o....', '..o..o...',
+          'ooo......', 'oo....p..', 'oo......o'],
+}
+
+
+def shogi_board(game):
+    """1x1: a thick kaya board on stub legs, its top face (a 9x9 grid) then its front edge, a piece stand at
+    its lower left and upper right. `game` names the position in SHOGI_GAMES; in b each stand holds three."""
+    def draw():
+        im = hl.canvas(32, 32)
+        W = TIMBER
+        f(im, (1, 20, 4, 23), W[3])             # the stands
+        f(im, (26, 4, 29, 7), W[3])
+        f(im, (6, 4, 24, 22), W[5])             # the top face, ruled every 2px
+        for k in range(6, 25, 2):
+            f(im, (k, 4, k, 22), W[4])
+            f(im, (6, k - 2, 24, k - 2), W[4])
+        f(im, (6, 23, 24, 24), W[3])            # the front edge, its foot
+        f(im, (6, 25, 24, 25), W[2])
+        f(im, (7, 26, 9, 28), W[1])             # the legs
+        f(im, (21, 26, 23, 28), W[1])
+        for r, row in enumerate(SHOGI_GAMES[game]):
+            for c, ch in enumerate(row):
+                if ch != '.':
+                    dot(im, 7 + 2 * c, 5 + 2 * r, CR[3] if ch == 'o' else RD[2])
+        if game == 'b':
+            for x, y in ((1, 21), (3, 21), (2, 23), (26, 5), (28, 5), (27, 7)):
+                dot(im, x, y, CR[3])
+        hl.outline(im)
+        return im
+    return draw
+
+
+def shogi_desk():
+    """1x1: the keeper's desk from the customers' side: on its top a steel cash tin, an iron teapot, two cups
+    of green tea and the open ledger; a cream fee card on the boards under it."""
+    im = hl.canvas(32, 32)
+    W = TIMBER
+    f(im, (2, 9, 29, 14), W[4])                 # the top
+    f(im, (2, 9, 29, 9), W[5])
+    f(im, (2, 14, 29, 14), W[3])
+    f(im, (2, 15, 29, 29), W[2])                # the boards under it
+    f(im, (2, 15, 29, 15), W[1])
+    for x in range(7, 29, 6):
+        f(im, (x, 16, x, 29), W[1])
+    f(im, (2, 29, 29, 29), W[1])
+    lit(im, 12, 18, 19, 25, CR[3], CR[3], CR[1])    # the fee card
+    for y in (20, 22, 24):
+        f(im, (14, y, 17, y), RD[1])
+    lit(im, 3, 4, 9, 10, ST[3], ST[4], ST[1])   # the cash tin, its slot
+    f(im, (5, 6, 7, 6), ST[0])
+    f(im, (12, 5, 17, 10), NT[3])               # the teapot: an iron pot, a lid, a handle, a spout
+    f(im, (12, 5, 12, 10), ST[1])
+    f(im, (13, 4, 16, 4), ST[1])
+    f(im, (14, 2, 15, 3), NT[3])
+    f(im, (18, 7, 19, 7), NT[3])
+    dot(im, 19, 6, NT[3])
+    for x in (20, 24):                          # two cups of tea
+        f(im, (x, 8, x + 2, 11), CR[3])
+        f(im, (x, 8, x + 2, 8), GN[3])
+        dot(im, x + 2, 11, CR[1])
+    lit(im, 23, 11, 28, 13, CR[3], CR[3], CR[1])    # the ledger, open
+    dot(im, 25, 12, ST[2])
+    dot(im, 27, 12, ST[2])
+    hl.outline(im)
+    return im
+
+
+def shogi_shelf():
+    """1x1: a low open timber cabinet: folding boards stood on edge above, piece boxes stacked below, a chess
+    clock on its top."""
+    im = hl.canvas(32, 32)
+    W = TIMBER
+    lit(im, 2, 7, 29, 29, W[2], W[3], W[0])     # the cabinet
+    f(im, (4, 9, 27, 17), W[0])                 # the upper shelf: folding boards on edge
+    for x in range(5, 26, 4):
+        f(im, (x, 10, x + 2, 17), W[5])
+        f(im, (x + 2, 10, x + 2, 17), W[4])
+        dot(im, x + 1, 13, W[3])                # the hinge
+    f(im, (4, 18, 27, 19), W[4])                # the shelf
+    f(im, (4, 19, 27, 19), W[3])
+    f(im, (4, 20, 27, 27), W[0])                # the lower shelf: piece boxes, cream labels
+    for x, y in ((5, 23), (13, 23), (20, 23), (8, 20), (16, 20)):
+        f(im, (x, y, x + 6, y + 2), W[1])
+        f(im, (x, y, x + 6, y), W[2])
+        f(im, (x + 2, y + 1, x + 4, y + 1), CR[3])
+    f(im, (5, 26, 26, 27), W[1])
+    lit(im, 9, 2, 22, 6, ST[2], ST[3], ST[1])   # the clock: its case, two dials, two buttons
+    f(im, (11, 3, 13, 5), CR[3])
+    f(im, (18, 3, 20, 5), CR[3])
+    dot(im, 12, 4, NT[2])
+    dot(im, 19, 4, NT[2])
+    f(im, (11, 1, 12, 1), ST[4])
+    f(im, (19, 1, 20, 1), ST[4])
+    hl.outline(im)
+    return im
+
+
 SPRITES = {      # key: (builder, tileNames label)
     'home-tatami-green_w': (tatami('green', 'w'), 'home-tatami'),
     'home-tatami-green_e': (tatami('green', 'e'), 'home-tatami'),
@@ -2321,6 +2505,13 @@ SPRITES = {      # key: (builder, tileNames label)
     'okonomiyaki-in-counter-sauce_0_0': (okonomi_sauce, 'okonomiyaki-in-counter-sauce'),
     'okonomiyaki-in-counter-teppan_0_0': (okonomi_teppan, 'okonomiyaki-in-counter-teppan'),
     'okonomiyaki-in-counter-till_0_0': (okonomi_till, 'okonomiyaki-in-counter-till'),
+    'shogi-in-wall_0_0': (shogi_wall, 'shogi-in-wall'),
+    'shogi-in-nameboard_0_0': (shogi_nameboard, 'shogi-in-nameboard'),
+    'shogi-in-frame_0_0': (shogi_frame, 'shogi-in-frame'),
+    'shogi-in-board-a_0_0': (shogi_board('a'), 'shogi-in-board-a'),
+    'shogi-in-board-b_0_0': (shogi_board('b'), 'shogi-in-board-b'),
+    'shogi-in-desk_0_0': (shogi_desk, 'shogi-in-desk'),
+    'shogi-in-shelf_0_0': (shogi_shelf, 'shogi-in-shelf'),
 }
 
 

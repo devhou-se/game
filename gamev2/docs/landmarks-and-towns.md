@@ -95,11 +95,11 @@ them over the player, see `occlusion.md`.)
   pier's gate, the deck and under the wheel (columns 32-44); the Shinsekai gate (22,25) at the south end of
   the crossing; in Shinsekai a row of fronts with feet on row 37 either side of the tower (kushikatsu, shogi,
   gacha, gyoza on columns 4-18; arcade, gacha, shooting gallery, standing bar, ramen on 32-47) over the
-  lantern-lit plaza (rows 38-43). The fronts' doors are sealed but for five that open into shop floors
-  (#398, #472, #474, `generate_houses.py --shops Osaka`, see Shop floors): the okonomiyaki front (19,16) into
+  lantern-lit plaza (rows 38-43). The fronts' doors are sealed but for seven that open into shop floors
+  (#398, #472, #473, #474, `generate_houses.py --shops Osaka`, see Shop floors): the okonomiyaki front (19,16) into
   `ShopOsaka1`, the crab house (30,16) into `ShopOsaka2`, and in Shinsekai the kushikatsu counter (6,37), the
-  shooting gallery (39,37), the tachinomi (41,37) and the dragon ramen shop (45,37) into `ShopOsaka3..6`; sign
-  tower A, the shogi parlour, the gyoza izakaya and the arcade stay shut. No takoyaki stand (the wheel's box can spare no cell), and the
+  shogi parlour (10,37), the shooting gallery (39,37), the tachinomi (41,37) and the dragon ramen shop (45,37) into
+  `ShopOsaka3..7`; sign tower A, the gyoza izakaya and the arcade stay shut. No takoyaki stand (the wheel's box can spare no cell), and the
   sprinter billboard, sign tower B and the wheel mall are drawn but not placed. Two districts, split at rows
   28/29 where the paving changes: `dotonbori` (2,9)-(47,28), its label stand (31,18), and `shinsekai`
   (2,29)-(47,44), stand (20,40); the boat pier's label stands at (14,18) and the gate's at (20,29), in
@@ -662,7 +662,7 @@ design may shift it by blockout, but not change what it is or which side of what
      houses; #397 the fronts, the gate, Tsutenkaku, the labels, the districts and the two re-homed posts;
      #398 the shop floors `ShopOsaka1..4` behind four of the fronts; #474 the shooting gallery's door and its
      range; #472 the okonomiyaki house's (rooms numbered in door order, so it is `ShopOsaka1` and the rest moved up:
-     `ShopOsaka1..6`).
+     `ShopOsaka1..6`); #473 the shogi parlour's (`ShopOsaka4`, the three after it moved up: `ShopOsaka1..7`).
 
   Each ticket: its generator, `config.json` (`rooms.<Room>`, its `districts`), its `LANDMARKS` rows,
   `tiled/<Room>.tmj`, its tests in `kansai.test.js` (for Osaka, the files Stage E lists),
@@ -1249,13 +1249,14 @@ alley's shoyu counter (`Ramen · Asahikawa`, list `ramenya`) is `ShopAsahikawa4`
 **And to Karuizawa** (issue #261): Kyu-Karuizawa Ginza's bakery (`Bakery · Karuizawa`, list `bakery`), jam
 shop (`Souvenirs · Karuizawa`, list `souvenirs`) and cocktail lounge (`Lounge · Karuizawa`, list `lounge`)
 are `ShopKaruizawa1..3` (see Karuizawa).
-**And to Osaka** (#398, #472, #474): the okonomiyaki front on the north bank (`Okonomiyaki · Osaka`, list
+**And to Osaka** (#398, #472, #473, #474): the okonomiyaki front on the north bank (`Okonomiyaki · Osaka`, list
 `okonomiyaki`, the OKONOMIYAKI floor) is `ShopOsaka1`, the crab house on the boardwalk (`Crab house · Osaka`, list
 `crab`, the CRAB floor) is `ShopOsaka2`, and Shinsekai's kushikatsu counter (`Kushikatsu · Osaka`, list
-`kushikatsu`), shooting gallery (`Shooting gallery · Osaka`, list `shateki`, the GALLERY floor), tachinomi
-(`Stand bar · Osaka`, list `standbar`) and dragon ramen shop (`Ramen · Osaka`, list
-`ramenya`, the RAMEN floor) are `ShopOsaka3..6`. (Rooms are numbered in door order, so opening the okonomiyaki
-front, whose door sorts first, moved the others up one.) The ramen shop sells `ramenya`, not `ramen`: that is Susukino's stall list, and a ramen room
+`kushikatsu`), shogi parlour (`Shogi parlour · Osaka`, list `shogi`, the SHOGI floor), shooting gallery
+(`Shooting gallery · Osaka`, list `shateki`, the GALLERY floor), tachinomi (`Stand bar · Osaka`, list `standbar`)
+and dragon ramen shop (`Ramen · Osaka`, list `ramenya`, the RAMEN floor) are `ShopOsaka3..7`. (Rooms are numbered
+in door order, so opening the okonomiyaki front, whose door sorts first, moved the others up one, and opening the
+shogi parlour moved the three after it up one.) The ramen shop sells `ramenya`, not `ramen`: that is Susukino's stall list, and a ramen room
 sits you at its bar (as Asahikawa's).
 
 - **A few layouts**. `SHOP`, for most: a white back wall with two posters, two shelves either side against it, seven
@@ -1271,7 +1272,8 @@ sits you at its bar (as Asahikawa's).
   cell), `back` (the wall tile: the wall is as many rows deep as the tile is tall, and a wall of two rows or more is
   inside the boundary, as the karaoke bar's, so a phone shows it whole) and `kit` (a layout character -> (sprite,
   cells wide[, rows tall]): on `wall` hung on the wall, on `floor` a prop, or with rows a tall piece standing on
-  this, its foot cell, drawn over the rows above; a lower-case letter only shows the cells a wide piece covers).
+  this, its foot cell, drawn over the rows above; a lower-case letter only shows the cells a wide piece covers);
+  and `flat` (issue #473: a layout character -> a sprite laid on Over Floor and walked over, a cushion).
   `_` on `floor` is closed floor: a collider and nothing placed (#441). `OMIYAGE`, Tanukikoji's
   souvenir shop: `home-wood-floor` boards, the `omiyage-in-wall` plaster-and-timber wall, the `北海道みやげ` sign
   over the open middle, a rack of boxed sweets in each back corner, the counter left of centre, crates and gift
@@ -1292,7 +1294,13 @@ sits you at its bar (as Asahikawa's).
   shooting gallery (issue #474): `home-wood-floor` boards under a one-row `shateki-in-wall` of mint boards hung with a
   shelf of prizes, three paper targets and a rifle rack; two rows of lane; a six-cell counter (`shateki-in-counter`,
   the till) across the room, open at the keeper's east end; a crate of spare prizes in each front corner. Its six
-  `shateki-in-*` sprites are in the house look; the targets, prizes, rack and crates each say a line. The twelve sprites (`omiyage-in-*`, `drugstore-in-*`) are
+  `shateki-in-*` sprites are in the house look; the targets, prizes, rack and crates each say a line. `SHOGI`,
+  Shinsekai's shogi parlour (issue #473): a home's green tatami under a one-row `shogi-in-wall` of sand plaster
+  between timber posts, hung with the club's name tags and a framed `王将`; the keeper's desk (`shogi-in-desk`, the
+  till) and a shelf of folding boards in the back corners; three low boards on their legs (`shogi-in-board-a` /
+  `-b`, two games) in the middle row with a `home-zabuton` cushion either side of each (`flat`: seats by the home
+  cushion's rule in `Seats.js`, sat on where you stop); a strip of `home-wood-floor` boards inside the door. Its
+  seven `shogi-in-*` sprites are in the house look; the boards, name tags, frame and shelf each say a line. The twelve sprites (`omiyage-in-*`, `drugstore-in-*`) are
   `tools/generate_house_art.py`'s, in the house look; their counters open the list, and the sign, racks, boxes,
   shelves and baskets say a line (`Interactions.js`).
 - **A room of its own** (`SHOP_BUILDERS`: layout key -> builder, used instead of `build_shop`; the karaoke bar's
@@ -1310,7 +1318,7 @@ sits you at its bar (as Asahikawa's).
   `Crab shop · Sapporo`, `Drugstore · Sapporo`, `Karaoke bar · Sapporo` (numbered only where a town has several
   of one type).
 - **It sells**: the room is `interior`, `shopEnabled: false` (not a store: no stamp, no Konbini Pilgrim, the
-  shelves are only to look at) and `shopMenu: souvenirs | omiyage | crab | drugstore | bar | standbar | bakery | ramenya | lounge | kushikatsu | shateki`, so a bump on the counter opens that
+  shelves are only to look at) and `shopMenu: souvenirs | omiyage | crab | drugstore | bar | standbar | bakery | ramenya | lounge | kushikatsu | shateki | shogi`, so a bump on the counter opens that
   row of `Shop.VENUES` - a short list, mostly off the existing catalogue; `crab` sells four seafood foods of its own (issue #370); `omiyage` (Tanukikoji's souvenir
   shop, issue #371) sells three Hokkaido sweets of its own and the drugstore adds Ukon Tonic (see Shop). The room's `shop` marker is
   `{host, door, type}`.
