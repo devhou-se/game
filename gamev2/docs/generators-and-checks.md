@@ -15,7 +15,9 @@ re-seeded), and runs the art / prefab tools (`make_prefabs`, `generate_hokkaido`
 `extract_*.py` scripts, `extract_station` among them) and fails if `assets/sprites`, `assets/ads`, `assets/map`, `tiled/prefabs` or `config.json` would
 change (issues #186, #193). Last it runs `make_worldmap.py --pil` and fails if `assets/map/world-map.png` or
 `world-map.json` would change (issue #270, see "The world map"). Run it after any edit to a
-generated room, a map or a generator. The room and map checks take a few seconds and need no Pillow; the
+generated room, a map or a generator. One entry, `shopfronts`, runs no tool: it reads the committed
+`config.json` against `tools/shopfronts.py` and fails on a shut shopfront door that table does not account
+for (issue #453, see "Shopfronts" below). The room and map checks take a few seconds and need no Pillow; the
 art tools are listed as `skip` without it, so use `/Library/Developer/CommandLineTools/usr/bin/python3
 tools/check_generators.py` to cover them (ten seconds). None needs a system font: `generate_ads` (#279) and
 `extract_city`'s Dan Takote sign (#346) set their text in the game's own PixelMplus12, so they are checked wherever
@@ -65,6 +67,47 @@ line means a room was deleted by hand.
 `tools/districts.py` is one of the generators checked: it writes config `districts` (the named areas of every
 town, `landmarks-and-towns.md` "Districts") from its own `DISTRICTS` list and each landmark's standing cell,
 so a map change that moves a landmark across a district's edge shows as `DRIFT districts.py`: re-run it.
+
+## Shopfronts: an interior or a reason (`shopfronts.py`)
+
+Every shopfront door in a town either opens into an interior or is shut on purpose, and **`tools/shopfronts.py`
+`FRONTS`** is the one table that says which (issue #453): sprite family -> `dict(interior='<layout key>')` or
+`dict(shut='<reason>')`. `generate_houses.py --shops` reads it: a shop floor's layout is
+`SHOP_LAYOUTS[<key>]`, or the builder `SHOP_BUILDERS[<key>]` for a room of its own, so a front with no row, or
+one declared shut, is never given a floor by accident.
+
+**What a front is** is found from the art, not from the table, so an undeclared one is caught: the door sprite
+of every prefab with a `kind=door` point (its lowest sprite on `Collidables` / `Over Floor`) and every row of
+`roomgen.SHOP_DOORS`, less the door sprites of every other `roomgen.OWNED_DOORS` kind. Houses and towers are
+not fronts (`generate_houses.py` reports those by its own rules), nor are shrines, the pub, CoCo, MOS and the
+other buildings a generator of their own opens. A front is shut when no transporter stands on its door. A front
+with no door drawn (Osaka's gacha machines and shooting gallery), or placed with neither a prefab door nor a
+`SHOP_DOORS` row, cannot be seen: it is listed by hand.
+
+`python3 tools/check_generators.py shopfronts` (instant; also part of the full run) prints `SHUT` and fails for:
+
+1. a shut front with no row;
+2. a shut front whose row declares an `interior` (its shop floor was never built: `generate_houses.py --shops <Town>`);
+3. an open front whose row says `shut` (a stale reason);
+4. a row whose family is no sprite in `tilePalette` (a typo);
+5. a row that is not exactly one non-empty `interior` / `shut` string, an `interior` row with no `SHOP_DOORS`
+   row, or a `SHOP_DOORS` row with no `interior` row.
+
+An open front with no row passes (a konbini, a station front). `python3 tools/shopfronts.py` lists every front
+standing in the world, open or shut and why, then the rows that stand nowhere, then the same problems. Tests:
+`tools/tests/shopfronts.test.js`.
+
+**Adding a building:**
+
+1. A front that opens into a shop floor: its `roomgen.SHOP_DOORS` and `SHOP_TYPES` rows, a layout in
+   `SHOP_LAYOUTS` (or a builder in `SHOP_BUILDERS`) under a new key, and `FRONTS[family] = dict(interior='<key>')`.
+   Never `generic`: that is the plain `SHOP` floor of the eight fronts that have it today, and the test holds the
+   list (#448).
+2. A front that stays shut: `dict(shut='<reason>')`. A lasting reason says what the building is (`LANDMARK`, a
+   sign tower, no door drawn); one waiting for its interior starts `no interior yet` and names the issue.
+3. A building opened by a generator of its own (an `OWNED_DOORS` row) or by its town (a konbini, a station
+   front): no row.
+4. When a shut front is opened, its `shut` row is replaced in the same change (failure 3 otherwise).
 
 ## check_distinct.py: is each city still its own?
 

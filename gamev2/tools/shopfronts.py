@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""shopfronts.py — every shopfront door has a declared interior, or a declared
+reason it stays shut (issue #453).
+
+A FRONT is a sprite in a town that carries a door and belongs to no other kind
+of interior: the door sprite of a prefab (its lowest sprite on a door layer,
+under a `kind=door` point of tiled/prefabs/*.tmj) or a row of
+roomgen.SHOP_DOORS, less the sprites of every other roomgen.OWNED_DOORS row
+(houses and towers, which generate_houses.py reports on by its own rules;
+shrines, the pub, CoCo and the rest, which their generator opens). A front is
+shut when no transporter stands on any of its door cells.
+
+FRONTS below is the one table: sprite family -> one of
+  dict(interior='<layout key>')   the shop floor generate_houses.py --shops
+                                  builds behind it: a key of SHOP_LAYOUTS, or
+                                  of SHOP_BUILDERS for a room of its own.
+                                  `generic` is the plain SHOP floor, for the
+                                  fronts that have it today only (#448)
+  dict(shut='<reason>')           why its door stays solid: what the building
+                                  is (LANDMARK, a sign tower, no door drawn),
+                                  or `no interior yet` and the issue that
+                                  gives it one
+An open front with no row is fine (a konbini, a station front: its own
+generator or town opens it). A front with no door drawn, or placed without a
+prefab door and without a SHOP_DOORS row, cannot be seen here: give it a row
+by hand.
+
+The audit fails on: a shut front with no row; a shut front whose row declares
+an interior; an open front whose row says shut; a row naming no sprite; a row
+that is not exactly one non-empty `interior` / `shut`, an `interior` row with
+no SHOP_DOORS row, or a SHOP_DOORS row with no `interior` row.
+docs/generators-and-checks.md "Shopfronts" says how to add a building.
+
+Run from gamev2/:
+    python3 tools/shopfronts.py              # every front standing in the world, and the problems; writes nothing
+    python3 tools/shopfronts.py --help       # this text
+    python3 tools/check_generators.py shopfronts   # the same audit, as one of the checks
+Exit 0 when there is no problem, 1 otherwise.
+"""
+import json
+import os
+import sys
+
+import prefab as _prefab
+import roomgen as rg
+
+LANDMARK = 'a landmark: looked at, not entered (the owner rule, docs/working-on-issues.md)'
+
+FRONTS = {
+    # Sapporo: Tanukikoji's three, Susukino's karaoke bar, the two landmarks
+    'tanukikoji-shop-souvenir': dict(interior='omiyage'),
+    'tanukikoji-shop-crab': dict(interior='crab'),
+    'tanukikoji-shop-drug': dict(interior='drugstore'),
+    'susukino-karaoke': dict(interior='bar'),
+    'sapporo-akarenga': dict(shut=LANDMARK),
+    'sapporo-clock-tower': dict(shut=LANDMARK),
+    # Asahikawa: Heiwa-dori and the ramen alley
+    'heiwa-shop-sake': dict(interior='generic'),
+    'heiwa-shop-bakery': dict(interior='generic'),
+    'heiwa-shop-woodcraft': dict(interior='generic'),
+    'heiwa-shop-books': dict(shut='no interior yet: nothing in the catalogue is a book (#458)'),
+    'ramen-shoyu-front': dict(interior='ramenya'),
+    'ramen-narrow-front': dict(shut='no interior yet: one ramen counter is open on the alley, the shoyu one (#458)'),
+    'ramen-miso-front': dict(shut='no interior yet: one ramen counter is open on the alley, the shoyu one (#458)'),
+    # Sendai
+    'sendai-zuihoden': dict(shut=LANDMARK),
+    # Karuizawa: Kyu-Karuizawa Ginza
+    'karuizawa-shop-bakery': dict(interior='generic'),
+    'karuizawa-shop-jam': dict(interior='generic'),
+    'karuizawa-shop-lounge': dict(interior='generic'),
+    # Kanazawa
+    'kanazawa-chaya-a': dict(shut='no interior yet (#458)'),
+    'kanazawa-chaya-b': dict(shut='no interior yet (#458)'),
+    'kanazawa-whisky-bar': dict(shut='no interior yet (#458)'),
+    # Toyama
+    'toyama-ramen': dict(shut='no interior yet (#458)'),
+    'toyama-glass-museum': dict(shut=LANDMARK),
+    'toyama-port-tower': dict(shut=LANDMARK),
+    # Shirakawa-go
+    'shirakawa-gassho': dict(shut=LANDMARK),
+    # Osaka
+    'osaka-crab-restaurant': dict(interior='crab'),
+    'osaka-dragon-ramen': dict(interior='ramenya'),
+    'osaka-oni-kushikatsu': dict(interior='generic'),
+    'osaka-tachinomi': dict(interior='generic'),
+    'osaka-shogi-parlour': dict(shut='no interior yet (#455)'),
+    'osaka-gyoza-izakaya': dict(shut='no interior yet (#455)'),
+    'osaka-retro-arcade': dict(shut='no interior yet (#455)'),
+    'osaka-okonomiyaki-front': dict(shut='no interior yet (#456)'),
+    'osaka-gacha-row': dict(shut='no door drawn: capsule machines on the street (#456)'),
+    'osaka-gacha-single': dict(shut='no door drawn: capsule machines on the street (#456)'),
+    'osaka-shooting-gallery': dict(shut='no door drawn (#456)'),
+    'osaka-sign-tower-a': dict(shut='a sign tower, not a shop (drawn, not placed)'),
+}
+
+# the door sprites of every other kind of interior: their own generator opens them, or says why not
+OTHER_KINDS = {key for prefix, (_, sprites) in rg.OWNED_DOORS.items() if prefix != rg.SHOP_PREFIX for key in sprites}
+
+
+def interior(family):
+    """The layout key `family`'s row declares; an AssertionError naming it when it
+    has no row or is declared shut (generate_houses.py stops instead of guessing)."""
+    row = FRONTS.get(family)
+    assert row is not None, f'{family} has no row in tools/shopfronts.py FRONTS'
+    assert 'interior' in row, f"{family} is declared shut in tools/shopfronts.py: {row.get('shut')}"
+    return row['interior']
+
+
+def door_sprites():
+    """{sprite key: [(dx, dy), ...]}: every sprite that carries a door, and its door
+    cells relative to the sprite's top-left cell. From each committed prefab with a
+    `kind=door` point (its lowest sprite on a door layer), then roomgen.SHOP_DOORS."""
+    found = {}
+
+    def add(key, cells, where):
+        cells = sorted(cells)
+        assert found.setdefault(key, cells) == cells, f'{where}: {key} has doors {cells}, elsewhere {found[key]}'
+
+    for f in sorted(os.listdir(_prefab.PREFAB_DIR)):
+        if not f.endswith('.tmj'):
+            continue
+        pf = _prefab.load_prefab(f[:-4])
+        on_door_layer = [s for s in pf['sprites'] if s[0] in rg.DOOR_LAYERS]
+        if not pf['doors'] or not on_door_layer:
+            continue
+        _, sx, sy, key = max(on_door_layer, key=lambda s: s[2])
+        add(key, [(x - sx, y - sy) for x, y in pf['doors']], f'tiled/prefabs/{f}')
+    for key, cells in rg.SHOP_DOORS.items():
+        add(key, [tuple(c) for c in cells], 'roomgen.SHOP_DOORS')
+    return found
+
+
+def survey(cfg, doors):
+    """Every front standing in a room of `cfg`, in room order then (y, x):
+    [dict(room, family, origin, doors, leads)], `leads` the rooms the
+    transporters on its door cells lead into."""
+    pal = cfg['tilePalette']
+    fronts = {k: v for k, v in doors.items() if k not in OTHER_KINDS}
+    out = []
+    for name, room in cfg['rooms'].items():
+        found = []
+        for layer in room.get('layers', []):
+            if layer['name'] not in rg.DOOR_LAYERS:
+                continue
+            for xy, idx in layer.get('tiles', {}).items():
+                key = pal[idx] if isinstance(idx, int) and 0 <= idx < len(pal) else None
+                if key in fronts:
+                    x, y = map(int, xy.split(','))
+                    found.append((y, x, key))
+        to = {(t['gridX'], t['gridY']): t['targetRoom'] for t in room.get('transporters', [])}
+        for y, x, key in sorted(found):
+            cells = [(x + dx, y + dy) for dx, dy in fronts[key]]
+            out.append(dict(room=name, family=key.rsplit('_', 2)[0], origin=(x, y), doors=cells,
+                            leads=[to[c] for c in cells if c in to]))
+    return out
+
+
+def problems(cfg, doors, fronts=None):
+    """A line for each front of `cfg` the table `fronts` (FRONTS) does not account
+    for, and for each row that names no sprite. Reads no file."""
+    fronts = FRONTS if fronts is None else fronts
+    out = []
+    for f in survey(cfg, doors):
+        row = fronts.get(f['family'], {})
+        at = f"{f['room']}: {f['family']} at {f['origin']}, door {f['doors'][0]}"
+        if not f['leads'] and not row:
+            out.append(f'{at} is shut and has no row: give it an interior or say why it stays shut in tools/shopfronts.py')
+        elif not f['leads'] and 'interior' in row:
+            out.append(f"{at} is shut but declares the interior {row['interior']!r}: "
+                       f"run generate_houses.py --shops {f['room']}")
+        elif f['leads'] and 'shut' in row:
+            out.append(f"{at} is declared shut but it leads into {f['leads'][0]}: change its row")
+    pal = set(cfg['tilePalette'])
+    out += [f'{family}: no sprite {family}_0_0 in the tilePalette (a typo?)'
+            for family in fronts if f'{family}_0_0' not in pal]
+    return out
+
+
+def table_problems(fronts=None):
+    """A line for each row of `fronts` (FRONTS) of the wrong shape, and for each
+    front opened into a shop floor (roomgen.SHOP_DOORS) that is not declared one."""
+    fronts = FRONTS if fronts is None else fronts
+    out = []
+    for family, row in fronts.items():
+        if not (isinstance(row, dict) and len(row) == 1 and set(row) <= {'interior', 'shut'}
+                and isinstance(next(iter(row.values())), str) and next(iter(row.values())).strip()):
+            out.append(f'{family}: a row is exactly one non-empty interior=... or shut=..., not {row!r}')
+    shops = {k.rsplit('_', 2)[0] for k in rg.SHOP_DOORS}
+    declared = {family for family, row in fronts.items() if isinstance(row, dict) and 'interior' in row}
+    out += [f'{family}: declares an interior but has no roomgen.SHOP_DOORS row' for family in sorted(declared - shops)]
+    out += [f'{family}: has a roomgen.SHOP_DOORS row but no interior row' for family in sorted(shops - declared)]
+    return out
+
+
+def audit(root='.'):
+    """Every problem of FRONTS against the committed world under `root` (a gamev2 directory)."""
+    cfg = json.load(open(os.path.join(root, 'config.json')))
+    return table_problems() + problems(cfg, door_sprites())
+
+
+def main(argv):
+    rg.cli(__doc__, argv)
+    if argv:
+        print(f"unexpected argument(s) {' '.join(argv)}; see --help", file=sys.stderr)
+        return 2
+    cfg = json.load(open('config.json'))
+    doors = door_sprites()
+    standing = survey(cfg, doors)
+    for f in standing:
+        row = FRONTS.get(f['family'], {})
+        state = (f"open -> {f['leads'][0]} ({row.get('interior', '-')})" if f['leads'] else
+                 f"shut: {row.get('shut', '(no row)')}")
+        print(f"{f['room']:<14} {f['family']:<26} door {f['doors'][0]}  {state}")
+    stands = {f['family'] for f in standing}
+    has_door = {k.rsplit('_', 2)[0] for k in doors}
+    for family, row in FRONTS.items():
+        if family not in stands:
+            why = 'no door drawn' if family not in has_door else 'stands nowhere'
+            print(f"{'-':<14} {family:<26} {why}  {row.get('shut') or row.get('interior')}")
+    found = table_problems() + problems(cfg, doors)
+    for line in found:
+        print(f'PROBLEM {line}')
+    print(f"{sum(bool(f['leads']) for f in standing)} front(s) open, {sum(not f['leads'] for f in standing)} shut, "
+          f'{len(found)} problem(s)')
+    return 1 if found else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

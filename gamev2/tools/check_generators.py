@@ -38,6 +38,12 @@ a pixel off), and that is drift like any other: the summary names the Pillow
 that ran, and docs/generators-and-checks.md the versions known to rebuild
 the committed art.
 
+One entry is read, not run: `shopfronts` holds the committed world to
+tools/shopfronts.py (issue #453), the table that gives every shopfront door
+an interior or a reason it stays shut, and fails on a shut front door the
+table does not account for (docs/generators-and-checks.md, "Shopfronts").
+`check_generators.py shopfronts` runs only that, and copies nothing.
+
 Run from gamev2/:  python3 tools/check_generators.py [generator ...]
                    python3 tools/check_generators.py generate_osaka config_to_tiled
 
@@ -55,6 +61,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+
+import shopfronts
 
 # Every tool that builds rooms into config.json. Each must be a no-op here on
 # its own: a town generator runs its own fence / track passes (Builder.finish)
@@ -127,7 +135,10 @@ ART_TOOLS += [WORLDMAP]
 # what a tool is run with. --pil: the map as play.js draws it on any machine, the one that is committed;
 # without it the tool uses Tiled's tmxrasterizer where the app is installed, and that is another picture
 ARGS = {WORLDMAP: ['--pil']}
-CHECKS = GENERATORS + [TILED] + ART_TOOLS
+# not a tool that is run: the committed world read against tools/shopfronts.py, every shut front door
+# accounted for (issue #453)
+SHOPFRONTS = 'shopfronts'
+CHECKS = GENERATORS + [TILED, SHOPFRONTS] + ART_TOOLS
 # what a tool reads and may write, relative to gamev2/ — copied to the scratch
 # project once (plus config.json), compared and put back after every run
 OUTPUTS = ['tiled', 'assets/sprites', 'assets/ads', 'assets/map']
@@ -272,8 +283,15 @@ def describe(before, after, limit=8):
 def check(names, root='.'):
     """Run each generator in a scratch copy of `root` (a gamev2 directory).
     Returns {generator: [difference, ...]} for the ones that are not a no-op."""
-    committed = open(os.path.join(root, 'config.json')).read()
     failures = {}
+    if SHOPFRONTS in names:
+        found = shopfronts.audit(root)
+        if found:
+            failures[SHOPFRONTS] = found
+        names = [n for n in names if n != SHOPFRONTS]
+        if not names:
+            return failures
+    committed = open(os.path.join(root, 'config.json')).read()
     with tempfile.TemporaryDirectory(prefix='check_generators_') as top:
         # the scratch project sits one level down so that ../art-source (the
         # sheets the extract_* tools cut sprites from) resolves beside it
@@ -333,6 +351,11 @@ def main(argv):
     for name in names:
         if name in skipped:
             print(f'skip  {name}.py {skipped[name]} - NOT checked')
+        elif name == SHOPFRONTS:
+            print('ok    shopfronts.py accounts for every shut front door' if name not in failures else
+                  'SHUT  shopfronts.py does not account for a front door:')
+            for line in failures.get(name, []):
+                print(f'        {line}')
         elif name not in failures:
             print(f'ok    {name}.py reproduces {what(name)}')
         else:
@@ -341,7 +364,10 @@ def main(argv):
                   f'DRIFT {name}.py would change {what(name)}:')
             for line in failures[name]:
                 print(f'        {line}')
-    if failures:
+    if SHOPFRONTS in failures:
+        print('\nGive the front its row in tools/shopfronts.py FRONTS: its interior, or why it stays shut.\n'
+              'See docs/generators-and-checks.md, "Shopfronts".')
+    if any(n != SHOPFRONTS for n in failures):
         print('\nA generator no longer rebuilds the committed world. Fold the difference into the\n'
               'generator (or have it keep what it does not own) - do not re-run it over the room.\n'
               'For a Tiled map: python3 tools/config_to_tiled.py <Room> after the config edit.')

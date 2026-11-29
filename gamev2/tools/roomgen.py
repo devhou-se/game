@@ -67,9 +67,8 @@ SHRINE_PREFIX = 'Shrine'    # rooms.Shrine<Town><n>, the worship halls generate_
 # Susukino's karaoke bar (stage 4), Asahikawa's (stage B): three of Heiwa-dori's
 # shops and one ramen front, and Kyu-Karuizawa Ginza's bakery, jam shop and lounge
 # (issue #261), and Osaka's crab house, kushikatsu counter, stand bar and dragon
-# ramen shop (issue #398). A front with no row here keeps a solid door cell
-# (the bookshop, the other two ramen shops: one of a kind is opened per street;
-# Osaka's okonomiyaki, sign tower, shogi parlour, gyoza izakaya and arcade).
+# ramen shop (issue #398). A front with no row here keeps a solid door cell, and
+# tools/shopfronts.py (FRONTS) says why; every row here has an `interior` row there.
 SHOP_DOORS = {'tanukikoji-shop-souvenir_0_0': [(1, 3)], 'tanukikoji-shop-crab_0_0': [(1, 3)],
               'tanukikoji-shop-drug_0_0': [(1, 3)], 'susukino-karaoke_0_0': [(1, 4)],
               'heiwa-shop-sake_0_0': [(1, 3)], 'heiwa-shop-bakery_0_0': [(1, 3)],

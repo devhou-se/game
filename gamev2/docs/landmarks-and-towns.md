@@ -1227,7 +1227,7 @@ sits you at its counter (as Asahikawa's).
 
 - **A few layouts**. `SHOP`, for most: a white back wall with two posters, two shelves either side against it, seven
   by five cells of floor, a counter with a till, a plant in each front corner, the mat below the middle. `RAMEN`,
-  for a list in `SHOP_LAYOUTS` (`ramenya`, issue #367): shelves wall to wall, a counter the width of the room (three
+  for a front whose `tools/shopfronts.py` `FRONTS` row says `ramenya` (issue #367): shelves wall to wall, a counter the width of the room (three
   lengths of `office-counter2`, the till on the last, closed by a plant) and a row of six `izakaya-stool` seats in
   front of it, so the counter is only reached from a stool (`check_interior` and `play.js lint` allow that). All of
   it is the konbini's furniture (`office-*`), the Izakaya's stools and the lobby's mat. A `SHOP_LAYOUTS` row may
@@ -1246,7 +1246,8 @@ sits you at its counter (as Asahikawa's).
   look too. The twelve sprites (`omiyage-in-*`, `drugstore-in-*`) are
   `tools/generate_house_art.py`'s, in the house look; their counters open the list, and the sign, racks, boxes,
   shelves and baskets say a line (`Interactions.js`).
-- **A room of its own** (`SHOP_BUILDERS`: sprite family -> builder, used instead of `build_shop`). Susukino's
+- **A room of its own** (`SHOP_BUILDERS`: layout key -> builder, used instead of `build_shop`; the karaoke bar's
+  key is `bar`). Susukino's
   karaoke bar (`susukino-karaoke`, issue #372) is `BAR`, built by `build_bar`: a dark bar with a two-row back wall
   (a wall of bottles, padded wall, a karaoke screen), a bar with the beer tap, drinks and the till, a stool, a
   microphone stand, a speaker, a low table and a sofa seen from behind, on a carpet chequer. It keeps the shop
@@ -1254,7 +1255,8 @@ sits you at its counter (as Asahikawa's).
   `karaoke-in-*` art is drawn by `generate_house_art.py` in the house look (sheet colours, ink outline, no lit
   yellow). The bar is the till (the `venue` rule of `Interactions.js`); the screen and the microphone each say a
   line; the stool and the sofa are seats (`Seats.js`), and up from the stool opens the list. A further shopfront
-  gets a room of its own the same way: a layout, a builder and a row in `SHOP_BUILDERS`.
+  gets a room of its own the same way: a layout, a builder, a row in `SHOP_BUILDERS` and the
+  front's `FRONTS` row naming its key.
 - **Named by what the front sells** (`SHOP_TYPES`: sprite family -> label, list, shelves): `Souvenirs · Sapporo`,
   `Crab shop · Sapporo`, `Drugstore · Sapporo`, `Karaoke bar · Sapporo` (numbered only where a town has several
   of one type).
@@ -1263,8 +1265,9 @@ sits you at its counter (as Asahikawa's).
   row of `Shop.VENUES` - a short list, mostly off the existing catalogue; `crab` sells four seafood foods of its own (issue #370); `omiyage` (Tanukikoji's souvenir
   shop, issue #371) sells three Hokkaido sweets of its own and the drugstore adds Ukon Tonic (see Shop). The room's `shop` marker is
   `{host, door, type}`.
-- A new shopfront elsewhere is a row in `roomgen.SHOP_DOORS` and one in `SHOP_TYPES` (and a `Shop.VENUES` row
-  if it sells something else).
+- A new shopfront elsewhere is a row in `roomgen.SHOP_DOORS`, one in `SHOP_TYPES` and one in `tools/shopfronts.py`
+  `FRONTS` naming its layout key (and a `Shop.VENUES` row if it sells something else); a front that stays shut
+  gets a `FRONTS` row saying why. See `generators-and-checks.md`, "Shopfronts".
 
 ### Tower lobbies: a door into every high-rise (issue #216)
 

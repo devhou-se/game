@@ -85,6 +85,8 @@ shop's own seafood). It is not
 a store: `shopEnabled: false`, so no stamp, and the shelves are only to look at.
 One shopfront has a room of its own instead (SHOP_BUILDERS): Susukino's karaoke bar is BAR (issue #372), a dark
 bar on the same floor and door, its `karaoke-in-*` art drawn by generate_house_art.py.
+Which layout a front gets is its row in tools/shopfronts.py (FRONTS, issue #453), which also says why
+every other front stays shut; SHOP_LAYOUTS and SHOP_BUILDERS are keyed by that row's layout key.
 
 Art: tools/extract_house_interior.py (floorboards, a house plant) and
 tools/generate_house_art.py (everything else, the lobby's too). Run both first.
@@ -106,6 +108,7 @@ import sys
 
 import interiors
 import roomgen as rg
+import shopfronts
 from interiors import Interior
 
 SHOP_SIGNS = ('ramen-banner_0_0',)      # a house with one of these at its front is a shop
@@ -253,7 +256,9 @@ CRAB = dict(wall='wwNnnww',
             door=3, ground=lambda c, r: 'crabshop-floor_0_0', back='crabshop-wall_0_0',
             kit={'N': ('crabshop-noren_0_0', 3), 'V': ('crabshop-tank_0_0', 2), 'K': ('crabshop-counter_0_0', 2),
                  'I': ('crabshop-ice_0_0', 2), 'X': ('crabshop-crates_0_0', 1)})
-SHOP_LAYOUTS = {'ramenya': RAMEN, 'omiyage': OMIYAGE, 'drugstore': DRUGSTORE, 'crab': CRAB}   # Shop.VENUES id -> layout; every other shop floor is SHOP
+# a layout key (the `interior` of the front's row in tools/shopfronts.py FRONTS) -> its layout. `generic` is
+# today's eight fronts on the plain SHOP floor only, never a new front (#448)
+SHOP_LAYOUTS = {'generic': SHOP, 'ramenya': RAMEN, 'omiyage': OMIYAGE, 'drugstore': DRUGSTORE, 'crab': CRAB}
 # what a shopfront sells: the sprite family -> (room label, Shop.VENUES id, its shelves)
 SHOP_TYPES = {
     'tanukikoji-shop-souvenir': ('Souvenirs', 'omiyage', 'office-shelf-snacks_0_0'),    # its layout has no S
@@ -407,9 +412,10 @@ def build_lobby(name, host, front):
 
 
 def build_shop(name, host, front, family):
-    """(room, arrival cell) for the shop floor behind a shopfront of `family`: its venue's layout (SHOP_LAYOUTS), else SHOP."""
+    """(room, arrival cell) for the shop floor behind a shopfront of `family`: the layout its row in
+    tools/shopfronts.py declares (SHOP_LAYOUTS)."""
     _, menu, shelf = SHOP_TYPES[family]
-    layout = SHOP_LAYOUTS.get(menu, SHOP)
+    layout = SHOP_LAYOUTS[shopfronts.interior(family)]
     it = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
     ground = layout.get('ground', lambda c, r: 'office-warm-autotile_center')
     kit = layout.get('kit', {})
@@ -471,8 +477,8 @@ def build_bar(name, host, front, family):
     return room, arrive
 
 
-# a shopfront with a room of its own: the sprite family -> what builds it instead of build_shop
-SHOP_BUILDERS = {'susukino-karaoke': build_bar}
+# a layout key with a room of its own (tools/shopfronts.py FRONTS) -> what builds it instead of build_shop
+SHOP_BUILDERS = {'bar': build_bar}
 
 
 def check_interior(name, it, flavour=FLAVOUR, wide=('home-kotatsu', 'home-irori')):
@@ -629,7 +635,7 @@ def apply(cfg, host, kind='house'):
             interior[marker] = {'host': host, 'door': list(h['door']), 'layout': h['layout']}
             said = f"the {h['layout']} room"
         elif kind == 'shop':
-            build = SHOP_BUILDERS.get(h['family'], build_shop)
+            build = SHOP_BUILDERS.get(shopfronts.interior(h['family']), build_shop)
             interior, arrive = build(h['name'], host, h['front'], h['family'])
             interior[marker] = {'host': host, 'door': list(h['door']), 'type': SHOP_TYPES[h['family']][1]}
             said = f"the {SHOP_TYPES[h['family']][1]} shop floor"
