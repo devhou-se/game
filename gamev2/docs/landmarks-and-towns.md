@@ -1343,6 +1343,13 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
   your title back, and a bump on a lift, once you hold the pass, opens a shift (without it, a line pointing
   at the desk). Both are rules in `Interactions.js`, group `career`; the directory is still a `flavour`
   line and says engineering is hiring. Every lobby has the job, and one built later has it without an edit.
+- **An office floor** (issue #463, not in any tower yet): `OFFICE` and `build_office(name, host, front, lift)`
+  in the same generator, on the lobby's eleven by six floor and panelling: two rows of desks
+  (`office-desk-computer`, the computer is the desk's own sprite) with an office chair, a seat facing up, on
+  the cell in front of every desk, and a palm in each back corner. A lift on the back wall at column `lift`
+  is the only way in and out: its two door cells, on the wall's lower row, are hidden exits down to `front`
+  in `host`, and you arrive on the floor below them; there is no mat. `generate_houses.py --office` builds one
+  in memory for the first tower with a lobby and prints it as JSON. Tests: `tools/tests/office-floor.test.js`.
 - **Art**: the eleven `lobby-*` sprites are drawn by `tools/generate_house_art.py`, in the same style.
 - **Lint**: a lobby is held to a home's two rules under the same names (`house-sealed-floor`,
   `flavour-no-front`; the desk and the lifts are furniture you bump as well, and are held to the second).

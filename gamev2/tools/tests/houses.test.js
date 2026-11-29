@@ -276,7 +276,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         for (const f of ['generate_shrines.py', 'generate_konbinis.py']) {
             assert.ok(tool(f).indexOf('rg.cli(__doc__, sys.argv[1:])') < tool(f).indexOf('rg.load_config()'), f);
         }
-        assert.ok(/def main\(argv\):\n    named = rg\.cli\(__doc__, argv, \('--variants', '--dry-run', '--lobbies', '--shops'\)\)[^\n]*\n    cfg = rg\.load_config\(\)/.test(tool('generate_houses.py')));
+        assert.ok(/def main\(argv\):\n    named = rg\.cli\(__doc__, argv, \('--variants', '--office', '--dry-run', '--lobbies', '--shops'\)\)[^\n]*\n    cfg = rg\.load_config\(\)/.test(tool('generate_houses.py')));
         assert.ok(/def main\(argv\):\n    hosts = rg\.cli\(__doc__, argv\) or ALL_HOSTS/.test(tool('generate_discount_stores.py')));
     });
 

@@ -59,6 +59,11 @@ reception desk, a sofa either side of a glass table, a palm in each corner,
 and the entrance mat below the middle of the floor. A bump on the directory
 or on a lift says one line. Nobody works there yet.
 
+AN OFFICE FLOOR (issue #463, build_office; not in any tower yet, `--office` builds
+one in memory): the lobby's floor and panelling, rows of desks with a computer
+on each and an office chair in front of every desk (a seat), two palms, and a
+lift on the back wall that is the only way in and out (OFFICE).
+
 A THIRD KIND, THE SHOP (issue #219, `--shops`): a shopfront in
 roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukino's
 karaoke bar, four in Asahikawa, Kyu-Karuizawa Ginza's three, Osaka's crab
@@ -99,6 +104,7 @@ Run from gamev2/:
     python3 tools/generate_houses.py                          # rebuild every town's houses, lobbies and shops that has them
     python3 tools/generate_houses.py --dry-run [--lobbies | --shops] <Town> ...   # say what would be built; write nothing
     python3 tools/generate_houses.py --variants               # every house layout as JSON, nothing written
+    python3 tools/generate_houses.py --office                 # one tower's office floor as JSON, nothing written
     python3 tools/generate_houses.py --help                   # this text; nothing is run (an unknown option is an error)
 Then:   python3 tools/config_to_tiled.py <each House / Lobby room + the towns>
         node tools/play.js lint <each House / Lobby room + the towns>
@@ -200,6 +206,22 @@ LOBBY_WALL = {'p': ('lobby-wall_0_0', 1), 'L': ('lobby-lift_0_0', 2), 'D': ('lob
 LOBBY_FURNITURE = {'P': ('lobby-plant_0_0', 1), 'R': ('lobby-desk_0_0', 3), 'S': ('lobby-sofa_0_0', 2),
                    'B': ('lobby-sofa-back_0_0', 2), 'T': ('lobby-table_0_0', 2)}
 LOBBY_FLAVOUR = ('lobby-directory', 'lobby-lift')
+
+# An office floor up a tower (issue #463), reached by its lift only: the lobby's size and kit, read the same way:
+#   wall:  p panelling (the lift is put on it at the column build_office is given)
+#   floor: . free   D a desk with its computer   c an office chair (a seat, src/utils/Seats.js) in front of the
+#          desk above it, facing it   P a palm
+# Every desk has its chair on the row below, and every chair a free cell beside or below it to get on from.
+OFFICE = dict(wall='ppppppppppp',
+              floor=['P.........P',
+                     '.DDD...DDD.',
+                     '.ccc...ccc.',
+                     '...........',
+                     '.DD.D.D.DD.',
+                     '.cc.c.c.cc.'],
+              lift=4)
+OFFICE_FURNITURE = {'D': ('office-desk-computer_0_0', 1), 'c': ('office-chair_0_0', 1), 'P': ('lobby-plant_0_0', 1)}
+OFFICE_WALL = {'p': ('lobby-wall_0_0', 1)}
 
 # The shop floor behind a shopfront (issue #219): a layout, on a floor SW x SH cells:
 #   wall:  w white wall   p a poster on it
@@ -415,6 +437,34 @@ def build_lobby(name, host, front):
     it.put('Over Floor', LOBBY['door'], LH, 'lobby-mat_0_0')
     room = it.room(name, shopEnabled=False)          # nothing in it sells
     check_interior(name, it, flavour=LOBBY_FLAVOUR, wide=('lobby-lift',))
+    return room, arrive
+
+
+def build_office(name, host, front, lift=OFFICE['lift']):
+    """(room, arrival cell) for an office floor, OFFICE, with its lift on the back wall at floor column `lift`
+    (its left cell). The lift is the only way in and out: each of its two cells on the wall's lower row leads
+    down to `front` in `host` (one cell for both, or a list of two), and you arrive on the floor below it."""
+    it = Interior(LW, LH, ox=LX, oy=LY, w=ROOM_W, h=ROOM_H)
+    it.floor(lambda c, r: f"lobby-floor_{'ab'[(c + r) % 2]}")
+    assert len(OFFICE['wall']) == LW and len(OFFICE['floor']) == LH, 'the office does not fit its floor'
+    assert 0 <= lift < LW - 1, f'{name}: no room on the wall for a lift at {lift}'
+    # the back wall, two rows of it, but where the lift stands: only its top row is solid, and its lower
+    # row, the lift's doors, is the way out
+    it.back_wall([(c, *OFFICE_WALL[ch]) for c, ch in enumerate(OFFICE['wall'])
+                  if ch in OFFICE_WALL and c not in (lift, lift + 1)], 2)
+    it.prop('lobby-lift_0_0', lift, -2, 2, 1)
+    for r, row in enumerate(OFFICE['floor']):
+        assert len(row) == LW, row
+        for c, ch in enumerate(row):
+            if ch in OFFICE_FURNITURE:
+                key, w = OFFICE_FURNITURE[ch]
+                it.prop(key, c, r, w)
+
+    # the way down: no mat, the lift's doors are the exit cells; you arrive on the floor in front of them
+    arrive, _ = it.doorway(lift, host, front, n=2, fy=-1, inward=1)
+    assert OFFICE['floor'][0][lift] == '.', f'{name}: a piece of furniture stands in front of the lift'
+    room = it.room(name, shopEnabled=False)          # nothing in it sells
+    check_interior(name, it, flavour=('lobby-lift',), wide=('lobby-lift',))
     return room, arrive
 
 
@@ -688,11 +738,24 @@ def variants():
     return out
 
 
+def office(cfg):
+    """An office floor for the first tower that has a lobby, its lift going down to the cell in front of
+    the lobby's first lift - built in memory for the tests and for a look at it (nothing is written;
+    the floors are not in any tower yet)."""
+    lobby = next(k for k, r in cfg['rooms'].items() if r.get('lobby'))
+    under = (LX + LOBBY['wall'].index('L'), LY)
+    room, arrive = build_office(interiors.named(cfg, 'Office', cfg['rooms'][lobby]['lobby']['host']), lobby, under)
+    return {'lobby': lobby, 'room': room, 'arrive': list(arrive), 'layout': OFFICE, 'size': [LW, LH], 'origin': [LX, LY]}
+
+
 def main(argv):
-    named = rg.cli(__doc__, argv, ('--variants', '--dry-run', '--lobbies', '--shops'))   # --help: usage, nothing run
+    named = rg.cli(__doc__, argv, ('--variants', '--office', '--dry-run', '--lobbies', '--shops'))   # --help: usage, nothing run
     cfg = rg.load_config()
     if '--variants' in argv:
         print(json.dumps({'tilePalette': cfg['tilePalette'], 'variants': variants()}))
+        return 0
+    if '--office' in argv:
+        print(json.dumps({'tilePalette': cfg['tilePalette'], **office(cfg)}))
         return 0
     dry, lobbies = '--dry-run' in argv, '--lobbies' in argv
     only = 'lobby' if lobbies else 'shop' if '--shops' in argv else None
