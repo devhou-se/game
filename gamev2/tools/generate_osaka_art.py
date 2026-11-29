@@ -1050,54 +1050,6 @@ def ground(fam):
 BACK = rgb('475069')                     # what shows through a lattice: the far side of it, in shade
 
 
-def shinsekai_arch():
-    im, d = canvas(5, 4)                 # 160 x 128
-    cx = 80
-
-    def top(x):
-        return 14 + 22 * ((x - cx) / 76.0) ** 2
-
-    # the posts: teal lattice columns on concrete feet
-    for x0 in (5, 133):
-        d.rectangle([x0, 34, x0 + 21, 122], fill=TEAL_DK)
-        for y in range(38, 120, 14):
-            d.line([(x0 + 2, y), (x0 + 19, y + 13)], fill=TEAL_LO); d.line([(x0 + 19, y), (x0 + 2, y + 13)], fill=TEAL)
-            d.line([(x0, y), (x0 + 21, y)], fill=TEAL_HI)
-        d.rectangle([x0, 34, x0 + 3, 122], fill=TEAL_HI); d.rectangle([x0 + 1, 34, x0 + 3, 122], fill=TEAL)
-        d.rectangle([x0 + 18, 34, x0 + 21, 122], fill=TEAL_LO)
-        d.rectangle([x0 - 2, 120, x0 + 23, 127], fill=STONE); d.line([(x0 - 2, 120), (x0 + 23, 120)], fill=WHITE)
-        d.rectangle([x0 - 2, 125, x0 + 23, 127], fill=STONE_LO)
-    # the beam: a yellow bow, red rims, a disc for every letter
-    for x in range(3, 157):
-        t = int(round(top(x)))
-        d.line([(x, t), (x, t + 25)], fill=YEL if x < 110 else YEL_LO)
-        d.rectangle([x, t, x, t + 2], fill=VERM); d.point((x, t), fill=VERM_HI)
-        d.rectangle([x, t + 23, x, t + 25], fill=VERM_LO)
-        if x % 4 == 0:
-            d.point((x, t + 1), fill=WARM); d.point((x, t + 24), fill=WARM)
-    for i, ch in enumerate('SHINSEKAI'):
-        x = round(cx + (i - 4) * 15.5)
-        y = int(round(top(x))) + 13
-        ball(im, x, y, 7.5, 7.5, (VERM_HI, VERM, VERM, VERM_LO))
-        d.ellipse([x - 7, y - 7, x + 7, y + 7], outline=VERM_DK)
-        text(d, ch, x - 2, y - 3, WHITE, 1)
-    # the crown: a starburst
-    ball(im, cx, 9, 9, 9, P_TEAL)
-    star(d, cx, 9, 7, YEL_HI, edge=YEL_LO)
-    for a in range(0, 360, 30):
-        r0, r1 = 11, 14
-        d.line([(cx + r0 * math.cos(math.radians(a)), 9 + r0 * math.sin(math.radians(a)) * 0.8),
-                (cx + r1 * math.cos(math.radians(a)), 9 + r1 * math.sin(math.radians(a)) * 0.8)], fill=YEL)
-    # lanterns on a wire under the beam
-    for i in range(8):
-        x = round(34 + i * 13.1)
-        y = int(round(top(x))) + 27
-        d.line([(x + 4, y - 1), (x + 4, y)], fill=INK)
-        chochin(d, x, y, 9, 12, WHITE, WHITE, PAPER_LO, mark=VERM if i % 2 == 0 else TEAL)
-    outline(im)
-    return im
-
-
 GACHA = ((DT_ROSE, DT_RED_HI, DT_RED_LO), (DT_SKY, DT_BLUE_HI, DT_BLUE), (DT_MINT, DT_GREEN_HI, DT_GREEN),
          (DT_BLUSH, DT_PINK, DT_PINK_LO))         # a machine's body: (lit, base, shade)
 
@@ -3301,6 +3253,82 @@ def beer_crates():
 # ---- end of the house look (#427) ----
 
 
+# ---- the house look (#432): Shinsekai's arch, in #427's colours and helpers, rectangles and pixels only ----
+def sk_bow(x):
+    """The top of the arch's beam at column x: a bow 22px deep over its 152px, by integer arithmetic."""
+    return 14 + 22 * (x - 80) * (x - 80) // 5776
+
+
+def sk_post(d, x0, y0, x1, y1):
+    """A lattice post: two mint chords lit on the west, a rung every 14 rows, a cross brace in each bay over
+    the dark far side."""
+    d.rectangle([x0, y0, x1, y1], fill=SK_MINT_DK)
+    for y in range(y0, y1 - 1, 14):
+        n = min(13, y1 - y)
+        for t in range(n + 1):                                      # the braces, a pixel a row
+            u = (x1 - x0 - 8) * t // 13
+            d.point((x0 + 4 + u, y + t), fill=SK_MINT)
+            d.point((x1 - 4 - u, y + t), fill=SK_MINT_LO)
+        d.rectangle([x0, y, x1, y + 1], fill=SK_MINT_MID); d.rectangle([x0, y, x1, y], fill=SK_MINT_HI)
+    d.rectangle([x0, y0, x0 + 3, y1], fill=SK_MINT); d.rectangle([x0, y0, x0, y1], fill=SK_MINT_HI)
+    d.rectangle([x1 - 3, y0, x1, y1], fill=SK_MINT_MID); d.rectangle([x1, y0, x1, y1], fill=SK_MINT_LO)
+    d.rectangle([x0 - 2, y1 - 2, x1 + 2, y1 + 4], fill=SK_STEEL)                 # the concrete foot
+    d.rectangle([x0 - 2, y1 - 2, x1 + 2, y1 - 2], fill=SK_STEEL_TOP)
+    d.rectangle([x0 - 2, y1 - 1, x1 + 2, y1 - 1], fill=SK_STEEL_HI)
+    d.rectangle([x1 + 2, y1 - 1, x1 + 2, y1 + 4], fill=SK_STEEL_LO); d.rectangle([x0 - 2, y1 + 4, x1 + 2, y1 + 4], fill=SK_STEEL_LO)
+
+
+def shinsekai_arch():
+    """The lantern street's arch, 5x4: mint lattice posts on concrete feet, a bowed cream beam between red
+    rims with lamp bulbs along them, SHINSEKAI a letter to each of nine red discs, a gold star in rays on
+    top, eight paper lanterns on a wire beneath."""
+    im, d = canvas(5, 4)                 # 160 x 128
+    cx = 80
+    for x0 in (5, 133):
+        sk_post(d, x0, 34, x0 + 21, 122)
+    for x in range(3, 157):              # the beam, its face in courses, lit at the top, the east end in shade
+        t = sk_bow(x)
+        for y in range(t + 3, t + 23):
+            r = (y - t - 3) % 4
+            d.point((x, y), fill=SK_CREAM_MID if r == 3 else (SK_WHITE if r == 0 and x < 110 else SK_CREAM))
+        if x >= 120:
+            d.rectangle([x, t + 20, x, t + 22], fill=SK_CREAM_LO)
+        d.rectangle([x, t, x, t + 2], fill=SK_RED); d.point((x, t), fill=SK_RED_HI)
+        d.point((x, t + 3), fill=SK_CREAM_LO)                                       # the rim's shadow on the face
+        d.rectangle([x, t + 23, x, t + 25], fill=SK_RED_LO); d.point((x, t + 25), fill=SK_RED_DK)
+        if x % 6 == 2:
+            d.point((x, t + 1), fill=SK_LAMP); d.point((x, t + 24), fill=SK_LAMP)
+    for x in (3, 156):                   # the beam's ends
+        t = sk_bow(x)
+        d.rectangle([x, t, x, t + 25], fill=SK_RED_HI if x == 3 else SK_RED_DK)
+    for i, ch in enumerate('SHINSEKAI'):
+        x = cx + (i - 4) * 31 // 2
+        y = sk_bow(x) + 13
+        sk_ball(im, 2 * x + 1, 2 * y + 1, 15, 15, SK_P_RED)
+        sk_ring(d, x, y, 7, SK_RED_DK)
+        w, h = hl.text_size(ch)
+        hl.text(im, x - w // 2, y - h // 2, ch, SK_WHITE, shadow=SK_RED_DK)
+    # the crown: a dark mint disc behind a gold star, eight rays round it from the 16-direction table
+    for k in range(0, 16, 2):
+        for r in range(11, 15):
+            x, y = cx + SK_COS[k] * r // 1000, 10 + SK_SIN[k] * r * 4 // 5000
+            if y > 0:                    # the top ray stops a pixel under the edge, for the outline
+                d.rectangle([x, y, x + 1, y], fill=SK_LAMP if r < 13 else SK_GOLD_LO)
+    sk_ball(im, 2 * cx + 1, 21, 19, 19, (SK_MINT_MID, SK_MINT_LO, SK_MINT_DK, SK_MINT_DK))
+    hl.stamp(im, SK_STAR, cx - 3, 7, SK_LAMP)
+    d.point((cx, 7), fill=SK_GOLD_HI); d.rectangle([cx - 1, 8, cx - 1, 9], fill=SK_GOLD_HI)
+    d.point((cx - 2, 13), fill=SK_GOLD_LO); d.point((cx + 2, 13), fill=SK_GOLD_LO)
+    # paper lanterns on a wire under the beam
+    for i in range(8):
+        x = 34 + i * 131 // 10
+        y = sk_bow(x) + 27
+        d.rectangle([x + 4, y - 1, x + 4, y], fill=SK_CHAR)
+        sk_lantern(d, x, y, 9, 12, SK_CREAM, SK_WHITE, SK_CREAM_LO, mark=SK_RED if i % 2 == 0 else SK_MINT_LO)
+    outline(im, NAVY)
+    return im
+# ---- end of the house look (#432) ----
+
+
 def board_tex(x, y):
     """Dark ironwood planks running east-west. One butt joint a row, stepped
     half and quarter a tile from row to row so no two line up into a ladder."""
@@ -3567,9 +3595,10 @@ PIECES = [
     ('osaka-shinsekai-arch_0_0', shinsekai_arch, (5, 4), SK, dict(
         solid=[[0, 3], [4, 3]], walk=[[1, 3], [2, 3], [3, 3]],
         lit=[L(2.5, 0.9, G_RED, 2.4, 0.5, ry=0.7), L(2.5, 1.55, G_PAPER, 2.2, 0.5, ry=0.5), L(2.5, 0.3, G_YEL, 0.5, 0.7)]),
-     'The lantern street\'s arch: teal lattice posts, a yellow bowed beam with bulbs along both rims and '
-     'SHINSEKAI letter by letter on nine red discs, a starburst on top, eight paper lanterns on a wire '
-     'beneath. Walk through its three middle cells; only the post cells are solid.'),
+     'The lantern street\'s arch in the house look: mint lattice posts on concrete feet, a bowed cream beam '
+     'between red rims with lamp bulbs along both, SHINSEKAI letter by letter on nine red discs, a gold star '
+     'in rays on a mint disc on top, eight paper lanterns on a wire beneath. Walk through its three middle '
+     'cells; only the post cells are solid.'),
     ('osaka-lucky-idol_0_0', lucky_idol, (2, 3), SK, dict(
         solid=[[0, 2], [1, 2]], lit=[L(1, 1.3, G_YEL, 0.9, 0.25)]),
      "Shinsekai's own lucky idol, invented: Fuku-san, a round gold owl painted like a daruma (great round "

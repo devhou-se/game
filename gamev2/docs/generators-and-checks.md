@@ -402,9 +402,12 @@ lantern post and the beer crates are drawn in the look, in the section between t
 own `SK_` colours and `sk_` helpers. Their roofs are seen from above, the glass is dark (`pane()`), lamps are
 `c6a663`, the arcade's GAME is a neon tube by #354's rule, and the night light comes from the glow spots in
 `PIECES`' `lit`, which were not moved. The two ground families (retro paving and the boardwalk) keep their
-patterns and kerbs, recoloured to the sheets with one dithered kerb row. Not yet in the look: the arch (#300),
-the Tsutenkaku (#428), the Dotonbori pieces (#426). They are held by
-`tools/tests/osaka-shinsekai-art.test.js`.
+patterns and kerbs, recoloured to the sheets with one dithered kerb row. Not yet in the look: the Tsutenkaku
+(#428), the Dotonbori pieces (#426). They are held by `tools/tests/osaka-shinsekai-art.test.js`. The street's
+arch (`osaka-shinsekai-arch`, #432; #300's arch is Dotonbori's pack one) is drawn the same way with the same
+`SK_` colours and `sk_` helpers, in its own section between two #432 markers: mint lattice posts, a cream beam
+between red rims with lamp bulbs, SHINSEKAI on red discs, a gold star on top, paper lanterns beneath; its key,
+size, walk-through cells and glow spots are as they were. It is held by `tools/tests/osaka-shinsekai-arch.test.js`.
 
 Osaka's station front and wheel mall in `tools/generate_osaka_art.py` (#429, part of #296) are drawn in the
 look, in one marked section with its own `SF_` palette and `sf_` helpers. The station's roof is glass seen from
