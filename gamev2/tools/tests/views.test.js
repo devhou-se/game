@@ -685,4 +685,26 @@ module.exports = (helpers) => {
         for (let x = 0; x < pod.width; x++) if (alpha(pod, x, pod.height - 12) > 0) foot++;
         assert.ok(foot > 40, 'it stands on the ground');
     });
+
+    test('the boarding gondola keeps the wheel\'s 4 px grid, and what the tool adds is in sheet colours: the lamp f3d890, the shade 2a3151 at 90 (#300)', () => {
+        const pod = picture(GONDOLA), { width: w, data } = pod;
+        assert.deepStrictEqual([pod.width, pod.height], [128, 128]);
+        const at = (x, y) => (y * w + x) * 4;
+        for (let y = 0; y < pod.height; y += 4) for (let x = 0; x < w; x += 4) {
+            const v = data.readUInt32BE(at(x, y));
+            for (let dy = 0; dy < 4; dy++) for (let dx = 0; dx < 4; dx++) assert.strictEqual(data.readUInt32BE(at(x + dx, y + dy)), v, `(${x},${y}) is not a 4x4 block`);
+        }
+        const known = sheetColours();
+        const alphas = new Set();
+        for (let i = 0; i < data.length; i += 4) {
+            if (data[i + 3] === 0) continue;
+            if (known) assert.ok(known.has(hex(data, i)), `${hex(data, i)} is in no GuttyKreum sheet`);
+            if (data[i + 3] !== 255) { alphas.add(data[i + 3]); assert.strictEqual(hex(data, i), '2a3151', 'the shade is 2a3151'); }
+        }
+        assert.deepStrictEqual([...alphas], [90], 'its one translucent colour is the shade at 90');
+        let lamp = 0;
+        for (let i = 0; i < data.length; i += 4) if (data[i + 3] === 255 && hex(data, i) === 'f3d890') lamp++;
+        assert.ok(lamp > 0, 'the lamp inside is f3d890');
+        assert.ok(!I.tool('generate_wheel_art.py').includes('(0, 0, 0, 70)'), 'no black shade');
+    });
 };

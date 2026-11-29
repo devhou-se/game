@@ -33,9 +33,10 @@ traffic lights, a handful of iconic kerbside props, and the izakaya stool.
       button box below it. The four keys are the frames src/TrafficLights.js
       swaps between; maps place `traffic-light_0_0` only.
 
-  izakaya-stool_0_0  1x1  a round wooden stool for the Izakaya, drawn in the
-      interior pack's 4x pixel style and counter palette (it replaces the
-      office-bin sprite that used to stand in for one).
+  izakaya-stool_0_0  1x1  a round wooden stool for the Izakaya, DRAWN here in
+      the house look (#300): the Izakaya kit's timber, an ink outline, at half
+      size and doubled like the kit itself (it replaced the office-bin sprite
+      that used to stand in for one).
 
 Registers every key in config.json spriteMetadata + tileNames (the game only
 loads a tile that has a spriteMetadata entry). Needs Pillow.
@@ -45,6 +46,8 @@ Run from gamev2/ BEFORE make_prefabs.py:
 """
 import json, sys
 from PIL import Image, ImageDraw
+
+import house_look as hl
 
 GK = '../art-source/GuttyKreum/'
 SHEETS = {
@@ -176,36 +179,49 @@ def traffic_light(vehicle, ped):
     return im
 
 
-# ---- the izakaya stool: 16px art (4x), in the office-counter palette ----------
-WOOD, WOODL, WOODD, WOODO = (199, 135, 73, 255), (233, 189, 142, 255), (163, 96, 67, 255), (71, 48, 48, 255)
+# ---- the izakaya stool, in the house look (#300): the Izakaya kit's timber -----
+# (generate_izakaya_art.W, dark to light), at half size (32px a cell) and doubled
+STOOL_WOOD = dict(zip('abcdef', (hl.rgb(t) for t in '3f210f 5a3827 71412a 7f513b aa775f bb8971'.split())))
 STOOL = [
-    '................',
-    '................',
-    '................',
-    '....oooooooo....',
-    '...ollllllllo...',
-    '..olllwwwwwwwo..',
-    '..owwwwwwwwwwo..',
-    '..owwwwwwwwwdo..',
-    '...oddddddddo...',
-    '...oooooooooo...',
-    '...ow......wo...',
-    '...ow.oooo.wo...',
-    '...owoddddowo...',
-    '...ow.oooo.wo...',
-    '...od......do...',
-    '...oo......oo...',
+    '................................',
+    '................................',
+    '................................',
+    '................................',
+    '................................',
+    '................................',
+    '................................',
+    '..........ffffffffffff..........',    # row 7: the seat's lit rim
+    '........ffeeeeeeeeeeeeee........',
+    '.......feeeeeeeeeeeeeeeee.......',
+    '......feeeeeeeeeeeeeeeeeee......',
+    '......feeeeeeeeeeeeeeeeeee......',
+    '......feeeeeeeeeeeeeeeeeed......',
+    '......cedededededededededc......',    # row 13: the one dithered row; the seat's edge begins
+    '......ccddddddddddddddddcc......',
+    '......bcccddddddddddddcccb......',
+    '.......bccccccccccccccccb.......',
+    '........bbccccccccccccbb........',
+    '........dcbbbbbbbbbbbbcb........',    # row 18: the front legs begin
+    '........dcb.ba....ba.dcb........',
+    '........dcb.ba....ba.dcb........',
+    '........dcb.ba....ba.dcb........',
+    '........dcb.ba....ba.dcb........',
+    '........dcb.ba....ba.dcb........',
+    '........dcbccccccccccdcb........',    # rows 24-25: the stretcher
+    '........dcbaaaaaaaaaadcb........',
+    '........dcb.ba....ba.dcb........',
+    '........dcb..........dcb........',
+    '........dcb..........dcb........',
+    '........dcb..........dcb........',
+    '................................',
+    '................................',
 ]
 
 
 def stool():
-    pal = {'o': WOODO, 'w': WOOD, 'l': WOODL, 'd': WOODD}
-    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
-    for y, line in enumerate(STOOL):
-        for x, ch in enumerate(line):
-            if ch in pal:
-                im.putpixel((x, y), pal[ch])
-    return im.resize((64, 64), Image.NEAREST)
+    im = hl.pixmap(STOOL, STOOL_WOOD)
+    hl.outline(im)
+    return hl.double(im)
 
 
 def build():

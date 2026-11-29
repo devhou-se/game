@@ -79,10 +79,11 @@ Katamachi
                                      like every other lantern
 Nagamachi
   nagamachi-wall_0_0            1x2  the ochre earthen wall under its winter komo
-                                     (straw mats bound with ropes, a fringe), on
-                                     river stones, a shingle cap
+                                     (pale straw mats bound with ropes, a fringe),
+                                     on river stones, a shingle cap seen from above
   nagamachi-wall-bare_0_0       1x2  the same without mats
-  nagamachi-wall-corner-e / -corner-w, -v, -end   as the castle wall's
+  nagamachi-wall-corner-e / -corner-w, -v, -end   as the castle wall's (one
+                                     skeleton, _wall_piece, in another dress)
   nagamachi-wall-gate_0_0       1x2  a roofed wicket in the wall; walk through
   nagamachi-samurai-gate_0_0    5x3  a samurai house's nagaya-mon gatehouse, its
                                      hipped roof seen from above; flush to its
@@ -106,8 +107,9 @@ generate_sapporo_art.py, generate_hokuriku_art.py and house_look.py
 (importing them draws nothing). The ten building fronts of Higashi Chaya,
 Katamachi and Nagamachi are drawn in the house look (#290; see "the house
 look" below), and so are Kenrokuen's garden pieces (#386) and the station
-front, Teramachi and the Chaya lane (#387), and the samurai gate, the
-canal's banks and the andon post (#434). Plain python3 here has no Pillow;
+front, Teramachi and the Chaya lane (#387), the seven Nagamachi wall
+pieces (#300), and the samurai gate, the canal's banks and the andon post
+(#434). Plain python3 here has no Pillow;
 /Library/Developer/CommandLineTools/usr/bin/python3 does. Run from gamev2/:
     python3 tools/generate_kanazawa_art.py [--sheet sheet.png] [--scenes dir] [--manifest out.json]
 --scenes also writes each scene as <name>_night.png: the night grade and the
@@ -136,6 +138,16 @@ ROLES = ('center', 'edge-n', 'edge-s', 'edge-e', 'edge-w',
 
 # ---- Kanazawa's colours ---------------------------------------------------------
 KAWARA_P = (rgb('3b3f4e'), rgb('282b38'), rgb('666c80'), rgb('1a1c26'))     # Hokuriku's black glazed tiles
+PLASTER, PLASTER_LO, PLASTER_SH = rgb('f4f1ea'), rgb('d3cdc2'), rgb('b4aea6')
+KIM, KIM_HI, KIM_LO, KIM_DK = rgb('7c3d31'), rgb('9c5341'), rgb('5c2c28'), rgb('3c2022')   # bengara, aged
+MOSS, MOSS_HI, MOSS_LO, MOSS_DK = rgb('4f8250'), rgb('6a9c59'), rgb('447549'), rgb('35603f')
+TIMBER, TIMBER_HI, TIMBER_LO, TIMBER_DK = rgb('b06a42'), rgb('d48e5e'), rgb('854a30'), rgb('532c22')
+GRAN, GRAN_HI, GRAN_LO, GRAN_DK = rgb('a9aeb2'), rgb('d2d7da'), rgb('7c8089'), rgb('545866')   # weathered granite
+DBRICK, DBRICK_HI, DBRICK_LO = rgb('5c3b37'), rgb('77514a'), rgb('432a2b')
+WATER, WATER_DK, WATER_HI = rgb('425faa'), rgb('36508f'), rgb('8ec2fa')     # pond-autotile's own blue
+SOOT, SOOT_LO = rgb('2b2a30'), rgb('1a191e')
+INDIGO, INDIGO_HI = rgb('2c3d6a'), rgb('4b6396')
+PAPER, PAPER_LO = rgb('f1e9d6'), rgb('cfc4aa')
 SHINGLE_P = (rgb('7f6a5b'), rgb('5e4d46'), rgb('a38b76'), rgb('403634'))    # cedar-bark shingles
 OCHRE, OCHRE_HI, OCHRE_LO, OCHRE_DK = rgb('c99f5a'), rgb('dfbb7a'), rgb('a67e44'), rgb('7b5c38')
 STRAW, STRAW_HI, STRAW_LO, ROPE = rgb('cdb67c'), rgb('e6d6a2'), rgb('a8925c'), rgb('7d6038')
@@ -776,7 +788,7 @@ def castle_storehouse():
     return im
 
 
-# ---- walls: the castle's white one and Nagamachi's ochre one, as one family each ----
+# ---- walls: the castle's white one and Nagamachi's ochre one, one skeleton in two dresses ----
 def _lead_fall(im, x0, x1, y0, y1, tones, lit, clip=None):
     """One fall of a north-south coping: lead tiles whose courses run down the map."""
     px = im.load()
@@ -786,265 +798,254 @@ def _lead_fall(im, x0, x1, y0, y1, tones, lit, clip=None):
                 px[x, y] = roof_tile(y, (x1 - x) if lit else (x - x0), tones)
 
 
-def _lead_v_coping(im, y0, y1):
-    _lead_fall(im, 3, 14, y0, y1, C_LEAD_LIT, True)
-    _lead_fall(im, 17, 28, y0, y1, C_LEAD_SH, False)
-    rect(im, 2, y0, 2, y1, C_LEAD_LIT[2])
-    rect(im, 29, y0, 29, y1, C_EAVE_DK)
-    rect(im, 15, y0, 15, y1, C_LEAD_LIT[2])
-    rect(im, 16, y0, 16, y1, C_EAVE)
+def _lead_v_coping(im, y0, y1, pal=None):
+    _, lit, sh, _, _, eave, eave_dk = pal or LEAD_PAL
+    _lead_fall(im, 3, 14, y0, y1, lit, True)
+    _lead_fall(im, 17, 28, y0, y1, sh, False)
+    rect(im, 2, y0, 2, y1, lit[2])
+    rect(im, 29, y0, 29, y1, eave_dk)
+    rect(im, 15, y0, 15, y1, lit[2])
+    rect(im, 16, y0, 16, y1, eave)
 
 
-def castle_wall(kind):
-    """One piece of the castle's wall, 1x2 cells: wall()'s kinds h, v, end, corner-e
-    and corner-w, on its rows, in lead, white plaster, namako and Tomuro stone."""
+def _wall_piece(kind, pal, shadow, face, end_face, quoin):
+    """One piece of a wall family, 1x2 cells, its roof in `pal` (LEAD_PAL's order), the
+    eave's `shadow` on row 25 and three painters for what is under it. `h` runs
+    east-west: coping over the face. `v` is the wall running north-south: its top cell
+    is the coping seen from above (both falls and the ridge, 28px wide), its bottom cell
+    the wall's south end. Stacked down the map each piece's coping covers the end of the
+    one north of it, so a run is one roof with a wall face and foot under its last piece.
+    `end` is the same with the coping hipped, to finish a run. `corner-e` / `corner-w`
+    are the ends of an east-west run where the wall turns north: the face stops at
+    corner stones or a post (`quoin`), the coping turns up the map over a hip, and `v`
+    goes in the cells above. Each corner is drawn for its own side: light comes from
+    the west."""
+    tiles_, lit, sh, _, _, eave, eave_dk = pal
     im, d = canvas(1, 2)
     px = im.load()
 
     def coping(x0, x1):
-        lead_band(im, x0, 12, x1, 24)
-        rect(im, x0, 25, x1, 25, C_PL_SH)
-
-    def face(x0, x1):
-        rect(im, x0, 26, x1, 35, C_PL)
-        rect(im, x0, 26, x1, 26, C_PL_LO)
-        namako(im, x0, 36, x1, 47)
-        rect(im, x0, 48, x1, 48, C_ST_DK)
-        stonework(im, x0, 49, x1, 63)
-
-    def end_face():
-        rect(im, 5, 32, 26, 39, C_PL)
-        rect(im, 24, 32, 26, 39, C_PL_LO)
-        rect(im, 5, 32, 26, 32, C_PL_SH); rect(im, 5, 33, 26, 33, C_PL_LO)
-        namako(im, 5, 40, 26, 49, shade_from=24)
-        rect(im, 5, 50, 26, 50, C_ST_DK)
-        stonework(im, 5, 51, 26, 63, 3)
-        rect(im, 5, 51, 5, 63, C_ST_HI); rect(im, 26, 51, 26, 63, C_ST_JOINT)
+        lead_band(im, x0, 12, x1, 24, pal=pal)
+        rect(im, x0, 25, x1, 25, shadow)
 
     if kind == 'h':
-        coping(0, 31); face(0, 31)
+        coping(0, 31); face(im, 0, 31)
     elif kind in ('v', 'end'):
-        _lead_v_coping(im, 0, 31)
+        _lead_v_coping(im, 0, 31, pal)
         if kind == 'end':                                          # the coping's hipped south end
             for y in range(18, 30):
                 t = y - 18
                 for x in range(max(3, 15 - t), min(28, 16 + t) + 1):
-                    px[x, y] = roof_tile(x, t, C_LEAD)
+                    px[x, y] = roof_tile(x, t, tiles_)
                 if 15 - t >= 3:
-                    px[15 - t, y] = C_LEAD_LIT[2]; px[16 + t, y] = C_EAVE
-            rect(im, 2, 30, 29, 30, C_EAVE); rect(im, 2, 31, 29, 31, C_EAVE_DK)
-        end_face()
+                    px[15 - t, y] = lit[2]; px[16 + t, y] = eave
+            rect(im, 2, 30, 29, 30, eave); rect(im, 2, 31, 29, 31, eave_dk)
+        end_face(im)
     else:
         east = kind == 'corner-e'
         fx0, fx1 = (0, 27) if east else (4, 31)
         coping(0 if east else 2, 29 if east else 31)
-        face(fx0, fx1)
-        _lead_v_coping(im, 0, 11)
-        rect(im, 15, 12, 15, 14, C_LEAD_LIT[2]); rect(im, 16, 12, 16, 14, C_EAVE)
+        face(im, fx0, fx1)
+        _lead_v_coping(im, 0, 11, pal)
+        rect(im, 15, 12, 15, 14, lit[2]); rect(im, 16, 12, 16, 14, eave)
         for y in range(12, 26):                                    # the hip between the two roofs
             reach = y - 12
             if east:
-                _lead_fall(im, 17, 28, y, y, C_LEAD_SH, False, clip=lambda x, r=reach: x > 16 + r)
-                px[29, y] = C_EAVE_DK
+                _lead_fall(im, 17, 28, y, y, sh, False, clip=lambda x, r=reach: x > 16 + r)
+                px[29, y] = eave_dk
                 if reach:
-                    px[16 + reach, y] = C_LEAD_LIT[2]
+                    px[16 + reach, y] = lit[2]
             else:
-                _lead_fall(im, 3, 14, y, y, C_LEAD_LIT, True, clip=lambda x, r=reach: x < 15 - r)
-                px[2, y] = C_LEAD_LIT[2]
+                _lead_fall(im, 3, 14, y, y, lit, True, clip=lambda x, r=reach: x < 15 - r)
+                px[2, y] = lit[2]
                 if reach:
-                    px[15 - reach, y] = C_EAVE
-        for i, y in enumerate(range(26, 62, 6)):                   # the corner's long-and-short stones
-            w = 7 if i % 2 else 4
-            xa, xb = (fx1 - w, fx1) if east else (fx0, fx0 + w)
-            rect(im, xa, y, xb, y + 5, C_ST[(i * 2 + (0 if east else 3)) % 7])
-            rect(im, xa, y, xb, y, C_ST_HI)
-            rect(im, xa, y + 5, xb, y + 5, C_ST_JOINT)
-            if east:
-                rect(im, xb - 1, y + 1, xb, y + 5, C_ST_JOINT)
-                rect(im, xa, y + 1, xa, y + 4, C_ST_LO)
-            else:
-                rect(im, xa, y, xa, y + 5, C_ST_HI)
-                rect(im, xb, y + 1, xb, y + 4, C_ST_LO)
-        rect(im, fx1 - 6 if east else fx0, 62, fx1 if east else fx0 + 6, 63, C_ST_JOINT)
+                    px[15 - reach, y] = eave
+        quoin(im, east, fx0, fx1)
     hl.outline(im)
     return im
 
 
-def _naga_coping(d, x0, x1):
-    light, dark, hi, deep = SHINGLE_P
-    d.rectangle([x0, 15, x1, 17], fill=dark); d.line([(x0, 15), (x1, 15)], fill=hi)
-    for y in range(18, 24):
+def _castle_face(im, x0, x1):
+    rect(im, x0, 26, x1, 35, C_PL)
+    rect(im, x0, 26, x1, 26, C_PL_LO)
+    namako(im, x0, 36, x1, 47)
+    rect(im, x0, 48, x1, 48, C_ST_DK)
+    stonework(im, x0, 49, x1, 63)
+
+
+def _castle_end_face(im):
+    rect(im, 5, 32, 26, 39, C_PL)
+    rect(im, 24, 32, 26, 39, C_PL_LO)
+    rect(im, 5, 32, 26, 32, C_PL_SH); rect(im, 5, 33, 26, 33, C_PL_LO)
+    namako(im, 5, 40, 26, 49, shade_from=24)
+    rect(im, 5, 50, 26, 50, C_ST_DK)
+    stonework(im, 5, 51, 26, 63, 3)
+    rect(im, 5, 51, 5, 63, C_ST_HI); rect(im, 26, 51, 26, 63, C_ST_JOINT)
+
+
+def _castle_quoin(im, east, fx0, fx1):
+    for i, y in enumerate(range(26, 62, 6)):                       # the corner's long-and-short stones
+        w = 7 if i % 2 else 4
+        xa, xb = (fx1 - w, fx1) if east else (fx0, fx0 + w)
+        rect(im, xa, y, xb, y + 5, C_ST[(i * 2 + (0 if east else 3)) % 7])
+        rect(im, xa, y, xb, y, C_ST_HI)
+        rect(im, xa, y + 5, xb, y + 5, C_ST_JOINT)
+        if east:
+            rect(im, xb - 1, y + 1, xb, y + 5, C_ST_JOINT)
+            rect(im, xa, y + 1, xa, y + 4, C_ST_LO)
+        else:
+            rect(im, xa, y, xa, y + 5, C_ST_HI)
+            rect(im, xb, y + 1, xb, y + 4, C_ST_LO)
+    rect(im, fx1 - 6 if east else fx0, 62, fx1 if east else fx0 + 6, 63, C_ST_JOINT)
+
+
+def castle_wall(kind):
+    """One piece of the castle's wall, 1x2 cells: _wall_piece's kinds h, v, end, corner-e
+    and corner-w, in lead, white plaster, namako and Tomuro stone."""
+    return _wall_piece(kind, LEAD_PAL, C_PL_SH, _castle_face, _castle_end_face, _castle_quoin)
+
+
+# Nagamachi's earthen wall (#300): every colour a sheet colour; the cap is G_SHINGLE (Kenrokuen's,
+# defined further down), so it is named inside function bodies only
+N_EARTH, N_EARTH_HI, N_EARTH_LO, N_EARTH_DK = rgb('c6a663'), rgb('e3c587'), rgb('a7843b'), rgb('86624f')
+N_POST, N_POST_HI, N_POST_LO, N_POST_DK = rgb('7c5d56'), rgb('a68777'), rgb('594b45'), rgb('3c3029')   # weathered timber: the shingles' browns
+N_STONE = [rgb(c) for c in ('b3aaa0', 'be9e8c', 'a4b0b5')]
+N_STONE_HI, N_STONE_JOINT, N_STONE_DK = rgb('e4cecc'), rgb('8e7366'), rgb('594b45')
+
+
+def naga_earth(im, x0, y0, x1, y1):
+    """Rammed earth with chopped straw in it, the lifts it was rammed in. Period 32."""
+    px = im.load()
+    for y in range(y0, y1 + 1):
         for x in range(x0, x1 + 1):
-            d.point((x, y), fill=dark if (x + (y // 3) * 2) % 4 == 0 or y % 3 == 2 else light)
-    d.line([(x0, 18), (x1, 18)], fill=hi)
-    d.line([(x0, 24), (x1, 24)], fill=deep)
-    d.line([(x0, 25), (x1, 25)], fill=OCHRE_DK)
+            if y == y1:
+                c = N_EARTH_DK
+            elif y == y0 or y == y0 + 1 and (x + y) % 2:
+                c = N_EARTH_LO
+            elif y in (34, 43) and y >= y0 + 4:
+                c = N_EARTH_LO
+            elif y in (35, 44) and y >= y0 + 4:
+                c = N_EARTH_HI
+            else:
+                n = speck(x % 32, y, 3)
+                c = N_EARTH_HI if n < 6 else (N_EARTH_LO if n > 91 else N_EARTH)
+            px[x, y] = c
 
 
-def _naga_face(d, x0, x1, komo=True, seed=0, y0=26):
-    d.rectangle([x0, y0, x1, 51], fill=OCHRE)
-    d.line([(x0, y0), (x1, y0)], fill=OCHRE_LO)
-    for y in range(y0, 52):
+def naga_stones(im, x0, y0, x1, y1, seed=0):
+    """Round river stones laid dry: the foot of the wall. cobbles()' courses, in sheet colours."""
+    px = im.load()
+    for y in range(y0, y1 + 1):
+        j = (y - y0) // 6
+        yy = (y - y0) % 6
+        off = (j * 4 + seed * 3) % 8
         for x in range(x0, x1 + 1):
-            k = h3(x % 32, y, 3)
-            if k < 14:
-                d.point((x, y), fill=OCHRE_HI)                    # chopped straw in the earth
-            elif k < 24:
-                d.point((x, y), fill=OCHRE_LO)
-    for y in (34, 43):
-        if y > y0:
-            d.line([(x0, y), (x1, y)], fill=OCHRE_LO)             # the lifts it was rammed in
-    d.line([(x0, 51), (x1, 51)], fill=OCHRE_DK)
-    cobbles(d, x0, 52, x1, 63, seed)
-    if komo:
-        komo_mats(d, x0, x1)
+            u = (x - off) % 8
+            k = ((x - off) // 8) % 4
+            if u in (0, 7) and yy in (0, 5) or u == 7 and yy == 5:
+                c = N_STONE_DK
+            elif yy == 5 or u == 7:
+                c = N_STONE_JOINT
+            elif yy == 0 and 1 <= u <= 4:
+                c = N_STONE_HI
+            else:
+                c = N_STONE[(k * 2 + j * 3 + seed) % 3]
+            px[x, y] = c
 
 
-MAT, MAT_HI, MAT_LO = rgb('d5b56c'), rgb('e3c988'), rgb('b99752')
-
-
-def komo_mats(d, x0, x1):
-    """Komo-gake: straw matting tied over the wall for the winter. It is straw
-    on earth, so it is close to the wall's own colour: what shows is the three
-    ropes that bind it, the seam between two mats and the ragged fringe at its
-    foot, hanging from a pole under the cap."""
-    d.line([(x0, 27), (x1, 27)], fill=WOOD_DK)                    # the pole
+def naga_komo(im, x0, x1):
+    """Komo-gake: straw matting tied over the wall for the winter, paler than the earth,
+    hung from a pole under the cap, bound by three ropes, a seam between two mats and a
+    ragged fringe at its foot."""
+    px = im.load()
+    rect(im, x0, 27, x1, 27, N_POST_LO)                            # the pole
     for x in range(x0, x1 + 1):
         u = x % 32
         hem = 46 + (u * 5 + u // 3) % 3
         streak = (u * 7 + (u // 2) * 3) % 9
         for y in range(28, hem + 1):
-            c = MAT_HI if streak == 0 else (MAT_LO if streak == 4 else MAT)
+            c = N_EARTH if streak == 4 else N_EARTH_HI
             if y in (31, 38, 44):
-                c = ROPE if (u + y) % 4 else STRAW_LO             # a twisted rope
+                c = N_EARTH_LO if (u + y) % 4 == 0 else N_EARTH_DK   # a twisted rope
             elif y in (32, 39, 45):
-                c = MAT_LO
+                c = N_EARTH
             if u == 31:
-                c = OCHRE_DK                                      # where two mats meet
-            elif u == 0:
-                c = MAT_HI
-            d.point((x, y), fill=c)
-        if u % 2 == 0 and u != 0:                                 # the fringe: loose straw ends
-            d.line([(x, hem + 1), (x, hem + 2 + (u % 3 == 0))], fill=MAT)
+                c = N_EARTH_DK                                     # where two mats meet
+            px[x, y] = c
+        if u % 2 == 0 and u != 0:                                  # the fringe: loose straw ends
+            rect(im, x, hem + 1, x, min(50, hem + 2 + (u % 3 == 0)), N_EARTH_HI)
         else:
-            d.point((x, hem + 1), fill=OCHRE_LO)
-        if u in (8, 23):                                          # the ties to the pole
-            d.line([(x, 27), (x, 30)], fill=ROPE)
+            px[x, hem + 1] = N_EARTH_LO
+        if u in (8, 23):                                           # the ties to the pole
+            rect(im, x, 27, x, 30, N_EARTH_DK)
 
 
-def _fall(d, pal, x0, x1, y0, y1, lit, clip=None):
-    """One fall of a north-south coping: courses run with the ridge (down the
-    map), the tiles' joints across them. Period 8 in y, so pieces stack."""
-    light, dark, hi, deep = pal
-    a, b = (light, dark) if lit else (dark, deep)
-    for y in range(y0, y1 + 1):
-        for x in range(x0, x1 + 1):
-            if clip and not clip(x, y):
-                continue
-            u = x - x0
-            joint = u % 4 == 3 or (y + (u // 4) % 2 * 4) % 8 == 0
-            d.point((x, y), fill=b if joint else a)
+def _naga_face(im, x0, x1, komo):
+    naga_earth(im, x0, 26, x1, 51)
+    naga_stones(im, x0, 52, x1, 63)
+    if komo:
+        naga_komo(im, x0, x1)
 
 
-def _v_coping(d, pal, y0, y1):
-    """The coping of a wall running north-south, seen from above: the lit west
-    fall, the ridge, the east fall in shade (x 2-29)."""
-    light, dark, hi, deep = pal
-    _fall(d, pal, 3, 14, y0, y1, True)
-    _fall(d, pal, 17, 28, y0, y1, False)
-    d.line([(2, y0), (2, y1)], fill=hi)
-    d.line([(29, y0), (29, y1)], fill=deep)
-    d.line([(15, y0), (15, y1)], fill=hi)
-    d.line([(16, y0), (16, y1)], fill=dark)
+def _naga_post(im, x0, y0, y1, lit):
+    """A post 3 or 4 wide: lit, its west column catches the light; in shade, its east is dark."""
+    x1 = x0 + 2
+    if lit:
+        rect(im, x0, y0, x1, y1, N_POST)
+        rect(im, x0, y0, x0, y1, N_POST_HI); rect(im, x1, y0, x1, y1, N_POST_LO)
+    else:
+        rect(im, x0, y0, x1, y1, N_POST_LO)
+        rect(im, x0, y0, x0, y1, N_POST); rect(im, x1, y0, x1, y1, N_POST_DK)
+
+
+def _naga_end_face(im):                                            # the south end of a north-south run
+    rect(im, 5, 32, 26, 32, N_EARTH_DK)
+    naga_earth(im, 8, 33, 23, 51)
+    _naga_post(im, 5, 33, 51, True)
+    _naga_post(im, 24, 33, 51, False)
+    naga_stones(im, 5, 52, 26, 63, 3)
+
+
+def _naga_quoin(im, east, fx0, fx1):                               # the corner post over the face
+    if east:
+        rect(im, fx1 - 3, 26, fx1, 51, N_POST_LO)
+        rect(im, fx1 - 3, 26, fx1 - 3, 51, N_POST); rect(im, fx1, 26, fx1, 51, N_POST_DK)
+    else:
+        rect(im, fx0, 26, fx0 + 3, 51, N_POST)
+        rect(im, fx0, 26, fx0, 51, N_POST_HI); rect(im, fx0 + 3, 26, fx0 + 3, 51, N_POST_LO)
+
+
+def _naga_gate():
+    """A roofed wicket in the wall: its roof seen from above, a lintel, two posts on
+    stones, the leaf folded back; the way through below the lintel is clear."""
+    im = canvas(1, 2)[0]
+    lead_band(im, 0, 3, 31, 18, pal=G_SHINGLE)
+    rect(im, 0, 19, 31, 19, N_POST_DK)                             # the lintel, under the eave's shade
+    rect(im, 0, 20, 31, 20, N_POST_HI)
+    rect(im, 0, 21, 31, 22, N_POST)
+    rect(im, 0, 23, 31, 23, N_POST_LO)
+    for x0, lit in ((0, True), (27, False)):
+        rect(im, x0, 24, x0 + 4, 58, N_POST if lit else N_POST_LO)
+        rect(im, x0, 24, x0, 58, N_POST_HI if lit else N_POST)
+        rect(im, x0 + 4, 24, x0 + 4, 58, N_POST_LO if lit else N_POST_DK)
+        rect(im, x0, 59, x0 + 4, 63, N_STONE[0])
+        rect(im, x0, 59, x0 + 4, 59, N_STONE_HI)
+        rect(im, x0, 63, x0 + 4, 63, N_STONE_JOINT)
+    rect(im, 5, 24, 8, 62, N_POST_LO)                              # the leaf, folded back
+    rect(im, 6, 26, 6, 61, N_POST)
+    rect(im, 7, 44, 7, 44, N_EARTH)                                # its pull
+    hl.outline(im)
+    return im
 
 
 def wall(style, kind):
-    """One piece of a wall family, 1x2 cells. `h` runs east-west: coping over
-    the face. `v` is the wall running north-south: its top cell is the coping
-    seen from above (both falls and the ridge, 28px wide), its bottom cell the
-    wall's south end (earth between posts on river stones). Stacked down the map each piece's coping covers the end of
-    the one north of it, so a run is one roof with a wall face and foot under
-    its last piece. `end` is the same with the coping hipped, to finish a run.
-    `corner-e` / `corner-w` are the ends of an east-west run where the wall
-    turns north: the face stops at corner stones (a post), the coping turns up
-    the map over a hip, and `v` goes in the cells above. Each corner is drawn
-    for its own side: light comes from the west."""
-    coping = _naga_coping
-    pal = SHINGLE_P
-    light, dark, hi, deep = pal
-    top = 15
-
-    def face(d, x0, x1):
-        _naga_face(d, x0, x1, komo=(style == 'komo'))
-
-    def end_face(d):                                             # the south end of a north-south wall
-        _naga_face(d, 5, 26, komo=False, y0=32)
-        d.line([(5, 32), (26, 32)], fill=OCHRE_DK)
-        d.line([(5, 33), (26, 33)], fill=OCHRE_LO)
-        d.rectangle([5, 32, 7, 51], fill=WOOD)
-        d.line([(5, 32), (5, 51)], fill=rgb('d2a58c')); d.line([(7, 32), (7, 51)], fill=WOOD_LO)
-        d.rectangle([24, 32, 26, 51], fill=WOOD_LO)
-        d.line([(26, 32), (26, 51)], fill=WOOD_DK)
-
-    im, d = canvas(1, 2)
-    if kind == 'h':
-        coping(d, 0, 31); face(d, 0, 31)
-    elif kind == 'v':
-        _v_coping(d, pal, 0, 31)
-        end_face(d)
-    elif kind == 'end':
-        _v_coping(d, pal, 0, 31)
-        for y in range(18, 30):                                  # the coping's hipped south end
-            t = y - 18
-            xa, xb = 15 - t, 16 + t
-            for x in range(max(3, xa), min(28, xb) + 1):
-                joint = y % 4 == 1 or (x + (y // 4) % 2 * 3) % 6 == 0
-                d.point((x, y), fill=dark if joint else light)
-            if xa >= 3:
-                d.point((xa, y), fill=hi); d.point((xb, y), fill=deep)
-        d.rectangle([2, 30, 29, 31], fill=dark)
-        for x in range(3, 29, 4):
-            d.point((x, 31), fill=hi)
-        end_face(d)
-    elif kind in ('corner-e', 'corner-w'):
-        east = kind == 'corner-e'
-        fx0, fx1 = (0, 27) if east else (4, 31)
-        coping(d, 0 if east else 2, 29 if east else 31)
-        face(d, fx0, fx1)
-        _v_coping(d, pal, 0, top - 1)                             # the coping turning north
-        d.line([(15, top), (15, top + 2)], fill=hi)
-        d.line([(16, top), (16, top + 2)], fill=dark)
-        for y in range(top, 26):                                 # the hip between the two roofs
-            reach = round((y - top) * 13 / (25 - top))
-            if east:
-                _fall(d, pal, 17, 28, y, y, False, clip=lambda x, yy, r=reach: x > 16 + r)
-                d.point((29, y), fill=deep)
-                if reach:
-                    d.point((16 + reach, y), fill=hi)
-            else:
-                _fall(d, pal, 3, 14, y, y, True, clip=lambda x, yy, r=reach: x < 15 - r)
-                d.point((2, y), fill=hi)
-                if reach:
-                    d.point((15 - reach, y), fill=dark)
-        if east:                                                 # a corner post, in shade
-            d.rectangle([fx1 - 3, 26, fx1, 51], fill=WOOD_LO)
-            d.line([(fx1 - 3, 26), (fx1 - 3, 51)], fill=WOOD); d.line([(fx1, 26), (fx1, 51)], fill=WOOD_DK)
-        else:                                                    # a corner post, lit
-            d.rectangle([fx0, 26, fx0 + 3, 51], fill=WOOD)
-            d.line([(fx0, 26), (fx0, 51)], fill=rgb('d2a58c')); d.line([(fx0 + 3, 26), (fx0 + 3, 51)], fill=WOOD_LO)
-    elif kind == 'gate':
-        roof(d, 8, 15, (2, 29), (0, 31), SHINGLE_P, ridge=False, step=3)
-        d.rectangle([0, 3, 31, 7], fill=dark); d.line([(0, 3), (31, 3)], fill=hi)
-        d.rectangle([0, 19, 31, 23], fill=WOOD_LO)
-        d.line([(0, 19), (31, 19)], fill=WOOD); d.line([(0, 23), (31, 23)], fill=WOOD_DK)
-        for x0 in (0, 27):
-            d.rectangle([x0, 24, x0 + 4, 63], fill=WOOD_LO)
-            d.line([(x0, 24), (x0, 63)], fill=WOOD); d.line([(x0 + 4, 24), (x0 + 4, 63)], fill=WOOD_DK)
-            d.rectangle([x0, 59, x0 + 4, 63], fill=STONE_LO); d.line([(x0, 59), (x0 + 4, 59)], fill=STONE)
-        d.rectangle([5, 24, 8, 62], fill=WOOD_DK)                 # the leaf, folded back
-        d.line([(6, 26), (6, 61)], fill=WOOD_LO); d.point((7, 44), fill=GOLD)
-    outline(im)
-    return im
+    """One piece of Nagamachi's earthen wall, 1x2 cells: _wall_piece's kinds in cedar
+    shingle, ochre earth (under komo mats if `style` is 'komo') and river stones, or
+    'gate', a roofed wicket."""
+    if kind == 'gate':
+        return _naga_gate()
+    return _wall_piece(kind, G_SHINGLE, N_EARTH_DK, lambda im, x0, x1: _naga_face(im, x0, x1, style == 'komo'),
+                       _naga_end_face, _naga_quoin)
 
 
 # ==============================================================================
@@ -2848,8 +2849,8 @@ PIECES = [
      '/-lanterns/, so it gets the night halo: stand one between bar fronts.'),
     ('nagamachi-wall_0_0', lambda: wall('komo', 'h'), (1, 2), 'Nagamachi', dict(
         solid=[[0, 1]]),
-     "Nagamachi's earthen wall in winter dress, east-west: a board-shingle cap, ochre rammed earth under "
-     'komo straw matting the colour of the wall itself, hung from a pole, bound by three ropes, a seam '
+     "Nagamachi's earthen wall in winter dress, east-west: a cedar-shingle cap seen from above, ochre rammed "
+     'earth under komo straw matting a shade paler than the wall, hung from a pole, bound by three ropes, a seam '
      'between mats and a ragged fringe at its foot, on round river stones. Tiles left-right. To replace '
      'sendai-earthen-wall here.'),
     ('nagamachi-wall-bare_0_0', lambda: wall('bare', 'h'), (1, 2), 'Nagamachi', dict(

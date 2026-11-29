@@ -3,11 +3,13 @@
 // 24, none on half the sprite), an ink or navy silhouette, no lit window, rectangles and pixels only. The tool
 // is not in check_generators.ART_TOOLS yet, so the last test is the guard that it rebuilds them.
 // Issue #385 (part 1 of #312): the castle's gate, turret, storehouse and five wall pieces and the Tsuzumi-mon
-// are held to the same recipe, their wall pieces to their joins, and castle_wall() leaves nagamachi-wall* alone.
+// are held to the same recipe, their wall pieces to their joins.
 // Issue #386 (part 2 of #312): Kenrokuen's lanterns, pines, tea house, bridge, moss and nine path tiles are held
 // to the recipe too, with 2a3151 at alpha 90 their one translucent colour, and the path tiles to their joins.
 // Issue #387 (part 3 of #312): the station dome and bus stop, Teramachi's stair, gate and hall and the Chaya
 // lane's nine tiles are held to it as well, the lane tiles to their joins.
+// Issue #300 (part 4 of #287): the seven Nagamachi wall pieces are the castle wall's skeleton (_wall_piece) in
+// shingle, earth, komo and river stone, held to the recipe and their joins; the castle's PNGs did not move.
 // Issue #434: the samurai gate, the Nagamachi canal's two banks and Katamachi's andon post are held to it too,
 // the banks to the water between them and the pond's.
 module.exports = ({ test, assert, fs, path, GV2 }) => {
@@ -190,6 +192,86 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         }
     });
 
+    const NAGA_BUILDERS = ['wall', '_wall_piece', '_lead_v_coping', '_lead_fall', 'naga_earth', 'naga_stones', 'naga_komo',
+        '_naga_face', '_naga_post', '_naga_end_face', '_naga_quoin', '_naga_gate', '_castle_face', '_castle_end_face', '_castle_quoin'];
+
+    test('kanazawa art: the Nagamachi wall pieces are 1x2, pixel-doubled, alpha 0 or 255 (#300)', () => {
+        for (const key of NAGA) {
+            const { width: w, height: h, data } = load(key);
+            assert.deepStrictEqual([w, h], [64, 128], key);
+            const at = (x, y) => (y * w + x) * 4;
+            for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+                const c = data.readUInt32BE(at(x, y));
+                assert.ok([[1, 0], [0, 1], [1, 1]].every(([dx, dy]) => data.readUInt32BE(at(x + dx, y + dy)) === c), `${key}: (${x},${y}) is not a 2x2 block`);
+                assert.ok([0, 255].includes(data[at(x, y) + 3]), `${key}: (${x},${y}) is half clear`);
+            }
+        }
+    });
+
+    test('kanazawa art: the Nagamachi wall pieces use sheet colours only, at most 16, none on half, no lit yellow (#300)', () => {
+        const known = sheets();
+        for (const key of NAGA) {
+            const { data } = load(key);
+            const counts = new Map();
+            let opaque = 0;
+            for (let i = 0; i < data.length; i += 4) {
+                if (!data[i + 3]) continue;
+                opaque++;
+                counts.set(hex(data, i), (counts.get(hex(data, i)) || 0) + 1);
+            }
+            assert.ok(counts.size <= 16, `${key}: ${counts.size} colours`);
+            for (const [c, n] of counts) {
+                assert.ok(known.has(c), `${key}: ${c} is in no GuttyKreum sheet`);
+                assert.ok(n * 2 <= opaque, `${key}: ${c} covers ${n} of ${opaque} pixels`);
+            }
+            for (const bad of ['f6dc8c', 'f2c66a', 'f9c22e', 'f3d890', '2b373c', '000000']) assert.ok(!counts.has(bad), `${key}: ${bad}`);
+        }
+    });
+
+    test('kanazawa art: the Nagamachi wall pieces are edged in ink, the canvas edge aside (#300)', () => {
+        for (const key of NAGA) {
+            const { width: w, height: h, data } = load(key);
+            const clear = (x, y) => x >= 0 && y >= 0 && x < w && y < h && data[(y * w + x) * 4 + 3] === 0;
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+                if (!data[(y * w + x) * 4 + 3] || ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => clear(x + dx, y + dy))) continue;
+                const c = hex(data, (y * w + x) * 4);
+                assert.strictEqual(c, '0a1627', `${key}: (${x},${y}) is on the silhouette and ${c}`);
+            }
+        }
+    });
+
+    test('kanazawa art: the Nagamachi wall pieces join each other (#300)', () => {
+        const px = (key) => {
+            const { width: w, data } = load(key);
+            return { col: (x, y0, y1) => Array.from({ length: y1 - y0 + 1 }, (_, i) => data.readUInt32BE(((y0 + i) * w + x) * 4)),
+                rows: (y0, y1) => data.subarray(y0 * w * 4, (y1 + 1) * w * 4) };
+        };
+        const k = (s) => `nagamachi-wall${s}_0_0`;
+        const h = px(k('')), bare = px(k('-bare')), v = px(k('-v')), end = px(k('-end')), ce = px(k('-corner-e')), cw = px(k('-corner-w'));
+        assert.deepStrictEqual(ce.col(0, 22, 127), h.col(0, 22, 127), '-corner-e column 0 is the h piece\'s');
+        assert.deepStrictEqual(cw.col(63, 22, 127), h.col(63, 22, 127), '-corner-w column 63 is the h piece\'s');
+        assert.ok(end.rows(0, 35).equals(v.rows(0, 35)), '-end rows 0-35 are -v\'s');
+        assert.ok(end.rows(64, 127).equals(v.rows(64, 127)), '-end rows 64-127 are -v\'s');
+        assert.ok(ce.rows(0, 21).equals(v.rows(0, 21)), '-corner-e rows 0-21 are -v\'s');
+        assert.ok(cw.rows(0, 21).equals(v.rows(0, 21)), '-corner-w rows 0-21 are -v\'s');
+        assert.ok(bare.rows(22, 51).equals(h.rows(22, 51)), '-bare\'s cap is the h piece\'s');
+        assert.ok(bare.rows(104, 127).equals(h.rows(104, 127)), '-bare\'s river stones are the h piece\'s');
+    });
+
+    test('kanazawa art: the wall builders draw with rectangles and pixels only (#300)', () => {
+        const src = fs.readFileSync(TOOL, 'utf8').split('\n');
+        for (const name of NAGA_BUILDERS) {
+            const start = src.findIndex((l) => l.startsWith(`def ${name}(`));
+            assert.ok(start >= 0, `def ${name}`);
+            let end = src.findIndex((l, i) => i > start && /^(def |[A-Z_]+ = |# ==)/.test(l));
+            const body = src.slice(start, end < 0 ? undefined : end).join('\n');
+            for (const call of ['.polygon(', '.ellipse(', '.arc(', '.pieslice(', '.chord(', '.line(', 'shade(im']) {
+                assert.ok(!body.includes(call), `${name} calls ${call}`);
+            }
+            assert.ok(!/\broof\(/.test(body), `${name} calls roof()`);
+        }
+    });
+
     const GARDEN = {                        // key -> size in cells
         'kenrokuen-kotoji_0_0': [2, 3], 'kenrokuen-kotoji-water_0_0': [2, 3],
         'kenrokuen-yukitsuri_0_0': [3, 4], 'kenrokuen-yukitsuri-small_0_0': [2, 3],
@@ -333,7 +415,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         if (differ) assert.deepStrictEqual(differ, [], 'the committed PNGs are what the tool draws');
     });
 
-    test('kanazawa art: generate_kanazawa_art.py rebuilds the castle pieces and leaves nagamachi-wall* alone (#385)', () => {
+    test('kanazawa art: generate_kanazawa_art.py rebuilds the castle pieces (#385) and the Nagamachi walls (#300)', () => {
         const differ = rebuild([...Object.keys(CASTLE), ...NAGA]);
         if (differ) assert.deepStrictEqual(differ, [], 'the committed PNGs are what the tool draws');
     });

@@ -1988,7 +1988,9 @@ wheel where the blog pipeline stands the wheel's visitors.
   the prop - cropped from `assets/sprites/dotonbori-wheel_0_0.png`, so it is the wheel's own gondola in the
   wheel's own colours - and the four pictures, with the sky, water, buildings and lamps of
   `generate_tower_deck_art.py`. Tsutenkaku is drawn in `near`, not `far`, so that its lights come on at night.
-  What those helpers draw is in sheet colours (#321); the wheel tool's own colours are #296's.
+  What those helpers draw is in sheet colours (#321); the wheel tool's own colours are #296's. The gondola keeps
+  the wheel's 4 px grid, not the house look's 2 px one, because it hangs under three more of the pack's own; the
+  shade under it (`2a3151` at alpha 90) and the lamp inside (`f3d890`) are sheet colours (#300).
 - **Without a browser**: a step into the gondola is a bump whose `interaction` is `{ kind: 'wheel', group:
   'ride' }`; `world.describe` and `play.js` say `rides the wheel: one turn, the view over Dotonbori, and back on
   this cell`. On the map it is drawn `*`. The ride itself is not modelled.

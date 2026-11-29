@@ -16,6 +16,10 @@ The sprite:
                           gondolas, cut from assets/sprites/dotonbori-wheel_0_0.png
                           (4 px to the pixel, as that sheet is drawn), so it is the
                           wheel's red and the wheel's glass whatever they become.
+                          It stays on the wheel's 4 px grid, not the house look's
+                          2 px one, because it hangs under three more of the pack's
+                          gondolas; what this tool adds (the step, the seat, the
+                          lamp, the shade) is in sheet colours (#300).
 
 Pictures for the ride (whole images, centred, no tile name; saved pixel-doubled):
   view-gondola            640x640 the inside of a gondola: the red shell, a wide
@@ -71,7 +75,7 @@ def boarding():
     im = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     # its shade on the paving, and the step you board from
-    d.ellipse([8, 24, 30, 30], fill=(0, 0, 0, 70))
+    d.ellipse([8, 24, 30, 30], fill=(42, 49, 81, 90))           # 2a3151 at 90, the house look's one shade
     d.rectangle([12, 26, 27, 29], fill=W_WOOD, outline=W_INK)
     d.line([13, 27, 26, 27], fill=(228, 206, 204))
     for x in (15, 19, 23):
@@ -86,8 +90,8 @@ def boarding():
     d.line([left + 1, bottom - 3, right - 1, bottom - 3], fill=W_WOOD)                # the seat's back
     d.line([left + 1, bottom - 2, right - 1, bottom - 2], fill=W_RED_HI)              # its cushion
     d.line([left + 1, bottom - 1, right - 1, bottom - 1], fill=W_RED)
-    d.point(((left + right) // 2, top + 1), fill=(255, 222, 150))                     # the lamp inside
-    d.point(((left + right) // 2 + 1, top + 1), fill=(255, 222, 150))
+    d.point(((left + right) // 2, top + 1), fill=(243, 216, 144))                     # the lamp inside
+    d.point(((left + right) // 2 + 1, top + 1), fill=(243, 216, 144))
     # the glass, swung out on its hinge
     d.rectangle([2, top - 1, 6, bottom], fill=W_GLASS, outline=W_INK)
     d.line([3, top, 3, bottom - 1], fill=W_GLASS_HI)

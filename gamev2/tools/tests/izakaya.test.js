@@ -259,4 +259,35 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, worldWith }) => {
         assert.ok(check.includes("'generate_izakaya_art'") && check.indexOf("'generate_izakaya_art'") < check.indexOf('ART_TOOLS += [WORLDMAP]'),
             'check_generators.py runs the art tool, before the world map');
     });
+
+    test('the Izakaya stool is drawn in the house look: half size and doubled, the kit\'s timber and ink only, inked round (#300)', () => {
+        const png = require(path.join(GV2, 'tools', 'png'));
+        const hex = (d, i) => [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
+        const key = 'izakaya-stool_0_0';
+        const { width: w, height: h, data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', key + '.png')));
+        assert.deepStrictEqual([w, h], [64, 64]);
+        const at = (x, y) => (y * w + x) * 4;
+        let coarse = true;
+        for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+            const v = data.readUInt32BE(at(x, y));
+            assert.ok([[1, 0], [0, 1], [1, 1]].every(([dx, dy]) => data.readUInt32BE(at(x + dx, y + dy)) === v), `(${x},${y}) is not a 2x2 block`);
+            if (x % 4 === 0 && y % 4 === 0 && [[2, 0], [0, 2], [2, 2]].some(([dx, dy]) => data.readUInt32BE(at(x + dx, y + dy)) !== v)) coarse = false;
+        }
+        assert.ok(!coarse, 'it is drawn on the 2x2 grid, not the old 4x4 one');
+        const counts = new Map();
+        let opaque = 0;
+        for (let i = 0; i < data.length; i += 4) {
+            assert.ok(data[i + 3] === 0 || data[i + 3] === 255, `alpha ${data[i + 3]}`);
+            if (data[i + 3] === 255) { opaque++; counts.set(hex(data, i), (counts.get(hex(data, i)) || 0) + 1); }
+        }
+        const kit = ['3f210f', '5a3827', '71412a', '7f513b', 'aa775f', 'bb8971', '0a1627'];
+        assert.deepStrictEqual([...counts.keys()].filter((c) => !kit.includes(c)), [], 'the Izakaya kit\'s timber and ink only');
+        for (const [c, n] of counts) assert.ok(n * 2 <= opaque, `${c} covers ${n} of ${opaque} pixels`);
+        const clear = (x, y) => x < 0 || y < 0 || x >= w || y >= h || data[at(x, y) + 3] === 0;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            if (!clear(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => clear(x + dx, y + dy))) {
+                assert.strictEqual(hex(data, at(x, y)), '0a1627', `(${x},${y}) is on the silhouette and not ink`);
+            }
+        }
+    });
 };

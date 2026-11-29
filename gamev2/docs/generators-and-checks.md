@@ -357,6 +357,20 @@ Chaya lane's nine tiles (#387) are drawn the same way: the gate and hall under h
 the dome's glass dark under a slanted glare; the stair and the lane tiles are flat. The samurai gate, the Nagamachi
 canal's two banks and Katamachi's andon post (#434) are drawn the same way: the gate under a hipped roof of
 the pack's kawara seen from above, the andon unlit, the banks flat ground tiles.
+The seven Nagamachi wall pieces (`nagamachi-wall`, `-bare`, `-corner-e`, `-corner-w`, `-v`, `-end`, `-gate`;
+#300) are the castle wall's skeleton in another dress: one function, `_wall_piece`, draws the five kinds of
+both walls from a roof palette and three painters, the castle's lead, plaster, namako and stone, Nagamachi's
+cedar shingle (`G_SHINGLE`), ochre rammed earth, komo mats a shade paler than it and river stones. The wicket
+gate is drawn on its own. They are held to the recipe and to their joins by the same test file.
+
+Two drawn pieces that are not in a town's art tool (#300): the Izakaya stool (`izakaya-stool_0_0`, drawn by
+`extract_street.stool()`, not cut from the packs) is a hand-set 32px picture in the Izakaya kit's timber with an
+ink outline, doubled, held by `tools/tests/izakaya.test.js`. The wheel's boarding gondola
+(`wheel-boarding_0_0`, `generate_wheel_art.py`) is not on the 2x2 grid on purpose: it is cut from the pack
+wheel, whose gondolas are drawn 4 px to the pixel, and it hangs under three of them, so a finer one would be
+the odd one out. Only what the tool adds is brought to the recipe (the lamp `f3d890`, the shade `2a3151` at
+alpha 90), held by `tools/tests/views.test.js`. The Dotonbori arch and wheel are pack art
+(`extract_dotonbori.py`) and the doormat was redrawn with the house kit (#330).
 
 Sendai's distillery-yard pieces in `tools/generate_sendai_town_art.py` (the still house, the cask rack, the red
 maple and Yamadera; #344, part of #339) are drawn in the look with `house_look` and `generate_sendai_art`'s
