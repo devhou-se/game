@@ -136915,7 +136915,32 @@
         }
       ],
       "name": "Bookshop \u00b7 Asahikawa",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome. Mind the stacks.",
+            "Found something? Pay at the counter."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 8,
+          "name": "Bookseller",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -146670,7 +146695,32 @@
         }
       ],
       "name": "Shooting gallery \u00b7 Osaka",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Maido! Five corks, three tries.",
+            "Pay at the counter. Knock one down, it is yours."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 11,
+          "gridY": 6,
+          "name": "Keeper",
+          "sprite": "xander_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [

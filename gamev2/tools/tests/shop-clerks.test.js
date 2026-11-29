@@ -13,11 +13,13 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
         'Bakery · Karuizawa': ['Baker', 'sam'], 'Souvenirs · Karuizawa': ['Shopkeeper', 'khoi'],
         'Lounge · Karuizawa': ['Bartender', 'xander'],
         'Crab house · Osaka': ['Chef', 'xander'], 'Kushikatsu · Osaka': ['Cook', 'khoi'], 'Stand bar · Osaka': ['Bartender', 'sam'],
+        // the floors opened since that have a free cell at the till (#528)
+        'Bookshop · Asahikawa': ['Bookseller', 'sam'], 'Shooting gallery · Osaka': ['Keeper', 'xander'],
     };
     const shops = (config) => Object.entries(config.rooms).filter(([, r]) => r.shop);
     const kinds = (hit) => hit.group === 'npc' ? 'npc/npc' : `${hit.group}/${hit.kind}`;
 
-    test('the twelve shops with a counter have one staff clerk behind it, and every other shop has nobody (#466)', () => {
+    test('the fourteen shops with a free cell at the counter have one staff clerk there, and every other shop has nobody (#466, #528)', () => {
         const { world, config } = worldWith(false);
         const named = new Set();
         const rows = {};
@@ -51,10 +53,14 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
             });
             assert.ok(till, `${room.name}: the clerk is not at the counter`);
             const row = `${room.shop.host}:${room.shop.door[1]}`;
-            (rows[row] = rows[row] || []).push(base);
+            (rows[row] = rows[row] || []).push([room.shop.door[0], base]);
         }
         assert.deepStrictEqual([...named].sort(), Object.keys(CLERKS).sort(), 'a shop with a clerk is missing');
-        for (const [row, bases] of Object.entries(rows)) assert.strictEqual(new Set(bases).size, bases.length, `${row}: neighbouring clerks look alike`);
+        // three sprite sets and four clerked doors on Heiwa-dori: the next clerk along a row never looks alike (#528)
+        for (const [row, doors] of Object.entries(rows)) {
+            const bases = doors.sort((a, b) => a[0] - b[0]).map(([, base]) => base);
+            for (let i = 1; i < bases.length; i++) assert.notStrictEqual(bases[i], bases[i - 1], `${row}: neighbouring clerks look alike`);
+        }
     });
 
     test('you can walk into every clerked shop, talk to the clerk and still buy, and the clerk takes no kind of bump away (#466)', () => {

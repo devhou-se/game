@@ -25,7 +25,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, require }) => {
         for (const xy of ['37,37', '38,37', '37,36', '38,36', '39,36']) assert.ok(xy in solid, `${xy} is solid`);
     });
 
-    test('ShopOsaka7 is the range: targets, prizes and rifles on the wall, a lane, the counter open at its east end (#474)', () => {
+    test('ShopOsaka7 is the range: targets, prizes and rifles on the wall, a lane, the counter open at its east end, the keeper behind it (#474, #528)', () => {
         assert.strictEqual(room.name, 'Shooting gallery · Osaka');
         assert.ok(room.interior === true && room.shopEnabled === false && room.shopMenu === 'shateki');
         assert.deepStrictEqual(room.shop, { host: 'Osaka', door: [39, 37], type: 'shateki' });
@@ -48,6 +48,8 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, require }) => {
         for (let x = 6; x <= 12; x++) solid.push(`${x},4`);
         for (let x = 6; x <= 11; x++) solid.push(`${x},7`);
         assert.deepStrictEqual(Object.keys(layer(room, 'Colliders')).sort(), solid.sort());
+        // the keeper stands behind the counter's east end, the way round it at the open end still free (#528)
+        assert.deepStrictEqual(room.npcs.map((n) => [n.name, n.gridX, n.gridY, n.staff, n.stationary]), [['Keeper', 11, 6, true, true]]);
     });
 
     test('in the gallery the counter opens SHATEKI and the targets, prizes, rack and crates say a line (#474)', () => {

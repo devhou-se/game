@@ -115,7 +115,7 @@ shop's own seafood). It is not
 a store: `shopEnabled: false`, so no stamp, and the shelves are only to look at.
 A clerk stands at the counter of the plain floor, the souvenir shop, the crab
 shops and the drugstore (the layout's `clerk` cell, who they are SHOP_CLERKS,
-issue #466): a staff NPC who only greets; the counter still sells.
+issue #466), and of the bookshop and the shooting gallery (issue #528): a staff NPC who only greets; the counter still sells.
 Two shopfronts have a room of their own instead (SHOP_BUILDERS), and Kanazawa's teahouses a third kind: Susukino's karaoke bar is BAR (issue #372), a dark
 bar on the same floor and door, its `karaoke-in-*` art drawn by generate_house_art.py; Shinsekai's retro arcade is
 ARCADE (issue #470), cabinets, crane machines and a prize counter that sell nothing, its `arcade-in-*` art drawn
@@ -357,7 +357,7 @@ BOOKS = dict(wall='wwwwwww',
                     '....T..',
                     '.Kk..Aa',
                     'X......'],
-             door=3, ground=lambda c, r: 'bookshop-in-floor_0_0', back=lambda c: f"bookshop-in-wall-{'ab'[c % 2]}_0_0",
+             door=3, clerk=(0, 3, 'Kk'), ground=lambda c, r: 'bookshop-in-floor_0_0', back=lambda c: f"bookshop-in-wall-{'ab'[c % 2]}_0_0",
              kit={'A': ('bookshop-in-shelf_0_0', 2), 'R': ('bookshop-in-table_0_0', 2), 'K': ('bookshop-in-counter_0_0', 2),
                   'X': ('bookshop-in-pile_0_0', 1), 'T': ('izakaya-stool_0_0', 1)})
 # Shinsekai's gyoza izakaya (issue #471): the cook's side shut behind a counter the width of the room - the
@@ -397,7 +397,7 @@ GALLERY = dict(wall='GgTttRr',
                       'Kkkkkk.',
                       '.......',
                       'X.....X'],
-               door=3, ground=lambda c, r: 'home-wood-floor_0_0', back='shateki-in-wall_0_0',
+               door=3, clerk=(5, 1, 'Kk'), ground=lambda c, r: 'home-wood-floor_0_0', back='shateki-in-wall_0_0',
                kit={'G': ('shateki-in-prizes_0_0', 2), 'T': ('shateki-in-targets_0_0', 3), 'R': ('shateki-in-rack_0_0', 2),
                     'K': ('shateki-in-counter_0_0', 6), 'X': ('shateki-in-crate_0_0', 1)})
 # Shinsekai's shogi parlour (issue #473): tatami under a plaster-and-post wall hung with the club's name tags
@@ -507,6 +507,11 @@ SHOP_CLERKS = {
                                               'Order at the counter.']),
     'osaka-tachinomi': ('Bartender', 'sam', ['Maido! Standing room only.',
                                              'Drinks are at the counter.']),
+    # the floors opened since (issue #528): at the west end of the bookshop's till, behind the gallery's counter
+    'heiwa-shop-books': ('Bookseller', 'sam', ['Welcome. Mind the stacks.',
+                                               'Found something? Pay at the counter.']),
+    'osaka-shooting-gallery': ('Keeper', 'xander', ['Maido! Five corks, three tries.',
+                                                    'Pay at the counter. Knock one down, it is yours.']),
 }
 SHOP_FLAVOUR = ('office-counter2', 'ramenya-in-counter', 'omiyage-in-counter', 'drugstore-in-counter', 'crabshop-counter', 'crabshop-tank', 'crabshop-ice',
                 'okonomiyaki-in-counter', 'shateki-in-counter', 'shogi-in-desk', 'shogi-in-board', 'shogi-in-shelf',

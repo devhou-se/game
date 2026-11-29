@@ -35,7 +35,7 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
 | `izakaya-in-bar` (the bar, any cell of it, bumped from between the stools) in a room with `"shopMenu": "izakaya"` | `izakaya` — items with `where: 'izakaya'` |
 | the rest of the Izakaya (issue #286) | the wall clock (`izakaya-in-wall-clock`, bumped from the floor under it) opens Time Travel; the menu strips (`izakaya-in-wall-menu`) say a line; the back bar, the tables, the lanterns and the casks do nothing |
 
-- A generated shop floor's counter is its till. Where a clerk stands behind it (issue #466, twelve shops: Shop
+- A generated shop floor's counter is its till. Where a clerk stands behind it (issues #466 and #528, fourteen shops: Shop
   floors in `landmarks-and-towns.md`), the clerk only greets; buying is still a bump on the counter.
 - A "konbini" is any room with `interior: true` and `shopEnabled !== false` — the
   7-Eleven interiors and the Dan Takote discount stores (below). The

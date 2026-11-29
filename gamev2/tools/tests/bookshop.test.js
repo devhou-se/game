@@ -80,6 +80,8 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, realConfig, shopWith,
         for (let x = 6; x <= 12; x++) for (let y = 5; y <= 9; y++) walk.push(`${x},${y}`);
         assert.deepStrictEqual(named('Floor').filter(([, k]) => k === 'bookshop-in-floor_0_0').map(([xy]) => xy).sort(), walk.sort());
         assert.deepStrictEqual(named('Over Floor'), [['9,10', 'lobby-mat_0_0']]);
+        // the bookseller stands at the till's west end, in the corner the box shuts off below (#528)
+        assert.deepStrictEqual(room.npcs.map((n) => [n.name, n.gridX, n.gridY, n.staff, n.stationary]), [['Bookseller', 6, 8, true, true]]);
         const office = room.layers.flatMap((l) => Object.values(l.tiles).map(name)).filter((k) => /^office-/.test(k));
         assert.deepStrictEqual([...new Set(office)], ['office-void-autotile_center'], 'nothing of the plain shop floor but the void');
         const ctx = vm.createContext({ window: {} });
