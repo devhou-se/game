@@ -96,10 +96,11 @@ them over the player, see `occlusion.md`.)
   the crossing; in Shinsekai a row of fronts with feet on row 37 either side of the tower (kushikatsu, shogi,
   gacha, gyoza on columns 4-18; arcade, gacha, shooting gallery, standing bar, ramen on 32-47) over the
   lantern-lit plaza (rows 38-43). The fronts' doors are sealed but for eight that open into shop floors
-  (#398, #471, #472, #473, #474, `generate_houses.py --shops Osaka`, see Shop floors): the okonomiyaki front (19,16) into
+  (#398, #470, #471, #472, #473, #474, `generate_houses.py --shops Osaka`, see Shop floors): the okonomiyaki front (19,16) into
   `ShopOsaka1`, the crab house (30,16) into `ShopOsaka2`, and in Shinsekai the kushikatsu counter (6,37), the
-  shogi parlour (10,37), the gyoza izakaya (15,37), the shooting gallery (39,37), the tachinomi (41,37) and the dragon ramen shop (45,37) into
-  `ShopOsaka3..8`; sign tower A and the arcade stay shut. No takoyaki stand (the wheel's box can spare no cell), and the
+  shogi parlour (10,37), the gyoza izakaya (15,37), the retro arcade (34,37) into `Arcade · Osaka` (a room of its own: cabinets, crane
+  machines and a prize counter, nothing sold), the shooting gallery (39,37), the tachinomi (41,37) and the dragon
+  ramen shop (45,37) into `ShopOsaka3..9`; sign tower A stays shut. No takoyaki stand (the wheel's box can spare no cell), and the
   sprinter billboard, sign tower B and the wheel mall are drawn but not placed. Two districts, split at rows
   28/29 where the paving changes: `dotonbori` (2,9)-(47,28), its label stand (31,18), and `shinsekai`
   (2,29)-(47,44), stand (20,40); the boat pier's label stands at (14,18) and the gate's at (20,29), in
@@ -725,7 +726,9 @@ design may shift it by blockout, but not change what it is or which side of what
      houses; #397 the fronts, the gate, Tsutenkaku, the labels, the districts and the two re-homed posts;
      #398 the shop floors `ShopOsaka1..4` behind four of the fronts; #474 the shooting gallery's door and its
      range; #472 the okonomiyaki house's (rooms numbered in door order, so it is `ShopOsaka1` and the rest moved up:
-     `ShopOsaka1..6`); #473 the shogi parlour's (`ShopOsaka4`, the three after it moved up: `ShopOsaka1..7`). #471 the gyoza izakaya's (`ShopOsaka5`, the three after it moved up: `ShopOsaka1..8`).
+     `ShopOsaka1..6`); #473 the shogi parlour's (`ShopOsaka4`, the three after it moved up: `ShopOsaka1..7`). #471 the gyoza izakaya's (`ShopOsaka5`, the three after it moved up: `ShopOsaka1..8`); #470 the
+     retro arcade's room, `ShopOsaka6` by door order, which moved the shooting gallery, the tachinomi and the ramen
+     shop up one (`ShopOsaka1..9`).
 
   Each ticket: its generator, `config.json` (`rooms.<Room>`, its `districts`), its `LANDMARKS` rows,
   `tiled/<Room>.tmj`, its tests in `kansai.test.js` (for Osaka, the files Stage E lists),
@@ -1317,9 +1320,10 @@ are `ShopKaruizawa1..3` (see Karuizawa).
 `crab`, the CRAB floor) is `ShopOsaka2`, and Shinsekai's kushikatsu counter (`Kushikatsu · Osaka`, list
 `kushikatsu`), shogi parlour (`Shogi parlour · Osaka`, list `shogi`, the SHOGI floor), gyoza izakaya (`Gyoza izakaya · Osaka`, list `gyoza`, the IZAKAYA floor), shooting gallery
 (`Shooting gallery · Osaka`, list `shateki`, the GALLERY floor), tachinomi (`Stand bar · Osaka`, list `standbar`)
-and dragon ramen shop (`Ramen · Osaka`, list `ramenya`, the RAMEN floor) are `ShopOsaka3..8`. (Rooms are numbered
+and dragon ramen shop (`Ramen · Osaka`, list `ramenya`, the RAMEN floor) are `ShopOsaka3..5` and `ShopOsaka7..9` around
+the retro arcade (`Arcade · Osaka`, #470, the ARCADE room, no list), `ShopOsaka6`. (Rooms are numbered
 in door order, so opening the okonomiyaki front, whose door sorts first, moved the others up one, and opening the
-shogi parlour moved the three after it up one.) The ramen shop sells `ramenya`, not `ramen`: that is Susukino's stall list, and a ramen room
+shogi parlour and the arcade moved the ones after them up one each.) The ramen shop sells `ramenya`, not `ramen`: that is Susukino's stall list, and a ramen room
 sits you at its bar (as Asahikawa's).
 **And to Kanazawa** (#475): Higashi Chaya's four teahouses (`Teahouse · Kanazawa 1..4`, list `teahouse`, a room of
 their own, CHAYA) are `ShopKanazawa1..4` (see Kanazawa). The whisky bar downtown (#477, `Whisky bar · Kanazawa`, list
@@ -1401,7 +1405,14 @@ their own, CHAYA) are `ShopKanazawa1..4` (see Kanazawa). The whisky bar downtown
   tatami, cushions, tokonoma, shoji, lamp, genkan, step and doormat are the home kit (`home-*`); seven
   `chaya-in-*` sprites are drawn by `generate_house_art.py` in the house look (the two walls take the home walls'
   `wall_frame`, so they join the tokonoma and shoji). The table is the till (TEAHOUSE: Green Tea); the hearth,
-  the screen and the shamisen each say a line; the cushions are seats (#488). A further shopfront
+  the screen and the shamisen each say a line; the cushions are seats (#488). Shinsekai's retro
+  arcade (`osaka-retro-arcade`, key `arcade`, issue #470) is `ARCADE`, built by `build_arcade` on the same floor,
+  origin and door column: a two-row back wall (shelves of prizes, a GAME marquee, violet cladding under a pink
+  neon tube), a prize counter, three upright cabinets (pink, blue, mint) and two crane machines standing against
+  it, and two table cabinets with a stool each, on a confetti carpet chequer; fifteen `arcade-in-*` sprites by
+  `generate_house_art.py` in the front's colours. Nothing is sold (no `shopMenu`): the counter, the cabinets,
+  the cranes and the tables each say a line (`Interactions.js`), and the two stools are seats facing their table
+  (`Seats.js`), from which a press towards the table says its line. A further shopfront
   gets a room of its own the same way: a layout, a builder, a row in `SHOP_BUILDERS` and the
   front's `FRONTS` row naming its key.
 - **Named by what the front sells** (`SHOP_TYPES`: sprite family -> label, list, shelves): `Souvenirs · Sapporo`,
@@ -1409,7 +1420,7 @@ their own, CHAYA) are `ShopKanazawa1..4` (see Kanazawa). The whisky bar downtown
   of one type).
 - **It sells**: the room is `interior`, `shopEnabled: false` (not a store: no stamp, no Konbini Pilgrim, the
   shelves are only to look at) and `shopMenu: souvenirs | omiyage | crab | drugstore | bar | standbar | bakery | ramenya | lounge | kushikatsu | shateki | shogi | gyoza | teahouse | whisky`, so a bump on the counter opens that
-  row of `Shop.VENUES` - a short list, mostly off the existing catalogue; `crab` sells four seafood foods of its own (issue #370); `omiyage` (Tanukikoji's souvenir
+  row of `Shop.VENUES` - a short list (the arcade alone has no `shopMenu`: nothing there is sold), mostly off the existing catalogue; `crab` sells four seafood foods of its own (issue #370); `omiyage` (Tanukikoji's souvenir
   shop, issue #371) sells three Hokkaido sweets of its own and the drugstore adds Ukon Tonic (see Shop). The room's `shop` marker is
   `{host, door, type}`.
 - A new shopfront elsewhere is a row in `roomgen.SHOP_DOORS`, one in `SHOP_TYPES` and one in `tools/shopfronts.py`

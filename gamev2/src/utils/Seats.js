@@ -50,6 +50,9 @@ const Seats = {
         // brass): a stool at the bar; and the karaoke sofa seen from behind, facing the screen
         { kind: 'stool', pattern: /^(karaoke|whisky)-in-stool_/, pose: { face: 'up', dy: -10 } },
         { kind: 'sofa', pattern: /^karaoke-in-sofa_/, pose: { face: 'up', dy: -28, cover: [0, 0, 128, 64] } },
+        // Shinsekai's retro arcade (issue #470): a stool either side of a table cabinet, named for its side, facing the game
+        { kind: 'stool', pattern: /^arcade-in-stool-w_/, pose: { face: 'right', dy: -10 } },
+        { kind: 'stool', pattern: /^arcade-in-stool-e_/, pose: { face: 'left', dy: -10 } },
         { kind: 'bench', pattern: /^station-bench_/, pose: { face: 'down', dy: -20 } },
         // the bench with its back to you is drawn on the cells you walk on
         { kind: 'bench', pattern: /^station-bench-back_/, open: true, pose: { face: 'up', dy: 6 } },

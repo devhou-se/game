@@ -116,6 +116,19 @@ a colour of this file's sprites in SWAP, not in the constant.
     gyoza-in-counter-a_0_0      2x1  the counter's end: soy, vinegar, chili oil, chopsticks, saucers
     gyoza-in-counter-b_0_0      3x1  the counter: two plates of gyoza, two beers, a saucer
 
+  Shinsekai's retro arcade (issue #470; tools/generate_houses.py ARCADE), drawn as the karaoke bar is, in
+  the front's colours
+    arcade-in-floor-a / -b_0_0           1x1  the carpet, confetti on dark violet, laid as a chequer
+    arcade-in-mat_0_0                    1x1, flat: the mat you leave by
+    arcade-in-wall_0_0                   1x2  violet cladding under a pink neon tube and chevrons (solid)
+    arcade-in-wall-sign_0_0              3x2  the GAME marquee, unlit bulbs round it
+    arcade-in-wall-prizes_0_0            2x2  shelves of plush toys and boxed figures
+    arcade-in-counter_0_0                2x1  the prize counter: prizes under glass, a bear, tickets, a capsule jar
+    arcade-in-cabinet-pink / -blue / -mint_0_0  1x2  an upright cabinet: an invader, a maze, falling blocks
+    arcade-in-crane-pink / -mint_0_0     1x2  a crane machine, its claw over a heap of plush
+    arcade-in-table_0_0                  1x1  a table cabinet, a game under its glass
+    arcade-in-stool-w / -e_0_0           1x1  a red stool, west or east of a table
+
 
 Deterministic and idempotent (no source image): rewrites the PNGs in
   the karaoke bar (issue #372): house_look.py's helpers and ink outline, sheet
@@ -3039,6 +3052,285 @@ def whisky_lamp():
 
 
 
+# ---- Shinsekai's retro arcade (issue #470): the house look, tools/house_look.py ----
+# Drawn as the karaoke bar is, at half size, in the K_* tones and the sheet colours the front
+# (generate_osaka_art.retro_arcade) is drawn in; none of them a SWAP key, nothing lit yellow.
+A_PINK, A_PINK_MID, A_PINK_DK = hl.rgb('ff9b92'), hl.rgb('bb6479'), hl.rgb('83374f')
+A_MINT_HI, A_MINT, A_MINT_MID, A_MINT_LO, A_MINT_DK = (hl.rgb(c) for c in 'b1dfdc 93c297 6c8e7f 508582 395050'.split())
+A_BLUE, A_BLUE_MID, A_BLUE_DK = hl.rgb('7db9fa'), hl.rgb('425faa'), hl.rgb('314b8e')
+A_RED_HI, A_RED, A_RED_LO = hl.rgb('e78d7b'), hl.rgb('d16b56'), hl.rgb('aa4d31')
+A_VIOLET = hl.rgb('5c527d')
+A_TONES = {'pink': (A_PINK, A_PINK_MID, A_PINK_DK), 'blue': (A_BLUE, A_BLUE_MID, A_BLUE_DK),
+           'mint': (A_MINT, A_MINT_MID, A_MINT_DK)}        # light, mid, dark: the front's three cabinets
+A_HEART = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...']
+A_BOT = ['#.....#', '##...##', '#######', '#.###.#', '#######', '.#####.', '.#...#.']
+A_PLUSH = ['..ppp..', '.ppppp.', 'pkpppkp', 'ppppppp', 'pphhhpp', '.ppppp.', '..p.p..']
+A_INVADER = ['.#...#.', '..###..', '.#####.', '##.#.##', '#######', '#.#.#.#']
+
+
+def arcade_floor(which):
+    def build():
+        im = hl.canvas(32, 32)
+        hl.fill(im, (0, 0, 31, 31), K_P0 if which == 'a' else K_N2)
+        px = im.load()
+        if which == 'a':                                   # a squiggle, a triangle, a dot
+            for x, y in ((4, 6), (5, 5), (6, 6), (7, 5)):
+                px[x, y] = A_PINK
+            for x, y in ((21, 20), (20, 21), (21, 21), (22, 21)):
+                px[x, y] = A_MINT
+            px[26, 7] = px[27, 7] = A_BLUE
+            px[9, 25] = A_BLUE
+        else:
+            for x, y in ((22, 4), (23, 5), (24, 4), (25, 5)):
+                px[x, y] = A_MINT
+            for x, y in ((7, 17), (6, 18), (7, 18), (8, 18)):
+                px[x, y] = A_PINK
+            px[17, 27] = px[18, 27] = A_BLUE
+            px[28, 22] = A_PINK
+        return im
+    return build
+
+
+def arcade_mat():
+    im = hl.canvas(32, 32)
+    hl.scanlines(im, (4, 8, 27, 24), K_P2, K_P1)
+    hl.bevel(im, (4, 8, 27, 24), (K_P2, K_P3, K_P0, K_P0))
+    hl.bevel(im, (6, 10, 25, 22), (A_PINK_MID, A_PINK_MID, A_PINK_DK, A_PINK_DK))
+    hl.outline(im)
+    return im
+
+
+def arcade_ground(w):
+    """The arcade's back wall, `w` px wide and 64 high: a steel cornice, a pink neon tube,
+    the front's band of chevrons, violet cladding in panels 16 wide, a pink rail, a dark
+    wainscot, the skirting."""
+    im = hl.canvas(w, 64)
+    hl.fill(im, (0, 0, w - 1, 0), K_S1)
+    hl.fill(im, (0, 1, w - 1, 1), K_S0)
+    hl.fill(im, (0, 2, w - 1, 2), K_N2)
+    hl.fill(im, (0, 3, w - 1, 3), A_PINK)
+    hl.fill(im, (0, 4, w - 1, 4), A_PINK_DK)
+    px = im.load()
+    for x in range(1, w, 4):
+        px[x, 3] = K_NEON_HI
+    hl.fill(im, (0, 5, w - 1, 11), K_P1)
+    for x0 in range(0, w, 8):
+        col = A_MINT if (x0 // 8) % 2 else A_PINK
+        for k in range(4):
+            px[x0 + k, 9 - k] = col
+            if x0 + 6 - k < w:
+                px[x0 + 6 - k, 9 - k] = col
+    for x0 in range(0, w, 16):
+        hl.fill(im, (x0, 12, x0 + 15, 43), A_VIOLET)
+        hl.fill(im, (x0, 12, x0, 43), K_P3)
+        hl.fill(im, (x0 + 15, 12, x0 + 15, 43), K_P1)
+        for y in range(19, 43, 8):
+            hl.fill(im, (x0 + 1, y, x0 + 14, y), K_P2)
+    hl.fill(im, (0, 44, w - 1, 44), A_PINK_MID)
+    hl.fill(im, (0, 45, w - 1, 45), A_PINK_DK)
+    hl.fill(im, (0, 46, w - 1, 60), K_P0)
+    for x0 in range(0, w, 16):
+        hl.fill(im, (x0 + 15, 46, x0 + 15, 60), K_P1)
+        hl.fill(im, (x0 + 2, 52, x0 + 13, 52), K_P1)
+    hl.fill(im, (0, 61, w - 1, 61), K_S0)
+    hl.fill(im, (0, 62, w - 1, 62), K_N2)
+    hl.fill(im, (0, 63, w - 1, 63), K_N1)
+    return im
+
+
+def arcade_wall():
+    return arcade_ground(32)
+
+
+def arcade_wall_sign():
+    im = arcade_ground(96)
+    hl.fill(im, (6, 7, 89, 29), hl.INK)
+    hl.fill(im, (7, 8, 88, 28), K_S2)
+    hl.bevel(im, (7, 8, 88, 28), (K_S2, K_S3, K_S1, K_S0))
+    hl.scanlines(im, (9, 10, 86, 26), K_N2, K_S0)
+    px = im.load()
+    for x in range(10, 87, 4):                                 # the bulbs, unlit
+        px[x, 9] = px[x, 27] = K_GOLD
+    w, _ = hl.text_size('GAME')
+    hl.text(im, 48 - w // 2, 13, 'GAME', A_PINK, A_PINK_DK)
+    hl.stamp(im, hl.pixmap(A_HEART, {'#': A_PINK}), 16, 15)
+    hl.stamp(im, hl.pixmap(A_BOT, {'#': A_BLUE}), 73, 14)
+    px[75, 17] = px[77, 17] = K_N2
+    return im
+
+
+def plush(im, x, y, c, belly):
+    hl.stamp(im, hl.pixmap(A_PLUSH, {'p': c, 'k': hl.INK, 'h': belly}), x, y)
+
+
+def arcade_wall_prizes():
+    im = arcade_ground(64)
+    hl.fill(im, (3, 7, 60, 60), K_S0)
+    hl.fill(im, (5, 9, 58, 58), K_N3)
+    px = im.load()
+    for i in range(6):
+        px[48 + i, 22 - i] = K_GLARE
+        px[10 + i, 50 - i] = K_GLARE
+    colours = [A_PINK, A_MINT, A_BLUE, K_GOLD, K_CREAM]
+    for shelf, y in enumerate((24, 41, 58)):
+        hl.fill(im, (5, y - 1, 58, y - 1), K_S3)
+        hl.fill(im, (5, y, 58, y), K_S2)
+        for n in range(6):
+            x = 7 + n * 9 + (shelf % 2) * 2
+            c = colours[(n + shelf * 2) % 5]
+            if (n + shelf) % 3 == 2:                            # a boxed figure
+                hl.fill(im, (x, y - 11, x + 6, y - 2), c)
+                hl.fill(im, (x + 1, y - 9, x + 5, y - 4), K_CREAM if c != K_CREAM else K_S4)
+                hl.fill(im, (x + 6, y - 11, x + 6, y - 2), K_S0)
+            else:
+                plush(im, x, y - 8, c, K_CREAM if c != K_CREAM else K_GOLD)
+    return im
+
+
+def arcade_counter():
+    im = hl.canvas(64, 32)
+    hl.fill(im, (1, 8, 62, 13), K_S3)
+    hl.fill(im, (1, 8, 62, 8), K_S4)
+    hl.fill(im, (1, 13, 62, 13), K_S1)
+    hl.shade(im, (1, 14, 62, 28), (A_VIOLET, K_P3, K_P1, K_P0))
+    for x0 in (4, 33):
+        glass(im, x0, 16, x0 + 26, 24)
+        for i, c in enumerate((A_PINK, A_MINT, K_GOLD, A_BLUE)):
+            hl.fill(im, (x0 + 3 + i * 6, 21, x0 + 6 + i * 6, 24), c)
+    hl.fill(im, (1, 29, 62, 30), K_S0)
+    # the bear
+    hl.fill(im, (6, 1, 8, 3), K_CREAM); hl.fill(im, (14, 1, 16, 3), K_CREAM)
+    hl.fill(im, (7, 2, 15, 7), K_CREAM)
+    hl.fill(im, (15, 2, 15, 7), K_S4)
+    im.putpixel((9, 4), hl.INK); im.putpixel((13, 4), hl.INK)
+    hl.fill(im, (10, 6, 12, 6), A_PINK_DK)
+    # the roll of tickets
+    hl.fill(im, (26, 3, 33, 7), A_PINK)
+    hl.fill(im, (26, 7, 33, 7), A_PINK_DK)
+    hl.fill(im, (29, 4, 30, 5), A_PINK_DK)
+    hl.fill(im, (34, 6, 40, 7), A_PINK)
+    # the capsule jar
+    hl.fill(im, (47, 1, 56, 1), K_S1)
+    glass(im, 46, 2, 57, 7)
+    for x, c in ((47, A_PINK), (50, A_MINT), (53, A_BLUE), (49, K_GOLD)):
+        hl.fill(im, (x, 5 if x != 49 else 3, x + 1, 6 if x != 49 else 4), c)
+    hl.outline(im)
+    return im
+
+
+def arcade_cabinet(tone):
+    light, mid, dark = A_TONES[tone]
+    def build():
+        im = hl.canvas(32, 64)
+        hl.fill(im, (6, 6, 25, 13), mid)                       # the marquee head
+        hl.fill(im, (6, 6, 25, 6), light)
+        hl.fill(im, (6, 13, 25, 13), dark)
+        hl.fill(im, (12, 8, 19, 11), K_CREAM)
+        hl.fill(im, (13, 9, 18, 10), dark)
+        hl.fill(im, (6, 14, 25, 33), K_S0)                     # the screen and its surround
+        hl.fill(im, (9, 16, 22, 30), K_N2)
+        px = im.load()
+        if tone == 'pink':                                     # an invader
+            hl.stamp(im, hl.pixmap(A_INVADER, {'#': light}), 12, 18)
+            hl.fill(im, (15, 28, 16, 29), K_CREAM)
+            px[15, 25] = light
+        elif tone == 'blue':                                   # a maze and dots
+            for y in (17, 23, 29):
+                hl.fill(im, (10, y, 21, y), light)
+            hl.fill(im, (10, 17, 10, 29), light); hl.fill(im, (21, 17, 21, 29), light)
+            hl.fill(im, (15, 17, 15, 22), light)
+            for x in range(12, 21, 2):
+                px[x, 20] = px[x, 26] = K_CREAM
+            hl.fill(im, (12, 25, 13, 27), K_GOLD)
+        else:                                                  # falling blocks
+            for x, y, w in ((10, 27, 4), (14, 25, 4), (16, 27, 6), (10, 29, 12), (17, 18, 3)):
+                hl.fill(im, (x, y, x + w - 1, y + 1), light if (x + y) % 3 else K_CREAM)
+        px[20, 17] = px[19, 18] = K_GLARE
+        hl.fill(im, (4, 34, 27, 39), K_S3)                     # the control panel
+        hl.fill(im, (4, 34, 27, 34), K_S4)
+        hl.fill(im, (4, 39, 27, 39), K_S1)
+        hl.fill(im, (10, 34, 10, 36), K_S1)
+        hl.fill(im, (9, 32, 11, 33), A_RED)
+        px[9, 32] = A_RED_HI
+        hl.fill(im, (17, 36, 18, 37), K_GOLD)
+        hl.fill(im, (21, 36, 22, 37), A_MINT)
+        hl.fill(im, (6, 40, 25, 59), K_S0)                     # the lower body
+        hl.fill(im, (23, 40, 25, 59), K_N2)
+        hl.fill(im, (7, 40, 22, 40), K_S1)
+        hl.fill(im, (11, 45, 19, 53), K_S1)                    # the coin door
+        hl.fill(im, (12, 46, 18, 52), K_S2)
+        hl.fill(im, (14, 48, 14, 50), A_RED)
+        hl.fill(im, (16, 48, 16, 50), K_GOLD)
+        hl.fill(im, (6, 60, 9, 61), K_N2)
+        hl.fill(im, (22, 60, 25, 61), K_N2)
+        hl.outline(im)
+        return im
+    return build
+
+
+def arcade_crane(tone):
+    light, mid, dark = A_TONES[tone]
+    def build():
+        im = hl.canvas(32, 64)
+        hl.fill(im, (4, 4, 27, 9), mid)                        # the cap
+        hl.fill(im, (4, 4, 27, 4), light)
+        hl.fill(im, (4, 9, 27, 9), dark)
+        hl.fill(im, (10, 6, 21, 7), K_CREAM)
+        hl.fill(im, (4, 10, 4, 37), K_S4)                      # the posts
+        hl.fill(im, (27, 10, 27, 37), K_S2)
+        glass(im, 5, 10, 26, 37)
+        hl.fill(im, (5, 11, 26, 11), K_S3)                     # the rail
+        hl.fill(im, (15, 12, 16, 19), K_S4)                    # the claw
+        hl.fill(im, (13, 20, 18, 21), K_S4)
+        hl.fill(im, (12, 22, 12, 24), K_S4); hl.fill(im, (19, 22, 19, 24), K_S4)
+        for i, (x, y) in enumerate(((6, 33), (10, 31), (14, 33), (18, 30), (22, 33), (8, 28), (16, 27))):
+            c = (A_PINK, K_GOLD, A_MINT, A_BLUE, K_CREAM, light, A_PINK)[i]
+            hl.fill(im, (x, y, x + 3, y + 3), c)
+            hl.fill(im, (x + 3, y + 1, x + 3, y + 3), K_S0)
+        hl.fill(im, (4, 38, 27, 43), K_S3)                     # the control deck
+        hl.fill(im, (4, 38, 27, 38), K_S4)
+        hl.fill(im, (9, 39, 9, 41), K_S1)
+        hl.fill(im, (8, 38, 10, 39), A_RED)
+        hl.fill(im, (19, 40, 21, 41), K_GOLD)
+        hl.shade(im, (4, 44, 27, 59), (mid, light, dark, dark))   # the base
+        hl.fill(im, (8, 48, 15, 55), K_N3)                     # the prize chute
+        hl.fill(im, (8, 48, 15, 48), K_S0)
+        hl.fill(im, (20, 49, 23, 52), K_S0)
+        hl.outline(im)
+        return im
+    return build
+
+
+def arcade_table():
+    im = hl.canvas(32, 32)
+    hl.fill(im, (3, 6, 28, 17), K_S0)                          # the top
+    hl.fill(im, (3, 6, 28, 6), K_S1)
+    hl.fill(im, (6, 8, 25, 15), K_N2)                          # the game under the glass
+    for x in range(8, 24, 4):
+        hl.fill(im, (x, 9, x + 2, 10), A_MINT)
+        im.putpixel((x + 1, 11), A_MINT_LO)
+    hl.fill(im, (15, 12, 15, 13), A_PINK)
+    hl.fill(im, (14, 14, 16, 14), K_CREAM)
+    for i in range(4):
+        im.putpixel((20 + i, 15 - i), K_GLARE)
+    hl.fill(im, (3, 18, 28, 20), K_S3)                         # the control strip
+    hl.fill(im, (3, 18, 28, 18), K_S4)
+    hl.fill(im, (5, 17, 6, 18), A_RED); hl.fill(im, (25, 17, 26, 18), A_RED)
+    hl.scanlines(im, (4, 21, 27, 27), K_WOOD, K_WOOD_LO)      # the body
+    hl.fill(im, (5, 28, 8, 29), K_N2); hl.fill(im, (23, 28, 26, 29), K_N2)
+    hl.outline(im)
+    return im
+
+
+def arcade_stool():
+    im = hl.canvas(32, 32)
+    art = hl.pixmap(K_STOOL, {'h': A_RED_HI, 'p': A_RED, 'l': A_RED_LO, 's': K_S3, 'd': K_S2, 'g': K_S4})
+    hl.fill(im, (10, 28, 21, 28), K_P0)
+    hl.stamp(im, art, 8, 11)
+    hl.outline(im)
+    return im
+
+
 SPRITES = {      # key: (builder, tileNames label)
     'home-tatami-green_w': (tatami('green', 'w'), 'home-tatami'),
     'home-tatami-green_e': (tatami('green', 'e'), 'home-tatami'),
@@ -3160,6 +3452,21 @@ SPRITES = {      # key: (builder, tileNames label)
     'whisky-in-stool_0_0': (whisky_stool, 'whisky-in-stool'),
     'whisky-in-cask_0_0': (whisky_cask, 'whisky-in-cask'),
     'whisky-in-lamp_0_0': (whisky_lamp, 'whisky-in-lamp'),
+    'arcade-in-floor-a_0_0': (arcade_floor('a'), 'arcade-in-floor'),
+    'arcade-in-floor-b_0_0': (arcade_floor('b'), 'arcade-in-floor'),
+    'arcade-in-mat_0_0': (arcade_mat, 'arcade-in-mat'),
+    'arcade-in-wall_0_0': (arcade_wall, 'arcade-in-wall'),
+    'arcade-in-wall-sign_0_0': (arcade_wall_sign, 'arcade-in-wall-sign'),
+    'arcade-in-wall-prizes_0_0': (arcade_wall_prizes, 'arcade-in-wall-prizes'),
+    'arcade-in-counter_0_0': (arcade_counter, 'arcade-in-counter'),
+    'arcade-in-cabinet-pink_0_0': (arcade_cabinet('pink'), 'arcade-in-cabinet'),
+    'arcade-in-cabinet-blue_0_0': (arcade_cabinet('blue'), 'arcade-in-cabinet'),
+    'arcade-in-cabinet-mint_0_0': (arcade_cabinet('mint'), 'arcade-in-cabinet'),
+    'arcade-in-crane-pink_0_0': (arcade_crane('pink'), 'arcade-in-crane'),
+    'arcade-in-crane-mint_0_0': (arcade_crane('mint'), 'arcade-in-crane'),
+    'arcade-in-table_0_0': (arcade_table, 'arcade-in-table'),
+    'arcade-in-stool-w_0_0': (arcade_stool, 'arcade-in-stool'),
+    'arcade-in-stool-e_0_0': (arcade_stool, 'arcade-in-stool'),
 }
 
 

@@ -68,7 +68,7 @@ lift on the back wall that is the only way in and out (OFFICE).
 A THIRD KIND, THE SHOP (issue #219, `--shops`): a shopfront in
 roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukino's
 karaoke bar, four in Asahikawa, Kyu-Karuizawa Ginza's three, Osaka's crab
-house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house, shogi parlour, gyoza izakaya,
+house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house, shogi parlour, gyoza izakaya, retro arcade,
 Kanazawa's four Higashi Chaya teahouses and its whisky bar) gets a
 door into a `Shop<Town><n>` room, by the same rules. THE SHOP FLOOR is
 one of a few layouts. SHOP, for most: a white back wall with posters, shelves
@@ -105,8 +105,10 @@ are that type's, and a bump on the counter opens the shop list of that type
 (`shopMenu`, a row of Shop.VENUES: a short list of things it sells, or the crab
 shop's own seafood). It is not
 a store: `shopEnabled: false`, so no stamp, and the shelves are only to look at.
-One shopfront has a room of its own instead (SHOP_BUILDERS): Susukino's karaoke bar is BAR (issue #372), a dark
-bar on the same floor and door, its `karaoke-in-*` art drawn by generate_house_art.py.
+Two shopfronts have a room of their own instead (SHOP_BUILDERS), and Kanazawa's teahouses a third kind: Susukino's karaoke bar is BAR (issue #372), a dark
+bar on the same floor and door, its `karaoke-in-*` art drawn by generate_house_art.py; Shinsekai's retro arcade is
+ARCADE (issue #470), cabinets, crane machines and a prize counter that sell nothing, its `arcade-in-*` art drawn
+there too.
 Kanazawa's teahouses are CHAYA (issue #475): a tatami room with a low table, cushions, a hearth and a gold
 screen, in two dresses (`chaya-gunjo`, `chaya-bengara`), the home kit with seven `chaya-in-*` pieces of its own.
 Which layout a front gets is its row in tools/shopfronts.py (FRONTS, issue #453), which also says why
@@ -404,6 +406,7 @@ SHOP_TYPES = {
     # Osaka (issue #474): Shinsekai's shooting gallery
     'osaka-shooting-gallery': ('Shooting gallery', 'shateki', 'office-shelf-snacks_0_0'),    # its layout has no S
     'osaka-shogi-parlour': ('Shogi parlour', 'shogi', 'office-shelf-drinks_0_0'),    # its layout has no S (#473)
+    'osaka-retro-arcade': ('Arcade', 'arcade', None),   # a room of its own (ARCADE); sells nothing
     # Kanazawa (issue #477): Higashi Chaya's whisky bar
     'kanazawa-whisky-bar': ('Whisky bar', 'whisky', 'office-shelf-drinks_0_0'),    # its layout has no S
     # Kanazawa (issue #475): the Higashi Chaya teahouses, a room of their own (CHAYA); the low table sells
@@ -430,6 +433,25 @@ BAR_FURNITURE = {'C': ('karaoke-in-bar_0_0', 3), 'T': ('karaoke-in-stool_0_0', 1
 BAR_STANDS = {'K': 'karaoke-in-speaker_0_0', 'M': 'karaoke-in-mic_0_0'}
 # the microphone answers a bump too, but it stands on the floor: play.js lint (flavour-no-front) holds its front
 BAR_FLAVOUR = ('karaoke-in-bar', 'karaoke-in-wall-screen')
+# Shinsekai's retro arcade (issue #470): a room of its own on the shop's floor (SW x SH, the same door column).
+# Nothing is sold: the counter, the cabinets, the cranes and the tables say a line.
+#   wall:  Pp the shelves of prizes (2x2)   Sss the GAME marquee (3x2)   w cladding
+#   floor: . free   Cc the prize counter (2x1)   A B D an upright cabinet (pink, blue, mint) and K L a crane machine
+#          (pink, mint): each 1x2, standing on this cell, its top over the wall   T a table cabinet
+#          W E the stool west / east of a table (a seat, facing it)
+ARCADE = dict(wall='PpSssww',
+              floor=['CcABDKL',
+                     '.......',
+                     '.WT.TE.',
+                     '.......',
+                     '.......'],
+              door=3)
+ARCADE_WALL = {'P': ('arcade-in-wall-prizes_0_0', 2), 'S': ('arcade-in-wall-sign_0_0', 3), 'w': ('arcade-in-wall_0_0', 1)}
+ARCADE_FURNITURE = {'C': ('arcade-in-counter_0_0', 2), 'T': ('arcade-in-table_0_0', 1),
+                    'W': ('arcade-in-stool-w_0_0', 1), 'E': ('arcade-in-stool-e_0_0', 1)}
+ARCADE_STANDS = {'A': 'arcade-in-cabinet-pink_0_0', 'B': 'arcade-in-cabinet-blue_0_0', 'D': 'arcade-in-cabinet-mint_0_0',
+                 'K': 'arcade-in-crane-pink_0_0', 'L': 'arcade-in-crane-mint_0_0'}
+ARCADE_FLAVOUR = ('arcade-in-counter', 'arcade-in-cabinet', 'arcade-in-crane', 'arcade-in-table')
 # The Higashi Chaya teahouses of Kanazawa (issue #475): a room of its own on the shop's floor, in two dresses,
 # the same room mirrored - `chaya-gunjo` (the ultramarine room on gold tatami) behind the indigo noren,
 # `chaya-bengara` (the red room on green tatami) behind the cream ones, so the row reads as its noren do.
@@ -672,6 +694,27 @@ def build_bar(name, host, front, family):
     return room, arrive
 
 
+def build_arcade(name, host, front, family):
+    """(room, arrival cell) for Shinsekai's retro arcade: the layout ARCADE, on the shop's floor. Nothing is sold."""
+    it = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
+    it.floor(lambda c, r: f"arcade-in-floor-{'ab'[(c + r) % 2]}_0_0")
+    assert len(ARCADE['wall']) == SW and len(ARCADE['floor']) == SH, 'the arcade does not fit its floor'
+    it.back_wall([(c, *ARCADE_WALL[ch]) for c, ch in enumerate(ARCADE['wall']) if ch in ARCADE_WALL], 2, view=True)
+    for r, row in enumerate(ARCADE['floor']):
+        assert len(row) == SW, row
+        for c, ch in enumerate(row):
+            if ch in ARCADE_FURNITURE:
+                key, w = ARCADE_FURNITURE[ch]
+                it.prop(key, c, r, w)
+            elif ch in ARCADE_STANDS:
+                it.stand(ARCADE_STANDS[ch], c, r)
+    (arrive,) = it.doorway(ARCADE['door'], host, front, n=1, mat='arcade-in-floor-a_0_0')
+    it.put('Over Floor', ARCADE['door'], SH, 'arcade-in-mat_0_0')
+    room = it.room(name, shopEnabled=False)
+    check_interior(name, it, flavour=ARCADE_FLAVOUR, wide=())
+    return room, arrive
+
+
 def build_chaya(name, host, front, family):
     """(room, arrival cell) for a Higashi Chaya teahouse: its layout in CHAYA, on the shop's floor."""
     _, menu, _ = SHOP_TYPES[family]
@@ -710,7 +753,7 @@ def build_chaya(name, host, front, family):
 
 
 # a layout key with a room of its own (tools/shopfronts.py FRONTS) -> what builds it instead of build_shop
-SHOP_BUILDERS = {'bar': build_bar, 'chaya-bengara': build_chaya, 'chaya-gunjo': build_chaya}
+SHOP_BUILDERS = {'bar': build_bar, 'arcade': build_arcade, 'chaya-bengara': build_chaya, 'chaya-gunjo': build_chaya}
 
 
 # the stools a till is ordered from (src/utils/Seats.js): a counter behind one is bumped from it

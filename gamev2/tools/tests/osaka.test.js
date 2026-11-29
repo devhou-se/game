@@ -39,11 +39,17 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         ShopOsaka3: ['osaka-oni-kushikatsu', 6, 37, 'Kushikatsu · Osaka', 'kushikatsu', 'office-counter2_0_0'],
         ShopOsaka4: ['osaka-shogi-parlour', 10, 37, 'Shogi parlour · Osaka', 'shogi', 'shogi-in-desk_0_0'],
         ShopOsaka5: ['osaka-gyoza-izakaya', 15, 37, 'Gyoza izakaya · Osaka', 'gyoza', 'gyoza-in-counter-b_0_0'],
-        ShopOsaka6: ['osaka-shooting-gallery', 39, 37, 'Shooting gallery · Osaka', 'shateki', 'shateki-in-counter_0_0'],
-        ShopOsaka7: ['osaka-tachinomi', 41, 37, 'Stand bar · Osaka', 'standbar', 'office-counter2_0_0'],
-        ShopOsaka8: ['osaka-dragon-ramen', 45, 37, 'Ramen · Osaka', 'ramenya', 'izakaya-in-bar_0_0'],
+        ShopOsaka7: ['osaka-shooting-gallery', 39, 37, 'Shooting gallery · Osaka', 'shateki', 'shateki-in-counter_0_0'],
+        ShopOsaka8: ['osaka-tachinomi', 41, 37, 'Stand bar · Osaka', 'standbar', 'office-counter2_0_0'],
+        ShopOsaka9: ['osaka-dragon-ramen', 45, 37, 'Ramen · Osaka', 'ramenya', 'izakaya-in-bar_0_0'],
     };
-    const OPEN = Object.values(SHOPS).map(([, x, y]) => `${x},${y}`);
+    // and the fifth you walk into, Shinsekai's retro arcade (#470), which sells nothing: its room found by its marker
+    const ARCADE = ['osaka-retro-arcade', 34, 37];
+    const arcadeKey = (cfg) => Object.keys(cfg.rooms).find((k) => {
+        const m = cfg.rooms[k].shop;
+        return m && m.host === 'Osaka' && m.door[0] === ARCADE[1] && m.door[1] === ARCADE[2];
+    });
+    const OPEN = [...Object.values(SHOPS), ARCADE].map(([, x, y]) => `${x},${y}`);
 
     test('Osaka: no road but the avenue, no sakura, no house or pruned piece, and the house-look Tsutenkaku (#397)', () => {
         const { cfg, name, layer } = osaka();
@@ -136,7 +142,9 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         if (game('typeof Interactions') === 'undefined') load('utils/Interactions.js');
         const Interactions = game('Interactions'), venues = game('Shop.VENUES'), items = Array.from(game('Shop.DEFAULT_ITEMS'));
         const keys = (re) => Object.keys(cfg.rooms).filter((k) => re.test(k)).sort();
-        assert.deepStrictEqual(keys(/^ShopOsaka/), Object.keys(SHOPS));
+        const arcade = arcadeKey(cfg);
+        assert.ok(arcade, 'the arcade has a room');
+        assert.deepStrictEqual(keys(/^ShopOsaka/), [...Object.keys(SHOPS), arcade].sort());
         assert.deepStrictEqual(keys(/^(House|Lobby|Konbini|Shrine)Osaka/), ['KonbiniOsaka1', 'LobbyOsaka1'], 'one lobby, no house (#396), and the Family Mart (#374)');
         const stood = new Set(cfg.rooms.Osaka.npcs.flatMap((n) => [n, ...Object.values(n.states || {})].map((st) => `${st.gridX},${st.gridY}`)));
         for (const [key, [, x, y, title, menu, till]] of Object.entries(SHOPS)) {
@@ -156,7 +164,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.strictEqual(game('Shop.titleFor')('kushikatsu', cfg.rooms.ShopOsaka3), 'KUSHIKATSU');
         assert.ok(!venues.kushikatsu.buys && !venues.kushikatsu.grills, 'it buys no fish and grills none');
         // the ramen shop is the bar you sit at (#367, #441): six stools under it
-        const r6 = cfg.rooms.ShopOsaka8, coll = (r6.layers.find((l) => l.name === 'Collidables') || {}).tiles || {};
+        const r6 = cfg.rooms.ShopOsaka9, coll = (r6.layers.find((l) => l.name === 'Collidables') || {}).tiles || {};
         const stools = Object.keys(coll).filter((xy) => name(coll[xy]) === 'izakaya-stool_0_0').sort();
         assert.deepStrictEqual(stools, ['10,8', '11,8', '6,8', '7,8', '8,8', '9,8']);
         // walking it: from the station's door front through the gate to each door, in and out, stitched and not
@@ -165,7 +173,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
             const rm = world.roomManager, tag = stitch ? 'stitched' : '?stitch=0';
             const here = () => [world.here().room, world.here().x, world.here().y];
             world.enter('Osaka', 24, 10);
-            for (const [key, [, x, y]] of Object.entries(SHOPS)) {
+            for (const [key, [, x, y]] of [...Object.entries(SHOPS), [arcade, ARCADE]]) {
                 const to = rm.resolve('Osaka', x, y + 1);
                 const route = world.path(to.x, to.y);
                 assert.ok(route, `${tag}: no way on foot to ${key}'s door from ${here()}`);
@@ -181,12 +189,12 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         }
         // the two tables the shop generator opens the doors from, and the fronts that stay shut have no row
         const doors = fs.readFileSync(path.join(GV2, 'tools', 'roomgen.py'), 'utf8'), types = fs.readFileSync(path.join(GV2, 'tools', 'generate_houses.py'), 'utf8');
-        for (const [front, x, y] of Object.values(SHOPS)) {
+        for (const [front, x, y] of [...Object.values(SHOPS), ARCADE]) {
             const [, fx, fy] = FRONTS.find(([k]) => k === front);
             assert.ok(doors.includes(`'${front}_0_0': [(${x - fx}, ${y - fy})]`), `roomgen.SHOP_DOORS has no ${front}`);
             assert.ok(types.includes(`'${front}': ('`), `generate_houses.SHOP_TYPES has no ${front}`);
         }
-        for (const [front] of FRONTS.filter(([k]) => !Object.values(SHOPS).some(([f]) => f === k))) {
+        for (const [front] of FRONTS.filter(([k]) => ![...Object.values(SHOPS), ARCADE].some(([f]) => f === k))) {
             assert.ok(!doors.includes(`'${front}_0_0'`) && !types.includes(`'${front}'`), `${front} keeps a sealed door`);
         }
     });
@@ -217,7 +225,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.deepStrictEqual(r.transporters, [{ gridX: 9, gridY: 10, hidden: true, targetRoom: 'Osaka', targetX: 19, targetY: 17 }]);
         const placed = (room) => room.layers.flatMap((l) => Object.values(l.tiles || {}).map(name));
         assert.deepStrictEqual(placed(r).filter((k) => /^(office-|crabshop-|karaoke-in-|omiyage-in-|drugstore-in-)/.test(k) && k !== 'office-void-autotile_center'), [], 'no other shop\'s kit');
-        for (const n of [2, 3, 4, 5]) assert.ok(!placed(cfg.rooms[`ShopOsaka${n}`]).some((k) => k.startsWith('okonomiyaki-in-')), `ShopOsaka${n}`);
+        for (const n of [2, 3, 4, 5, 6, 7, 8]) assert.ok(!placed(cfg.rooms[`ShopOsaka${n}`]).some((k) => k.startsWith('okonomiyaki-in-')), `ShopOsaka${n}`);
         // the whole counter is the till; nothing else in the room opens anything
         if (game('typeof Interactions') === 'undefined') load('utils/Interactions.js');
         const Interactions = game('Interactions'), venues = game('Shop.VENUES'), items = Array.from(game('Shop.DEFAULT_ITEMS'));

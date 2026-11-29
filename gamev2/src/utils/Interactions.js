@@ -102,6 +102,11 @@ const Interactions = {
         // Susukino's karaoke bar (issue #372): the screen on its back wall, and the microphone stand
         { kind: 'karaoke-screen', group: 'flavour', pattern: /^karaoke-in-wall-screen/, footprint: true, say: 'next up: a ballad about a snowy night in susukino. the last singer scored 62' },
         { kind: 'karaoke-mic', group: 'flavour', pattern: /^karaoke-in-mic/, footprint: true, say: 'you tap the microphone. it is on. the whole bar now knows you are here' },
+        // Shinsekai's retro arcade (issue #470): nothing is sold; the cabinets, the cranes, the tables and the prize counter say a line
+        { kind: 'arcade-cabinet', group: 'flavour', pattern: /^arcade-in-cabinet/, footprint: true, say: 'insert coin, the screen says. every high score belongs to somebody called aaa' },
+        { kind: 'crane-machine', group: 'flavour', pattern: /^arcade-in-crane/, footprint: true, say: 'the claw lifts the plush, carries it almost to the chute, and lets go. one more go' },
+        { kind: 'table-cabinet', group: 'flavour', pattern: /^arcade-in-table/, footprint: true, say: 'a game under the glass of a table. the invaders come down one more row' },
+        { kind: 'prize-counter', group: 'flavour', pattern: /^arcade-in-counter/, footprint: true, say: 'prizes under glass, priced in tickets. the big bear is 9,999. you have none' },
         // the Izakaya in Tokyo (issue #286): the menu strips on its back wall
         { kind: 'menu-strips', group: 'flavour', pattern: /^izakaya-in-wall-menu/, footprint: true, say: 'beer, edamame, karaage, in a hand that has written them ten thousand times. order at the counter' },
         // the distillery in Sendai (issue #217): the one pot still, and the casks on the wall and on the floor
