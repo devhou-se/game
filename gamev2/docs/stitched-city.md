@@ -6,6 +6,8 @@ A "see X" in the text names a section; if it is not in this file, the index in [
 
 ### Stitched cities: one continuous Tokyo (issues #40 / #41)
 
+The region is being rebuilt to the plan in [`tokyo-redesign.md`](tokyo-redesign.md) (#484); this file describes what is built today.
+
 Tokyo, Market, Palace, Park, Shinjuku and Karuizawa (room KEYS: the player reads their display names, "Imperial Palace",
 "Asakusa", "Marunouchi", "Park", "Karuizawa", issue #219 — see `name` in `maps-and-rooms.md`; Shinjuku's name is its key) are still six Tiled maps and six room keys in `config.json` — but at
 load they are merged into ONE runtime room, `TokyoCity`, so you walk between them with no fade, no input

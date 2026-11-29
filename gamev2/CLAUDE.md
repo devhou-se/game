@@ -125,6 +125,7 @@ be found here.
 | `maps-and-rooms.md` | Room System: room definition, NPC dated `states`, **Default game date**, transporters, room fade, Boundary System | editing room data, NPC states, `?date=` / default-date logic |
 | `../tiled/README.md` | Editing maps in Tiled, prefabs, `stamp_prefab.py`, layers | any map or world edit (with the `generate-room` / `adjust-game` skills) |
 | `stitched-city.md` | Stitched cities: `TokyoCity`, `CityStitcher`, district coordinates, woods, depth, chunk streaming / performance, seams, `?stitch=0`, adding a district | anything that reads the current room, cell coordinates, tiles on screen, or Tokyo / Market / Palace / Park / Karuizawa |
+| `tokyo-redesign.md` | The plan for the Tokyo region's redesign (#484): district map, Tokyo Tower and Station sites, links, path safety, ticket order (#504-#508) | any map work in Tokyo, Market, Palace, Park, Shinjuku or Karuizawa |
 | `occlusion.md` | Walking behind things: `Occlusion.js`, fading scenery and name labels | adding tall sprites, depth changes, "player is hidden behind X" bugs |
 | `hud-input-touch.md` | HUD System, Input Handling (all key bindings, debug menu), Small Viewports and Touch: `Viewport`, `UIScale`, the three cameras and world zoom, camera bounds, overlay rules, `TouchControls`, `Hints` | any HUD, overlay, camera, zoom, key-binding, phone or touch change |
 | `fonts-and-japanese.md` | Fonts and Japanese Text | drawing any text, especially Japanese |
