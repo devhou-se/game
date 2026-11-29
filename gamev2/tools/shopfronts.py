@@ -17,18 +17,24 @@ FRONTS below is the one table: sprite family -> one of
                                   `generic` is the plain SHOP floor, for the
                                   fronts that have it today only (#448)
   dict(shut='<reason>')           why its door stays solid: what the building
-                                  is (LANDMARK, a sign tower, no door drawn),
-                                  or `no interior yet` and the issue that
-                                  gives it one
+                                  is (a sign tower, no door drawn), or `no
+                                  interior yet` and the issue that gives it
+                                  one; LANDMARK is that for a landmark (#436)
 An open front with no row is fine (a konbini, a station front: its own
 generator or town opens it). A front with no door drawn, or placed without a
 prefab door and without a SHOP_DOORS row, cannot be seen here: give it a row
 by hand.
 
+A landmark is a front like any other: it opens with an `interior` row as a
+shop does. The ones still shut are listed in docs/landmarks-and-towns.md
+"Sealed landmarks", and their rows here are `shut=LANDMARK`.
+
 The audit fails on: a shut front with no row; a shut front whose row declares
 an interior; an open front whose row says shut; a row naming no sprite; a row
 that is not exactly one non-empty `interior` / `shut`, an `interior` row with
-no SHOP_DOORS row, or a SHOP_DOORS row with no `interior` row.
+no SHOP_DOORS row, or a SHOP_DOORS row with no `interior` row; a row whose
+sprite is another kind of interior's door (roomgen.OWNED_DOORS: its own
+generator opens it, so the row is stale).
 docs/generators-and-checks.md "Shopfronts" says how to add a building.
 
 Run from gamev2/:
@@ -44,7 +50,7 @@ import sys
 import prefab as _prefab
 import roomgen as rg
 
-LANDMARK = 'a landmark: looked at, not entered (the owner rule, docs/working-on-issues.md)'
+LANDMARK = 'no interior yet: a landmark, interior due in #436'
 
 FRONTS = {
     # Sapporo: Tanukikoji's three, Susukino's karaoke bar, the two landmarks
@@ -54,6 +60,8 @@ FRONTS = {
     'susukino-karaoke': dict(interior='bar'),
     'sapporo-akarenga': dict(shut=LANDMARK),
     'sapporo-clock-tower': dict(shut=LANDMARK),
+    # no door point in its prefab, so the audit cannot see it
+    'sapporo-tv-tower': dict(shut=LANDMARK),
     # Asahikawa: Heiwa-dori and the ramen alley
     'heiwa-shop-sake': dict(interior='generic'),
     'heiwa-shop-bakery': dict(interior='generic'),
@@ -79,6 +87,8 @@ FRONTS = {
     'toyama-port-tower': dict(shut=LANDMARK),
     # Shirakawa-go
     'shirakawa-gassho': dict(shut=LANDMARK),
+    # no door point in its prefab, so the audit cannot see it
+    'shirakawa-gassho-small': dict(shut=LANDMARK),
     # Osaka
     'osaka-crab-restaurant': dict(interior='crab'),
     'osaka-dragon-ramen': dict(interior='ramenya'),
@@ -92,6 +102,18 @@ FRONTS = {
     'osaka-gacha-row': dict(shut='no door drawn: capsule machines on the street (#456)'),
     'osaka-gacha-single': dict(shut='no door drawn: capsule machines on the street (#456)'),
     'osaka-sign-tower-a': dict(shut='a sign tower, not a shop (drawn, not placed)'),
+    # no door point in its prefab, so the audit cannot see it
+    'osaka-tsutenkaku': dict(shut=LANDMARK),
+    # Tokyo: no door point in its prefab, so the audit cannot see it
+    'tokyo-tower': dict(shut=LANDMARK),
+    # Kansai: no door point in their prefabs, so the audit cannot see them
+    'himeji-keep': dict(shut=LANDMARK),
+    'okayama-keep': dict(shut=LANDMARK),
+    'nara-daibutsuden': dict(shut=LANDMARK),
+    'biwa-hikone-keep': dict(shut=LANDMARK),
+    # San Franbourne: no door point in their prefabs, so the audit cannot see them
+    'sfb-pyramid': dict(shut=LANDMARK),
+    'sfb-spire': dict(shut=LANDMARK),
 }
 
 # the door sprites of every other kind of interior: their own generator opens them, or says why not
@@ -178,8 +200,9 @@ def problems(cfg, doors, fronts=None):
 
 
 def table_problems(fronts=None):
-    """A line for each row of `fronts` (FRONTS) of the wrong shape, and for each
-    front opened into a shop floor (roomgen.SHOP_DOORS) that is not declared one."""
+    """A line for each row of `fronts` (FRONTS) of the wrong shape, for each
+    front opened into a shop floor (roomgen.SHOP_DOORS) that is not declared one,
+    and for each row whose sprite another generator opens (OTHER_KINDS)."""
     fronts = FRONTS if fronts is None else fronts
     out = []
     for family, row in fronts.items():
@@ -190,6 +213,8 @@ def table_problems(fronts=None):
     declared = {family for family, row in fronts.items() if isinstance(row, dict) and 'interior' in row}
     out += [f'{family}: declares an interior but has no roomgen.SHOP_DOORS row' for family in sorted(declared - shops)]
     out += [f'{family}: has a roomgen.SHOP_DOORS row but no interior row' for family in sorted(shops - declared)]
+    out += [f"{family}: has a row, but its door is another kind of interior's (roomgen.OWNED_DOORS): take the row out"
+            for family in fronts if f'{family}_0_0' in OTHER_KINDS]
     return out
 
 

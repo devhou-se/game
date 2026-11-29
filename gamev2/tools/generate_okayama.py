@@ -30,9 +30,9 @@ only one. Nothing sails it, so it is not a `waterways` run.
 
 Nobody gets lost behind anything: the keep and the hill are solid over their
 whole footprints, roof rows and all, and the woods round the district are solid
-throughout. There is no building with a door here: the keep is looked at, from
-the garden's bank across the river, not entered, and the stall is an open
-counter.
+throughout. There is no building with a door here: the keep is looked at from
+the garden's bank across the river and is still shut (#436, see "Sealed
+landmarks" in docs/landmarks-and-towns.md), and the stall is an open counter.
 
 Art is drawn by tools/generate_kansai_art.py. Deterministic and idempotent:
 rebuilds rooms.Okayama from scratch each run, keeping any NPCs the blog

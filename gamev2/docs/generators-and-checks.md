@@ -91,7 +91,9 @@ with no door drawn (Osaka's gacha machines), or placed with neither a prefab doo
 3. an open front whose row says `shut` (a stale reason);
 4. a row whose family is no sprite in `tilePalette` (a typo);
 5. a row that is not exactly one non-empty `interior` / `shut` string, an `interior` row with no `SHOP_DOORS`
-   row, or a `SHOP_DOORS` row with no `interior` row.
+   row, or a `SHOP_DOORS` row with no `interior` row;
+6. a row whose sprite is another kind of interior's door (`roomgen.OWNED_DOORS`): its own generator opens it,
+   so the row is stale.
 
 An open front with no row passes (a konbini, a station front). `python3 tools/shopfronts.py` lists every front
 standing in the world, open or shut and why, then the rows that stand nowhere, then the same problems. Tests:
@@ -103,11 +105,16 @@ standing in the world, open or shut and why, then the rows that stand nowhere, t
    `SHOP_LAYOUTS` (or a builder in `SHOP_BUILDERS`) under a new key, and `FRONTS[family] = dict(interior='<key>')`.
    Never `generic`: that is the plain `SHOP` floor of the eight fronts that have it today, and the test holds the
    list (#448).
-2. A front that stays shut: `dict(shut='<reason>')`. A lasting reason says what the building is (`LANDMARK`, a
-   sign tower, no door drawn); one waiting for its interior starts `no interior yet` and names the issue.
+2. A front that stays shut: `dict(shut='<reason>')`. A lasting reason says what the building is (a sign
+   tower, no door drawn); one waiting for its interior starts `no interior yet` and names the issue. `LANDMARK`
+   is the waiting reason for a landmark (#436).
 3. A building opened by a generator of its own (an `OWNED_DOORS` row) or by its town (a konbini, a station
    front): no row.
 4. When a shut front is opened, its `shut` row is replaced in the same change (failure 3 otherwise).
+5. A landmark is a front like any other. It opens by item 1 (for a room that sells nothing, a `SHOP_BUILDERS`
+   builder that sets no `shopMenu`; its `SHOP_TYPES` list is then unused) or by a generator of its own (item
+   3, and its `FRONTS` row is taken out). Either way its row leaves the "Sealed landmarks" table of
+   `landmarks-and-towns.md` in the same change.
 
 ## check_distinct.py: is each city still its own?
 

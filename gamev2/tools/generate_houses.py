@@ -49,7 +49,8 @@ gets a door into a `Lobby<Town><n>` room, found, numbered, skipped, sealed
 and re-run by the same code as a house (KINDS). A tower with a pair of doors
 (the glass tower) opens each door that passes the rules, and is skipped only
 when none does. Landmark towers (Tokyo Tower, the TV tower, Fukuoka Tower,
-castles) are not towers here and stay sealed, and neither is a block whose
+castles) are not towers here: each gets an interior of its own
+(tools/shopfronts.py), and neither is a block whose
 ground floor is a store (STOREFRONTS: Sendai's flats, with the town's
 7-Eleven standing across their door) - it is in use, entered through the
 store. THE LOBBY is one design,

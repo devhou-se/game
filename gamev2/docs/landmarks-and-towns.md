@@ -132,6 +132,61 @@ them over the player, see `occlusion.md`.)
     front — issue #392).
   - `{'indoors': True}` — offered inside station rooms, and only there (issue #73).
 
+### Sealed landmarks: the survey (issues #436, #498)
+
+The rule changed (#436): a landmark opens too, each into an interior that fits it. This table is every
+landmark building still shut, and what #499-#502 work from. A row leaves the table in the change that opens
+its landmark; `FRONTS` in `tools/shopfronts.py` holds the same list (`shut=LANDMARK`, and Asahikawa Station's
+hall under #446's reason), and `tools/tests/shopfronts.test.js` holds the two together. Coordinates are the
+room's own; `+(dx,dy)` is from the sprite's top-left cell and survives a town rebuild.
+
+| Sprite | Room | Building, at | Door cells | Door today | Proposed interior | Part |
+|---|---|---|---|---|---|---|
+| `sapporo-akarenga` | `Sapporo` | the red-brick government hall, 7x6 at (2,11) | (5,16) `+(3,5)` | prefab door | the hall inside: a red-carpet stair, portraits, a Hokkaido history exhibit; nothing sold | #499 |
+| `sapporo-clock-tower` | `Sapporo` | 5x8 at (37,11) | (39,18) `+(2,7)` | prefab door. The blog spot `the Sapporo Clock Tower` stands in front of it, (39,19): move the `LANDMARKS` cell `(2, 8)` aside first, or `generate_houses.py` skips the door | the clock museum: the clockwork in a case, exhibit boards, the hall's benches | #499 |
+| `sapporo-tv-tower` | `Sapporo` | 6x13 at (47,17) | (49,29), (50,29) `+(2,12)`, `+(3,12)` | drawn, no door point. The blog spot `the Sapporo TV Tower` stands at (50,30), in front: move it | a lift up to an observation deck over Odori Park (as Fukuoka Tower's `Deck`), a souvenir counter | #499 |
+| `sendai-zuihoden` | `Sendai` | 7x5 at (47,8) | (50,12) `+(3,4)` | prefab door | Date Masamune's mausoleum: black lacquer and gold, his seated statue, an offering box; nothing sold | #499 |
+| `toyama-glass-museum` | `Toyama` | 6x6 at (35,13) | (37,18), (38,18) `+(2,5)`, `+(3,5)` | prefab doors (a pair) | a gallery: a timber-louvred atrium, glass works on plinths, a reception desk | #499 |
+| `toyama-port-tower` | `Toyama` | 3x7 at (36,2) | (37,8) `+(1,6)` | prefab door | a stair up to a lookout room over the port and the Tateyama range | #499 |
+| `shirakawa-gassho` | `Shirakawago` | 5x5 at (17,6) and (18,23) | (19,10); (20,27) `+(2,4)` | prefab door. The second has no cell in front: (20,28) is a maple of the south border, so it needs a town edit or stays the one house that is only looked at | a farmhouse museum: an irori hearth on boards, farm tools, the ladder to the silkworm loft | #499 |
+| `shirakawa-gassho-small` | `Shirakawago` | 4x4 at (17,15), (26,7), (28,14) | (18,18) or (19,18); (27,10) or (28,10); (29,17) or (30,17) `+(1,3)` or `+(2,3)` | drawn across the two middle cells, no door point (also a doorless building for #479's sweep) | a lived-in farmhouse: a home round an irori (`home-irori`) | #499 |
+| `asahikawa-station-front` | `Asahikawa` | the glass hall, 10x5 at (28,5) | (32,9), (33,9) `+(4,4)`, `+(5,4)` | prefab doors (a pair). Its `FRONTS` reason is #446's (no train stops), not `LANDMARK` | a concourse with no platform: benches, a shut ticket gate, a kiosk, a board with no departures | #502 |
+| `tokyo-tower` | `Palace` | 8x15 at (8,6); its bottom three rows are Park's rows 0-2 (`tokyo-tower-feet`) | Palace (11,18), (12,18) `+(3,12)`, `+(4,12)`, which are Park (11,0), (12,0): the waist between the legs | not drawn. A road runs under the legs (Park row 1), and #504 moves the tower: take the cells from its new site | a lift up to the main deck and a gift room | #500 |
+| `osaka-tsutenkaku` | `Osaka` | 8x13 at (21,29) | (24,40), (25,40) `+(3,11)`, `+(4,11)`: the back of the archway, entered from (24,41), (25,41) under it | not drawn (the archway is see-through: `landmark-placeholders.test.js`) | a lift up to the deck, Billiken on it to bump | #501 |
+| `himeji-keep` | `Himeji` | 10x8 at (8,0) | (13,7), (14,7) `+(5,7)`, `+(6,7)`, under the main keep | not drawn (the stone base) | the keep's ground floor: a dark timber hall, armour and weapon racks, a stair to a lookout | #501 |
+| `okayama-keep` | `Okayama` | 8x7 at (14,12) | (17,18), (18,18) `+(3,6)`, `+(4,6)` | drawn across the two, no door point. No cell in front: row 19 is the moat's bank (solid, a fishing cell), the court is east of the keep, (22..23, 14..20): it needs a landing or a town edit | a display floor (armour, a palanquin) and a stair to a lookout over Korakuen | #501 |
+| `nara-daibutsuden` | `Nara` | 12x8 at (31,2) | (36,9), (37,9) `+(5,7)`, `+(6,7)`, at the head of the steps | drawn (three doors), no door point | the Great Buddha on his dais, an incense burner, the pillar with the hole, an offering box | #501 |
+| `biwa-hikone-keep` | `LakeBiwa` | 6x6 at (33,6) | (35,11), (36,11) `+(2,5)`, `+(3,5)`, above the steps | not drawn | a small keep: bare boards under curved beams, the Ii clan's red armour, a stair to a lookout over the lake | #501 |
+| `sfb-pyramid` | `SanFranbourne` | 4x12 at (35,16) | (36,27), (37,27) `+(1,11)`, `+(2,11)` | not drawn | an office tower's lobby (the Tower lobbies kind fits: a `TOWER_DOORS` row) | #502 |
+| `sfb-spire` | `SanFranbourne` | 4x11 at (41,17) | (42,27), (43,27) `+(1,10)`, `+(2,10)` | drawn, no door point | the arts centre's foyer: posters, a box office, the doors to a theatre | #502 |
+
+Every door cell above is solid today and, but for the two flagged, the cell south of it can be walked to and
+carries no blog spot other than the two named.
+
+**How it was made** (re-run it when a town moves): the `shut=LANDMARK` rows of `python3 tools/shopfronts.py`;
+every `LANDMARKS` row of `tools/blog_to_npc.py`, by what its sprite is; and, for every outdoor room, every
+sprite two cells by three or larger on its layers, whether a transporter stands on or under it, and whether
+the cell in front of its door can be walked to (`node tools/play.js reach <Room>`, `inspect <x> <y>`).
+
+**Looked at and left out:**
+
+- **Already open**: Tokyo Station, Senso-ji, the palace (its hall and shrine), every shrine and pagoda, the
+  izakaya, Dan Takote, Sapporo Station, the Susukino tenant building, Sendai's pub and kiln, Fukuoka Tower,
+  Canal City, Dazaifu's hall (`ShrineFukuoka2`), Hakata Station, the station with the clocks, the airport
+  terminal. Fukuoka has no sealed landmark.
+- **Gateways you walk through, not buildings**: the Kaminarimon (Market), the Imperial Palace gate, the
+  Dotonbori arch, the Shinsekai gate, the Tanukikoji and ramen-alley gates, the Nagamachi gate
+  (`sendai-gate`), Kanazawa's Ishikawa gate, Himeji's gatehouse and Koko-en gate, the Nandaimon, the Biwa
+  tunnel.
+- **The Asahiyama Zoo gate** (`zoo-gate`, Asahikawa (29,22)): a gateway that is solid one cell in
+  ((30..32,24)), with no zoo behind it. Not a building, so not in the table; a zoo would be a room of its own
+  and the owner's call.
+- **Nobody can walk up to its front**: Himeji's corner turret (`himeji-turret`, its foot is the castle wall),
+  San Franbourne's painted ladies (`sfb-lady-*`, standing on the street-art wall).
+- **Not buildings**: statues, snow sculptures, stalls and counters (they answer a bump), bridges and their
+  towers, torii, the Yamakasa float, the ferris wheel (boarded for a turn), piers and boats.
+- **Not landmarks**: shut shopfronts and houses are #458's and #479's.
+
 ### Districts: the named areas of every town (issue #219)
 
 Every town is made of named areas, and the data says so: config `districts`, keyed by room.
@@ -426,7 +481,7 @@ Himeji and Okayama" below.
   (columns 5 and 41, unbroken) and parts the rooms (column 18 open on rows 28-29, column 31 on rows 34-35),
   so the walk is a zigzag. Its paths are one cell of stepping stones (`b.paver`), not gravel. The border
   woods are pine and cedar; maples grow only in room C. There is no building with a door: the keep and
-  the turret are solid over their whole footprint, and the keep is looked at, not entered.
+  the turret are solid over their whole footprint, and the keep is still shut (see "Sealed landmarks").
 - **Okayama** (`tools/generate_okayama.py`, issues #267, #276) is a stroll: the garden is the district, the
   keep is scenery, and the road ends. The avenue comes in from Himeji (34..43, 18..22; road
   `k.road_h(38, 43, 19, cap_w=True)`, six cells, capped west) and stops in a paved **plaza** on the river's
@@ -461,7 +516,7 @@ Himeji and Okayama" below.
   limit Himeji's keep has. Row 23 gives 0.5, the bridge 0.75, the court beside the keep 0. Rows 22-23 west
   of the bridge stay clear: no tree or prop there. The statue, the stall, a crane and the hill each answer a
   bump (`flavour` rows; the hill's kind is `mound`). There is no building with a door and no ordinary
-  sealed building: the keep is looked at, not entered, and the stall is an open counter.
+  sealed building: the keep is still shut (see "Sealed landmarks"), and the stall is an open counter.
 - **Nara** (`tools/generate_nara.py`, issue #268, 52x40). **Todaiji** stands on one north-south axis,
   columns 36-37: the **Great Buddha Hall** (`nara-daibutsuden`, 12x8 at (31,2): two broad hipped roofs, the
   gold horns on the ridge, white plaster between dark posts, the curved gable over the middle doors; solid
@@ -1379,8 +1434,9 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
 - **What is a tower** (`roomgen.TOWER_DOORS`): the five generic building sprites `highrise-yellow`,
   `-blue`, `-glass`, `-apartment` and `midrise-apartment` and Sapporo's `sapporo-office-brick` and
   `sapporo-office-glass`, with the door cells of their prefabs. Landmark
-  towers (Tokyo Tower, the Sapporo TV Tower, Tsutenkaku, castles) are landmarks and stay
-  sealed - but Fukuoka Tower, whose door is a lift up to its observation deck (see "Fukuoka Tower's deck");
+  towers (Tokyo Tower, the Sapporo TV Tower, Tsutenkaku, castles) are not towers here: each gets an
+  interior of its own, as Fukuoka Tower has (its door is a lift up to its observation deck, see "Fukuoka
+  Tower's deck"), and the ones still shut are in "Sealed landmarks";
   the discount store has its own shop floor.
 - **A pair of doors** (the glass tower's): each door that passes the skip rules opens into the same lobby
   and the way out is the cell in front of the first; one that does not stays shut, and the tower is skipped

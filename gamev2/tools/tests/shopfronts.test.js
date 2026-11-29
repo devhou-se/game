@@ -126,4 +126,81 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         const doc = fs.readFileSync(path.join(GV2, 'docs', 'generators-and-checks.md'), 'utf8');
         assert.ok(doc.includes('tools/shopfronts.py') && doc.includes('FRONTS'), 'docs/generators-and-checks.md names the table');
     });
+
+    test('shopfronts: a landmark is a front like any other (#498)', () => {
+        const out = python([
+            'cfg = json.load(open("config.json"))',
+            'doors = sf.door_sprites()',
+            'standing = sf.survey(cfg, doors)',
+            'first = next((f for f in standing if sf.FRONTS.get(f["family"], {}).get("shut") == sf.LANDMARK), None)',
+            'if first:',
+            '    family = first["family"]',
+            '    copies = [f for f in standing if f["family"] == family]',
+            '    out["family"] = family',
+            '    out["copies"] = len(copies)',
+            '    rows = {**sf.FRONTS, family: {"interior": "x"}}',
+            '    rg.SHOP_DOORS[family + "_0_0"] = doors[family + "_0_0"]',
+            '    out["table"] = sf.table_problems(rows)',
+            '    out["shut"] = sf.problems(cfg, doors, rows)',
+            '    for f in copies:',
+            '        x, y = f["doors"][0]',
+            '        cfg["rooms"][f["room"]].setdefault("transporters", []).append({"gridX": x, "gridY": y, "targetRoom": "Inside"})',
+            '    out["open"] = sf.problems(cfg, doors, rows)',
+            '    out["openCommitted"] = sf.problems(cfg, doors)',
+        ].join('\n'));
+        if (!out.family) return; // every landmark with a door point has opened
+        assert.deepStrictEqual(out.table, [], 'a landmark with an interior row and a SHOP_DOORS row is a well-formed front');
+        assert.strictEqual(out.shut.length, out.copies, out.shut.join('\n'));
+        assert.ok(out.shut.every(l => has(l, out.family, 'declares the interior')), out.shut.join('\n'));
+        assert.deepStrictEqual(out.open, [], 'an opened landmark with an interior row passes');
+        assert.strictEqual(out.openCommitted.length, out.copies, out.openCommitted.join('\n'));
+        assert.ok(out.openCommitted.every(l => has(l, out.family, 'declared shut but it leads into')), out.openCommitted.join('\n'));
+    });
+
+    test('shopfronts: a row for a building another generator opens is stale (#498)', () => {
+        const out = python([
+            'out["stale"] = sf.table_problems({"fukuoka-tower": {"shut": sf.LANDMARK}})',
+            'out["committed"] = sf.table_problems()',
+        ].join('\n'));
+        assert.ok(out.stale.some(l => l.startsWith('fukuoka-tower:') && l.includes('OWNED_DOORS')), out.stale.join('\n'));
+        assert.deepStrictEqual(out.committed, []);
+    });
+
+    test('landmarks: the survey table and FRONTS list the same sealed landmarks, and the rule says they open (#498)', () => {
+        const doc = fs.readFileSync(path.join(GV2, 'docs', 'landmarks-and-towns.md'), 'utf8').split('\n');
+        const start = doc.findIndex(l => l.startsWith('### Sealed landmarks'));
+        assert.ok(start >= 0, 'docs/landmarks-and-towns.md has a "### Sealed landmarks" section');
+        let end = doc.findIndex((l, i) => i > start && l.startsWith('### '));
+        if (end < 0) end = doc.length;
+        const rows = doc.slice(start, end).map(l => l.match(/^\| `([a-z0-9-]+)` \| `([A-Za-z]+)` \|/)).filter(Boolean).map(m => [m[1], m[2]]);
+        assert.ok(rows.length > 0, 'the section has a table');
+        const families = rows.map(r => r[0]);
+        assert.strictEqual(new Set(families).size, families.length, `a family listed twice: ${families.join(', ')}`);
+        const out = python([
+            `rows = ${JSON.stringify(rows)}`,
+            'cfg = json.load(open("config.json"))',
+            'pal = cfg["tilePalette"]',
+            'out["landmark"] = sf.LANDMARK',
+            'out["landmarks"] = sorted(k for k, v in sf.FRONTS.items() if v.get("shut") == sf.LANDMARK)',
+            'out["shut"] = sorted(k for k, v in sf.FRONTS.items() if "shut" in v)',
+            'def stands(family, room):',
+            '    key = family + "_0_0"',
+            '    if key not in pal:',
+            '        return False',
+            '    i = pal.index(key)',
+            '    return any(i in layer.get("tiles", {}).values() for layer in cfg["rooms"].get(room, {}).get("layers", []))',
+            'out["stands"] = {f"{f} {r}": stands(f, r) for f, r in rows}',
+        ].join('\n'));
+        const missing = out.landmarks.filter(f => !families.includes(f));
+        assert.deepStrictEqual(missing, [], 'every shut=LANDMARK row of FRONTS is in the survey table');
+        const opened = families.filter(f => !out.shut.includes(f));
+        assert.deepStrictEqual(opened, [], 'every landmark in the table has a shut row in FRONTS: an opened one leaves the table');
+        const nowhere = Object.keys(out.stands).filter(k => !out.stands[k]);
+        assert.deepStrictEqual(nowhere, [], 'every landmark in the table stands in its room');
+        assert.ok(out.landmark.startsWith('no interior yet') && out.landmark.includes('#436'), out.landmark);
+        const rule = fs.readFileSync(path.join(GV2, 'docs', 'working-on-issues.md'), 'utf8').replace(/\s+/g, ' ');
+        assert.ok(rule.includes('No sealed buildings'), 'working-on-issues.md keeps the rule');
+        assert.ok(!rule.includes('except landmarks'), 'the rule no longer excepts landmarks');
+        assert.ok(rule.includes('landmarks-and-towns.md'), 'the rule points at the survey');
+    });
 };

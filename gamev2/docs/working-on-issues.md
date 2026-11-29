@@ -59,8 +59,9 @@ Standing owner decisions that override anything older in an issue:
 
 - The game shows only current members. James is the default player sprite and never a member. Do not edit
   credits. Do not guess GitHub logins or looks for Khoi, Sam or Xander (#117).
-- Only real places. No sealed buildings: every building a player can walk up to opens into something, except
-  landmarks, which stay sealed.
+- Only real places. No sealed buildings: every building a player can walk up to opens into something,
+  landmarks included (#436): each gets an interior that fits it (a shop floor, a lobby, an exhibit room). The
+  landmarks still shut are listed in `landmarks-and-towns.md`, "Sealed landmarks".
 - The city redesign (#219) is the full redesign, one city at a time. Where its plan disagrees with an earlier
   owner decision, the earlier decision stands (the list is in a comment on #219).
 

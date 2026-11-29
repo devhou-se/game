@@ -36,7 +36,8 @@ would read as a pond of its own).
 Nobody gets lost behind anything: the hall is solid over its whole footprint,
 roof rows and all, the woods round the district are solid throughout, and a
 lantern closes the one cell behind the shrine's roof. There is no building
-with a door here but the shrine: the hall and the gate are looked at.
+with a door here but the shrine: the hall is still shut (#436, see "Sealed
+landmarks" in docs/landmarks-and-towns.md) and the gate is walked through.
 
 Art is drawn by tools/generate_kansai_art.py (the two resting deer are cut from
 the UrbanAccessoriesv2 sheet by tools/extract_street.py). Deterministic and
