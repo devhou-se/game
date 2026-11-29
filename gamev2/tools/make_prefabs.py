@@ -138,9 +138,8 @@ PREFABS = {
     'osaka-okonomiyaki-front': building(3, 4, door=1),
     'osaka-shogi-parlour':     building(3, 4, door=1),
     'osaka-tachinomi':         building(3, 4, door=1),
+    'osaka-shooting-gallery':  building(3, 4, door=2),
     'osaka-sign-tower-a':      building(3, 7, door=1),
-    'osaka-shooting-gallery':  dict(w=3, h=4, sprites=[('Collidables', 0, 0, 'osaka-shooting-gallery_0_0')],
-                                    colliders=[(x, y) for x in range(3) for y in (2, 3)], doors=[]),
     # the river cruise's booth: its sign row (0) is walk-behind, the gangway gate (2,2) open
     'osaka-boat-pier':         dict(w=3, h=3, sprites=[('Collidables', 0, 0, 'osaka-boat-pier_0_0')],
                                     colliders=[(0, 1), (1, 1), (0, 2), (1, 2)], doors=[]),

@@ -65,6 +65,14 @@ a colour of this file's sprites in SWAP, not in the constant.
     crabshop-counter_0_0        2x1  the seafood counter (the till): scales, bento, a till, a 蟹 card
     crabshop-crates_0_0         1x1  two styrofoam boxes
 
+  the shooting gallery of Shinsekai, Osaka (issue #474; tools/generate_houses.py GALLERY), in the house look
+    shateki-in-wall_0_0         1x1  a timber beam, mint boards in courses, a timber skirting (solid)
+    shateki-in-targets_0_0      3x1  on the wall: three paper targets on a dark backboard, a cork in one
+    shateki-in-prizes_0_0       2x1  on the wall: stepped shelves of boxed prizes and soft toys
+    shateki-in-rack_0_0         2x1  on the wall: four cork rifles on a timber board
+    shateki-in-counter_0_0      6x1  the counter (the till): rifles, corks, a price card, the cash tin
+    shateki-in-crate_0_0        1x1  a crate of spare prizes
+
 Deterministic and idempotent (no source image): rewrites the PNGs in
   the karaoke bar (issue #372): house_look.py's helpers and ink outline, sheet
   colours as drawn (nothing of it goes through SWAP)
@@ -1740,6 +1748,205 @@ def crab_crates():
     return im
 
 
+# ---- the shooting gallery of Shinsekai, Osaka (issue #474; tools/generate_houses.py GALLERY) ----
+# As the souvenir shop's: rectangles and single pixels, tones of house_look.RAMPS and TIMBER, lit from the upper
+# left, every piece but the wall edged in ink. The front's colours: mint boards, red and cream, timber, steel.
+STAR = hl.pixmap(['...#...', '...#...', '#######', '.#####.', '..###..', '.##.##.', '.#...#.'], {'#': CR[3]})
+TOY = hl.pixmap(['.#...#.', '#######', '##k#k##', '###n###', '.#####.', '#######', '#######', '.#...#.'],
+                {'#': CR[3], 'k': ST[0], 'n': RD[0]})
+
+
+def shateki_toy(im, x, y, c, hi):
+    """A 7x8 soft toy sat facing you, in `c`, its left side lit."""
+    hl.stamp(im, TOY, x, y)
+    px = im.load()
+    for yy in range(y, y + 8):
+        for xx in range(x, x + 7):
+            if px[xx, yy] == CR[3]:
+                px[xx, yy] = hi if xx == x or (xx == x + 1 and yy in (y, y + 7)) else c
+
+
+def shateki_rifle(im, x, y, n=36):
+    """A cork rifle lying left to right, `n` long: a timber stock, a steel barrel, 3 rows deep."""
+    W = TIMBER
+    f(im, (x, y, x + 11, y + 2), W[2])
+    f(im, (x, y, x + 11, y), W[4])
+    f(im, (x, y + 2, x + 4, y + 2), W[1])
+    f(im, (x + 12, y + 1, x + n - 1, y + 1), ST[4])
+    f(im, (x + 12, y + 2, x + n - 3, y + 2), ST[2])
+    f(im, (x + 14, y + 2, x + 15, y + 3), ST[2])          # the trigger guard
+
+
+def shateki_wall():
+    """The gallery's wall, as its front: a dark timber beam, mint boards in courses, a timber skirting.
+    Tiles sideways and fills its cell."""
+    im = hl.canvas(32, 32)
+    W = TIMBER
+    f(im, (0, 0, 31, 2), W[1])                  # the beam
+    f(im, (0, 0, 31, 0), W[2])
+    for y in range(3, 26):                      # the boards, lit along the top of each course, a joint under
+        r = (y - 3) % 5
+        f(im, (0, y, 31, y), GN[2] if r == 4 else (GN[4] if r == 0 else GN[3]))
+    f(im, (0, 3, 31, 3), GN[1])                 # in the beam's shadow
+    for x, y in ((6, 6), (7, 6), (21, 11), (22, 11), (13, 16), (27, 21), (28, 21), (3, 21)):
+        dot(im, x, y, GN[2])                    # the grain
+    f(im, (0, 26, 31, 31), W[3])                # the skirting
+    f(im, (0, 26, 31, 26), W[4])
+    f(im, (0, 31, 31, 31), W[0])
+    for x in range(0, 32, 8):
+        dot(im, x + 4, 28, W[2])
+    return im
+
+
+def shateki_targets():
+    """3x1, hung on the wall: three paper targets on a dark backboard in a timber frame, peppered with
+    cork dents round their edges, a cork stuck in the middle one."""
+    im = hl.canvas(96, 32)
+    W = TIMBER
+    lit(im, 2, 2, 93, 29, W[2], W[4], W[0])     # the frame
+    f(im, (5, 5, 90, 26), ST[1])                # the backboard, in the frame's shadow at the top
+    f(im, (5, 5, 90, 5), ST[0])
+    px = im.load()
+    rings = (2, 4, 6, 8, 10)
+    for cx in (16, 48, 80):
+        cy = 15
+        for y in range(cy - 10, cy + 11):
+            for x in range(cx - 10, cx + 11):
+                q = (x - cx) * (x - cx) + (y - cy) * (y - cy)
+                if q > 10 * 10 + 10:
+                    continue
+                r = 0
+                while q > rings[r] * rings[r] + rings[r]:
+                    r += 1
+                c = (GD[2], CR[3], RD[2], CR[3], RD[2])[r]
+                lean = (x - cx) + (y - cy)
+                if r == 0 and lean < 0:
+                    c = GD[3]
+                elif r == 4 and lean < -8:
+                    c = RD[3]
+                elif r == 4 and lean > 8:
+                    c = RD[1]
+                elif c == CR[3] and lean > 4:
+                    c = CR[2]
+                px[x, y] = c
+    for x, y in ((9, 8), (24, 21), (12, 23), (43, 6), (57, 18), (39, 22), (73, 9), (86, 19), (84, 7), (70, 21)):
+        dot(im, x, y, ST[0])                    # cork dents
+    f(im, (53, 10, 55, 12), CR[1])              # a cork, stuck
+    dot(im, 53, 10, CR[2])
+    dot(im, 55, 12, CR[0])
+    hl.outline(im)
+    return im
+
+
+def shateki_prizes():
+    """2x1, hung on the wall: two stepped timber shelves of boxed prizes and soft toys on a dark ground,
+    a cream number tag under each shelf."""
+    im = hl.canvas(64, 32)
+    W = TIMBER
+    f(im, (2, 1, 61, 30), W[0])                 # the ground
+    f(im, (2, 1, 61, 1), W[1])
+    for i, (y, x0, x1) in enumerate(((12, 3, 60), (26, 2, 61))):     # the shelves, the lower one deeper
+        f(im, (x0, y, x1, y + 1), W[4])
+        f(im, (x0, y, x1, y), W[5])
+        f(im, (x0, y + 2, x1, y + 2), W[2])
+        top = y - 8
+        x = x0 + 3
+        n = 0
+        while x + 7 < x1:
+            k = (n + i * 2) % 4
+            if k == 1:
+                shateki_toy(im, x, top, (RD[2], GN[3], GD[2], CR[2])[(n + i) % 4], (RD[3], GN[4], GD[3], CR[3])[(n + i) % 4])
+                x += 9
+            else:
+                base, hi, lo, band = ((RD[2], RD[3], RD[1], GD[2]), (GN[3], GN[4], GN[2], CR[3]),
+                                      (CR[3], CR[3], CR[1], RD[1]), (GD[2], GD[3], GD[1], RD[1]))[(n + i) % 4]
+                h = 5 + (n + i) % 3
+                gift(im, x, y - h, x + 6, y - 1, base, hi, lo, band)
+                x += 9
+            n += 1
+        tx = 20 + i * 20                        # the number tag, hung on the shelf's edge
+        f(im, (tx, y + 2, tx + 6, y + 4), CR[3])
+        f(im, (tx + 6, y + 2, tx + 6, y + 4), CR[1])
+        f(im, (tx + 2, y + 3, tx + 4, y + 3), RD[0])
+    hl.outline(im)
+    return im
+
+
+def shateki_rack():
+    """2x1, hung on the wall: a timber board on pegs, four cork rifles lying across it, a cork in one muzzle."""
+    im = hl.canvas(64, 32)
+    W = TIMBER
+    lit(im, 2, 2, 61, 29, W[1], W[2], W[0])     # the board, its planks
+    for y in (9, 16, 23):
+        f(im, (3, y, 60, y), W[0])
+        f(im, (3, y + 1, 60, y + 1), W[2])
+    for x, y, n in ((5, 6, 14), (30, 7, 20), (12, 13, 18), (40, 14, 16), (4, 20, 12), (26, 19, 22), (10, 26, 24), (44, 27, 12)):
+        f(im, (x, y, x + n, y), W[2])           # the grain
+    for i, y in enumerate((4, 10, 16, 22)):
+        x = 6 + (i % 2) * 4
+        shateki_rifle(im, x, y, 48)
+        for px_ in (x + 8, x + 40):             # the pegs it rests on
+            f(im, (px_, y + 3, px_ + 1, y + 3), W[4])
+    f(im, (58, 11, 59, 12), CR[1])              # a cork in its muzzle
+    dot(im, 58, 11, CR[2])
+    hl.outline(im)
+    return im
+
+
+def shateki_counter():
+    """6x1: the counter from the customers' side: three rifles laid ready, a dish of corks, a price card
+    and the cash tin (the till) on a timber top, mint upright boards under it with three red stars."""
+    im = hl.canvas(192, 32)
+    W = TIMBER
+    f(im, (1, 9, 190, 14), W[4])                # the top, and its grain
+    f(im, (1, 9, 190, 9), W[5])
+    f(im, (1, 14, 190, 14), W[3])
+    for x, y, n in ((20, 11, 9), (66, 12, 7), (118, 11, 10), (160, 12, 8)):
+        f(im, (x, y, x + n, y), W[3])
+    for x in range(1, 191):                     # the boards under it
+        k = (x - 1) % 6
+        f(im, (x, 15, x, 29), GN[2] if k == 5 else (GN[4] if k == 0 else GN[3]))
+    f(im, (1, 15, 190, 15), GN[1])              # in the top's shadow
+    f(im, (1, 29, 190, 29), GN[1])
+    for x in (30, 92, 154):                     # the stars
+        hl.stamp(im, STAR, x + 1, 19, RD[0])
+        hl.stamp(im, STAR, x, 18, RD[2])
+    for x in (8, 50, 92):                       # rifles laid ready
+        shateki_rifle(im, x, 8, 34)
+    f(im, (132, 9, 144, 12), CR[3])             # a dish of corks
+    f(im, (132, 12, 144, 12), CR[1])
+    for x in (134, 137, 139, 142):
+        f(im, (x, 8, x + 1, 9), CR[1])
+        dot(im, x, 8, CR[2])
+    lit(im, 150, 2, 159, 10, CR[3], CR[3], CR[1])   # the price card, on a stand
+    for y in (4, 6, 8):
+        f(im, (152, y, 156, y), RD[1])
+    lit(im, 166, 3, 184, 12, ST[3], ST[4], ST[1])   # the cash tin, its lid and slot
+    f(im, (166, 6, 184, 6), ST[2])
+    f(im, (171, 4, 179, 4), NT[2])
+    hl.outline(im)
+    return im
+
+
+def shateki_crate():
+    """1x1: a timber crate of spare prizes: a soft toy's head and two boxes over its rim, a red star on it."""
+    im = hl.canvas(32, 32)
+    W = TIMBER
+    f(im, (4, 10, 27, 14), W[0])                # inside the crate
+    shateki_toy(im, 6, 5, RD[2], RD[3])
+    gift(im, 15, 6, 20, 13, GN[3], GN[4], GN[2], CR[3])
+    gift(im, 21, 8, 26, 13, CR[3], CR[3], CR[1], RD[1])
+    lit(im, 2, 14, 29, 29, W[4], W[5], W[2])    # the crate, in planks
+    for y in (19, 24):
+        f(im, (3, y, 28, y), W[2])
+        f(im, (3, y + 1, 28, y + 1), W[5])
+    f(im, (5, 15, 6, 28), W[3])
+    f(im, (25, 15, 26, 28), W[3])
+    hl.stamp(im, STAR, 12, 18, RD[1])
+    hl.outline(im)
+    return im
+
+
 SPRITES = {      # key: (builder, tileNames label)
     'home-tatami-green_w': (tatami('green', 'w'), 'home-tatami'),
     'home-tatami-green_e': (tatami('green', 'e'), 'home-tatami'),
@@ -1819,6 +2026,12 @@ SPRITES = {      # key: (builder, tileNames label)
     'crabshop-ice_0_0': (crab_ice, 'crabshop-ice'),
     'crabshop-counter_0_0': (crab_counter, 'crabshop-counter'),
     'crabshop-crates_0_0': (crab_crates, 'crabshop-crates'),
+    'shateki-in-wall_0_0': (shateki_wall, 'shateki-in-wall'),
+    'shateki-in-targets_0_0': (shateki_targets, 'shateki-in-targets'),
+    'shateki-in-prizes_0_0': (shateki_prizes, 'shateki-in-prizes'),
+    'shateki-in-rack_0_0': (shateki_rack, 'shateki-in-rack'),
+    'shateki-in-counter_0_0': (shateki_counter, 'shateki-in-counter'),
+    'shateki-in-crate_0_0': (shateki_crate, 'shateki-in-crate'),
 }
 
 

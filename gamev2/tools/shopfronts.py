@@ -84,13 +84,13 @@ FRONTS = {
     'osaka-dragon-ramen': dict(interior='ramenya'),
     'osaka-oni-kushikatsu': dict(interior='generic'),
     'osaka-tachinomi': dict(interior='generic'),
+    'osaka-shooting-gallery': dict(interior='shateki'),
     'osaka-shogi-parlour': dict(shut='no interior yet (#455)'),
     'osaka-gyoza-izakaya': dict(shut='no interior yet (#455)'),
     'osaka-retro-arcade': dict(shut='no interior yet (#455)'),
     'osaka-okonomiyaki-front': dict(shut='no interior yet (#456)'),
     'osaka-gacha-row': dict(shut='no door drawn: capsule machines on the street (#456)'),
     'osaka-gacha-single': dict(shut='no door drawn: capsule machines on the street (#456)'),
-    'osaka-shooting-gallery': dict(shut='no door drawn (#456)'),
     'osaka-sign-tower-a': dict(shut='a sign tower, not a shop (drawn, not placed)'),
 }
 

@@ -61,7 +61,8 @@ Shinsekai
   osaka-retro-arcade_0_0        4x5  a retro game arcade: GAME as a pink tube,
                                      cabinets behind dark glass, a giant
                                      joystick on the roof
-  osaka-shooting-gallery_0_0    3x4  a cork-gun gallery: a giant target and rifle
+  osaka-shooting-gallery_0_0    3x4  a cork-gun gallery: a giant target and rifle,
+                                     the stall and glass doors under a red noren
   osaka-shogi-parlour_0_0       3x4  a shogi parlour under a giant shogi piece
   osaka-tachinomi_0_0           3x4  a standing bar in tin and timber
   osaka-shinsekai-arch_0_0      5x4  the street's arch: SHINSEKAI letter by
@@ -2861,7 +2862,8 @@ def shogi_parlour():
 def shooting_gallery():
     """A cork-gun shooting gallery, 3x4: a low red tin roof seen from above carrying a giant target and
     a giant cork rifle, mint boards, SHATEKI in red on cream, and the open stall: prizes on stepped
-    shelves under a string of bulbs, the keeper, rifles and corks on the counter, red stars below."""
+    shelves under a string of bulbs, the keeper at its east end, rifles and corks on the counter, red stars
+    below, the stall in the two west cells; in the third, glass doors under a parted red noren (#474)."""
     im, d = canvas(3, 4)                 # 96 x 128
     sk_tin(d, 3, 30, 92, 41, SK_RED, SK_RED_HI, SK_RED_LO, SK_RED_DK, ridge=(SK_STEEL_HI, SK_STEEL_HI, SK_STEEL_LO))
     # ---- the rifle along the roof, and the target -----------------------------------------------
@@ -2882,7 +2884,7 @@ def shooting_gallery():
             if r == 5 and (x - 26) + (y - 20) < -6:
                 c = SK_RED_HI
             if r == 0 and x < 26 and y < 20:
-                c = SK_GOLD_HI
+                c = SK_OCHRE
             if c == SK_WHITE and (x - 26) + (y - 20) > 8:
                 c = SK_CREAM
             px[x, y] = c
@@ -2897,17 +2899,17 @@ def shooting_gallery():
     d.rectangle([8, 48, 87, 48], fill=SK_CREAM_LO)
     hl.text(im, 28, 51, 'SHATEKI', SK_RED_LO)
     # ---- the open stall ----------------------------------------------------------------------------
-    d.rectangle([8, 67, 87, 104], fill=SK_CHAR)
-    d.rectangle([8, 67, 87, 69], fill=SK_CHAR_LO)
-    d.rectangle([9, 71, 86, 71], fill=SK_CHAR_LO)                                    # the bulbs' cord
-    for i, x in enumerate(range(11, 86, 6)):
+    d.rectangle([8, 67, 61, 104], fill=SK_CHAR)
+    d.rectangle([8, 67, 61, 69], fill=SK_CHAR_LO)
+    d.rectangle([9, 71, 60, 71], fill=SK_CHAR_LO)                                    # the bulbs' cord
+    for i, x in enumerate(range(11, 60, 6)):
         d.rectangle([x, 72, x + 1, 73], fill=SK_LAMP)
         if i % 3 == 0:
-            d.point((x, 72), fill=SK_GOLD_HI)
+            d.point((x, 72), fill=SK_OCHRE)
     goods = (SK_RED, SK_MINT, SK_CREAM, SK_OCHRE, SK_RED_HI, SK_MINT_HI)
     for j, sy in enumerate((83, 92, 101)):                                           # prizes on stepped shelves
-        d.rectangle([10 + j * 2, sy, 66 - j * 2, sy], fill=SK_WOOD); d.rectangle([10 + j * 2, sy + 1, 66 - j * 2, sy + 1], fill=SK_WOOD_MID)
-        for i, x in enumerate(range(13 + j * 2, 61 - j * 2, 7)):
+        d.rectangle([10 + j * 2, sy, 44 - j * 2, sy], fill=SK_WOOD); d.rectangle([10 + j * 2, sy + 1, 44 - j * 2, sy + 1], fill=SK_WOOD_MID)
+        for i, x in enumerate(range(13 + j * 2, 39 - j * 2, 7)):
             c = goods[(i * 2 + j * 3) % len(goods)]
             if (i + j) % 3 == 0:                                                     # a soft toy
                 d.rectangle([x, sy - 5, x + 4, sy - 1], fill=c); d.rectangle([x + 1, sy - 6, x + 3, sy - 6], fill=c)
@@ -2916,24 +2918,32 @@ def shooting_gallery():
                 t = sy - 6 + (i % 2)
                 d.rectangle([x, t, x + 4, sy - 1], fill=c); d.rectangle([x, t, x + 4, t], fill=SK_WHITE)
                 d.rectangle([x + 4, t + 1, x + 4, sy - 1], fill=SK_CREAM_LO)
-    d.rectangle([74, 80, 80, 81], fill=SK_WHITE); d.rectangle([75, 79, 79, 79], fill=SK_WHITE)   # the keeper
-    d.rectangle([75, 82, 79, 86], fill=SK_CREAM_MID); d.rectangle([75, 82, 79, 82], fill=SK_CHAR_LO)
-    d.point((76, 84), fill=SK_CHAR_LO); d.point((78, 84), fill=SK_CHAR_LO)
-    d.rectangle([72, 87, 82, 103], fill=SK_RED); d.rectangle([72, 87, 72, 103], fill=SK_RED_HI)
-    d.rectangle([82, 87, 82, 103], fill=SK_RED_LO)
-    d.rectangle([5, 104, 90, 107], fill=SK_WOOD); d.rectangle([5, 104, 90, 104], fill=SK_WOOD_HI)   # the counter
-    d.rectangle([5, 107, 90, 107], fill=SK_WOOD_MID)
-    for x in (12, 36):                                                               # rifles laid ready
-        d.rectangle([x, 101, x + 6, 103], fill=SK_WOOD_MID); d.rectangle([x, 101, x + 6, 101], fill=SK_WOOD_HI)
-        d.rectangle([x + 7, 102, x + 19, 102], fill=SK_STEEL); d.rectangle([x + 7, 103, x + 17, 103], fill=SK_STEEL_LO)
-    d.rectangle([62, 102, 70, 103], fill=SK_WHITE); d.rectangle([62, 103, 70, 103], fill=SK_CREAM_LO)   # a dish of corks
-    for x in (63, 66, 68):
+    d.rectangle([50, 80, 56, 81], fill=SK_WHITE); d.rectangle([51, 79, 55, 79], fill=SK_WHITE)   # the keeper
+    d.rectangle([51, 82, 55, 86], fill=SK_CREAM); d.rectangle([51, 82, 55, 82], fill=SK_CHAR_LO)
+    d.point((52, 84), fill=SK_CHAR_LO); d.point((54, 84), fill=SK_CHAR_LO)
+    d.rectangle([48, 87, 58, 103], fill=SK_RED); d.rectangle([48, 87, 48, 103], fill=SK_RED_HI)
+    d.rectangle([58, 87, 58, 103], fill=SK_RED_LO)
+    d.rectangle([5, 104, 62, 107], fill=SK_WOOD); d.rectangle([5, 104, 62, 104], fill=SK_WOOD_HI)   # the counter
+    d.rectangle([5, 107, 62, 107], fill=SK_WOOD_MID)
+    x = 12                                                                           # a rifle laid ready
+    d.rectangle([x, 101, x + 6, 103], fill=SK_WOOD_MID); d.rectangle([x, 101, x + 6, 101], fill=SK_WOOD_HI)
+    d.rectangle([x + 7, 102, x + 19, 102], fill=SK_STEEL); d.rectangle([x + 7, 103, x + 17, 103], fill=SK_STEEL_LO)
+    d.rectangle([34, 102, 42, 103], fill=SK_WHITE); d.rectangle([34, 103, 42, 103], fill=SK_CREAM_LO)   # a dish of corks
+    for x in (35, 38, 40):
         d.point((x, 101), fill=SK_CREAM_LO)
-    # ---- upright boards below, three stars ----------------------------------------------------------
-    sk_boards(d, 5, 108, 90, 121, (SK_MINT_HI, SK_MINT, SK_MINT_MID))
-    d.rectangle([85, 108, 90, 121], fill=SK_MINT_MID)
-    for x in (17, 45, 73):
+    # ---- upright boards below, two stars -------------------------------------------------------------
+    sk_boards(d, 5, 108, 62, 121, (SK_MINT_HI, SK_MINT, SK_MINT_MID))
+    for x in (17, 45):
         hl.stamp(im, SK_STAR, x + 1, 112, SK_RED_LO); hl.stamp(im, SK_STAR, x, 111, SK_RED)
+    # ---- the door (cell 2, 3): glass leaves under a red noren, a notice over it ----------------------
+    d.rectangle([65, 93, 88, 121], fill=SK_WOOD_MID)                                 # the frame
+    pane(d, 66, 96, 76, 121); pane(d, 78, 96, 87, 121)
+    d.rectangle([77, 96, 77, 121], fill=SK_WOOD)
+    d.rectangle([65, 93, 88, 96], fill=SK_WOOD_MID); d.rectangle([65, 93, 88, 93], fill=SK_WOOD)   # the lintel, over the panes' head
+    sk_noren(d, 66, 98, 87, 108, SK_RED, SK_RED_HI, SK_RED_LO, n=2, rod=SK_WOOD_MID)
+    d.rectangle([69, 72, 83, 86], fill=SK_CREAM); d.rectangle([69, 72, 83, 72], fill=SK_WHITE)     # a notice
+    d.rectangle([83, 73, 83, 86], fill=SK_CREAM_LO)
+    hl.stamp(im, SK_STAR, 73, 76, SK_RED)
     sk_step(d, 3, 122, 92, 125)
     outline(im, NAVY)
     return im
@@ -3569,13 +3579,15 @@ PIECES = [
      'pixel heart and an invented pixel critter, mint and pink chevrons, a dark glass window onto three '
      'cabinets, glass doors under OPEN (third cell), a crane machine full of prizes.'),
     ('osaka-shooting-gallery_0_0', shooting_gallery, (3, 4), SK, dict(
-        solid=rows(3, 2, 3),
-        lit=[L(1.5, 1.72, G_PAPER, 1.3, 0.35, ry=0.4), L(1.5, 2.75, G_WARM, 1.4, 0.6, ry=0.7), L(0.8, 0.62, G_RED, 0.7, 0.3)]),
+        door=[[2, 3]], solid=rows(3, 2, 3),
+        lit=[L(1.5, 1.72, G_PAPER, 1.3, 0.35, ry=0.4), L(1.1, 2.75, G_WARM, 1.1, 0.6, ry=0.7), L(2.4, 3.45, G_WARM, 0.7, 0.55),
+             L(0.8, 0.62, G_RED, 0.7, 0.3)]),
      'A cork-gun shooting gallery in the house look: a low red tin roof seen from above carrying a giant '
      'red and white target with a cork in it and a giant cork rifle, mint boards in courses, SHATEKI in '
-     'red on a cream board, the open stall dark inside under a string of unlit bulbs with prizes and soft '
-     'toys on stepped shelves and the keeper at its east end, rifles and a dish of corks on the counter, '
-     'red stars on the boards under it. A stall: no door.'),
+     'red on a cream board, and the open stall in the two west cells, dark inside under a string of unlit '
+     'bulbs with prizes and soft toys on stepped shelves and the keeper at its east end, a rifle and a dish '
+     'of corks on the counter, red stars on the boards under it; glass doors under a parted red noren, a '
+     'cream notice over them, in the third cell.'),
     ('osaka-shogi-parlour_0_0', shogi_parlour, (3, 4), SK, dict(
         door=[[1, 3]], solid=rows(3, 2, 3),
         lit=[L(0.5, 1.95, G_WARM, 0.5, 0.5), L(2.5, 1.95, G_WARM, 0.5, 0.5), L(0.6, 3.4, G_WARM, 0.6, 0.6),
@@ -3704,7 +3716,7 @@ def manifest(built, out):
             "under the arch, in Tsutenkaku's archway mouth, under the hanging pufferfish, the pier's gate, the "
             'landing stage. Every door is drawn as a door: glass leaves, lattice doors under a noren on a stone '
             'step (the Dotonbori fronts), or an open doorway with a parted noren and a stone step. The takoyaki '
-            'stand and the shooting gallery are counters with no door.',
+            'stand is a counter with no door.',
             "'layer': 'standing' is Y-sorted art for a Collidables-type layer. 'ground' (osaka-boat-landing, the "
             'two osaka-quay-wall pieces) is flat art for a layer under the player, laid over the water tiles.',
             "Night: 'night_halo' is true for the two keys that match DayNight's /lamp-post|-lanterns/ rule "

@@ -81,7 +81,7 @@ of every prefab with a `kind=door` point (its lowest sprite on `Collidables` / `
 `roomgen.SHOP_DOORS`, less the door sprites of every other `roomgen.OWNED_DOORS` kind. Houses and towers are
 not fronts (`generate_houses.py` reports those by its own rules), nor are shrines, the pub, CoCo, MOS and the
 other buildings a generator of their own opens. A front is shut when no transporter stands on its door. A front
-with no door drawn (Osaka's gacha machines and shooting gallery), or placed with neither a prefab door nor a
+with no door drawn (Osaka's gacha machines), or placed with neither a prefab door nor a
 `SHOP_DOORS` row, cannot be seen: it is listed by hand.
 
 `python3 tools/check_generators.py shopfronts` (instant; also part of the full run) prints `SHUT` and fails for:
@@ -460,7 +460,8 @@ arcade, shooting gallery, shogi parlour, tachinomi), the lucky idol, the two puf
 lantern post and the beer crates are drawn in the look, in the section between the two #427 markers, with its
 own `SK_` colours and `sk_` helpers. Their roofs are seen from above, the glass is dark (`pane()`), lamps are
 `c6a663`, the arcade's GAME is a neon tube by #354's rule, and the night light comes from the glow spots in
-`PIECES`' `lit`, which were not moved. The two ground families (retro paving and the boardwalk) keep their
+`PIECES`' `lit`, which were not moved (but the shooting gallery's, recentred when #474 narrowed its stall to the
+two west cells and drew glass doors under a red noren in the third). The two ground families (retro paving and the boardwalk) keep their
 patterns and kerbs, recoloured to the sheets with one dithered kerb row. Not yet in the look: the Tsutenkaku
 (#428), the Dotonbori pieces (#426). They are held by `tools/tests/osaka-shinsekai-art.test.js`. The street's
 arch (`osaka-shinsekai-arch`, #432; #300's arch is Dotonbori's pack one) is drawn the same way with the same

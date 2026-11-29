@@ -27,7 +27,7 @@ const Interactions = {
         { kind: 'mos', group: 'shop', pattern: /^mos-in-(counter|table)/, footprint: true },
         { kind: 'drinks', group: 'shop', pattern: /^(office-(shelf-drinks|shelf-glass|fridge|freezer)|konbini-coffee)/, footprint: true, room: 'konbini' },
         { kind: 'snacks', group: 'shop', pattern: /^(office-shelf-snacks|konbini-(chiller|gondola-(snacks|noodles|bread)))/, footprint: true, room: 'konbini' },
-        { kind: 'venue', group: 'shop', pattern: /^(office-counter2|izakaya-in-bar|karaoke-in-bar|crabshop-counter|don-takote-till)/, footprint: true, room: 'venue' },
+        { kind: 'venue', group: 'shop', pattern: /^(office-counter2|izakaya-in-bar|karaoke-in-bar|crabshop-counter|don-takote-till|shateki-in-counter)/, footprint: true, room: 'venue' },
         { kind: 'venue', group: 'shop', pattern: /^(omiyage|drugstore)-in-counter/, footprint: true, room: 'venue' },
         // CoCo Ichibanya's counter in Osaka (tools/generate_coco.py, issue #376): bumped from its stools
         { kind: 'venue', group: 'shop', pattern: /^coco-in-counter/, footprint: true, room: 'venue' },
@@ -101,6 +101,11 @@ const Interactions = {
         // the crab shop of Tanukikoji in Sapporo (issue #370): the crab tanks and the ice display say a line
         { kind: 'crab-tank', group: 'flavour', pattern: /^crabshop-tank/, footprint: true, say: 'hairy crabs, stacked three deep. one of them has seen you' },
         { kind: 'ice-display', group: 'flavour', pattern: /^crabshop-ice/, footprint: true, say: 'crab, squid and silver fish on crushed ice. the prices are by the hundred grams' },
+        // Shinsekai's shooting gallery (issue #474): the pieces on its wall and floor say a line
+        { kind: 'shateki-targets', group: 'flavour', pattern: /^shateki-in-targets/, footprint: true, say: 'paper targets, peppered round the edges. every bullseye is as good as new' },
+        { kind: 'shateki-prizes', group: 'flavour', pattern: /^shateki-in-prizes/, footprint: true, say: 'the big prizes stand at the back and a cork has never moved one. the caramels fall easily' },
+        { kind: 'shateki-rack', group: 'flavour', pattern: /^shateki-in-rack/, footprint: true, say: 'cork rifles, each bent a little its own way. that, you are told, is the game' },
+        { kind: 'shateki-crate', group: 'flavour', pattern: /^shateki-in-crate/, footprint: true, say: 'spare prizes in a crate: caramels, a soft toy, more caramels' },
         // the station with the clocks in San Franbourne (issue #246, tools/generate_flinders.py): the clocks on the
         // gate line are a clock (Time Travel), the departures board and the ticket machines say a line
         { kind: 'clock', group: 'clock', pattern: /^flinders-in-clocks/, footprint: true },

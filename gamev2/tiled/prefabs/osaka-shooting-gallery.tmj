@@ -10,7 +10,7 @@
  "tileheight": 64,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 3,
+ "nextobjectid": 4,
  "properties": [
   {
    "name": "gv2prefab",
@@ -139,7 +139,25 @@
    "opacity": 1,
    "visible": true,
    "draworder": "index",
-   "objects": [],
+   "objects": [
+    {
+     "id": 2,
+     "name": "door",
+     "point": true,
+     "x": 160.0,
+     "y": 224.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "door"
+      }
+     ]
+    }
+   ],
    "properties": [
     {
      "name": "gv2meta",

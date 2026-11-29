@@ -67,7 +67,7 @@ lift on the back wall that is the only way in and out (OFFICE).
 A THIRD KIND, THE SHOP (issue #219, `--shops`): a shopfront in
 roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukino's
 karaoke bar, four in Asahikawa, Kyu-Karuizawa Ginza's three, Osaka's crab
-house, kushikatsu counter, stand bar and ramen shop) gets a
+house, kushikatsu counter, stand bar, ramen shop and shooting gallery) gets a
 door into a `Shop<Town><n>` room, by the same rules. THE SHOP FLOOR is
 one of a few layouts. SHOP, for most: a white back wall with posters, shelves
 against it, seven by five cells of floor, a counter with a till, a plant in
@@ -83,7 +83,11 @@ Tanukikoji's drugstore, on pale tile, a dispensary cabinet under its sign,
 drinks and first-aid shelves, a pharmacy counter and sale baskets; CRAB,
 Tanukikoji's crab shop (issue #370), on pale steel tile under a tiled wall and a
 かに noren, with crab tanks, an ice display, a seafood counter that is the till,
-and crates (the tanks and the ice say a line). The room is
+and crates (the tanks and the ice say a line); GALLERY, Shinsekai's shooting
+gallery (issue #474), on boards under a mint-boarded wall hung with paper
+targets, a shelf of prizes and a rifle rack, two rows of lane, a counter (the
+till) across the room open at the keeper's east end, crates by the door (the
+targets, the prizes, the rack and the crates say a line). The room is
 named by what the front sells (SHOP_TYPES: 'Souvenirs · Sapporo'), its shelves
 are that type's, and a bump on the counter opens the shop list of that type
 (`shopMenu`, a row of Shop.VENUES: a short list of things it sells, or the crab
@@ -285,9 +289,21 @@ CRAB = dict(wall='wwNnnww',
             door=3, ground=lambda c, r: 'crabshop-floor_0_0', back='crabshop-wall_0_0',
             kit={'N': ('crabshop-noren_0_0', 3), 'V': ('crabshop-tank_0_0', 2), 'K': ('crabshop-counter_0_0', 2),
                  'I': ('crabshop-ice_0_0', 2), 'X': ('crabshop-crates_0_0', 1)})
+# Shinsekai's shooting gallery (issue #474): the targets, the prizes and the rifle rack on the back wall, two
+# rows of lane, the counter (the till) across the room with the keeper's east end open, crates by the door
+GALLERY = dict(wall='GgTttRr',
+               floor=['.......',
+                      '.......',
+                      'Kkkkkk.',
+                      '.......',
+                      'X.....X'],
+               door=3, ground=lambda c, r: 'home-wood-floor_0_0', back='shateki-in-wall_0_0',
+               kit={'G': ('shateki-in-prizes_0_0', 2), 'T': ('shateki-in-targets_0_0', 3), 'R': ('shateki-in-rack_0_0', 2),
+                    'K': ('shateki-in-counter_0_0', 6), 'X': ('shateki-in-crate_0_0', 1)})
 # a layout key (the `interior` of the front's row in tools/shopfronts.py FRONTS) -> its layout. `generic` is
 # today's eight fronts on the plain SHOP floor only, never a new front (#448)
-SHOP_LAYOUTS = {'generic': SHOP, 'ramenya': RAMEN, 'omiyage': OMIYAGE, 'drugstore': DRUGSTORE, 'crab': CRAB}
+SHOP_LAYOUTS = {'generic': SHOP, 'ramenya': RAMEN, 'omiyage': OMIYAGE, 'drugstore': DRUGSTORE, 'crab': CRAB,
+                'shateki': GALLERY}
 # what a shopfront sells: the sprite family -> (room label, Shop.VENUES id, its shelves)
 SHOP_TYPES = {
     'tanukikoji-shop-souvenir': ('Souvenirs', 'omiyage', 'office-shelf-snacks_0_0'),    # its layout has no S
@@ -308,8 +324,11 @@ SHOP_TYPES = {
     'osaka-oni-kushikatsu': ('Kushikatsu', 'kushikatsu', 'office-shelf-drinks_0_0'),
     'osaka-tachinomi': ('Stand bar', 'standbar', 'office-shelf-drinks_0_0'),
     'osaka-dragon-ramen': ('Ramen', 'ramenya', 'office-shelf-drinks_0_0'),
+    # Osaka (issue #474): Shinsekai's shooting gallery
+    'osaka-shooting-gallery': ('Shooting gallery', 'shateki', 'office-shelf-snacks_0_0'),    # its layout has no S
 }
-SHOP_FLAVOUR = ('office-counter2', 'izakaya-in-bar', 'omiyage-in-counter', 'drugstore-in-counter', 'crabshop-counter', 'crabshop-tank', 'crabshop-ice')   # every till is reached from below
+SHOP_FLAVOUR = ('office-counter2', 'izakaya-in-bar', 'omiyage-in-counter', 'drugstore-in-counter', 'crabshop-counter', 'crabshop-tank', 'crabshop-ice',
+                'shateki-in-counter')   # every till is reached from below
 # Susukino's karaoke bar (issue #372): a room of its own on the shop's floor (SW x SH, the same door column):
 #   wall:  Bbb the wall of bottles (3x2)   Ss the karaoke screen (2x2)   w padded wall
 #   floor: . free   Ccc the bar (3x1: tap, glasses, the till)   T a stool (a seat)   M the microphone stand   K a speaker

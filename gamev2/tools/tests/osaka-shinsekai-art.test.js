@@ -80,9 +80,9 @@ module.exports = ({ test, assert, fs, path, GV2, require }) => {
         }
     });
 
-    test('Shinsekai fronts: the doors are dark glass with glare (#427)', () => {
+    test('Shinsekai fronts: the doors are dark glass with glare (#427, #474)', () => {
         for (const [key, cell] of [['osaka-oni-kushikatsu_0_0', [2, 4]], ['osaka-retro-arcade_0_0', [2, 4]],
-            ['osaka-shogi-parlour_0_0', [1, 3]], ['osaka-tachinomi_0_0', [1, 3]]]) {
+            ['osaka-shogi-parlour_0_0', [1, 3]], ['osaka-tachinomi_0_0', [1, 3]], ['osaka-shooting-gallery_0_0', [2, 3]]]) {
             const im = read(key);
             const n = count(im, '2c2d51', { cell });
             assert.ok(n > 500, `${key}: the door cell [${cell}] has ${n} px of dark glass`);

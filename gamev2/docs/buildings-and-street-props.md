@@ -15,7 +15,7 @@ lobbies in `landmarks-and-towns.md`). Of the ported houses, one opens: the red h
 (issue #68, door `(7,37)`, a `lantern-red` either side; `tools/generate_izakaya.py`). Houses (the
 `house-*` townhouses, and a machiya with no shop sign) get a generic home interior from
 `tools/generate_houses.py` - in Fukuoka, Market and Sendai (issue #208, see House interiors; Sapporo's last townhouses went when Tanukikoji was built and Asahikawa's are Hokkaido houses of its own art, #219). The high-rises and
-apartment blocks get a lobby from the same tool (`--lobbies`; twenty-four in the nine towns that have a tower, all but Sendai's flats over its 7-Eleven, issues #216 and #219, see Tower lobbies), and a shopfront in `roomgen.SHOP_DOORS` a small shop floor (`--shops`; Tanukikoji's three, Susukino's karaoke bar, in Asahikawa Heiwa-dori's three and the shoyu ramen bar, Kyu-Karuizawa Ginza's three, and Osaka's crab house, kushikatsu counter, stand bar and ramen bar; the two ramen shops are ramen bars, a kitchen behind a bar with stools, #441; see Shop floors).
+apartment blocks get a lobby from the same tool (`--lobbies`; twenty-four in the nine towns that have a tower, all but Sendai's flats over its 7-Eleven, issues #216 and #219, see Tower lobbies), and a shopfront in `roomgen.SHOP_DOORS` a small shop floor (`--shops`; Tanukikoji's three, Susukino's karaoke bar, in Asahikawa Heiwa-dori's three and the shoyu ramen bar, Kyu-Karuizawa Ginza's three, and Osaka's crab house, kushikatsu counter, shooting gallery (#474), stand bar and ramen bar; the two ramen shops are ramen bars, a kitchen behind a bar with stools, #441; see Shop floors).
 
 | Prefab | Cells | Placed in |
 |---|---|---|
@@ -110,9 +110,10 @@ All art comes from `tools/extract_street.py` (run it before `make_prefabs.py`); 
   `osaka-fugu-sign` on Tops at (42,35), `osaka-dragon-ramen` 4x5 (44,33) with two `osaka-queue-rope`s (46..47,38),
   `osaka-beer-crates` (8,37) and (43,37), a menu board (18,37); the plaza's `osaka-shinsekai-lanterns` 1x2
   (rows 30 and 41), `osaka-lucky-idol` 2x3 (10,39) and `osaka-fugu-lantern` 2x3 (38,39). Every front is a
-  `building()` (two-row roof, the sign tower and arcade too) with its door sealed, but for four that open into shop floors
-  (issue #398, `generate_houses.py --shops Osaka`): the crab house (30,16) into `ShopOsaka1`, the kushikatsu counter
-  (6,37), the tachinomi (41,37) and the dragon ramen shop (45,37) into `ShopOsaka2..4`. The street vending
+  `building()` (two-row roof, the sign tower and arcade too) with its door sealed, but for five that open into shop floors
+  (issues #398 and #474, `generate_houses.py --shops Osaka`): the crab house (30,16) into `ShopOsaka1`, the kushikatsu
+  counter (6,37), the shooting gallery (39,37), the tachinomi (41,37) and the dragon ramen shop (45,37) into
+  `ShopOsaka2..5`. The street vending
   machines, the bicycles, the utility pole, the red lanterns by the Devhouse and in the plaza, and most blue lamps went with them (the platform's
   vending machines stay); the takoyaki stand, sprinter billboard, sign tower B and wheel mall are drawn but
   unplaced. The fronts carry their glow spots in `spriteMetadata` (below); the two `-lanterns` keys are lit by

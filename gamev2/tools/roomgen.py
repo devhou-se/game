@@ -67,8 +67,9 @@ SHRINE_PREFIX = 'Shrine'    # rooms.Shrine<Town><n>, the worship halls generate_
 # Susukino's karaoke bar (stage 4), Asahikawa's (stage B): three of Heiwa-dori's
 # shops and one ramen front, and Kyu-Karuizawa Ginza's bakery, jam shop and lounge
 # (issue #261), and Osaka's crab house, kushikatsu counter, stand bar and dragon
-# ramen shop (issue #398). A front with no row here keeps a solid door cell, and
-# tools/shopfronts.py (FRONTS) says why; every row here has an `interior` row there.
+# ramen shop (issue #398), and Shinsekai's shooting gallery (issue #474). A front
+# with no row here keeps a solid door cell, and tools/shopfronts.py (FRONTS) says
+# why; every row here has an `interior` row there.
 SHOP_DOORS = {'tanukikoji-shop-souvenir_0_0': [(1, 3)], 'tanukikoji-shop-crab_0_0': [(1, 3)],
               'tanukikoji-shop-drug_0_0': [(1, 3)], 'susukino-karaoke_0_0': [(1, 4)],
               'heiwa-shop-sake_0_0': [(1, 3)], 'heiwa-shop-bakery_0_0': [(1, 3)],
@@ -76,7 +77,8 @@ SHOP_DOORS = {'tanukikoji-shop-souvenir_0_0': [(1, 3)], 'tanukikoji-shop-crab_0_
               'karuizawa-shop-bakery_0_0': [(1, 3)], 'karuizawa-shop-jam_0_0': [(1, 3)],
               'karuizawa-shop-lounge_0_0': [(1, 3)],
               'osaka-crab-restaurant_0_0': [(1, 4)], 'osaka-oni-kushikatsu_0_0': [(2, 4)],
-              'osaka-tachinomi_0_0': [(1, 3)], 'osaka-dragon-ramen_0_0': [(1, 4)]}
+              'osaka-tachinomi_0_0': [(1, 3)], 'osaka-dragon-ramen_0_0': [(1, 4)],
+              'osaka-shooting-gallery_0_0': [(2, 3)]}
 SHOP_PREFIX = 'Shop'        # rooms.Shop<Town><n>
 # The palace's audience hall (issue #215, tools/generate_palace.py): the foot of
 # each end tower of the palace building (`pagoda-floor`, under its `pagoda-roof`)
