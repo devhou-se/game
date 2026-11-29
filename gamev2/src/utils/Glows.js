@@ -131,10 +131,12 @@ Glows.FLICKER_DIP = 0.55;   // how far a tube sags when it dips
  * they are lanterns by name and get the lamps' halo.
  */
 Glows.SPRITES = {
-    // 5x7: the fox board, the name board, two small boards, three hanging signs, the shop floor
+    // 5x7: the Nikka board and its name, an upright each side, two small boards, three hanging signs, the shop floor
     'susukino-neon-corner_0_0': [
-        { x: 1.9, y: 2.15, r: 2.0, color: Glows.PINK, a: 0.9, pulse: { period: 3200, depth: 0.35 } },
-        { x: 1.9, y: 3.55, r: 1.5, ry: 0.7, color: Glows.PINK, flicker: true },
+        { x: 2.16, y: 2.03, r: 1.2, ry: 1.4, color: Glows.YELLOW, a: 0.9, pulse: { period: 3200, depth: 0.35 } },
+        { x: 2.16, y: 3.59, r: 1.1, ry: 0.5, color: 0xff8a5a },
+        { x: 0.78, y: 2.36, r: 0.6, ry: 1.6, color: Glows.PINK, flicker: true },
+        { x: 3.53, y: 2.36, r: 0.6, ry: 1.6, color: Glows.YELLOW, a: 0.7 },
         { x: 1.0, y: 4.15, r: 0.9, ry: 0.6, color: Glows.YELLOW },
         { x: 2.9, y: 4.15, r: 1.0, ry: 0.6, color: Glows.CYAN },
         { x: 4.3, y: 1.6, r: 0.6, ry: 1.0, color: Glows.PINK },

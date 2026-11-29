@@ -3752,7 +3752,7 @@ def manifest(built, out):
             'and the boat is moored west of the landing stage. The fronts\' top rows (mascots) overhang whatever '
             'is north of them, so keep two free rows behind a front or back it onto another building. The '
             'existing canal bridge and the passing boats of the declared waterway are meant to be kept.',
-            'Kept clear of the other kits: Sapporo owns the fox neon corner (a billboard over a grid of small '
+            'Kept clear of the other kits: Sapporo owns the neon corner with the Nikka board (a billboard over a grid of small '
             'signs), the ramen gate, the covered arcade, a flat crab on an arcade shop sign and a station that '
             'is a clock over a name on a glass grid; Sendai the glass arcade, tanabata and the pale north-south '
             'boardwalk; Kanazawa the lattice fronts and andon posts. Osaka\'s station is a roof, its neon is '

@@ -243,7 +243,7 @@ LANDMARKS = [
     ('tanukikoji-shop-souvenir_', 'the souvenir shop', (0, 4), {'rooms': ('Sapporo',)}),   # at the window, west of the door
     # Susukino (issue #219, stage 4): each stands on the tram street's north side, beside a door or the gate's
     # mouth, never in front of one. Sapporo's `ramen alley` is its own row, and Asahikawa's is its own below
-    ('susukino-neon-corner_', 'Susukino crossing', (3, 7), {'rooms': ('Sapporo',)}),       # under the fox board, east of the door
+    ('susukino-neon-corner_', 'Susukino crossing', (3, 7), {'rooms': ('Sapporo',)}),       # under the Nikka board, east of the door
     ('susukino-ramen-gate_', 'ramen alley', (-2, 3), {'rooms': ('Sapporo',)}),             # on the street west of the gate: a wanderer (two cells) never reaches its mouth
     ('bus-stop_', 'the streetcar stop', (-1, -1), {'rooms': ('Sapporo',)}),                # on the platform, beside the stop sign
     # Asahikawa (issue #219, stage B): the town's own art

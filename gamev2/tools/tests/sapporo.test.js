@@ -160,7 +160,7 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
         }
         // spread over all five districts: stage 2 stood Sam beside the corn tent and Julia at the snow castle (she
         // was on the Clock Tower's own stand cell); stage 3 stood Xander inside the Tanukikoji gate (from 35,17 by
-        // the Clock Tower) and Khoi beside the crab shop's door (from 38,8); stage 4 stood Dylan under the fox board
+        // the Clock Tower) and Khoi beside the crab shop's door (from 38,8); stage 4 stood Dylan under the corner's big board
         // (from 24,15 on the station plaza) and moved Khoi on to the ramen gate. Bailey is still at the station and
         // Damian at the Clock Tower
         const where = Object.fromEntries(cast.map((n) => [n.name, [n.gridX, n.gridY]]));
@@ -831,6 +831,35 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
                 for (const c of ['c6a663', 'f3d890', '53596d']) assert.ok(count[c], `${key} has ${c} (gold board or lamp, the kawara's ridge)`);
             }
         }
+    });
+
+    test('Susukino: the corner building carries the Nikka board - the king on gold glass over NIKKA (#485)', () => {
+        const png = require(path.join(GV2, 'tools', 'png'));
+        const hex = (d, i) => [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
+        const { width, height, data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', 'susukino-neon-corner_0_0.png')));
+        assert.deepStrictEqual([width, height], [320, 448], 'the corner building is still 5x7 cells');
+        const at = (x, y) => hex(data, (y * width + x) * 4);
+        // the band: the columns holding the letters' orange-red make five runs, N I K K A, the two K alike
+        const runs = [];
+        let run = null;
+        for (let x = 80; x <= 197; x++) {
+            let n = 0;
+            for (let y = 216; y <= 245; y++) if (at(x, y) === 'ce6a42') n++;
+            if (n && !run) runs.push(run = []);
+            if (!n) run = null;
+            else run.push(n);
+        }
+        assert.strictEqual(runs.length, 5, `NIKKA is five letters (${runs.length} runs of ce6a42)`);
+        assert.deepStrictEqual(runs[2], runs[3], 'the two K are one letter');
+        assert.notDeepStrictEqual(runs[0], runs[2], 'N is not K');
+        // the panel: gold glass round the king - his red hat and robe, blue band and sleeves, white ruff, pale face
+        const count = {};
+        let all = 0;
+        for (let y = 58; y <= 203; y++) for (let x = 80; x <= 197; x++) { count[at(x, y)] = (count[at(x, y)] || 0) + 1; all++; }
+        assert.ok(count.c6a663 >= all / 10, `the glass ground c6a663 is at least a tenth of the panel (${count.c6a663} of ${all})`);
+        for (const c of ['d16b56', '425faa', 'fafcfd', 'ffe2e0']) assert.ok(count[c] >= 40, `the king has ${c} (${count[c] || 0} px)`);
+        const src = fs.readFileSync(path.join(GV2, 'tools', 'generate_sapporo_art.py'), 'utf8');
+        assert.ok(src.includes('nikka_board(') && !src.includes('fox_board'), 'the tool draws the Nikka board, not the fox');
     });
 
     test('Tanukikoji: the gate, the rib, the end sign and the brick floor are in the pack\'s colours - dark glass, dim gold bulbs, shaded snow - at the sizes the map places them by (#289)', () => {

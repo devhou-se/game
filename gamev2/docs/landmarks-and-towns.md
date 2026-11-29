@@ -949,7 +949,7 @@ pipeline has placed someone there.
   down its middle (`tram-rail-h` on row 48, `tram-rail-cross` where the three north-south streets, which now run
   down to it, meet it). Everything stands with its feet on row 46 and faces the tram street; the strip behind
   (row 43 up to the arcade's back wall) is closed. East of the station avenue, on its corner, the **neon
-  building** with the fox board (`susukino-neon-corner` at (33,40), door (35,46): a lobby, `LobbySapporo_35_46`) and
+  building** with the Nikka board (`susukino-neon-corner` at (33,40), door (35,46): a lobby, `LobbySapporo_35_46`) and
   the **karaoke bar** (`susukino-karaoke` at (39,42), door (40,46): its own bar interior, `ShopSapporo_40_46`, see
   Shop floors), a pole of neon signs (`susukino-neon-lanterns`) after each. West of it the **ramen alley**: three
   counters under noren (`susukino-ramen-stall-a` / `-b` at columns 18, 21 and 24, feet on row 44) against the
@@ -962,7 +962,7 @@ pipeline has placed someone there.
   Traffic): in from off the map along row 48, a stop at column 23 outside the alley (a strip of platform, a
   bench and the stop sign on the south kerb), out the other side, and back mirrored; overhead-wire poles
   (`tram-pole`) stand along the south kerb. The two ends of the new rows (west of column 14, east of column 46)
-  are snow under trees behind a bank with a way through; the south kerb (row 50) is fenced. The fox board, the
+  are snow under trees behind a bank with a way through; the south kerb (row 50) is fenced. The Nikka board, the
   karaoke front and the ramen gate glow at night (`Glows.SPRITES`). The two corners beside the arcade (rows
   34-42) are still snow and trees, fenced along row 42. The west row is closed by a shrub in each gap and a hedge behind it; the
   station front, the government hall and the office blocks collide up to their roof lines (nothing of the
@@ -1082,7 +1082,9 @@ pipeline has placed someone there.
   neon tube; neon and lit boards keep their pink, cyan and gold as the signs' own light, built as the ad
   pool's boards; the only lamps are dim gold `c6a663` / `f3d890`; the two buildings have flat roofs seen from
   above, the gate and the counters the pack's kawara (`roof_tile`); every word is PixelMplus12 at 12px through
-  `house_look`, so the corner's uprights read カラオケ / すし / スナック. The fox is still the invented mascot.
+  `house_look`, so the corner's uprights read カラオケ / すし / スナック. The big board is the Nikka king (#485): a
+  hand-set pixmap of the king on gold stained glass over NIKKA in orange-red slab capitals, between a ススキノ and a
+  やきとり upright, the one real name in Sapporo's art (asked for by name; drawn by hand, nothing traced).
   The station front, the Akarenga, the konbini and the streetcar are in the house look too (#289): redrawn
   from the pack ramps `S_*` and ending in `s_finish` (the snow by `form()`, the ink `0a1627`), every window
   dark glass with a slanted glare, never lit yellow, drawn with rectangles and integer tests only.

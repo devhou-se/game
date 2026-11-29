@@ -45,7 +45,7 @@ districts with ground and buildings of their own:
           one east-west street (rows 47-49) with the track down its middle (tram-rail-h on row 48, tram-rail-cross where
           the station avenue meets it). The three north-south streets run down
           to it. East of the avenue, on its corner, the neon building with the
-          fox board (a lobby: roomgen.TOWER_DOORS) and the karaoke bar (a shop
+          Nikka board (a lobby: roomgen.TOWER_DOORS) and the karaoke bar (a shop
           floor whose counter is a bar: roomgen.SHOP_DOORS); west of it the
           ramen alley - one row (45) behind a ploughed bank, three counters
           under noren against the arcade's back wall, entered under the ramen
@@ -388,7 +388,7 @@ b.autotile(WET_ASPHALT, set(rect(2, TRAM_STREET, W - 3, TRAM_STREET))
            | set().union(*(rect(x0, BACK, x1, FEET) for x0, x1 in ARCADE)))
 # east of the avenue: the neon building on the corner (its lobby is opened by
 # generate_houses.py --lobbies), the karaoke bar (a shop floor: --shops), a pole
-# of neon signs after each. The top of the fox board rises over the arcade's
+# of neon signs after each. The top of the Nikka board rises over the arcade's
 # back row; everything under it is solid
 NEON, KARAOKE = (33, FEET - 6), (39, FEET - 4)
 b.stamp('susukino-neon-corner', *NEON)

@@ -8,7 +8,8 @@ rebuilt from, drawn the way generate_hokkaido.py / generate_fukuoka_art.py draw
 theirs: shaded pixel art in the GuttyKreum palette, at half size (one drawn
 pixel = one pixel of a 32px tile) and pixel-doubled, lit from the left, with a
 1px ink outline, and all of it under snow. Not line-art placeholders. Every
-name on a sign is a look-alike; there is no real brand artwork.
+name on a sign is a look-alike; there is no real brand artwork, but for one
+board: the Nikka king at Susukino crossing, the real name, asked for in #485.
 
 Station front
   sapporo-station-front_0_0   10x7  Sapporo Station: a four-storey glazed hall
@@ -42,10 +43,11 @@ Tanukikoji (the covered arcade)
                                     upright タヌキ sign
 Susukino
   susukino-neon-corner_0_0     5x7  the crossing's neon building: a flat roof
-                                    seen from above, an invented mascot board (a
-                                    winking fox with a mug of beer, on rays) over
-                                    stacked sign boards, dark windows with neon
-                                    tubes, カラオケ / すし / スナック uprights
+                                    seen from above, the Nikka board (the king on
+                                    gold stained glass over NIKKA) between a
+                                    ススキノ and a やきとり upright, two sign
+                                    boards, dark windows with neon tubes,
+                                    カラオケ / すし / スナック uprights
   susukino-ramen-gate_0_0      3x3  the ramen alley's gate: kawara, a gold
                                     board, a row of red paper lanterns; walk
                                     through
@@ -825,7 +827,7 @@ K_PINK, K_PINK_HI, K_PINK_LO, K_PINK_DK = rgb('d78bc1'), rgb('ffe2e0'), rgb('bb6
 K_CYAN, K_CYAN_HI, K_CYAN_LO, K_CYAN_DK = rgb('76cae3'), rgb('bbe9ff'), rgb('425faa'), rgb('314b8e')
 K_GOLD, K_GOLD_HI, K_GOLD_LO, K_GOLD_DK = rgb('c6a663'), rgb('f3d890'), rgb('a7843b'), rgb('7f513b')
 K_LEAF, K_LEAF_HI, K_LEAF_LO, K_LEAF_DK = rgb('6c8e7f'), rgb('93c297'), rgb('506b6b'), rgb('2e4040')
-K_FOX, K_FOX_HI, K_FOX_LO = rgb('ce6a42'), rgb('f6a583'), rgb('aa4d31')
+K_ORANGE, K_SKIN_LO, K_ORANGE_SH = rgb('ce6a42'), rgb('f6a583'), rgb('aa4d31')   # NIKKA, the king's face in shade
 K_WALL, K_WALL_HI, K_WALL_LO, K_WALL_DK = rgb('47485d'), rgb('575f79'), rgb('2a2636'), rgb('191c2a')
 K_CLAD, K_CLAD_HI, K_CLAD_LO, K_CLAD_DK = rgb('5c527d'), rgb('8f72b6'), rgb('444679'), rgb('3c396d')
 K_SLATE, K_SLATE_HI, K_SLATE_JOINT, K_SLATE_LO = rgb('5b6c79'), rgb('698592'), rgb('444f5e'), rgb('434857')
@@ -937,68 +939,154 @@ def kawara(d, rows, tones):
             d.point((x, y), fill=roof_tile(x, y, tones))
 
 
-def fox_board(im, d, x0, y0, x1, y1):
-    """The crossing's big board: an invented mascot - a winking Hokkaido fox
-    raising a mug of beer - on neon rays, in a frame of bulbs."""
-    d.rectangle([x0, y0, x1, y1], fill=K_INK)
-    hl.scanlines(im, (x0 + 2, y0 + 2, x1 - 2, y1 - 2), K_NIGHT, K_INK)
-    cx, cy = (x0 + x1) // 2 - 12, (y0 + y1) // 2 + 2
-    for k in range(16):                                           # rays, pink and gold by turns
-        a = math.radians(k * 22.5 + 6)
-        for r in range(26, 120):
-            px, py = int(cx + r * math.cos(a)), int(cy + r * math.sin(a))
-            if x0 + 3 <= px <= x1 - 3 and y0 + 3 <= py <= y1 - 3:
-                d.point((px, py), fill=K_PINK if k % 2 else K_GOLD_HI)
-                if r % 3 == 0:
-                    d.point((px, py + 1), fill=K_PINK_DK if k % 2 else K_GOLD_LO)
-    disc = [cx - 27, cy - 27, cx + 27, cy + 27]
-    d.ellipse(disc, fill=K_CYAN_DK)
-    d.chord(disc, 25, 155, fill=NAVY)
-    d.ellipse(disc, outline=K_CYAN)
-    # the fox: ears, a wedge of a head, white cheeks, one eye shut
-    for sx in (-1, 1):
-        d.polygon([(cx + sx * 20, cy - 6), (cx + sx * 15, cy - 25), (cx + sx * 4, cy - 13)],
-                  fill=K_FOX if sx < 0 else K_FOX_LO)
-        d.polygon([(cx + sx * 16, cy - 12), (cx + sx * 15, cy - 25), (cx + sx * 11, cy - 17)], fill=K_DARK)
-    d.line([(cx - 20, cy - 6), (cx - 15, cy - 25)], fill=K_FOX_HI)
-    d.polygon([(cx - 22, cy - 5), (cx - 11, cy - 15), (cx + 11, cy - 15), (cx + 22, cy - 5),
-               (cx + 10, cy + 12), (cx, cy + 21), (cx - 10, cy + 12)], fill=K_FOX)
-    d.polygon([(cx + 4, cy - 15), (cx + 11, cy - 15), (cx + 22, cy - 5), (cx + 10, cy + 12), (cx + 6, cy + 4)], fill=K_FOX_LO)
-    d.line([(cx - 22, cy - 5), (cx - 11, cy - 15), (cx + 4, cy - 15)], fill=K_FOX_HI)
-    d.polygon([(cx - 22, cy - 5), (cx - 6, cy + 3), (cx, cy + 21), (cx - 10, cy + 12)], fill=K_PAPER)
-    d.polygon([(cx + 22, cy - 5), (cx + 6, cy + 3), (cx, cy + 21), (cx + 10, cy + 12)], fill=K_SNOW_SH)
-    d.rectangle([cx - 2, cy + 16, cx + 2, cy + 19], fill=K_INK)                 # nose
-    d.line([(cx - 12, cy - 4), (cx - 7, cy - 2)], fill=K_INK, width=2)          # the wink
-    d.line([(cx - 7, cy - 2), (cx - 5, cy - 5)], fill=K_INK)
-    d.rectangle([cx + 6, cy - 6, cx + 10, cy - 2], fill=K_INK)                  # the open eye
-    d.point((cx + 7, cy - 5), fill=K_PAPER)
-    d.line([(cx - 4, cy + 11), (cx, cy + 13)], fill=K_FOX_LO); d.line([(cx, cy + 13), (cx + 4, cy + 11)], fill=K_FOX_LO)
-    # the mug, held up beside it
-    mx, my = cx + 40, cy - 8
-    d.rectangle([mx, my, mx + 17, my + 24], fill=K_GOLD)
-    d.rectangle([mx, my, mx + 4, my + 24], fill=K_GOLD_HI)
-    d.rectangle([mx + 14, my, mx + 17, my + 24], fill=K_GOLD_LO)
-    for y in range(my + 5, my + 24, 5):
-        d.line([(mx + 6, y), (mx + 12, y)], fill=K_GOLD_HI)
-    d.ellipse([mx - 3, my - 8, mx + 20, my + 4], fill=K_PAPER)                  # the head on it
-    d.arc([mx - 3, my - 8, mx + 20, my + 4], 20, 160, fill=K_SNOW_SH)
-    d.ellipse([mx + 2, my - 11, mx + 12, my - 2], fill=K_PAPER)
-    d.arc([mx + 12, my + 4, mx + 25, my + 20], -90, 90, fill=K_GOLD, width=3)   # the handle
-    d.rectangle([mx - 1, my + 24, mx + 18, my + 26], fill=K_GOLD_LO)
-    d.polygon([(cx + 17, cy + 22), (cx + 22, cy + 13), (cx + 37, cy + 3), (cx + 40, cy + 9),   # the arm
-               (cx + 27, cy + 21), (cx + 21, cy + 27)], fill=K_FOX)
-    d.line([(cx + 22, cy + 13), (cx + 37, cy + 3)], fill=K_FOX_HI)
-    d.line([(cx + 21, cy + 27), (cx + 27, cy + 21)], fill=K_FOX_LO); d.line([(cx + 27, cy + 21), (cx + 40, cy + 9)], fill=K_FOX_LO)
-    d.rectangle([cx + 36, cy, cx + 44, cy + 11], fill=K_DARK)                   # a black-socked paw
-    d.rectangle([cx + 37, cy + 1, cx + 43, cy + 10], fill=K_ROCK_LO)            # gripping the mug
-    for y in (cy + 3, cy + 6, cy + 9):
-        d.line([(cx + 39, y), (cx + 44, y)], fill=K_DARK)
-    for k, x in enumerate(range(x0 + 4, x1 - 2, 6)):                            # the frame of bulbs
-        c = K_GOLD_HI if k % 2 else K_GOLD
-        d.point((x, y0 + 1), fill=c); d.point((x, y1 - 1), fill=c)
-    for k, y in enumerate(range(y0 + 4, y1 - 2, 6)):
-        c = K_GOLD_HI if k % 2 else K_GOLD
-        d.point((x0 + 1, y), fill=c); d.point((x1 - 1, y), fill=c)
+# The Nikka king, half-length on the panel's glass (#485): a red soft hat with a blue band and a white
+# plume, the beard, the ruff, a small glass raised to his nose, ears of barley up past his shoulder
+NIKKA_KING = hl.pixmap(['...........................................................',
+                        '.........................k.................................',
+                        '...............kkkkkkkkkkRkkkkkkkkkk.......................',
+                        '......k.....kkkRRRRrRRRRRRRRRRRRRRRRkkk....................',
+                        '....kkwk.kkkRrrrrrrrrrrrrrRRRRRRRRRRRRRkkk.................',
+                        '...kWkwkkRRrrrrrrrrrrrrrrrrrRRRRRRRRRRRRqRkk...............',
+                        '...kWkkwRrrrrrrrrrrrrrrrrrrrrrRRRRRRRRRqRqRqk..............',
+                        '..kWkWRwRrrrrrrrrrrrrrrrrrrrrrRRRRRRRRRRqRqRqk.............',
+                        '..kWkWRRwrrrrrrrrrrrrrrrrrrrrrrRRRRRRRRqRqRqRqk............',
+                        '.kWkWRWRwrrrrrrrrrrrrrrrrrrrrrRRRRRRRRRRqRqRqRqk...........',
+                        '.kWkWRWRRwrrrrrrrrrrrrrrrrrrrrRRRRRRRRRqRqRqRqRk...........',
+                        '..kWRWRWRwRrrrrrrrrrrrrrrrrrRRRRRRRRRRRRqRqRqRqRk..........',
+                        '...kWWRWRRwRRrrrrrrrrrrrrrRRRRRRRRRRRRRqRqRqRqRk...........',
+                        '...kWRWRWRwRRRRRRRRrRRRRRRRRRRRRRRRRRRRRqRqRqRqk...........',
+                        '...kWRWRWRRwRRRRRRRRRRRRRRRRRRRRRRRRRRRqRqRqRqk............',
+                        '....kWqWqWqwqRqRqRqRqRqRqRqRqRqRqRqRqRqRqRqRqkk...k........',
+                        '....knnWnWnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnk.kzk..k....',
+                        '....kBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBbbbbbbbbbbbk.kzzkkzk...',
+                        '....kBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBbbbbbbbbbbbzkkzzkkzk...',
+                        '....kbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbzkkzzkkzk...',
+                        '.....kkkkkkkkkkkkkkkkkFFFFFFFFFkkkkkkkkkkkkkkkkzkkzzkkzk...',
+                        '...................kFFFFFFFFFFFFfkkqqqqqk.....kzkkzzkzkzk..',
+                        '..................kFFFFFFFFFFFFFffkqqqqqk....kzzkzkzzzkzzk.',
+                        '.................kFFFFFFFFFFFFFFfffqeeeek.....kzzzkkzzkkzk.',
+                        '.................keeeeeeFFFeeeeeeffqeeeek.....kkzzzYyzkkzkk',
+                        '................kFFFFFFFFFFFFFFFfffqeeeek....kzYyzzYyzkkzkz',
+                        '................kFFkFkkFFFFFkFkkfffqeeeek...kzYyzzYyzkkzzkz',
+                        '.............kkkkFFFFFFFffFFFFFFfffqeeeek...kzYyzzYyzk.kzzz',
+                        '............kWWWWWWFFFFFffFFFFFFfffqeeeek..kzYyzzYyzk..kkzz',
+                        '............kWggWWWFFFFFffFFFFFFfffqeeeek..kzYyzzYyzk.kzYyz',
+                        '............kWggWWWFFFFFffFFFFFFfffqeeeek.kzYyzzYyzk.kzYyzk',
+                        '............kWggWWWFFFFffffFFFFFfffqeeeek.kzYyzzYyzk.kzYyzk',
+                        '............kWggWWWFFFFFFFFFFFFFfffqeeeekkzYyzzYyzk.kzYyzk.',
+                        '........kkkkkWgggggooooooooooooooofqeeeekkzYyzzYyzk.kzYyzk.',
+                        '.......kFFFFFFFFFFqoooooooooooooooeqeeeekzYyzzYyzk.kzYyzk..',
+                        '.......kFFFFFFFFffqoqqqqqqqqqqqqooqqqeqkkzYyzzYyzk.kzYyzk..',
+                        '.......kFfffffffffqoooFFFFFFFFFoqqeqeqekzYyzzYyzk.kzYyzk...',
+                        '.......kFFFFFFFFffooqoqoqoFoqqooqeqeqeqkzYyzzYyzkkkzYyzk...',
+                        '.......kFfffffffffoqqoooqoqoqoooqqeqqqezYyzzYyzkkzzYyzk....',
+                        '.......kFFFFFFFFffoooooqooooooqooeqeqqqzYyzkzkk.kzzYyzk....',
+                        '.......kFfffffffffooqoooqooqqoooqqqqqqeqyzkkzk.kzzYyzk.....',
+                        '....kkkkFFFFFFFFffooqoooqoooqooqqeqeqeqkzk.kzk.kzzYyzk.....',
+                        '...kWWWWWWWWWWqooooooqooooooqooooqeqeqekzkkzk.kzzYyzk......',
+                        'kkkkWWWWWWWWWWooqoqoqoooqqooqoooqeqeqeqkzkkzk.kzkkkk.......',
+                        'BBBBWWWWWWWWWWoqqoooqoqoqoooqqooqqeqqqekzkkzkkzk...........',
+                        'BBBBwwwwwwwwwwoooooqooooooqooooooqqeqeqzWWzWWWzkkkkk.......',
+                        'BBBBBBBBBBBBBbWoqoooqooqqoooqoqoqqeqqqWzWWzWWWzWWWWWkkk.k..',
+                        'BBBBBBBBBBBBbWWoqoooqoooqooqqoooqeqeqeWzwWzWwzWWwWWWwWWkwk.',
+                        'BBBBBBBBBBBBbWWWoqooooooqooooooqoqeqeWWzWWzWWzWWWWWWWWWWWk.',
+                        'BBBBBBBBBBBBbWWWWoooqqooqoooqoooqeqqWWzWWzWWzWWWWWWWWWWWWWk',
+                        'BBBBBBBBBBBbWWWWWoqoqoooqqooqoooqqeqWWzWWzWWzWWWWWWWWWWWWbb',
+                        'BBBBBBBBBBBbWWWWWWooooqooooooqoooeqWWWzWWzWzWWWWWWWWWWWbbbb',
+                        'BBBBBBBBBBBbWWWWWWWWqoooqoqoqoooqWWWWWzWzWWzWWWWWWWWbbbbbbb',
+                        'BBBBBBBBBBbBBwWWwWWwWWoqeoqoqoqwWWwWWwzWzWzwWWwBBwBbwbbwbbb',
+                        'BBBBBBBBBBbBBWBBWBBWBBWBeWqBWBBWBBWBBzBBzBzWBBWBBWBBWBBWBBB',
+                        'BBBBBBBBBBbBBBBkBBBRqqqRqeqqqRqRqqqRqzBzBBzBBBBBBBBbbbbbbbb',
+                        'BBBBBBBBBbBBBBBkBBqqRqqqqeqqqqqqRqqqqzRzBzBBBBBBBBBBbbbbbbb',
+                        'BBBBBBBBBbBBBBBkBRqRqqqRqRqqqRqRqqqRqzqzBzBWWwBBBBBBbbbbbbb',
+                        'BBBBBBBBBbBBBBBkBqqqRqRqqqRqRqqqRqkkkkkkkkkWWwBBBBBBbbbbbbb',
+                        'BBBBBBBBbBBBBBBkqRqRqqqRqRqqqRqRqfFFFFFFFFFWWwBBBBBBbbbbbbb',
+                        'BBBBBBBBbBBBBBBkqqqqRqqqqqRqqqqqfkFFFFFFFFFWWwBBBBBBbbbbbbb',
+                        'BBBBBBBBbBBBBBkqqRqRqqqRqRqqqRqRffffffffffFWWwBBBBBBbbbbbbb',
+                        'BBBBBBBbBBBBBBkqRqqqRqRqqqRqRqqqfkFFFFFFFFFWWwBBBBBBbbbbbbb',
+                        'BBBBBBBbBBBBBBkqqRqRqqqRqRqqqRqRffffffffffFWWwBBBBBBbbbbbbb',
+                        'BBBBBBBbBBBBBBkqqqqqRqqqqqRqqqqqRkFFFFFFFFFWWwBBBBBBbbbbbbb',
+                        'BBBBBBbBBBBBBBkqqRqRqqqRqRqqqRqRqqffffffffqWWwBBBBBBbbbbbbb',
+                        'BBBBBBbBBBBBBqkqRqqqRqRqqqRqRqqqRqRqqqRqRqqWWwBBBBBBbbbbbbb',
+                        'BBBBBBbBBBBBBkqqqRqRqqqRqRqqqRqRqqqRqRqqqRqWWwBBBBBBbbbbbbb',
+                        'BBBBBbBBBBBBBkRqqqqqRqqqqqRqqqqqRqqqqqRqqqqqBBBBBBBBbbbbbbb',
+                        'BBBBBbBBBBBBBkqqqRqRqqqRqRqqqRqRqqqRqRqqqRqRBBBBBBBBbbbbbbb',
+                        'BBBBBbBBBBBBBkRqRqqqRqRqqqRqRqqqRqRqqqRqRqqqBBBBBBBBbbbbbbb',
+                        'BBBBbBBBBBBBBkqqqRqRqqqRqRqqqRqRqqqRqRqqqRqRBBBBBBBBbbbbbbb',
+                        'BBBBbBBBBBBBBkRqqqqqRqqqqqRqqqqqRqqqqqRqqqqqBBBBBBBBbbbbbbb'],
+                       {'k': K_INK, 'R': RED, 'r': RED_HI, 'q': RED_LO, 'e': RED_DK, 'o': K_ORANGE,
+                        'B': K_CYAN_LO, 'b': K_CYAN_DK, 'n': NAVY, 'W': K_PAPER, 'w': K_SNOW_SH,
+                        'F': K_PINK_HI, 'f': K_SKIN_LO, 'g': K_CYAN_HI,
+                        'Y': K_GOLD_HI, 'y': K_GOLD, 'z': K_GOLD_LO})
+NIKKA_K = hl.pixmap(['####..####',
+                     '.##....##.',
+                     '.##...##..',
+                     '.##..##...',
+                     '.##.##....',
+                     '.#####....',
+                     '.##.###...',
+                     '.##..###..',
+                     '.##...###.',
+                     '.##....##.',
+                     '####..####'], {'#': K_ORANGE})
+NIKKA = (hl.pixmap(['####..####',
+                    '.###...##.',
+                    '.####..##.',
+                    '.##.#..##.',
+                    '.##.##.##.',
+                    '.##..#.##.',
+                    '.##..####.',
+                    '.##...###.',
+                    '.##...###.',
+                    '.##....##.',
+                    '####...##.'], {'#': K_ORANGE}),
+         hl.pixmap(['######'] + ['.####.'] * 9 + ['######'], {'#': K_ORANGE}),
+         NIKKA_K, NIKKA_K,
+         hl.pixmap(['...###....',
+                    '...###....',
+                    '..##.##...',
+                    '..##.##...',
+                    '..##..##..',
+                    '.##...##..',
+                    '.#######..',
+                    '.##....##.',
+                    '##.....##.',
+                    '##.....##.',
+                    '###...####'], {'#': K_ORANGE}))
+
+
+def nikka_board(im, d):
+    """The crossing's big board, the famous one (#485): the Nikka king on stained glass over NIKKA in
+    orange-red, the district's name on a pink upright to its left and やきとり on one to its right.
+    The one real name on Sapporo's signs; drawn by hand here, nothing traced."""
+    # the left upright: ススキノ in pink neon
+    board(im, d, 15, 27, 35, 124, K_PINK_LO, K_PINK_DK)
+    rect(d, 17, 29, 17, 122, K_PINK)
+    w, h = hl.text_size('ススキノ', vertical=True, pitch=20)
+    for dx in (1, 0):
+        hl.text(im, 19 + (15 - w) // 2 + dx, 29 + (94 - h) // 2, 'ススキノ', K_PINK_HI, K_PINK_DK, vertical=True, pitch=20)
+    # the panel: the king on gold glass, 7px panes in a lead grid, a brighter pane by turns
+    board(im, d, 38, 27, 100, 103)
+    for y in range(29, 102):
+        for x in range(40, 99):
+            col, row = (x - 37) // 8, (y - 25) // 8
+            lead = (x - 37) % 8 == 0 or (y - 25) % 8 == 0
+            d.point((x, y), fill=K_GOLD_LO if lead else K_GOLD_HI if (col + 2 * row) % 5 == 0 else K_GOLD)
+    hl.stamp(im, NIKKA_KING, 40, 29)
+    # the band: NIKKA in orange-red slab capitals, a shadow down and right
+    board(im, d, 38, 106, 100, 124)
+    xs, x = [], 43
+    for letter in NIKKA:
+        xs.append(x); x += letter.width + 2
+    for letter, x in zip(NIKKA, xs):
+        hl.stamp(im, letter, x + 1, 111, K_ORANGE_SH)
+    for letter, x in zip(NIKKA, xs):
+        hl.stamp(im, letter, x, 110)
+    # the right upright: やきとり in gold
+    board(im, d, 103, 27, 123, 124, tube=K_GOLD)
+    w, h = hl.text_size('やきとり', vertical=True, pitch=20)
+    for dx in (1, 0):
+        hl.text(im, 107 + (15 - w) // 2 + dx, 29 + (94 - h) // 2, 'やきとり', K_GOLD_HI, K_GOLD_LO, vertical=True, pitch=20)
 
 
 def neon_corner():
@@ -1014,11 +1102,9 @@ def neon_corner():
         rect(d, 126, y, 151, y, K_INK if (y - 24) % 4 == 0 and y < 176 else K_WALL_DK)
     rect(d, 12, 24, 151, 25, K_WALL_DK)
     rect(d, 12, 24, 12, 219, K_WALL_HI)
-    # ---- the mascot board, three floors tall -------------------------------------
-    fox_board(im, d, 15, 27, 123, 103)
-    # ---- the boards stacked below it ----------------------------------------------
-    board(im, d, 15, 106, 123, 124, tube=K_PINK_LO)              # ススキノ in pink neon
-    spaced(im, 29, 110, 'ススキノ', K_PINK_HI, K_PINK_DK, 21)
+    # ---- the Nikka board, three floors tall, an upright sign each side --------------
+    nikka_board(im, d)
+    # ---- the boards below it --------------------------------------------------------
     board(im, d, 15, 127, 66, 142)                               # a painted ramen board
     gold_face(im, d, 17, 129, 64, 140)
     spaced(im, 17, 130, 'ラーメン', K_TEXT, None, 12)
@@ -2786,9 +2872,9 @@ PIECES = [
      '(tanuki in kana) that marks an east-west entrance. Tiles against a shop module on either side.'),
     ('susukino-neon-corner_0_0', neon_corner, (5, 7), 'Susukino', dict(
         door=[[2, 6]], solid=rows(5, 4, 6)),
-     "The crossing's neon building: a flat roof seen from above, an INVENTED mascot board (a winking Hokkaido "
-     'fox, a black-socked paw round a mug of beer, on pink/gold rays; not the Nikka king), Susukino kana '
-     'board in pink neon, ramen / BAR boards, upright karaoke / sushi / snack kana signs on the side wall, '
+     "The crossing's neon building: a flat roof seen from above, the Nikka board (#485: the king - red hat, "
+     'beard, ruff, a glass raised, barley - on gold stained glass over NIKKA in orange-red, hand-set pixmaps), '
+     'a Susukino kana upright in pink neon left of it and a yakitori one in gold right of it, ramen / BAR boards, upright karaoke / sushi / snack kana signs on the side wall, '
      'two rows of dark windows with neon tubes, a dark-glass corner shop under a dim gold door lamp.'),
     ('susukino-ramen-gate_0_0', ramen_gate, (3, 3), 'Susukino', dict(
         solid=[[0, 2], [2, 2]], walk=[[1, 2]]),
@@ -2935,7 +3021,8 @@ def manifest(built, out):
             'marks the keys that match: susukino-neon-lanterns_0_0 and ramen-alley-lanterns_0_0 (both 1x2 posts). '
             'Plan one in front of the neon corner, the karaoke front and the ramen gate; nothing else here glows.',
             'All shop / sign names are look-alikes or generic words (OMIYAGE, KITA, BAR, kana for '
-            'crab / medicine / ramen / karaoke / sushi / snack / Susukino / corn / konbini / tanuki); no real brand artwork. The '
+            'crab / medicine / ramen / karaoke / sushi / snack / Susukino / yakitori / corn / konbini / tanuki); no real brand '
+            'artwork, but for the one board asked for by name: NIKKA and its king on the neon corner (#485), drawn by hand. The '
             "star on the station clock is a plain blue five-pointed star (the station's star clock); the KITA "
             "board, the streetcar and the Akarenga carry the red pioneer star, as the Clock Tower's gable does.",
             'A covered Tanukikoji: north row = tanukikoji-shop-* (+ end-sign at the ends), three rows of '

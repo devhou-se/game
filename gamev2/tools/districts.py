@@ -133,7 +133,7 @@ DISTRICTS = {
           'the 7-Eleven, in through the tanuki gate',
           (17, 34, 43, 42), stand=(24, 39)),
         d('susukino', 'Susukino',
-          'the neon crossing at night: the fox board on the corner building, a karaoke bar, the ramen alley behind '
+          'the neon crossing at night: the Nikka board on the corner building, a karaoke bar, the ramen alley behind '
           'its gate, the streetcar and its stop on a dark tram street',
           (2, 43, 53, 49), stand=(37, 47)),
     ],

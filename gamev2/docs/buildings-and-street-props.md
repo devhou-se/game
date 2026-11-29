@@ -149,7 +149,7 @@ graded at night.
   two `snowfest-stall-*` (placed in Odori Park since stage 2, with `odori-lamp-post`, which the lamp rule lights; pink / cyan / yellow / green boards, warm windows, the cool white of the station's clock
   and name board). `susukino-neon-lanterns` and `ramen-alley-lanterns` are lanterns by name and are lit by the
   lamp rule, so they are not in it. Every row but `sapporo-konbini` is placed since stage 4 built Susukino (the
-  fox board, the karaoke front, the ramen gate); that one lights nothing until it is. Indoors the table also holds the temple hall's
+  Nikka board, the karaoke front, the ramen gate); that one lights nothing until it is. Indoors the table also holds the temple hall's
   lights, `devhouse-lantern_0_0`, the stone lantern in the Osaka Devhouse's roof garden (the one Devhouse floor
   that is `lanternLight`, issue #69), the lamps and the back-bar of Kanazawa's whisky bar (`whisky-in-lamp`,
   `whisky-in-backbar`; the room is `lanternLight` through its layout's `flags`, issue #477), and the pendant lamps and the town's lights in the panes of Fukuoka
