@@ -1583,7 +1583,7 @@ def test_districts(cfg):
 
     # the Tokyo districts go by their real names; the room keys are what they were (#219)
     names = {k: cfg['rooms'][k]['name'] for k in ('Tokyo', 'Market', 'Palace', 'Park')}
-    assert names == {'Tokyo': 'Imperial Palace', 'Market': 'Asakusa', 'Palace': 'Marunouchi', 'Park': 'Park'}, names
+    assert names == {'Tokyo': 'Imperial Palace', 'Market': 'Asakusa', 'Palace': 'Marunouchi', 'Park': 'Shiba Park'}, names
     for key, name in names.items():
         assert [d['name'] for d in cfg['districts'][key]] == [name], key
     assert cfg['cities']['TokyoCity']['name'] == 'Tokyo' and cfg['rooms']['TokyoStation']['name'] == 'Tokyo Station'
@@ -1593,15 +1593,16 @@ def test_districts(cfg):
     assert cfg['rooms']['HouseMarket1']['name'] == 'House · Asakusa 1'
     assert cfg['rooms']['ShrineMarket1']['name'] == 'Shrine · Asakusa'
     assert cfg['rooms']['ShrineTokyo1']['name'] == 'Palace Shrine'      # its own name: the host's is too long for a phone's bar
-    assert cfg['rooms']['KonbiniPark1']['name'] == '7-Eleven · Park 1'
+    assert cfg['rooms']['KonbiniPark1']['name'] == '7-Eleven · Shiba Park 1'
     # what a post about Asakusa or the palace names is a spot of that district
     for room_key, label, cell in (('Market', 'Senso-ji temple', (26, 17)), ('Market', 'the temple gate', (26, 24)),
                                   ('Market', 'the izakaya', (6, 38)), ('Tokyo', 'the Imperial Palace gate', (28, 34)),
-                                  ('Tokyo', 'the palace moat', (20, 33))):
+                                  ('Tokyo', 'the palace moat', (20, 33)), ('Park', 'Tokyo Tower', (12, 32))):
         assert spots[f'{room_key} · {label}'] == (room_key, *cell), (label, spots.get(f'{room_key} · {label}'))
         assert b.walkable_near(cfg, room_key, *cell, wander=False) == cell and label in cfg['districts'][room_key][0]['spots']
     izakaya = next(t for t in cfg['rooms']['Market']['transporters'] if t['targetRoom'] == 'Izakaya')
     assert (izakaya['gridX'], izakaya['gridY']) == (7, 37) and (6, 38) not in b.doorway_cells(cfg, 'Market')
+    assert 'Palace · Tokyo Tower' not in spots, 'Tokyo Tower stands in Shiba Park since #504'
 
     # what the model reads: a named spot with its district, a district with its description
     ids_ = sorted(both)
@@ -1628,7 +1629,7 @@ def test_districts(cfg):
                         ('Osaka · the Dotonbori ferris wheel', (39, 19))):
         assert spots[spot_id] == ('Osaka', *at), (spot_id, spots.get(spot_id))
     assert '- TokyoStation · the platform' in offer
-    assert 'Senso-ji' in asakusa['description'] and 'Ueno' in cfg['districts']['Park'][0]['description']
+    assert 'Senso-ji' in asakusa['description'] and 'Tokyo Tower' in cfg['districts']['Park'][0]['description']
 
     # a post that names an area and no landmark is placed in that district: on ordinary ground inside
     # its bounds, and the next author the same day beside them, not on them

@@ -700,7 +700,7 @@ class GameScene extends Phaser.Scene {
         // a magnified bar on a landscape phone is too narrow for a long room name (a
         // konbini, a station) and 60px of two rows is a lot of a 390px screen (issue
         // #202): there the row is kept by abbreviating instead — the month ("Nov 11
-        // 2025"), then the name to its short form ("7-Eleven | Park 1" -> "7-Eleven", hudBrief),
+        // 2025"), then the name to its short form ("7-Eleven | Shiba Park 1" -> "7-Eleven", hudBrief),
         // then the date's year. A portrait slice has the height and keeps its two rows.
         const brief = hudBrief(room), whole = this.cameras.main.width >= this.scale.width;
         const compact = () => whole && [[room, true], [brief, true], [room, false], [brief, false]]
@@ -710,7 +710,7 @@ class GameScene extends Phaser.Scene {
         // stands in place of the date ("Sapporo | devhouse 3 in 8d | ¥5,000",
         // Trips.countdown; the date is a tap on it away, in Time Travel). A name too
         // long for even "devhouse 3 soon" shows the date as on any other day.
-        // A short form that leads with the town ("Park shrine", not a cut of the name) goes first,
+        // A short form that leads with the town ("Kanazawa shrine", not a cut of the name) goes first,
         // so every shrine, lobby and house reads the same way whatever its town's length (issue #220).
         const names = room.startsWith(brief) ? [room, brief] : [brief, room];
         const count = () => whole && counting && (row(short, true) || names.some((name) =>

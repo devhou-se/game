@@ -11,7 +11,7 @@
  *   "cities": { "TokyoCity": {
  *       "name": "Tokyo",
  *       "rooms": [ {"room": "Tokyo", "x": 0, "y": 1}, ... ],   // later wins overlaps
- *       "drop": { "Park": ["tokyo-tower-feet"] },              // art a neighbour already draws
+ *       "drop": { "<District>": ["<sprite key>"] },            // art a neighbour already draws; no city uses it since #504
  *       "patch": { "Park": { "Floor": { "0,0": "road-..." } } }, // seam touch-ups, see build()
  *       "backdrop": { "floor", "tree": {"top", "base"}, "shrub", "edges", "extend", "extendClear", "extendStop" } } }
  *

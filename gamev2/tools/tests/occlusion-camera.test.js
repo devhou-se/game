@@ -282,7 +282,6 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
             assert.ok(!(plain in look.sprites), plain + ' is not a landmark');
         }
         assert.strictEqual(LandmarkView.family('shrine-top_0_0'), 'shrine-top');
-        assert.strictEqual(LandmarkView.family('tokyo-tower-feet'), 'tokyo-tower-feet');
 
         // indexing: only marked families, with the foot `rows` cells under the marked sprite
         const rec = (key, x, y, w, h) => ({ key, left: x * G, top: y * G, width: w * G, height: h * G });

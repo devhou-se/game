@@ -99,31 +99,36 @@ y  0                                                   +-----------------+
 - The wood south of Marunouchi (city x 144..198, y 70..85) and south of Shinjuku and Karuizawa stays
   backdrop. Nothing in this series builds there.
 
-### Tokyo Tower and Tokyo Station (#504)
+### Tokyo Tower and Tokyo Station (#504, built)
 
-- **Tokyo Tower: from `Palace` (8,6) to `Park`, in the round dirt plaza in its south-west** (centre about
-  (12,28), rows 22-34). Target top-left `(8,17)`: feet on row 31, colliders as the sprite has them today
-  (row 29 columns 9-14; row 30 columns 8-9 and 14-15; row 31 columns 8 and 15). Reason: the real tower
-  stands in Shiba Park, south of the palace and south-west of the station; once Park moves that is exactly
-  where it is, and until then it is at least off the road. Fixed:
-  - one sprite, wholly in Park: Park's `tokyo-tower-feet` copy and `cities.TokyoCity.drop` go (the palette
-    slot stays);
-  - the plaza behind the base is planted solid so nobody walks hidden behind the lattice (as the garden
-    behind Tsutenkaku), and a walk stays round it;
-  - the `LANDMARKS` standing cell is in front of the feet (target (12,32)), not between them;
-  - Palace loses the tile at (8,6) and the colliders (9..14,18), (8..9,19), (14..15,19), (8,20), (15,20);
-    Park loses the tile at (8,0) and the colliders (9..14,0), (8..9,1), (14..15,1), (8,2), (15,2).
+- **Tokyo Tower: moved from `Palace` (8,6) to `Park`, in the round dirt plaza in its south-west**, top-left
+  `(8,17)`: feet on rows 30-31, three plaza rows in front of them, the mast ending a row under the Devhouse.
+  The real tower stands in Shiba Park, south of the palace and south-west of the station; Park moves whole in
+  #506, so these cells stand. Built:
+  - one sprite, wholly in Park, from the `tokyo-tower` prefab stamped once (`stamp_prefab.py`; Park is a
+    ported map). Its colliders are the old ones: the waist (9..14, 29) and the feet (8..9, 30), (14..15, 30),
+    (8, 31), (15, 31); the cells between the legs are open. Park's `tokyo-tower-feet` copy and
+    `cities.TokyoCity.drop` are gone (the palette slot stays);
+  - the plaza behind the base is planted: eight `shrub-large` in a stepped bed, (10..13, 23..24) and
+    (9..14, 25..28), the cells where `Occlusion`'s sample points say someone would be hidden; the sakura at
+    (7,31) went so the walk round the west foot stays open;
+  - the path from the Devhouse lot stays open: the tower fades over its seven cells under the upper decks,
+    (11..12, 19..20), (12, 21), (11..12, 22) (`occlusion.md`: colliders are not for walk-behind strips). Were
+    a fade there unwanted, `shrub-large` at (11,19) and (11,21) and nine `Floor` cells re-laid as gravel would
+    close it;
+  - the `LANDMARKS` standing cell is in front of the feet, (12,32), not between them, where #500's door goes;
+  - Palace lost the tile at (8,6) and the colliders (9..14,18), (8..9,19), (14..15,19), (8,20), (15,20);
+    Park lost the tile at (8,0) and the colliders (9..14,0), (8..9,1), (14..15,1), (8,2), (15,2).
 
-  The exact cell is #504's to settle against occlusion and the path from the Devhouse lot (the antenna
-  would stand over the one-cell path on column 12).
-- **Tokyo Station: stays at `Palace` (7,2)**, door (27,9). Reason: Marunouchi is already where the station
-  belongs (east side of the palace, under Asakusa), the sprite is centred on its block, and its forecourt and
-  colliders are pinned by tests (#259); with the tower gone the forecourt is clear. #504 changes nothing of
-  the station itself.
-- Both stay in `game.lookUp.sprites`. `districts.py` descriptions: Marunouchi drops "Tokyo Tower on the
-  skyline"; Park's becomes Shiba Park's (the tower in its round garden, the shrine, pagoda and bell, gravel
-  walks, the Tokyo Devhouse) and drops "stands in for Ueno Park and Shibuya". #504 also sets
-  `rooms.Park.name` to `Shiba Park`, and the district name with it (district key `park` kept).
+  `landmarks-and-towns.md` ("Tokyo Tower's site") has the commands; `tools/tests/tokyo-tower.test.js` holds it.
+- **Tokyo Station: stays at `Palace` (7,2)**, door (27,9). Marunouchi is already where the station belongs
+  (east side of the palace, under Asakusa), the sprite is centred on its block, and its forecourt and
+  colliders are pinned by tests (#259); with the tower gone the forecourt is clear. #504 changed nothing of
+  the station itself, its train stop or post 480 on its platform.
+- Both stay in `game.lookUp.sprites`. `districts.py` descriptions: Marunouchi dropped "Tokyo Tower on the
+  skyline"; Park's is Shiba Park's (the tower in its round garden, gravel walks and trees, the shrine, pagoda
+  and bell, the Tokyo Devhouse). `rooms.Park.name` is `Shiba Park`, and the district name with it (room key
+  `Park`, district key `park` kept); Park's konbini, shrine and pagoda interiors name it.
 - #500 (doors and interiors for the Tokyo landmarks) runs after #504, since the tower's door is at its new
   site.
 
@@ -206,12 +211,12 @@ What every ticket in the series holds to:
   `wanderers` reports them, #507 moves them to free cells of Tokyo row 40 (the pavement by the palace lawn).
 - Wander boxes are cut to the NPC's district rectangle, which still includes its overlapped rows: no change.
 - `districts.py` bounds are trimmed to cells the district still owns: Tokyo `(6,5,54,40)`, Palace from
-  column 4, Shinjuku new; Park's `(4,3,52,37)` stands. `LANDMARKS` moves the tower's standing cell.
+  column 4, Shinjuku new; Park's `(4,3,52,37)` stands. `LANDMARKS` moved the tower's standing cell (#504).
 - Saves hold district and cell: only Shinjuku's cells change meaning, so #505 checks that a save inside the
   old Shinjuku lands on a walkable cell. Achievement paint on Tokyo rows 41-45 and columns 0-2 counts for
   Park and Shinjuku afterwards.
 - The HUD names the owner of the cell: "Shiba Park" on the avenue in front of the palace, "Shinjuku" on the
-  west road's west kerb, as "Park" is shown on the Palace/Park road today.
+  west road's west kerb, as "Shiba Park" is shown on the Palace/Park road today.
 - At the end of every ticket: `play.js check`, `play.js wanderers`, `play.js lint TokyoCity` (a sprite
   anchored in an overlapped cell disappears whole: check that nothing but fences, lanterns, a cone and
   signals goes), the five no-browser checks and the browser regression.
@@ -240,7 +245,7 @@ One at a time, each leaving a playable world:
 
 | Ticket | Status |
 |---|---|
-| #504 | not built |
+| #504 | built |
 | #505 | not built |
 | #506 | not built |
 | #507 | not built |

@@ -26,7 +26,7 @@ step 1: labels only, no map changes). The game itself does not read
 
 The names are the redesign plan's going-forward ones wherever that area is on
 today's map; the bounds are today's map. An area the plan names that is not
-built yet (Shirakawa-go's ryokan, Ueno and Shibuya in Tokyo's Park) has NO district:
+built yet (Shirakawa-go's ryokan) has NO district:
 add it with the map change that builds it. A room need not be covered edge
 to edge, and districts of one room never overlap.
 
@@ -91,7 +91,7 @@ DISTRICTS = {
     ],
     'Palace': [
         d('marunouchi', 'Marunouchi',
-          "Tokyo Station's red-brick front and forecourt, the shinkansen, office blocks, Tokyo Tower on the skyline",
+          "Tokyo Station's red-brick front and forecourt, the shinkansen, office blocks",
           (2, 5, 52, 20), stand=(20, 12)),
     ],
     'Shinjuku': [
@@ -101,9 +101,9 @@ DISTRICTS = {
           (2, 2, 32, 32), stand=(16, 13)),
     ],
     'Park': [
-        d('park', 'Park',
-          'a city park of gravel walks and trees with a small shrine, a pagoda and a temple bell; it stands in for '
-          'Ueno Park and for Shibuya and Meiji Jingu until those are built',
+        d('park', 'Shiba Park',
+          'Tokyo Tower in its round garden, gravel walks and trees, a small shrine, a pagoda and a temple bell, '
+          'the Tokyo Devhouse',
           (4, 3, 52, 37), stand=(30, 18)),
     ],
     'Karuizawa': [

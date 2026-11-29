@@ -4,7 +4,7 @@
 The houses the trips stayed in, built from their real floor plans:
 
   Tokyo   six floors, in Minato: the `devhouse-tokyo` block on the paved square
-          under Tokyo Tower's feet (the district `Park`, a ported map: the
+          north of Tokyo Tower's plaza (the district `Park`, a ported map: the
           building was stamped there once, tools/stamp_prefab.py). The ground
           floor and the one above are not ours - a locked door and the stairs,
           on the same cells as the stair hall of the floors over them - then

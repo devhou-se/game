@@ -127,6 +127,13 @@ PREFABS = {
                             colliders=[(x, 9) for x in range(2, 6)]
                                       + [(x, y) for x in range(1, 7) for y in (10, 11)]
                                       + [(x, 12) for x in range(8) if x not in (3, 4)], doors=[]),
+    # Tokyo Tower (art by tools/generate_tokyo_art.py), stamped once in Shiba Park's
+    # plaza (#504): the waist over the legs and the feet collide and you walk between
+    # the legs; the lattice above hides a person and is not solid, so Park plants the
+    # plaza behind it.
+    'tokyo-tower':     dict(w=8, h=15, sprites=[('Collidables', 0, 0, 'tokyo-tower_0_0')],
+                            colliders=[(x, 12) for x in range(1, 7)]
+                                      + [(0, 13), (1, 13), (6, 13), (7, 13), (0, 14), (7, 14)], doors=[]),
     # Osaka's own fronts and props (issue #397; art by tools/generate_osaka_art.py, its
     # manifest's solid cells). Fronts are building()s: the sign tower and the arcade keep
     # the two-row roof too, not the art's deeper one, which hid the player in a pocket.

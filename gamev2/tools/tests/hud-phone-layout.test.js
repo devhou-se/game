@@ -206,7 +206,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         const bar = (width, name, money, iso) => {
             const fits = (lead) => (l) => PAD + CH * `${lead} | ${l} | ${money}`.length + PAD + 4 * CH + PAD <= width;
             // layoutHUD's order: the whole name, then its cut ("7-Eleven"); but a short form that leads with
-            // the town ("Park shrine") before the whole name, so every shrine reads the same way (#220)
+            // the town ("Osaka shrine") before the whole name, so every shrine reads the same way (#220)
             const brief = game('hudBrief')(name);
             for (const lead of name.startsWith(brief) ? [name, brief] : [brief, name]) {
                 const count = T.countdown(trips, iso, fits(lead));
@@ -237,7 +237,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         // which rooms that is today: on the larger phone the stations with a name longer than "Tokyo Station"
         // (13), on the smaller one every station and Shirakawa-go (12); and a house, whose short form keeps
         // its town ("Sapporo house", #208) and so can be as long as a station's - as do a lobby and a
-        // shrine since #220 ("Park shrine" counts down on both phones). Since #219 the Tokyo districts have
+        // shrine since #220 (a short town's, "Osaka shrine", counts down on both phones). Since #219 the Tokyo districts have
         // their real names: "Imperial Palace" (15) is too long for a countdown on either phone, "Asakusa
         // shrine" (14) one character too long at 844x390, and the palace's hall is "Palace Shrine" (13), a
         // name of its own, because "Imperial Palace shrine" would not fit one row at 667x375 at all; Nara's
@@ -274,7 +274,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         assert.strictEqual(bar(715, hudName('House · Marunouchi 3'), '¥5,000', '2027-02-10'), 'House 3 | devhouse 3 in 8d | ¥5,000');
         assert.strictEqual(bar(715, hudName('Shrine · Imperial Palace'), '¥5,000', '2027-02-10'), 'Shrine | devhouse 3 in 8 days | ¥5,000');
         assert.deepStrictEqual(kinds(bare[715], 'Shrine'), SHRINES);
-        // a pagoda (#214) reads as a shrine does: "Park pagoda" counts down on both phones, "Asakusa pagoda"
+        // a pagoda (#214) reads as a shrine does: "Pagoda · Shiba Park" reads "Pagoda" (its town is too long to lead,
+        // as Asahikawa's shrine) and counts down on both phones, "Asakusa pagoda"
         // and "Fukuoka pagoda" (14) are one character too long for either
         for (const width of [744, 715]) assert.deepStrictEqual(kinds(bare[width], 'Pagoda'), ['Pagoda · Asakusa', 'Pagoda · Fukuoka']);
         // Sapporo's lobbies (#219) read "Sapporo lobby", 13 characters like "Sapporo house": the date at 667x375,
@@ -287,13 +288,15 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         // and its shogi parlour (#473): "Shogi parlour" (13) is as long as "Sapporo house", so the date at 667x375 only
         assert.ok(bare[744].has('Kanazawa Station') && !bare[744].has('Tokyo Station'));
         assert.deepStrictEqual(notHouses(bare[715]), stations.concat('Shirakawa-go', 'Imperial Palace', 'Palace Shrine', 'Kasuga Taisha', NAMED, abroad, LONG_SHOPS, 'Shogi parlour · Osaka', 'Gyoza izakaya · Osaka').sort());
-        // the three renamed districts and Park, on a lead-in day: Asakusa and Marunouchi count down on both phones
+        // the four renamed districts, on a lead-in day: Asakusa, Marunouchi and Shiba Park count down on both phones
         assert.strictEqual(bar(744, 'Asakusa', '¥5,000', '2027-02-10'), 'Asakusa | devhouse 3 in 8 days | ¥5,000');
         assert.strictEqual(bar(715, 'Asakusa', '¥5,000', '2027-02-10'), 'Asakusa | devhouse 3 in 8d | ¥5,000');
         assert.strictEqual(bar(744, 'Marunouchi', '¥5,000', '2027-02-10'), 'Marunouchi | devhouse 3 in 8d | ¥5,000');
         assert.strictEqual(bar(715, 'Marunouchi', '¥5,000', '2027-02-10'), 'Marunouchi | devhouse 3 in 8d | ¥5,000');
         assert.strictEqual(bar(744, 'Imperial Palace', '¥5,000', '2027-02-10'), null, 'the date, as in a station');
-        assert.deepStrictEqual(['Tokyo', 'Market', 'Palace', 'Park'].map((k) => config.rooms[k].name), ['Imperial Palace', 'Asakusa', 'Marunouchi', 'Park']);
+        assert.strictEqual(bar(744, 'Shiba Park', '¥5,000', '2027-02-10'), 'Shiba Park | devhouse 3 in 8d | ¥5,000');
+        assert.strictEqual(bar(715, 'Shiba Park', '¥5,000', '2027-02-10'), 'Shiba Park | devhouse 3 in 8d | ¥5,000');
+        assert.deepStrictEqual(['Tokyo', 'Market', 'Palace', 'Park'].map((k) => config.rooms[k].name), ['Imperial Palace', 'Asakusa', 'Marunouchi', 'Shiba Park']);
         // the fifth district (#94) has a short name: it counts down on both phones, as Asakusa does
         assert.strictEqual(config.rooms.Shinjuku.name, 'Shinjuku');
         assert.strictEqual(bar(744, 'Shinjuku', '¥5,000', '2027-02-10'), 'Shinjuku | devhouse 3 in 8 days | ¥5,000');
@@ -362,6 +365,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         assert.strictEqual(hudBrief('Lobby | Osaka 3'), 'Osaka lobby');
         assert.strictEqual(hudBrief('Shrine | Osaka'), 'Osaka shrine');
         assert.strictEqual(hudBrief('Shrine | Park'), 'Park shrine');
+        assert.strictEqual(hudBrief('Shrine | Shiba Park'), 'Shrine');
         assert.strictEqual(hudBrief('Shrine | Asakusa'), 'Asakusa shrine');
         assert.strictEqual(hudBrief('Shrine'), 'Shrine');
         assert.strictEqual(hudBrief('Lobby'), 'Lobby');
@@ -395,7 +399,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         }
         // every lobby and shrine in the world: the town leads where it fits, and the short date fits both phones
         const kindRooms = Object.values(config.rooms).filter((r) => /^(Lobby|Shrine) · /.test(r.name || ''));
-        assert.ok(kindRooms.length >= 20, "the twenty-four lobbies of the nine towns with towers, and Asakusa's, the Park's, Asahikawa's and Kanazawa's shrines (the palace's hall and Fukuoka's two have their own names)");
+        assert.ok(kindRooms.length >= 20, "the twenty-four lobbies of the nine towns with towers, and Asakusa's, Shiba Park's, Asahikawa's and Kanazawa's shrines (the palace's hall and Fukuoka's two have their own names)");
         // no room's bar wraps on a phone: the whole name or its short form fits one row with the short
         // date (its year dropped if need be, layoutHUD's last form) and the starting wallet (#219: the
         // Tokyo districts' real names are longer than the keys they replaced)
@@ -413,8 +417,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
             if (brief !== led) tooLong.push(`${def.name} -> ${brief}`);
             for (const width of [744, 715]) assert.ok(10 + 16 * `${brief} | Feb 10 2027 | ¥5,000`.length + 10 + 64 + 10 <= width, `${brief} at ${width}`);
         }
-        // the rooms it is too long for today: Marunouchi's lobbies and San Franbourne's
-        assert.deepStrictEqual(tooLong.sort(), ['Lobby · Marunouchi 1 -> Lobby 1', 'Lobby · Marunouchi 2 -> Lobby 2', 'Lobby · San Franbourne -> Lobby']);
+        // the rooms it is too long for today: Marunouchi's lobbies, San Franbourne's and Shiba Park's shrine (#504)
+        assert.deepStrictEqual(tooLong.sort(), ['Lobby · Marunouchi 1 -> Lobby 1', 'Lobby · Marunouchi 2 -> Lobby 2', 'Lobby · San Franbourne -> Lobby', 'Shrine · Shiba Park -> Shrine']);
         // and every house: its town leads too, but San Franbourne's keep their number instead (#469)
         const tooLongHouses = [];
         for (const def of Object.values(config.rooms).filter((r) => r.house)) {

@@ -22,9 +22,6 @@ being run for it).
                             from above in slate with the shaft's shade across
                             it, the glazed bands dark glass; granite footings
                             under the legs
-  tokyo-tower-feet    8x3   the bottom three rows of that picture, cut from it
-                            here: Park's copy of the feet (the stitched city
-                            drops it, `?stitch=0` shows it)
   tokyo-station_0_0   41x8  Tokyo Station's Marunouchi front: red brick in
                             courses, banded in stone, under the pack's kawara
                             (generate_sendai_art.roof_tile) in three faces,
@@ -42,7 +39,7 @@ the passing train shows on behind the station's roof. The towers are solid
 again (the drawing fills its lattice), and to change an outline is to change
 the drawing in ../art-source/line-art/, which then has to fit the map.
 
-Deterministic and idempotent: rewrites the three PNGs in assets/sprites/ and
+Deterministic and idempotent: rewrites the two PNGs in assets/sprites/ and
 nothing else (the keys are registered already: no config.json write). Needs
 Pillow and its sibling tools, which it imports: line_art, generate_hokkaido,
 generate_sendai_art. Run from gamev2/:
@@ -283,18 +280,16 @@ def station():
 
 # ------------------------------------------------------------------------------
 def build():
-    """{key: the doubled picture}. The feet are cut from the tower."""
+    """{key: the doubled picture}."""
     double = lambda im: im.resize((im.width * 2, im.height * 2), Image.NEAREST)   # noqa: E731
-    big = double(tower())
-    return {'tokyo-tower_0_0': big,
-            'tokyo-tower-feet': big.crop((0, big.height - 6 * C, big.width, big.height)),
+    return {'tokyo-tower_0_0': double(tower()),
             'tokyo-station_0_0': double(station())}
 
 
 def sheet(built, out):
     """The pictures on one paving-coloured sheet (a preview, not part of the game)."""
-    keys = ('tokyo-station_0_0', 'tokyo-tower_0_0', 'tokyo-tower-feet')
-    im = Image.new('RGBA', (built[keys[0]].width + 48, sum(built[k].height for k in keys) + 24 * 4), rgb('a4b0b5'))
+    keys = ('tokyo-station_0_0', 'tokyo-tower_0_0')
+    im = Image.new('RGBA', (built[keys[0]].width + 48, sum(built[k].height for k in keys) + 24 * 3), rgb('a4b0b5'))
     y = 24
     for k in keys:
         im.alpha_composite(built[k], (24, y)); y += built[k].height + 24

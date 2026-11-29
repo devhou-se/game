@@ -10,7 +10,7 @@
  "tileheight": 64,
  "infinite": false,
  "nextlayerid": 9,
- "nextobjectid": 84,
+ "nextobjectid": 91,
  "properties": [
   {
    "name": "gv2room",
@@ -518,12 +518,6 @@
      "imageheight": 64
     },
     {
-     "id": 79,
-     "image": "../assets/sprites/tokyo-tower-feet.png",
-     "imagewidth": 512,
-     "imageheight": 192
-    },
-    {
      "id": 80,
      "image": "../assets/sprites/torii-red-feet_0_0.png",
      "imagewidth": 256,
@@ -618,6 +612,12 @@
      "image": "../assets/sprites/road-corner-se_0_0.png",
      "imagewidth": 64,
      "imageheight": 64
+    },
+    {
+     "id": 96,
+     "image": "../assets/sprites/tokyo-tower_0_0.png",
+     "imagewidth": 512,
+     "imageheight": 960
     }
    ],
    "wangsets": [
@@ -9175,6 +9175,16 @@
    "objects": [
     {
      "id": 1,
+     "gid": 77,
+     "name": "shrub-large-circle_0_0",
+     "x": 640,
+     "y": 1472,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 2,
      "gid": 94,
      "name": "devhouse-tokyo_0_0",
      "x": 640,
@@ -9184,7 +9194,57 @@
      "visible": true
     },
     {
-     "id": 2,
+     "id": 3,
+     "gid": 77,
+     "name": "shrub-large-circle_0_0",
+     "x": 704,
+     "y": 1600,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 4,
+     "gid": 77,
+     "name": "shrub-large-circle_0_0",
+     "x": 704,
+     "y": 1728,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 5,
+     "gid": 77,
+     "name": "shrub-large-circle_0_0",
+     "x": 768,
+     "y": 1472,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 6,
+     "gid": 77,
+     "name": "shrub-large-circle_0_0",
+     "x": 832,
+     "y": 1600,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 7,
+     "gid": 77,
+     "name": "shrub-large-circle_0_0",
+     "x": 832,
+     "y": 1728,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 8,
      "gid": 77,
      "name": "shrub-large-circle_0_0",
      "x": 1088,
@@ -9194,7 +9254,7 @@
      "visible": true
     },
     {
-     "id": 3,
+     "id": 9,
      "gid": 77,
      "name": "shrub-large-circle_0_0",
      "x": 1152,
@@ -9204,7 +9264,7 @@
      "visible": true
     },
     {
-     "id": 4,
+     "id": 10,
      "gid": 84,
      "name": "tree-1-base-shadow_0_0",
      "x": 1280,
@@ -9214,7 +9274,7 @@
      "visible": true
     },
     {
-     "id": 5,
+     "id": 11,
      "gid": 88,
      "name": "tree-3-base-shadow_0_0",
      "x": 1408,
@@ -9224,7 +9284,7 @@
      "visible": true
     },
     {
-     "id": 6,
+     "id": 12,
      "gid": 77,
      "name": "shrub-large-circle_0_0",
      "x": 1408,
@@ -9234,7 +9294,7 @@
      "visible": true
     },
     {
-     "id": 7,
+     "id": 13,
      "gid": 83,
      "name": "traffic-light_0_0",
      "x": 1536,
@@ -9244,7 +9304,7 @@
      "visible": true
     },
     {
-     "id": 8,
+     "id": 14,
      "gid": 75,
      "name": "seven-eleven_0_0",
      "x": 1536,
@@ -9254,7 +9314,7 @@
      "visible": true
     },
     {
-     "id": 9,
+     "id": 15,
      "gid": 86,
      "name": "tree-2-base-shadow_0_0",
      "x": 1600,
@@ -9264,7 +9324,7 @@
      "visible": true
     },
     {
-     "id": 10,
+     "id": 16,
      "gid": 83,
      "name": "traffic-light_0_0",
      "x": 1728,
@@ -9274,7 +9334,7 @@
      "visible": true
     },
     {
-     "id": 11,
+     "id": 17,
      "gid": 77,
      "name": "shrub-large-circle_0_0",
      "x": 1792,
@@ -9284,7 +9344,7 @@
      "visible": true
     },
     {
-     "id": 12,
+     "id": 18,
      "gid": 84,
      "name": "tree-1-base-shadow_0_0",
      "x": 1856,
@@ -9294,7 +9354,7 @@
      "visible": true
     },
     {
-     "id": 13,
+     "id": 19,
      "gid": 77,
      "name": "shrub-large-circle_0_0",
      "x": 1920,
@@ -9304,7 +9364,7 @@
      "visible": true
     },
     {
-     "id": 14,
+     "id": 20,
      "gid": 88,
      "name": "tree-3-base-shadow_0_0",
      "x": 1984,
@@ -9314,7 +9374,7 @@
      "visible": true
     },
     {
-     "id": 15,
+     "id": 21,
      "gid": 75,
      "name": "seven-eleven_0_0",
      "x": 2112,
@@ -9324,7 +9384,7 @@
      "visible": true
     },
     {
-     "id": 16,
+     "id": 22,
      "gid": 61,
      "name": "red-pagoda-small-base_0_0",
      "x": 2176,
@@ -9334,7 +9394,7 @@
      "visible": true
     },
     {
-     "id": 17,
+     "id": 23,
      "gid": 61,
      "name": "red-pagoda-small-base_0_0",
      "x": 2176,
@@ -9344,7 +9404,7 @@
      "visible": true
     },
     {
-     "id": 18,
+     "id": 24,
      "gid": 61,
      "name": "red-pagoda-small-base_0_0",
      "x": 2176,
@@ -9354,7 +9414,7 @@
      "visible": true
     },
     {
-     "id": 19,
+     "id": 25,
      "gid": 88,
      "name": "tree-3-base-shadow_0_0",
      "x": 2304,
@@ -9364,7 +9424,7 @@
      "visible": true
     },
     {
-     "id": 20,
+     "id": 26,
      "gid": 81,
      "name": "torii-red-feet_0_0",
      "x": 2368,
@@ -9374,7 +9434,7 @@
      "visible": true
     },
     {
-     "id": 21,
+     "id": 27,
      "gid": 77,
      "name": "shrub-large-circle_0_0",
      "x": 2432,
@@ -9384,7 +9444,7 @@
      "visible": true
     },
     {
-     "id": 22,
+     "id": 28,
      "gid": 84,
      "name": "tree-1-base-shadow_0_0",
      "x": 2432,
@@ -9394,7 +9454,7 @@
      "visible": true
     },
     {
-     "id": 23,
+     "id": 29,
      "gid": 81,
      "name": "torii-red-feet_0_0",
      "x": 2560,
@@ -9404,7 +9464,7 @@
      "visible": true
     },
     {
-     "id": 24,
+     "id": 30,
      "gid": 76,
      "name": "shrine-building_0_0",
      "x": 2560,
@@ -9414,7 +9474,7 @@
      "visible": true
     },
     {
-     "id": 25,
+     "id": 31,
      "gid": 86,
      "name": "tree-2-base-shadow_0_0",
      "x": 2624,
@@ -9424,7 +9484,7 @@
      "visible": true
     },
     {
-     "id": 26,
+     "id": 32,
      "gid": 77,
      "name": "shrub-large-circle_0_0",
      "x": 2816,
@@ -9434,7 +9494,7 @@
      "visible": true
     },
     {
-     "id": 27,
+     "id": 33,
      "gid": 1,
      "name": "bell-closed-red-baseless_0_0",
      "x": 2944,
@@ -9444,7 +9504,7 @@
      "visible": true
     },
     {
-     "id": 28,
+     "id": 34,
      "gid": 83,
      "name": "traffic-light_0_0",
      "x": 3392,
@@ -9454,7 +9514,7 @@
      "visible": true
     },
     {
-     "id": 29,
+     "id": 35,
      "gid": 72,
      "name": "road-mirror_0_0",
      "x": 3392,
@@ -9464,7 +9524,7 @@
      "visible": true
     },
     {
-     "id": 30,
+     "id": 36,
      "gid": 90,
      "name": "utility-pole_0_0",
      "x": 3392,
@@ -9474,7 +9534,7 @@
      "visible": true
     },
     {
-     "id": 31,
+     "id": 37,
      "gid": 83,
      "name": "traffic-light_0_0",
      "x": 3648,
@@ -9484,13 +9544,33 @@
      "visible": true
     },
     {
-     "id": 32,
-     "gid": 80,
-     "name": "tokyo-tower-feet",
+     "id": 38,
+     "gid": 97,
+     "name": "tokyo-tower_0_0",
      "x": 512,
-     "y": 0,
+     "y": 1088,
      "width": 512,
-     "height": 192,
+     "height": 960,
+     "visible": true
+    },
+    {
+     "id": 39,
+     "gid": 77,
+     "name": "shrub-large-circle_0_0",
+     "x": 576,
+     "y": 1600,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 40,
+     "gid": 77,
+     "name": "shrub-large-circle_0_0",
+     "x": 576,
+     "y": 1728,
+     "width": 128,
+     "height": 128,
      "visible": true
     }
    ],
@@ -12149,7 +12229,7 @@
    "draworder": "index",
    "objects": [
     {
-     "id": 33,
+     "id": 41,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 640,
@@ -12159,7 +12239,7 @@
      "visible": true
     },
     {
-     "id": 34,
+     "id": 42,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 704,
@@ -12169,7 +12249,7 @@
      "visible": true
     },
     {
-     "id": 35,
+     "id": 43,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 896,
@@ -12179,7 +12259,7 @@
      "visible": true
     },
     {
-     "id": 36,
+     "id": 44,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 1024,
@@ -12189,7 +12269,7 @@
      "visible": true
     },
     {
-     "id": 37,
+     "id": 45,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 1152,
@@ -12199,7 +12279,7 @@
      "visible": true
     },
     {
-     "id": 38,
+     "id": 46,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 1216,
@@ -12209,7 +12289,7 @@
      "visible": true
     },
     {
-     "id": 39,
+     "id": 47,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 1216,
@@ -12219,7 +12299,7 @@
      "visible": true
     },
     {
-     "id": 40,
+     "id": 48,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 1280,
@@ -12229,7 +12309,7 @@
      "visible": true
     },
     {
-     "id": 41,
+     "id": 49,
      "gid": 85,
      "name": "tree-1-top_0_0",
      "x": 1280,
@@ -12239,7 +12319,7 @@
      "visible": true
     },
     {
-     "id": 42,
+     "id": 50,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 1344,
@@ -12249,7 +12329,7 @@
      "visible": true
     },
     {
-     "id": 43,
+     "id": 51,
      "gid": 89,
      "name": "tree-3-top_0_0",
      "x": 1408,
@@ -12259,7 +12339,7 @@
      "visible": true
     },
     {
-     "id": 44,
+     "id": 52,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 1536,
@@ -12269,7 +12349,7 @@
      "visible": true
     },
     {
-     "id": 45,
+     "id": 53,
      "gid": 87,
      "name": "tree-2-top_0_0",
      "x": 1600,
@@ -12279,7 +12359,7 @@
      "visible": true
     },
     {
-     "id": 46,
+     "id": 54,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 1728,
@@ -12289,7 +12369,7 @@
      "visible": true
     },
     {
-     "id": 47,
+     "id": 55,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 1792,
@@ -12299,7 +12379,7 @@
      "visible": true
     },
     {
-     "id": 48,
+     "id": 56,
      "gid": 85,
      "name": "tree-1-top_0_0",
      "x": 1856,
@@ -12309,7 +12389,7 @@
      "visible": true
     },
     {
-     "id": 49,
+     "id": 57,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 1920,
@@ -12319,7 +12399,7 @@
      "visible": true
     },
     {
-     "id": 50,
+     "id": 58,
      "gid": 89,
      "name": "tree-3-top_0_0",
      "x": 1984,
@@ -12329,7 +12409,7 @@
      "visible": true
     },
     {
-     "id": 51,
+     "id": 59,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 2048,
@@ -12339,7 +12419,7 @@
      "visible": true
     },
     {
-     "id": 52,
+     "id": 60,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 2048,
@@ -12349,7 +12429,7 @@
      "visible": true
     },
     {
-     "id": 53,
+     "id": 61,
      "gid": 62,
      "name": "red-pagoda-small-top_0_0",
      "x": 2176,
@@ -12359,7 +12439,7 @@
      "visible": true
     },
     {
-     "id": 54,
+     "id": 62,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 2176,
@@ -12369,7 +12449,7 @@
      "visible": true
     },
     {
-     "id": 55,
+     "id": 63,
      "gid": 62,
      "name": "red-pagoda-small-top_0_0",
      "x": 2176,
@@ -12379,7 +12459,7 @@
      "visible": true
     },
     {
-     "id": 56,
+     "id": 64,
      "gid": 62,
      "name": "red-pagoda-small-top_0_0",
      "x": 2176,
@@ -12389,7 +12469,7 @@
      "visible": true
     },
     {
-     "id": 57,
+     "id": 65,
      "gid": 82,
      "name": "torii-red-top_0_0",
      "x": 2304,
@@ -12399,7 +12479,7 @@
      "visible": true
     },
     {
-     "id": 58,
+     "id": 66,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 2304,
@@ -12409,7 +12489,7 @@
      "visible": true
     },
     {
-     "id": 59,
+     "id": 67,
      "gid": 89,
      "name": "tree-3-top_0_0",
      "x": 2304,
@@ -12419,7 +12499,7 @@
      "visible": true
     },
     {
-     "id": 60,
+     "id": 68,
      "gid": 85,
      "name": "tree-1-top_0_0",
      "x": 2432,
@@ -12429,7 +12509,7 @@
      "visible": true
     },
     {
-     "id": 61,
+     "id": 69,
      "gid": 82,
      "name": "torii-red-top_0_0",
      "x": 2496,
@@ -12439,7 +12519,7 @@
      "visible": true
     },
     {
-     "id": 62,
+     "id": 70,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 2496,
@@ -12449,7 +12529,7 @@
      "visible": true
     },
     {
-     "id": 63,
+     "id": 71,
      "gid": 63,
      "name": "red-shrine-top_0_0",
      "x": 2496,
@@ -12459,7 +12539,7 @@
      "visible": true
     },
     {
-     "id": 64,
+     "id": 72,
      "gid": 87,
      "name": "tree-2-top_0_0",
      "x": 2624,
@@ -12469,7 +12549,7 @@
      "visible": true
     },
     {
-     "id": 65,
+     "id": 73,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 2752,
@@ -12479,7 +12559,7 @@
      "visible": true
     },
     {
-     "id": 66,
+     "id": 74,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 2880,
@@ -12489,7 +12569,7 @@
      "visible": true
     },
     {
-     "id": 67,
+     "id": 75,
      "gid": 2,
      "name": "bell-red-top_0_0",
      "x": 2944,
@@ -12499,7 +12579,7 @@
      "visible": true
     },
     {
-     "id": 68,
+     "id": 76,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 320,
@@ -12509,7 +12589,7 @@
      "visible": true
     },
     {
-     "id": 69,
+     "id": 77,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 320,
@@ -12519,7 +12599,7 @@
      "visible": true
     },
     {
-     "id": 70,
+     "id": 78,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 3200,
@@ -12529,7 +12609,7 @@
      "visible": true
     },
     {
-     "id": 71,
+     "id": 79,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 3200,
@@ -12539,7 +12619,7 @@
      "visible": true
     },
     {
-     "id": 72,
+     "id": 80,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 384,
@@ -12549,21 +12629,11 @@
      "visible": true
     },
     {
-     "id": 73,
+     "id": 81,
      "gid": 73,
      "name": "sakura-small_0_0",
      "x": 448,
      "y": 1472,
-     "width": 64,
-     "height": 128,
-     "visible": true
-    },
-    {
-     "id": 74,
-     "gid": 73,
-     "name": "sakura-small_0_0",
-     "x": 448,
-     "y": 1984,
      "width": 64,
      "height": 128,
      "visible": true
@@ -12607,12 +12677,6 @@
     0,
     0,
     0,
-    30,
-    30,
-    30,
-    30,
-    30,
-    30,
     0,
     0,
     0,
@@ -12665,14 +12729,10 @@
     0,
     0,
     0,
-    30,
-    30,
     0,
     0,
     0,
     0,
-    30,
-    30,
     0,
     0,
     0,
@@ -12724,14 +12784,14 @@
     0,
     0,
     0,
-    30,
     0,
     0,
     0,
     0,
     0,
     0,
-    30,
+    0,
+    0,
     0,
     0,
     0,
@@ -12812,6 +12872,16 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     30,
     0,
     0,
@@ -13954,10 +14024,6 @@
     0,
     0,
     30,
-    0,
-    0,
-    0,
-    0,
     0,
     0,
     0,
@@ -13969,6 +14035,10 @@
     0,
     0,
     0,
+    30,
+    30,
+    30,
+    30,
     0,
     0,
     30,
@@ -14022,12 +14092,12 @@
     0,
     0,
     30,
-    0,
-    0,
-    0,
     0,
     0,
-    0,
+    30,
+    30,
+    30,
+    30,
     0,
     0,
     0,
@@ -14054,8 +14124,6 @@
     0,
     30,
     30,
-    0,
-    0,
     0,
     0,
     0,
@@ -14084,10 +14152,12 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
     0,
     0,
     0,
@@ -14139,14 +14209,14 @@
     0,
     0,
     30,
-    0,
-    0,
-    0,
-    0,
-    0,
     0,
     0,
-    0,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
     0,
     0,
     0,
@@ -14200,12 +14270,12 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
     0,
     0,
     0,
@@ -14235,15 +14305,6 @@
     0,
     0,
     30,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
     0,
     0,
     0,
@@ -14268,9 +14329,12 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
     0,
     0,
     0,
@@ -14324,6 +14388,12 @@
     0,
     0,
     0,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
     0,
     0,
     0,
@@ -14375,15 +14445,15 @@
     0,
     0,
     30,
-    0,
-    0,
     0,
-    0,
-    0,
+    30,
+    30,
     0,
     0,
     0,
     0,
+    30,
+    30,
     0,
     0,
     30,
@@ -14434,15 +14504,15 @@
     0,
     0,
     30,
-    0,
-    0,
     0,
+    30,
     0,
     0,
     0,
     0,
     0,
     0,
+    30,
     0,
     0,
     0,
@@ -14493,7 +14563,7 @@
     0,
     0,
     0,
-    30,
+    0,
     0,
     0,
     0,
@@ -15224,7 +15294,7 @@
    "draworder": "index",
    "objects": [
     {
-     "id": 75,
+     "id": 82,
      "name": "transporter",
      "point": true,
      "x": 1632.0,
@@ -15261,7 +15331,7 @@
      ]
     },
     {
-     "id": 76,
+     "id": 83,
      "name": "transporter",
      "point": true,
      "x": 2208.0,
@@ -15298,7 +15368,7 @@
      ]
     },
     {
-     "id": 77,
+     "id": 84,
      "name": "transporter",
      "point": true,
      "x": 2464.0,
@@ -15335,7 +15405,7 @@
      ]
     },
     {
-     "id": 78,
+     "id": 85,
      "name": "transporter",
      "point": true,
      "x": 2528.0,
@@ -15372,7 +15442,7 @@
      ]
     },
     {
-     "id": 79,
+     "id": 86,
      "name": "transporter",
      "point": true,
      "x": 2656.0,
@@ -15409,7 +15479,7 @@
      ]
     },
     {
-     "id": 80,
+     "id": 87,
      "name": "transporter",
      "point": true,
      "x": 864.0,
@@ -15446,7 +15516,7 @@
      ]
     },
     {
-     "id": 81,
+     "id": 88,
      "name": "transporter",
      "point": true,
      "x": 2208.0,
@@ -15483,7 +15553,7 @@
      ]
     },
     {
-     "id": 82,
+     "id": 89,
      "name": "transporter",
      "point": true,
      "x": 2272.0,
@@ -15520,7 +15590,7 @@
      ]
     },
     {
-     "id": 83,
+     "id": 90,
      "name": "boundary",
      "x": 0,
      "y": 0,

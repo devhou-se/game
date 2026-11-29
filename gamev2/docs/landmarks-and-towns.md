@@ -11,8 +11,8 @@ solid at the base, walk-behind above), each wrapped in a prefab so generators ca
 
 | Landmark | Room | Sprite key | Art |
 |---|---|---|---|
-| Tokyo Tower | Palace (feet continue into Park) | `tokyo-tower_0_0` (`tokyo-tower-feet`: its bottom three rows, Park's copy) | the team's line drawing (`art-source/line-art/`) painted in the GuttyKreum house look by `tools/generate_tokyo_art.py` (#308); the team's art is still wanted (#70) |
-| Tokyo Station | Palace | `tokyo-station_0_0` | the team's line drawing (`art-source/line-art/`) painted in the GuttyKreum house look by `tools/generate_tokyo_art.py` (#308); the team's art is still wanted (#70) |
+| Tokyo Tower | Park (Shiba Park), 8x15 at (8,17), prefab `tokyo-tower` | `tokyo-tower_0_0` (one sprite; Park's copy of the feet, `tokyo-tower-feet`, is retired since #504) | the team's line drawing (`art-source/line-art/`) painted in the GuttyKreum house look by `tools/generate_tokyo_art.py` (#308); the team's art is still wanted (#70) |
+| Tokyo Station | Palace (Marunouchi), 41x8 at (7,2), door (27,9) | `tokyo-station_0_0` | the team's line drawing (`art-source/line-art/`) painted in the GuttyKreum house look by `tools/generate_tokyo_art.py` (#308); the team's art is still wanted (#70) |
 | Tsutenkaku Tower | Osaka | `osaka-tsutenkaku_0_0` (prefab `tsutenkaku`) | shaded pixel art on the placeholder's silhouette and cells, by `tools/generate_osaka_art.py` (#397); the old placeholder `tsutenkaku_0_0` (the line drawing painted by `tools/generate_tsutenkaku.py`) is still drawn but no longer placed |
 | The Shinsekai gate | Osaka | `osaka-shinsekai-arch_0_0` | `tools/generate_osaka_art.py` (#397); label `the Shinsekai gate` |
 | The Dotonbori boat pier | Osaka | `osaka-boat-pier_0_0` | `tools/generate_osaka_art.py` (#397); label `the Dotonbori boat pier` |
@@ -78,6 +78,21 @@ them over the player, see `occlusion.md`.)
   though the foot of it is paving: someone standing there would be drawn under the wall. A redrawn station keeps
   this ground line (#70) or moves the colliders with it: `map-data.test.js` fails on a solid bottom-row cell
   with nothing standing on it and on an open cell under the art.
+- **Tokyo Tower's site** (issue #504): the tower stands in the round dirt plaza in Shiba Park's south-west,
+  top-left Park (8,17), its feet on rows 30-31 with three plaza rows in front of them and its mast ending a row
+  under the Devhouse. Park is a ported map, so it was stamped once, not generated:
+  `stamp_prefab.py Park --remove sakura-small 7 31 --add shrub-large ...` (the bed, below), then
+  `stamp_prefab.py Park --add tokyo-tower 8 17 --allow-overlap` (its picture covers the shrubs and trees
+  behind it). The `tokyo-tower` prefab collides on the waist over the legs, Park (9..14, 29), and on the feet,
+  (8, 30), (9, 30), (14, 30), (15, 30), (8, 31), (15, 31); the cells between the legs are open and see-through.
+  The lattice above is not solid, so the plaza behind it is planted: eight `shrub-large` in a stepped bed at
+  (10..13, 23..24) and (9..14, 25..28), the plaza cells where `Occlusion`'s sample points say a character would
+  be hidden. Seven open cells are left under the upper decks, the one-cell path from the Devhouse lot and its
+  mouth, (11..12, 19..20), (12, 21), (11..12, 22): the tower fades there, the game's rule for tall art
+  (`occlusion.md`). The sakura at (7,31) was removed so the walk round the west foot stays open. A post about
+  the tower stands at (12,32), in front of the feet (`LANDMARKS` in `blog_to_npc.py`).
+  `tools/tests/tokyo-tower.test.js` holds all of it. Until #504 the tower stood at Palace (8,6), in the road in
+  front of Tokyo Station, its feet in Park's rows 0-2 as a copy the stitched city dropped.
 - **Osaka** (`tools/generate_osaka.py`, 50x46) is a generated town reached by train, and the town of the
   stitched city `KansaiCity` (see "Kansai": Himeji is walked to from its west edge, Okayama from Himeji's, and
   Nara from its east edge):
@@ -152,7 +167,7 @@ room's own; `+(dx,dy)` is from the sprite's top-left cell and survives a town re
 | `shirakawa-gassho` | `Shirakawago` | 5x5 at (17,6) and (18,23) | (19,10); (20,27) `+(2,4)` | prefab door. The second has no cell in front: (20,28) is a maple of the south border, so it needs a town edit or stays the one house that is only looked at | a farmhouse museum: an irori hearth on boards, farm tools, the ladder to the silkworm loft | #499 |
 | `shirakawa-gassho-small` | `Shirakawago` | 4x4 at (17,15), (26,7), (28,14) | (18,18) or (19,18); (27,10) or (28,10); (29,17) or (30,17) `+(1,3)` or `+(2,3)` | drawn across the two middle cells, no door point (also a doorless building for #479's sweep) | a lived-in farmhouse: a home round an irori (`home-irori`) | #499 |
 | `asahikawa-station-front` | `Asahikawa` | the glass hall, 10x5 at (28,5) | (32,9), (33,9) `+(4,4)`, `+(5,4)` | prefab doors (a pair). Its `FRONTS` reason is #446's (no train stops), not `LANDMARK` | a concourse with no platform: benches, a shut ticket gate, a kiosk, a board with no departures | #502 |
-| `tokyo-tower` | `Palace` | 8x15 at (8,6); its bottom three rows are Park's rows 0-2 (`tokyo-tower-feet`) | Palace (11,18), (12,18) `+(3,12)`, `+(4,12)`, which are Park (11,0), (12,0): the waist between the legs | not drawn. A road runs under the legs (Park row 1), and #504 moves the tower: take the cells from its new site | a lift up to the main deck and a gift room | #500 |
+| `tokyo-tower` | `Park` | 8x15 at (8,17) | (11,29), (12,29) `+(3,12)`, `+(4,12)`: the waist between the legs, entered from (11,30), (12,30) under it | not drawn | a lift up to the main deck and a gift room | #500 |
 | `osaka-tsutenkaku` | `Osaka` | 8x13 at (21,29) | (24,40), (25,40) `+(3,11)`, `+(4,11)`: the back of the archway, entered from (24,41), (25,41) under it | not drawn (the archway is see-through: `landmark-placeholders.test.js`) | a lift up to the deck, Billiken on it to bump | #501 |
 | `himeji-keep` | `Himeji` | 10x8 at (8,0) | (13,7), (14,7) `+(5,7)`, `+(6,7)`, under the main keep | not drawn (the stone base) | the keep's ground floor: a dark timber hall, armour and weapon racks, a stair to a lookout | #501 |
 | `okayama-keep` | `Okayama` | 8x7 at (14,12) | (17,18), (18,18) `+(3,6)`, `+(4,6)` | drawn across the two, no door point. No cell in front: row 19 is the moat's bank (solid, a fishing cell), the court is east of the keep, (22..23, 14..20): it needs a landing or a town edit | a display floor (armour, a palanquin) and a stair to a lookout over Korakuen | #501 |
@@ -214,8 +229,7 @@ Every town is made of named areas, and the data says so: config `districts`, key
 - **What it is for today**: the blog pipeline (`blog-pipeline.md`, "Districts"). The game does not read
   `districts`; the HUD names the ROOM (`hudRoomName`), which for Tokyo's five rooms is the district.
 - **Names are the redesign plan's, bounds are today's map.** A district the plan names that is not built yet
-  has NO entry: Ueno and Shibuya (Park is one district, "Park", whose description says it stands in for both),
-  Shirakawa-go's ryokan, Osaka's station front (a
+  has NO entry: Shirakawa-go's ryokan, Osaka's station front (a
   threshold, not a district: so Osaka does not offer `the vending machines`, whose first pair stands there,
   by the landmark row's `not_rooms`, issue #392). Add it in the change that builds it. San Franbourne (#218) was not on master when this landed: give it districts when it is.
 
@@ -224,7 +238,7 @@ Every town is made of named areas, and the data says so: config `districts`, key
 | Tokyo | Imperial Palace |
 | Market | Asakusa |
 | Palace | Marunouchi |
-| Park | Park |
+| Park | Shiba Park |
 | Shinjuku | Shinjuku |
 | Karuizawa | Larch road |
 | Sapporo | Sapporo Station front, Akarenga block, Clock Tower block, Odori Park, Tanukikoji, Susukino |
@@ -1047,7 +1061,7 @@ pipeline has placed someone there.
 - **Konbini interiors per host**: `tools/generate_konbinis.py [Host ...]` - the hosts are `ALL_HOSTS`
   (Osaka among them for its Family Mart). A store is any building of a chain in its `CHAINS` table: the
   street sprite (`seven-eleven_0_0`, `family-mart_0_0`) gives the name its room goes by ("7-Eleven ·
-  Park 1", "Family Mart · Osaka") and the tobacco wall carrying the chain's plate; every chain's building
+  Shiba Park 1", "Family Mart · Osaka") and the tobacco wall carrying the chain's plate; every chain's building
   is the 7-Eleven's footprint and door, and every store the same kit inside, so the shop rules do not
   know the chains apart. A host's stores are numbered together (`Konbini<Host><n>`), whatever their
   chain. With host names it (re)builds only those hosts' stores (`generate_konbinis.py Sapporo`), leaving every other konbini room untouched.
@@ -2208,7 +2222,7 @@ prefab). There are five, and three can be walked into:
 | Town | What stands there | Door cells -> where you come back out | Interior |
 |---|---|---|---|
 | `Market` (Asakusa) | the five-roofed pagoda west of Senso-ji (`pagoda-floor` at 10,10) | 11,12 -> 11,13 | `PagodaMarket1`, "Pagoda · Asakusa", five storeys |
-| `Park` | three small red pagodas in one column (34,7 / 34,11 / 34,15), drawn overlapping so they read as one tall tower | the two behind (doors 34,9+35,9 and 34,13+35,13) have the next one's roof across their doors: sealed, and they keep the numbers 1 and 2. The front one: 34,17 and 35,17 -> 34,18 | `PagodaPark3`, "Pagoda · Park", five storeys |
+| `Park` | three small red pagodas in one column (34,7 / 34,11 / 34,15), drawn overlapping so they read as one tall tower | the two behind (doors 34,9+35,9 and 34,13+35,13) have the next one's roof across their doors: sealed, and they keep the numbers 1 and 2. The front one: 34,17 and 35,17 -> 34,18 | `PagodaPark3`, "Pagoda · Shiba Park", five storeys |
 | `Fukuoka` | the small red pagoda of old Hakata (57,29) | 57,31 and 58,31 -> 57,32 | `PagodaFukuoka1`, "Pagoda · Fukuoka", three storeys |
 
 The two `pagoda-floor` in `Tokyo` are not pagodas: they are the palace's end towers, laid flat on `Over Floor`,
@@ -2292,7 +2306,7 @@ plus `tools/generate_devhouse_art.py`.
 
 | | Tokyo | Osaka |
 |---|---|---|
-| Where | Minato: the paved square under Tokyo Tower's feet, in the district `Park` | Dotonbori, beside Dan Takote, on the lot the black townhouse had |
+| Where | Minato: the paved square north of Tokyo Tower's plaza, in the district `Park` | Dotonbori, beside Dan Takote, on the lot the black townhouse had |
 | Outside | `devhouse-tokyo` (5x8, six storeys under a flat roof seen from above), stamped at `Park` 10,9 | `devhouse-osaka` (3x7, four storeys, the roof garden seen from above inside a tiled eave), `b.stamp('devhouse-osaka', 9, 10)` in `generate_osaka.py` |
 | Street door | `Park` 13,16; you leave onto 13,17 | `Osaka` 10,16; you leave onto 10,17 |
 | Rooms | `DevhouseTokyo1F..6F` | `DevhouseOsaka1F..4F` |

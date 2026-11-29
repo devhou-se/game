@@ -9,7 +9,7 @@ A "see X" in the text names a section; if it is not in this file, the index in [
 The region is being rebuilt to the plan in [`tokyo-redesign.md`](tokyo-redesign.md) (#484); this file describes what is built today.
 
 Tokyo, Market, Palace, Park, Shinjuku and Karuizawa (room KEYS: the player reads their display names, "Imperial Palace",
-"Asakusa", "Marunouchi", "Park", "Karuizawa", issue #219 — see `name` in `maps-and-rooms.md`; Shinjuku's name is its key) are still six Tiled maps and six room keys in `config.json` — but at
+"Asakusa", "Marunouchi", "Shiba Park", "Karuizawa", issue #219 — see `name` in `maps-and-rooms.md`; Shinjuku's name is its key) are still six Tiled maps and six room keys in `config.json` — but at
 load they are merged into ONE runtime room, `TokyoCity`, so you walk between them with no fade, no input
 block and no reload, and the next district is on screen before you reach it. (Four are the ported maps; Shinjuku, the street of high-rises, is generated: issue #94, "Shinjuku is a district" below. Issue #68 deleted Machi, a made-up town west of Tokyo; issue #260 put Karuizawa, a real one, where it stood: see The west gate below.) Interiors and trains keep their fade.
 
@@ -20,7 +20,8 @@ block and no reload, and the next district is on screen before you reach it. (Fo
   — a city that fails is reported with `console.error` and its districts stay separate rooms). The list
   ORDER matters: a later room owns the cells it overlaps with an earlier one (Tokyo/Market share a column,
   Market/Palace a row, Palace/Park four rows), and the loser's tiles and colliders there are left out.
-  `drop` removes art a neighbour already draws (Park's `tokyo-tower-feet` copy of the Palace tower's base).
+  `drop` removes art a neighbour already draws; no city uses it since #504 (it hid Park's `tokyo-tower-feet`, the
+  copy of the old Palace tower's base).
   `patch` = `{district: {layer name: {"x,y": tile | null}}}` (district cells) touches up single tiles in
   the stitched room only, without editing the map: Park's top-left road corner becomes the straight road
   Palace's west road now carries through it. Anything that changes where you can STAND belongs in the

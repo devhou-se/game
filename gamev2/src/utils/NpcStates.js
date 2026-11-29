@@ -201,7 +201,7 @@ function shortGameDate(iso, year = true) {
 
 /**
  * A display name as the HUD bar writes it: the bar's one separator is " | "
- * (issue #207), so a name's own " · " ("7-Eleven · Park 1", "Dan Takote · Osaka")
+ * (issue #207), so a name's own " · " ("7-Eleven · Shiba Park 1", "Dan Takote · Osaka")
  * becomes one. Only the bar: the name in config, on the Map, the shop panel
  * and the departures board keeps its dot.
  */
@@ -211,11 +211,11 @@ function hudName(name) {
 
 /**
  * The short form of a HUD name, for a bar with no room for the whole of it
- * (a landscape phone, layoutHUD): its first part ("7-Eleven | Park 1" ->
+ * (a landscape phone, layoutHUD): its first part ("7-Eleven | Shiba Park 1" ->
  * "7-Eleven", which says where you are). A room named for its kind says
  * nothing by its first part ("House | Sapporo 3" -> "House", and the same of
  * a tower's lobby, a shrine's hall and a pagoda), so it keeps its town instead:
- * "Sapporo house" (issue #208), "Osaka lobby", "Park shrine" (issue #220),
+ * "Sapporo house" (issue #208), "Osaka lobby", "Kanazawa shrine" (issue #220),
  * "Asakusa pagoda" (issue #214).
  * A town whose name makes that longer than HUD_BRIEF_MAX has no room for it
  * on the narrowest phone's one row, so there the kind keeps its number

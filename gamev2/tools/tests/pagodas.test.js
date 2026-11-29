@@ -10,7 +10,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, worldWith,
     // the three that open: room -> [host, storeys, name, its host doors, the cell you come back out on]
     const OPEN = {
         PagodaMarket1: ['Market', 5, 'Pagoda · Asakusa', [[11, 12]], [11, 13]],
-        PagodaPark3: ['Park', 5, 'Pagoda · Park', [[34, 17], [35, 17]], [34, 18]],
+        PagodaPark3: ['Park', 5, 'Pagoda · Shiba Park', [[34, 17], [35, 17]], [34, 18]],
         PagodaFukuoka1: ['Fukuoka', 3, 'Pagoda · Fukuoka', [[57, 31], [58, 31]], [57, 32]],
     };
     // the generator's geometry (generate_pagodas.py): the room is 21 wide round column 10, a storey is eight rows
@@ -265,7 +265,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, worldWith,
     test('the bar says whose pagoda it is, and from the top storey the camera looks up at the roof and its spire (#214)', () => {
         const c = cfg(), hudName = game('hudName'), hudBrief = game('hudBrief');
         assert.strictEqual(hudName(c.rooms.PagodaMarket1.name), 'Pagoda | Asakusa');
-        assert.deepStrictEqual(Object.keys(OPEN).map((k) => hudBrief(hudName(c.rooms[k].name))), ['Asakusa pagoda', 'Park pagoda', 'Fukuoka pagoda']);
+        assert.deepStrictEqual(Object.keys(OPEN).map((k) => hudBrief(hudName(c.rooms[k].name))), ['Asakusa pagoda', 'Pagoda', 'Fukuoka pagoda']);
         // hud-phone-layout.test.js's rule: 16 px a character on the one-row bar at 667x375 (715 wide)
         for (const k of Object.keys(OPEN)) assert.ok(10 + 16 * `${hudBrief(hudName(c.rooms[k].name))} | Nov 11 2025 | ¥5,000`.length + 10 + 64 + 10 <= 715, k);
         if (!game('typeof Places !== "undefined"')) vm.runInContext(src('utils/Places.js'), ctx, { filename: 'Places.js' });

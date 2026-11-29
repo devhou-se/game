@@ -108,7 +108,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         assert.strictEqual(P.whereText(config, 'Market'), 'Asakusa (in Tokyo)');
         assert.strictEqual(P.whereText(config, 'Tokyo'), 'Imperial Palace (in Tokyo)');
         assert.strictEqual(P.whereText(config, 'Palace'), 'Marunouchi (in Tokyo)');
-        assert.strictEqual(P.whereText(config, 'Park'), 'Park (in Tokyo)');
+        assert.strictEqual(P.whereText(config, 'Park'), 'Shiba Park (in Tokyo)');
         assert.strictEqual(P.whereText(config, 'KonbiniMarket1'), '7-Eleven · Asakusa 1 (in Tokyo)');
         assert.strictEqual(tokyo.label, 'Tokyo', "the city's dot keeps the city's name");
         assert.strictEqual(P.whereText(config, 'TokyoStation'), 'Tokyo Station');

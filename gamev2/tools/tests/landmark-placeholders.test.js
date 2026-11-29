@@ -24,9 +24,9 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         }
         return seen.size;
     };
-    const SIZES = { 'tokyo-tower_0_0': [512, 960], 'tokyo-tower-feet': [512, 192], 'tokyo-station_0_0': [2624, 512], 'tsutenkaku_0_0': [512, 832] };
+    const SIZES = { 'tokyo-tower_0_0': [512, 960], 'tokyo-station_0_0': [2624, 512], 'tsutenkaku_0_0': [512, 832] };
 
-    test('landmark placeholders: the four pictures keep their sizes and their anchors (#70)', () => {
+    test('landmark placeholders: the three pictures keep their sizes and their anchors (#70)', () => {
         for (const [key, [w, h]] of Object.entries(SIZES)) {
             const im = image(key), m = cfg.spriteMetadata[key];
             assert.deepStrictEqual([im.width, im.height], [w, h], `${key} is ${im.width}x${im.height}, the map places it as ${w}x${h}`);
@@ -59,10 +59,23 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         }
     });
 
-    test('landmark placeholders: Park\'s copy of Tokyo Tower\'s feet is the bottom three rows of the tower (#70)', () => {
-        const tower = image('tokyo-tower_0_0'), feet = image('tokyo-tower-feet');
-        const from = (tower.height - feet.height) * tower.width * 4;
-        assert.ok(Buffer.from(feet.data).equals(Buffer.from(tower.data).subarray(from)), 'tokyo-tower-feet.png is not the bottom 192 rows of tokyo-tower_0_0.png: run tools/generate_tokyo_art.py');
+    test('landmark placeholders: Park\'s retired copy of Tokyo Tower\'s feet is gone, and nothing points at its palette slot (#504)', () => {
+        // the tower stands wholly in Park since #504: no neighbour draws a piece of it, so nothing is dropped
+        const key = 'tokyo-tower-feet';
+        assert.ok(!(key in cfg.spriteMetadata), 'still in spriteMetadata (loaded at boot, offered in the editor)');
+        assert.ok(!(key in (cfg.tileNames || {})), 'still in tileNames');
+        assert.ok(!fs.existsSync(path.join(GV2, 'assets', 'sprites', key + '.png')), 'the PNG is still there');
+        // tilePalette is positional: the slot stays so every later index keeps its meaning
+        const slot = cfg.tilePalette.indexOf(key);
+        assert.ok(slot >= 0, 'the palette slot was removed: every later tile index has shifted');
+        for (const [name, room] of Object.entries(cfg.rooms)) {
+            for (const layer of room.layers || []) {
+                for (const [xy, t] of Object.entries(layer.tiles || {})) {
+                    assert.ok(t !== slot && t !== key, `${name} ${layer.name} @${xy} places the retired ${key}`);
+                }
+            }
+        }
+        assert.strictEqual(cfg.cities.TokyoCity.drop, undefined, 'cities.TokyoCity.drop is back');
     });
 
     test('landmark placeholders: none of them is line art (#70)', () => {
@@ -73,13 +86,13 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
     });
 
     test('landmark placeholders: you can see yourself between Tokyo Tower\'s feet and under Tsutenkaku\'s archway (#70)', () => {
-        // the tower's open cells are the ones Palace leaves without a collider in its bottom two rows
-        const map = JSON.parse(fs.readFileSync(path.join(GV2, 'tiled', 'palace.tmj'), 'utf8'));
+        // the tower's open cells are the ones Park leaves without a collider in its bottom two rows
+        const map = JSON.parse(fs.readFileSync(path.join(GV2, 'tiled', 'park.tmj'), 'utf8'));
         const solid = map.layers.find((l) => l.name === 'Colliders').data;
         const placed = map.layers.filter((l) => l.objects).flatMap((l) => l.objects).find((o) => o.name === 'tokyo-tower_0_0');
-        assert.ok(placed, 'Palace places tokyo-tower_0_0');
+        assert.ok(placed, 'Park places tokyo-tower_0_0');
         const ox = placed.x / CELL, oy = placed.y / CELL;
-        assert.deepStrictEqual([ox, oy, placed.width / CELL, placed.height / CELL], [8, 6, 8, 15]);
+        assert.deepStrictEqual([ox, oy, placed.width / CELL, placed.height / CELL], [8, 17, 8, 15]);
         const tower = image('tokyo-tower_0_0');
         const open = [];
         for (const cy of [13, 14]) {
@@ -160,7 +173,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
             }
             return n;
         };
-        for (const key of ['tokyo-tower_0_0', 'tokyo-tower-feet', 'tokyo-station_0_0']) {
+        for (const key of ['tokyo-tower_0_0', 'tokyo-station_0_0']) {
             const im = image(key), { width: w, height: h, data } = im;
             const count = box(im, 0, 0, w, h), total = Object.values(count).reduce((a, b) => a + b, 0);
             const off = Object.keys(count).filter((c) => !known.has(c));
