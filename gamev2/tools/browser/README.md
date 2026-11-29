@@ -7,7 +7,7 @@ Travel, a shift at the job in a tower lobby, the station with the clocks in San 
 the side asked for; with the keys, and with the d-pad on a landscape phone), a trip day and a lead-in day, a landscape and a portrait
 phone, night, scenery fading over the player, getting into a bed and onto a chair (and, with the d-pad, a sofa), the camera looking up at
 Canal City's five-row back wall on the landscape phone, and the lift up Fukuoka
-Tower with the key held down, its skip on the way down (an instant press, down and up with no hold), the deck by night and the ride's picture on both phones, and a turn on
+Tower with the key held down, its skip on the way down (an instant press, down and up with no hold), the deck by night and the ride's picture on both phones, the train ride's and the flight's pictures on the landscape phone (measured every frame: drawn 1:1, never squeezed, swaying by whole px), and a turn on
 Osaka's wheel (boarded by a bump, skipped, the key still held not boarding again). It prints `ok` / `FAIL <name> <evidence>` per check and ends `N/N checks passed`
 (exit 1 on any failure; any console or page error is a failure). About 25 seconds.
 

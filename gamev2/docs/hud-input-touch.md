@@ -275,6 +275,8 @@ The game always renders 1280x960; everything below is about showing that on anyt
     for free.
   - Draw panels with Graphics `fillRect` / `strokeRect` / rounded rects / circles / triangles (their
     extents are tracked — Graphics has no bounds of its own) or any object with `getBounds()`.
+  - A full-view picture with parts running off the view (a ride's) is built on `Cutscene.stage`, or
+    `UIScale` takes it for a dimmer and squeezes it to the view, by a new factor whenever its parts move (#435).
   - Do not read raw `pointer.x` / `pointer.y` against overlay coordinates: use the handler's
     `localX` / `localY` (the map's click-to-travel does).
   - DOM placed over an overlay goes through `scene.uiScale.project(x, y)` and `.zoom`, and listens

@@ -118,14 +118,4 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game }) => {
             }
         }
     });
-
-    test('the train-ride cutscene is magnified with the world, never past the height of the view', () => {
-        const scale = game('TrainTravel.cutsceneScale');
-        assert.strictEqual(scale(1, 960, 480), 1, 'desktop: as authored');
-        assert.strictEqual(scale(undefined, 960, 480), 1, 'no UIScale: as authored');
-        assert.strictEqual(scale(1.5, 960, 480), 1.5, 'tablet: as far as the world is zoomed');
-        assert.strictEqual(scale(2, 960, 480), 2, 'landscape phone: the car fills the height');
-        assert.strictEqual(scale(2, 960, 600), 1.6, 'a taller car stops at the height of the view');
-        assert.strictEqual(scale(2, 400, 480), 1, 'never shrunk');
-    });
 };

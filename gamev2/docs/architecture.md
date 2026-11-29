@@ -21,6 +21,7 @@ A "see X" in the text names a section; if it is not in this file, the index in [
 - `src/utils/Glows.js` - Glow spots a placed sprite lights at night: neon boards, lit fronts (see Neon and lit fronts at night)
 - `src/utils/Assets.js` - Where the files the scene loads come from: the file itself, or its copy in the deploy build's packs (see Loading and the deploy build)
 - `src/utils/JapaneseFont.js` + `fonts/` - The pixel fonts, and the Japanese face added to each of them (see Fonts and Japanese Text)
+- `src/Cutscene.js` - The riding pictures' shared blocks (issue #435): the view-sized stage `UIScale` leaves 1:1, the cabin picture at 2k on whole px, the seated rider and the whole-px sway, the fade-in; the train ride and the flight are built from them, the lift and the wheel from the stage (see The riding pictures in `trains-and-stations.md`)
 - `src/AirTravel.js` - The flights between the two airports (issue #218): who can fly where, the cabin cutscene and its skip rule (see Airports and flights in `trains-and-stations.md`)
 - `src/ViewRide.js` - A ride with a view (issue #242): the lift up Fukuoka Tower and a turn on Osaka's ferris wheel (bump the gondola at its foot), the view panning behind the window, the lift's counter, the hour's tint and the skip rule (see "Fukuoka Tower's deck" and "A turn on the Dotonbori wheel" in `landmarks-and-towns.md`)
 - `src/utils/Places.js` - The towns as real places in Japan for the Map overlay: config `places`, which town a room is in, who is where, label layout (see The Map overlay in `hud-input-touch.md`)

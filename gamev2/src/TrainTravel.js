@@ -17,6 +17,7 @@ class TrainTravel {
                               // the player leaves the station system — so the
                               // train you board is the train you arrive in
         this.lastRide = null; // { from, to } station keys of the last ride taken
+        this.picture = null;  // the riding picture while it is up (Cutscene.cabin)
     }
 
     /**
@@ -101,41 +102,22 @@ class TrainTravel {
         return trainKey === 'train-green' ? 'train-interior-wood' : 'train-interior-metro';
     }
 
-    /**
-     * How much the riding cutscene is magnified: as much as the world is
-     * (UIScale's worldZoom — 1 on a desktop, up to 2 on a phone), so the car
-     * stays in proportion with the platform you boarded from, but never so
-     * much that the car (carH tall as authored) is taller than the view.
-     */
-    static cutsceneScale(worldZoom, viewH, carH) {
-        return Math.max(1, Math.min(worldZoom || 1, viewH / carH));
-    }
-
     /** The riding cutscene: the inside of the car (GuttyKreum Train Interiors),
      *  the player riding in the aisle, scenery streaking past the windows. */
     buildCutscene(trainKey, dir) {
-        const scene = this.scene, cam = scene.cameras.main, W = cam.width, H = cam.height;
-        const c = scene.add.container(0, 0);
-        c.setDepth(3000);
-        c.setScrollFactor(0);
-
-        // dark surround behind/around the car
-        c.add(scene.add.rectangle(0, 0, W, H, 0x05060a).setOrigin(0, 0));
-
+        const scene = this.scene;
         // the car interior, matched to the livery, at 2x. That keeps it in
         // proportion with the world: the exterior train's doors render ~108px
         // tall, and the interior's doors at 2x are ~112px — so the character
         // (unchanged size) reads as person-height inside the car instead of
         // ankle-height under 4x furniture. The car is wider than the screen,
-        // so we frame the middle of it against the dark surround.
-        const interior = scene.add.image(W / 2, H / 2, this.interiorKeyFor(trainKey)).setOrigin(0.5, 0.5);
-        // On a phone the world is zoomed in; the car is magnified to match.
-        const k = TrainTravel.cutsceneScale(scene.uiScale && scene.uiScale.worldZoom, H, interior.height * 2);
-        interior.setScale(2 * k);
-        c.add(interior);
-        const carTop = H / 2 - interior.displayHeight / 2, carH = interior.displayHeight;
+        // so we frame the middle of it against the dark surround. On a phone
+        // the world is zoomed in; the car is magnified to match.
+        const cab = Cutscene.cabin(scene, this.interiorKeyFor(trainKey));
+        Cutscene.seat(scene, cab, TrainTravel.SEAT_LINE, TrainTravel.SWAY);
+        this._cutTweens = cab.tweens;
+        const { c, W, k } = cab, carTop = cab.top, carH = cab.height;
 
-        this._cutTweens = [];
         // scenery whipping past the windows (the top band of the car)
         const bandTop = carTop + carH * 0.03, bandH = carH * 0.10;
         for (let i = 0; i < 6; i++) {
@@ -151,33 +133,15 @@ class TrainTravel {
             }));
         }
 
-        // the player, riding seated: raised so his lower body lines up with
-        // the car's bench seats instead of standing in the aisle. Pinned to
-        // the front-facing STANDING frame (frame 0 of the 'down' sprite) —
-        // the live sprite's texture could be any mid-walk frame.
-        const downKey = scene.getDirectionalSpriteKey(scene.player.baseSpriteKey, 'down')
-            || scene.player.baseSpriteKey;
-        const standKey = scene.textures.exists(`${downKey}_frame_0`)
-            ? `${downKey}_frame_0` : downKey;
-        const rider = scene.add.image(W / 2, carTop + carH * 0.52, standKey)
-            .setOrigin(0.5, 1).setScale(1.5 * k);
-        // legs cropped away below the bench line — reads as sitting on the seat
-        rider.setCrop(0, 0, rider.frame.width, rider.frame.height * 0.72);
-        c.add(rider);
-
-        // gentle rumble of the whole car
-        this._cutTweens.push(scene.tweens.add({
-            targets: [interior, rider], y: `+=${3 * k}`, duration: 130, yoyo: true, repeat: -1,
-        }));
-
-        c.setAlpha(0);
-        scene.tweens.add({ targets: c, alpha: 1, duration: 220 });
+        this.picture = cab;   // what is on screen, for whoever measures it
+        Cutscene.show(scene, c);
         return c;
     }
 
     destroyCutscene(c) {
         (this._cutTweens || []).forEach(t => t.stop());
         this._cutTweens = [];
+        this.picture = null;
         c.destroy(true);
     }
 
@@ -301,3 +265,5 @@ class TrainTravel {
         });
     }
 }
+TrainTravel.SEAT_LINE = 0.52;              // the bench line, as a share of the car's height
+TrainTravel.SWAY = { px: 3, ms: 130 };     // the rumble of the whole car: px at k = 1, each way

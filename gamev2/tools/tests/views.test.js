@@ -382,8 +382,8 @@ module.exports = (helpers) => {
         const ride = src('ViewRide.js');
         assert.ok(ride.includes('ViewRide.hintRoom(hint.height, scene.uiScale ? scene.uiScale.wanted() : 1)'));
         assert.ok(ride.includes('ViewRide.layout(scene.uiScale && scene.uiScale.worldZoom, W, H, frame.width, frame.height, room)'));
-        // to UIScale the picture is a cover, drawn 1:1 (the plane's cabin's rule)
-        assert.ok(ride.includes('c.getBounds = (out) => (out || new Phaser.Geom.Rectangle()).setTo(0, 0, W, H);'));
+        // to UIScale the picture is a cover, drawn 1:1 (the stage the train and the plane are drawn on)
+        assert.ok(ride.includes('Cutscene.stage(scene)'));
     });
 
     test('the lift is drawn round the window the game cuts the view to: glass where ViewRide says the window is, cabin all round it, a plain plate where the counter goes (#242)', () => {

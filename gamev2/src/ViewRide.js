@@ -126,7 +126,7 @@ class ViewRide {
     /**
      * How much the picture is magnified: as much as the world is on a phone
      * (`worldZoom`), never taller or wider than the view, never under 1. (The
-     * train's and the plane's cabins only mind the height, TrainTravel.cutsceneScale:
+     * train's and the plane's cabins only mind the height, Cutscene.cabinScale:
      * a portrait phone's view is narrower than this frame, and at 1 it still
      * overhangs - so a ride's window and panel keep to its middle, SAFE_W.)
      */
@@ -206,14 +206,9 @@ class ViewRide {
 
     /** The picture: the view behind, the frame with its window cut through, the player from behind, the lift's counter. */
     buildCutscene(ride, dir) {
-        const scene = this.scene, cam = scene.cameras.main, W = cam.width, H = cam.height;
-        const c = scene.add.container(0, 0);
-        c.setDepth(3000);
-        c.setScrollFactor(0);
-        // To UIScale the picture is a backdrop exactly the size of the view (as the plane's
-        // cabin is, AirTravel.buildCutscene): drawn 1:1 on the canvas at any overlay zoom
-        c.getBounds = (out) => (out || new Phaser.Geom.Rectangle()).setTo(0, 0, W, H);
-        c.add(scene.add.rectangle(0, 0, W, H, 0x05060a).setOrigin(0, 0));
+        // the stage the train and the plane are drawn on: to UIScale a backdrop exactly the size
+        // of the view, drawn 1:1 on the canvas at any overlay zoom (Cutscene.stage)
+        const scene = this.scene, { c, W, H } = Cutscene.stage(scene);
 
         const frame = scene.add.image(W / 2, H / 2, ride.frame).setOrigin(0.5, 0.5);
         // the skip hint is ordinary overlay text (UIScale keeps it readable on a phone): the

@@ -13,8 +13,8 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
 
     test('the browser regression never taps a touch button with a fixed wait after it (#238)', () => {
         const src = read('regress.js');
-        // the other direct tap is on the lift ride's picture (a skip, no button), not a touch button
-        assert.strictEqual(src.split('page.touchscreen.tap(').length - 1, 2, 'every touch button tap goes through tap()');
+        // the other direct taps are on the lift ride's picture and the flight's (skips, no button), not touch buttons
+        assert.strictEqual(src.split('page.touchscreen.tap(').length - 1, 3, 'every touch button tap goes through tap()');
         const tap = body(src, 'tap');
         assert.ok(tap.includes('page.touchscreen.tap('), 'tap() is the one place a touch button is tapped');
         assert.ok(tap.includes('__t.keysUp()') && tap.includes('await frames(page)'),

@@ -22,6 +22,7 @@ class AirTravel {
         this.scene = scene;
         this.flying = false;
         this.lastFlight = null;   // { from, to } airport keys of the last flight taken
+        this.picture = null;      // the cabin picture while it is up (Cutscene.cabin)
         const K = Phaser.Input.Keyboard.KeyCodes;
         this.keys = scene.input.keyboard.addKeys({ enter: K.ENTER, space: K.SPACE, esc: K.ESC });
     }
@@ -149,25 +150,11 @@ class AirTravel {
 
     /** The cabin: sky behind, clouds passing, the cabin wall with its windows cut through, the player seated. */
     buildCutscene(fromKey, toKey, dir) {
-        const scene = this.scene, cam = scene.cameras.main, W = cam.width, H = cam.height;
-        const c = scene.add.container(0, 0);
-        c.setDepth(3000);
-        c.setScrollFactor(0);
-        // To UIScale the picture is a backdrop exactly the size of the view, whatever runs
-        // off its sides (the cabin and the sky are wider than the view): it is drawn 1:1 on
-        // the canvas at any overlay zoom, and never squeezed to fit like a dimmer built for
-        // another size.
-        c.getBounds = (out) => (out || new Phaser.Geom.Rectangle()).setTo(0, 0, W, H);
-        c.add(scene.add.rectangle(0, 0, W, H, 0x05060a).setOrigin(0, 0));
-
-        // the cabin picture is the train interiors' size and is shown the same way: at 2x,
-        // magnified as much as the world is on a phone, never taller than the view
-        // (TrainTravel.cutsceneScale, #201)
-        const cabin = scene.add.image(W / 2, H / 2, 'plane-interior').setOrigin(0.5, 0.5);
-        const k = TrainTravel.cutsceneScale(scene.uiScale && scene.uiScale.worldZoom, H, cabin.height * 2);
-        cabin.setScale(2 * k);
-        const carW = cabin.displayWidth, carH = cabin.displayHeight;
-        const carLeft = W / 2 - carW / 2, carTop = H / 2 - carH / 2;
+        const scene = this.scene;
+        // the cabin picture is the train interiors' size and is shown the same way (Cutscene.cabin):
+        // at 2x, magnified as much as the world is on a phone, never taller than the view (#201)
+        const cab = Cutscene.cabin(scene, 'plane-interior');
+        const { c, W, H, k } = cab, carW = cab.width, carH = cab.height, carLeft = cab.left, carTop = cab.top;
 
         // one sky behind the whole window band, so every window shows the same hour: it is
         // repainted as the flight goes (skyAt), day to dusk flying out and dusk to day flying
@@ -207,21 +194,10 @@ class AirTravel {
             from: 0, to: 1, duration: AirTravel.DURATION, ease: 'Linear',
             onUpdate: (tween) => paint(tween.getValue()),
         })];
-        c.add(cabin);
 
-        // the player in a window seat: the standing front frame, legs cropped at the cushion
-        const downKey = scene.getDirectionalSpriteKey(scene.player.baseSpriteKey, 'down')
-            || scene.player.baseSpriteKey;
-        const standKey = scene.textures.exists(`${downKey}_frame_0`) ? `${downKey}_frame_0` : downKey;
-        const rider = scene.add.image(W / 2, carTop + carH * AirTravel.SEAT_LINE, standKey)
-            .setOrigin(0.5, 1).setScale(1.5 * k);
-        rider.setCrop(0, 0, rider.frame.width, rider.frame.height * 0.72);
-        c.add(rider);
-
-        // the cabin barely moves: a slow bob, not a train's rumble
-        this._cutTweens.push(scene.tweens.add({
-            targets: [cabin, rider], y: `+=${2 * k}`, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
-        }));
+        // the player in a window seat; the cabin barely moves: a slow bob, not a train's rumble
+        Cutscene.seat(scene, cab, AirTravel.SEAT_LINE, AirTravel.SWAY);
+        this._cutTweens.push(...cab.tweens);
 
         // the route and the skip hint are ordinary overlay text (UIScale keeps them readable
         // on a phone), and a tap anywhere is a skip: a zone over everything
@@ -240,8 +216,8 @@ class AirTravel {
         tap.on('pointerdown', () => this.skip());
         this._cutExtras.push(tap);
 
-        c.setAlpha(0);
-        scene.tweens.add({ targets: [c].concat(this._cutExtras.filter(o => o.type === 'Text')), alpha: 1, duration: 220 });
+        this.picture = cab;   // what is on screen, for whoever measures it
+        Cutscene.show(scene, c, this._cutExtras.filter(o => o.type === 'Text'));
         return c;
     }
 
@@ -250,6 +226,7 @@ class AirTravel {
         this._cutTweens = [];
         (this._cutExtras || []).forEach(o => o.destroy());
         this._cutExtras = [];
+        this.picture = null;
         c.destroy(true);
     }
 
@@ -350,5 +327,7 @@ AirTravel.CLOUD_MARGIN = 40;
 /** The stars in a window, px from the middle of the window and of the band. */
 AirTravel.STARS = [[-4, -9], [2, -5], [-1, 1], [4, -11]];
 AirTravel.SEAT_LINE = 84 / 120;
+// the cabin barely moves: a slow bob, not a train's rumble (px at k = 1)
+AirTravel.SWAY = { px: 2, ms: 1100, ease: 'Sine.easeInOut' };
 
 if (typeof window !== 'undefined') window.AirTravel = AirTravel;

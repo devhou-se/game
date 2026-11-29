@@ -107,6 +107,32 @@ row in `STATIONS` gets the whole station. Top to bottom:
   signs); `trains-stations.test.js` holds `exitDoor`; `tools/browser/regress.js` `train-ride` rides between
   two stations with real keys.
 
+### The riding pictures (`src/Cutscene.js`, issue #435)
+
+The train ride's picture (`TrainTravel.buildCutscene`) and the flight's (`AirTravel.buildCutscene`) are built
+from the same blocks, and the lift's and the wheel's (`ViewRide`) from the first of them:
+
+- `Cutscene.stage(scene)` - the container over the view and its dark surround. It answers `getBounds` with the
+  view: to `UIScale` it is a backdrop exactly the size of the view, drawn 1:1 at any overlay zoom. Without that
+  line its bounds are its children's, which run off the view (a car wider than the screen, the streaks flying
+  past it) and change as they move, and `UIScale` stretches a view-covering overlay back to the view: the train's
+  car was squeezed to the view's width (to 44% on a landscape phone) by a new factor every frame, wherever
+  `UIScale` is active (any window under 1280x960 and every phone). **A new ride picture starts from
+  `Cutscene.stage`.**
+- `Cutscene.cabin(scene, key)` - a stage and the cabin picture (`train-interior-wood`, `-metro`,
+  `plane-interior`: 728x240, art saved at 2x) shown at `2k`, `k` = `Cutscene.cabinScale`: as much as the world
+  is magnified on a phone, never taller than the view. It is centred on whole canvas px (`cabinFrame`), so one
+  art pixel is `4k` whole canvas px.
+- `Cutscene.seat(scene, cab, seatLine, sway)` - the picture, the player seated on `seatLine` (the standing front
+  frame at `1.5k`, legs cropped at the cushion) and the sway: one counter that moves the picture and the rider
+  by the same whole number of px in the same frame (`swayStep`), never a tween on `y`. The train rumbles
+  (`TrainTravel.SWAY`), the plane bobs (`AirTravel.SWAY`).
+- `Cutscene.show(scene, c, extras)` - the fade-in.
+
+`trainTravel.picture` and `airTravel.picture` are what `cabin` returned while the picture is up (`null`
+otherwise). Tests: `tools/tests/cutscenes.test.js`; `tools/browser/regress.js` `phone-landscape-train` and
+`phone-landscape-flight` measure the picture every frame on a landscape phone.
+
 ### Airports and flights (issue #218)
 
 The home city (San Franbourne, see `landmarks-and-towns.md`) is overseas: **the only way between it and Japan is
@@ -150,9 +176,9 @@ by air**. Config `airports` is the registry, written by `tools/generate_airports
   stars stand in every window at night. The colours are the stops `plane-sky.png` was painted from (`AirTravel.SKY`;
   sheet colours, which the picture paints as one flat panel each, #332; a unit test holds them to the picture, which stays registered but is no longer drawn). They are plain shapes, not
   a Graphics: `UIScale` measures what a Graphics draws and would squeeze the picture on a phone. The player is in
-  a window seat. On a phone it
-  is magnified as the train ride is (`TrainTravel.cutsceneScale`, #201). The picture tells `UIScale` it is a
-  backdrop exactly the size of the view (`getBounds`), so the parts that run off the sides are never squeezed in.
+  a window seat. It is built from
+  the same blocks as the train ride's picture, so it is magnified and kept 1:1 the same way (The riding
+  pictures, above).
   You step off in front of the other airport's gate (`arrive`).
 - **Input** is locked as on a train, except that a flight can be skipped: SPACE / ENTER / ESC (A / B on touch)
   or a tap, from `AirTravel.SKIP_AFTER` (0.7 s) after the cabin comes up (`AirTravel.canSkip`) - the press that

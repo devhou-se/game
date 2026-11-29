@@ -194,12 +194,10 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
             assert.ok(alpha(Math.round(cabin.width / 2), Math.round(cabin.height * A.SEAT_LINE)) > 0, 'the seat is solid');
         }
         const src = fs.readFileSync(path.join(GV2, 'src', 'AirTravel.js'), 'utf8');
-        // the train ride's magnification (#201): as big as the world, never taller than the view
-        assert.ok(src.includes('TrainTravel.cutsceneScale(scene.uiScale && scene.uiScale.worldZoom, H, cabin.height * 2);'));
-        const scale = game('TrainTravel.cutsceneScale');
-        for (const [worldZoom, shown] of [[1, 1], [1.5, 1.5], [2, 2], [3, 2]]) assert.strictEqual(scale(worldZoom, 960, 480), shown);
-        // ...and the picture is a view-sized backdrop to UIScale, so its overflow is never squeezed in
-        assert.ok(src.includes('c.getBounds = (out) => (out || new Phaser.Geom.Rectangle()).setTo(0, 0, W, H);'));
+        // shown as the train ride is (#201, #435): Cutscene's cabin, seat and sway, whose stage is a
+        // view-sized backdrop to UIScale so its overflow is never squeezed in (cutscenes.test.js)
+        assert.ok(src.includes("Cutscene.cabin(scene, 'plane-interior')"));
+        assert.ok(src.includes('Cutscene.seat(scene, cab, AirTravel.SEAT_LINE, AirTravel.SWAY)'));
         assert.ok(src.includes("Hints.text(scene, 'SPACE: skip the flight', { tap: true })"), 'the hint is worded for touch');
         assert.strictEqual(game('Hints.word')('SPACE: skip the flight', { tap: true }), 'TAP or A: skip the flight');
         // input: nothing but the skip while flying, and the gate bump is the one way to board

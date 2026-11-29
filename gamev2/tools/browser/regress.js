@@ -43,7 +43,7 @@ if (!process.env.PORT) {
     return;
 }
 
-const { open, ready, hold, frames, until, timer } = require('./browser');
+const { open, ready, hold, frames, until, thaw, timer } = require('./browser');
 
 const SHOTS = process.env.SHOTS || path.join(require('os').tmpdir(), 'gamev2-regress-shots');
 const QUIET = '?notitle=1&nointro=1';
@@ -789,6 +789,107 @@ async function rideSpot(page) {
     });
 }
 
+/**
+ * A train boarded as a player would (issue #435 shares this with the phone's ride): onto a board cell from the
+ * platform with one real step, DOWN on the departures board if there is more than one way to go. Returns
+ * { board, dest } with the board open on `dest`, for the caller to press ENTER.
+ */
+async function trainBoard(page) {
+    const board = await page.evaluate(() => {
+        const { s, rm } = __t, stations = s.config.stations || {};
+        const keys = Object.keys(stations).sort((a, b) => (stations[a].order ?? 99) - (stations[b].order ?? 99));
+        for (const key of keys) {
+            const st = stations[key];
+            __t.place(key, st.arrive[0], st.arrive[1]);
+            for (const [bx, by] of st.board) {
+                for (const [dx, dy] of __t.DIRS) {
+                    const n = { x: bx - dx, y: by - dy };
+                    if (!__t.open(n.x, n.y) || !__t.free(bx, by) || !__t.quiet(n.x, n.y, 1) || !__t.quiet(bx, by, 1)) continue;
+                    __t.place(key, n.x, n.y);
+                    return { from: key, cell: { x: bx, y: by }, n, dx, dy, stations: keys.length, name: __t.roomName(key), hud: __t.hud() };
+                }
+            }
+        }
+        return null;
+    });
+    need(board, 'no station has a board cell that can be stepped onto from the platform');
+    need(board.hud.room.includes(board.name), { hud: board.hud.room, station: board.name });
+    await step(page, board.dx, board.dy);
+    need(await until(page, '__t.s.stationPicker.isVisible()', 1500), { boardDidNotOpen: await page.evaluate('__t.pos()'), board });
+    const b0 = await page.evaluate('({ rows: __t.s.stationPicker.rows, selected: __t.s.stationPicker.selected })');
+    const choices = b0.rows.filter(r => !r.here);
+    need(choices.length === board.stations - 1 && !b0.rows[b0.selected].here, { board: b0, stations: board.stations });
+    // move down the board with a real key, then board whatever is selected
+    if (choices.length > 1) {
+        need(await press(page, 'ArrowDown', `__t.s.stationPicker.selected !== ${b0.selected}`), 'DOWN did not move the departures board');
+    }
+    const dest = await page.evaluate('(p => p.rows[p.selected])(__t.s.stationPicker)');
+    need(dest && !dest.here && dest.key !== board.from, { dest });
+    return { board, dest };
+}
+
+/** The end of a ride: off by the door boarded by on the destination platform, nothing of the ride left, input unlocked. */
+async function trainArrived(page, board, dest) {
+    need(await until(page, '!__t.s.trainTravel.riding && !__t.rm.isTransitioning', 12000), { rideNeverEnded: await page.evaluate('({ pos: __t.pos(), riding: __t.s.trainTravel.riding })') });
+    const st = await page.evaluate(([key, from, x]) => {
+        const { s, rm } = __t, to = s.config.stations[key], p = s.player;
+        return { pos: __t.pos(), hud: __t.hud(), row: to.trainCell[1], door: TrainTravel.exitDoor(s.config.stations[from], to, x), overlays: __t.overlays(), screen: __t.onScreen(),
+            free: __t.free(p.gridX, p.gridY), name: __t.roomName(key), cutscene: (s.trainTravel._cutTweens || []).length, picture: !!s.trainTravel.picture,
+            curtain: s.children.list.filter(o => o.depth >= 2999 && o.depth <= 3000 && o.visible && o.alpha > 0).length,
+            train: !!(s.trainTravel.sprite && s.trainTravel.sprite.visible), lastRide: s.trainTravel.lastRide, way: __t.wayOut() };
+    }, [dest.key, board.from, board.cell.x]);
+    // off by the door he boarded by: that door's column at the destination (stations differ in size, #206)
+    const doors = await page.evaluate(([a, b]) => [a, b].map(k => __t.s.config.stations[k].board.map(c => c[0])), [board.from, dest.key]);
+    need(st.door === doors[1][doors[0].indexOf(board.cell.x)], { exitDoor: st.door, doors, boarded: board.cell.x });
+    need(st.pos.room === dest.key && st.pos.y === st.row && st.pos.x === st.door && st.free, { notOnTheDestinationPlatform: st.pos, dest: dest.key, row: st.row, door: st.door });
+    need(st.overlays.length === 0 && st.cutscene === 0 && st.curtain === 0 && st.train && !st.picture, { cutsceneLeftBehind: st });
+    need(st.screen.visible && st.screen.inView, { player: st.screen });
+    need(st.hud.room.includes(st.name), { hud: st.hud.room, expected: st.name });
+    need(st.lastRide && st.lastRide.from === board.from && st.lastRide.to === dest.key, { lastRide: st.lastRide });
+    // input is unlocked: one real step
+    need(st.way, { nowhereToStepAt: st.pos });
+    await step(page, st.way.dx, st.way.dy);
+    const moved = await page.evaluate('__t.pos()');
+    need(moved.x === st.pos.x + st.way.dx && moved.y === st.pos.y + st.way.dy && moved.room === dest.key, { inputStillLocked: moved, from: st.pos, way: st.way });
+}
+
+/**
+ * Records, every frame from now on, how the riding picture of `owner` (the scene's 'trainTravel' or 'airTravel')
+ * is drawn while it is all there (issue #435): its container's scale and place on the canvas through the overlay
+ * camera, its k and the picture's scale, and how far the sway has moved the picture and the rider. Hooked before
+ * boarding: a train's picture is up for under two seconds. cutsceneSamples() reads them and unhooks.
+ */
+function sampleCutscene(page, owner) {
+    return page.evaluate((owner) => {
+        const s = __t.s, out = [];
+        const fn = () => {
+            const p = s[owner].picture, ui = s.uiScale;
+            if (!p || p.c.alpha !== 1) return;
+            out.push({ sx: p.c.scaleX * ui.zoom, sy: p.c.scaleY * ui.zoom, x: ui.offsetX + p.c.x * ui.zoom, y: ui.offsetY + p.c.y * ui.zoom,
+                k: p.k, scale: p.picture.scaleX, swayPicture: p.picture.y - p.top, swayRider: p.rider.y - p.seatY });
+        };
+        s.events.on('render', fn);
+        window.__cutscene = { out, off: () => s.events.off('render', fn) };
+        return true;
+    }, owner);
+}
+
+function cutsceneSamples(page) {
+    return page.evaluate(() => { const c = window.__cutscene; c.off(); window.__cutscene = null; return c.out; });
+}
+
+/** The picture was drawn 1:1 and steady in every sample, at the phone's k, swaying the picture and the rider together by whole px. */
+function steadyCutscene(samples, sway) {
+    need(samples.length >= 10, { tooFewFrames: samples.length });
+    const most = Math.round(sway.px * samples[0].k), near = (a, b, e) => Math.abs(a - b) <= e;
+    for (const m of samples) {
+        need(near(m.sx, 1, 1e-6) && near(m.sy, 1, 1e-6) && near(m.x, 0, 0.01) && near(m.y, 0, 0.01), { squeezedOrMoved: m });
+        need(m.k === 2 && m.scale === 2 * m.k, { notAt2k: m });
+        need(m.swayPicture === m.swayRider && Number.isInteger(m.swayPicture) && m.swayPicture >= 0 && m.swayPicture <= most, { sway: m, most });
+    }
+    return new Set(samples.map(m => m.swayPicture)).size;
+}
+
 /** What the ride has on screen right now, in CSS px of the browser window (null when no picture is up). */
 function liftPicture(page) {
     return page.evaluate(() => {
@@ -1478,63 +1579,14 @@ async function desktop(shared) {
 
         // 8 ---------------------------------------------------------------- the train
         await cleanly('train-ride', async () => {
-            const board = await page.evaluate(() => {
-                const { s, rm } = __t, stations = s.config.stations || {};
-                const keys = Object.keys(stations).sort((a, b) => (stations[a].order ?? 99) - (stations[b].order ?? 99));
-                for (const key of keys) {
-                    const st = stations[key];
-                    __t.place(key, st.arrive[0], st.arrive[1]);
-                    for (const [bx, by] of st.board) {
-                        for (const [dx, dy] of __t.DIRS) {
-                            const n = { x: bx - dx, y: by - dy };
-                            if (!__t.open(n.x, n.y) || !__t.free(bx, by) || !__t.quiet(n.x, n.y, 1) || !__t.quiet(bx, by, 1)) continue;
-                            __t.place(key, n.x, n.y);
-                            return { from: key, cell: { x: bx, y: by }, n, dx, dy, stations: keys.length, name: __t.roomName(key), hud: __t.hud() };
-                        }
-                    }
-                }
-                return null;
-            });
-            need(board, 'no station has a board cell that can be stepped onto from the platform');
-            need(board.hud.room.includes(board.name), { hud: board.hud.room, station: board.name });
-            await step(page, board.dx, board.dy);
-            need(await until(page, '__t.s.stationPicker.isVisible()', 1500), { boardDidNotOpen: await page.evaluate('__t.pos()'), board });
-            const b0 = await page.evaluate('({ rows: __t.s.stationPicker.rows, selected: __t.s.stationPicker.selected })');
-            const choices = b0.rows.filter(r => !r.here);
-            need(choices.length === board.stations - 1 && !b0.rows[b0.selected].here, { board: b0, stations: board.stations });
-            // move down the board with a real key, then board whatever is selected
-            if (choices.length > 1) {
-                need(await press(page, 'ArrowDown', `__t.s.stationPicker.selected !== ${b0.selected}`), 'DOWN did not move the departures board');
-            }
-            const dest = await page.evaluate('(p => p.rows[p.selected])(__t.s.stationPicker)');
-            need(dest && !dest.here && dest.key !== board.from, { dest });
+            const { board, dest } = await trainBoard(page);
             await page.screenshot({ path: path.join(SHOTS, 'regress_departures.png') });
             need(await press(page, 'Enter', '__t.s.trainTravel.riding'), 'ENTER did not start the ride');
             const locked = await page.evaluate('({ picker: __t.s.stationPicker.isVisible(), transitioning: __t.rm.isTransitioning })');
             need(!locked.picker && locked.transitioning, { duringRide: locked });
             // a key pressed mid-ride does nothing
             await hold(page, 'ArrowDown', 'false', 200);
-            need(await until(page, '!__t.s.trainTravel.riding && !__t.rm.isTransitioning', 12000), { rideNeverEnded: await page.evaluate('({ pos: __t.pos(), riding: __t.s.trainTravel.riding })') });
-            const st = await page.evaluate(([key, from, x]) => {
-                const { s, rm } = __t, to = s.config.stations[key], p = s.player;
-                return { pos: __t.pos(), hud: __t.hud(), row: to.trainCell[1], door: TrainTravel.exitDoor(s.config.stations[from], to, x), overlays: __t.overlays(), screen: __t.onScreen(),
-                    free: __t.free(p.gridX, p.gridY), name: __t.roomName(key), cutscene: (s.trainTravel._cutTweens || []).length,
-                    curtain: s.children.list.filter(o => o.depth >= 2999 && o.depth <= 3000 && o.visible && o.alpha > 0).length,
-                    train: !!(s.trainTravel.sprite && s.trainTravel.sprite.visible), lastRide: s.trainTravel.lastRide, way: __t.wayOut() };
-            }, [dest.key, board.from, board.cell.x]);
-            // off by the door he boarded by: that door's column at the destination (stations differ in size, #206)
-            const doors = await page.evaluate(([a, b]) => [a, b].map(k => __t.s.config.stations[k].board.map(c => c[0])), [board.from, dest.key]);
-            need(st.door === doors[1][doors[0].indexOf(board.cell.x)], { exitDoor: st.door, doors, boarded: board.cell.x });
-            need(st.pos.room === dest.key && st.pos.y === st.row && st.pos.x === st.door && st.free, { notOnTheDestinationPlatform: st.pos, dest: dest.key, row: st.row, door: st.door });
-            need(st.overlays.length === 0 && st.cutscene === 0 && st.curtain === 0 && st.train, { cutsceneLeftBehind: st });
-            need(st.screen.visible && st.screen.inView, { player: st.screen });
-            need(st.hud.room.includes(st.name), { hud: st.hud.room, expected: st.name });
-            need(st.lastRide && st.lastRide.from === board.from && st.lastRide.to === dest.key, { lastRide: st.lastRide });
-            // input is unlocked: one real step
-            need(st.way, { nowhereToStepAt: st.pos });
-            await step(page, st.way.dx, st.way.dy);
-            const moved = await page.evaluate('__t.pos()');
-            need(moved.x === st.pos.x + st.way.dx && moved.y === st.pos.y + st.way.dy && moved.room === dest.key, { inputStillLocked: moved, from: st.pos, way: st.way });
+            await trainArrived(page, board, dest);
         });
 
         // 8b --------------------------------------------------------------- a streetcar (issue #245)
@@ -2500,6 +2552,61 @@ async function phones() {
             // the hint: a touch hint, big enough, on the screen, under the picture and clear of the controls
             need(pic.isHint && !/SPACE/.test(pic.hintText) && pic.hintPx >= pic.floor[0], { hint: pic.hintText, px: pic.hintPx, floor: pic.floor[0] });
             need(within(pic.hint, win) && pic.hint.y0 >= pic.frame.y1 - 0.5 && pic.controls.length >= 2 && pic.controls.every(c => apart(pic.hint, c)), { hintBox: pic.hint, frame: pic.frame, controls: pic.controls });
+            need(errors.length === 0, { errors });
+        });
+
+        // the train's picture on the phone (issue #435): drawn 1:1 at 2k, never squeezed to the view, rumbling by whole px
+        await cleanly('phone-landscape-train', async () => {
+            const { board, dest } = await trainBoard(page);
+            await sampleCutscene(page, 'trainTravel');
+            need(await press(page, 'Enter', '__t.s.trainTravel.riding'), 'ENTER did not start the ride');
+            need(await until(page, '__t.s.trainTravel.picture && __t.s.trainTravel.picture.c.alpha === 1', 6000, { freeze: true }), 'the riding picture never came up');
+            await page.screenshot({ path: path.join(SHOTS, 'regress_phone_train.png') });
+            await thaw(page);
+            await trainArrived(page, board, dest);
+            const samples = await cutsceneSamples(page);
+            const sway = await page.evaluate('TrainTravel.SWAY');
+            need(steadyCutscene(samples, sway) >= 2, { theCarNeverRumbled: samples.slice(0, 20) });
+            need(errors.length === 0, { errors });
+        });
+
+        // the plane's cabin on the phone (issue #435): the same blocks, so the same rules; then a real tap skips it
+        await cleanly('phone-landscape-flight', async () => {
+            const gate = await page.evaluate(() => {
+                const { s, rm } = __t, all = AirTravel.registry(s.config);
+                for (const key of Object.keys(all).sort()) {
+                    const [ax, ay] = all[key].arrive;
+                    __t.place(key, ax, ay);
+                    for (const [dx, dy] of __t.DIRS) {
+                        if (rm.interactionAt(ax + dx, ay + dy, 'flights')) return { from: key, to: AirTravel.destinations(s.config, key)[0], dx, dy, arrive: all };
+                    }
+                }
+                return null;
+            });
+            need(gate && gate.to, 'no airport has its gate beside the cell you arrive on');
+            await step(page, gate.dx, gate.dy);
+            need(await until(page, '__t.s.stationPicker.isVisible() && __t.s.stationPicker.flights', 1500), { gateDidNotOpen: await page.evaluate('__t.pos()'), gate });
+            const dest = await page.evaluate('(p => p.rows[p.selected])(__t.s.stationPicker)');
+            need(dest && dest.key === gate.to, { dest, gate });
+            await sampleCutscene(page, 'airTravel');
+            need(await press(page, 'Enter', '__t.s.airTravel.flying'), 'ENTER did not take off');
+            need(await until(page, '__t.s.airTravel.picture && __t.s.airTravel.picture.c.alpha === 1', 6000, { freeze: true }), 'the cabin never came up');
+            await page.screenshot({ path: path.join(SHOTS, 'regress_phone_flight.png') });
+            await thaw(page);
+            need(await until(page, 'AirTravel.canSkip(__t.s.time.now - __t.s.airTravel._started) && window.__cutscene.out.length >= 10', 6000), 'the flight could not be skipped');
+            const box = await page.evaluate(() => { const r = window.game.canvas.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+            await page.touchscreen.tap(box.x, box.y);
+            need(await until(page, '!__t.s.airTravel.flying && !__t.rm.isTransitioning', 6000), { flightNeverEnded: await page.evaluate('({ pos: __t.pos(), flying: __t.s.airTravel.flying })') });
+            const samples = await cutsceneSamples(page);
+            steadyCutscene(samples, await page.evaluate('AirTravel.SWAY'));
+            const st = await page.evaluate(() => {
+                const { s } = __t, a = s.airTravel;
+                return { pos: __t.pos(), skipped: a.skipped, picture: !!a.picture, overlays: __t.overlays(), cutscene: (a._cutTweens || []).length + (a._cutExtras || []).length,
+                    curtain: s.children.list.filter(o => o.depth >= 2999 && o.depth <= 3005 && o.visible).length };
+            });
+            const arrive = gate.arrive[gate.to].arrive;
+            need(st.skipped && st.pos.room === gate.to && st.pos.x === arrive[0] && st.pos.y === arrive[1], { notAtTheOtherGate: st, arrive });
+            need(!st.picture && st.cutscene === 0 && st.curtain === 0 && st.overlays.length === 0, { flightLeftBehind: st });
             need(errors.length === 0, { errors });
         });
     });
