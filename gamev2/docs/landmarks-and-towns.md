@@ -1612,18 +1612,7 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
   cell the other floor's lift doors lead to, `lift_exit`). The shift moves to the office computer (#454).
   Both are rules in `Interactions.js`, group `career`; the directory is still a `flavour`
   line and says three teams are hiring. Every lobby has the job, and one built later has it without an edit.
-- **An office floor in every tower** (issues #463, #464): `Office<Town>_<x>_<y>` above `Lobby<Town>_<x>_<y>`
-  ("Office · Osaka", "Office · Fukuoka 2"), marked `office: {host, lobby, floor: 2}`, built with its lobby by
-  every `--lobbies` run (and pruned with it: a tower that is skipped or gone loses both rooms and both maps).
-  It has no town door and no world cell: the lift is the only way to it. Its lift is the same shaft as the
-  lobby's left one (`OFFICE['lift'] == LOBBY['up']`, the same cells in both rooms), and both doors of either
-  lead to one cell of the other room, `lift_exit`: (7,4), beside the doors rather than in front of them,
-  because a room change does not let go of a held key (the Devhouses' held-key rule) and in front of the
-  doors a held Up would ride straight back. Its back wall is inside its outline (`view=True`), so on a
-  landscape phone both rooms (8 rows each) are followed by the camera and the lifts come on screen.
-  `OFFICE` and `build_office(name, host, front, lift)` are
-  in the same generator. **A receptionist** (issue
-  #468, `RECEPTIONIST` in the generator) stands behind the middle of the desk, on the floor row above it, so
+- **A receptionist** (issue #468, `RECEPTIONIST` in the generator) stands behind the middle of the desk, on the floor row above it, so
   the desk is still walked up to from the row below: a staff NPC (`staff: true`, `stationary: true`, #492,
   see `maps-and-rooms.md`) in Sam's sprite with a two-line greeting, never counted as the cast. Talking to
   them is only the greeting; the job is the desk's.

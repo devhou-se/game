@@ -267,22 +267,6 @@ OFFICE = dict(wall='ppppppppppp',
                      '...........',
                      '.DD.D.D.DD.',
                      '.cc.c.c.cc.'],
-              lift=4)
-OFFICE_FURNITURE = {'D': ('office-desk-computer_0_0', 1), 'c': ('office-chair_0_0', 1), 'P': ('lobby-plant_0_0', 1)}
-OFFICE_WALL = {'p': ('lobby-wall_0_0', 1)}
-
-# An office floor up a tower (issue #463), reached by its lift only: the lobby's size and kit, read the same way:
-#   wall:  p panelling (the lift is put on it at the column build_office is given)
-#   floor: . free   D a desk with its computer   c an office chair (a seat, src/utils/Seats.js) in front of the
-#          desk above it, facing it   P a palm
-# Every desk has its chair on the row below, and every chair a free cell beside or below it to get on from.
-OFFICE = dict(wall='ppppppppppp',
-              floor=['P.........P',
-                     '.DDD...DDD.',
-                     '.ccc...ccc.',
-                     '...........',
-                     '.DD.D.D.DD.',
-                     '.cc.c.c.cc.'],
               lift=1)
 OFFICE_FURNITURE = {'D': ('office-desk-computer_0_0', 1), 'c': ('office-chair_0_0', 1), 'P': ('lobby-plant_0_0', 1)}
 OFFICE_WALL = {'p': ('lobby-wall_0_0', 1)}
