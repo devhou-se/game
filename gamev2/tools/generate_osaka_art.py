@@ -7,7 +7,10 @@ townhouses, the same kit on two greys either side of the canal. These are the
 pieces its three areas are rebuilt from, drawn the way generate_sapporo_art.py
 draws Sapporo's: shaded pixel art in the GuttyKreum palette, at half size (one
 drawn pixel = one pixel of a 32px tile) and pixel-doubled, lit from the left,
-with a 1px ink outline. Osaka is loud, warm and edible, and it is mid November:
+with a 1px ink outline. The Dotonbori pieces, the fugu and the gacha machines
+are in the house look (issue #426, part of #296; docs/generators-and-checks.md):
+the sheets' colours only, light from the upper left, roofs seen from above under
+the mascots, dark glass, neon as tubes on dark boards, gold for lamps only. Osaka is loud, warm and edible, and it is mid November:
 no snow. Every name and mascot on a sign is invented; there is no real brand
 artwork (no running man, no crab logo, no drummer doll, no lucky imp, no
 scowling chef).
@@ -31,18 +34,19 @@ Dotonbori (the canal)
                                      through the sign, tail out of the roof
   osaka-okonomiyaki-front_0_0   3x4  charred boards and copper under a giant
                                      pancake on an iron plate and two turners
-  osaka-sign-tower-a_0_0        3x7  a tenant building: a lit floor per bar,
-  osaka-sign-tower-b_0_0        4x6  blade signs down both edges, a roof sign
+  osaka-sign-tower-a_0_0        3x7  a tenant building: a fascia and a band of
+  osaka-sign-tower-b_0_0        4x6  glass per bar, light boxes down both
+                                     edges, a neon board on the roof
   osaka-boat-pier_0_0           3x3  the river cruise's booth and gangway gate
   osaka-boat-landing_0_0        3x2  (ground) the gangway and a floating stage
   osaka-river-boat_0_0          4x2  the sightseeing boat, moored
-  osaka-neon-lanterns_0_0       1x3  a pole of small neon signs; the key holds
+  osaka-neon-lanterns_0_0       1x3  a pole of small light boxes; the key holds
                                      `-lanterns`, so DayNight gives it a halo
   osaka-canal-rail_0_0          1x1  the canal's low railing, a span, and
   osaka-canal-rail-post_0_0     1x1  its lamp post; a string of bulbs on both
   osaka-quay-wall_0_0           1x1  (ground) the stone embankment for the
   osaka-quay-wall-drain_0_0     1x1  first water row; one with an outfall
-  osaka-queue-rope_0_0          1x1  brass posts and a red rope, tiling
+  osaka-queue-rope_0_0          1x1  gold posts and a red rope, tiling
   osaka-menu-board_0_0          1x1  an A-frame menu board
   osaka-boardwalk-autotile_*         the canal promenade: dark ironwood planks
                                      running east-west, a steel edge with studs
@@ -395,173 +399,511 @@ def person(d, x, y, shirt, hair=INK, cap=None):
 P_TEAL = (TEAL_HI, TEAL, TEAL_LO, TEAL_DK)
 
 
+# ---- the house look (#296): Dotonbori -------------------------------------------------
+# The Dotonbori pieces in the GuttyKreum house look
+# (docs/generators-and-checks.md, "House look: GuttyKreum"): the sheets' colours only, rectangles,
+# points and pixels, light from the upper left. Roofs are seen from above under the mascots,
+# windows are dark glass, neon is a tube on a dark board, and gold is for lamps only: the night
+# colour comes from each sprite's glow spots (`lit` in PIECES), not from yellow pixels. These
+# helpers are this section's own; the old ones above still draw the Shinsekai and station pieces.
+import house_look as hl                                                                     # noqa: E402
+from generate_hokkaido import seg                                                           # noqa: E402
+from generate_sendai_art import pane, oval, modelled, roof_tile                                       # noqa: E402
+from generate_hokuriku_art import kawara                                                    # noqa: E402
+from generate_kanazawa_art import lantern_h, noren_h, lattice_doors, bottles               # noqa: E402
+
+DT_INK = hl.INK
+DT_WHITE, DT_CREAM, DT_CREAM_LO, DT_CREAM_DK = (rgb(c) for c in 'fafcfd e4cecc be9e8c 8e7366'.split())
+DT_RED_DK, DT_RED_LO, DT_RED, DT_RED_HI, DT_ROSE = (rgb(c) for c in '5b283b 8a3a22 aa4d31 d16b56 e78d7b'.split())
+DT_RUST, DT_ORANGE, DT_ORANGE_HI = rgb('904a37'), rgb('ce6a42'), rgb('f6a583')
+DT_GOLD_DK, DT_GOLD_LO, DT_LAMP, DT_LAMP_HI = (rgb(c) for c in '86624f a7843b c6a663 f3d890'.split())
+DT_GREEN_DK, DT_GREEN_LO, DT_GREEN, DT_GREEN_HI, DT_MINT = (rgb(c) for c in '2e4040 395050 506b6b 6c8e7f 93c297'.split())
+DT_NAVY, DT_INDIGO, DT_BLUE, DT_BLUE_HI, DT_SKY, DT_FOAM = (rgb(c) for c in '172459 314b8e 425faa 5a86de 7db9fa bbe9ff'.split())
+DT_PLUM, DT_VIOLET_DK, DT_VIOLET, DT_VIOLET_HI = (rgb(c) for c in '2a233b 3c396d 444679 8f72b6'.split())
+DT_PINK_DK, DT_PINK_LO, DT_PINK, DT_BLUSH = (rgb(c) for c in '83374f bb6479 ff9b92 ffe2e0'.split())
+DT_IRON, DT_STEEL_DK, DT_STEEL_LO, DT_STEEL, DT_STEEL_HI, DT_STEEL_TOP = (
+    rgb(c) for c in '2a2636 47485d 575f79 848295 a4b0b5 dae2e4'.split())
+DT_EAVE = rgb('191c2a')                  # a sign's dark face, a dark interior, a figure behind glass
+DT_GLASS, DT_GLARE = rgb('2c2d51'), rgb('4b6396')
+DT_WOOD_DK, DT_WOOD_LO, DT_WOOD, DT_WOOD_MID, DT_WOOD_HI, DT_WOOD_TOP = (
+    rgb(c) for c in '3f210f 5a3827 71412a 86624f aa775f bb8971'.split())
+DT_SKIN, DT_SKIN_LO = DT_ORANGE_HI, DT_ORANGE
+# a neon tube is (tube, halo): a ramp's light tone inside its own dark tone. Gold is never a tube.
+DT_TUBE = dict(pink=(DT_PINK, DT_PINK_DK), blue=(DT_SKY, DT_INDIGO), green=(DT_MINT, DT_GREEN_LO),
+               orange=(DT_ORANGE_HI, DT_RUST), red=(DT_ROSE, DT_RED_LO))
+# mascot materials for dt_part: (base, hi, lo, dk), lit from the upper left
+DT_M_RED = (DT_RED, DT_RED_HI, DT_RED_LO, DT_RED_DK)
+DT_M_REDHI = (DT_RED_HI, DT_ROSE, DT_RED, DT_RED_LO)
+DT_M_PINK = (DT_PINK, DT_BLUSH, DT_PINK_LO, DT_PINK_DK)
+DT_M_BLUE = (DT_BLUE, DT_BLUE_HI, DT_INDIGO, DT_NAVY)
+DT_M_GOLD = (DT_LAMP, DT_LAMP_HI, DT_GOLD_LO, DT_GOLD_DK)
+DT_M_CREAM = (DT_CREAM, DT_WHITE, DT_CREAM_LO, DT_CREAM_DK)
+DT_M_STEEL = (DT_STEEL_HI, DT_STEEL_TOP, DT_STEEL, DT_STEEL_LO)
+DT_M_SKIN = (DT_ORANGE_HI, DT_BLUSH, DT_ORANGE, DT_RUST)
+DT_M_ORANGE = (DT_ORANGE, DT_ORANGE_HI, DT_RUST, DT_RED_LO)
+DT_M_WOOD = (DT_WOOD_MID, DT_WOOD_HI, DT_WOOD, DT_WOOD_LO)
+DT_M_IRON = (DT_STEEL_DK, DT_STEEL_LO, DT_IRON, DT_EAVE)
+DT_M_GREEN = (DT_GREEN, DT_GREEN_HI, DT_GREEN_LO, DT_GREEN_DK)
+
+
+def dt_part(im, mat, draw):
+    """A mascot's part: drawn in one colour on a scratch canvas by draw(d, colour), lit from
+    the upper left (generate_sendai_art.modelled) and stamped over what is there. Returns it."""
+    base = mat[0]
+    s = hl.canvas(*im.size)
+    draw(ImageDraw.Draw(s), base)
+    box = s.getbbox()
+    if box:
+        modelled(s, (box[0], box[1], box[2] - 1, box[3] - 1), *mat)
+        hl.stamp(im, s, 0, 0)
+    return s
+
+
+def dt_shadow(im, layer, dx, dy, box, colour):
+    """`layer`'s cast shadow, (dx, dy) down and right of it, on the box (a roof) only."""
+    x0, y0, x1, y1 = box
+    a, px = layer.load(), im.load()
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if 0 <= x - dx < layer.width and 0 <= y - dy < layer.height and a[x - dx, y - dy][3]:
+                px[x, y] = colour
+
+
+def dt_limb(d, pts, w0, w1, c):
+    """A limb along a polyline of integer points: a square brush stepped by seg (Bresenham),
+    tapering from w0 to w1 pixels."""
+    n = sum(max(abs(b[0] - a[0]), abs(b[1] - a[1])) for a, b in zip(pts, pts[1:])) or 1
+    k = [0]
+
+    def put(x, y):
+        w = max(1, w0 + (w1 - w0) * min(k[0], n) // n)
+        k[0] += 1
+        d.rectangle([x - (w - 1) // 2, y - (w - 1) // 2, x + w // 2, y + w // 2], fill=c)
+    for a, b in zip(pts, pts[1:]):
+        seg(put, a[0], a[1], b[0], b[1])
+
+
+def dt_line(d, a, b, c):
+    """A 1px stroke from a to b (seg, not ImageDraw.line)."""
+    seg(lambda x, y: d.point((x, y), fill=c), a[0], a[1], b[0], b[1])
+
+
+def dt_steam(d, x, y, n=3, s=0):
+    """Steam: opaque stepped puffs rising from (x, y), lit above, their foot in shade."""
+    for k in range(n):
+        xx, yy, r = x + (0, 2, -1, 3, 1)[(k + s) % 5], y - k * 5, 2 - (k == n - 1)
+        d.rectangle([xx - r, yy - r + 1, xx + r, yy + r], fill=DT_STEEL_TOP)
+        d.rectangle([xx - r + 1, yy - r, xx + r - 1, yy + r], fill=DT_STEEL_TOP)
+        d.rectangle([xx - r + 1, yy + r, xx + r, yy + r], fill=DT_STEEL_HI)
+
+
+def dt_tiles(d, x0, y0, x1, y1, base, hi, joint, w=8, h=4):
+    """Glazed tile in courses: a lit top row to each, a joint under it, every other course shifted."""
+    for y in range(y0, y1 + 1):
+        r = (y - y0) % h
+        for x in range(x0, x1 + 1):
+            d.point((x, y), fill=joint if r == h - 1 or (x - x0 + (w // 2 if (y - y0) // h % 2 else 0)) % w == w - 1
+                    else (hi if r == 0 else base))
+
+
+def dt_boards(d, x0, y0, x1, y1, hi, base, lo, w=6, seed=0):
+    """Upright boards: a lit edge and a dark joint to each, the grain a few darker pixels."""
+    for x in range(x0, x1 + 1):
+        k = (x - x0) % w
+        for y in range(y0, y1 + 1):
+            c = lo if k == w - 1 else (hi if k == 0 else base)
+            if k not in (0, w - 1) and h3(x // w, y // 3, 6 + seed) % 9 == 0:
+                c = lo
+            d.point((x, y), fill=c)
+
+
+def dt_sheet(d, x0, y0, x1, y1, base, hi, lo, dk, cap=(DT_STEEL_TOP, DT_STEEL_HI, DT_STEEL_LO)):
+    """A ribbed sheet roof seen from above: a ridge cap, a lit rib every 6, two dark rows at the eave."""
+    d.rectangle([x0, y0, x1, y1], fill=base)
+    for x in range(x0, x1 + 1, 6):
+        d.rectangle([x, y0 + 3, x, y1], fill=lo)
+        d.rectangle([x + 1, y0 + 3, min(x + 1, x1), y1 - 3], fill=hi)
+    d.rectangle([x0, y0, x1, y0 + 2], fill=cap[1]); d.rectangle([x0, y0, x1, y0], fill=cap[0])
+    d.rectangle([x0, y0 + 2, x1, y0 + 2], fill=cap[2])
+    d.rectangle([x0, y1 - 2, x1, y1 - 1], fill=lo); d.rectangle([x0, y1, x1, y1], fill=dk)
+
+
+def dt_roof(d, x0, y0, x1, y1):
+    """A flat roof seen from above: a steel coping lit at the top and left, a grey deck in panels."""
+    d.rectangle([x0, y0, x1, y1], fill=DT_STEEL_LO)
+    for y in range(y0 + 2, y1 - 1):
+        for x in range(x0 + 2, x1 - 1):
+            if (x - x0) % 12 == 7 or (y - y0 + (x - x0) // 12 * 4) % 9 == 5:
+                d.point((x, y), fill=DT_STEEL_DK)
+    d.rectangle([x0, y0, x1, y0], fill=DT_STEEL_TOP); d.rectangle([x0, y0 + 1, x1, y0 + 1], fill=DT_STEEL_HI)
+    d.rectangle([x0, y0, x0, y1], fill=DT_STEEL_TOP); d.rectangle([x0 + 1, y0 + 1, x0 + 1, y1], fill=DT_STEEL_HI)
+    d.rectangle([x1 - 1, y0 + 1, x1, y1], fill=DT_STEEL); d.rectangle([x0 + 2, y0 + 2, x1 - 2, y0 + 2], fill=DT_STEEL)
+    d.rectangle([x0, y1 - 1, x1, y1 - 1], fill=DT_STEEL_HI); d.rectangle([x0, y1, x1, y1], fill=DT_STEEL)
+
+
+def dt_awning(d, x0, y0, x1, y1, a, b, w=6, shade=None):
+    """An awning seen from above: stripes (hi, base, lo) running down its slope, lit at the top,
+    shaded toward the eave, a scalloped valance of three rows, and its shade on the wall below."""
+    for x in range(x0, x1 + 1):
+        hi, base, lo = a if ((x - x0) // w) % 2 == 0 else b
+        d.rectangle([x, y0, x, y1 - 3], fill=base)
+        d.point((x, y0), fill=hi)
+        low = (y1 - 3 - y0) // 3
+        d.rectangle([x, y1 - 2 - low, x, y1 - 3], fill=lo)
+        if (x + y1 - 3 - low) % 2:
+            d.point((x, y1 - 3 - low), fill=lo)
+        d.rectangle([x, y1 - 2, x, y1 - (1 if (x - x0) % w in (0, w - 1) else 0)], fill=base)
+        d.point((x, y1 - 2), fill=hi)
+    if shade:
+        d.rectangle([x0 + 1, y1 + 1, x1 - 1, y1 + 1], fill=shade)
+
+
+def dt_housing(d, x0, y0, x1, y1, shadow=DT_INK, lip=DT_STEEL_TOP):
+    """A sign's steel housing: the lip lightest, the left lit, the right and foot darkest, the
+    corner pixels left to the outline, and the lip's row of shadow on the face."""
+    d.rectangle([x0 + 1, y0, x1 - 1, y1], fill=DT_STEEL); d.rectangle([x0, y0 + 1, x1, y1 - 1], fill=DT_STEEL)
+    d.rectangle([x0 + 1, y0, x1 - 1, y0], fill=lip); d.rectangle([x0, y0 + 1, x0, y1 - 1], fill=DT_STEEL_HI)
+    d.rectangle([x1, y0 + 1, x1, y1 - 1], fill=DT_STEEL_LO); d.rectangle([x0 + 1, y1, x1 - 1, y1], fill=DT_STEEL_LO)
+    d.rectangle([x0 + 1, y0 + 1, x1 - 1, y0 + 1], fill=shadow)
+
+
+def dt_board(im, d, x0, y0, x1, y1, face=(DT_EAVE, DT_IRON)):
+    """A neon board: the steel housing round a dark face in scanlines."""
+    dt_housing(d, x0, y0, x1, y1)
+    hl.scanlines(im, (x0 + 1, y0 + 2, x1 - 1, y1 - 1), *face)
+
+
+def dt_painted(im, d, x0, y0, x1, y1, a, b, shadow):
+    """A painted board: the steel housing round a face in scanlines of a and b."""
+    dt_housing(d, x0, y0, x1, y1, shadow)
+    hl.scanlines(im, (x0 + 1, y0 + 2, x1 - 1, y1 - 1), a, b)
+
+
+def dt_neon(d, fn, tube):
+    """A neon tube: fn(dx, dy, colour) drawn as its dark halo a pixel out each way, then the tube."""
+    col, dark = tube
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        fn(dx, dy, dark)
+    fn(0, 0, col)
+
+
+def dt_spaced(im, x, y, s, colour, shadow, pitch):
+    """A name board's lettering: one PixelMplus12 glyph a cell on a wide pitch, stamped at x and
+    x + 1 for a 2px stroke, its shadow under it (Sapporo's spaced)."""
+    for i, ch in enumerate(s):
+        w, _ = hl.text_size(ch)
+        gx = x + i * pitch + (12 - w) // 2
+        if shadow:
+            hl.text(im, gx + 2, y + 1, ch, shadow)
+        hl.text(im, gx + 1, y, ch, colour)
+        hl.text(im, gx, y, ch, colour)
+
+
+def dt_ctext(im, cx, y, s, colour, shadow=None):
+    """hl.text centred on cx."""
+    w, _ = hl.text_size(s)
+    return hl.text(im, cx - w // 2, y, s, colour, shadow=shadow)
+
+
+def dt_bulbs(d, x0, y0, x1, y1, step=6):
+    """Bulbs round a board's rim, the two golds by turns."""
+    k = 0
+    for x in range(x0 + 2, x1 - 1, step):
+        d.point((x, y0), fill=(DT_LAMP, DT_LAMP_HI)[k % 2]); d.point((x, y1), fill=(DT_LAMP_HI, DT_LAMP)[k % 2])
+        k += 1
+    for y in range(y0 + 2 + step, y1 - 1, step):
+        d.point((x0, y), fill=(DT_LAMP, DT_LAMP_HI)[k % 2]); d.point((x1, y), fill=(DT_LAMP_HI, DT_LAMP)[k % 2])
+        k += 1
+
+
+def dt_lamp(d, x0, x1, y):
+    """The lamp strip a warm glow spot sits on: dim gold, a lit core every 8."""
+    d.rectangle([x0, y, x1, y], fill=DT_LAMP)
+    for x in range(x0 + 3, x1, 8):
+        d.point((x, y), fill=DT_LAMP_HI)
+
+
+def dt_window(d, x0, y0, x1, y1, frame, bar=None, step=4, lamp=False):
+    """A window: a frame round dark glass with a slanted glare, behind upright bars if `bar`,
+    a lamp strip at its head if `lamp`, the sill's lit top row."""
+    d.rectangle([x0, y0, x1, y1], fill=frame)
+    pane(d, x0 + 1, y0 + 1, x1 - 1, y1 - 1)
+    if bar:
+        for x in range(x0 + step, x1, step):
+            d.rectangle([x, y0 + 1, x, y1 - 1], fill=bar)
+    if lamp:
+        dt_lamp(d, x0 + 1, x1 - 1, y0 + 1)
+
+
+def dt_figure(d, x, y, bottom, c=DT_EAVE):
+    """Somebody behind the glass: a head and shoulders in one dark tone, (x, y) the head's top."""
+    d.rectangle([x - 1, y, x + 1, y + 3], fill=c); d.rectangle([x - 2, y + 1, x + 2, y + 2], fill=c)
+    d.rectangle([x - 3, y + 5, x + 3, bottom], fill=c); d.rectangle([x - 2, y + 4, x + 2, y + 4], fill=c)
+
+
+def dt_cook(d, x, y, bottom, coat=DT_WHITE, cap=DT_WHITE, skin=(DT_SKIN, DT_SKIN_LO)):
+    """A cook at a hatch, in front of the dark: cap, face lit on the left, coat to `bottom`."""
+    d.rectangle([x - 3, y, x + 3, y + 2], fill=cap); d.rectangle([x - 3, y + 2, x + 3, y + 2], fill=DT_STEEL_HI)
+    d.rectangle([x - 3, y + 3, x + 3, y + 7], fill=skin[0]); d.rectangle([x + 2, y + 3, x + 3, y + 7], fill=skin[1])
+    d.point((x - 2, y + 5), fill=DT_EAVE); d.point((x + 1, y + 5), fill=DT_EAVE)
+    d.rectangle([x - 4, y + 8, x + 4, bottom], fill=coat); d.rectangle([x + 3, y + 8, x + 4, bottom], fill=DT_STEEL_HI)
+    d.rectangle([x - 4, y + 8, x - 4, bottom], fill=DT_STEEL_TOP)
+
+
+def dt_door(d, x0, y0, x1, y1, cloth, frame=DT_WOOD_LO, bar=DT_WOOD, leaves='lattice'):
+    """A way in, in its door cell: a frame, lattice doors (or two glass leaves), a noren in
+    `cloth` (hi, base, line) over the upper third, a stone step."""
+    d.rectangle([x0, y0, x1, y1 - 3], fill=frame)
+    if leaves == 'lattice':
+        lattice_doors(d, x0 + 1, y0 + 1, x1 - 1, y1 - 3, frame, bar)
+    else:
+        m = (x0 + x1) // 2
+        pane(d, x0 + 1, y0 + 1, m - 1, y1 - 4); pane(d, m + 1, y0 + 1, x1 - 1, y1 - 4)
+        d.rectangle([m - 2, y0 + (y1 - y0) // 2, m - 2, y0 + (y1 - y0) // 2 + 4], fill=DT_LAMP)
+        d.rectangle([m + 2, y0 + (y1 - y0) // 2, m + 2, y0 + (y1 - y0) // 2 + 4], fill=DT_LAMP)
+    if cloth:
+        hi, base, line = cloth
+        noren_h(d, x0 + 1, y0 + 2, x1 - 1, y0 + 2 + (y1 - y0) // 3, base, hi, line, slits=2, pole=frame)
+    dt_step(d, x0 - 1, y1 - 2, x1 + 1, y1)
+
+
+def dt_step(d, x0, y0, x1, y1):
+    """A stone step or kerb: lit top row, dark foot, a joint every 16."""
+    d.rectangle([x0, y0, x1, y1], fill=DT_STEEL)
+    d.rectangle([x0, y0, x1, y0], fill=DT_STEEL_HI); d.rectangle([x0, y1, x1, y1], fill=DT_STEEL_LO)
+    for x in range(x0 + 11, x1, 16):
+        d.rectangle([x, y0 + 1, x, y1], fill=DT_STEEL_LO)
+
+
+def dt_lightbox(im, d, x0, y0, x1, y1, tube, glyph, vertical=False, pitch=12, shadow=DT_EAVE, lip=DT_STEEL_TOP):
+    """A light box, unlit by day: a steel housing, a face in the tube's dark tone, its glyph(s)
+    in the tube's light tone, centred."""
+    dt_housing(d, x0, y0, x1, y1, shadow or tube[1], lip)
+    d.rectangle([x0 + 1, y0 + 2, x1 - 1, y1 - 1], fill=tube[1])
+    w, h = hl.text_size(glyph, vertical, pitch)
+    hl.text(im, x0 + (x1 - x0 + 1 - w) // 2, y0 + 2 + (y1 - y0 - 2 - h) // 2, glyph, tube[0],
+            shadow=shadow, vertical=vertical, pitch=pitch)
+
+
+def dt_hole(d, cx, cy, rx, ry, fill=DT_EAVE, seed=0):
+    """A jagged hole smashed through a board or a roof: an oval whose rows are ragged by h3."""
+    for dy in range(-ry, ry + 1):
+        hw = math.isqrt(rx * rx * (ry * ry - dy * dy) // (ry * ry)) + h3(dy, cx, 3 + seed) % 4 - 2
+        if hw > 0:
+            d.rectangle([cx - hw, cy + dy, cx + hw, cy + dy], fill=fill)
+
+
+def dt_joint(im, x, y):
+    """A steel disc at a joint, 4x4, lit upper left."""
+    hl.stamp(im, hl.pixmap(['.ab.', 'abbc', 'bbcc', '.cc.'], dict(a=DT_STEEL_TOP, b=DT_STEEL_HI, c=DT_STEEL_LO)), x - 2, y - 2)
+
+
+def dt_eye(im, x, y, w=5, h=5, pupil=1):
+    """A round white eye, its pupil to the east, lit upper left."""
+    s = hl.canvas(w, h)
+    oval(ImageDraw.Draw(s), w // 2, h // 2, w // 2, h // 2, DT_WHITE)
+    px = s.load()
+    for yy in range(h):
+        for xx in range(w):
+            if px[xx, yy][3] and (xx == w - 1 or yy == h - 1 or not px[min(w - 1, xx + 1), yy][3]
+                                  or not px[xx, min(h - 1, yy + 1)][3]):
+                px[xx, yy] = DT_STEEL_HI
+    hl.stamp(im, s, x, y)
+    hl.fill(im, (x + w // 2 - 1 + pupil, y + h // 2 - 1, x + w // 2 + pupil, y + h // 2), DT_EAVE)
+
+
 # ==============================================================================
 # Dotonbori
 # ==============================================================================
-def mech_crab(im, d, cx, cy):
-    """The giant crab: a riveted shell, steel discs at every joint."""
-    def joint(x, y, r=2):
-        d.ellipse([x - r, y - r, x + r, y + r], fill=STEEL_LO)
-        d.ellipse([x - r, y - r, x + r - 1, y + r - 1], fill=STEEL)
-        d.point((x - 1, y - 1), fill=WHITE)
-    for s in (-1, 1):
-        for k in range(4):
+def mech_crab(im, cx, cy, roof):
+    """The giant crab on the roof, in parts lit from the upper left: eight legs and two raised
+    claws, a riveted shell, steel discs at the joints, white eyes on stalks; its shadow on the roof."""
+    crab = hl.canvas(*im.size)
+    knees = []
+    for k in (3, 2, 1, 0):                                        # the back legs first
+        for s in (-1, 1):
             hip = (cx + s * (17 + k * 2), cy + 1 + k * 3)
-            knee = (cx + s * (33 + k * 4), cy - 9 + k * 6)
-            foot = (cx + s * (45 + k * 3), cy + 5 + k * 8)
-            tube(d, [hip, knee], 7, 6, P_RED); tube(d, [knee, foot], 6, 2, P_RED)
-            joint(*knee)
-        sh, el, hand = (cx + s * 19, cy - 7), (cx + s * 37, cy - 19), (cx + s * 31, cy - 31)
-        tube(d, [sh, el], 6, 5, P_RED); tube(d, [el, hand], 5, 6, P_RED)
-        ball(im, hand[0] - s * 3, hand[1] - 6, 10, 8, P_RED)
-        d.polygon([(hand[0] - s * 14, hand[1] - 10), (hand[0] - s * 4, hand[1] - 6),
-                   (hand[0] - s * 14, hand[1] - 5)], fill=CLEAR)
-        d.line([(hand[0] - s * 13, hand[1] - 11), (hand[0] - s * 5, hand[1] - 7)], fill=VERM_DK)
-        d.point((hand[0] - s * 12, hand[1] - 12), fill=WHITE)
-        joint(*el, r=3)
-    ball(im, cx, cy, 26, 15, P_RED)
-    for s in (-1, 1):
-        d.line([(cx + s * 7, cy - 12), (cx + s * 9, cy - 19)], fill=VERM_LO, width=2)
-        d.ellipse([cx + s * 9 - 4, cy - 25, cx + s * 9 + 3, cy - 18], fill=WHITE)
-        d.rectangle([cx + s * 9 - 1 - (s < 0), cy - 22, cx + s * 9 + (s > 0), cy - 20], fill=INK)
-    for dx, dy in ((-15, -3), (-8, -9), (0, -11), (8, -9), (15, -3), (-19, 4), (19, 4)):   # rivets
-        d.point((cx + dx, cy + dy), fill=YEL_HI); d.point((cx + dx, cy + dy + 1), fill=VERM_DK)
-    d.arc([cx - 16, cy - 12, cx + 16, cy + 6], 20, 160, fill=VERM_LO)            # a seam across the shell
-    d.line([(cx - 5, cy + 9), (cx + 5, cy + 9)], fill=VERM_DK)
-    d.line([(cx - 3, cy + 11), (cx + 3, cy + 11)], fill=VERM_DK)
+            knee = (cx + s * (31 + k * 4), cy - 8 + k * 6)
+            foot = (cx + s * (43 + k * 3), cy + 5 + k * 7)
+            dt_part(crab, DT_M_RED, lambda d, c, a=hip, b=knee, f=foot: (dt_limb(d, [a, b], 5, 4, c),
+                                                                       dt_limb(d, [b, f], 4, 2, c)))
+            knees.append(knee)
+    for s in (-1, 1):                                             # the arms, raised, and their claws
+        sh, el, hd = (cx + s * 19, cy - 7), (cx + s * 35, cy - 18), (cx + s * 30, cy - 29)
+        dt_part(crab, DT_M_RED, lambda d, c, a=sh, b=el, h=hd: dt_limb(d, [a, b, h], 5, 4, c))
+        knees.append(el)
+
+        def pincer(d, c, s=s, hx=hd[0] - s * 3, hy=hd[1] - 6):
+            oval(d, hx, hy, 9, 7, c)
+            for j in range(3):                                    # the gap between the pincers, wider outward
+                y = hy - 2 + (j - 1) * 1
+                a, b = hx - s * (2 + 3 * j), hx - s * 10
+                d.rectangle([min(a, b), y - 1 + j // 2, max(a, b), y + (j == 1)], fill=CLEAR)
+        dt_part(crab, DT_M_REDHI, pincer)
+    dt_part(crab, DT_M_REDHI, lambda d, c: oval(d, cx, cy, 25, 14, c))     # the shell
+    d = ImageDraw.Draw(crab)
+    for x in range(cx - 16, cx + 17):                             # a seam across the shell, by a table of rows
+        d.point((x, cy - 7 + (x - cx) * (x - cx) // 36), fill=DT_RED)
+    for dx, dy in ((-15, -3), (-8, -9), (0, -11), (8, -9), (15, -3), (-19, 4), (19, 4), (-6, 2), (6, 2)):
+        d.point((cx + dx, cy + dy), fill=DT_LAMP); d.point((cx + dx, cy + dy + 1), fill=DT_RED_LO)
+    d.rectangle([cx - 5, cy + 8, cx + 5, cy + 8], fill=DT_RED_DK); d.rectangle([cx - 3, cy + 10, cx + 3, cy + 10], fill=DT_RED_DK)
+    for s in (-1, 1):                                             # eyes on stalks
+        dt_limb(d, [(cx + s * 7, cy - 11), (cx + s * 9, cy - 17)], 2, 2, DT_RED_LO)
+        dt_eye(crab, cx + s * 9 - 3, cy - 23, 6, 6, pupil=1 if s > 0 else 0)
+    for x, y in knees:
+        dt_joint(crab, x, y)
+    dt_shadow(im, crab, 4, 3, roof, DT_STEEL_DK)
+    hl.stamp(im, crab, 0, 0)
 
 
 def crab_restaurant():
     im, d = canvas(4, 5)                 # 128 x 160
-    facade_tile(d, 6, 58, 121, 157)
-    bar(d, 4, 54, 123, 58, TILE_HI, WHITE, TILE_LO); d.line([(4, 58), (123, 58)], fill=TILE_DK)
-    # the wave board the crab sits on
-    board(d, 12, 70, 115, 92, INDIGO, rim=INK, hi=INDIGO_HI)
-    for x in range(14, 114):
-        y = 87 + round(2 * math.sin(x / 4.0))
-        d.line([(x, y), (x, 90)], fill=rgb('3f6aa8'))
-        d.point((x, y), fill=WHITE if x % 8 < 3 else rgb('79b4ee'))
-    ckana(d, ['ka', 'ni'], 40, 73, WHITE, 1); ctext(d, 'SEAFOOD', 82, 74, YEL_HI, 1)
-    # first-floor windows with lattice, lanterns between
+    dt_roof(d, 4, 38, 123, 58)                                    # the flat roof, seen from above
+    # the wall: cream glazed tile in courses, its east strip in shade
+    dt_tiles(d, 6, 59, 121, 157, DT_CREAM, DT_WHITE, DT_CREAM_LO)
+    d.rectangle([118, 59, 121, 157], fill=DT_CREAM_LO); d.rectangle([121, 59, 121, 157], fill=DT_CREAM_DK)
+    d.rectangle([6, 59, 121, 59], fill=DT_CREAM_DK)              # the coping's shade
+    # the wave board under the crab
+    dt_painted(im, d, 12, 66, 115, 92, DT_BLUE, DT_INDIGO, DT_NAVY)
+    for x in range(13, 115):
+        y = 85 + (0, 0, 1, 1, 2, 2, 1, 1)[x % 8]
+        d.rectangle([x, y + 1, x, 90], fill=DT_BLUE_HI)
+        d.point((x, y), fill=DT_FOAM if x % 8 in (0, 1) else DT_SKY)
+    hl.text(im, 22, 70, 'カニ', DT_WHITE, shadow=DT_NAVY)
+    hl.text(im, 56, 71, 'SEAFOOD', DT_WHITE, shadow=DT_NAVY)
+    # upstairs: three windows behind bars, two white lanterns
     for x in (12, 50, 88):
-        lit_window(d, x, 98, x + 27, 112, frame=TIMBER_DK, bars=5)
+        dt_window(d, x, 96, x + 27, 112, DT_WOOD_LO, bar=DT_WOOD, step=5, lamp=True)
     for x in (41, 79):
-        chochin(d, x, 98, 8, 12, WHITE, WHITE, PAPER_LO, mark=VERM)
-    # awning, ground floor
-    stripes(d, 4, 116, 123, 123, VERM, WHITE, 6, lo=TILE_DK)
-    d.rectangle([7, 125, 120, 157], fill=TIMBER)
-    doorway(d, 33, 126, 62, 157, INDIGO, INDIGO_LO, mark=WHITE)
-    d.rectangle([66, 128, 117, 150], fill=TIMBER_DK)              # the tank in the window
-    d.rectangle([67, 129, 116, 149], fill=rgb('3f6aa8'))
-    d.line([(67, 129), (116, 129)], fill=rgb('79b4ee')); d.line([(67, 131), (116, 131)], fill=rgb('5b8dc9'))
-    for x, y in ((74, 143), (90, 140), (105, 144)):
-        d.rectangle([x - 3, y - 1, x + 3, y + 1], fill=VERM); d.point((x - 2, y - 2), fill=VERM_HI)
-        d.line([(x - 5, y + 2), (x - 4, y + 2)], fill=VERM); d.line([(x + 4, y + 2), (x + 5, y + 2)], fill=VERM)
-        d.point((x - 4, y - 3), fill=VERM); d.point((x + 4, y - 3), fill=VERM)
-    for x in (70, 84, 99, 112):
-        d.point((x, 136 - x % 3), fill=WHITE)
-    d.rectangle([66, 151, 117, 157], fill=TIMBER_LO)
-    d.rectangle([10, 130, 29, 152], fill=PAPER); d.rectangle([10, 130, 29, 131], fill=VERM)   # the menu case
-    for y in range(135, 150, 4):
-        d.line([(13, y), (26, y)], fill=CREAM_DK)
-    d.rectangle([12, 134, 16, 138], fill=VERM)
-    d.rectangle([4, 158, 123, 159], fill=STONE_LO)
-    mech_crab(im, d, 64, 50)
+        lantern_h(d, x, 97, 8, 13, DT_CREAM, DT_WHITE, DT_CREAM_LO, mark=DT_RED)
+    # the awning, seen from above
+    dt_awning(d, 4, 114, 123, 124, (DT_ROSE, DT_RED, DT_RED_LO), (DT_WHITE, DT_CREAM, DT_CREAM_LO), 6, DT_CREAM_DK)
+    # the ground floor: the menu case, the door, the tank
+    d.rectangle([10, 130, 29, 152], fill=DT_CREAM_DK)
+    d.rectangle([11, 131, 28, 151], fill=DT_CREAM); d.rectangle([11, 131, 28, 133], fill=DT_RED)
+    d.rectangle([11, 134, 28, 134], fill=DT_CREAM_LO)
+    for y in range(138, 150, 3):
+        d.rectangle([14, y, 26 - (y % 4), y], fill=DT_CREAM_LO)
+    d.rectangle([13, 137, 16, 140], fill=DT_RED)
+    dt_door(d, 33, 127, 62, 157, (DT_BLUE_HI, DT_INDIGO, DT_NAVY))
+    d.rectangle([66, 128, 117, 151], fill=DT_WOOD_LO)            # the tank in the window
+    d.rectangle([67, 129, 116, 150], fill=DT_BLUE)
+    d.rectangle([67, 129, 116, 131], fill=DT_INDIGO); d.rectangle([67, 132, 116, 132], fill=DT_SKY)
+    for k in range(-20, 50, 13):                                  # the glass's slanted glare
+        for t in range(18):
+            if 67 <= 67 + k + t <= 116:
+                d.point((67 + k + t, 150 - t), fill=DT_BLUE_HI)
+    for x, y in ((74, 145), (90, 142), (105, 146)):               # three small crabs
+        d.rectangle([x - 3, y - 1, x + 3, y + 1], fill=DT_RED); d.rectangle([x - 2, y - 1, x + 2, y - 1], fill=DT_RED_HI)
+        d.point((x - 5, y + 2), fill=DT_RED); d.point((x + 5, y + 2), fill=DT_RED)
+        d.point((x - 4, y - 3), fill=DT_RED_HI); d.point((x + 4, y - 3), fill=DT_RED_HI)
+    for x in (71, 84, 99, 112):
+        d.point((x, 138 - x % 3), fill=DT_FOAM)
+    d.rectangle([66, 152, 117, 155], fill=DT_WOOD); d.rectangle([66, 152, 117, 152], fill=DT_WOOD_HI)
+    dt_step(d, 4, 156, 123, 159)
+    mech_crab(im, 64, 48, (4, 38, 123, 58))
     outline(im)
     return im
 
 
-def octopus(im, d, cx, cy):
-    """The giant octopus in a headband, one arm up with a takoyaki on a pick."""
+def octopus(im, cx, cy):
+    """The giant octopus in a headband, in parts lit from the upper left: six arms, one up with a
+    takoyaki on a pick, the head, a white headband with a red dot, round eyes, a spout of a mouth."""
     arms = ([(cx - 14, cy + 14), (cx - 30, cy + 22), (cx - 40, cy + 32), (cx - 36, cy + 42)],
-            [(cx - 8, cy + 18), (cx - 16, cy + 30), (cx - 22, cy + 37), (cx - 18, cy + 43)],
             [(cx + 14, cy + 14), (cx + 30, cy + 22), (cx + 40, cy + 32), (cx + 36, cy + 42)],
+            [(cx - 8, cy + 18), (cx - 16, cy + 30), (cx - 22, cy + 37), (cx - 18, cy + 43)],
             [(cx + 8, cy + 18), (cx + 16, cy + 30), (cx + 22, cy + 37), (cx + 18, cy + 43)],
             [(cx - 18, cy + 6), (cx - 34, cy + 2), (cx - 42, cy - 10), (cx - 37, cy - 18)],
             [(cx + 18, cy + 6), (cx + 34, cy + 0), (cx + 42, cy - 12)])
+    d = ImageDraw.Draw(im)
+    hx, hy = cx + 42, cy - 12                                     # the pick and the takoyaki
+    dt_limb(d, [(hx, hy), (hx + 5, hy - 15)], 1, 1, DT_WOOD_MID)
+    dt_part(im, DT_M_ORANGE, lambda d_, c: oval(d_, hx + 6, hy - 19, 5, 5, c))
+    d.rectangle([hx + 3, hy - 22, hx + 9, hy - 21], fill=DT_WOOD_LO)
+    d.point((hx + 5, hy - 23), fill=DT_GREEN_HI); d.point((hx + 8, hy - 22), fill=DT_GREEN_HI)
     for a in arms:
-        tube(d, a, 8, 3.5, P_PINK)
+        part = dt_part(im, DT_M_PINK, lambda d_, c, a=a: dt_limb(d_, a, 8, 3, c))
         for i in range(1, len(a)):                                # suckers
             mx, my = (a[i - 1][0] + a[i][0]) // 2, (a[i - 1][1] + a[i][1]) // 2
-            d.point((mx + 1, my + 2), fill=PINK_HI)
-    # the pick and the takoyaki
-    hx, hy = cx + 42, cy - 12
-    d.line([(hx, hy), (hx + 5, hy - 16)], fill=WOOD_DK)
-    ball(im, hx + 6, hy - 19, 6, 6, P_FRY)
-    d.line([(hx + 3, hy - 21), (hx + 9, hy - 20)], fill=rgb('5a3420'))           # sauce
-    d.point((hx + 5, hy - 23), fill=LIME); d.point((hx + 8, hy - 22), fill=LIME)
-    ball(im, cx, cy, 25, 23, P_PINK)
-    # hachimaki
+            if part.getpixel((mx + 1, my + 2))[3]:
+                d.point((mx + 1, my + 2), fill=DT_BLUSH)
+    head = dt_part(im, DT_M_PINK, lambda d_, c: oval(d_, cx, cy, 24, 22, c))
+    a = head.load()
+    band = (3, 3, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0)                 # the headband's rise toward the middle
     for x in range(cx - 24, cx + 25):
-        nx = (x - cx) / 25.0
-        yb = cy - 10 - round(3 * (1 - nx * nx))
-        if abs(nx) < 0.93:
-            d.line([(x, yb), (x, yb + 3)], fill=WHITE if nx < 0.5 else rgb('cfc9c0'))
-    d.ellipse([cx - 3, cy - 14, cx + 2, cy - 10], fill=VERM)
-    d.polygon([(cx + 22, cy - 11), (cx + 30, cy - 16), (cx + 28, cy - 9)], fill=WHITE)
-    d.polygon([(cx + 22, cy - 9), (cx + 31, cy - 6), (cx + 26, cy - 3)], fill=rgb('cfc9c0'))
+        y = cy - 12 + band[min(12, abs(x - cx) // 2)]
+        for yy in range(y, y + 4):
+            if a[x, yy][3]:
+                d.point((x, yy), fill=DT_WHITE if x < cx + 12 else DT_STEEL_HI)
+    d.rectangle([cx - 2, cy - 12, cx + 1, cy - 9], fill=DT_RED); d.point((cx - 2, cy - 12), fill=DT_ROSE)
+    for k in range(5):                                            # the knot's two tails
+        d.rectangle([cx + 23 + k, cy - 13 - k, cx + 24 + k, cy - 12 - k], fill=DT_WHITE)
+        d.rectangle([cx + 23 + k, cy - 8 + k // 2, cx + 24 + k, cy - 7 + k // 2], fill=DT_STEEL_HI)
     for s in (-1, 1):                                             # eyes, brows, cheeks
-        d.ellipse([cx + s * 10 - 4, cy - 4, cx + s * 10 + 4, cy + 6], fill=WHITE)
-        d.ellipse([cx + s * 10 - 2 + (s > 0) * -1, cy - 1, cx + s * 10 + 1 + (s > 0) * -1, cy + 4], fill=INK)
-        d.point((cx + s * 10 - 1, cy), fill=WHITE)
-        d.line([(cx + s * 6, cy - 6), (cx + s * 14, cy - 8)], fill=PINK_DK)
-        d.rectangle([cx + s * 17 - 2, cy + 7, cx + s * 17 + 1, cy + 8], fill=VERM_HI)
-    d.ellipse([cx - 4, cy + 9, cx + 4, cy + 17], fill=PINK_DK)                  # the spout of a mouth
-    d.ellipse([cx - 2, cy + 11, cx + 2, cy + 15], fill=rgb('5e1c3c'))
-    d.point((cx - 3, cy + 10), fill=PINK_HI)
+        dt_eye(im, cx + s * 10 - 4, cy - 4, 8, 10, pupil=0 if s < 0 else 1)
+        dt_line(d, (cx + s * 6, cy - 6), (cx + s * 13, cy - 8), DT_PINK_DK)
+        d.rectangle([cx + s * 17 - 2, cy + 7, cx + s * 17 + 1, cy + 8], fill=DT_ROSE)
+    dt_part(im, (DT_PINK_LO, DT_PINK, DT_PINK_DK, DT_PINK_DK), lambda d_, c: oval(d_, cx, cy + 13, 4, 4, c))   # the spout
+    d.rectangle([cx - 1, cy + 11, cx + 1, cy + 14], fill=DT_RED_DK)
 
 
 def takoyaki_stand():
+    """A takoyaki stand under a giant pink octopus on an awning seen from above: タコヤキ on a red
+    board, the hatch open on a dark interior with the cook and a griddle, a queue rope beside it."""
     im, d = canvas(4, 4)                 # 128 x 128
-    cx = 52
-    # the stall
-    d.rectangle([5, 70, 99, 125], fill=TIMBER)
-    d.line([(5, 70), (5, 125)], fill=TIMBER_HI); d.rectangle([96, 70, 99, 125], fill=TIMBER_LO)
-    board(d, 8, 72, 96, 90, VERM, rim=VERM_DK, hi=VERM_HI)
-    ckana(d, ['ta', 'ko', 'ya', 'ki'], cx, 74, WHITE, 2, shadow=VERM_DK)
-    d.rectangle([9, 92, 95, 110], fill=rgb('3a2a2c'))                           # the serving window
-    d.rectangle([9, 92, 95, 93], fill=TIMBER_DK)
-    person(d, 30, 94, WHITE, cap=WHITE)
-    for x in (62, 74, 86):                                                      # paper boats on a shelf
-        d.rectangle([x - 4, 97, x + 4, 100], fill=PAPER); d.line([(x - 4, 100), (x + 4, 100)], fill=PAPER_LO)
-        d.rectangle([x - 3, 95, x - 1, 96], fill=FRY); d.rectangle([x + 1, 95, x + 3, 96], fill=FRY_LO)
-    d.rectangle([10, 105, 94, 110], fill=rgb('2b2a30'))                         # the griddle
-    d.line([(10, 105), (94, 105)], fill=STEEL_LO)
-    for i, x in enumerate(range(13, 93, 5)):
-        c = (FRY, FRY_HI, FRY_LO)[i % 3]
-        d.rectangle([x, 106, x + 2, 108], fill=c); d.point((x, 106), fill=FRY_HI)
-    d.rectangle([5, 111, 99, 113], fill=WOOD); d.line([(5, 111), (99, 111)], fill=rgb('d2a58c'))
-    for i, x in enumerate(range(9, 94, 22)):                                    # banners on the counter front
-        d.rectangle([x, 115, x + 17, 124], fill=(WHITE, YEL)[i % 2])
-        d.rectangle([x + 2, 117, x + 5, 122], fill=VERM)
-        d.line([(x + 8, 118), (x + 14, 118)], fill=INK); d.line([(x + 8, 121), (x + 13, 121)], fill=INK)
-    stripes(d, 2, 62, 102, 70, YEL, VERM, 5, lo=TIMBER_DK)
-    d.rectangle([3, 58, 101, 61], fill=VERM_LO); d.line([(3, 58), (101, 58)], fill=VERM_HI)
-    d.rectangle([4, 126, 100, 127], fill=STONE_LO)
-    # the queue rope beside it
-    for x in (108, 123):
-        d.rectangle([x - 1, 104, x, 124], fill=YEL_LO); d.line([(x - 1, 104), (x - 1, 124)], fill=YEL_HI)
-        d.ellipse([x - 3, 100, x + 2, 105], fill=YEL); d.point((x - 2, 101), fill=WHITE)
-        d.rectangle([x - 4, 124, x + 3, 126], fill=YEL_DK); d.line([(x - 4, 124), (x + 3, 124)], fill=YEL_LO)
-    for x in range(108, 123):
-        t = (x - 108) / 14.0
-        y = 107 + round(5 * math.sin(math.pi * t))
-        d.point((x, y), fill=VERM); d.point((x, y + 1), fill=VERM_LO)
-    octopus(im, d, cx, 30)
-    steam(im, 46, 100, 3); steam(im, 70, 101, 3, 2)
+    dt_awning(d, 2, 56, 102, 70, (DT_ROSE, DT_RED, DT_RED_LO), (DT_WHITE, DT_CREAM, DT_CREAM_LO), 6, DT_WOOD_LO)
+    dt_boards(d, 5, 72, 99, 125, DT_WOOD_HI, DT_WOOD_MID, DT_WOOD, w=8)
+    d.rectangle([96, 72, 99, 125], fill=DT_WOOD)
+    dt_painted(im, d, 8, 72, 96, 90, DT_RED, DT_RED_LO, DT_RED_DK)
+    dt_spaced(im, 13, 75, 'タコヤキ', DT_WHITE, DT_RED_DK, 20)
+    # the hatch, open on the dark: the cook, paper boats on a shelf, the griddle
+    d.rectangle([8, 91, 96, 111], fill=DT_WOOD_LO)
+    hl.scanlines(im, (9, 92, 95, 104), DT_EAVE, DT_IRON)
+    pane(d, 42, 93, 94, 101)                                      # the back window
+    dt_lamp(d, 9, 95, 92)
+    dt_cook(d, 30, 94, 104)
+    for x in (62, 74, 86):
+        d.rectangle([x - 4, 98, x + 4, 101], fill=DT_CREAM); d.rectangle([x - 4, 101, x + 4, 101], fill=DT_CREAM_LO)
+        d.rectangle([x - 3, 96, x - 1, 97], fill=DT_ORANGE); d.rectangle([x + 1, 96, x + 3, 97], fill=DT_RUST)
+    d.rectangle([9, 102, 95, 102], fill=DT_WOOD_MID)
+    d.rectangle([9, 105, 95, 110], fill=DT_STEEL_DK); d.rectangle([9, 105, 95, 105], fill=DT_STEEL_LO)
+    for i, x in enumerate(range(12, 92, 5)):                      # rows of takoyaki in their cups
+        d.rectangle([x, 106, x + 2, 108], fill=(DT_ORANGE, DT_RUST)[i % 2]); d.point((x, 106), fill=DT_ORANGE_HI)
+    d.rectangle([5, 111, 99, 113], fill=DT_WOOD_MID); d.rectangle([5, 111, 99, 111], fill=DT_WOOD_TOP)
+    for i, x in enumerate(range(9, 94, 22)):                      # paper banners on the counter front
+        d.rectangle([x, 115, x + 17, 123], fill=(DT_WHITE, DT_CREAM)[i % 2]); d.rectangle([x + 17, 115, x + 17, 123], fill=DT_CREAM_LO)
+        d.rectangle([x + 2, 117, x + 5, 121], fill=DT_RED)
+        d.rectangle([x + 8, 118, x + 14, 118], fill=DT_WOOD_LO); d.rectangle([x + 8, 121, x + 13, 121], fill=DT_WOOD_LO)
+    dt_step(d, 4, 125, 100, 127)
+    sag = (0, 1, 1, 2, 2, 3, 3, 3, 3, 2, 2, 1, 1, 0)              # the queue rope beside it
+    for x in range(109, 123):
+        d.point((x, 107 + sag[x - 109]), fill=DT_RED); d.point((x, 108 + sag[x - 109]), fill=DT_RED_LO)
+    for x in (107, 123):
+        d.rectangle([x, 104, x + 1, 124], fill=DT_GOLD_DK); d.rectangle([x, 104, x, 124], fill=DT_LAMP)
+        d.rectangle([x - 1, 101, x + 2, 104], fill=DT_LAMP); d.point((x, 101), fill=DT_LAMP_HI)
+        d.rectangle([x - 3, 124, x + 4, 126], fill=DT_GOLD_DK); d.rectangle([x - 3, 124, x + 4, 124], fill=DT_LAMP)
+    octopus(im, 52, 30)
+    dt_steam(d, 46, 100, 2); dt_steam(d, 72, 101, 2, 2)
     outline(im)
     return im
 
 
-def gyoza(im, d, cx, cy, rx=14, ry=9):
-    """One pan-fried dumpling: a pleated crescent, its base browned."""
-    ball(im, cx, cy, rx, ry, P_DOUGH)
-    ball(im, cx, cy, rx, ry, P_FRY, a0=ry * 0.35)
-    for k in range(-3, 4):                                        # the pleats along its crest
-        x = cx + k * (rx / 4.2)
-        y = cy - ry * math.sqrt(max(0, 1 - ((x - cx) / rx) ** 2))
-        d.line([(x, y + 1), (x + 1, y + 4)], fill=DOUGH_LO)
-        d.point((x - 1, y + 1), fill=WHITE)
+def gyoza(im, cx, cy, rx=14, ry=9):
+    """One pan-fried dumpling: a pleated crescent in the cream ramp, its flat base browned."""
+    def shape(d, c):
+        oval(d, cx, cy, rx, ry, c)
+        d.rectangle([cx - rx - 1, cy + ry // 2 + 1, cx + rx + 1, cy + ry + 1], fill=CLEAR)
+    s = dt_part(im, DT_M_CREAM, shape)
+    a, px = s.load(), im.load()
+    brown = {DT_CREAM: DT_WOOD_HI, DT_WHITE: DT_CREAM_LO, DT_CREAM_LO: DT_WOOD_MID, DT_CREAM_DK: DT_WOOD}
+    for y in range(cy + 1, cy + ry // 2 + 1):
+        for x in range(cx - rx, cx + rx + 1):
+            if a[x, y][3] and (y > cy + 1 or (x + y) % 2):
+                px[x, y] = brown.get(px[x, y], px[x, y])
+    for k in range(-rx + 3, rx - 2, 3):                           # the pleats along its crest
+        x = cx + k
+        top = next(y for y in range(cy - ry, cy + 1) if a[x, y][3])
+        px[x, top + 1] = DT_CREAM_LO; px[x + 1, top + 2] = DT_CREAM_LO
 
 
 def skewer(im, d, a, b, bits):
@@ -580,49 +922,57 @@ def skewer(im, d, a, b, bits):
 
 
 def neon_pole():
+    """A steel pole of five light boxes under a lamp, one glyph each, unlit by day."""
     im, d = canvas(1, 3)                 # 32 x 96
-    d.rectangle([15, 8, 16, 92], fill=STEEL_LO); d.line([(15, 8), (15, 92)], fill=STEEL_HI)
-    d.rectangle([12, 92, 19, 95], fill=STEEL_DK); d.line([(12, 92), (19, 92)], fill=STEEL_LO)
-    ball(im, 15.5, 6, 4, 4, (WHITE, WARM, LIT, AMBER))
-    signs = ((1, 12, PINK, PINK_HI, 'sake'), (18, 26, YEL_LO, YEL_HI, 'big'),
-             (1, 42, TEAL_LO, CYAN, 'ta'), (18, 56, rgb('3f7f48'), LIME, 'ko'), (1, 70, VERM_LO, WARM, 'ya'))
-    for x, y, rim, fg, g in signs:
-        d.rectangle([x, y, x + 12, y + 12], fill=rim)
-        d.rectangle([x + 1, y + 1, x + 11, y + 11], fill=rgb('1c1a22'))
-        kana(d, [g], x + 3, y + 3, fg, 1)
-        d.line([(x + 13, y + 5), (14, y + 5)] if x < 10 else [(17, y + 5), (x - 1, y + 5)], fill=STEEL_DK)
+    d.rectangle([15, 8, 16, 92], fill=DT_STEEL_LO); d.rectangle([15, 8, 15, 92], fill=DT_STEEL_HI)
+    d.rectangle([12, 92, 19, 95], fill=DT_STEEL); d.rectangle([12, 92, 19, 92], fill=DT_STEEL_HI)
+    d.rectangle([19, 93, 19, 95], fill=DT_STEEL_LO)
+    oval(d, 15, 5, 3, 3, DT_LAMP); d.rectangle([14, 4, 15, 5], fill=DT_LAMP_HI)       # the lamp head
+    d.rectangle([13, 8, 18, 8], fill=DT_STEEL_LO)
+    signs = ((0, 10, 'pink', '酒'), (17, 26, 'orange', '大'), (0, 42, 'blue', 'タ'), (17, 58, 'green', 'コ'),
+             (0, 74, 'red', 'ヤ'))
+    for x, y, tube, g in signs:
+        dt_lightbox(im, d, x, y, x + 14, y + 15, DT_TUBE[tube], g, shadow=None, lip=DT_STEEL_HI)
     outline(im)
     return im
 
 
 def queue_rope():
+    """Gold posts and a red rope, tiling east-west: the rope sags post to post and on to the next tile's."""
     im, d = canvas(1, 1)
-    for x in (5, 26):
-        d.rectangle([x, 12, x + 1, 27], fill=YEL_LO); d.line([(x, 12), (x, 27)], fill=YEL_HI)
-        d.ellipse([x - 2, 8, x + 3, 13], fill=YEL); d.point((x - 1, 9), fill=WHITE)
-        d.rectangle([x - 3, 27, x + 4, 29], fill=YEL_DK); d.line([(x - 3, 27), (x + 4, 27)], fill=YEL_LO)
-    for x in range(0, 32):                                        # the rope: post to post, and on to the next tile's
-        if x in (5, 6, 26, 27):
-            continue
-        if 6 < x < 26:
-            y = 14 + round(4 * math.sin(math.pi * (x - 7) / 18.0))
+    sag = (0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 3, 3, 3, 2, 2, 1, 1, 0)                 # x 7..25
+    out = (0, 1, 1, 2, 2, 2, 2, 1, 1, 0)                                             # x 27..31, 0..4
+    for x in range(32):
+        if 7 <= x <= 25:
+            y = 14 + sag[x - 7]
+        elif x >= 27 or x <= 4:
+            y = 14 + out[(x - 27) % 32]
         else:
-            y = 14 + round(2 * math.sin(math.pi * (((x + 32) if x < 5 else x) - 27) / 10.0))
-        d.point((x, y), fill=VERM); d.point((x, y + 1), fill=VERM_DK)
+            continue
+        d.point((x, y), fill=DT_RED); d.point((x, y + 1), fill=DT_RED_LO)
+    for x in (5, 26):
+        d.rectangle([x, 12, x + 1, 27], fill=DT_GOLD_LO); d.rectangle([x, 12, x, 27], fill=DT_LAMP)
+        d.rectangle([x - 1, 9, x + 2, 12], fill=DT_LAMP); d.rectangle([x, 8, x + 1, 13], fill=DT_LAMP)
+        d.rectangle([x + 2, 10, x + 2, 12], fill=DT_GOLD_LO); d.point((x, 9), fill=DT_LAMP_HI)
+        d.rectangle([x - 2, 27, x + 3, 29], fill=DT_GOLD_DK); d.rectangle([x - 2, 27, x + 3, 27], fill=DT_GOLD_LO)
     outline(im)
     return im
 
 
 def menu_board():
+    """An A-frame menu board in wood, lit on its left: a slate, a gold header, chalk lines, a red mark."""
     im, d = canvas(1, 1)
-    d.polygon([(8, 9), (23, 9), (25, 28), (6, 28)], fill=TIMBER)
-    d.line([(8, 9), (6, 28)], fill=TIMBER_HI); d.line([(23, 9), (25, 28)], fill=TIMBER_DK)
-    d.rectangle([9, 11, 22, 25], fill=rgb('24302c'))
-    d.rectangle([10, 12, 21, 13], fill=YEL)
-    for y, w in ((16, 9), (19, 7), (22, 10)):
-        d.line([(11, y), (10 + w, y)], fill=PAPER)
-    d.rectangle([18, 18, 20, 20], fill=VERM)
-    d.rectangle([6, 29, 8, 30], fill=TIMBER_DK); d.rectangle([23, 29, 25, 30], fill=TIMBER_DK)
+    for y in range(9, 29):                                        # the frame, wider at its feet
+        a, b = 8 - (y - 9) // 9, 23 + (y - 9) // 9
+        d.rectangle([a, y, b, y], fill=DT_WOOD)
+        d.point((a, y), fill=DT_WOOD_HI); d.point((b, y), fill=DT_WOOD_LO)
+    d.rectangle([8, 9, 23, 9], fill=DT_WOOD_HI)
+    d.rectangle([10, 11, 21, 25], fill=DT_EAVE)
+    d.rectangle([11, 12, 20, 13], fill=DT_LAMP)
+    for y, w in ((16, 8), (19, 6), (22, 9)):
+        d.rectangle([11, y, 10 + w, y], fill=DT_CREAM)
+    d.rectangle([18, 18, 20, 20], fill=DT_RED)
+    d.rectangle([6, 29, 8, 30], fill=DT_WOOD_LO); d.rectangle([23, 29, 25, 30], fill=DT_WOOD_LO)
     outline(im)
     return im
 
@@ -746,6 +1096,10 @@ def shinsekai_arch():
         chochin(d, x, y, 9, 12, WHITE, WHITE, PAPER_LO, mark=VERM if i % 2 == 0 else TEAL)
     outline(im)
     return im
+
+
+GACHA = ((DT_ROSE, DT_RED_HI, DT_RED_LO), (DT_SKY, DT_BLUE_HI, DT_BLUE), (DT_MINT, DT_GREEN_HI, DT_GREEN),
+         (DT_BLUSH, DT_PINK, DT_PINK_LO))         # a machine's body: (lit, base, shade)
 
 
 # ==============================================================================
@@ -1255,694 +1609,669 @@ def wheel_mall():
 # Dotonbori, redrawn
 # ==============================================================================
 def gyoza_izakaya():
+    """An izakaya in plaster and dark timber under a kawara roof seen from above, a giant plate
+    of gyoza on it and a fourth dumpling lifted clear in red chopsticks."""
     im, d = canvas(4, 5)                 # 128 x 160
-    # upper storey: plaster between dark posts, a row of lattice windows, the name
-    d.rectangle([8, 54, 119, 110], fill=PAPER)
-    d.rectangle([112, 54, 119, 110], fill=PAPER_LO)
+    px = im.load()
+    kawara(im, d, 6, 36, 121, 53)                                 # the main roof
+    plate = hl.canvas(*im.size)
+    dt_part(plate, (DT_STEEL_TOP, DT_WHITE, DT_STEEL_HI, DT_STEEL), lambda d_, c: oval(d_, 62, 37, 46, 10, c))
+    rim = hl.canvas(*im.size)
+    oval(ImageDraw.Draw(rim), 62, 37, 41, 7, DT_BLUE); oval(ImageDraw.Draw(rim), 62, 37, 40, 6, CLEAR)
+    hl.stamp(plate, rim, 0, 0)
+    dt_shadow(im, plate, 3, 3, (6, 36, 121, 53), DT_EAVE)
+    hl.stamp(im, plate, 0, 0)
+    for cx, cy, rx, ry in ((37, 31, 12, 7), (87, 31, 12, 7), (62, 34, 13, 8)):
+        gyoza(im, cx, cy, rx, ry)
+    dt_limb(d, [(127, 4), (92, 14)], 2, 2, DT_RED_LO); dt_line(d, (127, 3), (92, 13), DT_RED_HI)   # the chopsticks
+    gyoza(im, 89, 14, 10, 6)
+    dt_limb(d, [(127, 12), (94, 20)], 2, 2, DT_RED_LO); dt_line(d, (127, 11), (94, 19), DT_RED_HI)
+    dt_steam(d, 40, 18, 3); dt_steam(d, 63, 20, 2, 1)
+    # upstairs: cream plaster in trowel courses between dark posts, three windows behind bars
+    dt_tiles(d, 8, 54, 119, 110, DT_CREAM, DT_WHITE, DT_CREAM_LO, w=26, h=6)
+    d.rectangle([8, 54, 119, 54], fill=DT_EAVE)
     for x in (8, 44, 81, 117):
-        d.rectangle([x, 54, x + 2, 110], fill=TIMBER); d.line([(x + 2, 54), (x + 2, 110)], fill=TIMBER_DK)
-    d.rectangle([8, 76, 119, 78], fill=TIMBER); d.line([(8, 78), (119, 78)], fill=TIMBER_DK)
+        d.rectangle([x, 55, x + 2, 110], fill=DT_WOOD); d.rectangle([x, 55, x, 110], fill=DT_WOOD_MID)
+        d.rectangle([x + 2, 55, x + 2, 110], fill=DT_WOOD_LO)
+    d.rectangle([8, 76, 119, 78], fill=DT_WOOD); d.rectangle([8, 76, 119, 76], fill=DT_WOOD_MID)
+    d.rectangle([8, 78, 119, 78], fill=DT_WOOD_LO)
     for x in (13, 50, 87):
-        lit_window(d, x, 58, x + 27, 73, frame=TIMBER_DK, bars=4)
-    pent_roof(d, 8, 44, 119, 9)
-    d.rectangle([20, 39, 107, 43], fill=KAWARA_LO); d.line([(20, 39), (107, 39)], fill=KAWARA_HI)
-    # the plate on the roof and its three dumplings, a fourth lifted in giant chopsticks
-    ball(im, 60, 36, 46, 11, (WHITE, rgb('eef2f8'), rgb('c3cde0'), rgb('8ea0c4')))
-    d.arc([18, 27, 102, 45], 0, 360, fill=INDIGO_HI)
-    d.arc([26, 30, 94, 43], 200, 340, fill=rgb('c3cde0'))
-    gyoza(im, d, 36, 28, 13, 9); gyoza(im, d, 84, 28, 13, 9); gyoza(im, d, 60, 31, 14, 10)
-    d.line([(127, 3), (90, 14)], fill=VERM_DK, width=2); d.line([(127, 2), (90, 13)], fill=VERM)
-    d.line([(127, 12), (92, 20)], fill=VERM_DK, width=2); d.line([(127, 11), (92, 19)], fill=VERM)
-    gyoza(im, d, 88, 14, 11, 8)
-    d.line([(98, 10), (88, 13)], fill=VERM); d.line([(100, 17), (90, 19)], fill=VERM)
-    steam(im, 40, 14, 3); steam(im, 62, 16, 2, 1)
-    # the name board in solid letters, lanterns
-    board(d, 28, 82, 99, 104, VERM, rim=VERM_DK, lamp=False, hi=VERM_HI)
-    ctext(d, 'GYOZA', 64, 86, WHITE, 2)
-    d.line([(31, 102), (96, 102)], fill=YEL)
-    chochin(d, 12, 82, 13, 22, WHITE, WHITE, PAPER_LO, mark=VERM)
-    chochin(d, 103, 82, 13, 22, WHITE, WHITE, PAPER_LO, mark=VERM)
-    # the front: pent roof, lattice, noren over the door
-    d.rectangle([8, 118, 119, 157], fill=TIMBER)
-    d.rectangle([112, 118, 119, 157], fill=TIMBER_LO)
-    pent_roof(d, 6, 110, 121, 8)
-    doorway(d, 34, 123, 61, 157, INDIGO, INDIGO_LO, mark=WHITE)
-    lit_window(d, 68, 126, 114, 148, frame=TIMBER_DK, bars=4)
-    for x in (76, 88, 101):                                                     # bottles on the sill
-        d.rectangle([x, 140, x + 2, 147], fill=(TEAL_DK, rgb('7a4a1c'), TEAL_LO)[x % 3])
-        d.point((x + 1, 139), fill=WHITE)
-    d.rectangle([68, 149, 114, 157], fill=TIMBER_LO)
-    d.rectangle([12, 128, 29, 150], fill=rgb('1c1a22'))                          # a chalk menu
+        dt_window(d, x, 58, x + 27, 73, DT_WOOD_LO, bar=DT_WOOD, step=4, lamp=True)
+    # the name board between two white lanterns
+    dt_painted(im, d, 28, 82, 99, 104, DT_RED, DT_RED_LO, DT_RED_DK)
+    dt_spaced(im, 31, 87, 'ＧＹＯＺＡ', DT_WHITE, DT_RED_DK, 13)
+    for x in (12, 103):
+        lantern_h(d, x, 82, 13, 22, DT_CREAM, DT_WHITE, DT_CREAM_LO, mark=DT_RED)
+    kawara(im, d, 4, 110, 123, 118)                               # the lower pent roof
+    # the front: dark boards, the door, a window of bottles, a chalk menu
+    dt_boards(d, 8, 119, 119, 157, DT_WOOD, DT_WOOD_LO, DT_WOOD_DK)
+    d.rectangle([8, 119, 119, 119], fill=DT_EAVE)
+    dt_door(d, 34, 123, 61, 157, (DT_BLUE, DT_INDIGO, DT_NAVY))
+    dt_window(d, 68, 126, 114, 148, DT_WOOD_DK, lamp=True)
+    bottles(d, 72, 111, 146, seed=2)
+    for x in range(72, 112, 6):
+        d.rectangle([x, 127, x, 147], fill=DT_WOOD_LO)
+    d.rectangle([67, 149, 115, 151], fill=DT_WOOD_MID); d.rectangle([67, 149, 115, 149], fill=DT_WOOD_HI)
+    d.rectangle([12, 128, 29, 150], fill=DT_WOOD_DK)                              # a chalk menu
+    d.rectangle([13, 129, 28, 149], fill=DT_EAVE)
     for y in range(132, 148, 4):
-        d.line([(15, y), (26 - (y % 3), y)], fill=PAPER)
-    d.rectangle([14, 144, 18, 147], fill=VERM)
-    d.rectangle([6, 158, 121, 159], fill=STONE_LO)
+        d.rectangle([15, y, 26 - (y % 3), y], fill=DT_CREAM)
+    d.rectangle([15, 144, 18, 146], fill=DT_RED)
+    dt_step(d, 6, 156, 121, 159)
     outline(im)
     return im
 
 
-def shoe(d, a, t, side):
-    """A spiked running shoe from the ankle a to the toe t; the sole and its
-    spikes are on `side` (+1 / -1) of that line."""
-    tube(d, [a, t], 6.5, 4.5, (WHITE, YEL_HI, YEL, YEL_LO))
-    L_ = math.hypot(t[0] - a[0], t[1] - a[1]) or 1
-    nx, ny = -(t[1] - a[1]) / L_ * side, (t[0] - a[0]) / L_ * side
-    d.line([(a[0] + nx * 3, a[1] + ny * 3), (t[0] + nx * 2.5, t[1] + ny * 2.5)], fill=WHITE)
-    for f in (0.35, 0.65, 0.95):
-        x, y = a[0] + (t[0] - a[0]) * f + nx * 5, a[1] + (t[1] - a[1]) * f + ny * 5
-        d.point((round(x), round(y)), fill=CYAN)
-    d.line([(a[0] + (t[0] - a[0]) * 0.4, a[1] + (t[1] - a[1]) * 0.4),
-            (a[0] + (t[0] - a[0]) * 0.7 - nx * 2, a[1] + (t[1] - a[1]) * 0.7 - ny * 2)], fill=VERM)   # a stripe
+def shoe(im, a, t):
+    """A white running shoe from the ankle a to the toe t, lit from the upper left, a pink stripe."""
+    dt_part(im, (DT_STEEL_TOP, DT_WHITE, DT_STEEL_HI, DT_STEEL), lambda d, c: dt_limb(d, [a, t], 6, 4, c))
+    mx, my = (a[0] + t[0]) // 2, (a[1] + t[1]) // 2
+    ImageDraw.Draw(im).rectangle([mx - 1, my - 1, mx, my], fill=DT_PINK)
 
 
-def hand(im, d, x, y, dx, dy):
-    ball(im, x, y, 3.5, 3.5, P_SKIN)
-    d.line([(x + dx, y + dy), (x + dx * 3, y + dy * 3)], fill=SKIN)
-    d.line([(x + dx - dy, y + dy + dx), (x + dx * 3 - dy, y + dy * 3 + dx)], fill=SKIN_LO)
+def hand(im, x, y):
+    dt_part(im, DT_M_SKIN, lambda d, c: oval(d, x, y, 3, 3, c))
 
 
-def hurdler(im, d, ox, oy):
-    """The billboard's athlete: an invented hurdler, side on, mid-leap, built of
-    jointed limbs (thigh, shin, upper arm, forearm), hands and spiked shoes."""
+def hurdler(im, ox, oy):
+    """The billboard's athlete: an invented hurdler, side on, mid-leap, built of lit parts (thighs,
+    shins, arms, hands, spiked shoes, a green singlet, gold shorts), hair and a pink headband."""
     P = lambda x, y: (ox + x, oy + y)                                             # noqa: E731
-    # the far arm, swung back and bent
-    tube(d, [P(20, -23), P(6, -33)], 7, 5.5, P_SKIN); tube(d, [P(6, -33), P(-7, -25)], 5.5, 4, P_SKIN)
-    ball(im, ox + 6, oy - 33, 3, 3, (SKIN, SKIN, SKIN_LO, SKIN_LO))
-    hand(im, d, ox - 9, oy - 24, -1, 0)
-    # the trailing leg: thigh back and down, the shin folded flat behind
-    tube(d, [P(0, 0), P(-17, 12)], 11, 8, P_SKIN); tube(d, [P(-17, 12), P(-39, 4)], 8, 5, P_SKIN)
-    ball(im, ox - 17, oy + 12, 4.5, 4.5, P_SKIN)
-    shoe(d, P(-39, 4), P(-51, -2), -1)
-    # the trunk, leaning into the leap
-    tube(d, [P(2, -2), P(22, -24)], 16, 14, P_TEAL)
-    d.rectangle([ox + 7, oy - 18, ox + 16, oy - 9], fill=WHITE)
-    text(d, '1', ox + 9, oy - 17, INK, 1)
-    d.line([(ox + 15, oy - 28), (ox + 26, oy - 19)], fill=YEL_HI)                 # the singlet's trim
-    # the lead leg, out straight over the bar
-    tube(d, [P(2, 0), P(27, -6)], 11, 8, P_SKIN); tube(d, [P(27, -6), P(51, -2)], 8, 5, P_SKIN)
-    ball(im, ox + 27, oy - 6, 4.5, 4.5, P_SKIN)
-    shoe(d, P(51, -2), P(57, -13), 1)
-    ball(im, ox + 2, oy - 1, 11, 8, P_GOLD)                                       # shorts
-    d.line([(ox - 6, oy + 4), (ox + 10, oy + 5)], fill=WHITE)
-    # the near arm, reaching for the toes
-    tube(d, [P(22, -22), P(36, -16)], 7, 5.5, P_SKIN); tube(d, [P(36, -16), P(50, -19)], 5.5, 4, P_SKIN)
-    ball(im, ox + 36, oy - 16, 3, 3, P_SKIN)
-    hand(im, d, ox + 52, oy - 19, 1, 0)
-    # head: hair streaming back, a pink headband
-    d.rectangle([ox + 24, oy - 30, ox + 28, oy - 26], fill=SKIN_LO)
-    ball(im, ox + 31, oy - 36, 8, 8, P_SKIN)
-    d.pieslice([ox + 22, oy - 45, ox + 39, oy - 28], 160, 320, fill=INK)
-    d.polygon([(ox + 24, oy - 40), (ox + 14, oy - 42), (ox + 22, oy - 35)], fill=INK)
-    d.line([(ox + 23, oy - 37), (ox + 38, oy - 40)], fill=PINK, width=2)
-    d.polygon([(ox + 23, oy - 37), (ox + 15, oy - 36), (ox + 17, oy - 32)], fill=PINK)
-    d.rectangle([ox + 35, oy - 36, ox + 36, oy - 35], fill=INK)
-    d.line([(ox + 35, oy - 31), (ox + 38, oy - 31)], fill=VERM_LO)
+    limb = lambda pts, w0, w1: dt_part(im, DT_M_SKIN, lambda d, c: dt_limb(d, pts, w0, w1, c))   # noqa: E731
+    limb([P(20, -23), P(6, -33), P(-7, -25)], 6, 4)                               # the far arm, swung back
+    hand(im, ox - 9, oy - 24)
+    limb([P(0, 0), P(-17, 12)], 10, 8); limb([P(-17, 12), P(-39, 4)], 8, 5)       # the trailing leg
+    shoe(im, P(-39, 4), P(-51, -2))
+    dt_part(im, DT_M_GREEN, lambda d, c: dt_limb(d, [P(2, -2), P(22, -24)], 15, 13, c))     # the singlet
+    d = ImageDraw.Draw(im)
+    d.rectangle([ox + 8, oy - 18, ox + 16, oy - 10], fill=DT_WHITE)
+    hl.text(im, ox + 10, oy - 18, '1', DT_EAVE)
+    limb([P(2, 0), P(27, -6)], 10, 8); limb([P(27, -6), P(51, -2)], 8, 5)         # the lead leg, over the bar
+    shoe(im, P(51, -2), P(56, -12))
+    dt_part(im, DT_M_GOLD, lambda d_, c: oval(d_, ox + 2, oy - 1, 10, 7, c))      # shorts
+    limb([P(22, -22), P(36, -16), P(50, -19)], 6, 4)                              # the near arm, reaching for the toes
+    hand(im, ox + 52, oy - 19)
+    limb([P(26, -28), P(27, -30)], 5, 5)                                          # the neck
+    head = dt_part(im, DT_M_SKIN, lambda d_, c: oval(d_, ox + 31, oy - 36, 7, 7, c))
+    a = head.load()
+    for y in range(oy - 44, oy - 28):                             # hair: the crown and the back of the head
+        for x in range(ox + 23, ox + 39):
+            if a[x, y][3] and (y < oy - 39 or x < ox + 29 - (y - oy + 39) // 2):
+                d.point((x, y), fill=DT_EAVE)
+    for r in range(4):                                            # streaming back
+        d.rectangle([ox + 14 + r * 2, oy - 41 + r, ox + 25, oy - 41 + r], fill=DT_EAVE)
+    dt_limb(d, [(ox + 24, oy - 38), (ox + 38, oy - 41)], 2, 2, DT_PINK)           # the headband and its tails
+    dt_limb(d, [(ox + 24, oy - 38), (ox + 15, oy - 35)], 2, 1, DT_PINK)
+    d.rectangle([ox + 35, oy - 36, ox + 36, oy - 35], fill=DT_EAVE)
+    d.rectangle([ox + 35, oy - 31, ox + 37, oy - 31], fill=DT_RUST)
 
 
 def sprinter_billboard():
-    """The canal's great neon board, six cells wide, on a steel gantry over a
-    low black-tiled diner."""
+    """The canal's great neon board, six cells wide, on a steel gantry over a low dark-tiled diner."""
     im, d = canvas(6, 6)                 # 192 x 192
-    # ---- the board ----------------------------------------------------------------
-    d.rectangle([6, 3, 185, 123], fill=INK)
-    for y in range(6, 121):                                       # dusk: violet up top, hot pink low
-        t = (y - 6) / 114.0
-        c = VIOLET_DK if t < 0.28 else (VIOLET_LO if t < 0.5 else (VIOLET if t < 0.68 else PINK_DK))
-        d.line([(9, y), (182, y)], fill=c)
-    for x in range(9, 183):                                       # the town's roofs along the horizon
+    px = im.load()
+    # ---- the board: a dusk sky in bands, the town, the track ------------------------------------
+    dt_housing(d, 6, 3, 185, 123)
+    bands = ((5, 20, DT_EAVE, DT_GLASS), (21, 36, DT_GLASS, DT_VIOLET_DK), (37, 52, DT_VIOLET_DK, DT_VIOLET),
+             (53, 68, DT_VIOLET, DT_PINK_DK), (69, 84, DT_PINK_DK, DT_PINK_LO))
+    for i, (y0, y1, a, b) in enumerate(bands):
+        hl.scanlines(im, (7, y0, 184, y1), a, b)
+        if i:
+            for x in range(7, 185, 2):
+                px[x + (y0 % 2), y0] = bands[i - 1][3]
+    for x in range(7, 185):                                       # the town's roofs along the horizon
         hgt = 4 + h3(x // 7, 3, 9) % 11
-        d.line([(x, 84 - hgt), (x, 84)], fill=VIOLET_DK)
+        d.rectangle([x, 84 - hgt, x, 84], fill=DT_EAVE)
         if x % 7 in (2, 4) and h3(x, hgt, 1) % 3 == 0 and hgt > 5:
-            d.point((x, 84 - hgt + 2 + h3(x, 2, 2) % 3), fill=WARM)
-    for k in range(6):                                            # the track's lanes sweeping under
-        for x in range(9, 183):
-            y = 87 + k * 7 + round(((x - 96) / 88.0) ** 2 * (3 + k * 2))
-            if y < 121:
-                d.point((x, y), fill=PINK_HI if k % 2 == 0 else PINK)
-    for i, (x, y, w) in enumerate(((14, 40, 30), (20, 50, 40), (12, 60, 26), (24, 70, 20), (16, 30, 16), (30, 78, 14))):
-        d.line([(x, y), (x + w, y)], fill=CYAN if i % 2 == 0 else TEAL_HI)     # speed lines
-        d.line([(x + 4, y + 1), (x + w - 6, y + 1)], fill=TEAL_LO)
-    for x, y in ((24, 14), (104, 12), (150, 20), (172, 40), (128, 26), (166, 14), (90, 20)):
-        d.point((x, y), fill=WHITE)
-    star(d, 160, 26, 6, YEL_HI)
+            px[x, 84 - hgt + 2 + h3(x, 2, 2) % 3] = DT_LAMP
+    d.rectangle([7, 85, 184, 122], fill=DT_PLUM)
+    for k in range(5):                                            # the track's lanes: pink tubes
+        def lane(dx, dy, c, k=k):
+            for x in range(8, 184):
+                y = 88 + k * 7 + (x - 96) * (x - 96) * (3 + k * 2) // 7744
+                if y < 121:
+                    px[x + dx, y + dy] = c
+        dt_neon(d, lane, DT_TUBE['pink'])
+    for x, y, w in ((14, 40, 30), (20, 50, 40), (12, 60, 26), (24, 70, 20), (16, 30, 16)):    # speed lines: blue tubes
+        dt_neon(d, lambda dx, dy, c, x=x, y=y, w=w: d.rectangle([x + dx, y + dy, x + w + dx, y + dy], fill=c), DT_TUBE['blue'])
+    for x, y in ((104, 12), (150, 20), (172, 40), (128, 26), (166, 12), (90, 22)):
+        px[x, y] = DT_WHITE
+    dt_neon(d, lambda dx, dy, c: (d.rectangle([158 + dx, 26 + dy, 166 + dx, 26 + dy], fill=c),
+                                  d.rectangle([162 + dx, 22 + dy, 162 + dx, 30 + dy], fill=c)), DT_TUBE['pink'])
     # the hurdle, under him
-    d.rectangle([62, 82, 118, 86], fill=WHITE)
+    d.rectangle([62, 82, 118, 86], fill=DT_WHITE); d.rectangle([62, 86, 118, 86], fill=DT_STEEL_HI)
     for x in range(62, 118, 10):
-        d.rectangle([x, 82, x + 4, 86], fill=VERM)
+        d.rectangle([x, 82, x + 4, 85], fill=DT_RED)
     for x in (65, 115):
-        d.rectangle([x, 87, x + 1, 108], fill=WHITE); d.line([(x - 5, 108), (x + 6, 108)], fill=WHITE)
-        d.line([(x - 5, 109), (x + 6, 109)], fill=PINK_DK)
-    hurdler(im, d, 86, 66)
-    text(d, 'NANIWA', 16, 11, VIOLET, 2); text(d, 'NANIWA', 15, 10, CYAN, 2)
-    x = 139 - text_w('DASH!', 3) // 2
-    text(d, 'DASH!', x + 2, 99, VERM_DK, 3); text(d, 'DASH!', x + 1, 98, VERM, 3); text(d, 'DASH!', x, 97, YEL_HI, 3)
-    bulbs(d, 6, 3, 185, 123, 4)
-    # ---- the gantry it stands on ----------------------------------------------------
+        d.rectangle([x, 87, x + 1, 108], fill=DT_WHITE); d.rectangle([x + 1, 87, x + 1, 108], fill=DT_STEEL_HI)
+        d.rectangle([x - 5, 108, x + 6, 108], fill=DT_WHITE); d.rectangle([x - 5, 109, x + 6, 109], fill=DT_PINK_DK)
+    hurdler(im, 86, 66)
+    dt_neon(d, lambda dx, dy, c: hl.text(im, 14 + dx, 9 + dy, 'ＮＡＮＩＷＡ', c), DT_TUBE['blue'])
+    dt_neon(d, lambda dx, dy, c: (hl.text(im, 106 + dx, 97 + dy, 'ＤＡＳＨ！', c),
+                                  hl.text(im, 107 + dx, 97 + dy, 'ＤＡＳＨ！', c)), DT_TUBE['orange'])
+    dt_bulbs(d, 6, 3, 185, 123)
+    # ---- the gantry, its feet on a flat roof strip ----------------------------------------------
+    dt_roof(d, 4, 138, 187, 145)
     for x0 in (14, 92, 170):
-        bar(d, x0, 124, x0 + 7, 141, STEEL, STEEL_HI, STEEL_DK)
-    d.rectangle([10, 124, 181, 126], fill=STEEL_LO); d.line([(10, 124), (181, 124)], fill=STEEL_HI)
-    d.rectangle([10, 136, 181, 138], fill=STEEL_LO); d.line([(10, 136), (181, 136)], fill=STEEL_HI)
+        d.rectangle([x0, 124, x0 + 7, 141], fill=DT_STEEL); d.rectangle([x0, 124, x0, 141], fill=DT_STEEL_HI)
+        d.rectangle([x0 + 7, 124, x0 + 7, 141], fill=DT_STEEL_LO); d.rectangle([x0 + 1, 142, x0 + 9, 142], fill=DT_STEEL_DK)
+    for y in (124, 134):
+        d.rectangle([10, y, 181, y + 2], fill=DT_STEEL); d.rectangle([10, y, 181, y], fill=DT_STEEL_HI)
+        d.rectangle([10, y + 2, 181, y + 2], fill=DT_STEEL_LO)
     for x in range(22, 170, 12):
-        if not 86 < x < 100:
-            d.line([(x, 127), (x + 6, 135)], fill=STEEL); d.line([(x + 6, 135), (x + 12, 127)], fill=STEEL_LO)
+        if not 86 < x < 100 and not 164 < x < 178:
+            dt_line(d, (x, 127), (x + 6, 133), DT_STEEL); dt_line(d, (x + 6, 133), (x + 12, 127), DT_STEEL_LO)
     for x in (40, 66, 124, 150):                                  # floodlights thrown up at the board
-        d.rectangle([x, 120, x + 5, 123], fill=STEEL_DK); d.line([(x + 1, 119), (x + 4, 119)], fill=WARM)
-    # ---- the diner at its foot: black tile, a lit band of windows ------------------
-    BLK = (rgb('2f3440'), rgb('4a5062'), rgb('23262f'), rgb('15171d'))
-    facade_tile(d, 6, 142, 185, 189, pal=BLK, tw=6, th=4)
-    bar(d, 4, 139, 187, 143, TEAL, TEAL_HI, TEAL_DK)
-    d.rectangle([10, 146, 181, 156], fill=rgb('15171d'))
-    ctext(d, 'NANIWA DINER', 96, 148, WARM, 1)
-    star(d, 46, 151, 3, PINK_HI); star(d, 146, 151, 3, PINK_HI)
-    for x in range(12, 181, 6):
-        if not 52 < x < 140:
-            d.point((x, 151), fill=CYAN if (x // 6) % 2 else WARM)
+        d.rectangle([x, 119, x + 5, 123], fill=DT_STEEL_DK); d.rectangle([x, 119, x + 5, 119], fill=DT_STEEL_LO)
+        d.rectangle([x + 1, 118, x + 4, 118], fill=DT_LAMP); d.point((x + 2, 118), fill=DT_LAMP_HI)
+    # ---- the diner at its foot: dark tile, a name band, windows, glass doors ---------------------
+    dt_tiles(d, 6, 146, 185, 189, DT_IRON, DT_STEEL_DK, DT_EAVE, w=6, h=4)
+    d.rectangle([6, 146, 185, 146], fill=DT_EAVE)
+    d.rectangle([10, 147, 181, 157], fill=DT_EAVE)
+    dt_ctext(im, 96, 147, 'NANIWA DINER', DT_ORANGE_HI, shadow=DT_RUST)
+    for x in (36, 154):
+        dt_neon(d, lambda dx, dy, c, x=x: (d.rectangle([x - 2 + dx, 152 + dy, x + 2 + dx, 152 + dy], fill=c),
+                                           d.rectangle([x + dx, 150 + dy, x + dx, 154 + dy], fill=c)), DT_TUBE['pink'])
     for x0, x1 in ((10, 60), (100, 181)):
-        d.rectangle([x0, 160, x1, 184], fill=TEAL_DK)
-        d.rectangle([x0 + 1, 161, x1 - 1, 183], fill=WARM); d.line([(x0 + 1, 161), (x1 - 1, 161)], fill=WHITE)
-        for i, x in enumerate(range(x0 + 9, x1 - 6, 16)):          # diners in booths
-            person(d, x, 166, (VERM, INDIGO, TEAL_DK, PINK_LO, TIMBER)[(i + x0) % 5],
-                   hair=(INK, TIMBER_LO, rgb('8a8078'))[i % 3])
-            d.rectangle([x + 5, 177, x + 10, 178], fill=WHITE)
-        d.rectangle([x0 + 1, 179, x1 - 1, 183], fill=VERM_LO); d.line([(x0 + 1, 179), (x1 - 1, 179)], fill=VERM_HI)
-        for x in range(x0 + 16, x1, 16):
-            d.line([(x, 161), (x, 183)], fill=TEAL_DK)
-    glass_door(d, 66, 160, 93, 189, frame=TEAL_DK)
-    d.rectangle([4, 190, 187, 191], fill=STONE_LO)
+        dt_window(d, x0, 160, x1, 184, DT_STEEL_DK, lamp=True)
+        for i, x in enumerate(range(x0 + 9, x1 - 4, 16)):         # diners in booths
+            dt_figure(d, x, 167, 181)
+        d.rectangle([x0 + 1, 179, x1 - 1, 183], fill=DT_RED_LO); d.rectangle([x0 + 1, 179, x1 - 1, 179], fill=DT_RED)
+    dt_door(d, 66, 159, 93, 191, None, frame=DT_STEEL_DK, leaves='glass')
+    dt_step(d, 4, 189, 187, 191)
     outline(im)
     return im
 
 
-def scales(d, pts, w0, w1, pal):
-    """Rows of scales over a tube drawn along pts."""
-    j = 0
-    total = sum(math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) for i in range(len(pts) - 1)) or 1
-    run = 0.0
-    for i in range(len(pts) - 1):
-        (x0, y0), (x1, y1) = pts[i], pts[i + 1]
-        L_ = math.hypot(x1 - x0, y1 - y0) or 1
-        nx, ny = -(y1 - y0) / L_, (x1 - x0) / L_
-        for k in range(int(L_ // 4)):
-            t = k * 4 / L_
-            w = (w0 + (w1 - w0) * (run + L_ * t) / total) / 2 - 2
-            x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
-            for f in ((-0.55, 0.15, 0.8) if j % 2 else (-0.85, -0.2, 0.5)):
-                if w < 2.5 and f != 0.15 and f != -0.2:
-                    continue
-                sx, sy = x + nx * w * f, y + ny * w * f
-                d.arc([sx - 2, sy - 2, sx + 2, sy + 2], 10, 170, fill=pal[2])
-                d.point((round(sx), round(sy) - 1), fill=pal[0])
-            j += 1
-        run += L_
+def scales(im, part, x0, y0, x1, y1):
+    """Scales over a part already stamped: short marks in the ramp's dark tone on a 4px lattice,
+    only where the part's own lit or base tones show."""
+    a, px = part.load(), im.load()
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if a[x, y][3] and px[x, y] in (DT_BLUE, DT_BLUE_HI) and (y % 6 == 1 and x % 6 in (0, 1)
+                                                                  or y % 6 == 4 and x % 6 in (3, 4)):
+                px[x, y] = DT_INDIGO
 
 
-def dragon_head(im, d, hx, hy, k=1.2):
-    """The dragon's head, three-quarters on: horns, a long snout, jaws wide."""
-    S = lambda v: int(round(v * k))                                               # noqa: E731
-    for s in (1, 2, 3):                                           # the mane, flaring behind the head
-        d.polygon([(hx + S(8 + s * 3), hy - S(10)), (hx + S(16 + s * 6), hy - S(22 - s * 6)),
-                   (hx + S(12 + s * 3), hy - S(2 - s * 4))], fill=PINK if s % 2 else PINK_LO)
-    for s in (-1, 1):                                             # horns
-        tube(d, [(hx + S(s * 7 - 2), hy - S(9)), (hx + S(s * 12 - 2), hy - S(21)), (hx + S(s * 9 - 2), hy - S(28))],
-             4 * k, 1.5 * k, P_HORN)
-    d.polygon([(hx - S(15), hy - S(2)), (hx - S(24), hy - S(9)), (hx - S(16), hy - S(10))], fill=PINK)      # cheek fins
-    d.polygon([(hx + S(13), hy - S(4)), (hx + S(22), hy - S(12)), (hx + S(12), hy - S(10))], fill=PINK_LO)
-    ball(im, hx, hy, S(16), S(13), P_DRAG)
-    for dx, dy in ((-8, -8), (-2, -10), (4, -9), (-11, -3), (9, -5)):                                        # brow scales
-        d.arc([hx + S(dx) - 2, hy + S(dy) - 2, hx + S(dx) + 2, hy + S(dy) + 2], 10, 170, fill=DRAG_LO)
-    d.polygon([(hx - S(6), hy + S(8)), (hx + S(20), hy + S(10)), (hx + S(16), hy + S(25)), (hx - S(2), hy + S(20))],
-              fill=VERM_DK)                                                                                  # the open mouth
-    d.polygon([(hx - S(3), hy + S(10)), (hx + S(17), hy + S(12)), (hx + S(14), hy + S(22)), (hx, hy + S(18))], fill=VERM)
-    d.polygon([(hx + S(3), hy + S(15)), (hx + S(12), hy + S(16)), (hx + S(9), hy + S(21))], fill=PINK_HI)   # tongue
-    ball(im, hx + S(9), hy + S(23), S(9), S(4), P_DRAG)                                                     # the lower jaw
-    ball(im, hx + S(8), hy + S(7), S(14), S(7), P_DRAG)                                                     # the snout
-    for x in (0, 6, 12, 17):
-        d.polygon([(hx + S(x) - 1, hy + S(13)), (hx + S(x) + 1, hy + S(13)), (hx + S(x), hy + S(17))], fill=WHITE)
-    for x in (4, 10, 15):
-        d.polygon([(hx + S(x) - 1, hy + S(21)), (hx + S(x) + 1, hy + S(21)), (hx + S(x), hy + S(18))], fill=WHITE)
-    d.rectangle([hx + S(15), hy + S(3), hx + S(15) + 1, hy + S(3) + 1], fill=INK)
-    d.rectangle([hx + S(9), hy + S(2), hx + S(9) + 1, hy + S(2) + 1], fill=INK)
-    for ex, r in ((hx - S(5), S(4)), (hx + S(6), S(3))):                                                     # eyes under a heavy brow
-        d.ellipse([ex - r, hy - S(7), ex + r, hy - S(7) + r * 2 - 1], fill=YEL_HI)
-        d.line([(ex, hy - S(7) + 1), (ex, hy - S(7) + r * 2 - 2)], fill=INK)
-        d.line([(ex - r - 1, hy - S(9)), (ex + r + 1, hy - S(7))], fill=DRAG_DK, width=2)
-    d.line([(hx + S(19), hy + S(6)), (hx + S(25), hy + S(1)), (hx + S(27), hy + S(8))], fill=YEL_HI)        # whiskers
-    d.line([(hx - S(2), hy + S(9)), (hx - S(10), hy + S(14)), (hx - S(9), hy + S(22))], fill=YEL_HI)
-    d.polygon([(hx + S(2), hy + S(26)), (hx + S(8), hy + S(33)), (hx + S(12), hy + S(26))], fill=PINK)      # a beard
+def dragon_head(im, hx, hy):
+    """The dragon's head, three-quarters on, in parts lit from the upper left: a pink mane and
+    cheek fins, cream horns, a blue head and snout, the jaws wide on a red mouth, white teeth,
+    gold eyes with a slit."""
+    for k, (dx, dy) in enumerate(((22, -20), (27, -10), (25, 0))):                 # the mane, flaring behind
+        dt_part(im, DT_M_PINK, lambda d, c, dx=dx, dy=dy: dt_limb(d, [(hx + 10, hy - 6), (hx + dx, hy + dy)], 7, 2, c))
+    for x0, x1, x2 in ((-8, -14, -10), (6, 12, 9)):                               # horns
+        dt_part(im, DT_M_STEEL, lambda d, c, a=x0, b=x1, e=x2: dt_limb(
+            d, [(hx + a, hy - 11), (hx + b, hy - 24), (hx + e, hy - 32)], 4, 2, c))
+    dt_part(im, DT_M_PINK, lambda d, c: dt_limb(d, [(hx - 16, hy - 2), (hx - 27, hy - 10)], 5, 1, c))   # cheek fin
+    dt_part(im, DT_M_BLUE, lambda d, c: oval(d, hx, hy - 2, 17, 13, c))           # the head
+    d = ImageDraw.Draw(im)
+    for y in range(hy + 10, hy + 27):                             # the open mouth, and the tongue in it
+        a, b = hx - 6 + (y - hy - 10) // 3, hx + 21 - (y - hy - 10) // 4
+        d.rectangle([a, y, b, y], fill=DT_RED_LO)
+        if y > hy + 15:
+            d.rectangle([a + 3, y, b - 6, y], fill=DT_RED)
+    d.rectangle([hx + 4, hy + 18, hx + 11, hy + 20], fill=DT_PINK)
+    dt_part(im, DT_M_BLUE, lambda d_, c: oval(d_, hx + 10, hy + 28, 12, 4, c))    # the lower jaw
+    dt_part(im, DT_M_BLUE, lambda d_, c: oval(d_, hx + 9, hy + 7, 15, 6, c))      # the snout
+    for x in (0, 6, 12, 18):                                      # teeth, upper and lower
+        d.rectangle([hx + x - 1, hy + 13, hx + x + 1, hy + 13], fill=DT_WHITE); d.point((hx + x, hy + 14), fill=DT_WHITE)
+    for x in (4, 10, 16):
+        d.rectangle([hx + x - 1, hy + 24, hx + x + 1, hy + 24], fill=DT_WHITE); d.point((hx + x, hy + 23), fill=DT_WHITE)
+    d.rectangle([hx + 16, hy + 4, hx + 17, hy + 5], fill=DT_EAVE); d.rectangle([hx + 10, hy + 3, hx + 11, hy + 4], fill=DT_EAVE)
+    for ex, w in ((hx - 9, 7), (hx + 3, 6)):                       # eyes under a heavy brow
+        d.rectangle([ex, hy - 7, ex + w - 1, hy - 4], fill=DT_LAMP_HI)
+        d.rectangle([ex + 1, hy - 8, ex + w - 2, hy - 3], fill=DT_LAMP_HI)
+        d.rectangle([ex + w - 2, hy - 6, ex + w - 1, hy - 4], fill=DT_LAMP)
+        d.rectangle([ex + w // 2, hy - 7, ex + w // 2, hy - 4], fill=DT_EAVE)
+        d.rectangle([ex - 1, hy - 10, ex + w, hy - 9], fill=DT_NAVY)
+    for dx, dy in ((-8, -12), (-1, -13), (6, -12), (-12, -5), (12, -4)):           # brow scales
+        d.rectangle([hx + dx, hy + dy, hx + dx + 1, hy + dy], fill=DT_INDIGO)
+    dt_line(d, (hx + 22, hy + 6), (hx + 27, hy + 1), DT_PINK); dt_line(d, (hx + 27, hy + 1), (hx + 29, hy + 7), DT_PINK)
+    dt_line(d, (hx - 4, hy + 9), (hx - 11, hy + 15), DT_PINK); dt_line(d, (hx - 11, hy + 15), (hx - 10, hy + 22), DT_PINK)
+    dt_part(im, DT_M_PINK, lambda d_, c: dt_limb(d_, [(hx + 9, hy + 31), (hx + 7, hy + 37)], 5, 2, c))   # a beard
 
 
-def claw(d, a, b):
-    """A forearm from a to the paw at b, three talons hooked over what it grips."""
-    tube(d, [a, b], 9, 8, P_DRAG)
+def claw(im, a, b):
+    """A forearm from a to the paw at b, three cream talons hooked over the board's edge."""
+    dt_part(im, DT_M_BLUE, lambda d, c: dt_limb(d, [a, b], 9, 8, c))
+    d = ImageDraw.Draw(im)
     for k in (-3, 0, 3):
-        d.line([(b[0] + k, b[1] + 2), (b[0] + k, b[1] + 7)], fill=WHITE)
-        d.point((b[0] + k + 1, b[1] + 7), fill=PAPER_LO)
+        d.rectangle([b[0] + k, b[1] + 3, b[0] + k, b[1] + 7], fill=DT_WHITE)
+        d.point((b[0] + k + 1, b[1] + 7), fill=DT_STEEL_HI)
 
 
 def dragon_ramen():
-    """A ramen shop whose dragon has come through the sign: the head and both
-    claws out of a hole smashed in the board, the tail out through the roof at
-    the far end."""
+    """A ramen shop whose blue dragon has come through the sign: the head and both claws out of a
+    hole smashed in the board, a coil of it up through the red tile roof and down again, the
+    tail out through the roof at the west end."""
     im, d = canvas(4, 5)                 # 128 x 160
-    d.rectangle([6, 46, 121, 157], fill=VERM_LO)                  # red lacquer boards, gold trim
-    for y in range(50, 108, 5):
-        d.line([(6, y), (121, y)], fill=VERM_DK)
-    d.line([(6, 46), (6, 157)], fill=VERM_HI); d.rectangle([116, 46, 121, 157], fill=VERM_DK)
-    bar(d, 4, 42, 123, 46, YEL_LO, YEL_HI, YEL_DK)
-    board(d, 4, 52, 123, 90, YEL, rim=VERM_DK, hi=YEL_HI)
-    kana(d, ['ra', 'bar', 'me', 'n'], 8, 60, VERM, 2)
-    ctext(d, 'RAMEN', 38, 79, VERM_DK, 1)
-    for i, x in enumerate(range(10, 66, 11)):
-        chochin(d, x, 93, 8, 10, VERM, VERM_HI, VERM_DK, mark=YEL_HI if i % 2 else None)
-    d.rectangle([4, 105, 123, 110], fill=VERM); d.line([(4, 105), (123, 105)], fill=VERM_HI)
-    d.line([(4, 110), (123, 110)], fill=YEL); d.line([(4, 111), (123, 111)], fill=VERM_DK)
-    # ---- the ground floor: a ticket machine, the door, the kitchen window -----------
-    d.rectangle([8, 112, 119, 157], fill=TIMBER); d.rectangle([114, 112, 119, 157], fill=TIMBER_LO)
-    d.rectangle([11, 120, 29, 154], fill=STEEL_LO); d.line([(11, 120), (11, 154)], fill=STEEL_HI)   # meal tickets
-    d.rectangle([13, 122, 27, 130], fill=WARM)
+    px = im.load()
+    tones = [DT_RED_DK, DT_RED_DK, DT_RED_HI, DT_RED_LO, DT_RED]
+    for y in range(34, 47):                                       # the red tile roof, seen from above
+        for x in range(4, 124):
+            px[x, y] = roof_tile(x, y - 34, tones)
+    d.rectangle([4, 34, 123, 35], fill=DT_RED_HI); d.rectangle([4, 34, 123, 34], fill=DT_ROSE)
+    d.rectangle([4, 46, 123, 46], fill=DT_RED_DK)
+    for cx, rx in ((20, 11), (47, 9), (71, 9)):                   # the holes the tail and the coil broke
+        dt_hole(d, cx, 42, rx, 5, seed=cx)
+    # the wall: red lacquer boards
+    dt_tiles(d, 6, 47, 121, 157, DT_RED, DT_RED_HI, DT_RED_LO, w=999, h=5)
+    d.rectangle([116, 47, 121, 157], fill=DT_RED_LO); d.rectangle([6, 47, 121, 47], fill=DT_RED_DK)
+    # the board: a gold face, the name on its west half, the head's hole in its east
+    dt_painted(im, d, 4, 51, 123, 90, DT_LAMP, DT_GOLD_LO, DT_GOLD_DK)
+    dt_spaced(im, 8, 58, 'ラーメン', DT_RED_LO, None, 13)
+    hl.text(im, 21, 77, 'RAMEN', DT_RED_LO)
+    dt_hole(d, 98, 68, 26, 17, seed=5)
+    for sx, sy, tx, ty in ((122, 87, 126, 93), (73, 85, 68, 91), (121, 52, 126, 46)):   # splinters
+        dt_limb(d, [(sx, sy), (tx, ty)], 2, 1, DT_GOLD_LO)
+    for x in range(10, 66, 11):                                   # red lanterns
+        lantern_h(d, x, 93, 8, 11, DT_RED_HI, DT_ROSE, DT_RED_LO, mark=DT_LAMP if x % 2 else None)
+    d.rectangle([4, 105, 123, 110], fill=DT_RED); d.rectangle([4, 105, 123, 105], fill=DT_RED_HI)
+    d.rectangle([4, 110, 123, 110], fill=DT_RED_DK)
+    # the ground floor: a ticket machine, the door, the kitchen hatch
+    dt_boards(d, 8, 111, 119, 157, DT_WOOD, DT_WOOD_LO, DT_WOOD_DK)
+    d.rectangle([8, 111, 119, 111], fill=DT_EAVE)
+    d.rectangle([11, 119, 29, 154], fill=DT_STEEL); d.rectangle([11, 119, 11, 154], fill=DT_STEEL_HI)
+    d.rectangle([29, 119, 29, 154], fill=DT_STEEL_LO); d.rectangle([11, 119, 29, 119], fill=DT_STEEL_TOP)
+    pane(d, 13, 121, 27, 130)
     for j, y in enumerate(range(133, 146, 4)):
         for i, x in enumerate(range(13, 27, 4)):
-            d.rectangle([x, y, x + 2, y + 2], fill=(VERM, YEL, WHITE, LIME)[(i + j) % 4])
-    d.rectangle([14, 148, 26, 151], fill=INK)
-    doorway(d, 34, 116, 61, 157, VERM, VERM_DK, mark=YEL_HI)
-    d.rectangle([66, 116, 117, 142], fill=TIMBER_DK)
-    d.rectangle([67, 117, 116, 141], fill=rgb('3a2a2c'))
-    d.rectangle([67, 117, 116, 121], fill=WARM)
-    person(d, 80, 121, WHITE, cap=WHITE)
-    d.rectangle([94, 124, 110, 135], fill=STEEL_LO); d.line([(94, 124), (110, 124)], fill=STEEL_HI)   # the stock pot
-    d.rectangle([96, 122, 108, 123], fill=STEEL)
-    d.rectangle([66, 136, 117, 141], fill=WOOD); d.line([(66, 136), (117, 136)], fill=rgb('d2a58c'))
-    for x in (74, 88):                                                           # bowls on the pass
-        d.rectangle([x - 5, 132, x + 5, 135], fill=WHITE); d.line([(x - 4, 135), (x + 4, 135)], fill=VERM)
-        d.line([(x - 4, 131), (x + 4, 131)], fill=rgb('e0b060'))
-    d.rectangle([66, 143, 117, 157], fill=TIMBER_LO)
-    for x in range(70, 116, 6):
-        d.line([(x, 144), (x, 157)], fill=TIMBER_DK)
-    d.rectangle([4, 158, 123, 159], fill=STONE_LO)
-    # ---- the tail, out through the roof at the west end ------------------------------
-    burst(d, 20, 46, 16, 10, 8)
-    for sx, sy, tx, ty in ((2, 38, 8, 30), (6, 54, 0, 50), (36, 52, 41, 57)):    # flying splinters
-        d.line([(sx, sy), (tx, ty)], fill=VERM_LO, width=2); d.point((tx, ty), fill=YEL)
-    tail = [(22, 49), (15, 36), (17, 23), (27, 13), (36, 5)]
-    tube(d, [(x + 4, y + 1) for x, y in tail], 15, 3, P_GOLD)                    # the belly
-    tube(d, tail, 18, 5, P_DRAG)
-    scales(d, tail, 18, 5, P_DRAG)
-    for (x, y), (dx, dy) in (((10, 41), (-7, -3)), ((9, 29), (-7, -4)), ((16, 17), (-6, -6))):   # fins down its back
-        d.polygon([(x, y - 3), (x + dx, y + dy), (x + 1, y + 3)], fill=PINK); d.point((x + dx + 1, y + dy + 1), fill=PINK_HI)
-    d.polygon([(35, 8), (30, 0), (36, 3), (41, 0), (39, 9)], fill=PINK)          # the tuft
-    d.line([(35, 7), (32, 2)], fill=PINK_HI)
-    # ---- a coil of its body, up through the roof and down again -----------------------
-    burst(d, 47, 45, 11, 7, 7); burst(d, 71, 45, 11, 7, 7, turn=20)
-    hump = [(47, 48), (48, 33), (59, 24), (70, 33), (71, 48)]
-    tube(d, [(x, y + 4) for x, y in hump], 14, 14, P_GOLD)
-    tube(d, hump, 17, 17, P_DRAG)
-    scales(d, hump, 17, 17, P_DRAG)
-    for x, y, dx, dy in ((45, 30, -4, -6), (59, 17, 0, -8), (73, 30, 4, -6)):
-        d.polygon([(x - 3, y + 2), (x + dx, y + dy), (x + 3, y + 2)], fill=PINK); d.point((x + dx, y + dy + 2), fill=PINK_HI)
-    # ---- the head and claws, out through the board ----------------------------------
-    burst(d, 98, 66, 27, 19, 10, turn=3)
-    for sx, sy, tx, ty in ((124, 88, 127, 94), (72, 86, 66, 92), (122, 48, 127, 42)):
-        d.line([(sx, sy), (tx, ty)], fill=YEL_LO, width=2); d.point((tx, ty), fill=YEL_HI)
-    neck = [(114, 50), (106, 56), (98, 60)]
-    tube(d, neck, 24, 24, P_DRAG); scales(d, neck, 24, 24, P_DRAG)
-    claw(d, (84, 74), (77, 86)); claw(d, (114, 76), (119, 88))
-    dragon_head(im, d, 95, 62, 1.2)
-    steam(im, 102, 120, 3); steam(im, 76, 128, 2, 1)
+            d.rectangle([x, y, x + 2, y + 2], fill=(DT_RED, DT_LAMP, DT_WHITE, DT_BLUE_HI)[(i + j) % 4])
+    d.rectangle([14, 148, 26, 151], fill=DT_EAVE)
+    dt_door(d, 34, 115, 61, 157, (DT_RED_HI, DT_RED, DT_RED_LO))
+    d.rectangle([66, 115, 117, 142], fill=DT_WOOD_DK)             # the kitchen hatch, open on the dark
+    hl.scanlines(im, (67, 116, 116, 135), DT_EAVE, DT_IRON)
+    dt_lamp(d, 67, 116, 116)
+    dt_cook(d, 80, 120, 135, skin=(DT_ROSE, DT_RED_HI))
+    dt_part(im, DT_M_STEEL, lambda d_, c: d_.rectangle([95, 124, 110, 135], fill=c))   # the stock pot
+    d.rectangle([93, 123, 112, 124], fill=DT_STEEL_LO); d.rectangle([93, 123, 112, 123], fill=DT_STEEL_TOP)
+    d.rectangle([66, 136, 117, 142], fill=DT_WOOD); d.rectangle([66, 136, 117, 136], fill=DT_WOOD_MID)
+    for x in (74, 88):                                            # bowls on the pass
+        d.rectangle([x - 5, 132, x + 5, 135], fill=DT_WHITE); d.rectangle([x - 4, 135, x + 4, 135], fill=DT_RED)
+        d.rectangle([x - 4, 131, x + 4, 131], fill=DT_LAMP); d.rectangle([x + 4, 132, x + 5, 134], fill=DT_STEEL_HI)
+    dt_step(d, 4, 156, 123, 159)
+    # ---- the tail, out through the roof at the west end ---------------------------------------
+    tail = [(21, 44), (15, 34), (17, 23), (27, 13), (35, 6)]
+    dt_part(im, DT_M_GOLD, lambda d_, c: dt_limb(d_, [(x + 4, y + 1) for x, y in tail], 13, 3, c))   # the belly
+    body = dt_part(im, DT_M_BLUE, lambda d_, c: dt_limb(d_, tail, 15, 4, c))
+    scales(im, body, 0, 0, 60, 50)
+    for (x, y), (dx, dy) in (((10, 39), (-7, -3)), ((9, 28), (-7, -4)), ((15, 17), (-6, -6))):   # fins down its back
+        dt_part(im, DT_M_PINK, lambda d_, c, x=x, y=y, dx=dx, dy=dy: dt_limb(d_, [(x, y), (x + dx, y + dy)], 4, 1, c))
+    dt_part(im, DT_M_PINK, lambda d_, c: (dt_limb(d_, [(35, 7), (30, 0)], 4, 2, c), dt_limb(d_, [(36, 6), (41, 0)], 4, 2, c)))
+    # ---- a coil of its body, up through the roof and down again -------------------------------
+    hump = [(47, 43), (48, 32), (59, 24), (70, 32), (71, 43)]
+    dt_part(im, DT_M_GOLD, lambda d_, c: dt_limb(d_, [(x, y + 4) for x, y in hump], 12, 12, c))
+    body = dt_part(im, DT_M_BLUE, lambda d_, c: dt_limb(d_, hump, 14, 14, c))
+    scales(im, body, 38, 14, 80, 47)
+    for x, y, dx, dy in ((44, 29, -4, -6), (59, 16, 0, -7), (74, 29, 4, -6)):
+        dt_part(im, DT_M_PINK, lambda d_, c, x=x, y=y, dx=dx, dy=dy: dt_limb(d_, [(x, y), (x + dx, y + dy)], 5, 1, c))
+    # ---- the neck, the head and the claws, out through the board ------------------------------
+    body = dt_part(im, DT_M_BLUE, lambda d_, c: dt_limb(d_, [(116, 52), (106, 57), (98, 61)], 20, 20, c))
+    scales(im, body, 90, 40, 127, 75)
+    claw(im, (84, 74), (77, 86)); claw(im, (114, 76), (119, 87))
+    dragon_head(im, 93, 62)
+    dt_steam(d, 101, 119, 2); dt_steam(d, 77, 128, 2, 1)
     outline(im)
     return im
 
 
 def okonomiyaki_front():
-    """Charred boards and copper: an okonomiyaki house under a giant pancake on
-    an iron plate and two steel turners."""
+    """Charred boards and copper: an okonomiyaki house under a giant pancake on an iron plate
+    and two steel turners, on a copper roof seen from above."""
     im, d = canvas(3, 4)                 # 96 x 128
-    CHAR, CHAR_HI, CHAR_LO = rgb('3d3539'), rgb('554b50'), rgb('2a2429')
-    COP, COP_HI, COP_LO, COP_DK = rgb('c0703c'), rgb('e8a060'), rgb('8f4e2c'), rgb('643624')
-    GRN, GRN_LO = rgb('2f7a55'), rgb('1f5a40')
-    d.rectangle([5, 44, 90, 125], fill=CHAR)
-    for x in range(5, 90, 6):
-        d.line([(x, 44), (x, 125)], fill=CHAR_LO); d.line([(x + 1, 44), (x + 1, 125)], fill=CHAR_HI)
-    d.rectangle([86, 44, 90, 125], fill=CHAR_LO)
-    bar(d, 3, 40, 92, 44, COP, COP_HI, COP_DK); d.line([(3, 40), (92, 40)], fill=COP_HI)
-    for x in range(7, 90, 8):
-        d.point((x, 42), fill=COP_DK)
-    for x in (12, 13, 40, 70, 71, 84):
-        d.point((x, 43), fill=TEAL_HI)                                            # verdigris
-    # ---- the plate, the pancake, the two turners -----------------------------------
-    for s in (0, 1):                                                              # turners, crossed behind the plate
-        M = (lambda x: 95 - x) if s else (lambda x: x)                           # noqa: E731
-        d.line([(M(9), 3), (M(20), 22)], fill=WOOD_LO, width=4)
-        d.line([(M(8), 3), (M(19), 22)], fill=WOOD)
-        blade_ = [(M(15), 18), (M(27), 12), (M(40), 30), (M(24), 38)]
-        d.polygon(blade_, fill=STEEL)
-        d.line([blade_[0], blade_[1]], fill=WHITE); d.line([blade_[2], blade_[3]], fill=STEEL_DK)
-        d.line([(M(22), 20), (M(32), 32)], fill=STEEL_HI)
-    ball(im, 48, 30, 42, 11, P_IRON)
-    d.arc([8, 20, 88, 40], 0, 360, fill=rgb('23283a'))
-    PAN = (rgb('f0c070'), rgb('d9973f'), rgb('a86a28'), rgb('7a4a1c'))
-    ball(im, 48, 25, 29, 10, PAN)
-    ball(im, 48, 23, 23, 7, (rgb('8a4a24'), rgb('6a3418'), rgb('522612'), rgb('40200f')))   # the sauce
-    for k in range(-4, 5):                                                        # mayonnaise, in a lattice
-        x = 48 + k * 5
-        d.line([(x - 4, 28), (x + 4, 18)], fill=PAPER)
-    for x, y in ((34, 22), (44, 19), (53, 26), (62, 22), (40, 26), (58, 19), (48, 23)):
-        d.point((x, y), fill=LIME); d.point((x + 2, y + 1), fill=rgb('3f7f48'))
-    for x, y in ((38, 20), (50, 20), (60, 25), (45, 27)):                         # bonito flakes
-        d.line([(x, y), (x + 2, y - 1)], fill=PINK_HI)
-    steam(im, 36, 12, 3); steam(im, 56, 10, 3, 2)
-    # ---- the name, wooden menu plaques under it -------------------------------------
-    d.rectangle([5, 48, 90, 66], fill=COP_DK); d.rectangle([6, 49, 89, 65], fill=GRN_LO)
-    d.line([(6, 49), (89, 49)], fill=GRN)
-    ctext(d, 'OKONOMI', 48, 51, PAPER, 2)
-    for i, x in enumerate(range(9, 84, 11)):
-        d.line([(x + 3, 68), (x + 3, 70)], fill=INK)
-        d.rectangle([x, 70, x + 7, 84], fill=DOUGH if i != 3 else VERM); d.line([(x, 70), (x, 84)], fill=DOUGH_HI if i != 3 else VERM_HI)
-        d.line([(x + 7, 70), (x + 7, 84)], fill=DOUGH_LO if i != 3 else VERM_DK)
+    px = im.load()
+    dt_sheet(d, 3, 32, 92, 44, DT_ORANGE, DT_ORANGE_HI, DT_RUST, DT_RED_LO)      # the copper roof strip
+    for x, y in ((12, 38), (13, 39), (40, 41), (70, 37), (71, 38), (84, 40), (25, 42), (58, 40)):
+        px[x, y] = DT_GREEN_HI                                                    # verdigris
+    for s in (0, 1):                                              # the turners, crossed behind the plate
+        M = (lambda x: 95 - x) if s else (lambda x: x)            # noqa: E731
+        dt_part(im, DT_M_WOOD, lambda d_, c: dt_limb(d_, [(M(9), 3), (M(19), 20)], 4, 3, c))
+        dt_part(im, DT_M_STEEL, lambda d_, c: dt_limb(d_, [(M(23), 19), (M(31), 30)], 10, 9, c))
+    dt_part(im, DT_M_IRON, lambda d_, c: oval(d_, 48, 30, 42, 9, c))             # the iron plate, its rim
+    oval(d, 48, 30, 38, 7, DT_IRON)
+    dt_part(im, DT_M_ORANGE, lambda d_, c: oval(d_, 48, 25, 29, 8, c))           # the pancake
+    sauce = dt_part(im, (DT_WOOD_LO, DT_WOOD, DT_WOOD_DK, DT_WOOD_DK), lambda d_, c: oval(d_, 48, 23, 23, 5, c))
+    sp = sauce.load()
+    for y in range(17, 30):                                       # mayonnaise in a lattice, flecks of nori
+        for x in range(24, 73):
+            if sp[x, y][3] and ((x + y) % 7 == 0 or (x - y) % 7 == 0):
+                px[x, y] = DT_CREAM
+    for x, y in ((36, 22), (45, 19), (53, 26), (62, 22), (41, 26), (58, 19), (49, 23)):
+        px[x, y] = DT_GREEN_HI
+    dt_steam(d, 37, 12, 3); dt_steam(d, 57, 10, 3, 2)
+    # the front: charred upright boards
+    dt_boards(d, 5, 45, 90, 125, DT_STEEL_DK, DT_IRON, DT_EAVE)
+    d.rectangle([5, 45, 90, 45], fill=DT_EAVE)                    # the roof's shade
+    dt_painted(im, d, 6, 47, 89, 66, DT_GREEN, DT_GREEN_LO, DT_GREEN_DK)
+    dt_spaced(im, 9, 51, 'OKONOMI', DT_CREAM, DT_GREEN_DK, 11)
+    for i, x in enumerate(range(9, 84, 11)):                      # menu plaques, one red
+        face = (DT_CREAM, DT_WHITE, DT_CREAM_LO) if i != 3 else (DT_RED, DT_RED_HI, DT_RED_LO)
+        d.rectangle([x + 3, 68, x + 4, 69], fill=DT_EAVE)
+        d.rectangle([x, 70, x + 7, 84], fill=face[0]); d.rectangle([x, 70, x, 84], fill=face[1])
+        d.rectangle([x + 7, 70, x + 7, 84], fill=face[2]); d.rectangle([x, 84, x + 7, 84], fill=face[2])
         for y in (73, 76, 79):
-            d.line([(x + 3, y), (x + 4, y + 1)], fill=INK if i != 3 else WHITE)
-        d.point((x + 2, 82), fill=VERM if i != 3 else WHITE)
-    for y in range(6):                                                            # a copper hood
-        d.line([(3 - y // 2, 87 + y), (92 + y // 2, 87 + y)], fill=COP if y < 4 else COP_LO)
-    d.line([(3, 87), (92, 87)], fill=COP_HI); d.line([(1, 93), (94, 93)], fill=COP_DK)
-    for x in range(6, 92, 10):
-        d.line([(x, 88), (x, 92)], fill=COP_LO)
-    # ---- the front -----------------------------------------------------------------
-    d.rectangle([8, 97, 30, 117], fill=CHAR_LO)                                   # the griddle window: a cook, two pancakes
-    d.rectangle([9, 98, 29, 116], fill=WARM)
-    person(d, 19, 99, WHITE, cap=GRN)
-    d.rectangle([9, 111, 29, 116], fill=rgb('30323e')); d.line([(9, 111), (29, 111)], fill=STEEL_LO)
-    for x in (11, 21):
-        d.rectangle([x, 112, x + 6, 114], fill=PAN[1]); d.line([(x + 1, 112), (x + 5, 112)], fill=rgb('6a3418'))
-    d.rectangle([8, 118, 30, 125], fill=CHAR_LO)
-    doorway(d, 34, 96, 61, 125, GRN, GRN_LO, mark=PAPER, frame=CHAR_LO)
-    d.rectangle([65, 97, 87, 117], fill=CHAR_LO)                                  # diners at the iron counter
-    d.rectangle([66, 98, 86, 116], fill=WARM)
-    person(d, 72, 101, INDIGO); person(d, 81, 102, VERM_LO, hair=TIMBER_LO)
-    d.rectangle([66, 113, 86, 116], fill=rgb('30323e'))
-    d.rectangle([65, 118, 87, 125], fill=CHAR_LO)
-    d.rectangle([3, 126, 92, 127], fill=STONE_LO)
+            d.rectangle([x + 2, y, x + 4, y], fill=DT_WOOD_LO if i != 3 else DT_WHITE)
+        d.point((x + 3, 82), fill=DT_RED if i != 3 else DT_WHITE)
+    dt_sheet(d, 1, 86, 94, 94, DT_ORANGE, DT_ORANGE_HI, DT_RUST, DT_RED_LO,
+             cap=(DT_ORANGE_HI, DT_ORANGE, DT_RUST))                              # the copper hood, from above
+    d.rectangle([5, 95, 90, 95], fill=DT_EAVE)
+    for x0 in (8, 65):                                            # two windows, a lamp at the head
+        dt_window(d, x0, 97, x0 + 22, 117, DT_WOOD_LO, lamp=True)
+        dt_figure(d, x0 + 7, 104, 116); dt_figure(d, x0 + 16, 106, 116)
+        d.rectangle([x0, 113, x0 + 22, 117], fill=DT_STEEL_DK); d.rectangle([x0, 113, x0 + 22, 113], fill=DT_STEEL_LO)
+    dt_door(d, 34, 96, 61, 125, (DT_GREEN_HI, DT_GREEN, DT_GREEN_DK), frame=DT_EAVE, bar=DT_WOOD_LO)
+    dt_step(d, 3, 124, 92, 127)
     outline(im)
     return im
 
 
 def boat_pier():
-    """The river cruise's booth on the quay: a wheelhouse of a hut with a yellow
-    barrel roof, a porthole and a wave round its skirt, and the gate to the
-    gangway under a line of pennants."""
+    """The river cruise's booth on the quay: a hut under a gold ribbed roof seen from above, BOAT
+    on a blue board with bulbs, a ticket window, a porthole, a lifebuoy, a wave round its skirt;
+    the gate to the gangway under a line of pennants."""
     im, d = canvas(3, 3)                 # 96 x 96
-    d.rectangle([5, 40, 61, 93], fill=TILE)
-    d.line([(5, 40), (5, 93)], fill=WHITE); d.rectangle([57, 40, 61, 93], fill=TILE_LO)
-    d.rectangle([5, 76, 61, 93], fill=INDIGO); d.rectangle([57, 76, 61, 93], fill=INDIGO_LO)
-    for x in range(6, 61):
-        y = 78 + round(1.6 * math.sin(x / 2.6))
-        d.point((x, y), fill=WHITE); d.point((x, y + 6), fill=INDIGO_HI)
-    for x in range(1, 66):                                        # the barrel roof
-        t = ((x - 33) / 33.0) ** 2
-        y0 = 25 + round(12 * t)
-        d.line([(x, y0), (x, 38)], fill=YEL_HI if x < 14 else (YEL if x < 46 else YEL_LO))
-        if x % 9 == 4:
-            d.line([(x, y0 + 1), (x, 38)], fill=YEL_LO if x < 46 else YEL_DK)
-        d.point((x, y0), fill=WHITE if x < 46 else YEL_HI)
-    d.rectangle([1, 38, 65, 40], fill=INDIGO); d.line([(1, 38), (65, 38)], fill=INDIGO_HI)
-    board(d, 9, 3, 59, 22, INDIGO, rim=INK, hi=INDIGO_HI)
-    ctext(d, 'BOAT', 34, 6, WHITE, 2)
-    d.line([(18, 23), (18, 27)], fill=STEEL_DK); d.line([(50, 23), (50, 27)], fill=STEEL_DK)
-    d.rectangle([9, 45, 37, 67], fill=INDIGO_LO)                  # the ticket window
-    d.rectangle([10, 46, 36, 66], fill=WARM); d.line([(10, 46), (36, 46)], fill=WHITE)
-    person(d, 23, 51, INDIGO, cap=WHITE)
-    d.rectangle([8, 68, 38, 70], fill=STEEL_HI); d.line([(8, 70), (38, 70)], fill=STEEL_LO)
-    ball(im, 49, 55, 8, 8, (STEEL_HI, YEL, YEL_LO, YEL_DK))       # a brass porthole
-    ball(im, 49, 55, 5, 5, (WHITE, rgb('9fd0f2'), rgb('6f9fd6'), rgb('4b6396')))
-    d.ellipse([43, 77, 55, 89], fill=VERM); d.ellipse([46, 80, 52, 86], fill=INDIGO)       # a lifebuoy
-    d.rectangle([48, 77, 50, 79], fill=WHITE); d.rectangle([48, 87, 50, 89], fill=WHITE)
-    d.rectangle([43, 82, 45, 84], fill=WHITE); d.rectangle([53, 82, 55, 84], fill=WHITE)
-    d.rectangle([3, 94, 63, 95], fill=STONE_LO)
-    # the gate: striped posts, a way-down sign, pennants from the booth
+    px = im.load()
+    dt_sheet(d, 1, 25, 65, 38, DT_LAMP, DT_LAMP, DT_GOLD_LO, DT_GOLD_DK)          # the roof, seen from above
+    d.rectangle([1, 28, 65, 28], fill=DT_LAMP_HI)
+    for x in (18, 50):                                            # the board's legs
+        d.rectangle([x, 22, x + 1, 27], fill=DT_STEEL_LO); d.point((x, 22), fill=DT_STEEL_HI)
+    dt_painted(im, d, 9, 3, 59, 22, DT_BLUE, DT_INDIGO, DT_NAVY)
+    dt_bulbs(d, 9, 3, 59, 22)
+    dt_spaced(im, 13, 7, 'BOAT', DT_WHITE, DT_NAVY, 11)
+    # the hut: cream boards, a blue skirt with a wave
+    dt_tiles(d, 5, 39, 61, 93, DT_CREAM, DT_WHITE, DT_CREAM_LO, w=999, h=4)
+    d.rectangle([57, 39, 61, 93], fill=DT_CREAM_LO); d.rectangle([5, 39, 61, 39], fill=DT_CREAM_LO)
+    d.rectangle([5, 76, 61, 93], fill=DT_INDIGO); d.rectangle([58, 76, 61, 93], fill=DT_NAVY)
+    for x in range(5, 61):
+        y = 78 + (0, 0, 1, 1, 1, 0, 0, -1, -1, -1)[x % 10]
+        px[x, y] = DT_WHITE; px[x, y + 6] = DT_BLUE
+    dt_window(d, 9, 45, 37, 67, DT_INDIGO, lamp=True)             # the ticket window
+    dt_figure(d, 23, 51, 66)
+    d.rectangle([8, 68, 38, 70], fill=DT_STEEL_HI); d.rectangle([8, 68, 38, 68], fill=DT_STEEL_TOP)
+    d.rectangle([8, 70, 38, 70], fill=DT_STEEL_LO)
+    dt_part(im, DT_M_GOLD, lambda d_, c: oval(d_, 49, 55, 7, 7, c))               # a gold porthole
+    oval(d, 49, 55, 4, 4, DT_GLASS); d.rectangle([47, 53, 48, 53], fill=DT_GLARE); d.point((46, 54), fill=DT_GLARE)
+    oval(d, 49, 84, 6, 6, DT_RED); oval(d, 49, 84, 2, 2, DT_INDIGO)              # a lifebuoy
+    for x0, y0, x1, y1 in ((48, 78, 50, 80), (48, 88, 50, 90), (43, 83, 45, 85), (53, 83, 55, 85)):
+        d.rectangle([x0, y0, x1, y1], fill=DT_WHITE)
+    dt_step(d, 3, 93, 63, 95)
+    # the gate: banded posts with lamp heads, a way-down board, pennants from the booth
     for x in (69, 92):
-        d.rectangle([x - 1, 56, x + 1, 94], fill=YEL)
+        d.rectangle([x - 1, 56, x + 1, 94], fill=DT_LAMP); d.rectangle([x + 1, 56, x + 1, 94], fill=DT_GOLD_LO)
         for y in range(58, 94, 8):
-            d.rectangle([x - 1, y, x + 1, y + 3], fill=INK)
-        ball(im, x, 53, 3, 3, (WHITE, WARM, LIT, AMBER))
-        d.rectangle([x - 3, 93, x + 3, 95], fill=STONE_DK)
-    d.rectangle([73, 60, 88, 72], fill=TEAL_DK); d.rectangle([74, 61, 87, 71], fill=TEAL)
-    d.line([(80, 63), (80, 69)], fill=WHITE); d.line([(81, 63), (81, 69)], fill=WHITE)
-    d.line([(77, 66), (80, 69)], fill=WHITE); d.line([(84, 66), (81, 69)], fill=WHITE)
-    d.line([(69, 60), (73, 62)], fill=STEEL_DK); d.line([(92, 60), (88, 62)], fill=STEEL_DK)
-    for i, x in enumerate(range(61, 93, 6)):
-        t = (x - 61) / 31.0
-        y = round(12 + 38 * t - 8 * math.sin(math.pi * t))
-        d.point((x, y), fill=INK); d.point((x + 3, y + 3), fill=INK)
-        d.polygon([(x, y + 1), (x + 4, y + 3), (x + 2, y + 8)], fill=(VERM, YEL, TEAL, PINK, WHITE, VERM)[i])
+            d.rectangle([x - 1, y, x + 1, y + 3], fill=DT_EAVE)
+        oval(d, x, 52, 3, 3, DT_LAMP); d.rectangle([x - 1, 51, x, 52], fill=DT_LAMP_HI)
+        d.rectangle([x - 3, 93, x + 3, 95], fill=DT_STEEL_LO); d.rectangle([x - 3, 93, x + 3, 93], fill=DT_STEEL)
+    dt_painted(im, d, 73, 60, 88, 72, DT_GREEN, DT_GREEN_LO, DT_GREEN_LO)
+    d.rectangle([80, 63, 81, 69], fill=DT_WHITE)
+    for k in range(3):
+        d.point((77 + k, 66 + k), fill=DT_WHITE); d.point((84 - k, 66 + k), fill=DT_WHITE)
+    d.rectangle([70, 61, 72, 61], fill=DT_STEEL_LO); d.rectangle([89, 61, 91, 61], fill=DT_STEEL_LO)
+    sag = (0, 6, 11, 15, 19, 23)                                  # the pennants' line, by rows
+    for i, x in enumerate(range(62, 93, 6)):
+        y = 14 + sag[i] + i * 4
+        if i:
+            dt_line(d, (x - 6, 14 + sag[i - 1] + (i - 1) * 4), (x, y), DT_EAVE)
+        c = (DT_RED, DT_LAMP, DT_GREEN, DT_BLUE, DT_WHITE, DT_RED)[i]
+        for r in range(5):
+            d.rectangle([x, y + 1 + r, x + 4 - r, y + 1 + r], fill=c)
     outline(im)
     return im
 
 
-DEEP = rgb('2f4585')                     # the canal in shade
-RIP = rgb('8fb0ee')                      # a ripple catching the light
+DEEP = DT_INDIGO                          # the canal in shade
+RIP = DT_SKY                             # a ripple catching the light
 
 
 def boat_landing():
-    """What the pier's gate leads down to, flat on the water: the gangway
-    crossing the quay wall and a floating landing stage."""
+    """What the pier's gate leads down to, flat on the water: the gangway crossing the quay wall
+    and a floating landing stage, its shade and ripples on the canal."""
     im, d = canvas(3, 2)                 # 96 x 64
-    # the gangway (column 2): bright at the quay, in the wall's shade lower down
-    for y in range(0, 37):
-        t = y / 36.0
-        x0, x1 = 68 + round(2 * t), 91 - round(2 * t)
-        c = (STEEL_HI, STEEL, STEEL_LO)[0 if y < 8 else (1 if y < 22 else 2)]
-        d.line([(x0, y), (x1, y)], fill=c)
+    px = im.load()
+    for y in range(0, 37):                                        # the gangway: lit at the quay, in shade lower down
+        x0, x1 = 68 + y * 2 // 36, 91 - y * 2 // 36
+        d.rectangle([x0, y, x1, y], fill=(DT_STEEL_HI, DT_STEEL, DT_STEEL_LO)[0 if y < 8 else (1 if y < 22 else 2)])
         if y % 4 == 3:
-            d.line([(x0 + 2, y), (x1 - 2, y)], fill=STEEL_DK)      # cleats underfoot
-        d.point((x0, y), fill=YEL); d.point((x1, y), fill=YEL_LO)
-        d.point((x0 - 1, y), fill=STEEL_DK); d.point((x1 + 1, y), fill=STEEL_DK)
-    for y in (2, 13, 24, 34):                                      # the handrail's posts, and its shadow on the water
-        d.rectangle([66, y, 67, y + 2], fill=WHITE); d.rectangle([92, y, 93, y + 2], fill=STEEL_HI)
-    d.polygon([(93, 20), (95, 22), (95, 36), (93, 36)], fill=DEEP)
+            d.rectangle([x0 + 2, y, x1 - 2, y], fill=DT_STEEL_DK)               # cleats underfoot
+        px[x0, y] = DT_STEEL_TOP; px[x1, y] = DT_STEEL_DK
+    for y in (2, 13, 24, 34):                                     # the handrail's posts
+        d.rectangle([66, y, 67, y + 2], fill=DT_STEEL_TOP); d.rectangle([92, y, 93, y + 2], fill=DT_STEEL_LO)
+    d.rectangle([94, 20, 95, 36], fill=DEEP)
     # the landing stage
-    d.rectangle([2, 36, 93, 55], fill=rgb('9a8f84'))
+    d.rectangle([2, 36, 93, 52], fill=DT_STEEL)
     for x in range(2, 94, 7):
-        d.line([(x, 37), (x, 55)], fill=rgb('7d7268'))
-    d.line([(2, 36), (93, 36)], fill=rgb('c4b9ad'))
+        d.rectangle([x, 37, x, 52], fill=DT_STEEL_LO)
+    d.rectangle([2, 36, 93, 36], fill=DT_STEEL_HI)
     for x in range(2, 94, 8):
-        d.rectangle([x, 53, x + 3, 54], fill=YEL); d.rectangle([x + 4, 53, x + 7, 54], fill=INK)
-    d.rectangle([2, 56, 93, 59], fill=rgb('4a4440')); d.line([(2, 56), (93, 56)], fill=rgb('6a625c'))
-    for x in (12, 38, 64, 86):                                     # tyre fenders
-        d.ellipse([x - 4, 54, x + 4, 62], fill=rgb('23262f')); d.ellipse([x - 1, 57, x + 1, 59], fill=rgb('4a4440'))
-        d.point((x - 2, 55), fill=STEEL_LO)
-    for x in (9, 55):                                              # bollards
-        ball(im, x, 42, 4, 3, P_IRON); d.rectangle([x - 2, 43, x + 2, 47], fill=P_IRON[2])
-        d.line([(x - 2, 43), (x - 2, 47)], fill=P_IRON[0])
-    d.line([(9, 44), (20, 50), (55, 44)], fill=DOUGH_LO)           # a coil of line
-    d.line([(0, 61), (95, 61)], fill=DEEP); d.line([(4, 62), (93, 62)], fill=DEEP)
+        d.rectangle([x, 53, x + 3, 54], fill=DT_LAMP); d.rectangle([x + 4, 53, x + 7, 54], fill=DT_EAVE)
+    d.rectangle([2, 55, 93, 59], fill=DT_IRON); d.rectangle([2, 55, 93, 55], fill=DT_STEEL_DK)
+    for x in (12, 38, 64, 86):                                    # tyre fenders
+        oval(d, x, 58, 4, 4, DT_EAVE); d.rectangle([x - 1, 57, x + 1, 59], fill=DT_IRON); px[x - 2, 55] = DT_STEEL_DK
+    for x in (9, 55):                                             # bollards
+        d.rectangle([x - 2, 43, x + 2, 47], fill=DT_STEEL_DK); d.rectangle([x - 2, 43, x - 2, 47], fill=DT_STEEL_LO)
+        dt_part(im, DT_M_IRON, lambda d_, c, x=x: oval(d_, x, 42, 4, 2, c))
+    dt_line(d, (12, 45), (20, 49), DT_CREAM); dt_line(d, (20, 49), (52, 45), DT_CREAM)     # a coil of line
+    d.rectangle([0, 61, 95, 61], fill=DEEP); d.rectangle([4, 62, 93, 62], fill=DEEP)
     for x in (6, 24, 46, 72, 90):
-        d.line([(x - 3, 63), (x + 3, 63)], fill=RIP)
+        d.rectangle([x - 3, 63, x + 3, 63], fill=RIP)
     outline(im)
     return im
 
 
 def river_boat():
-    """The sightseeing boat, moored: a long low yellow hull, an open deck of
-    benches under a flat canopy hung with lanterns, the wheel at the stern."""
+    """The sightseeing boat, moored: a long low gold hull, benches and passengers under a cream
+    canopy hung with small lanterns, the wheelhouse at the stern, its shade and ripples."""
     im, d = canvas(4, 2)                 # 128 x 64
-    # hull: sheer line rising to the bow (east)
-    for x in range(4, 125):
-        t = (x - 4) / 120.0
-        top = 40 - round(5 * t ** 3) + (2 if x < 8 else 0)
-        bot = 56 - (round((x - 112) * 0.55) if x > 112 else 0) - (2 if x < 7 else 0)
-        d.line([(x, top), (x, bot)], fill=YEL if x < 96 else YEL_LO)
-        d.point((x, top), fill=WHITE); d.point((x, top + 1), fill=YEL_HI)
-        d.line([(x, bot - 4), (x, bot)], fill=INDIGO); d.point((x, bot - 5), fill=WHITE)
-        d.point((x, bot), fill=INDIGO_LO)
-    text(d, 'NANIWA MARU', 26, 43, INDIGO, 1)
-    for x in (12, 108):
-        d.ellipse([x - 3, 44, x + 3, 50], fill=rgb('23262f')); d.point((x, 47), fill=STEEL_LO)
-    # the deck: benches and passengers, the wheelhouse at the stern
-    d.rectangle([8, 22, 26, 39], fill=TILE); d.line([(8, 22), (8, 39)], fill=WHITE); d.rectangle([23, 22, 26, 39], fill=TILE_LO)
-    d.rectangle([11, 25, 22, 32], fill=rgb('9fd0f2')); d.line([(11, 25), (22, 25)], fill=WHITE)
-    d.rectangle([14, 28, 18, 32], fill=INDIGO); d.rectangle([15, 26, 17, 28], fill=SKIN)
-    d.rectangle([14, 25, 18, 26], fill=WHITE)
+    px = im.load()
+    for x in range(4, 125):                                       # the hull: its sheer rises to the bow (east)
+        top = 40 - (x - 4) ** 3 * 5 // 1728000 + (2 if x < 8 else 0)
+        bot = 56 - ((x - 112) * 11 // 20 if x > 112 else 0) - (2 if x < 7 else 0)
+        d.rectangle([x, top, x, bot], fill=DT_LAMP if x < 96 else DT_GOLD_LO)
+        px[x, top] = DT_LAMP_HI if x < 60 else DT_LAMP
+        d.rectangle([x, bot - 4, x, bot], fill=DT_INDIGO); px[x, bot - 5] = DT_WHITE; px[x, bot] = DT_NAVY
+        if x > 100:
+            px[x, top + 1] = DT_GOLD_LO
+    hl.text(im, 26, 42, 'NANIWA MARU', DT_NAVY)
+    for x in (12, 108):                                           # fenders
+        oval(d, x, 47, 3, 3, DT_EAVE); px[x, 47] = DT_STEEL_LO
+    # the deck: the wheelhouse at the stern, benches and passengers
+    d.rectangle([8, 22, 26, 39], fill=DT_CREAM); d.rectangle([8, 22, 8, 39], fill=DT_WHITE)
+    d.rectangle([23, 22, 26, 39], fill=DT_CREAM_LO)
+    pane(d, 11, 25, 22, 32); dt_figure(d, 16, 26, 32)
     for i, x in enumerate(range(34, 104, 10)):
-        d.rectangle([x, 33, x + 6, 39], fill=VERM); d.line([(x, 33), (x + 6, 33)], fill=VERM_HI)
         if i % 3 != 2:
-            c = (INDIGO_HI, TEAL, PINK, TILE, YEL_LO)[i % 5]
-            d.rectangle([x + 1, 30, x + 5, 35], fill=c)
-            d.rectangle([x + 1, 25, x + 5, 29], fill=SKIN); d.rectangle([x + 1, 24, x + 5, 26], fill=(INK, TIMBER_LO)[i % 2])
+            c = (DT_BLUE, DT_INDIGO, DT_RED, DT_CREAM, DT_RED_HI)[i % 5]
+            d.rectangle([x + 1, 29, x + 5, 34], fill=c); d.rectangle([x + 1, 29, x + 1, 34], fill=DT_WHITE if c == DT_CREAM else c)
+            d.rectangle([x + 2, 24, x + 4, 28], fill=DT_SKIN); d.rectangle([x + 4, 25, x + 4, 28], fill=DT_RED_HI)
+            d.rectangle([x + 2, 23, x + 4, 24], fill=(DT_EAVE, DT_NAVY)[i % 2])
+        d.rectangle([x, 33, x + 6, 39], fill=DT_RED); d.rectangle([x, 33, x + 6, 33], fill=DT_RED_HI)
+        d.rectangle([x + 6, 34, x + 6, 39], fill=DT_RED_LO)
     for x in (30, 66, 104):
-        d.line([(x, 20), (x, 39)], fill=STEEL); d.line([(x + 1, 20), (x + 1, 39)], fill=STEEL_DK)
-    d.rectangle([4, 14, 110, 19], fill=TILE); d.line([(4, 14), (110, 14)], fill=WHITE)
-    d.line([(4, 19), (110, 19)], fill=TILE_DK); d.rectangle([4, 17, 110, 18], fill=VERM)
-    for i, x in enumerate(range(34, 104, 8)):
-        d.rectangle([x, 20, x + 2, 23], fill=(VERM_HI, WARM)[i % 2])
-    d.line([(118, 34), (118, 22)], fill=STEEL_DK)                  # a jackstaff and its flag
-    d.polygon([(118, 22), (126, 25), (118, 28)], fill=VERM)
-    # water: its shadow, ripples at the waterline
-    d.line([(6, 57), (122, 57)], fill=DEEP); d.line([(10, 58), (116, 58)], fill=DEEP)
+        d.rectangle([x, 20, x, 39], fill=DT_STEEL_HI); d.rectangle([x + 1, 20, x + 1, 39], fill=DT_STEEL_LO)
+    d.rectangle([4, 14, 110, 19], fill=DT_CREAM); d.rectangle([4, 14, 110, 14], fill=DT_WHITE)     # the canopy
+    d.rectangle([4, 17, 110, 18], fill=DT_RED); d.rectangle([4, 19, 110, 19], fill=DT_CREAM_DK)
+    for i, x in enumerate(range(34, 104, 8)):                     # small lanterns under it
+        d.rectangle([x, 20, x + 2, 23], fill=(DT_RED_HI, DT_LAMP)[i % 2]); px[x, 21] = (DT_RED_HI, DT_LAMP_HI)[i % 2]
+    d.rectangle([118, 22, 118, 34], fill=DT_STEEL_LO)             # a jackstaff and its flag
+    for r in range(7):
+        d.rectangle([119, 22 + r, 119 + 6 - abs(r - 3) * 2, 22 + r], fill=DT_RED if r < 4 else DT_RED_LO)
+    d.rectangle([6, 57, 122, 57], fill=DEEP); d.rectangle([10, 58, 116, 58], fill=DEEP)       # shade, ripples
     for x in (10, 30, 52, 76, 98, 118):
-        d.line([(x - 4, 59), (x + 2, 59)], fill=RIP)
+        d.rectangle([x - 4, 59, x + 2, 59], fill=RIP)
     outline(im)
     return im
 
 
 def canal_rail(post=False):
-    """The canal's railing, low and open so the water shows: two rails and a
-    wire, with (post=True) a lamp standard that the string of bulbs rises to."""
+    """The canal's railing, low and open so the water shows: two steel rails and a wire, with
+    (post=True) a lamp standard that the string of bulbs rises to."""
     im, d = canvas(1, 1)
-    d.line([(0, 19), (31, 19)], fill=STEEL_HI); d.line([(0, 20), (31, 20)], fill=STEEL_LO)
-    d.line([(0, 28), (31, 28)], fill=STEEL); d.line([(0, 29), (31, 29)], fill=STEEL_DK)
+    d.rectangle([0, 19, 31, 19], fill=DT_STEEL_HI); d.rectangle([0, 20, 31, 20], fill=DT_STEEL_LO)
+    d.rectangle([0, 28, 31, 28], fill=DT_STEEL); d.rectangle([0, 29, 31, 29], fill=DT_STEEL_DK)
     if post:
-        bar(d, 14, 9, 17, 29, STEEL, STEEL_HI, STEEL_DK)
-        d.rectangle([12, 28, 19, 30], fill=STEEL_LO); d.line([(12, 28), (19, 28)], fill=STEEL_HI)
-        ball(im, 15.5, 6, 3.5, 3.5, (WHITE, WARM, LIT, AMBER))
+        d.rectangle([14, 9, 17, 29], fill=DT_STEEL); d.rectangle([14, 9, 14, 29], fill=DT_STEEL_HI)
+        d.rectangle([17, 9, 17, 29], fill=DT_STEEL_LO)
+        d.rectangle([12, 28, 19, 30], fill=DT_STEEL_LO); d.rectangle([12, 28, 19, 28], fill=DT_STEEL_HI)
+        oval(d, 15, 6, 3, 3, DT_LAMP); d.rectangle([14, 5, 15, 6], fill=DT_LAMP_HI)
     else:
-        d.line([(15, 21), (15, 27)], fill=STEEL_LO)
+        d.rectangle([15, 21, 15, 27], fill=DT_STEEL_LO); d.point((15, 21), fill=DT_STEEL)
     outline(im)
     d = ImageDraw.Draw(im)
-    d.line([(0, 24), (13 if post else 31, 24)], fill=STEEL_LO)     # the wire: not inked, to stay light
+    d.rectangle([0, 24, 13 if post else 31, 24], fill=DT_STEEL_LO)                 # the wire: not inked, to stay light
     if post:
-        d.line([(18, 24), (31, 24)], fill=STEEL_LO)
-    for x in range(32):                                            # the string of bulbs
+        d.rectangle([18, 24, 31, 24], fill=DT_STEEL_LO)
+    sag = (0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2)                          # the string of bulbs, half a span
+    rise = (0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4)
+    bulbs_ = (DT_PINK, DT_LAMP, DT_SKY, DT_LAMP, DT_MINT, DT_LAMP, DT_ORANGE_HI)
+    for x in range(32):
+        h = min(x, 31 - x)
         if post:
             if 12 <= x <= 19:
                 continue
-            y = 14 - round(4 * (1 - abs(x - 15.5) / 15.5))
+            y = 14 - rise[h]
         else:
-            y = 14 + round(2 * math.sin(math.pi * x / 31.0))
-        d.point((x, y), fill=STEEL_DK)
+            y = 14 + sag[h]
+        d.point((x, y), fill=DT_STEEL_DK)
         if x % 6 == 2:
-            c = (WARM, PINK_HI, CYAN, YEL_HI, LIME)[(x // 6 + (2 if post else 0)) % 5]
-            d.rectangle([x, y + 1, x + 1, y + 2], fill=c); d.point((x, y + 1), fill=WHITE)
+            d.rectangle([x, y + 1, x + 1, y + 2], fill=bulbs_[(x // 6 + (3 if post else 0)) % len(bulbs_)])
     return im
 
 
 def quay_wall(drain=False):
-    """The canal's embankment, for the water row under a boardwalk's south edge:
-    a stone coping, coursed blocks going green toward the waterline, the wall's
-    shade and a few ripples on the water (the rest of the cell is clear, so the
-    water tile under it shows)."""
+    """The canal's embankment, for the water row under a boardwalk's south edge: a light stone
+    coping, three courses of blocks lit along their tops, weed above the waterline, the wall's
+    shade and a few ripples on the water (the rest of the cell is clear, so the water shows)."""
     im = Image.new('RGBA', (32, 32), CLEAR)
     d = ImageDraw.Draw(im)
-    Q, Q_HI, Q_LO, Q_DK = rgb('9aa0ad'), rgb('c3cad2'), rgb('747a8c'), rgb('545a6e')
-    d.rectangle([0, 0, 31, 3], fill=STONE)
-    d.line([(0, 0), (31, 0)], fill=WHITE); d.line([(0, 3), (31, 3)], fill=STONE_LO)
-    d.line([(0, 4), (31, 4)], fill=Q_DK)
+    px = im.load()
+    d.rectangle([0, 0, 31, 3], fill=DT_STEEL_HI); d.rectangle([0, 0, 31, 0], fill=DT_STEEL_TOP)
+    d.rectangle([0, 3, 31, 3], fill=DT_STEEL)
     for x in (15, 31):
-        d.line([(x, 1), (x, 3)], fill=STONE_LO)
+        d.rectangle([x, 1, x, 3], fill=DT_STEEL)
+    d.rectangle([0, 4, 31, 4], fill=DT_STEEL_LO)
     for j, y in enumerate(range(5, 23, 6)):
-        d.rectangle([0, y, 31, y + 5], fill=(Q, Q, Q_LO)[j])
-        d.line([(0, y), (31, y)], fill=(Q_HI, Q_HI, Q)[j]); d.line([(0, y + 5), (31, y + 5)], fill=Q_DK)
+        base, lit = (DT_STEEL, DT_STEEL, DT_STEEL_LO)[j], (DT_STEEL_HI, DT_STEEL_HI, DT_STEEL)[j]
+        d.rectangle([0, y, 31, y + 5], fill=base); d.rectangle([0, y, 31, y], fill=lit)
+        d.rectangle([0, y + 5, 31, y + 5], fill=DT_STEEL_DK)
         for x in range((j % 2) * 8 + 7, 32, 16):
-            d.line([(x, y), (x, y + 5)], fill=Q_DK); d.point((x + 1, y), fill=(Q_HI, Q_HI, Q)[j])
-    for x in range(32):                                            # weed and damp above the waterline
-        hgt = 1 + (h3(x, 3, 11) % 3)
-        d.line([(x, 22 - hgt), (x, 22)], fill=rgb('4f6a5a') if h3(x, 1, 4) % 3 else rgb('3d5248'))
+            d.rectangle([x, y, x, y + 5], fill=DT_STEEL_DK)
+    for x in range(32):                                           # weed and damp above the waterline
+        hgt = 1 + h3(x, 3, 11) % 3
+        d.rectangle([x, 22 - hgt, x, 22], fill=(DT_GREEN_LO, DT_GREEN, DT_GREEN_LO)[h3(x, 1, 4) % 3])
+        if hgt == 3 and h3(x, 2, 9) % 2:
+            px[x, 19] = DT_GREEN_HI
     if drain:
-        d.ellipse([11, 8, 20, 17], fill=Q_DK); d.ellipse([12, 9, 19, 16], fill=rgb('1b2040'))
-        d.arc([11, 8, 20, 17], 180, 300, fill=Q_HI)
-        d.line([(15, 16), (15, 23)], fill=RIP); d.line([(16, 17), (16, 24)], fill=rgb('5f86d6'))
-        d.line([(13, 17), (13, 21)], fill=rgb('3d5248')); d.line([(18, 17), (18, 20)], fill=rgb('3d5248'))
-        d.rectangle([25, 9, 28, 10], fill=P_IRON[1]); d.arc([24, 10, 29, 16], 0, 180, fill=P_IRON[2])   # a mooring ring
+        oval(d, 15, 12, 5, 5, DT_STEEL_HI); oval(d, 15, 13, 4, 4, DT_EAVE)
+        d.rectangle([13, 7, 17, 7], fill=DT_STEEL_TOP)
+        d.rectangle([15, 16, 15, 23], fill=RIP); d.rectangle([16, 17, 16, 24], fill=DT_BLUE_HI)
+        d.rectangle([13, 17, 13, 21], fill=DT_GREEN_LO); d.rectangle([18, 17, 18, 20], fill=DT_GREEN_LO)
+        hl.stamp(im, hl.pixmap(['.ab.', 'a..b', 'a..b', '.bb.'], dict(a=DT_STEEL_LO, b=DT_IRON)), 24, 9)   # a mooring ring
+        d.rectangle([25, 8, 26, 9], fill=DT_STEEL_DK)
     d.rectangle([0, 23, 31, 26], fill=DEEP)
     for x in range(32):
         if h3(x // 3, 7, 5) % 3 == 0:
-            d.point((x, 23), fill=RIP)
+            px[x, 23] = RIP
         if h3(x // 4, 2, 8) % 4 != 0:
-            d.point((x, 27), fill=DEEP)
+            px[x, 27] = DEEP
         if h3(x // 5, 5, 2) % 4 == 0:
-            d.point((x, 29), fill=RIP)
+            px[x, 29] = RIP
     return im
 
 
 TOWERS = (
-    dict(size=(3, 7), fh=23, wall=(rgb('8a7e78'), rgb('a59a92'), rgb('6e645f'), rgb('4f4744')),
-         roof=('MINAMI', NIGHT, PINK_HI),
-         floors=(('IZAKAYA', VERM, VERM_DK, WHITE, WARM), ('DARTS', DARK, INK, LIME, rgb('c8f0a0')),
-                 ('CURRY', YEL, YEL_LO, INK, WARM), ('SAUNA', TEAL_DK, INK, CYAN, rgb('bfeff5')),
-                 ('MAHJONG', rgb('2f7a55'), rgb('1f5a40'), WHITE, WARM),
-                 ('BILLIARDS', VIOLET, VIOLET_DK, PINK_HI, rgb('fbc5d8')), ('YAKINIKU', VERM_DK, INK, YEL_HI, LIT)),
-         left=((['ra', 'bar', 'me', 'n'], VERM_DK, YEL_HI), ('CAFE', NIGHT, CYAN),
-               (['ta', 'ko', 'ya', 'ki'], PINK_DK, WHITE), ('GYOZA', DARK, YEL_HI)),
-         right=(('SAKE', INDIGO, WARM), (['ka', 'ni'], VERM, WHITE), ('UDON', YEL, INK), ('KUSHI', VERM_DK, WHITE))),
-    dict(size=(4, 6), fh=26, wall=(TEAL_DK, TEAL_LO, rgb('123f3f'), rgb('0d2c2e')),
-         roof=('NAMBA', VERM, YEL_HI),
-         floors=(('MANZAI HALL', VERM, VERM_DK, YEL_HI, WARM), ('JAZZ KISSA', INDIGO, INDIGO_LO, WARM, rgb('ffd9a0')),
-                 ('UDON', TILE, TILE_LO, INDIGO, WARM), ('RECORDS', DARK, INK, PINK_HI, rgb('fbc5d8')),
-                 ('BAR TAKO', VIOLET, VIOLET_DK, CYAN, rgb('bfeff5'))),
-         left=((['ya', 'ki', 'to', 'ri'], VERM_DK, WARM), ('BAR', NIGHT, PINK_HI), (['ra', 'bar', 'me', 'n'], YEL, VERM_DK)),
-         right=(('SAKE', DARK, LIME), ('JAZZ', INDIGO_LO, YEL_HI), (['ta', 'ko'], PINK_DK, WHITE))),
+    dict(size=(3, 7), fh=23, wall=(DT_STEEL, DT_STEEL_HI, DT_STEEL_LO), roof=('ＭＩＮＡＭＩ', 'pink'),
+         floors=(('IZAKAYA', 'red'), ('DARTS', 'green'), ('CURRY', 'orange'), ('SAUNA', 'blue'),
+                 ('MAHJONG', 'green'), ('BILLIARDS', 'pink'), ('YAKINIKU', 'red')),
+         left=(('めし', 'orange', 1.6), ('喫茶', 'blue', 2.8), ('たこ', 'pink', 4.0), ('餃子', 'orange', 5.2)),
+         right=(('酒', 'orange', 1.7), ('カニ', 'red', 2.7), ('うどん', 'orange', 3.6), ('串', 'red', 4.9))),
+    dict(size=(4, 6), fh=26, wall=(DT_GREEN, DT_GREEN_HI, DT_GREEN_LO), roof=('ＮＡＭＢＡ', 'orange'),
+         floors=(('MANZAI HALL', 'red'), ('JAZZ KISSA', 'blue'), ('UDON', 'orange'), ('RECORDS', 'pink'),
+                 ('BAR TAKO', 'blue')),
+         left=(('焼鳥', 'orange', 1.55), ('BAR', 'pink', 2.75), ('そば', 'orange', 3.7)),
+         right=(('酒', 'green', 1.65), ('JAZZ', 'orange', 2.8), ('タコ', 'pink', 3.75))),
 )
+# a floor's fascia: (light, dark) scanlines under its name, by its tube
+DT_FASCIA = dict(red=(DT_RED, DT_RED_LO), green=(DT_GREEN, DT_GREEN_LO), orange=(DT_ORANGE, DT_RUST),
+                 blue=(DT_BLUE, DT_INDIGO), pink=(DT_PINK_LO, DT_PINK_DK))
 
 
-def blade(d, x, y, word, bg, fg):
-    """One projecting vertical sign; returns the y the next one starts at."""
-    h = len(word) * 8 + 3
-    d.rectangle([x, y, x + 10, y + h], fill=fg)
-    d.rectangle([x + 1, y + 1, x + 9, y + h - 1], fill=bg)
-    if isinstance(word, str):
-        text(d, word, x + 3, y + 3, fg, 1, vertical=True)
-    else:
-        kana(d, word, x + 2, y + 3, fg, 1, vertical=True)
-    return y + h + 4
+def blade(im, d, x, top, cy, word, tube):
+    """One projecting vertical light box, centred on the row its glow spot sits on unless the one
+    above is in the way (it starts no higher than `top`); returns where the next may start."""
+    pitch = 11 if ord(word[0]) > 255 else 10
+    _, h = hl.text_size(word, True, pitch)
+    y0 = max(top, cy - (h + 6) // 2)
+    assert y0 < cy < y0 + h + 6, word
+    dt_lightbox(im, d, x, y0, x + 12, y0 + h + 6, DT_TUBE[tube], word, vertical=True, pitch=pitch)
+    return y0 + h + 8
 
 
 def sign_tower(v):
-    """A narrow tenant building, a different bar or parlour on every floor: a
-    lettered fascia and a band of coloured light per storey, blade signs stacked
-    down both edges, a bulb sign on the roof. The street's backdrop."""
+    """A narrow tenant building, a different bar or parlour on every floor: a painted fascia and a
+    band of dark glass with its own tube per storey, light boxes stacked down both edges, a neon
+    board on the flat roof seen from above. The street's backdrop."""
     T = TOWERS[v]
     cw, ch = T['size']
     W, H = cw * 32, ch * 32
     im, d = canvas(cw, ch)
-    x0, x1, fh = 13, W - 14, T['fh']
-    wall = T['wall']
-    facade_tile(d, x0, 24, x1, H - 3, pal=wall, tw=8, th=4)
-    d.rectangle([x0 - 1, 22, x1 + 1, 25], fill=wall[1]); d.line([(x0 - 1, 25), (x1 + 1, 25)], fill=wall[3])
-    for i, (word, bg, lo, fg, light) in enumerate(T['floors']):
-        y = 27 + i * fh
-        d.rectangle([x0 + 2, y, x1 - 2, y + 9], fill=bg)
-        d.line([(x0 + 2, y + 9), (x1 - 2, y + 9)], fill=lo)
-        ctext(d, word, W // 2, y + 1, fg, 1)
-        a, b = y + 11, y + fh - 3
-        d.rectangle([x0 + 2, a, x1 - 2, b], fill=wall[3])
-        d.rectangle([x0 + 3, a + 1, x1 - 3, b], fill=light)
-        d.line([(x0 + 3, a + 1), (x1 - 3, a + 1)], fill=WHITE)
-        if i % 3 == 1:                                             # blinds half down
-            for yy in range(a + 2, a + 6, 2):
-                d.line([(x0 + 3, yy), (x1 - 3, yy)], fill=lo)
-        for k, x in enumerate(range(x0 + 6, x1 - 8, 7)):
-            if h3(x, i, 5 + v) % 3 == 0:                           # somebody at the window
-                d.rectangle([x, b - 4, x + 4, b], fill=(DARK, INDIGO_LO, TIMBER_DK)[k % 3])
-                d.rectangle([x + 1, b - 7, x + 3, b - 5], fill=(DARK, INDIGO_LO, TIMBER_DK)[k % 3])
+    x0, x1, fh = 15, W - 16, T['fh']
+    base, hi, joint = T['wall']
+    dt_roof(d, x0 - 2, 19, x1 + 2, 26)                            # the flat roof, seen from above
+    dt_tiles(d, x0, 27, x1, H - 3, base, hi, joint, w=8, h=4)
+    d.rectangle([x1 - 2, 27, x1, H - 3], fill=joint); d.rectangle([x0, 27, x1, 27], fill=DT_EAVE)
+    for i, (word, tube) in enumerate(T['floors']):
+        y = 28 + i * fh
+        dt_painted(im, d, x0 + 1, y, x1 - 1, y + 10, *DT_FASCIA[tube], DT_EAVE)
+        dt_ctext(im, W // 2, y + 2, word, DT_WHITE, shadow=DT_FASCIA[tube][1])
+        a, b = y + 12, y + fh - 2
+        d.rectangle([x0 + 2, a, x1 - 2, b], fill=joint)
+        pane(d, x0 + 3, a + 1, x1 - 3, b - 1)
+        d.rectangle([x0 + 3, a + 2, x1 - 3, a + 2], fill=DT_TUBE[tube][0])
+        if i % 3 == 1:                                            # slat blinds
+            for yy in range(a + 3, b - 1, 2):
+                d.rectangle([x0 + 3, yy, x1 - 3, yy], fill=DT_STEEL_HI)
+        else:
+            for k, x in enumerate(range(x0 + 6, x1 - 8, 7)):
+                if h3(x, i, 5 + v) % 3 == 0:                      # somebody at the window
+                    dt_figure(d, x + 2, b - 7, b - 1)
         for x in range(x0 + 14, x1 - 3, 12):
-            d.line([(x, a + 1), (x, b)], fill=wall[3])
-    # blade signs down both edges
-    y = 30
-    for word, bg, fg in T['left']:
-        d.line([(11, y + 3), (x0, y + 3)], fill=STEEL_DK)
-        y = blade(d, 1, y, word, bg, fg)
-    y = 34
-    for word, bg, fg in T['right']:
-        d.line([(x1, y + 3), (W - 12, y + 3)], fill=STEEL_DK)
-        y = blade(d, W - 12, y, word, bg, fg)
-    # the roof sign on its frame
-    word, bg, fg = T['roof']
-    tw_ = text_w(word, 2)
-    bx0, bx1 = W // 2 - tw_ // 2 - 4, W // 2 + tw_ // 2 + 4
-    for x in (bx0 + 6, W // 2, bx1 - 6):
-        d.line([(x, 19), (x, 22)], fill=STEEL_DK); d.line([(x - 3, 22), (x + 3, 19)], fill=STEEL_LO)
-    board(d, bx0, 1, bx1, 19, bg, rim=INK)
-    ctext(d, word, W // 2, 3, fg, 2)
-    if v == 1:
-        star(d, bx0 - 9, 10, 6, YEL_HI, edge=YEL_LO); star(d, bx1 + 9, 10, 6, YEL_HI, edge=YEL_LO)
-    # the ground floor: a tenants' board, the door, a lit shop
-    g0 = 27 + len(T['floors']) * fh
-    d.rectangle([x0 - 2, g0 - 1, x1 + 2, g0 + 3], fill=STEEL_HI); d.line([(x0 - 2, g0 + 3), (x1 + 2, g0 + 3)], fill=STEEL_DK)
-    d.rectangle([x0 + 1, g0 + 4, x1 - 1, H - 3], fill=wall[2])
-    d.rectangle([x0 + 3, g0 + 7, 30, H - 8], fill=INK)
-    for j, yy in enumerate(range(g0 + 9, H - 10, 3)):
-        d.line([(x0 + 5, yy), (28 - (j % 3) * 2, yy)], fill=(WARM, CYAN, PINK_HI, LIME, YEL_HI)[j % 5])
-    glass_door(d, 34, g0 + 6, 61, H - 3, frame=wall[3])
-    lit_window(d, 66, g0 + 7, x1 - 3, H - 9, frame=wall[3], goods=(VERM, YEL, TEAL, PINK, CREAM_DK))
-    d.rectangle([x0 - 2, H - 2, x1 + 2, H - 1], fill=STONE_LO)
+            d.rectangle([x, a + 1, x, b - 1], fill=joint)
+    for x, side in ((0, 'left'), (W - 13, 'right')):              # light boxes down both edges
+        top = 28
+        for word, tube, cy in T[side]:
+            d.rectangle([min(x + 12, x1), round(cy * 32) - 1, max(x, x0), round(cy * 32)], fill=DT_STEEL_LO)
+            top = blade(im, d, x, top, round(cy * 32), word, tube)
+    word, tube = T['roof']                                        # the roof's neon board on its legs
+    tw, _ = hl.text_size(word)
+    bx0, bx1 = W // 2 - tw // 2 - 5, W // 2 + (tw + 1) // 2 + 5
+    for x in (bx0 + 6, bx1 - 7):
+        d.rectangle([x, 18, x + 1, 23], fill=DT_STEEL_HI); d.rectangle([x + 2, 18, x + 2, 23], fill=DT_STEEL_LO)
+        d.rectangle([x + 1, 24, x + 4, 24], fill=DT_STEEL_DK)
+    dt_board(im, d, bx0, 1, bx1, 18)
+    dt_neon(d, lambda dx, dy, c: (hl.text(im, W // 2 - tw // 2 + dx, 4 + dy, word, c),
+                                  hl.text(im, W // 2 - tw // 2 + 1 + dx, 4 + dy, word, c)), DT_TUBE[tube])
+    dt_bulbs(d, bx0, 1, bx1, 18)
+    if v == 1:                                                    # two tube stars beside the board
+        for sx in (bx0 - 8, bx1 + 8):
+            dt_neon(d, lambda dx, dy, c, sx=sx: (d.rectangle([sx - 3 + dx, 10 + dy, sx + 3 + dx, 10 + dy], fill=c),
+                                                 d.rectangle([sx + dx, 7 + dy, sx + dx, 13 + dy], fill=c)),
+                    DT_TUBE['pink'])
+    # the ground floor: a tenants' board, the door, a shop window
+    g0 = 28 + len(T['floors']) * fh
+    d.rectangle([x0 - 2, g0 - 1, x1 + 2, g0 + 2], fill=DT_STEEL_HI); d.rectangle([x0 - 2, g0 - 1, x1 + 2, g0 - 1], fill=DT_STEEL_TOP)
+    d.rectangle([x0 - 2, g0 + 2, x1 + 2, g0 + 2], fill=DT_STEEL_LO)
+    d.rectangle([x0 + 1, g0 + 3, x1 - 1, H - 3], fill=joint)
+    d.rectangle([x0 + 3, g0 + 6, 30, H - 8], fill=DT_EAVE)
+    for j, yy in enumerate(range(g0 + 8, H - 10, 3)):
+        d.rectangle([x0 + 5, yy, 28 - (j % 3) * 2, yy], fill=DT_TUBE[('orange', 'blue', 'pink', 'green')[j % 4]][0])
+    dt_door(d, 34, g0 + 5, 61, H - 1, None, frame=DT_STEEL_DK, leaves='glass')
+    dt_window(d, 66, g0 + 6, x1 - 3, H - 8, DT_STEEL_DK, lamp=True)
+    for j, sy in enumerate((g0 + 13, H - 10)):                    # two shelves of goods
+        d.rectangle([67, sy, x1 - 4, sy], fill=DT_STEEL_HI)
+        for k, sx in enumerate(range(68, x1 - 5, 3)):
+            d.rectangle([sx, sy - 3, sx + 1, sy - 1], fill=GACHA[(k + j) % 4][1])
+    dt_step(d, x0 - 2, H - 2, x1 + 2, H - 1)
     outline(im)
     return im
 
@@ -2838,6 +3167,7 @@ def fugu(im, d, cx, cy):
 
 
 def fugu_lantern():
+    """A giant paper pufferfish hung from a wooden post's bracket, on a stone foot."""
     im, d = canvas(2, 3)                 # 64 x 96
     d.rectangle([7, 8, 9, 90], fill=SK_WOOD_MID)                # the post, its bracket and brace
     d.rectangle([7, 8, 7, 90], fill=SK_WOOD); d.rectangle([9, 8, 9, 90], fill=SK_WOOD_LO)
@@ -3045,53 +3375,57 @@ PIECES = [
         door=[[1, 4]], solid=rows(4, 2, 4),
         lit=[L(2, 2.55, 0x8fc4ff, 1.6, 0.5, ry=0.6), L(2, 1.5, G_RED, 1.6, 0.35), L(2, 3.3, G_WARM, 1.7, 0.4, ry=0.5),
              L(2.85, 4.35, 0x6fb4ff, 0.9, 0.6), L(1.5, 4.45, G_WARM, 0.7, 0.6)]),
-     'A seafood restaurant in white tile under a giant mechanical crab: a red riveted shell, steel discs at '
-     'every joint, both claws up, eyes on stalks; it sits on an indigo wave board (crab in kana, SEAFOOD). '
-     'Lattice windows and white lanterns upstairs, a red and white awning, an open doorway with a parted '
-     'indigo noren and a stone step, a tank of crabs in the window. An invented crab, not a chain\'s.'),
+     'A seafood restaurant in cream glazed tile under a giant mechanical crab on its flat roof (seen from '
+     "above, the crab's shadow on it): a red shell, eight legs and two raised claws lit as parts, steel discs "
+     'at the joints, gold rivets, white eyes on stalks. It sits on a blue painted wave board (kana for crab, '
+     'SEAFOOD). Three dark windows behind bars and two white lanterns upstairs, a red and cream awning seen '
+     'from above, an indigo noren over lattice doors and a stone step (second cell), a tank of crabs in the '
+     "window, a cream menu case. An invented crab, not a chain's."),
     ('osaka-takoyaki-stand_0_0', takoyaki_stand, (4, 4), DB, dict(
         solid=rows(3, 2, 3) + [[3, 3]],
         lit=[L(1.6, 2.5, G_RED, 1.5, 0.5, ry=0.5), L(1.6, 3.2, G_WARM, 1.5, 0.65, ry=0.5), L(1.6, 0.95, G_PINK, 1.3, 0.3)]),
-     'A takoyaki stand under a giant pink octopus in a headband, one arm up with a takoyaki on a pick, the '
-     'others draped over the awning: takoyaki in kana on a red board, a cook at a steaming griddle of '
-     'dumplings, paper boats on the shelf, and a queue rope on brass posts in its fourth column. A stall: '
-     'no door, you are served at the counter.'),
+     'A takoyaki stand under a giant pink octopus in a white headband, one arm up with a takoyaki on a pick, '
+     'the others draped over a red and cream awning seen from above: takoyaki in kana on a red painted board, '
+     'the hatch open on a dark interior (the cook, a back window, paper boats, a steel griddle of takoyaki), '
+     'paper banners on the plank front, and a queue rope on gold posts in its fourth column. A stall: no door, '
+     'you are served at the counter.'),
     ('osaka-gyoza-izakaya_0_0', gyoza_izakaya, (4, 5), DB, dict(
         door=[[1, 4]], solid=rows(4, 2, 4),
         lit=[L(0.58, 2.9, G_PAPER, 0.7, 0.7), L(3.42, 2.9, G_PAPER, 0.7, 0.7), L(2, 2.9, G_RED, 1.2, 0.45, ry=0.5),
              L(2, 2.05, G_WARM, 1.7, 0.35, ry=0.4), L(2.85, 4.3, G_WARM, 0.9, 0.6), L(1.5, 4.4, G_WARM, 0.7, 0.6)]),
-     'An izakaya in plaster and dark timber with a giant plate of pan-fried gyoza on its roof, a fourth '
-     'dumpling lifted clear in red chopsticks: a row of lit lattice windows upstairs, GYOZA in solid white '
-     'letters on a red board between two white lanterns, tiled pent roofs, an open doorway with a parted '
-     'indigo noren, bottles in a lattice window, a chalk menu.'),
+     'An izakaya in cream plaster and dark timber under a tiled roof seen from above, a giant white plate of '
+     'pan-fried gyoza on it and a fourth dumpling lifted clear in red chopsticks: dark windows behind bars '
+     'upstairs, GYOZA in white on a red painted board between two white lanterns, a tiled pent roof, an indigo '
+     'noren over lattice doors (second cell), bottles in a dark window, a chalk menu.'),
     ('osaka-sprinter-billboard_0_0', sprinter_billboard, (6, 6), DB, dict(
         door=[[2, 5]], solid=rows(6, 3, 5),
         lit=[L(3, 1.9, G_PINK, 3.0, 0.5, flicker=True), L(3, 0.8, 0x8f6bff, 2.4, 0.35), L(4.35, 3.3, G_YEL, 1.5, 0.55, ry=0.5),
              L(1.2, 0.5, G_CYAN, 1.1, 0.4, ry=0.4), L(3, 4.72, G_WARM, 2.6, 0.4, ry=0.4),
              L(1.1, 5.35, G_WARM, 1.0, 0.6), L(4.4, 5.35, G_WARM, 1.5, 0.6), L(2.5, 5.45, G_COOL, 0.6, 0.4)]),
-     'The canal\'s great neon board, six cells wide, on a steel gantry with floodlights over a low '
-     'black-tiled diner: an invented hurdler in a teal singlet (number 1) and yellow shorts, side on, '
-     'mid-leap over a red and white hurdle, built of jointed limbs with hands and spiked yellow shoes, hair '
-     'and a pink headband streaming; the town\'s roofs on the horizon, pink track lanes, speed lines, NANIWA '
-     'above and DASH! below, bulbs round the frame. Not the real running man: another event, pose, kit and '
-     'sky. Below: NANIWA DINER in lights, diners in booths, a glass door (third cell).'),
+     "The canal's great neon board, six cells wide, on a steel gantry with floodlights over a low dark-tiled "
+     'diner: an invented hurdler in a green singlet (number 1) and gold shorts, side on, mid-leap over a red '
+     'and white hurdle, built of lit parts with white shoes, hair and a pink headband streaming; a dusk sky in '
+     "bands over the town's dark roofs, pink tube lanes, blue tube speed lines, NANIWA in a blue tube and "
+     'DASH! in an orange one, bulbs round the frame. Not the real running man: another event, pose, kit and '
+     'sky. Below: NANIWA DINER on a dark band, diners behind dark glass, two glass doors (third cell).'),
     ('osaka-dragon-ramen_0_0', dragon_ramen, (4, 5), DB, dict(
         door=[[1, 4]], solid=rows(4, 2, 4),
         lit=[L(1.25, 2.2, G_YEL, 1.3, 0.55, ry=0.6), L(2.9, 1.9, 0x7fc0f5, 1.0, 0.3), L(1.1, 3.05, G_RED, 1.1, 0.4, ry=0.35),
              L(1.5, 4.3, G_WARM, 0.7, 0.6), L(2.85, 4.0, G_WARM, 0.9, 0.6), L(0.6, 3.95, 0xfff0c0, 0.4, 0.5)]),
-     'A ramen shop in red lacquer whose dragon has come through the sign: a thick blue scaled neck, a big '
-     'horned head with jaws wide and both claws hooked over the yellow board, out of a jagged hole smashed '
-     'in it, splinters flying; the tail, gold-bellied with pink fins, out through the roof at the far end. '
-     'Ramen in kana and RAMEN on what is left of the board, red lanterns, a meal-ticket machine, an open '
-     'doorway with a parted red noren (second cell), a cook and a stock pot in the kitchen window.'),
+     'A ramen shop in red lacquer whose dragon has come through the sign: a thick blue scaled neck, a horned '
+     'head with gold eyes and jaws wide and both claws hooked over the gold board, out of a jagged hole in it; '
+     'a coil of its body up through the red tile roof (seen from above) and down again, the tail, gold-bellied '
+     'with pink fins, out through the roof at the far end. Ramen in kana and RAMEN on what is left of the '
+     'board, red lanterns, a steel meal-ticket machine, a red noren over lattice doors (second cell), a cook, '
+     'a stock pot and bowls in the open kitchen hatch.'),
     ('osaka-okonomiyaki-front_0_0', okonomiyaki_front, (3, 4), DB, dict(
         door=[[1, 3]], solid=rows(3, 2, 3),
         lit=[L(1.5, 1.78, 0x9fe0b0, 1.3, 0.45, ry=0.4), L(1.5, 0.8, G_WARM, 1.1, 0.25), L(0.6, 3.35, G_WARM, 0.6, 0.6),
              L(2.4, 3.35, G_WARM, 0.6, 0.6), L(1.5, 3.45, G_WARM, 0.7, 0.6)]),
-     'An okonomiyaki house in charred boards and copper (the street\'s one dark front): a giant pancake on '
-     'an iron plate on the roof, sauce and a lattice of mayonnaise, two giant steel turners crossed behind '
-     'it, steam; OKONOMI in cream on dark green, wooden menu plaques, a copper hood, a cook at the griddle '
-     'window, an open doorway with a parted green noren, diners at the iron counter.'),
+     "An okonomiyaki house in charred boards and copper (the street's one dark front): on its copper roof, "
+     'seen from above, a giant pancake on an iron plate, sauce and a lattice of mayonnaise, two giant steel '
+     'turners crossed behind it, steam; OKONOMI in cream on a green painted board, cream menu plaques, a '
+     "copper hood, two dark windows with diners' silhouettes, a green noren over lattice doors."),
     ('osaka-sign-tower-a_0_0', lambda: sign_tower(0), (3, 7), DB, dict(
         door=[[1, 6]], solid=rows(3, 4, 6),
         lit=[L(1.5, 0.32, G_PINK, 1.3, 0.6, ry=0.4, flicker=True)]
@@ -3100,11 +3434,12 @@ PIECES = [
             + [L(0.2, y, c, 0.45, 0.5) for y, c in ((1.6, G_YEL), (2.8, G_CYAN), (4.0, G_PINK), (5.2, G_YEL))]
             + [L(2.8, y, c, 0.45, 0.5) for y, c in ((1.7, G_WARM), (2.7, G_RED), (3.6, G_YEL), (4.9, G_RED))]
             + [L(1.5, 6.5, G_COOL, 0.6, 0.4), L(2.35, 6.4, G_WARM, 0.6, 0.6)]),
-     'The street\'s backdrop: a narrow seven-storey tenant building, a different bar or parlour on every '
-     'floor (IZAKAYA, DARTS, CURRY, SAUNA, MAHJONG, BILLIARDS, YAKINIKU), each a lettered fascia over a band '
-     'of its own coloured light with people at the windows; vertical blade signs stacked down both edges '
-     '(ramen, CAFE, takoyaki, GYOZA; SAKE, crab, UDON, KUSHI); MINAMI in bulbs on the roof; a tenants\' board, '
-     'a glass door (middle cell) and a lit shop at the foot. Stand it between the mascot fronts.'),
+     "The street's backdrop: a narrow seven-storey tenant building in steel-grey tile, a different bar or "
+     'parlour on every floor (IZAKAYA, DARTS, CURRY, SAUNA, MAHJONG, BILLIARDS, YAKINIKU), each a painted '
+     'fascia over a band of dark glass with a tube of its own colour and people at the windows; vertical light '
+     'boxes down both edges (meals, tea house, octopus, gyoza; sake, crab, udon, skewers); MINAMI in a pink '
+     "tube on a neon board on its flat roof; a tenants' board, two glass doors (middle cell) and a shop window "
+     'at the foot. Stand it between the mascot fronts.'),
     ('osaka-sign-tower-b_0_0', lambda: sign_tower(1), (4, 6), DB, dict(
         door=[[1, 5]], solid=rows(4, 3, 5),
         lit=[L(2, 0.32, G_RED, 1.4, 0.6, ry=0.4, flicker=True)]
@@ -3113,57 +3448,59 @@ PIECES = [
             + [L(0.2, y, c, 0.45, 0.5) for y, c in ((1.55, G_WARM), (2.75, G_PINK), (3.7, G_YEL))]
             + [L(3.8, y, c, 0.45, 0.5) for y, c in ((1.65, G_LIME), (2.8, G_YEL), (3.75, G_PINK))]
             + [L(1.5, 5.5, G_COOL, 0.6, 0.4), L(2.85, 5.4, G_WARM, 0.9, 0.6)]),
-     'A second, broader tenant building in dark teal tile, five floors (MANZAI HALL, JAZZ KISSA, UDON, '
-     'RECORDS, BAR TAKO), blade signs down both edges (yakitori, BAR, ramen; SAKE, JAZZ, tako), NAMBA '
-     'between two stars in bulbs on the roof, a glass door (second cell) and a lit shop at the foot.'),
+     'A second, broader tenant building in green tile, five floors (MANZAI HALL, JAZZ KISSA, UDON, RECORDS, '
+     'BAR TAKO), light boxes down both edges (yakitori, BAR, soba; sake, JAZZ, octopus), NAMBA in an orange '
+     'tube between two tube stars on its flat roof, two glass doors (second cell) and a shop window at the '
+     'foot.'),
     ('osaka-boat-pier_0_0', boat_pier, (3, 3), DB, dict(
         solid=[[0, 1], [1, 1], [0, 2], [1, 2]], walk=[[2, 2]],
         lit=[L(1.05, 0.4, 0xdfeaff, 0.9, 0.5, ry=0.4), L(0.72, 1.75, G_WARM, 0.6, 0.6), L(1.53, 1.72, 0xbfe4ff, 0.35, 0.5),
              L(2.15, 1.65, G_WARM, 0.35, 0.7), L(2.87, 1.65, G_WARM, 0.35, 0.7)]),
-     'The river cruise\'s booth on the quay: a wheelhouse of a hut with a yellow barrel roof, BOAT in white '
-     'on indigo with bulbs, a clerk at the ticket window, a brass porthole, a lifebuoy, a wave painted round '
-     'its skirt; beside it (third column) the gate to the gangway: two yellow and black lamp posts, a '
-     'way-down sign, a line of pennants from the booth. Stand its bottom row on the boardwalk row that '
-     'edges the water, leave a gap in the rail at the gate, and put osaka-boat-landing directly below.'),
+     "The river cruise's booth on the quay: a cream hut under a gold ribbed roof seen from above, BOAT in "
+     'white on a blue painted board with bulbs, a figure at the dark ticket window, a gold porthole, a '
+     'lifebuoy, a wave painted round its skirt; beside it (third column) the gate to the gangway: two gold and '
+     'black posts with lamp heads, a green way-down board, a line of pennants from the booth. Stand its bottom '
+     'row on the boardwalk row that edges the water, leave a gap in the rail at the gate, and put '
+     'osaka-boat-landing directly below.'),
     ('osaka-boat-landing_0_0', boat_landing, (3, 2), DB, dict(
         layer='ground', walk=[[2, 0], [0, 1], [1, 1], [2, 1]]),
-     'What the pier\'s gate leads down to, drawn flat for a ground-type layer (the player walks ON it, it '
-     'does not Y-sort): in its top row, third column, a steel gangway with cleats and handrail posts that '
-     'crosses the quay wall, bright at the quay and in shade lower down; in its bottom row a floating '
-     'landing stage at water level with a yellow and black edge, tyre fenders, two bollards and a coil of '
-     'line, its shadow and ripples on the water. Place it on the two water rows straight below the pier, '
-     'column for column; the other two cells of its top row are clear (quay wall and water show). The berth '
-     'is the water row below it or the cells west of the stage: moor osaka-river-boat there.'),
+     "What the pier's gate leads down to, drawn flat for a ground-type layer (the player walks ON it, it does "
+     'not Y-sort): in its top row, third column, a steel gangway with cleats and handrail posts that crosses '
+     'the quay wall, lit at the quay and in shade lower down; in its bottom row a floating landing stage of '
+     'grey planks at water level with a gold and black edge, tyre fenders, two bollards and a line, its shade '
+     'and ripples on the water. Place it on the two water rows straight below the pier, column for column; the '
+     'other two cells of its top row are clear (quay wall and water show). The berth is the water row below it '
+     'or the cells west of the stage: moor osaka-river-boat there.'),
     ('osaka-river-boat_0_0', river_boat, (4, 2), DB, dict(
         solid=rows(4, 1, 1), lit=[L(2.1, 0.7, G_WARM, 1.6, 0.45, ry=0.4)]),
-     'The sightseeing boat, moored: a long low yellow hull with an indigo waterline and NANIWA MARU on its '
-     'side, red benches and passengers on an open deck under a flat white canopy hung with lanterns, the '
-     'skipper in a wheelhouse at the stern, a red flag at the bow, its own shadow and ripples. Static '
+     'The sightseeing boat, moored: a long low gold hull with a blue waterline and NANIWA MARU on its side, '
+     'red benches and passengers on an open deck under a cream canopy hung with small lanterns, the skipper '
+     'behind the glass of a wheelhouse at the stern, a red flag at the bow, its own shade and ripples. Static '
      'scenery for the berth; the passing boats on the declared waterway are a separate, existing system.'),
     ('osaka-neon-lanterns_0_0', neon_pole, (1, 3), DB, dict(solid=[[0, 2]]),
-     'A pole of five small neon signs (single characters in pink, yellow, cyan, green, red) under a lamp. '
-     'Its key holds -lanterns, so DayNight gives it a halo with no data. Use sparingly: one or two a street.'),
+     'A steel pole of five light boxes under a lamp, unlit by day (single characters in pink, orange, blue, '
+     'green, red tubes). Its key holds -lanterns, so DayNight gives it a halo with no data. Use sparingly: one '
+     'or two a street.'),
     ('osaka-canal-rail_0_0', canal_rail, (1, 1), DB, dict(solid=[[0, 0]], lit=[L(0.5, 0.5, 0xffd9a0, 0.5, 0.3)]),
-     'The canal\'s railing, span: low and open (two rails and a wire, one slim stanchion) so the water and '
-     'anyone behind it show, under a sagging string of coloured bulbs. Tiles east-west with itself and '
+     "The canal's railing, span: low and open (two steel rails and a wire, one slim stanchion) so the water "
+     'and anyone behind it show, under a sagging string of coloured bulbs. Tiles east-west with itself and '
      'with the post piece.'),
     ('osaka-canal-rail-post_0_0', lambda: canal_rail(True), (1, 1), DB, dict(
         solid=[[0, 0]], lit=[L(0.5, 0.2, G_WARM, 0.6, 0.7)]),
-     'The canal\'s railing, post: the same rails with a steel lamp standard that the string of bulbs rises '
-     'to. Every third or fourth cell of a run (post, span, span, post ...), and at each end of a gap.'),
+     "The canal's railing, post: the same rails with a steel lamp standard that the string of bulbs rises to. "
+     'Every third or fourth cell of a run (post, span, span, post ...), and at each end of a gap.'),
     ('osaka-quay-wall_0_0', quay_wall, (1, 1), DB, dict(layer='ground'),
-     'The canal\'s embankment, seen from across the water: a pale stone coping, three courses of stone '
-     'blocks going green toward the waterline, then the wall\'s shade and a few ripples; the lowest strip of '
-     'the cell is clear so the water tile under it shows. A decoration for the FIRST WATER ROW under a '
-     'boardwalk\'s south edge (the north bank). The south bank needs none: there you see only the '
-     'boardwalk\'s own steel edge.'),
+     "The canal's embankment, seen from across the water: a light stone coping, three courses of stone blocks "
+     "with weed toward the waterline, then the wall's shade and a few ripples; the lowest strip of the cell is "
+     "clear so the water tile under it shows. A decoration for the FIRST WATER ROW under a boardwalk's south "
+     "edge (the north bank). The south bank needs none: there you see only the boardwalk's own steel edge."),
     ('osaka-quay-wall-drain_0_0', lambda: quay_wall(True), (1, 1), DB, dict(layer='ground'),
-     'The same wall with a round outfall trickling into the canal and an iron mooring ring: one in every '
+     'The same wall with a dark round outfall trickling into the canal and an iron mooring ring: one in every '
      'six or eight cells.'),
     ('osaka-queue-rope_0_0', queue_rope, (1, 1), DB, dict(solid=[[0, 0]]),
-     'Brass posts and a red rope, tiling east-west: the queue outside a ramen or takoyaki front.'),
+     'Gold posts and a red rope, tiling east-west: the queue outside a ramen or takoyaki front.'),
     ('osaka-menu-board_0_0', menu_board, (1, 1), 'any', dict(solid=[[0, 0]]),
-     'An A-frame chalk menu board for the pavement.'),
+     'An A-frame wooden menu board for the pavement: a dark slate, a gold header, chalk lines.'),
     ('osaka-tsutenkaku_0_0', tsutenkaku, (8, 13), SK, dict(
         solid=[[x, 9] for x in range(2, 6)] + [[x, y] for y in (10, 11) for x in range(1, 7)]
               + [[x, 12] for x in range(8) if x not in (3, 4)],
@@ -3336,8 +3673,9 @@ def manifest(built, out):
             "sprite's top-left cell. 'solid' is the suggested footprint (rows above it are roof, sign or mascot "
             "the player walks behind). 'walk_through' lists cells of the sprite's own rows that stay walkable: "
             "under the arch, in Tsutenkaku's archway mouth, under the hanging pufferfish, the pier's gate, the "
-            'landing stage. Every door is drawn as a door: glass leaves, or an open doorway with a parted noren '
-            'and a stone step. The takoyaki stand and the shooting gallery are counters with no door.',
+            'landing stage. Every door is drawn as a door: glass leaves, lattice doors under a noren on a stone '
+            'step (the Dotonbori fronts), or an open doorway with a parted noren and a stone step. The takoyaki '
+            'stand and the shooting gallery are counters with no door.',
             "'layer': 'standing' is Y-sorted art for a Collidables-type layer. 'ground' (osaka-boat-landing, the "
             'two osaka-quay-wall pieces) is flat art for a layer under the player, laid over the water tiles.',
             "Night: 'night_halo' is true for the two keys that match DayNight's /lamp-post|-lanterns/ rule "
@@ -3352,9 +3690,11 @@ def manifest(built, out):
             'Every sign word is generic or invented: OSAKA, BAKERY, TICKETS, CAFE, BENTO, WHEEL PLAZA, SEAFOOD, '
             'GYOZA, NANIWA (an old name for the city), DASH!, NANIWA DINER, RAMEN, OKONOMI, BOAT, NANIWA MARU, '
             'MINAMI and NAMBA (districts), the tenants on the two sign towers, GAME, OPEN, SHATEKI, SHOGI, '
-            'TACHINOMI, GACHA, SHINSEKAI, and kana for crab, takoyaki, ramen, yakitori, kushi-katsu, sauce, '
-            'fu-ku. No real brand artwork: the crab is a riveted machine with steel joints, the athlete is a '
-            'hurdler in teal and yellow at dusk (not the running man on his blue track), the kushikatsu mascot '
+            'TACHINOMI, GACHA, SHINSEKAI, kana for crab, takoyaki, ramen, yakitori, kushi-katsu, sauce, '
+            'fu-ku, and on the sign towers\' light boxes kana and kanji for meals, tea house, octopus, gyoza, sake, '
+            'udon, skewers, yakitori and soba. No real brand artwork: the crab is a riveted machine with steel '
+            'joints, the athlete is a hurdler in green and gold at dusk (not the running man on his blue track), '
+            'the kushikatsu mascot '
             'is a red oni with a club and a tiger skin (not the scowling chef), the idol is a gold owl painted '
             'as a daruma (neither the imp nor a beckoning cat), the dragon is blue with a pink mane (not the '
             'gold one), the octopus wears a headband (Don Takote\'s is a small red one on a sign), the wheel is '

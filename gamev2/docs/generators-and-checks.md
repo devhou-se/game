@@ -386,6 +386,14 @@ lamps only, never a tube, and the night colour comes from the glow spots in `PIE
 pixels. `neon()` and `dim()` are shared with the Nakasu gate and were not changed. They are held by
 `tools/tests/fukuoka-food-night-art.test.js`.
 
+Osaka's 20 Dotonbori pieces of `tools/generate_osaka_art.py` (the four mascot fronts, the takoyaki stand, the
+billboard, the two sign towers, the pier, landing, boat, rails, quay walls and street props; #426, part of #296) are drawn in the look on the same rules: roofs seen from above under the
+mascots (a flat steel deck, the pack's tile, a ribbed sheet), each mascot built of parts lit with
+`generate_sendai_art.modelled`, dark glass in every window and door, neon as tubes on dark boards, gold for
+lamps only, lettering in PixelMplus12 at 12px, and the night colour from the glow spots, which were not moved.
+The helpers are local to that section (`dt_…`), because the old ones still draw the Shinsekai and station
+pieces. They are held by `tools/tests/osaka-dotonbori-art.test.js`.
+
 Osaka's Shinsekai in `tools/generate_osaka_art.py` (#427, part of #296): the five fronts (oni kushikatsu, retro
 arcade, shooting gallery, shogi parlour, tachinomi), the lucky idol, the two pufferfish, the gacha machines, the
 lantern post and the beer crates are drawn in the look, in the section between the two #427 markers, with its
