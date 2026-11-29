@@ -34,7 +34,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         ShopOsaka1: ['osaka-crab-restaurant', 30, 16, 'Crab house · Osaka', 'crab', 'crabshop-counter_0_0'],
         ShopOsaka2: ['osaka-oni-kushikatsu', 6, 37, 'Kushikatsu · Osaka', 'kushikatsu', 'office-counter2_0_0'],
         ShopOsaka3: ['osaka-tachinomi', 41, 37, 'Stand bar · Osaka', 'standbar', 'office-counter2_0_0'],
-        ShopOsaka4: ['osaka-dragon-ramen', 45, 37, 'Ramen · Osaka', 'ramenya', 'office-counter2_0_0'],
+        ShopOsaka4: ['osaka-dragon-ramen', 45, 37, 'Ramen · Osaka', 'ramenya', 'izakaya-in-bar_0_0'],
     };
     const OPEN = Object.values(SHOPS).map(([, x, y]) => `${x},${y}`);
 
@@ -148,10 +148,10 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.deepStrictEqual(sells('kushikatsu'), ['edamame', 'highball', 'karaage', 'nama-beer']);
         assert.strictEqual(game('Shop.titleFor')('kushikatsu', cfg.rooms.ShopOsaka2), 'KUSHIKATSU');
         assert.ok(!venues.kushikatsu.buys && !venues.kushikatsu.grills, 'it buys no fish and grills none');
-        // the ramen shop is the counter you sit at (#367): six stools under it
+        // the ramen shop is the bar you sit at (#367, #441): six stools under it
         const r4 = cfg.rooms.ShopOsaka4, coll = (r4.layers.find((l) => l.name === 'Collidables') || {}).tiles || {};
         const stools = Object.keys(coll).filter((xy) => name(coll[xy]) === 'izakaya-stool_0_0').sort();
-        assert.deepStrictEqual(stools, ['10,7', '11,7', '6,7', '7,7', '8,7', '9,7']);
+        assert.deepStrictEqual(stools, ['10,8', '11,8', '6,8', '7,8', '8,8', '9,8']);
         // walking it: from the station's door front through the gate to each door, in and out, stitched and not
         for (const stitch of [true, false]) {
             const { world } = worldWith(stitch);

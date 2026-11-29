@@ -860,7 +860,7 @@ pipeline has placed someone there.
     sculptures, benches and the street's own lamps (`heiwa-lamp-post`) stand on the setts; a door front and a
     stand cell are never under one.
   - **Ramen alley** is two cells wide on `ramen-alley-autotile` (rows 14-15): `ramen-shoyu-front` (a shop
-    floor, `ShopAsahikawa4`, list `ramenya`: a counter with stools and Shoyu Ramen, issue #367), `ramen-narrow-front` and `ramen-miso-front` (sealed), feet on row
+    floor, `ShopAsahikawa4`, list `ramenya`: a ramen bar, a kitchen behind a bar with six stools, and Shoyu Ramen, issues #367 and #441), `ramen-narrow-front` and `ramen-miso-front` (sealed), feet on row
     13, behind `asahikawa-ramen-gate` (11,11) - through its middle cell (12,13) off Heiwa-dori, or round the
     alley's open east end. Somebody stood on row 15 is walked round along row 14 or along the bank (row 16), so
     **no prop's foot on row 14 stands within two columns of a bank shrub of row 16, and no single free cell is
@@ -1224,17 +1224,23 @@ are `ShopKaruizawa1..3` (see Karuizawa).
 `ShopOsaka1`, and Shinsekai's kushikatsu counter (`Kushikatsu · Osaka`, list `kushikatsu`), tachinomi
 (`Stand bar · Osaka`, list `standbar`) and dragon ramen shop (`Ramen · Osaka`, list `ramenya`, the RAMEN floor)
 are `ShopOsaka2..4`. The ramen shop sells `ramenya`, not `ramen`: that is Susukino's stall list, and a ramen room
-sits you at its counter (as Asahikawa's).
+sits you at its bar (as Asahikawa's).
 
 - **A few layouts**. `SHOP`, for most: a white back wall with two posters, two shelves either side against it, seven
   by five cells of floor, a counter with a till, a plant in each front corner, the mat below the middle. `RAMEN`,
-  for a front whose `tools/shopfronts.py` `FRONTS` row says `ramenya` (issue #367): shelves wall to wall, a counter the width of the room (three
-  lengths of `office-counter2`, the till on the last, closed by a plant) and a row of six `izakaya-stool` seats in
-  front of it, so the counter is only reached from a stool (`check_interior` and `play.js lint` allow that). All of
-  it is the konbini's furniture (`office-*`), the Izakaya's stools and the lobby's mat. A `SHOP_LAYOUTS` row may
+  for a front whose `tools/shopfronts.py` `FRONTS` row says `ramenya` (issues #367 and #441), is a ramen bar, back to front: two rows of the
+  Izakaya's `izakaya-in-wall`; a small kitchen on the crab shop's `crabshop-floor` tile (`home-kitchen` twice, two of
+  Asahikawa's steaming `ramen-stockpot`s between them, `home-fridge`); a closed cook's aisle; the Izakaya's bar
+  (`izakaya-in-bar`, six cells, the till: the `venue` rule takes it in a room with a `shopMenu`) closed by a stack of
+  `izakaya-in-casks`; six `izakaya-stool` seats in front of it; one open row of the Izakaya's boards for customers,
+  and the lobby's mat. The bar is only reached from a stool (`check_interior` and `play.js lint` allow that). All of
+  it is sprites the game already had; #443 draws the bar's own art. A `SHOP_LAYOUTS` row may
   also bring its own floor, wall and furniture (issue #371): `ground` (`key_of(c, r)`, the floor and the doorway's
-  cell), `back` (the wall tile) and `kit` (a layout character -> (sprite, cells wide): on `wall` hung on the wall,
-  on `floor` a prop; a lower-case letter only shows the cells a wide piece covers). `OMIYAGE`, Tanukikoji's
+  cell), `back` (the wall tile: the wall is as many rows deep as the tile is tall, and a wall of two rows or more is
+  inside the boundary, as the karaoke bar's, so a phone shows it whole) and `kit` (a layout character -> (sprite,
+  cells wide[, rows tall]): on `wall` hung on the wall, on `floor` a prop, or with rows a tall piece standing on
+  this, its foot cell, drawn over the rows above; a lower-case letter only shows the cells a wide piece covers).
+  `_` on `floor` is closed floor: a collider and nothing placed (#441). `OMIYAGE`, Tanukikoji's
   souvenir shop: `home-wood-floor` boards, the `omiyage-in-wall` plaster-and-timber wall, the `北海道みやげ` sign
   over the open middle, a rack of boxed sweets in each back corner, the counter left of centre, crates and gift
   boxes. `DRUGSTORE`, Tanukikoji's drugstore: the konbini's pale chequer, the white wall, the `クスリ` sign over a

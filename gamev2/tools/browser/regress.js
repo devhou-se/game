@@ -1874,13 +1874,13 @@ async function desktop(shared) {
                 await press(page, 'Escape', '!__t.s.shop.isVisible()');
                 await page.screenshot({ path: path.join(SHOTS, 'regress_ramen_stool.png') });
 
-                // Asahikawa's ramen shop: from the floor up onto a stool, then up to the counter
-                await page.evaluate('__t.place("ShopAsahikawa4", 9, 8)');
+                // Asahikawa's ramen shop: from the floor up onto a stool, then up to the bar (#441)
+                await page.evaluate('__t.place("ShopAsahikawa4", 9, 9)');
                 await idle(page);
                 await step(page, 0, -1);
                 need(await until(page, '__t.idle() && __t.s.player.lift !== 0', 1500), { notOnTheShopStool: await page.evaluate('__t.seated()') });
                 const there = await page.evaluate('__t.seated()');
-                need(there.pos.x === 9 && there.pos.y === 7 && there.seat && there.seat.kind === 'stool', { shopStool: there });
+                need(there.pos.x === 9 && there.pos.y === 8 && there.seat && there.seat.kind === 'stool', { shopStool: there });
                 const shopOpened = await press(page, 'ArrowUp', '__t.s.shop.visible');
                 const shop = await page.evaluate('({ kind: __t.s.shop.kind, first: __t.s.shop.stock[0] && __t.s.shop.stock[0].id })');
                 need(shopOpened && shop.kind === 'ramenya' && shop.first === 'shoyu-ramen', { shop });

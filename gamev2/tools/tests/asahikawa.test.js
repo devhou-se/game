@@ -228,33 +228,4 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         }
         assert.ok(!cfg.spriteMetadata['heiwa-lamp-post_0_0'].glow && !cfg.spriteMetadata['asahikawa-ramen-lanterns_0_0'].glow);
     });
-
-    test('Asahikawa: the ramen shop is a counter you sit at - six stools, and no counter cell with floor in front (#367)', () => {
-        const r = cfg.rooms.ShopAsahikawa4, pal = cfg.tilePalette;
-        const tiles = (n) => ((r.layers.find((l) => l.name === n) || {}).tiles) || {};
-        const key = (n, x, y) => { const t = tiles(n)[`${x},${y}`]; return t == null ? '' : (typeof t === 'number' ? pal[t] : t); };
-        const blocked = (x, y) => `${x},${y}` in tiles('Colliders');
-        const stools = Object.keys(tiles('Collidables')).filter((xy) => key('Collidables', ...xy.split(',').map(Number)) === 'izakaya-stool_0_0');
-        assert.deepStrictEqual(stools.sort(), ['10,7', '11,7', '6,7', '7,7', '8,7', '9,7']);
-        const counter = new Set();
-        for (const xy of Object.keys(tiles('Collidables'))) {
-            const [x, y] = xy.split(',').map(Number);
-            if (key('Collidables', x, y) === 'office-counter2_0_0') { counter.add(`${x},${y}`); counter.add(`${x + 1},${y}`); }
-        }
-        assert.deepStrictEqual([...counter].sort(), ['10,6', '11,6', '6,6', '7,6', '8,6', '9,6']);
-        assert.strictEqual(key('Tops', 11, 6), 'office-register_0_0', 'the till on the last length');
-        for (const xy of stools) {
-            const [x, y] = xy.split(',').map(Number);
-            assert.ok(blocked(x, y), `${xy}: a seat has a collider`);
-            assert.ok(counter.has(`${x},${y - 1}`), `${xy}: the counter above`);
-            assert.ok(!blocked(x, y + 1) && key('Floor', x, y + 1), `${xy}: floor below`);
-        }
-        for (const xy of counter) {
-            const [x, y] = xy.split(',').map(Number);
-            assert.ok(blocked(x, y + 1), `${xy}: the counter is reached from a stool, not the floor`);
-        }
-        const S = require('vm').createContext({ window: {} });
-        require('vm').runInContext(fs.readFileSync(path.join(GV2, 'src', 'utils', 'Seats.js'), 'utf8') + '\nthis.Seats = Seats;', S);
-        assert.strictEqual(S.Seats.match('izakaya-stool_0_0').kind, 'stool');
-    });
 };

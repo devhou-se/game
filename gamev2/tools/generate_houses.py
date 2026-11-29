@@ -67,9 +67,10 @@ door into a `Shop<Town><n>` room, by the same rules. THE SHOP FLOOR is
 one of a few layouts. SHOP, for most: a white back wall with posters, shelves
 against it, seven by five cells of floor, a counter with a till, a plant in
 each front corner and the mat below the middle. RAMEN, for a ramen shop
-(SHOP_LAYOUTS, issue #367): shelves wall to wall, a counter the width of the
-room and a row of stools in front of it, so you order sitting down. Those two
-reuse the konbini's furniture (and the Izakaya's stools). A layout may bring
+(SHOP_LAYOUTS, issues #367 and #441), is a ramen bar: the Izakaya's wall, bar,
+casks and stools, a home's kitchen and fridge, Asahikawa's stock pots and the
+crab shop's tile, a bar reached only from a stool, so you order sitting down.
+SHOP reuses the konbini's furniture. A layout may bring
 its own floor, wall and furniture (`ground`, `back`, `kit`, issue #371):
 OMIYAGE, Tanukikoji's souvenir shop, on boards under a plaster-and-timber
 wall, with racks of boxed sweets, a counter, crates and gift boxes; DRUGSTORE,
@@ -204,8 +205,11 @@ LOBBY_FLAVOUR = ('lobby-directory', 'lobby-lift')
 #   wall:  w white wall   p a poster on it
 #   floor: . free   S a shelf (the type's own, against the wall)   Cc the counter (2x1, the till on its
 #          right half)   Bb a length of counter (2x1, no till)   T a stool (a seat: src/utils/Seats.js)   P a plant
-# A layout may also bring (issue #371) `ground`, key_of(c, r) for the floor; `back`, the wall tile; and `kit`,
-# a character -> (sprite, cells wide) of its own pieces: on `wall` hung on the wall, on `floor` a prop. A
+#          _ closed floor (a collider, nothing placed)
+# A layout may also bring (issue #371) `ground`, key_of(c, r) for the floor; `back`, the wall tile (the wall is
+# as many rows deep as it is tall, and a wall of two rows or more is inside the boundary, issue #441); and `kit`,
+# a character -> (sprite, cells wide[, rows tall]) of its own pieces: on `wall` hung on the wall, on `floor` a
+# prop, or with rows a tall piece standing on this, its foot cell, its top over the rows above. A
 # lower-case letter only shows the cells a wide piece covers and places nothing.
 SW, SH = 7, 5
 SX, SY = (ROOM_W - SW) // 2, 5
@@ -216,14 +220,17 @@ SHOP = dict(wall='wpwwwpw',
                    '.......',
                    'P.....P'],
             door=3)
-# a ramen shop (issue #367): the counter can only be reached from a stool
-RAMEN = dict(wall='wpwwwpw',
-             floor=['SSSSSSS',     # the back shelves, wall to wall
-                    'BbBbCcP',     # the counter: three lengths, the till on the last, closed by a plant
+# a ramen bar (issues #367 and #441): a kitchen behind a bar that can only be reached from a stool
+RAMEN = dict(wall='wwwwwww',          # two rows of the Izakaya's plaster-and-timber wall
+             floor=['KkOOKkR',     # the kitchen: sink and hob, two stock pots, sink and hob, a fridge
+                    '_______',     # the cook's aisle: floor nobody walks
+                    'NnnnnnQ',     # the bar (the till), closed by a stack of sake casks
                     'TTTTTT.',     # a stool at every place
-                    '.......',
-                    'P.....P'],
-             door=3)
+                    '.......'],    # the customers' side, open
+             door=3, back='izakaya-in-wall_0_0',
+             ground=lambda c, r: 'crabshop-floor_0_0' if r < 2 else f"izakaya-in-floor-{'ab'[(c + r) % 2]}_0_0",
+             kit={'K': ('home-kitchen_0_0', 2, 2), 'O': ('ramen-stockpot_0_0', 1, 2), 'R': ('home-fridge_0_0', 1, 2),
+                  'N': ('izakaya-in-bar_0_0', 6), 'Q': ('izakaya-in-casks_0_0', 1, 2)})
 # Tanukikoji's souvenir shop (issue #371): racks of boxed sweets, the counter, crates and gift boxes on boards
 OMIYAGE = dict(wall='wwNnnww',
                floor=['Rr...Rr',
@@ -280,7 +287,7 @@ SHOP_TYPES = {
     'osaka-tachinomi': ('Stand bar', 'standbar', 'office-shelf-drinks_0_0'),
     'osaka-dragon-ramen': ('Ramen', 'ramenya', 'office-shelf-drinks_0_0'),
 }
-SHOP_FLAVOUR = ('office-counter2', 'omiyage-in-counter', 'drugstore-in-counter', 'crabshop-counter', 'crabshop-tank', 'crabshop-ice')   # every till is reached from below
+SHOP_FLAVOUR = ('office-counter2', 'izakaya-in-bar', 'omiyage-in-counter', 'drugstore-in-counter', 'crabshop-counter', 'crabshop-tank', 'crabshop-ice')   # every till is reached from below
 # Susukino's karaoke bar (issue #372): a room of its own on the shop's floor (SW x SH, the same door column):
 #   wall:  Bbb the wall of bottles (3x2)   Ss the karaoke screen (2x2)   w padded wall
 #   floor: . free   Ccc the bar (3x1: tap, glasses, the till)   T a stool (a seat)   M the microphone stand   K a speaker
@@ -422,7 +429,9 @@ def build_shop(name, host, front, family):
     it.floor(ground)
     assert len(layout['wall']) == SW and len(layout['floor']) == SH, 'the shop does not fit its floor'
     posters = ['office-poster-menu_0_0', 'office-poster-photo_0_0']
-    it.back_wall([(c, layout.get('back', 'office-wall-white_0_0'), 1) for c in range(SW)], 1)      # one row of it, as a konbini's
+    back = layout.get('back', 'office-wall-white_0_0')
+    depth = rg.sprite_cells(back)[1]                  # one row of it, as a konbini's, unless its tile is taller
+    it.back_wall([(c, back, 1) for c in range(SW)], depth, view=depth > 1)
     for c, ch in enumerate(layout['wall']):
         if ch == 'p':
             it.put('Other', c, -1, posters.pop(0))
@@ -432,7 +441,13 @@ def build_shop(name, host, front, family):
         assert len(row) == SW, row
         for c, ch in enumerate(row):
             if ch in kit:
-                it.prop(kit[ch][0], c, r, kit[ch][1])
+                key, w, *tall = kit[ch]
+                if tall:
+                    it.stand(key, c, r, w, tall[0])
+                else:
+                    it.prop(key, c, r, w)
+            elif ch == '_':
+                it.solid(c, r)
             elif ch == 'S':
                 it.prop(shelf, c, r)
             elif ch == 'P':
