@@ -89,4 +89,21 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
         }
         for (const host of ['Asahikawa', 'Osaka']) assert.deepStrictEqual(plain(world.lint(host).errors), {}, `${host}: lint`);
     });
+    test('ramen bar: every ramen counter in the world has a stool you can sit on - the stalls, the yatai, the two bars (#497)', () => {
+        const { world } = worldWith(false);
+        const COUNTERS = { Sapporo: /^susukino-ramen-stall-[ab]_/, Fukuoka: /^yatai-ramen_/,
+            ShopAsahikawa4: /^izakaya-stool_/, ShopOsaka6: /^izakaya-stool_/ };
+        for (const [room, pattern] of Object.entries(COUNTERS)) {
+            world.enter(room, 0, 0);
+            world.seats = null;
+            world.seatAt(0, 0);
+            const seats = [...world.seats].filter(([, seat]) => seat.solid && pattern.test(seat.key));
+            assert.ok(seats.length, `${room}: no seat at a ramen counter`);
+            for (const [c, seat] of seats) {
+                assert.strictEqual(seat.kind, 'stool', `${room} ${c}`);
+                const [x, y] = c.split(',').map(Number);
+                assert.ok([[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dx, dy]) => world.canSit(x + dx, y + dy, x, y)), `${room} ${c}: nobody can sit there`);
+            }
+        }
+    });
 };
