@@ -6,8 +6,9 @@ by train: the doors under the station's star clock on the north side lead
 into the SapporoStation interior (built by generate_stations.py); and on foot
 from Asahikawa, its neighbour in the stitched HokkaidoCity (issue #444,
 tools/hokkaido.py): Minami-Odori turns north at its east end and runs on over
-the seam on rows 28-30 as Asahikawa's street, and the rail corridor runs on
-across it. The rest of the seam is a ploughed snowbank. Unlike the other towns it
+the seam on rows 28-30 as Asahikawa's street; Asahikawa's ramen alley runs on
+over it on rows 14-15 as a lane into the Clock Tower block's square; and the
+rail corridor runs on across it. The rest of the seam is a ploughed snowbank. Unlike the other towns it
 is laid out on a street GRID, the way Sapporo is.
 
 It was rebuilt district by district (issue #219, four stages) into five
@@ -20,8 +21,10 @@ districts with ground and buildings of their own:
           on the same slabs, the red-brick government hall (Akarenga, sealed:
           a landmark) and the glass KITA office block, then the discount store.
   CLOCK TOWER BLOCK       dark setts (flat-grey-brick-autotile), east of the
-          avenue: the SAPPORO CLOCK TOWER where it always stood and the
-          red-brick office block in the north-east corner.
+          avenue: the SAPPORO CLOCK TOWER where it always stood, and a lane
+          of the same setts (rows 14-15) running east out of the square over
+          the seam into Asahikawa's ramen alley, with the red-brick office
+          block on its north side, fronting it.
   ODORI PARK              the snow festival on a packed-snow path (stage 2).
   TANUKIKOJI              the covered shopping arcade south of Minami-Odori, on
           red basket-weave brick (arcade-brick-autotile, its alone): two
@@ -156,8 +159,13 @@ STATION = (24, 4)                             # the station front, 10x7: its fee
 # plaza down to Kita-Odori, and the forecourt of the row west of the plaza
 b.autotile(STATION_BRICK, set(rect(23, 7, 38, 10)) | set(rect(23, 11, 29, 18)))
 b.autotile(STATION_BRICK, rect(2, 17, 15, 18))
-# Clock Tower block: one square from the avenue to the east hedge
-b.autotile(CLOCK_SETTS, rect(34, 12, 53, 18))
+# Clock Tower block: one square from the avenue to the east hedge, and the lane
+# out of it east over the seam, where it runs on as Asahikawa's ramen alley
+# (tools/hokkaido.py): straight edges on the seam line, no corners
+LANE = hk.S_LANE
+b.autotile(CLOCK_SETTS, rect(34, 12, 53, 18) + rect(54, LANE[0], W - 1, LANE[-1]))
+b.put('Floor', W - 1, LANE[0], CLOCK_SETTS + '_edge-n')
+b.put('Floor', W - 1, LANE[-1], CLOCK_SETTS + '_edge-s')
 
 # ---- the station front, across the rail line: the track runs behind it and the
 #      doors under the star clock (a pair) open onto the plaza -> SapporoStation --
@@ -246,15 +254,16 @@ b.stamp('tree-snow', 26, 13)
 b.stamp('vending-white', 24, 11); b.stamp('vending-red', 25, 11)
 b.stamp('lantern-red', 23, 17); b.stamp('lantern-red', 29, 17)
 
-# ---- east of the avenue, the Clock Tower block: the Clock Tower, the konbini and
-#      the red-brick office block (a lobby, as the glass one) --------------------
+# ---- east of the avenue, the Clock Tower block: the Clock Tower, and the
+#      red-brick office block (a lobby, as the glass one) on the north side of
+#      the lane, its door onto the lane's top row ------------------------------
 CLOCK = (37, 11)
 b.stamp('sapporo-clock-tower', *CLOCK)
 b.stamp('lantern-red', 36, 17); b.stamp('lantern-red', 42, 17)
 b.stamp('shrub-small-snow', 34, 12); b.stamp('shrub-small-snow', 43, 12)
 b.stamp('tree-snow', 34, 13)
-b.stamp('tree-snow', 45, 15)                          # where the konbini stood until it moved to the arcade (stage 3)
-b.stamp('sapporo-office-brick', 49, 9)
+b.stamp('tree-snow', 45, LANE[-1] + 1)                # crown off the lane's rows (the konbini stood near here until stage 3)
+b.stamp('sapporo-office-brick', 49, LANE[0] - 7)      # rows 7-13, door (51,13): you stand on the lane
 b.stamp('tree-snow', 45, 9); b.stamp('tree-snow', 40, 7)
 b.stamp('shrub-small-snow', 48, 13)
 
@@ -434,14 +443,16 @@ for trees, banks, heaps, pole in (((3, 9), (2, 3, 4, 8, 9, 10), (5, 11), 12),
 #      North of the street the east edge faces Asahikawa: a ploughed bank on the edge
 #      column with open snow inside it, a hedge kept only where the frozen river and
 #      Kita-Odori end against the seam and on the street's north kerb, which marks
-#      the way into Asahikawa (the street, rows 28-30 at the edge) ----------------
+#      the way into Asahikawa (the street, rows 28-30 at the edge). The bank is open
+#      for the lane (rows 14-15), a shovelled heap either side of its mouth -------
 STREET_MOUTH = SEAM_ROAD - 2                           # the bush on the street's north kerb
 for y in list(range(7, 41, 2)) + [BACK, BACK + 2]:
     b.stamp('shrub-large-snow', 0, y)
     if y in (17, 19, 21) or y > MINAMI + 2:
         b.stamp('shrub-large-snow', W - 2, y)
 b.stamp('shrub-large-snow', W - 2, STREET_MOUTH)
-bank(col=W - 1, cells=list(range(7, 17)) + list(range(23, STREET_MOUTH)))
+bank(col=W - 1, cells=[y for y in range(7, 17) if not LANE[0] - 1 <= y <= LANE[-1] + 1] + list(range(23, STREET_MOUTH)),
+     heaps=[(W - 1, LANE[0] - 1), (W - 1, LANE[-1] + 1)])
 for x in (W - 2, W - 1):                               # the hedge closed again south of the street
     b.stamp('shrub-small-snow', x, MINAMI + 3)
 for x in (0, 1, W - 2, W - 1):
@@ -458,8 +469,8 @@ for i, x in enumerate(range(1, W - 1)):
         b.fence(x, KERB, i)
 
 # the ways out are the station's doors into SapporoStation and, on foot, the
-# seam into Asahikawa (tools/hokkaido.py: stitched you just walk; its hidden
-# transporters are for ?stitch=0). The konbini, the discount store and the
+# seam into Asahikawa by the street or the lane (tools/hokkaido.py: stitched you
+# just walk; its hidden transporters are for ?stitch=0). The konbini, the discount store and the
 # underground arcade lead to their own interiors and back.
 # NPCs are placed here by the blog pipeline (tools/blog_to_npc.py) - keep them.
 prev = cfg['rooms'].get('Sapporo', {})

@@ -19,6 +19,9 @@ also how they sit in ../devhouse.world relative to each other:
     east end is a junction box (Sapporo 54..55, rows 28-33) that turns north
     beside the TV Tower's plaza and leaves on rows 28-30, which run on into
     Asahikawa as a three-row road to the foot of the path up to its bridge.
+    North of the river Asahikawa's ramen alley (rows 14-15) runs west over the
+    seam as a lane of the Clock Tower block's setts, into its square past the
+    red-brick office's front; a shovelled heap stands either side of its mouth.
     Elsewhere each district closes its own edge column with a ploughed snowbank,
     open snow inside it; hedges are kept only where the frozen river and
     Kita-Odori end against the seam (Sapporo rows 17-22) and either side of it
@@ -38,15 +41,23 @@ SIZE = {'Sapporo': (56, 51), 'Asahikawa': (42, 32)}
 CITY = 'HokkaidoCity'
 S_ROAD = (28, 29, 30)                    # Sapporo: the rows of the street east, at x = 55
 A_ROAD = tuple(y + AT['Sapporo'][1] - AT['Asahikawa'][1] for y in S_ROAD)   # Asahikawa: 28-30, at x = 0
+S_LANE = (14, 15)                        # Sapporo: the rows of the Clock Tower block's lane, at x = 55
+A_LANE = tuple(y + AT['Sapporo'][1] - AT['Asahikawa'][1] for y in S_LANE)   # Asahikawa: the ramen alley, at x = 0
 RAIL = (3, 4, 5)                         # the rail corridor's rows in both: gravel, track, gravel
 # a seam transporter lands this many cells inside the district it leads into: Sapporo's three are the
 # plaza's east strip (column 53; column 52 is the TV Tower's base)
 IN = {'Sapporo': 2, 'Asahikawa': 3}
+# ...and the lane's: Asahikawa's (2..3, 14) are the shoyu counter's crates and stockpot, so past them
+IN_LANE = {'Sapporo': 2, 'Asahikawa': 4}
 
 
 def seams(district):
-    """The hidden seam transporters of a district (for ?stitch=0)."""
+    """The hidden seam transporters of a district (for ?stitch=0): the street's three, then the lane's two."""
     sw, t = SIZE['Sapporo'][0], rg.transporter
-    if district == 'Sapporo':
-        return [t(sw - 1, sy, 'Asahikawa', IN['Asahikawa'], ay, hidden=True) for sy, ay in zip(S_ROAD, A_ROAD)]
-    return [t(0, ay, 'Sapporo', sw - 1 - IN['Sapporo'], sy, hidden=True) for sy, ay in zip(S_ROAD, A_ROAD)]
+    out = []
+    for s_rows, a_rows, inside in ((S_ROAD, A_ROAD, IN), (S_LANE, A_LANE, IN_LANE)):
+        if district == 'Sapporo':
+            out += [t(sw - 1, sy, 'Asahikawa', inside['Asahikawa'], ay, hidden=True) for sy, ay in zip(s_rows, a_rows)]
+        else:
+            out += [t(0, ay, 'Sapporo', sw - 1 - inside['Sapporo'], sy, hidden=True) for sy, ay in zip(s_rows, a_rows)]
+    return out

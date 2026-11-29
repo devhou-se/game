@@ -5,7 +5,8 @@ rebuilt from its own art (issue #219, stage B).
 A small generated town (the roomgen recipe), reached on foot from Sapporo,
 its neighbour in the stitched HokkaidoCity (issue #444, tools/hokkaido.py):
 Sapporo's Minami-Odori runs on over the seam on rows 28-30 as the street south
-of the river, and the rail corridor runs on across it. The day-trip train that used to be
+of the river, the ramen alley runs on over it on rows 14-15 into Sapporo's
+Clock Tower block, and the rail corridor runs on across it. The day-trip train that used to be
 the way in, through an AsahikawaStation interior, is retired (issue #446). Snowier and
 quieter than Sapporo: a small cold river city of timber and glass, a ramen
 town, with a zoo.
@@ -16,7 +17,8 @@ town, with a zoo.
           a bakery and a woodcraft shop in one row with the station, ice
           sculptures, benches and the street's own lamps
   west    RAMEN ALLEY on wet asphalt, through its lantern gate off Heiwa-dori
-          (or round its open east end): a shoyu counter, a narrow shop and a
+          (or round its open east end), and open at its west end too: it runs
+          on over the seam into Sapporo's Clock Tower block. A shoyu counter, a narrow shop and a
           miso shop, feet on row 13, a closed yard of snow trees behind them
   middle  the frozen river, bank to bank, and ASAHIBASHI, the green steel
           arch that is the only way over: a flat deck you walk on, a rib each
@@ -79,8 +81,9 @@ for y in (3, 4, 5):                                   # snowy caps at the corrid
 #      where the snow is, never between them ---------------------------------------
 BRIDGE = (20, 16)
 PAVING = set(rect(11, 10, 38, 12)) | set(rect(19, 13, 22, 15))
-ALLEY = set(rect(2, 14, 18, 15)) | {(12, 13)}          # (12,13): the cell under the gate
-STREET = PAVING | ALLEY
+ALLEY = set(rect(0, hk.A_LANE[0], 18, hk.A_LANE[-1])) | {(12, 13)}   # (12,13): the cell under the gate
+# the alley runs on over the seam (tools/hokkaido.py): the cells past the edge give column 0 straight edges
+STREET = PAVING | ALLEY | {(-1, y) for y in hk.A_LANE}
 
 
 def street(fam, cells):
@@ -198,14 +201,18 @@ b.stamp('penguin-walk-a', 35, 26); b.stamp('penguin-walk-b', 37, 26)
 
 # ---- borders: a snowy hedge east, and on the west, where Sapporo is, a ploughed
 #      bank on the edge column with open snow inside it, open for the street and
-#      marked by a hedge on its north kerb (the river itself closes rows 17-19);
+#      marked by a hedge on its north kerb, open for the ramen alley with a heap
+#      either side of its mouth (the river itself closes rows 17-19);
 #      a heap shuts the gap between the bank and the shoyu counter, so the yard
 #      behind the ramen shops stays closed; a fence along the south -------------
 for y in list(range(7, 17, 2)) + list(range(20, 30, 2)):
     b.stamp('shrub-large-snow', W - 2, y)
 b.stamp('shrub-large-snow', 0, hk.A_ROAD[0] - 2)
 for y in list(range(7, 17)) + list(range(20, hk.A_ROAD[0] - 2)):
-    b.stamp('snowbank-v', 0, y)
+    if y in (hk.A_LANE[0] - 1, hk.A_LANE[-1] + 1):
+        b.stamp('snowbank-pile', 0, y)
+    elif y not in hk.A_LANE:
+        b.stamp('snowbank-v', 0, y)
 b.stamp('snowbank-pile', 1, 13)
 for x in (W - 2, W - 1):
     b.stamp('shrub-small-snow', x, 30)
@@ -215,7 +222,7 @@ for x in (0, W - 1):
 for i, x in enumerate(range(1, W - 1)):
     b.fence(x, 31, i)
 
-# the way out is on foot, the seam into Sapporo (tools/hokkaido.py: stitched you just walk; its hidden
+# the way out is on foot, the seam into Sapporo by the street or the alley (tools/hokkaido.py: stitched you just walk; its hidden
 # transporters are for ?stitch=0).
 # NPCs are placed here by the blog pipeline (tools/blog_to_npc.py) - keep them.
 prev = cfg['rooms'].get('Asahikawa', {})

@@ -857,7 +857,9 @@ pipeline has placed someone there.
   the plaza on the same slabs the red-brick government hall (`sapporo-akarenga` at (2,11), a landmark:
   sealed), the glass KITA office block (`sapporo-office-glass`) and the discount store. **Clock Tower
   block** (dark setts, `flat-grey-brick-autotile`, east of the avenue): the **Clock Tower** where it always
-  stood and the red-brick office block (`sapporo-office-brick`); the konbini moved to the arcade with stage 3. The two
+  stood, and a lane of the same setts (rows 14-15) running east out of the square over the seam into
+  Asahikawa's ramen alley (#513), with the red-brick office block (`sapporo-office-brick` at (49,7), door
+  (51,13)) on its north side, fronting it; the konbini moved to the arcade with stage 3. The two
   office blocks open into lobbies (`LobbySapporo1`, `LobbySapporo2`, see Tower lobbies); no generic
   townhouse and no Osaka high-rise stands north of Kita-Odori. **Odori Park** (rows 23-30 between the two
   streets, a path of packed snow - `snow-path-autotile` - on snow, rows 26-27 from block to block) is the
@@ -934,7 +936,8 @@ pipeline has placed someone there.
   - **Ramen alley** is two cells wide on `ramen-alley-autotile` (rows 14-15): `ramen-shoyu-front` (a shop
     floor, `ShopAsahikawa4`, list `ramenya`: a ramen bar, a kitchen behind a bar with six stools, and Shoyu Ramen, issues #367 and #441), `ramen-narrow-front` and `ramen-miso-front` (sealed), feet on row
     13, behind `asahikawa-ramen-gate` (11,11) - through its middle cell (12,13) off Heiwa-dori, or round the
-    alley's open east end. Somebody stood on row 15 is walked round along row 14 or along the bank (row 16), so
+    alley's open east end. Its asphalt runs from the seam: the west end is open too, and runs on into Sapporo's
+    Clock Tower block (#513). Somebody stood on row 15 is walked round along row 14 or along the bank (row 16), so
     **no prop's foot on row 14 stands within two columns of a bank shrub of row 16, and no single free cell is
     left between two feet**: anyone can be stood on any cell of row 15 (the old alley was one cell wide and the
     pipeline refused its stand cell). The
@@ -966,17 +969,22 @@ pipeline has placed someone there.
   Sapporo is its top-left (a city cell is a Sapporo cell); Asahikawa touches Sapporo's east edge with their
   tops level (`asahikawa.tmj` at x 3840, y -3776). The rail corridor is the same rows in both (fence 2,
   gravel 3-5, track 4, fence 6), so it is one line across the top of the city and the passing train crosses
-  both towns, and both its fences run straight through the seam. The crossing is a street (#494): Minami-Odori
+  both towns, and both its fences run straight through the seam. There are two crossings. The first is a street (#494): Minami-Odori
   (rows 31-33) ends in a junction box two cells wide (Sapporo 54..55, 28..33) that turns north beside the TV
   Tower's plaza and leaves east on rows 28-30, which run on into Asahikawa as a three-row road to the foot of
   the path up to Asahibashi. Each of the three seam cells either side carries a hidden transporter for
   `?stitch=0` (into Asahikawa (3,28|29|30), back into Sapporo (53,28|29|30): column 52 is the TV Tower's
-  base). The rest of the seam is closed by each district on its own edge column with a ploughed bank
-  (`snowbank-v`, open snow inside it; a `snowbank-pile` on Asahikawa (1,13) keeps the yard behind the ramen
-  shops closed); hedges are kept only where the frozen river and Kita-Odori end against it (Sapporo rows
+  base). The second is a lane (#513): Asahikawa's ramen alley (rows 14-15) runs west on its own asphalt to the
+  seam and on as the Clock Tower block's setts (Sapporo 54..55) into its square, past the red-brick office's
+  front; each ground meets the other on the seam line with straight edges. Its two seam cells either side
+  carry hidden transporters into Asahikawa (4,14|15) (past the shoyu counter's crates and stockpot) and back
+  into Sapporo (53,14|15), and a `snowbank-pile` stands either side of its mouth (Sapporo (55,13), (55,16);
+  Asahikawa (0,13), (0,16)). The rest of the seam is closed by each district on its own edge column with a
+  ploughed bank (`snowbank-v` on rows 7-12 and below the river, open snow inside it; a `snowbank-pile` on
+  Asahikawa (1,13) keeps the yard behind the ramen shops closed); hedges are kept only where the frozen river and Kita-Odori end against it (Sapporo rows
   17-22) and either side of the street's north kerb (Sapporo (54,26), Asahikawa (0,26)). The backdrop is a snow wood south of Asahikawa, and its
   `extend` carries Susukino's tram street (rows 47-49) through it to the city's east edge, so the streetcar
-  still comes in from and leaves off the map. A redesign of either town keeps rows 3-5 and 28-30 at the
+  still comes in from and leaves off the map. A redesign of either town keeps rows 3-5, 14-15 and 28-30 at the
   shared edge, and the two tops level. `tools/tests/hokkaido.test.js` walks it stitched and with
   `--stitch=0`. After a change to either generator: `config_to_tiled.py Sapporo Asahikawa`, `play.js lint
   Sapporo Asahikawa HokkaidoCity`, `make_worldmap.py --pil`, `check_distinct.py`.
@@ -1444,7 +1452,7 @@ towns, no tower skipped. Asahikawa, Tokyo, Park, Shirakawa-go and Toyama have no
 | Town (display name) | Rooms | Tower and its door cell(s) in the town |
 |---|---|---|
 | Osaka | `LobbyOsaka1` "Lobby · Osaka" | the blue office block (5,17) |
-| Sapporo | `LobbySapporo1..3` "Lobby · Sapporo 1..3" | its own office blocks (#219): the brick one in the Clock Tower block (51,15); the glass one west of the station plaza (12,16); Susukino's neon corner building (35,46) |
+| Sapporo | `LobbySapporo1..3` "Lobby · Sapporo 1..3" | its own office blocks (#219): the brick one in the Clock Tower block (51,13), onto the lane (#513); the glass one west of the station plaza (12,16); Susukino's neon corner building (35,46) |
 | Market (Asakusa) | `LobbyMarket1` "Lobby · Asakusa" | highrise-yellow (16,29) |
 | Palace (Marunouchi) | `LobbyPalace1..2` "Lobby · Marunouchi 1..2" | highrise-yellow (49,13); midrise-apartment (42,15) |
 | Shinjuku | `LobbyShinjuku1..9` "Lobby · Shinjuku 1..9" | the street of high-rises (#94). North of the avenue: highrise-apartment (6,11); -glass (11,11)+(12,11); -blue (17,11); -yellow (22,11); midrise-apartment (28,11). The south block: highrise-blue (7,29); -glass (13,29)+(14,29); -apartment (20,29); -yellow (26,29) |

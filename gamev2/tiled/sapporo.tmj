@@ -10,7 +10,7 @@
  "tileheight": 64,
  "infinite": false,
  "nextlayerid": 10,
- "nextobjectid": 171,
+ "nextobjectid": 173,
  "properties": [
   {
    "name": "gv2room",
@@ -2556,9 +2556,9 @@
     107,
     107,
     107,
-    110,
-    83,
-    83,
+    107,
+    21,
+    21,
     83,
     83,
     83,
@@ -2612,9 +2612,9 @@
     107,
     107,
     107,
-    110,
-    83,
-    83,
+    107,
+    22,
+    22,
     83,
     83,
     83,
@@ -8274,7 +8274,7 @@
     0,
     0,
     0,
-    133,
+    132,
     0,
     0,
     0,
@@ -8330,7 +8330,6 @@
     0,
     0,
     0,
-    133,
     0,
     0,
     0,
@@ -8386,7 +8385,8 @@
     0,
     0,
     0,
-    133,
+    0,
+    0,
     0,
     0,
     0,
@@ -8442,7 +8442,7 @@
     0,
     0,
     0,
-    133,
+    132,
     0,
     0,
     0,
@@ -11391,7 +11391,7 @@
      "gid": 85,
      "name": "tree-3-base-shadow-snow_0_0",
      "x": 2880,
-     "y": 1088,
+     "y": 1152,
      "width": 128,
      "height": 64,
      "visible": true
@@ -11451,7 +11451,7 @@
      "gid": 113,
      "name": "sapporo-office-brick_0_0",
      "x": 3136,
-     "y": 576,
+     "y": 448,
      "width": 256,
      "height": 448,
      "visible": true
@@ -17582,7 +17582,7 @@
      "gid": 86,
      "name": "tree-3-top-snow_0_0",
      "x": 2880,
-     "y": 960,
+     "y": 1024,
      "width": 128,
      "height": 128,
      "visible": true
@@ -18174,10 +18174,10 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
+    23,
+    23,
+    23,
+    23,
     0,
     0,
     23,
@@ -18223,9 +18223,6 @@
     0,
     23,
     23,
-    0,
-    0,
-    0,
     0,
     0,
     0,
@@ -18233,7 +18230,10 @@
     0,
     0,
     0,
-    0,
+    23,
+    23,
+    23,
+    23,
     0,
     0,
     23,
@@ -18456,7 +18456,7 @@
     23,
     23,
     23,
-    23,
+    0,
     23,
     0,
     0,
@@ -18510,13 +18510,13 @@
     0,
     0,
     0,
-    23,
-    23,
-    23,
-    23,
     0,
     0,
-    23,
+    0,
+    0,
+    0,
+    0,
+    0,
     23,
     23,
     23,
@@ -18566,13 +18566,13 @@
     0,
     0,
     0,
-    23,
-    23,
     0,
-    23,
     0,
     0,
-    23,
+    0,
+    0,
+    0,
+    0,
     23,
     23,
     23,
@@ -18674,8 +18674,6 @@
     0,
     0,
     0,
-    23,
-    23,
     0,
     0,
     0,
@@ -18683,6 +18681,8 @@
     0,
     0,
     0,
+    0,
+    0,
     23,
     23,
     23,
@@ -18728,10 +18728,10 @@
     23,
     23,
     23,
-    0,
     0,
     0,
-    0,
+    23,
+    23,
     0,
     0,
     0,
@@ -20677,43 +20677,6 @@
      "id": 151,
      "name": "transporter",
      "point": true,
-     "x": 3296.0,
-     "y": 992.0,
-     "width": 0,
-     "height": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "kind",
-       "type": "string",
-       "value": "transporter"
-      },
-      {
-       "name": "targetRoom",
-       "type": "string",
-       "value": "LobbySapporo1"
-      },
-      {
-       "name": "targetX",
-       "type": "int",
-       "value": 9
-      },
-      {
-       "name": "targetY",
-       "type": "int",
-       "value": 9
-      },
-      {
-       "name": "hidden",
-       "type": "bool",
-       "value": true
-      }
-     ]
-    },
-    {
-     "id": 152,
-     "name": "transporter",
-     "point": true,
      "x": 800.0,
      "y": 1056.0,
      "width": 0,
@@ -20748,7 +20711,7 @@
      ]
     },
     {
-     "id": 153,
+     "id": 152,
      "name": "transporter",
      "point": true,
      "x": 2528.0,
@@ -20785,7 +20748,7 @@
      ]
     },
     {
-     "id": 154,
+     "id": 153,
      "name": "transporter",
      "point": true,
      "x": 1248.0,
@@ -20822,7 +20785,7 @@
      ]
     },
     {
-     "id": 155,
+     "id": 154,
      "name": "transporter",
      "point": true,
      "x": 1696.0,
@@ -20859,7 +20822,7 @@
      ]
     },
     {
-     "id": 156,
+     "id": 155,
      "name": "transporter",
      "point": true,
      "x": 2336.0,
@@ -20896,7 +20859,7 @@
      ]
     },
     {
-     "id": 157,
+     "id": 156,
      "name": "transporter",
      "point": true,
      "x": 1824.0,
@@ -20933,7 +20896,7 @@
      ]
     },
     {
-     "id": 158,
+     "id": 157,
      "name": "transporter",
      "point": true,
      "x": 1888.0,
@@ -20970,7 +20933,7 @@
      ]
     },
     {
-     "id": 159,
+     "id": 158,
      "name": "transporter",
      "point": true,
      "x": 2144.0,
@@ -21007,7 +20970,7 @@
      ]
     },
     {
-     "id": 160,
+     "id": 159,
      "name": "transporter",
      "point": true,
      "x": 2208.0,
@@ -21044,7 +21007,7 @@
      ]
     },
     {
-     "id": 161,
+     "id": 160,
      "name": "transporter",
      "point": true,
      "x": 3360.0,
@@ -21081,7 +21044,7 @@
      ]
     },
     {
-     "id": 162,
+     "id": 161,
      "name": "transporter",
      "point": true,
      "x": 3424.0,
@@ -21118,7 +21081,7 @@
      ]
     },
     {
-     "id": 163,
+     "id": 162,
      "name": "transporter",
      "point": true,
      "x": 3040.0,
@@ -21155,7 +21118,7 @@
      ]
     },
     {
-     "id": 164,
+     "id": 163,
      "name": "transporter",
      "point": true,
      "x": 3104.0,
@@ -21192,7 +21155,7 @@
      ]
     },
     {
-     "id": 165,
+     "id": 164,
      "name": "transporter",
      "point": true,
      "x": 2592.0,
@@ -21229,7 +21192,7 @@
      ]
     },
     {
-     "id": 166,
+     "id": 165,
      "name": "transporter",
      "point": true,
      "x": 2272.0,
@@ -21266,7 +21229,7 @@
      ]
     },
     {
-     "id": 167,
+     "id": 166,
      "name": "transporter",
      "point": true,
      "x": 3552.0,
@@ -21303,7 +21266,7 @@
      ]
     },
     {
-     "id": 168,
+     "id": 167,
      "name": "transporter",
      "point": true,
      "x": 3552.0,
@@ -21340,7 +21303,7 @@
      ]
     },
     {
-     "id": 169,
+     "id": 168,
      "name": "transporter",
      "point": true,
      "x": 3552.0,
@@ -21377,7 +21340,118 @@
      ]
     },
     {
+     "id": 169,
+     "name": "transporter",
+     "point": true,
+     "x": 3552.0,
+     "y": 928.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "Asahikawa"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 4
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 14
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
      "id": 170,
+     "name": "transporter",
+     "point": true,
+     "x": 3552.0,
+     "y": 992.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "Asahikawa"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 4
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 15
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 171,
+     "name": "transporter",
+     "point": true,
+     "x": 3296.0,
+     "y": 864.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "LobbySapporo1"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 172,
      "name": "boundary",
      "x": 0,
      "y": 0,

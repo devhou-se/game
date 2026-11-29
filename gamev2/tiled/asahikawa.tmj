@@ -10,7 +10,7 @@
  "tileheight": 64,
  "infinite": false,
  "nextlayerid": 13,
- "nextobjectid": 90,
+ "nextobjectid": 92,
  "properties": [
   {
    "name": "gv2room",
@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 90,
+   "tilecount": 88,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -430,18 +430,6 @@
     {
      "id": 114,
      "image": "../assets/sprites/ramen-alley-autotile_center.png",
-     "imagewidth": 64,
-     "imageheight": 64
-    },
-    {
-     "id": 115,
-     "image": "../assets/sprites/ramen-alley-autotile_corner-nw.png",
-     "imagewidth": 64,
-     "imageheight": 64
-    },
-    {
-     "id": 116,
-     "image": "../assets/sprites/ramen-alley-autotile_corner-sw.png",
      "imagewidth": 64,
      "imageheight": 64
     },
@@ -1007,32 +995,6 @@
         1,
         1,
         1
-       ]
-      },
-      {
-       "tileid": 115,
-       "wangid": [
-        0,
-        0,
-        1,
-        1,
-        1,
-        0,
-        0,
-        0
-       ]
-      },
-      {
-       "tileid": 116,
-       "wangid": [
-        1,
-        1,
-        1,
-        0,
-        0,
-        0,
-        0,
-        0
        ]
       },
       {
@@ -1694,9 +1656,9 @@
     66,
     66,
     66,
-    66,
-    66,
-    116,
+    118,
+    118,
+    118,
     118,
     118,
     118,
@@ -1736,9 +1698,9 @@
     66,
     66,
     66,
-    66,
-    66,
-    117,
+    119,
+    119,
+    119,
     119,
     119,
     119,
@@ -7187,7 +7149,7 @@
     0,
     0,
     0,
-    140,
+    139,
     139,
     0,
     0,
@@ -7229,7 +7191,6 @@
     0,
     0,
     0,
-    140,
     0,
     0,
     0,
@@ -7271,7 +7232,6 @@
     0,
     0,
     0,
-    140,
     0,
     0,
     0,
@@ -7313,7 +7273,9 @@
     0,
     0,
     0,
-    140,
+    0,
+    0,
+    139,
     0,
     0,
     0,
@@ -12169,20 +12131,20 @@
     0,
     28,
     28,
-    28,
-    0,
-    28,
-    28,
     0,
     0,
     28,
-    0,
+    28,
     0,
     0,
     28,
     0,
     0,
     0,
+    28,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -12211,7 +12173,7 @@
     0,
     28,
     28,
-    28,
+    0,
     0,
     0,
     0,
@@ -13363,6 +13325,80 @@
     },
     {
      "id": 89,
+     "name": "transporter",
+     "point": true,
+     "x": 32.0,
+     "y": 928.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "Sapporo"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 53
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 14
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 90,
+     "name": "transporter",
+     "point": true,
+     "x": 32.0,
+     "y": 992.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "Sapporo"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 53
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 15
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 91,
      "name": "boundary",
      "x": 0,
      "y": 0,

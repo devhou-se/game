@@ -1672,7 +1672,7 @@
       {
        "name": "targetY",
        "type": "int",
-       "value": 16
+       "value": 14
       },
       {
        "name": "hidden",

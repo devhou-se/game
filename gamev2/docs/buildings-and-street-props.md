@@ -24,7 +24,7 @@ apartment blocks get a lobby from the same tool (`--lobbies`; twenty-four in the
 | `highrise-glass` (curtain-wall tower) | 4x10 | Shinjuku (10,2) and (12,20) |
 | `highrise-apartment` (tiled-balcony flats) | 5x8 | Shinjuku (4,4) and (18,22) |
 | `midrise-apartment` (the same block, two floors lower) | 5x6 | Palace (40,10), feet on the forecourt edge; Shinjuku (26,6) |
-| `sapporo-office-brick` / `sapporo-office-glass` (Sapporo's own office blocks, `roof=1`: only the top row is walk-behind) | 4x7 / 5x6 | Sapporo (49,9) / (10,11) - each with a lobby |
+| `sapporo-office-brick` / `sapporo-office-glass` (Sapporo's own office blocks, `roof=1`: only the top row is walk-behind) | 4x7 / 5x6 | Sapporo (49,7) / (10,11) - each with a lobby |
 | `discount-store` (the "Don Quijote") | 5x8 | Market (46,22), Osaka (13,9) by the Dotonbori arch, Sapporo (16,11) - each with an interior |
 | `mos-front` (MOS Burger, `roof=1`; `door=1`) | 3x4 | Osaka (45,13), the east end of Dotonbori's north bank - opens into `MosOsaka1` (issue #377, see "MOS Burger in Osaka" in `landmarks-and-towns.md`; art `tools/generate_mos_art.py`) |
 | `family-mart` (the second konbini chain: the `seven-eleven` building under its own fascia, `tools/generate_family_mart_art.py`; door the bottom row's middle cell) and `sign-family-mart` (its 1x2 pole sign, solid at its foot) | 3x4 / 1x2 | Osaka (11,29) / (14,30), at the top of Shinsekai (issue #374) - its interior is `KonbiniOsaka1` |
