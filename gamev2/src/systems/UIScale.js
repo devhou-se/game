@@ -117,15 +117,12 @@ class UIScale {
      * controls forced on with ?touch=1? Only those get the world zoomed: a
      * small desktop window keeps the whole 20 x 15 cells in view, as it
      * always has. Fixed for the session, so the view does not jump when a
-     * touchscreen laptop is touched.
+     * touchscreen laptop is touched (`touchControls.handheld` is where it
+     * is fixed).
      */
     handheld() {
-        if (this._handheld === undefined) {
-            const tc = this.scene.touchControls;
-            if (!tc || typeof TouchControls === 'undefined') return false;   // not built yet: ask again
-            this._handheld = tc.forced || TouchControls.touchFirst();
-        }
-        return this._handheld;
+        const tc = this.scene.touchControls;
+        return !!(tc && tc.handheld);
     }
 
     /** The zoom that would show overlays at their authored size on screen. */

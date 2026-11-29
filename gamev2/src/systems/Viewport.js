@@ -14,7 +14,10 @@
  *   portrait  under the canvas, which GROWS to fill the height above them
  *             and lets the window crop its sides (portrait phones and
  *             tablets): a tall slice of the picture at up to twice the size
- *             instead of the whole 4:3 picture across a narrow screen
+ *             instead of the whole 4:3 picture across a narrow screen.
+ *             A phone or tablet keeps this canvas while a key press has its
+ *             controls away (the strip under it is empty until the next
+ *             touch, #509); `layout`'s `handheld` is what asks for it
  *   side      in the black bars left and right of the canvas (landscape phones)
  *   bottom    in the black bar under the canvas, which moves up to make room
  *   over      translucent over the canvas's bottom corners, when the bars
@@ -39,8 +42,10 @@ class Viewport {
     /**
      * Pure layout: window size + whether touch controls are shown -> canvas
      * rectangle (CSS px), its scale, and the controls' mode, scale and insets.
+     * `handheld` (a phone or tablet, see Viewport.handheld) keeps the portrait
+     * canvas with the controls away.
      */
-    static layout(winW, winH, touch) {
+    static layout(winW, winH, touch, handheld) {
         const exact = Math.max(0, Math.min(winW / Viewport.WIDTH, winH / Viewport.HEIGHT));
         const scale = exact >= 1 ? Math.floor(exact) : exact;
         const width = Viewport.WIDTH * scale, height = Viewport.HEIGHT * scale;
@@ -51,7 +56,7 @@ class Viewport {
             crop: { left: 0, right: 0 },
             insets: { left: 0, right: 0, bottom: 0 },
         };
-        if (!touch) return l;
+        if (!touch && !handheld) return l;
 
         const C = Viewport.CONTROLS;
         // the d-pad and the button cluster share the bottom edge: on a window
@@ -84,6 +89,10 @@ class Viewport {
                 });
             }
         }
+        // only the portrait canvas is kept for a handheld whose controls are
+        // away: in landscape the canvas is the same size either way, and
+        // nothing is reserved for controls that are not there
+        if (!touch) return l;
 
         // the biggest controls that stay off the canvas; side before bottom
         for (let pct = top; pct >= floor; pct -= 5) {
@@ -126,7 +135,7 @@ class Viewport {
 
         const root = document.getElementById('touch-controls');
         const controls = root && root.style.display !== 'none' ? root : null;
-        const l = Viewport.layout(window.innerWidth, window.innerHeight, !!controls);
+        const l = Viewport.layout(window.innerWidth, window.innerHeight, !!controls, Viewport.handheld);
         const isInteger = Math.abs(l.scale - Math.round(l.scale)) < 0.001;
 
         const style = canvas.style;
@@ -176,5 +185,7 @@ Viewport.MIN_VISIBLE = 560;
 
 /** The layout last applied (null until the canvas exists). */
 Viewport.current = null;
+/** Is this a phone or tablet? Set once by TouchControls: in portrait its canvas is the same with the controls up or away. */
+Viewport.handheld = false;
 
 if (typeof window !== 'undefined') window.Viewport = Viewport;

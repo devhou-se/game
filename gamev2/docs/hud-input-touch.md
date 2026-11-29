@@ -167,7 +167,7 @@ The game always renders 1280x960; everything below is about showing that on anyt
 | touchscreen laptop | same as the row above it would get | hidden until the screen is touched, gone again on a key press; when up, translucent over the canvas's bottom corners | same | same; keyboard wording until touched |
 | tablet, 4:3-ish landscape | fills the window | translucent over the bottom corners (0.75x) | as authored | overlays kept clear of the controls |
 | landscape phone | full height | in the side bars (0.8-1x); on phones under 400px tall, 0.6x and partly over the corners | 2x (10 x 7.5 cells) | HUD ~11 CSS px, hint lines and every other single line of overlay text >= 10 (667x375 and up) |
-| portrait phone / tablet | fills the height above the controls; the window crops its sides (a tall slice, >= 560 canvas px wide) | under the canvas, full size | as authored in the slice (about 9.5 x 15 cells) | HUD ~11, hint lines >= 10; panels wider than the slice shrink to it (the 920px intro lands at ~7 CSS px body text) |
+| portrait phone / tablet | fills the height above the controls; the window crops its sides (a tall slice, >= 560 canvas px wide) | under the canvas, full size; a key press (a keyboard paired with it) takes them away until the next touch and the canvas stays as it is | as authored in the slice (about 9.5 x 15 cells) | HUD ~11, hint lines >= 10; panels wider than the slice shrink to it (the 920px intro lands at ~7 CSS px body text) |
 
 - **Canvas layout — `src/systems/Viewport.js`.** `Viewport.apply(game)` is the only place the canvas
   style is written (`src/game.js` calls it at boot, on window resize, on rotation and on
@@ -181,12 +181,14 @@ The game always renders 1280x960; everything below is about showing that on anyt
   the controls reach in over the canvas, `over` only). `Viewport.CONTROLS` holds the controls'
   footprint — keep it in step with the stylesheet in `TouchControls._build` (the button cluster's box is
   read from it; the d-pad's size is written there too). `Viewport.current` is
-  the layout in force.
+  the layout in force. `Viewport.layout`'s fourth argument, `handheld`, is `Viewport.handheld` (set once
+  by `TouchControls`): a phone or tablet in portrait gets the `portrait` canvas with its controls up or
+  away (#509), while a mouse-and-keyboard portrait window is still the whole canvas across its width.
 - **Three layers, three cameras — `src/systems/UIScale.js` (`scene.uiScale`).** Nothing is given a
   second layout; instead, whenever the canvas is shown below 1:1, is cropped, or has controls over
   it, the picture is split by depth and each layer is drawn by its own camera:
-  - **World** (everything else, main camera): on a phone or tablet only (`uiScale.handheld()`: a
-    finger is the main pointer, or `?touch=1` — decided once per session, so a mouse/keyboard window
+  - **World** (everything else, main camera): on a phone or tablet only (`uiScale.handheld()`, which is
+    `touchControls.handheld`: a finger is the main pointer, or `?touch=1` — decided once per session, so a mouse/keyboard window
     of any size keeps all 20 x 15 cells and a touchscreen laptop does not jump when touched), zoomed
     in quarter steps towards 0.8x of authored size on screen, at most 2x and never to fewer than 8
     cells across (`worldScale()`). The follow deadzone is divided by the zoom, and its width scaled
@@ -346,7 +348,8 @@ The game always renders 1280x960; everything below is about showing that on anyt
   (`(pointer: coarse)` — phones, tablets) starts with them, a touchscreen laptop does not; the first
   real `touchstart` anywhere brings them up and a real (trusted) press of a game key outside a text
   field takes them away, as often as the player switches. `?touch=1` forces them on.
-  `touchControls.enabled` is "on screen now"; `setEnabled()` re-lays the canvas, rewords every hint
+  `touchControls.enabled` is "on screen now"; `touchControls.handheld` is "a phone or tablet" (a finger
+  is the main pointer, or `?touch=1`; fixed for the session). `setEnabled()` re-lays the canvas, rewords every hint
   on screen (`Hints.refresh`), redraws the intro's controls page and emits the scene event
   `'inputmodechange'`. Never test for touch capability anywhere else.
 - **The button cluster (issue #225).** Bottom-right, one 150x210 box that scales about its corner
@@ -391,4 +394,6 @@ The game always renders 1280x960; everything below is about showing that on anyt
   needs a held touch, not an instant tap). Headless Chrome with `hasTouch` reports a coarse pointer,
   so a touchscreen laptop needs `matchMedia('(pointer: coarse)')` stubbed to false. `?touch=1` shows
   the controls with a mouse. `tools/test_game.js` covers `Viewport.layout`, `UIScale.fit`, the hint
-  registry and `TouchControls.touchFirst` without a browser.
+  registry and `TouchControls.touchFirst` without a browser. In a phone context a real key press takes
+  the controls away, by design: add `&touch=1` to drive a phone with keys and keep them on screen (the
+  regression's phone profiles do), or use touches.

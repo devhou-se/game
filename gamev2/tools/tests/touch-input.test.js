@@ -142,6 +142,64 @@ module.exports = ({ test, assert, fs, path, GV2, ctx, fired, load, game, require
         assert.ok(!['KeyQ', 'Tab', 'F5', 'MetaLeft'].some(k => keys.test(k)));
     });
 
+    test('a key on a portrait phone takes the controls away and leaves the canvas where it was (#509)', () => {
+        const layout = game('Viewport.layout');
+        // a phone or tablet held upright: the same portrait canvas with the controls up or away
+        for (const [w, h] of [[390, 844], [768, 1024]]) {
+            assert.deepStrictEqual(layout(w, h, false, true), layout(w, h, true), `${w}x${h}`);
+            assert.strictEqual(layout(w, h, false, true).mode, 'portrait');
+        }
+        // in landscape nothing is reserved for controls that are away
+        for (const [w, h] of [[844, 390], [1024, 768]]) {
+            assert.deepStrictEqual(layout(w, h, false, true), layout(w, h, false), `${w}x${h}`);
+            assert.strictEqual(layout(w, h, false, true).mode, 'none');
+        }
+        assert.strictEqual(layout(390, 844, false).width, 390, 'a tall desktop window is still the whole canvas');
+        assert.deepStrictEqual(layout(390, 844, true, true), layout(390, 844, true));
+
+        // the real constructor, on stubs
+        const win = game('window'), nav = game('navigator'), TC = game('TouchControls'), VP = game('Viewport');
+        const saved = { add: win.addEventListener, w: win.innerWidth, h: win.innerHeight, mm: win.matchMedia,
+            touch: nav.maxTouchPoints, build: TC.prototype._build, current: VP.current, handheld: VP.handheld };
+        const handlers = {};
+        const root = { style: { display: '', setProperty() {} } };
+        try {
+            win.addEventListener = (type, fn) => (handlers[type] = fn);
+            win.innerWidth = 390; win.innerHeight = 844;
+            nav.maxTouchPoints = 5;
+            win.matchMedia = (q) => ({ matches: q === '(pointer: coarse)' });
+            ctx.document = { getElementById: (id) => (id === 'touch-controls' ? root : null) };
+            TC.prototype._build = function () { this.root = root; };
+            const scene = { game: { canvas: { style: {} } }, events: { emit() {} } };
+            const tc = new TC(scene);
+            assert.deepStrictEqual([tc.handheld, tc.enabled, VP.handheld], [true, true, true]);
+            const style = scene.game.canvas.style;
+            assert.deepStrictEqual([style.width, style.height, style.top], ['816px', '612px', '0px']);
+            const before = { ...style };
+
+            handlers.keydown({ isTrusted: true, code: 'ArrowUp', target: {} });
+            assert.strictEqual(tc.enabled, false, 'a real key still takes the controls away');
+            assert.strictEqual(root.style.display, 'none');
+            assert.deepStrictEqual({ ...style }, before, 'the canvas has not moved');
+            assert.strictEqual(VP.current.mode, 'portrait');
+
+            handlers.touchstart();
+            assert.strictEqual(tc.enabled, true, 'a touch brings them back');
+            assert.deepStrictEqual({ ...style }, before);
+
+            // a touchscreen laptop is not a handheld
+            win.matchMedia = () => ({ matches: false });
+            const laptop = new TC({ game: { canvas: { style: {} } }, events: { emit() {} } });
+            assert.deepStrictEqual([laptop.handheld, VP.handheld], [false, false]);
+        } finally {
+            win.addEventListener = saved.add; win.innerWidth = saved.w; win.innerHeight = saved.h; win.matchMedia = saved.mm;
+            nav.maxTouchPoints = saved.touch;
+            TC.prototype._build = saved.build;
+            VP.current = saved.current; VP.handheld = saved.handheld;
+            delete ctx.document;
+        }
+    });
+
     test('touch hints name both d-pad axes: up/down is the d-pad, left/right its arrows', () => {
         const text = game('Hints.text');
         const touch = { touchControls: { enabled: true } };

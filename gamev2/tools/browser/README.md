@@ -5,7 +5,7 @@ walls, a district seam (stitched and `?stitch=0`), the street of high-rises (off
 door and up its stair with the key held down (desktop and a landscape phone), NPC dialogue, the menu, Map and Time
 Travel, a tower lift's floor list (up to the office floor and back, with keys and with a tapped row), a shift at the job, a Designer's shift of layouts (with the keys, and with the d-pad and A on a landscape phone), an Architect's shift of diagrams (with the keys and a click; with taps, the d-pad and A on a landscape phone), the station with the clocks in San Franbourne in by its door, its clocks bumped and out again, a train ride, a streetcar ride (on at a stop, carried to the next, off on
 the side asked for; with the keys, and with the d-pad on a landscape phone), a trip day and a lead-in day, a landscape and a portrait
-phone, night, scenery fading over the player, getting into a bed and onto a chair (and, with the d-pad, a sofa), the camera looking up at
+phone (and a key press on the portrait phone), night, scenery fading over the player, getting into a bed and onto a chair (and, with the d-pad, a sofa), the camera looking up at
 Canal City's five-row back wall on the landscape phone, a room taller than the landscape phone's view stopping at its door (the karaoke bar and a house), and the lift up Fukuoka
 Tower with the key held down, its skip on the way down (an instant press, down and up with no hold), the deck by night and the ride's picture on both phones, the train ride's and the flight's pictures on the landscape phone (measured every frame: drawn 1:1, never squeezed, swaying by whole px), and a turn on
 Osaka's wheel (boarded by a bump, skipped, the key still held not boarding again). It prints `ok` / `FAIL <name> <evidence>` per check and ends `N/N checks passed`
@@ -104,7 +104,8 @@ frame time / 17 ms as long as at full speed, so read the scale off it.
 - The limits and the variable are read in `limits.js`; `tools/tests/browser-regress.test.js` holds them and runs
   `waits.js` on a simulated page at frame times from 16 ms to 2.4 s.
 
-`open()` options: `{ touch, mobile, width, height }` for a phone, `{ now: '2027-02-20T12:00:00' }` to stub the clock,
+`open()` options: `{ touch, mobile, width, height }` for a phone (a real key press there takes the touch controls
+away, by design, until the next touch: add `&touch=1` to the URL to drive a phone with keys and keep them up), `{ now: '2027-02-20T12:00:00' }` to stub the clock,
 `{ fresh: true }` for a first-time player. `hold(page, key, doneFn)` holds a key until the game state says it took
 effect (at most its bound, on both clocks), then lets it go until the game has run two frames with it up. The game reads the keys once a frame: a fixed
 short tap can be dropped when the frame rate dips, and a release shorter than a frame is never seen, so the next

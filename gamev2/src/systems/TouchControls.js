@@ -22,7 +22,9 @@
  *   - a device whose main pointer is a finger (phone, tablet) starts with
  *     them; a touchscreen laptop (main pointer a mouse / trackpad) does not
  *   - the first real touch anywhere shows them; a real press of a game key
- *     hides them again. Hint wording follows (see Hints), live
+ *     hides them again. Hint wording follows (see Hints), live. On a phone
+ *     or tablet held upright the canvas stays as it is while they are
+ *     hidden (#509)
  *   - `?touch=1` forces them on, whatever is pressed (desktop testing)
  *
  * `enabled` is "the controls are on screen now"; listen for the scene event
@@ -44,10 +46,13 @@ class TouchControls {
         this.scene = scene;
         this.state = { left: false, right: false, up: false, down: false, sprint: false };
         this.forced = /[?&]touch=1/.test(location.search);
+        // a phone or tablet, or ?touch=1: decided once, for the session (UIScale.handheld and Viewport read it)
+        this.handheld = this.forced || TouchControls.touchFirst();
+        Viewport.handheld = this.handheld;
         this.enabled = false;
         this.releases = [];   // let go of whatever each control is holding
         this._watch();
-        this.setEnabled(this.forced || TouchControls.touchFirst());
+        this.setEnabled(this.handheld);
     }
 
     /** Is a finger this device's main pointer (a phone or tablet, not a touchscreen laptop)? */

@@ -3458,6 +3458,44 @@ async function phones() {
             need(pic.counterPx >= pic.floor[1] && pic.isHint && pic.hintPx >= pic.floor[0] && across(pic.hint) && pic.hint.y0 >= pic.frame.y1 - 0.5 && pic.hint.y1 <= pic.canvas.y1 + 0.5, { text: { counter: pic.counterPx, hint: pic.hintPx, box: pic.hint }, frame: pic.frame, canvas: pic.canvas });
             need(errors.length === 0, { errors });
         });
+
+        // a key press on the portrait phone (a paired keyboard, #509): the controls go until the next touch and the canvas stays put
+        await check('phone-portrait-keys', async () => {
+            await boot(page, url(QUIET));
+            await until(page, '__t.s.cameras.main.worldView.contains(__t.s.player.sprite.x, __t.s.player.sprite.y)', 2000);
+            const read = () => page.evaluate(() => {
+                const { s } = __t, r = window.game.canvas.getBoundingClientRect(), root = document.getElementById('touch-controls');
+                const pad = document.querySelector('#touch-controls .tc-padzone'), pr = pad && pad.getBoundingClientRect();
+                return { canvas: [r.left, r.top, r.right, r.bottom].map(Math.round), controls: s.touchControls.enabled,
+                    display: root ? getComputedStyle(root).display : null, pad: pr && [pr.left, pr.top, pr.right, pr.bottom].map(Math.round),
+                    view: [s.cameras.main.width, s.cameras.main.zoom], mode: Viewport.current && Viewport.current.mode,
+                    screen: __t.onScreen(), pos: __t.pos() };
+            });
+            const same = (a, b) => JSON.stringify([a.canvas, a.view, a.mode]) === JSON.stringify([b.canvas, b.view, b.mode]);
+            const boot0 = await read();
+            need(boot0.controls && boot0.mode === 'portrait', { notPortraitAtBoot: boot0 });
+
+            need(await press(page, 'ShiftLeft', '!__t.s.touchControls.enabled'), 'a real key did not take the controls away');
+            const keyed = await read();
+            need(keyed.display === 'none', { controlsStillShown: keyed.display });
+            need(same(keyed, boot0), { canvasMoved: { before: [boot0.canvas, boot0.view, boot0.mode], after: [keyed.canvas, keyed.view, keyed.mode] } });
+            need(keyed.screen.visible && keyed.screen.inView && keyed.screen.inWindow, { playerOffScreen: keyed.screen });
+            await page.screenshot({ path: path.join(SHOTS, 'regress_portrait_keys.png') });
+
+            const way = await page.evaluate('__t.wayOut()');
+            need(way, 'no way out of the start');
+            const from = await step(page, way.dx, way.dy);
+            const walked = await read();
+            need(walked.pos.x === from.x + way.dx && walked.pos.y === from.y + way.dy, { didNotStep: { from, to: walked.pos, way } });
+            need(same(walked, boot0) && !walked.controls, { canvasMovedOnAStep: walked });
+
+            // in the strip under the canvas: no control is there while they are away
+            need(await tap(page, { x: 195, y: 800 }, '__t.s.touchControls.enabled', 2000), 'a touch did not bring the controls back');
+            const back = await read();
+            need(back.pad && back.pad[1] >= back.canvas[3] - 1 && back.pad[3] <= 844 && back.pad[0] >= 0, { controlsNotUnderTheCanvas: back.pad, canvas: back.canvas });
+            need(same(back, boot0), { canvasMovedOnATouch: back });
+            need(errors.length === 0, { errors });
+        });
     });
 }
 

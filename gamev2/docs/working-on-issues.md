@@ -157,7 +157,8 @@ Tests passing is not the bar; the change working for a player is.
   `node tools/browser/serve.js start` and pass the `PORT=` it prints to your scripts; do not write your own
   server script. Use `tools/browser/browser.js` (`open`, `ready`, `hold`) for scripts; one shared headless
   Chrome, never one per script.
-- Check a desktop size (1280x960) and a landscape phone (844x390, touch). For HUD or text changes also 667x375
+- Check a desktop size (1280x960) and a landscape phone (844x390, touch, with `&touch=1` when you drive it
+  with keys). For HUD or text changes also 667x375
   and a portrait phone (390x844).
 - Check by day and at `?tod=night`, and on a trip date when cast or towns are involved
   (`?date=2027-02-20` is devhouse 3 in Sapporo; `2025-10-27` to `2025-11-16` is devhouse 2).
