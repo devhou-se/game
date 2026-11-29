@@ -1,13 +1,13 @@
 {
-  "Asahikawa": {
-    "buildings": 0.0,
-    "own": 0.872,
-    "sprites": 0.108
-  },
   "Fukuoka": {
     "buildings": 0.174,
     "own": 0.262,
     "sprites": 0.365
+  },
+  "Hokkaido": {
+    "buildings": 0.013,
+    "own": 0.934,
+    "sprites": 0.136
   },
   "Hokuriku": {
     "buildings": 0.214,
@@ -15,19 +15,14 @@
     "sprites": 0.544
   },
   "Kansai": {
-    "buildings": 0.058,
-    "own": 0.721,
-    "sprites": 0.252
+    "buildings": 0.059,
+    "own": 0.724,
+    "sprites": 0.246
   },
   "SanFranbourne": {
     "buildings": 0.13,
     "own": 0.688,
     "sprites": 0.321
-  },
-  "Sapporo": {
-    "buildings": 0.016,
-    "own": 0.81,
-    "sprites": 0.165
   },
   "Sendai": {
     "buildings": 0.214,

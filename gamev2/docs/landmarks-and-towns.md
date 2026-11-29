@@ -768,8 +768,9 @@ station, walked to from its town like Shirakawa-go and Toyama: it is the **fifth
 
 ### Hokkaido: Sapporo and Asahikawa (issue #43)
 
-Two generated towns reachable only by train (`SapporoStation`, `AsahikawaStation` in
-`tools/generate_stations.py`; both sit detached to the north in `devhouse.world`). They are devhouse 3's
+Two generated towns, side by side to the north in `devhouse.world` and stitched into one walkable city,
+`HokkaidoCity` (issue #444): you walk from one to the other, and the day-trip train between their stations
+(`SapporoStation`, `AsahikawaStation` in `tools/generate_stations.py`) still runs. They are devhouse 3's
 two bases: the trip's base cast stands in Sapporo on 18-24 Feb 2027 and in Asahikawa from the 25th (see
 Trips; the generators keep a room's NPCs), and on any other date the rooms are empty unless the blog
 pipeline has placed someone there.
@@ -888,6 +889,19 @@ pipeline has placed someone there.
     lamps the pack's dim gold, snow shaded in the pack's blues, and flat roofs seen from above on the bookshop
     and the woodcraft shop. The ground edge tiles copy the snow tile's pixels as they are, so rerun the tool
     (and the world map) when `snow-autotile` changes. `tools/tests/asahikawa-art.test.js` holds it.
+- **Layout and seam** (issue #444, `tools/hokkaido.py`): `HokkaidoCity`, name `Hokkaido`, 98x51 cells.
+  Sapporo is its top-left (a city cell is a Sapporo cell); Asahikawa touches Sapporo's east edge with their
+  tops level (`asahikawa.tmj` at x 3840, y -3776). The rail corridor is the same rows in both (fence 2,
+  gravel 3-5, track 4, fence 6), so it is one line across the top of the city and the passing train crosses
+  both towns. The crossing is Asahikawa's trodden path, rows 28-29, carried west through both hedges to the
+  end of Minami-Odori, which runs on to Sapporo's east edge and is capped there; each of the two seam cells
+  either side carries a hidden transporter for `?stitch=0` (into Asahikawa (3,28|29), back into Sapporo
+  (53,28|29): column 52 is the TV Tower's base). The backdrop is a snow wood south of Asahikawa, and its
+  `extend` carries Susukino's tram street (rows 47-49) through it to the city's east edge, so the streetcar
+  still comes in from and leaves off the map. A redesign of either town keeps rows 3-5 and 28-29 at the
+  shared edge, and the two tops level. `tools/tests/hokkaido.test.js` walks it stitched and with
+  `--stitch=0`. After a change to either generator: `config_to_tiled.py Sapporo Asahikawa`, `play.js lint
+  Sapporo Asahikawa HokkaidoCity`, `make_worldmap.py --pil`, `check_distinct.py`.
 - **Art**: `tools/generate_hokkaido.py` (needs Pillow) draws the Clock Tower, TV Tower, bridge, banner and
   `road-plain` - at half size, pixel-doubled, in the house look ("House look: GuttyKreum" in
   `docs/generators-and-checks.md`, #355: sheet colours only, a 1px ink silhouette, dark glass, red sheet

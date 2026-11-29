@@ -9,8 +9,7 @@ A "see X" in the text names a section; if it is not in this file, the index in [
 Tokyo, Market, Palace, Park, Shinjuku and Karuizawa (room KEYS: the player reads their display names, "Imperial Palace",
 "Asakusa", "Marunouchi", "Park", "Karuizawa", issue #219 — see `name` in `maps-and-rooms.md`; Shinjuku's name is its key) are still six Tiled maps and six room keys in `config.json` — but at
 load they are merged into ONE runtime room, `TokyoCity`, so you walk between them with no fade, no input
-block and no reload, and the next district is on screen before you reach it. (Four are the ported maps; Shinjuku, the street of high-rises, is generated: issue #94, "Shinjuku is a district" below. Issue #68 deleted Machi, a made-up town west of Tokyo; issue #260 put Karuizawa, a real one, where it stood: see The west gate below.) Osaka, Sapporo and
-Asahikawa were always single maps; interiors and trains keep their fade.
+block and no reload, and the next district is on screen before you reach it. (Four are the ported maps; Shinjuku, the street of high-rises, is generated: issue #94, "Shinjuku is a district" below. Issue #68 deleted Machi, a made-up town west of Tokyo; issue #260 put Karuizawa, a real one, where it stood: see The west gate below.) Interiors and trains keep their fade.
 
 - **Data** — config `cities`: `{"TokyoCity": {"name", "rooms": [{"room", "x", "y"}...], "drop", "patch", "backdrop"}}`.
   `rooms` lists the districts with their world-cell offsets, copied from `../devhouse.world` (not deployed)
@@ -189,6 +188,12 @@ Asahikawa were always single maps; interiors and trains keep their fade.
   `tools/tests/kansai.test.js` walks it stitched and with `--stitch=0`. A town that used to be a room of its
   own becomes a district this way: the room the game plays in Osaka is `KansaiCity` now, and code or a test
   that wants "a town that is not stitched" must not use Osaka (Sendai is one).
+- **The fourth city** (issue #444): `HokkaidoCity` stitches Sapporo and Asahikawa (see "Hokkaido" in
+  `landmarks-and-towns.md`, layout in `tools/hokkaido.py`), with no code change. Asahikawa was moved to touch
+  Sapporo's east edge with the tops level, so the two rail corridors are one line and the passing train
+  (which runs the topmost track row) crosses both; the seam is a two-cell path. Its backdrop is snow, and
+  carries Sapporo's tram street on to the city's edge. `tools/tests/hokkaido.test.js` walks it stitched and
+  with `--stitch=0`; neither Sapporo nor Asahikawa is "a town that is not stitched" any more.
 - **Adding a district / a second city**: place the map in `devhouse.world` so the shared road lines up,
   add it to `cities.<City>.rooms`, run `tools/sync_cities.py` and `tools/make_worldmap.py`. Keep the hidden
   seam transporters in the maps — `?stitch=0` (and `play.js --stitch=0`, which `play.js check` runs too) still use them.

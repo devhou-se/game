@@ -10,7 +10,7 @@
  "tileheight": 64,
  "infinite": false,
  "nextlayerid": 13,
- "nextobjectid": 98,
+ "nextobjectid": 99,
  "properties": [
   {
    "name": "gv2room",
@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 86,
+   "tilecount": 82,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -64,12 +64,6 @@
     {
      "id": 17,
      "image": "../assets/sprites/dirt-snow-autotile_corner-se.png",
-     "imagewidth": 64,
-     "imageheight": 64
-    },
-    {
-     "id": 18,
-     "image": "../assets/sprites/dirt-snow-autotile_corner-sw.png",
      "imagewidth": 64,
      "imageheight": 64
     },
@@ -224,20 +218,8 @@
      "imageheight": 64
     },
     {
-     "id": 75,
-     "image": "../assets/sprites/gravel-snow-autotile_corner-nw.png",
-     "imagewidth": 64,
-     "imageheight": 64
-    },
-    {
      "id": 76,
      "image": "../assets/sprites/gravel-snow-autotile_corner-se.png",
-     "imagewidth": 64,
-     "imageheight": 64
-    },
-    {
-     "id": 77,
-     "image": "../assets/sprites/gravel-snow-autotile_corner-sw.png",
      "imagewidth": 64,
      "imageheight": 64
     },
@@ -256,12 +238,6 @@
     {
      "id": 80,
      "image": "../assets/sprites/gravel-snow-autotile_edge-s.png",
-     "imagewidth": 64,
-     "imageheight": 64
-    },
-    {
-     "id": 81,
-     "image": "../assets/sprites/gravel-snow-autotile_edge-w.png",
      "imagewidth": 64,
      "imageheight": 64
     },
@@ -627,19 +603,6 @@
        ]
       },
       {
-       "tileid": 18,
-       "wangid": [
-        1,
-        1,
-        1,
-        0,
-        0,
-        0,
-        0,
-        0
-       ]
-      },
-      {
        "tileid": 19,
        "wangid": [
         1,
@@ -733,19 +696,6 @@
        ]
       },
       {
-       "tileid": 75,
-       "wangid": [
-        0,
-        0,
-        1,
-        1,
-        1,
-        0,
-        0,
-        0
-       ]
-      },
-      {
        "tileid": 76,
        "wangid": [
         1,
@@ -756,19 +706,6 @@
         0,
         1,
         1
-       ]
-      },
-      {
-       "tileid": 77,
-       "wangid": [
-        1,
-        1,
-        1,
-        0,
-        0,
-        0,
-        0,
-        0
        ]
       },
       {
@@ -808,19 +745,6 @@
         0,
         1,
         1
-       ]
-      },
-      {
-       "tileid": 81,
-       "wangid": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        0,
-        0,
-        0
        ]
       }
      ]
@@ -1260,7 +1184,7 @@
     66,
     66,
     66,
-    76,
+    80,
     80,
     80,
     80,
@@ -1302,7 +1226,7 @@
     80,
     80,
     75,
-    82,
+    74,
     74,
     74,
     74,
@@ -1344,7 +1268,7 @@
     74,
     74,
     79,
-    78,
+    81,
     81,
     81,
     81,
@@ -2310,11 +2234,11 @@
     66,
     66,
     66,
-    66,
-    66,
-    66,
-    66,
-    17,
+    21,
+    21,
+    21,
+    21,
+    21,
     21,
     21,
     21,
@@ -2352,11 +2276,11 @@
     66,
     66,
     66,
-    66,
-    66,
-    66,
-    66,
-    19,
+    22,
+    22,
+    22,
+    22,
+    22,
     22,
     22,
     22,
@@ -6753,8 +6677,8 @@
     0,
     0,
     0,
-    0,
-    24,
+    25,
+    25,
     25,
     25,
     25,
@@ -6795,6 +6719,47 @@
     25,
     26,
     0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     65,
     0,
     0,
@@ -6836,50 +6801,9 @@
     0,
     0,
     0,
-    65,
-    65,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
     0,
     65,
-    65,
+    0,
     0,
     0,
     0,
@@ -8117,7 +8041,7 @@
      "gid": 64,
      "name": "shrub-large-circle-snow_0_0",
      "x": 0,
-     "y": 1792,
+     "y": 448,
      "width": 128,
      "height": 128,
      "visible": true
@@ -8127,23 +8051,13 @@
      "gid": 64,
      "name": "shrub-large-circle-snow_0_0",
      "x": 0,
-     "y": 448,
-     "width": 128,
-     "height": 128,
-     "visible": true
-    },
-    {
-     "id": 11,
-     "gid": 64,
-     "name": "shrub-large-circle-snow_0_0",
-     "x": 0,
      "y": 576,
      "width": 128,
      "height": 128,
      "visible": true
     },
     {
-     "id": 12,
+     "id": 11,
      "gid": 88,
      "name": "asahikawa-ramen-lanterns_0_0",
      "x": 640,
@@ -8153,7 +8067,7 @@
      "visible": true
     },
     {
-     "id": 13,
+     "id": 12,
      "gid": 126,
      "name": "snow-fence-h_0_0",
      "x": 640,
@@ -8163,7 +8077,7 @@
      "visible": true
     },
     {
-     "id": 14,
+     "id": 13,
      "gid": 87,
      "name": "asahikawa-ramen-gate_0_0",
      "x": 704,
@@ -8173,7 +8087,7 @@
      "visible": true
     },
     {
-     "id": 15,
+     "id": 14,
      "gid": 126,
      "name": "snow-fence-h_0_0",
      "x": 704,
@@ -8183,7 +8097,7 @@
      "visible": true
     },
     {
-     "id": 16,
+     "id": 15,
      "gid": 126,
      "name": "snow-fence-h_0_0",
      "x": 768,
@@ -8193,7 +8107,7 @@
      "visible": true
     },
     {
-     "id": 17,
+     "id": 16,
      "gid": 125,
      "name": "seven-eleven_0_0",
      "x": 768,
@@ -8203,7 +8117,7 @@
      "visible": true
     },
     {
-     "id": 18,
+     "id": 17,
      "gid": 126,
      "name": "snow-fence-h_0_0",
      "x": 832,
@@ -8213,7 +8127,7 @@
      "visible": true
     },
     {
-     "id": 19,
+     "id": 18,
      "gid": 88,
      "name": "asahikawa-ramen-lanterns_0_0",
      "x": 896,
@@ -8223,7 +8137,7 @@
      "visible": true
     },
     {
-     "id": 20,
+     "id": 19,
      "gid": 106,
      "name": "hokkaido-house-red_0_0",
      "x": 896,
@@ -8233,7 +8147,7 @@
      "visible": true
     },
     {
-     "id": 21,
+     "id": 20,
      "gid": 111,
      "name": "ice-sculpture-crane_0_0",
      "x": 960,
@@ -8243,7 +8157,7 @@
      "visible": true
     },
     {
-     "id": 22,
+     "id": 21,
      "gid": 102,
      "name": "heiwa-shop-books_0_0",
      "x": 960,
@@ -8253,7 +8167,7 @@
      "visible": true
     },
     {
-     "id": 23,
+     "id": 22,
      "gid": 70,
      "name": "tree-3-base-shadow-snow_0_0",
      "x": 1024,
@@ -8263,7 +8177,7 @@
      "visible": true
     },
     {
-     "id": 24,
+     "id": 23,
      "gid": 103,
      "name": "heiwa-shop-sake_0_0",
      "x": 1152,
@@ -8273,7 +8187,7 @@
      "visible": true
     },
     {
-     "id": 25,
+     "id": 24,
      "gid": 84,
      "name": "asahibashi-arch-w_0_0",
      "x": 1216,
@@ -8283,7 +8197,7 @@
      "visible": true
     },
     {
-     "id": 26,
+     "id": 25,
      "gid": 123,
      "name": "ramen-shoyu-front_0_0",
      "x": 128,
@@ -8293,7 +8207,7 @@
      "visible": true
     },
     {
-     "id": 27,
+     "id": 26,
      "gid": 120,
      "name": "ramen-crates_0_0",
      "x": 128,
@@ -8303,7 +8217,7 @@
      "visible": true
     },
     {
-     "id": 28,
+     "id": 27,
      "gid": 90,
      "name": "heiwa-bench_0_0",
      "x": 1280,
@@ -8313,7 +8227,7 @@
      "visible": true
     },
     {
-     "id": 29,
+     "id": 28,
      "gid": 101,
      "name": "heiwa-shop-bakery_0_0",
      "x": 1344,
@@ -8323,7 +8237,7 @@
      "visible": true
     },
     {
-     "id": 30,
+     "id": 29,
      "gid": 83,
      "name": "asahibashi-arch-e_0_0",
      "x": 1408,
@@ -8333,7 +8247,7 @@
      "visible": true
     },
     {
-     "id": 31,
+     "id": 30,
      "gid": 91,
      "name": "heiwa-lamp-post_0_0",
      "x": 1472,
@@ -8343,7 +8257,7 @@
      "visible": true
     },
     {
-     "id": 32,
+     "id": 31,
      "gid": 104,
      "name": "heiwa-shop-woodcraft_0_0",
      "x": 1536,
@@ -8353,7 +8267,7 @@
      "visible": true
     },
     {
-     "id": 33,
+     "id": 32,
      "gid": 112,
      "name": "ice-sculpture-owl_0_0",
      "x": 1600,
@@ -8363,7 +8277,7 @@
      "visible": true
     },
     {
-     "id": 34,
+     "id": 33,
      "gid": 130,
      "name": "zoo-seal-statue_0_0",
      "x": 1600,
@@ -8373,7 +8287,7 @@
      "visible": true
     },
     {
-     "id": 35,
+     "id": 34,
      "gid": 70,
      "name": "tree-3-base-shadow-snow_0_0",
      "x": 1728,
@@ -8383,7 +8297,7 @@
      "visible": true
     },
     {
-     "id": 36,
+     "id": 35,
      "gid": 128,
      "name": "zoo-fence-h_0_0",
      "x": 1728,
@@ -8393,7 +8307,7 @@
      "visible": true
     },
     {
-     "id": 37,
+     "id": 36,
      "gid": 128,
      "name": "zoo-fence-h_0_0",
      "x": 1792,
@@ -8403,7 +8317,7 @@
      "visible": true
     },
     {
-     "id": 38,
+     "id": 37,
      "gid": 89,
      "name": "asahikawa-station-front_0_0",
      "x": 1792,
@@ -8413,7 +8327,7 @@
      "visible": true
     },
     {
-     "id": 39,
+     "id": 38,
      "gid": 129,
      "name": "zoo-gate_0_0",
      "x": 1856,
@@ -8423,7 +8337,7 @@
      "visible": true
     },
     {
-     "id": 40,
+     "id": 39,
      "gid": 124,
      "name": "ramen-stockpot_0_0",
      "x": 192,
@@ -8433,7 +8347,7 @@
      "visible": true
     },
     {
-     "id": 41,
+     "id": 40,
      "gid": 70,
      "name": "tree-3-base-shadow-snow_0_0",
      "x": 192,
@@ -8443,7 +8357,7 @@
      "visible": true
     },
     {
-     "id": 42,
+     "id": 41,
      "gid": 91,
      "name": "heiwa-lamp-post_0_0",
      "x": 1920,
@@ -8453,7 +8367,7 @@
      "visible": true
     },
     {
-     "id": 43,
+     "id": 42,
      "gid": 70,
      "name": "tree-3-base-shadow-snow_0_0",
      "x": 1920,
@@ -8463,7 +8377,7 @@
      "visible": true
     },
     {
-     "id": 44,
+     "id": 43,
      "gid": 70,
      "name": "tree-3-base-shadow-snow_0_0",
      "x": 2112,
@@ -8473,7 +8387,7 @@
      "visible": true
     },
     {
-     "id": 45,
+     "id": 44,
      "gid": 131,
      "name": "zoo-ticket-booth_0_0",
      "x": 2176,
@@ -8483,7 +8397,7 @@
      "visible": true
     },
     {
-     "id": 46,
+     "id": 45,
      "gid": 90,
      "name": "heiwa-bench_0_0",
      "x": 2240,
@@ -8493,7 +8407,7 @@
      "visible": true
     },
     {
-     "id": 47,
+     "id": 46,
      "gid": 113,
      "name": "penguin-walk-a_0_0",
      "x": 2240,
@@ -8503,7 +8417,7 @@
      "visible": true
     },
     {
-     "id": 48,
+     "id": 47,
      "gid": 128,
      "name": "zoo-fence-h_0_0",
      "x": 2304,
@@ -8513,7 +8427,7 @@
      "visible": true
     },
     {
-     "id": 49,
+     "id": 48,
      "gid": 91,
      "name": "heiwa-lamp-post_0_0",
      "x": 2368,
@@ -8523,7 +8437,7 @@
      "visible": true
     },
     {
-     "id": 50,
+     "id": 49,
      "gid": 70,
      "name": "tree-3-base-shadow-snow_0_0",
      "x": 2368,
@@ -8533,7 +8447,7 @@
      "visible": true
     },
     {
-     "id": 51,
+     "id": 50,
      "gid": 128,
      "name": "zoo-fence-h_0_0",
      "x": 2368,
@@ -8543,7 +8457,7 @@
      "visible": true
     },
     {
-     "id": 52,
+     "id": 51,
      "gid": 114,
      "name": "penguin-walk-b_0_0",
      "x": 2368,
@@ -8553,7 +8467,7 @@
      "visible": true
     },
     {
-     "id": 53,
+     "id": 52,
      "gid": 128,
      "name": "zoo-fence-h_0_0",
      "x": 2432,
@@ -8563,7 +8477,7 @@
      "visible": true
     },
     {
-     "id": 54,
+     "id": 53,
      "gid": 70,
      "name": "tree-3-base-shadow-snow_0_0",
      "x": 2432,
@@ -8573,7 +8487,7 @@
      "visible": true
     },
     {
-     "id": 55,
+     "id": 54,
      "gid": 127,
      "name": "zoo-fence-end_0_0",
      "x": 2496,
@@ -8583,7 +8497,7 @@
      "visible": true
     },
     {
-     "id": 56,
+     "id": 55,
      "gid": 126,
      "name": "snow-fence-h_0_0",
      "x": 256,
@@ -8593,7 +8507,7 @@
      "visible": true
     },
     {
-     "id": 57,
+     "id": 56,
      "gid": 106,
      "name": "hokkaido-house-red_0_0",
      "x": 256,
@@ -8603,7 +8517,7 @@
      "visible": true
     },
     {
-     "id": 58,
+     "id": 57,
      "gid": 64,
      "name": "shrub-large-circle-snow_0_0",
      "x": 2560,
@@ -8613,7 +8527,7 @@
      "visible": true
     },
     {
-     "id": 59,
+     "id": 58,
      "gid": 64,
      "name": "shrub-large-circle-snow_0_0",
      "x": 2560,
@@ -8623,7 +8537,7 @@
      "visible": true
     },
     {
-     "id": 60,
+     "id": 59,
      "gid": 64,
      "name": "shrub-large-circle-snow_0_0",
      "x": 2560,
@@ -8633,7 +8547,7 @@
      "visible": true
     },
     {
-     "id": 61,
+     "id": 60,
      "gid": 64,
      "name": "shrub-large-circle-snow_0_0",
      "x": 2560,
@@ -8643,7 +8557,7 @@
      "visible": true
     },
     {
-     "id": 62,
+     "id": 61,
      "gid": 64,
      "name": "shrub-large-circle-snow_0_0",
      "x": 2560,
@@ -8653,7 +8567,7 @@
      "visible": true
     },
     {
-     "id": 63,
+     "id": 62,
      "gid": 64,
      "name": "shrub-large-circle-snow_0_0",
      "x": 2560,
@@ -8663,7 +8577,7 @@
      "visible": true
     },
     {
-     "id": 64,
+     "id": 63,
      "gid": 64,
      "name": "shrub-large-circle-snow_0_0",
      "x": 2560,
@@ -8673,7 +8587,7 @@
      "visible": true
     },
     {
-     "id": 65,
+     "id": 64,
      "gid": 64,
      "name": "shrub-large-circle-snow_0_0",
      "x": 2560,
@@ -8683,7 +8597,7 @@
      "visible": true
     },
     {
-     "id": 66,
+     "id": 65,
      "gid": 64,
      "name": "shrub-large-circle-snow_0_0",
      "x": 2560,
@@ -8693,7 +8607,7 @@
      "visible": true
     },
     {
-     "id": 67,
+     "id": 66,
      "gid": 64,
      "name": "shrub-large-circle-snow_0_0",
      "x": 2560,
@@ -8703,7 +8617,7 @@
      "visible": true
     },
     {
-     "id": 68,
+     "id": 67,
      "gid": 126,
      "name": "snow-fence-h_0_0",
      "x": 320,
@@ -8713,7 +8627,7 @@
      "visible": true
     },
     {
-     "id": 69,
+     "id": 68,
      "gid": 122,
      "name": "ramen-narrow-front_0_0",
      "x": 384,
@@ -8723,7 +8637,7 @@
      "visible": true
     },
     {
-     "id": 70,
+     "id": 69,
      "gid": 88,
      "name": "asahikawa-ramen-lanterns_0_0",
      "x": 384,
@@ -8733,7 +8647,7 @@
      "visible": true
     },
     {
-     "id": 71,
+     "id": 70,
      "gid": 110,
      "name": "ice-fishing-tent_0_0",
      "x": 384,
@@ -8743,7 +8657,7 @@
      "visible": true
     },
     {
-     "id": 72,
+     "id": 71,
      "gid": 126,
      "name": "snow-fence-h_0_0",
      "x": 384,
@@ -8753,7 +8667,7 @@
      "visible": true
     },
     {
-     "id": 73,
+     "id": 72,
      "gid": 126,
      "name": "snow-fence-h_0_0",
      "x": 448,
@@ -8763,7 +8677,7 @@
      "visible": true
     },
     {
-     "id": 74,
+     "id": 73,
      "gid": 121,
      "name": "ramen-miso-front_0_0",
      "x": 512,
@@ -8773,7 +8687,7 @@
      "visible": true
     },
     {
-     "id": 75,
+     "id": 74,
      "gid": 126,
      "name": "snow-fence-h_0_0",
      "x": 512,
@@ -8783,7 +8697,7 @@
      "visible": true
     },
     {
-     "id": 76,
+     "id": 75,
      "gid": 70,
      "name": "tree-3-base-shadow-snow_0_0",
      "x": 512,
@@ -8793,7 +8707,7 @@
      "visible": true
     },
     {
-     "id": 77,
+     "id": 76,
      "gid": 105,
      "name": "hokkaido-house-blue_0_0",
      "x": 576,
@@ -11580,7 +11494,7 @@
    "draworder": "index",
    "objects": [
     {
-     "id": 78,
+     "id": 77,
      "gid": 71,
      "name": "tree-3-top-snow_0_0",
      "x": 1024,
@@ -11590,7 +11504,7 @@
      "visible": true
     },
     {
-     "id": 79,
+     "id": 78,
      "gid": 85,
      "name": "asahibashi-brace_0_0",
      "x": 1216,
@@ -11600,7 +11514,7 @@
      "visible": true
     },
     {
-     "id": 80,
+     "id": 79,
      "gid": 71,
      "name": "tree-3-top-snow_0_0",
      "x": 1728,
@@ -11610,7 +11524,7 @@
      "visible": true
     },
     {
-     "id": 81,
+     "id": 80,
      "gid": 71,
      "name": "tree-3-top-snow_0_0",
      "x": 192,
@@ -11620,7 +11534,7 @@
      "visible": true
     },
     {
-     "id": 82,
+     "id": 81,
      "gid": 71,
      "name": "tree-3-top-snow_0_0",
      "x": 1920,
@@ -11630,7 +11544,7 @@
      "visible": true
     },
     {
-     "id": 83,
+     "id": 82,
      "gid": 71,
      "name": "tree-3-top-snow_0_0",
      "x": 2112,
@@ -11640,7 +11554,7 @@
      "visible": true
     },
     {
-     "id": 84,
+     "id": 83,
      "gid": 71,
      "name": "tree-3-top-snow_0_0",
      "x": 2368,
@@ -11650,7 +11564,7 @@
      "visible": true
     },
     {
-     "id": 85,
+     "id": 84,
      "gid": 71,
      "name": "tree-3-top-snow_0_0",
      "x": 2432,
@@ -11660,7 +11574,7 @@
      "visible": true
     },
     {
-     "id": 86,
+     "id": 85,
      "gid": 71,
      "name": "tree-3-top-snow_0_0",
      "x": 512,
@@ -11783,7 +11697,6 @@
     0,
     0,
     0,
-    0,
     28,
     28,
     28,
@@ -11824,7 +11737,6 @@
     28,
     28,
     28,
-    0,
     28,
     0,
     0,
@@ -11866,7 +11778,8 @@
     0,
     0,
     0,
-    28,
+    0,
+    0,
     28,
     28,
     28,
@@ -11950,6 +11863,7 @@
     0,
     0,
     0,
+    0,
     28,
     28,
     28,
@@ -12873,10 +12787,8 @@
     0,
     0,
     0,
-    28,
     28,
     28,
-    28,
     0,
     0,
     0,
@@ -12915,10 +12827,12 @@
     0,
     0,
     0,
-    28,
-    28,
+    0,
+    0,
     28,
     28,
+    0,
+    0,
     0,
     0,
     0,
@@ -13073,7 +12987,7 @@
    "draworder": "index",
    "objects": [
     {
-     "id": 87,
+     "id": 86,
      "name": "transporter",
      "point": true,
      "x": 2080.0,
@@ -13110,7 +13024,7 @@
      ]
     },
     {
-     "id": 88,
+     "id": 87,
      "name": "transporter",
      "point": true,
      "x": 2144.0,
@@ -13147,7 +13061,7 @@
      ]
     },
     {
-     "id": 89,
+     "id": 88,
      "name": "transporter",
      "point": true,
      "x": 864.0,
@@ -13184,7 +13098,7 @@
      ]
     },
     {
-     "id": 90,
+     "id": 89,
      "name": "transporter",
      "point": true,
      "x": 352.0,
@@ -13221,7 +13135,7 @@
      ]
     },
     {
-     "id": 91,
+     "id": 90,
      "name": "transporter",
      "point": true,
      "x": 672.0,
@@ -13258,7 +13172,7 @@
      ]
     },
     {
-     "id": 92,
+     "id": 91,
      "name": "transporter",
      "point": true,
      "x": 992.0,
@@ -13295,7 +13209,7 @@
      ]
     },
     {
-     "id": 93,
+     "id": 92,
      "name": "transporter",
      "point": true,
      "x": 1248.0,
@@ -13332,7 +13246,7 @@
      ]
     },
     {
-     "id": 94,
+     "id": 93,
      "name": "transporter",
      "point": true,
      "x": 1440.0,
@@ -13369,7 +13283,7 @@
      ]
     },
     {
-     "id": 95,
+     "id": 94,
      "name": "transporter",
      "point": true,
      "x": 1760.0,
@@ -13406,7 +13320,7 @@
      ]
     },
     {
-     "id": 96,
+     "id": 95,
      "name": "transporter",
      "point": true,
      "x": 352.0,
@@ -13443,7 +13357,81 @@
      ]
     },
     {
+     "id": 96,
+     "name": "transporter",
+     "point": true,
+     "x": 32.0,
+     "y": 1824.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "Sapporo"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 53
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 28
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
      "id": 97,
+     "name": "transporter",
+     "point": true,
+     "x": 32.0,
+     "y": 1888.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "Sapporo"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 53
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 29
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 98,
      "name": "boundary",
      "x": 0,
      "y": 0,

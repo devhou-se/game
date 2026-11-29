@@ -2,8 +2,11 @@
 """generate_asahikawa.py — "Asahikawa", a day trip up the line from Sapporo (issue #43),
 rebuilt from its own art (issue #219, stage B).
 
-A small generated town (the roomgen recipe), reachable ONLY by train through
-the AsahikawaStation interior (built by generate_stations.py). Snowier and
+A small generated town (the roomgen recipe), reachable by train through the
+AsahikawaStation interior (built by generate_stations.py), and on foot from
+Sapporo, its neighbour in the stitched HokkaidoCity (issue #444,
+tools/hokkaido.py): the trodden path south of the river runs west over the
+seam on rows 28-29, and the rail corridor runs on across it. Snowier and
 quieter than Sapporo: a small cold river city of timber and glass, a ramen
 town, with a zoo.
 
@@ -42,28 +45,32 @@ Run from gamev2/:
     node tools/play.js lint Asahikawa          (and AsahikawaStation)
     python3 tools/config_to_tiled.py Asahikawa AsahikawaStation
 """
+import hokkaido as hk
 import roomgen as rg
 from roomgen import rect
 
 cfg = rg.load_config()
 
 W, H = 42, 32
+assert (W, H) == hk.SIZE['Asahikawa']
 b = rg.Builder(W, H)
 
 b.fill('snow-autotile')
 
 # ---- rail corridor across the north (ambient trains run along the track) ------
 b.autotile('gravel-snow-autotile', rect(0, 3, W - 1, 5))   # gravel with a snow bank, not a grass fringe
+for y, role in zip(hk.RAIL, ('edge-n', 'center', 'edge-s')):   # the west end runs on from Sapporo (tools/hokkaido.py)
+    b.put('Floor', 0, y, 'gravel-snow-autotile_' + role)
 for x in range(W):
     b.put('Over Floor', x, 4, 'train-track_0_0')
-for x in range(1, W - 1):
-    b.fence(x, 2, x)                                  # north fence line
+for x in range(0, W - 1):
+    b.fence(x, 2, x)                                  # north fence line, on from Sapporo's
 # the south fence runs wherever no building's top row stands on row 6 (the
 # 7-Eleven, the sake shop, the bakery and the station all start on row 5 or 6)
 for x in list(range(1, 12)) + list(range(15, 18)) + list(range(24, 28)) + list(range(38, W - 1)):
     b.fence(x, 6, x)
-for y in (3, 4, 5):                                   # snowy caps at the corridor ends
-    b.stamp('shrub-small-snow', 0, y); b.stamp('shrub-small-snow', W - 1, y)
+for y in (3, 4, 5):                                   # snowy caps at the corridor's east end
+    b.stamp('shrub-small-snow', W - 1, y)
 
 # ---- the ground of the streets: Heiwa-dori's setts from the alley gate to the
 #      station's far end with a leg down to the bridgehead, and the ramen
@@ -88,8 +95,11 @@ def street(fam, cells):
 
 street('heiwa-paving-autotile', PAVING)
 street('ramen-alley-autotile', ALLEY)
-# the trodden path south of the river (dirt-snow: the dirt path with a snow bank)
-b.autotile('dirt-snow-autotile', rect(4, 28, 37, 29) + rect(20, 21, 21, 27))
+# the trodden path south of the river (dirt-snow: the dirt path with a snow bank),
+# west through the hedge and over the seam to Minami-Odori's end in Sapporo (tools/hokkaido.py)
+b.autotile('dirt-snow-autotile', rect(0, hk.A_PATH[0], 37, hk.A_PATH[1]) + rect(20, 21, 21, 27))
+b.put('Floor', 0, hk.A_PATH[0], 'dirt-snow-autotile_edge-n')
+b.put('Floor', 0, hk.A_PATH[1], 'dirt-snow-autotile_edge-s')
 
 # ---- Asahikawa Station: its glass hall on the old station house's door cell,
 #      so the way in and out of AsahikawaStation has not moved --------------------
@@ -181,9 +191,11 @@ b.stamp('zoo-seal-statue', 25, 26)
 b.stamp('penguin-walk-a', 35, 26); b.stamp('penguin-walk-b', 37, 26)
 
 # ---- borders: snowy hedges west / east (the river itself closes rows 17-19),
-#      a fence along the south --------------------------------------------------
+#      the west one open for the path into Sapporo, a fence along the south -----
 for y in list(range(7, 17, 2)) + list(range(20, 30, 2)):
-    b.stamp('shrub-large-snow', 0, y); b.stamp('shrub-large-snow', W - 2, y)
+    if y != hk.A_PATH[0]:
+        b.stamp('shrub-large-snow', 0, y)
+    b.stamp('shrub-large-snow', W - 2, y)
 for x in (0, 1, W - 2, W - 1):
     b.stamp('shrub-small-snow', x, 30)
 for x in (0, W - 1):
@@ -191,7 +203,9 @@ for x in (0, W - 1):
 for i, x in enumerate(range(1, W - 1)):
     b.fence(x, 31, i)
 
-# isolated: the ONLY way out is the station's doors into AsahikawaStation.
+# the ways out are the station's doors into AsahikawaStation and, on foot, the
+# seam into Sapporo (tools/hokkaido.py: stitched you just walk; its hidden
+# transporters are for ?stitch=0).
 # NPCs are placed here by the blog pipeline (tools/blog_to_npc.py) - keep them.
 prev = cfg['rooms'].get('Asahikawa', {})
 # Julia stands on the south bank and used to point at the shrine that stood
@@ -208,12 +222,13 @@ konbini_entry = rg.kept_door(prev, konbini_door, 'Konbini')
 if not konbini_entry:
     b.solid(*konbini_door)
 b.finish()      # picket fences + solid tracks: the room is complete without a post-pass
+b.put('Collidables', 0, 2, rg.PICKET_MID, replace=True)   # the north fence runs on over the seam: no end post
 cfg['rooms']['Asahikawa'] = b.room('Asahikawa', npcs=prev.get('npcs', []), transporters=rg.kept_order(prev, [
     # one hidden transporter per door cell of the station front, into the station's entry
     rg.transporter(x, y, 'AsahikawaStation',
                    *cfg.get('stations', {}).get('AsahikawaStation', {}).get('entry', [11, 11]), hidden=True)
     for x, y in station_doors
-] + ([konbini_entry] if konbini_entry else [])))
+] + ([konbini_entry] if konbini_entry else []) + hk.seams('Asahikawa')))
 
 rg.save_config(cfg)
 print(f'Asahikawa {W}x{H}; station doors at {station_doors} -> AsahikawaStation; '
