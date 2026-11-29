@@ -167,6 +167,8 @@ const Interactions = {
         // the home city (issue #218)
         { kind: 'clocks', group: 'flavour', pattern: /^sfb-clocks-station/, footprint: true, say: 'everybody meets under the clocks. nobody has ever caught a train here' },
         { kind: 'sea-lions', group: 'flavour', pattern: /^sfb-sea-lions/, footprint: true, say: 'the sea lions bark at you. one of them is eating somebody\'s chips' },
+        // Route 12's marker, at both ends of the path between Sapporo and Asahikawa
+        { kind: 'route-sign', group: 'flavour', pattern: /^route12-sign/, footprint: true, say: 'route 12. west: sapporo, the clock tower and susukino. east: asahikawa, ramen and the zoo' },
         // the fingerpost inside Karuizawa's gate, out of Tokyo's west gate (issue #260)
         { kind: 'fingerpost', group: 'flavour', pattern: /^karuizawa-fingerpost/, footprint: true, say: 'east, through the gate: Tokyo. west, up the road through the larches: Karuizawa' },
         // ...and at the head of its road (issue #262): Shiraito Falls (its rock arms, either side of the pool, which fishes) and the corn stall

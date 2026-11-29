@@ -74,6 +74,7 @@ class Kit:
         self.b.stamp(f'house-{colour}', x, y)
         self.solid_rect(x, y, x + 2, y + 2)
 
+    SHRUB = 'shrub-small-circle_0_0'      # what fills a wood's gaps and dresses a bare collider
     TALL = {'sendai-pine': 3, 'sendai-cedar': 4, 'sendai-maple': 3, 'hokuriku-ginkgo': 3, 'tree-green': 3,
             'karuizawa-larch': 3, 'karuizawa-larch-tall': 4}
 
@@ -118,7 +119,7 @@ class Kit:
                     felled.append((x, top))
         for x, y in rect(x0, y0, x1, y1):
             if not self.taken(x, y) and rng.random() < 0.3 and (x, y) not in clear:
-                b.put('Collidables', x, y, 'shrub-small-circle_0_0')
+                b.put('Collidables', x, y, self.SHRUB)
             if (x, y) not in clear:
                 b.solid(x, y)
         for x, top in felled:
@@ -147,7 +148,7 @@ class Kit:
         for x, y in sorted(solid - covered):
             near = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
             if any(0 <= nx < b.W and 0 <= ny < b.H and (nx, ny) not in solid for nx, ny in near):
-                b.put('Collidables', x, y, 'shrub-small-circle_0_0')
+                b.put('Collidables', x, y, self.SHRUB)
                 n += 1
         return n
 

@@ -6,8 +6,8 @@
   },
   "Hokkaido": {
     "buildings": 0.013,
-    "own": 0.934,
-    "sprites": 0.143
+    "own": 0.935,
+    "sprites": 0.121
   },
   "Hokuriku": {
     "buildings": 0.214,
@@ -31,7 +31,7 @@
   },
   "Tokyo": {
     "buildings": 0.172,
-    "own": 0.6,
-    "sprites": 0.318
+    "own": 0.605,
+    "sprites": 0.315
   }
 }

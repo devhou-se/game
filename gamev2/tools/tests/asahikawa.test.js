@@ -108,11 +108,6 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         assert.ok(solid(11, 13) && solid(13, 13) && reach.has('12,13') && reach.has('12,12') && reach.has('12,14'));
         // ... and round its open east end: the gate is not the only way in
         assert.ok(walk(new Set(['12,13'])).has('8,15'), 'the alley with the gate stood in');
-        // ... and at its west end it runs on over the seam into Sapporo's Clock Tower block (#513)
-        for (const x of [0, 1]) for (const y of [14, 15]) {
-            assert.strictEqual(fam(x, y), 'ramen-alley-autotile', `${x},${y}`);
-            assert.ok(reach.has(`${x},${y}`), `${x},${y} cannot be walked to`);
-        }
         for (let x = 2; x <= 16; x++) {
             for (const y of [14, 15]) assert.strictEqual(fam(x, y), 'ramen-alley-autotile', `${x},${y}`);
             // the pipeline's rule (blog_to_npc.walls_in): with someone on the cell, everything else is still walked to

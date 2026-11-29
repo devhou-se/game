@@ -198,13 +198,14 @@ block and no reload, and the next district is on screen before you reach it. (Fo
   `tools/tests/kansai.test.js` walks it stitched and with `--stitch=0`. A town that used to be a room of its
   own becomes a district this way: the room the game plays in Osaka is `KansaiCity` now, and code or a test
   that wants "a town that is not stitched" must not use Osaka (Sendai is one).
-- **The fourth city** (issue #444): `HokkaidoCity` stitches Sapporo and Asahikawa (see "Hokkaido" in
-  `landmarks-and-towns.md`, layout in `tools/hokkaido.py`), with no code change. Asahikawa was moved to touch
-  Sapporo's east edge with the tops level, so the two rail corridors are one line and the passing train
-  (which runs the topmost track row) crosses both; the seam is a three-cell street (#494) and a two-cell lane, Asahikawa's ramen alley running on
-  into Sapporo's Clock Tower block (#513). Its backdrop is snow, and
-  carries Sapporo's tram street on to the city's edge. The city is 98x51, Sapporo at world cell (4,-59) and
-  Asahikawa at (60,-59). `SapporoStation` is the city's one station: Asahikawa's
+- **The fourth city** (issue #444): `HokkaidoCity` stitches Sapporo, Route 12 and Asahikawa (see "Hokkaido" in
+  `landmarks-and-towns.md`, layout in `tools/hokkaido.py`), with no code change. The three sit side by side
+  with the tops level, so the rail corridors are one line and the passing train (which runs the topmost track
+  row) crosses all of them. Route 12 is a district that is not a town: a path through a wood between the two,
+  so that neither town's streets have to meet the other's (the joined streets of #494 and #513 are gone). It
+  has no dot on the Map (`Places.of` finds Sapporo through its seam). Its backdrop is snow, and carries
+  Sapporo's tram street on to the city's edge. The city is 126x51, Sapporo at world cell (4,-59), Route 12 at
+  (60,-59) and Asahikawa at (88,-59). `SapporoStation` is the city's one station: Asahikawa's
   train was retired (issue #446), as Hokuriku's and Kansai's small places have none. `tools/tests/hokkaido.test.js`
   pins the offsets and walks it stitched and with `--stitch=0`; neither Sapporo nor Asahikawa is "a town that is not stitched" any more.
 - **Adding a district / a second city**: place the map in `devhouse.world` so the shared road lines up,

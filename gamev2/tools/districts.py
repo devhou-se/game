@@ -150,6 +150,13 @@ DISTRICTS = {
           'the Asahiyama Zoo gate on the south side',
           (2, 16, 39, 29), stand=(23, 21)),
     ],
+    # Route 12: the road between Sapporo and Asahikawa, the middle of HokkaidoCity
+    'Route12': [
+        d('route-12', 'Route 12',
+          'the road between Sapporo and Asahikawa: a trodden path through a snow wood, a lay-by with two vending '
+          'machines and a bench, a snow fence, a frozen pond with an ice-fishing tent',
+          (1, 17, 26, 34), stand=(14, 23)),
+    ],
     # --- Kansai -----------------------------------------------------------
     'Osaka': [
         d('dotonbori', 'Dotonbori',

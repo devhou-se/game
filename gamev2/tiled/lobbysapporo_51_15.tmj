@@ -15,7 +15,7 @@
   {
    "name": "gv2room",
    "type": "string",
-   "value": "LobbySapporo_51_13"
+   "value": "LobbySapporo_51_15"
   },
   {
    "name": "gv2worldWidth",
@@ -1672,7 +1672,7 @@
       {
        "name": "targetY",
        "type": "int",
-       "value": 14
+       "value": 16
       },
       {
        "name": "hidden",
@@ -1699,7 +1699,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "OfficeSapporo_51_13"
+       "value": "OfficeSapporo_51_15"
       },
       {
        "name": "targetX",
@@ -1736,7 +1736,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "OfficeSapporo_51_13"
+       "value": "OfficeSapporo_51_15"
       },
       {
        "name": "targetX",

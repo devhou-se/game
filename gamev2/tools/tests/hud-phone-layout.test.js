@@ -389,7 +389,12 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         assert.strictEqual(hudBrief('Shrine | Asahikawa'), 'Shrine', '"Asahikawa shrine" is 16: it was 3px over at 667x375 and dropped the date\'s year there (#212)');
         assert.strictEqual(hudBrief('Lobby | Kanazawa 1'), 'Kanazawa lobby');
         for (const kind of ['House', 'Lobby', 'Shrine']) {
-            for (const town of Object.values(config.rooms).map((r) => r.name).filter((n) => n && !n.includes('·'))) {      // every place there is
+            // every place there is, but one whose own name ends in a number (Route 12): hudBrief reads that as the
+            // building's number, and no house, lobby or shrine stands in such a place (asserted below)
+            const numbered = Object.values(config.rooms).map((r) => r.name).filter((n) => n && !n.includes('·') && /\d$/.test(n));
+            assert.deepStrictEqual(numbered, ['Route 12']);
+            for (const n of numbered) assert.ok(!Object.values(config.rooms).some((r) => new RegExp(`^${kind} · ${n}`).test(r.name || '')), `${kind} of ${n}`);
+            for (const town of Object.values(config.rooms).map((r) => r.name).filter((n) => n && !n.includes('·') && !numbered.includes(n))) {
                 for (const n of ['', ' 1', ' 10']) {
                     const brief = hudBrief(`${kind} | ${town}${n}`), led = `${town} ${kind.toLowerCase()}`;
                     assert.strictEqual(brief, led.length <= MAX ? led : kind + n, `${kind} of ${town}`);

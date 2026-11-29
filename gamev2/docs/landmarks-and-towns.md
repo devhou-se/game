@@ -888,8 +888,8 @@ station, walked to from its town like Shirakawa-go and Toyama: it is the **fifth
 
 ### Hokkaido: Sapporo, with Asahikawa on foot (issues #43, #444, #446)
 
-Two generated towns, side by side to the north in `devhouse.world` and stitched into one walkable city,
-`HokkaidoCity` (issue #444): you walk from one to the other. Sapporo has a station (`SapporoStation` in
+Two generated towns and the road between them, side by side to the north in `devhouse.world` and stitched
+into one walkable city, `HokkaidoCity` (issue #444): you walk from one to the other along Route 12. Sapporo has a station (`SapporoStation` in
 `tools/generate_stations.py`); Asahikawa's day-trip train from it is retired (issue #446), so walking is the
 only way there. They are devhouse 3's
 two bases: the trip's base cast stands in Sapporo on 18-24 Feb 2027 and in Asahikawa from the 25th (see
@@ -907,10 +907,9 @@ pipeline has placed someone there.
   the plaza on the same slabs the red-brick government hall (`sapporo-akarenga` at (2,11), a landmark:
   sealed), the glass KITA office block (`sapporo-office-glass`) and the discount store. **Clock Tower
   block** (dark setts, `flat-grey-brick-autotile`, east of the avenue): the **Clock Tower** where it always
-  stood, and a lane of the same setts (rows 14-15) running east out of the square over the seam into
-  Asahikawa's ramen alley (#513), with the red-brick office block (`sapporo-office-brick` at (49,7), door
-  (51,13)) on its north side, fronting it; the konbini moved to the arcade with stage 3. The two
-  office blocks open into lobbies (`LobbySapporo_51_13`, `LobbySapporo_12_16`, see Tower lobbies); no generic
+  stood, and the red-brick office block (`sapporo-office-brick` at (49,9), door (51,15)); the konbini moved
+  to the arcade with stage 3. The two
+  office blocks open into lobbies (`LobbySapporo_51_15`, `LobbySapporo_12_16`, see Tower lobbies); no generic
   townhouse and no Osaka high-rise stands north of Kita-Odori. **Odori Park** (rows 23-30 between the two
   streets, a path of packed snow - `snow-path-autotile` - on snow, rows 26-27 from block to block) is the
   snow festival, and the three blocks the streets cut it into are not alike: west the **sculpture court**
@@ -987,8 +986,7 @@ pipeline has placed someone there.
   - **Ramen alley** is two cells wide on `ramen-alley-autotile` (rows 14-15): `ramen-shoyu-front` (a shop
     floor, `ShopAsahikawa_5_13`, list `ramenya`: a ramen bar, a kitchen behind a bar with six stools, and Shoyu Ramen, issues #367 and #441), `ramen-narrow-front` and `ramen-miso-front` (sealed), feet on row
     13, behind `asahikawa-ramen-gate` (11,11) - through its middle cell (12,13) off Heiwa-dori, or round the
-    alley's open east end. Its asphalt runs from the seam: the west end is open too, and runs on into Sapporo's
-    Clock Tower block (#513). Somebody stood on row 15 is walked round along row 14 or along the bank (row 16), so
+    alley's open east end. Somebody stood on row 15 is walked round along row 14 or along the bank (row 16), so
     **no prop's foot on row 14 stands within two columns of a bank shrub of row 16, and no single free cell is
     left between two feet**: anyone can be stood on any cell of row 15 (the old alley was one cell wide and the
     pipeline refused its stand cell). The
@@ -999,9 +997,7 @@ pipeline has placed someone there.
     the colliders), a rib each side (`-arch-w` / `-arch-e`, solid) and `-brace` on `Tops` over the deck's middle
     row. A fishing tent, holes and cracks are on the ice (`Non-Collidables`, over the Water layer).
   - **The south bank**: three Hokkaido houses (`hokkaido-house-red` / `-blue`, doors (5,26), (10,26), (15,26):
-    `HouseAsahikawa_5_26, HouseAsahikawa_10_26, HouseAsahikawa_15_26`) behind a snow fence, with the **street** from Sapporo in front of them (rows 28-30,
-    asphalt from the seam to its cap at column 22, the foot of the path up to Asahibashi; the trodden path
-    carries on east, #494), and the **Asahiyama Zoo gate** (`zoo-gate` at (29,22)) with its
+    `HouseAsahikawa_5_26, HouseAsahikawa_10_26, HouseAsahikawa_15_26`) behind a snow fence, with the trodden path in from Route 12 in front of them (rows 28-29), and the **Asahiyama Zoo gate** (`zoo-gate` at (29,22)) with its
     ticket booth, fence, penguins and seal. The drawn gate has no back: its prefab seals the row behind the
     arch, so the arch is a porch one cell deep, and the wood behind it is closed (a hedge on column 26, the
     fence, the booth). The shrine, its foxes and the torii that stood there are gone, and `ShrineAsahikawa1`
@@ -1016,30 +1012,45 @@ pipeline has placed someone there.
     lamps the pack's dim gold, snow shaded in the pack's blues, and flat roofs seen from above on the bookshop
     and the woodcraft shop. The ground edge tiles copy the snow tile's pixels as they are, so rerun the tool
     (and the world map) when `snow-autotile` changes. `tools/tests/asahikawa-art.test.js` holds it.
-- **Layout and seam** (issue #444, `tools/hokkaido.py`): `HokkaidoCity`, name `Hokkaido`, 98x51 cells.
-  Sapporo is its top-left (a city cell is a Sapporo cell); Asahikawa touches Sapporo's east edge with their
-  tops level: in `devhouse.world` cells Sapporo is at (4,-59) and Asahikawa at (60,-59) (`asahikawa.tmj` at x
-  3840, y -3776; `config cities.HokkaidoCity.rooms`, written by `sync_cities.py`). The rail corridor is the same rows in both (fence 2,
-  gravel 3-5, track 4, fence 6), so it is one line across the top of the city and the passing train crosses
-  both towns, and both its fences run straight through the seam. There are two crossings. The first is a street (#494): Minami-Odori
-  (rows 31-33) ends in a junction box two cells wide (Sapporo 54..55, 28..33) that turns north beside the TV
-  Tower's plaza and leaves east on rows 28-30, which run on into Asahikawa as a three-row road to the foot of
-  the path up to Asahibashi. Each of the three seam cells either side carries a hidden transporter for
-  `?stitch=0` (into Asahikawa (3,28|29|30), back into Sapporo (53,28|29|30): column 52 is the TV Tower's
-  base). The second is a lane (#513): Asahikawa's ramen alley (rows 14-15) runs west on its own asphalt to the
-  seam and on as the Clock Tower block's setts (Sapporo 54..55) into its square, past the red-brick office's
-  front; each ground meets the other on the seam line with straight edges. Its two seam cells either side
-  carry hidden transporters into Asahikawa (4,14|15) (past the shoyu counter's crates and stockpot) and back
-  into Sapporo (53,14|15), and a `snowbank-pile` stands either side of its mouth (Sapporo (55,13), (55,16);
-  Asahikawa (0,13), (0,16)). The rest of the seam is closed by each district on its own edge column with a
-  ploughed bank (`snowbank-v` on rows 7-12 and below the river, open snow inside it; a `snowbank-pile` on
-  Asahikawa (1,13) keeps the yard behind the ramen shops closed); hedges are kept only where the frozen river and Kita-Odori end against it (Sapporo rows
-  17-22) and either side of the street's north kerb (Sapporo (54,26), Asahikawa (0,26)). The backdrop is a snow wood south of Asahikawa, and its
-  `extend` carries Susukino's tram street (rows 47-49) through it to the city's east edge, so the streetcar
-  still comes in from and leaves off the map. A redesign of either town keeps rows 3-5, 14-15 and 28-30 at the
-  shared edge, and the two tops level. `tools/tests/hokkaido.test.js` pins the two offsets and walks it
-  stitched and with `--stitch=0`, from Sapporo Station to Asahikawa's west edge and on to its station. After a change to either generator: `config_to_tiled.py Sapporo Asahikawa`, `play.js lint
-  Sapporo Asahikawa HokkaidoCity`, `make_worldmap.py --pil`, `check_distinct.py`.
+- **Layout and seams** (issue #444, `tools/hokkaido.py`): `HokkaidoCity`, name `Hokkaido`, 126x51 cells.
+  Sapporo is its top-left (a city cell is a Sapporo cell), Route 12 (`Route12`, 28x38) touches its east edge
+  and Asahikawa touches Route 12's, all three tops level: in `devhouse.world` cells Sapporo is at (4,-59),
+  Route 12 at (60,-59) and Asahikawa at (88,-59) (`config cities.HokkaidoCity.rooms`, written by
+  `sync_cities.py`). The rail corridor is the same rows in all three (fence 2, gravel 3-5, track 4, fence 6),
+  so it is one line across the top of the city, the passing train crosses it all, and both fences run
+  straight through both seams. Minami-Odori (rows 31-33) runs out of Sapporo's east edge with no cap;
+  Asahikawa's trodden path comes in through its west edge on rows 28-29. Each seam cell carries a hidden
+  transporter for `?stitch=0` that lands three cells inside the neighbour. Neither town has a hedge on the
+  side that faces the route: each ends in a line of `tree-snow` and small shrubs, the wood's own, so the town
+  runs out into the wood. Asahikawa's frozen river (rows 17-19) runs on over the seam and ends among the
+  trees. The joined streets of #494 and #513 (Minami-Odori turned north into Asahikawa, the ramen alley run
+  into the Clock Tower block) are gone: the towns do not touch. The backdrop is a snow wood south of Route 12
+  and Asahikawa, and its `extend` carries Susukino's tram street (rows 47-49) through it to the city's east
+  edge, so the streetcar still comes in from and leaves off the map. A redesign of any of the three keeps
+  rows 3-5 at both seams, 31-33 between Sapporo and Route 12, 17-19 and 28-29 between Route 12 and Asahikawa,
+  and the tops level. `tools/tests/hokkaido.test.js` pins the offsets and walks it stitched and with
+  `--stitch=0`. After a change to any of the generators: `config_to_tiled.py Sapporo Route12 Asahikawa`,
+  `play.js lint Sapporo Route12 Asahikawa HokkaidoCity`, `make_worldmap.py --pil`, `check_distinct.py`.
+- **Route 12** (`tools/generate_route12.py`): the road between the towns, named for the real national road
+  from Sapporo to Asahikawa. It is a district, not a town: no station, no building, no door, no dot on the
+  Map. Minami-Odori runs on into it for two cells between ploughed banks, and over the next four the asphalt
+  runs out on top of the path (below); the path (`dirt-snow-autotile`) carries on three wide to its first
+  bend, north up columns 7-8, east along rows 20-21 beside a snow fence, south down columns 20-21 and out on
+  rows 28-29 as Asahikawa's path. Off the first leg a lay-by with two vending machines and a bench; inside
+  the bends a frozen pond with a fishing tent, reached from the north. A marker (`route12-sign`, the blue
+  shield of a national road, drawn by `generate_hokkaido.py`) stands on the verge at each end and says where
+  the road goes (an `Interactions` flavour rule); six of Odori Park's lamp posts light it by night; two
+  locals wander the pond's clearing (#467). Everything that is not the way, its one-cell verge, the lay-by or
+  the pond's clearing is wood, solid throughout, of the same `tree-snow` the backdrop is, so the route runs
+  into the wood south of it with no edge. A tree is planted only where its crown stays off the way. It has
+  one district for the blog pipeline (`tools/districts.py`).
+- **Where the road becomes the path** (`road-path-snow_<c>_<r>`, twelve Floor tiles drawn by
+  `generate_hokkaido.py` `road_to_path`, four columns by the road's three rows): the path is the bottom
+  layer, its three ordinary rows already as wide as the road, and the road is the top layer and runs out
+  over it, a tongue of asphalt whose sides wear in toward the lane line. Its edge is not a line: the asphalt
+  is dusted with more and more of the path's own rim brown in an ordered dither, and the dust thins out over
+  the path past the tongue's tip. Every pixel is the road tile's, the path tile's or that brown. The keys
+  start `road-`, so the cells count as road wherever the tools ask.
 - **Art**: `tools/generate_hokkaido.py` (needs Pillow) draws the Clock Tower, TV Tower, bridge, banner and
   `road-plain` - at half size, pixel-doubled, in the house look ("House look: GuttyKreum" in
   `docs/generators-and-checks.md`, #355: sheet colours only, a 1px ink silhouette, dark glass, red sheet
@@ -1141,7 +1152,7 @@ pipeline has placed someone there.
   shop floors keep the `office-*` furniture; no Don Quijote does: every store has the one loud sales floor of
   its own (issues #373, #430, see Shop). Tests: `tools/tests/konbini.test.js`.
 - **Build order**: `make_snow_tiles.py`, `generate_hokkaido.py`, `generate_sapporo_art.py`, `generate_asahikawa_art.py`, `make_prefabs.py`, `generate_sapporo.py`,
-  `generate_asahikawa.py` (then `generate_konbinis.py Asahikawa`, `generate_houses.py Asahikawa` and `--shops Asahikawa`), `generate_konbinis.py Sapporo`, `generate_discount_stores.py Sapporo`,
+  `generate_route12.py`, `generate_asahikawa.py` (then `generate_konbinis.py Asahikawa`, `generate_houses.py Asahikawa` and `--shops Asahikawa`), `generate_konbinis.py Sapporo`, `generate_discount_stores.py Sapporo`,
   `generate_stations.py` (the towns fence and seal themselves - `b.finish()`; the station's way out is
   `TOWN_DOORS` there), `generate_houses.py Sapporo` and `generate_houses.py --lobbies Sapporo`, `generate_chikagai.py Sapporo` (see Underground arcades), then
   `config_to_tiled.py Sapporo Asahikawa SapporoStation KonbiniSapporo_39_37 DonTakoteSapporo_18_18`
@@ -1549,7 +1560,7 @@ towns, no tower skipped. Asahikawa, Tokyo, Park, Shirakawa-go and Toyama have no
 | Town (display name) | Rooms | Tower and its door cell(s) in the town |
 |---|---|---|
 | Osaka | `LobbyOsaka_5_17` "Lobby · Osaka" | the blue office block (5,17) |
-| Sapporo | `LobbySapporo_51_13..3` "Lobby · Sapporo 1..3" | its own office blocks (#219): the brick one in the Clock Tower block (51,13), onto the lane (#513); the glass one west of the station plaza (12,16); Susukino's neon corner building (35,46) |
+| Sapporo | `LobbySapporo_51_15..3` "Lobby · Sapporo 1..3" | its own office blocks (#219): the brick one in the Clock Tower block (51,15); the glass one west of the station plaza (12,16); Susukino's neon corner building (35,46) |
 | Market (Asakusa) | `LobbyMarket_16_29` "Lobby · Asakusa" | highrise-yellow (16,29) |
 | Palace (Marunouchi) | `LobbyPalace_49_13..2` "Lobby · Marunouchi 1..2" | highrise-yellow (49,13); midrise-apartment (42,15) |
 | Shinjuku | `LobbyShinjuku_9_20..9` "Lobby · Shinjuku 1..9" | the street of high-rises (#94, rebuilt by #505). On the promenade: highrise-apartment (9,20); -glass (15,20)+(16,20); -blue (22,20); -yellow (28,20). On the avenue: midrise-apartment (7,38); highrise-blue (13,38); -glass (18,38)+(19,38); -apartment (24,38); -yellow (29,38) |

@@ -19,6 +19,13 @@ placeholders like Tokyo Tower / Tsutenkaku.
                                    Non-Collidables + depthBias, you walk ON it)
   ramen-banner_0_0          1x2   a red nobori reading ラーメン (PixelMplus12,
                                    from fonts/ as house_look.text reads it)
+  route12-sign_0_0          1x2   the marker of National Route 12 on its post: the
+                                   blue shield every Japanese national road carries,
+                                   white-rimmed, the number in white, snow on its top
+  road-path-snow_<c>_<r>    1x1   where Minami-Odori becomes Route 12's path: twelve
+                                   tiles, four columns by the road's three rows. The
+                                   path lies underneath at the road's width and the
+                                   asphalt runs out over it as a worn tongue
   road-plain_0_0            1x1   bare asphalt for street crossings, derived from
                                    road-div-horizontal by removing the lane line
   dirt-snow-autotile_*      1x1   the dirt-outside path family with its green grass
@@ -509,6 +516,33 @@ def ramen_banner():
 
 
 # ------------------------------------------------------------------------------
+SHIELD = (11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2)   # half-widths, top row down
+
+
+def route_sign():
+    im, d = canvas(1, 2)                 # 32 x 64
+    d.rectangle([15, 26, 16, 61], fill=STEEL)                    # the post
+    d.rectangle([15, 26, 15, 61], fill=STEEL_HI)
+    d.rectangle([13, 60, 18, 62], fill=STONE_DK); d.rectangle([13, 60, 18, 60], fill=STONE_LO)
+    top = 6
+    for i, hw in enumerate(SHIELD):                              # the white rim
+        d.rectangle([16 - hw, top + i, 15 + hw, top + i], fill=SNOW_LIT)
+    for i, hw in enumerate(SHIELD[2:-2]):                        # the blue field, lit from the left
+        y, x0, x1 = top + 2 + i, 16 - hw + 2, 15 + hw - 2
+        d.rectangle([x0, y, x1, y], fill=GLASS)
+        d.point((x1, y), fill=GLASS_SH); d.point((x1 - 1, y), fill=GLASS_SH)
+        d.point((x0, y), fill=GLASS_HI)
+    d.rectangle([8, top + 2, 23, top + 2], fill=GLASS_SH)        # the rim's shadow on the field
+    hl.text(im, 11, top + 5, '12', SNOW_LIT, shadow=NAVY)
+    for i, hw in enumerate(SHIELD):                              # the rim's shaded right side
+        if i > 1:
+            d.point((15 + hw, top + i), fill=SNOW_EDGE)
+    lying_snow(d, 6, 25, top - 2, 2, seed=12)
+    outline(im)
+    return im
+
+
+# ------------------------------------------------------------------------------
 def road_plain():
     """road-div-horizontal with its lane line painted out: each pixel of the
     line takes the asphalt pixel the same distance above the line's band."""
@@ -530,6 +564,7 @@ SPRITES = {      # key: (builder, pixel-double?, tileNames label)
     'sapporo-tv-tower_0_0': (tv_tower, True, 'sapporo-tv-tower'),
     'asahikawa-bridge_0_0': (bridge, True, 'asahikawa-bridge'),
     'ramen-banner_0_0': (ramen_banner, True, 'ramen-banner'),
+    'route12-sign_0_0': (route_sign, True, 'route12-sign'),
     'road-plain_0_0': (road_plain, False, 'road-plain'),
 }
 
@@ -585,6 +620,78 @@ def snow_fringe(cfg, src_fam, dst_fam):
     print(f'{dst_fam}: {len(DIRT_ROLES)} roles, {redrawn} redrawn')
 
 
+JOIN_ROAD = ('road-edge-top_0_0', 'road-div-horizontal_0_0', 'road-edge-bottom_0_0')
+JOIN_PATH = ('edge-n', 'center', 'edge-s')            # the path, three rows wide, underneath
+JOIN_COLS = 4                                         # the cells the asphalt takes to run out
+
+
+def _noise(x, y, seed):
+    h = (x * 374761393 + y * 668265263 + seed * 1442695041) & 0xffffffff
+    h = ((h ^ (h >> 13)) * 1274126177) & 0xffffffff
+    return ((h ^ (h >> 16)) & 0xffff) / 0xffff
+
+
+def _depth(gx, gy):
+    """How far inside the asphalt (gx, gy) of the join is, in px (negative: that far out on the
+    path). The road is the top layer and it runs out as a tongue: full width at the west, its
+    two sides worn in toward the lane line."""
+    width, mid = JOIN_COLS * 64, 96
+    side = 0 if gy < mid else 1
+    reach = 104 * (1 - (gx / (width - 66)) ** 1.25)       # the tip is a cell short of the end: room for the dust to thin out
+    k, f = gx // 24, (gx % 24) / 24                    # a slow wobble, eased between its knots
+    reach += ((_noise(k, side, 5) * (1 - f) + _noise(k + 1, side, 5) * f) - 0.5) * 18
+    return reach - abs(gy + 0.5 - mid)
+
+
+BAYER = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))   # ordered dither, 16 levels
+
+
+def _dust(d):
+    """(what lies under, how much of it is the worn tone, 0..1) at depth d: the asphalt takes on
+    dust over its last 13px, is all dust at its very edge, and the dust thins out over 40px of path."""
+    if d > 3:
+        return 'road', max(0.0, min(1.0, (16 - d) / 13))
+    return 'path', max(0.0, min(1.0, (d + 40) / 43)) ** 1.6
+
+
+def road_to_path(cfg):
+    """road-path-snow_<c>_<r>: the cells where Minami-Odori becomes Route 12's path, JOIN_COLS
+    columns by the road's three rows. The PATH is the bottom layer, its three ordinary rows
+    (snowy rim top and bottom), already as wide as the road; the ROAD is the top layer and
+    simply runs out over it: a tongue of asphalt whose sides wear in toward the lane line
+    (_depth). Its edge is not a line: the asphalt is dusted with more and more of the path's
+    own rim brown, the worn tone, in an ordered dither (_dust), and the dust then thins out
+    over the path, well past the tongue's tip. No colour is new: each pixel is the road tile's, the path tile's, or
+    that brown."""
+    redrawn = 0
+    centre = Image.open('assets/sprites/dirt-snow-autotile_center.png').convert('RGBA')
+    edge = Image.open('assets/sprites/dirt-snow-autotile_edge-n.png').convert('RGBA')
+    lum = lambda c: c[0] * 3 + c[1] * 6 + c[2]
+    body = max(centre.getcolors(4096), key=lambda nc: nc[0])[1]
+    inner = set(c for _, c in centre.getcolors(4096))
+    worn = max((nc for nc in edge.getcolors(4096) if nc[1][3] and nc[1] not in inner and nc[1][0] > nc[1][2]
+                and lum(nc[1]) < lum(body)), key=lambda nc: nc[0])[1]
+    for r, (road, role) in enumerate(zip(JOIN_ROAD, JOIN_PATH)):
+        rp = Image.open(f'assets/sprites/{road}.png').convert('RGBA').load()
+        pp = Image.open(f'assets/sprites/dirt-snow-autotile_{role}.png').convert('RGBA').load()
+        for c in range(JOIN_COLS):
+            im = Image.new('RGBA', (64, 64))
+            px = im.load()
+            for y in range(64):
+                for x in range(64):
+                    gx, gy = c * 64 + x, r * 64 + y
+                    d = _depth(gx // 2 * 2, gy // 2 * 2)
+                    under, much = _dust(d)
+                    here = pp[x, y] if under == 'path' else rp[x, y]
+                    rim = under == 'path' and pp[x, y] != body and pp[x, y] not in inner   # the path's snowy rim is never dusted
+                    px[x, y] = worn if BAYER[gy // 2 % 4][gx // 2 % 4] < much * 16 and not rim else here
+            key = f'road-path-snow_{c}_{r}'
+            redrawn += save(im, key)
+            cfg['spriteMetadata'][key] = dict(cfg['spriteMetadata'][road])
+            cfg.setdefault('tileNames', {})[key] = 'road-path-snow'
+    print(f'road-path-snow: {JOIN_COLS * 3} tiles, {redrawn} redrawn')
+
+
 def main():
     built = {}
     for key, (fn, double, _) in SPRITES.items():
@@ -607,6 +714,7 @@ def main():
         cfg.setdefault('tileNames', {})[key] = label
     for src_fam, dst_fam in SNOW_FAMILIES.items():
         snow_fringe(cfg, src_fam, dst_fam)
+    road_to_path(cfg)
     json.dump(cfg, open('config.json', 'w'), indent=2, sort_keys=True)
 
     if '--preview' in sys.argv:

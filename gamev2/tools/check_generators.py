@@ -69,7 +69,7 @@ import shopfronts
 # and keeps what it does not own (NPCs, signage, another generator's door).
 GENERATORS = [
     'generate_osaka',
-    'generate_sapporo', 'generate_asahikawa', 'generate_sendai',
+    'generate_sapporo', 'generate_route12', 'generate_asahikawa', 'generate_sendai',
     'generate_fukuoka',
     'generate_airports', 'generate_sanfranbourne',
     'generate_konbinis', 'generate_discount_stores', 'generate_stations',

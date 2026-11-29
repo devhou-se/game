@@ -25,13 +25,14 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         return sheetColours;
     };
 
-    test('the Clock Tower, the TV Tower, the bridge and the banner are in the house look, at the sizes and anchors the maps place them by (#355)', () => {
+    test('the Clock Tower, the TV Tower, the bridge, the banner and the route marker are in the house look, at the sizes and anchors the maps place them by (#355)', () => {
         const known = sheets(), md = meta();
         const drawn = {
             'sapporo-clock-tower_0_0': { size: [320, 512], colours: [17, 24] },
             'sapporo-tv-tower_0_0': { size: [384, 832], colours: [17, 24] },
             'asahikawa-bridge_0_0': { size: [128, 320], colours: [8, 16], depthBias: -200 },
             'ramen-banner_0_0': { size: [64, 128], colours: [8, 16] },
+            'route12-sign_0_0': { size: [64, 128], colours: [8, 16] },          // Route 12's marker
         };
         for (const [key, want] of Object.entries(drawn)) {
             const { width: w, height: h, data } = decode(key);

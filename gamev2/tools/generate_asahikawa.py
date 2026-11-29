@@ -2,11 +2,10 @@
 """generate_asahikawa.py — "Asahikawa", the river town east of Sapporo (issue #43),
 rebuilt from its own art (issue #219, stage B).
 
-A small generated town (the roomgen recipe), reached on foot from Sapporo,
-its neighbour in the stitched HokkaidoCity (issue #444, tools/hokkaido.py):
-Sapporo's Minami-Odori runs on over the seam on rows 28-30 as the street south
-of the river, the ramen alley runs on over it on rows 14-15 into Sapporo's
-Clock Tower block, and the rail corridor runs on across it. The day-trip train that used to be
+A small generated town (the roomgen recipe), reached on foot from Sapporo
+along Route 12, its neighbour in the stitched HokkaidoCity (issue #444,
+tools/hokkaido.py): the trodden path south of the river runs west over the seam
+on rows 28-29 and is the route's path, and the rail corridor runs on across it. The day-trip train that used to be
 the way in, through an AsahikawaStation interior, is retired (issue #446). Snowier and
 quieter than Sapporo: a small cold river city of timber and glass, a ramen
 town, with a zoo.
@@ -17,15 +16,12 @@ town, with a zoo.
           a bakery and a woodcraft shop in one row with the station, ice
           sculptures, benches and the street's own lamps
   west    RAMEN ALLEY on wet asphalt, through its lantern gate off Heiwa-dori
-          (or round its open east end), and open at its west end too: it runs
-          on over the seam into Sapporo's Clock Tower block. A shoyu counter, a narrow shop and a
+          (or round its open east end): a shoyu counter, a narrow shop and a
           miso shop, feet on row 13, a closed yard of snow trees behind them
   middle  the frozen river, bank to bank, and ASAHIBASHI, the green steel
           arch that is the only way over: a flat deck you walk on, a rib each
           side, a brace overhead; a fishing tent and holes cut in the ice
-  south   the street in from Sapporo past three Hokkaido houses behind a snow
-          fence to the foot of the path up to the bridge, the trodden path on
-          from there to the ASAHIYAMA ZOO
+  south   three Hokkaido houses behind a snow fence, and the ASAHIYAMA ZOO
           GATE with its ticket booth, fence, penguins and seal; the wood
           behind the gate is closed (the gate's porch is one cell deep)
 
@@ -62,14 +58,14 @@ b.fill('snow-autotile')
 
 # ---- rail corridor across the north (ambient trains run along the track) ------
 b.autotile('gravel-snow-autotile', rect(0, 3, W - 1, 5))   # gravel with a snow bank, not a grass fringe
-for y, role in zip(hk.RAIL, ('edge-n', 'center', 'edge-s')):   # the west end runs on from Sapporo (tools/hokkaido.py)
+for y, role in zip(hk.RAIL, ('edge-n', 'center', 'edge-s')):   # the west end runs on from Route 12 (tools/hokkaido.py)
     b.put('Floor', 0, y, 'gravel-snow-autotile_' + role)
 for x in range(W):
     b.put('Over Floor', x, 4, 'train-track_0_0')
 for x in range(0, W - 1):
-    b.fence(x, 2, x)                                  # north fence line, on from Sapporo's
-# the south fence runs on from Sapporo's wherever no building's top row stands on
-# row 6 (the 7-Eleven, the sake shop, the bakery and the station all start on row 5 or 6)
+    b.fence(x, 2, x)                                  # north fence line, on from Route 12's
+# the south fence runs wherever no building's top row stands on row 6 (the
+# 7-Eleven, the sake shop, the bakery and the station all start on row 5 or 6)
 for x in list(range(0, 12)) + list(range(15, 18)) + list(range(24, 28)) + list(range(38, W - 1)):
     b.fence(x, 6, x)
 for y in (3, 4, 5):                                   # snowy caps at the corridor's east end
@@ -81,9 +77,8 @@ for y in (3, 4, 5):                                   # snowy caps at the corrid
 #      where the snow is, never between them ---------------------------------------
 BRIDGE = (20, 16)
 PAVING = set(rect(11, 10, 38, 12)) | set(rect(19, 13, 22, 15))
-ALLEY = set(rect(0, hk.A_LANE[0], 18, hk.A_LANE[-1])) | {(12, 13)}   # (12,13): the cell under the gate
-# the alley runs on over the seam (tools/hokkaido.py): the cells past the edge give column 0 straight edges
-STREET = PAVING | ALLEY | {(-1, y) for y in hk.A_LANE}
+ALLEY = set(rect(2, 14, 18, 15)) | {(12, 13)}          # (12,13): the cell under the gate
+STREET = PAVING | ALLEY
 
 
 def street(fam, cells):
@@ -99,17 +94,11 @@ def street(fam, cells):
 
 street('heiwa-paving-autotile', PAVING)
 street('ramen-alley-autotile', ALLEY)
-# the street south of the river: Minami-Odori come over the seam from Sapporo
-# (tools/hokkaido.py), past the houses to the foot of the path up to the bridge,
-# where it ends; the trodden path (dirt-snow: the dirt path with a snow bank)
-# carries on east to the zoo
-ROAD_END = 22
-for x in range(ROAD_END + 1):
-    for y, piece in zip(hk.A_ROAD, ('edge-top', 'div-horizontal', 'edge-bottom')):
-        b.put('Floor', x, y, f'road-{piece}_0_0')
-for y, piece in zip(hk.A_ROAD, ('corner-ne', 'edge-right', 'corner-se')):
-    b.put('Floor', ROAD_END, y, f'road-{piece}_0_0')
-b.autotile('dirt-snow-autotile', rect(ROAD_END + 1, 28, 37, 29) + rect(20, 21, 21, 27))
+# the trodden path south of the river (dirt-snow: the dirt path with a snow bank),
+# west through the hedge and over the seam, where it is Route 12's path to Sapporo (tools/hokkaido.py)
+b.autotile('dirt-snow-autotile', rect(0, hk.PATH[0], 37, hk.PATH[1]) + rect(20, 21, 21, 27))
+b.put('Floor', 0, hk.PATH[0], 'dirt-snow-autotile_edge-n')
+b.put('Floor', 0, hk.PATH[1], 'dirt-snow-autotile_edge-s')
 
 # ---- Asahikawa Station: its glass hall, doors shut (the train is retired, #446) --
 STATION = (28, 5)
@@ -199,30 +188,23 @@ for x in (27, 30, 33, 37):                            # the wood
 b.stamp('zoo-seal-statue', 25, 26)
 b.stamp('penguin-walk-a', 35, 26); b.stamp('penguin-walk-b', 37, 26)
 
-# ---- borders: a snowy hedge east, and on the west, where Sapporo is, a ploughed
-#      bank on the edge column with open snow inside it, open for the street and
-#      marked by a hedge on its north kerb, open for the ramen alley with a heap
-#      either side of its mouth (the river itself closes rows 17-19);
-#      a heap shuts the gap between the bank and the shoyu counter, so the yard
-#      behind the ramen shops stays closed; a fence along the south -------------
+# ---- borders: snowy hedges west / east (the river itself closes rows 17-19),
+#      the west one open for the path onto Route 12, a fence along the south -----
 for y in list(range(7, 17, 2)) + list(range(20, 30, 2)):
+    if y != hk.PATH[0]:                               # the west edge is the wood's last trees, not a hedge:
+        b.stamp('tree-snow', 0, y - 1)                # Route 12's wood runs on into the town (trunk on row y + 1)
+        for x in (0, 1):
+            b.stamp('shrub-small-snow', x, y)
     b.stamp('shrub-large-snow', W - 2, y)
-b.stamp('shrub-large-snow', 0, hk.A_ROAD[0] - 2)
-for y in list(range(7, 17)) + list(range(20, hk.A_ROAD[0] - 2)):
-    if y in (hk.A_LANE[0] - 1, hk.A_LANE[-1] + 1):
-        b.stamp('snowbank-pile', 0, y)
-    elif y not in hk.A_LANE:
-        b.stamp('snowbank-v', 0, y)
-b.stamp('snowbank-pile', 1, 13)
-for x in (W - 2, W - 1):
+for x in (0, 1, W - 2, W - 1):
     b.stamp('shrub-small-snow', x, 30)
-b.stamp('shrub-small-snow', W - 1, 6)                 # (the west end of the south fence runs on over the seam)
 for x in (0, W - 1):
     b.stamp('shrub-small-snow', x, 31)
+b.stamp('shrub-small-snow', W - 1, 6)                 # the east end of the line's south fence; its west end runs on
 for i, x in enumerate(range(1, W - 1)):
     b.fence(x, 31, i)
 
-# the way out is on foot, the seam into Sapporo by the street or the alley (tools/hokkaido.py: stitched you just walk; its hidden
+# the way out is on foot, the seam onto Route 12 (tools/hokkaido.py: stitched you just walk; its hidden
 # transporters are for ?stitch=0).
 # NPCs are placed here by the blog pipeline (tools/blog_to_npc.py) - keep them.
 prev = cfg['rooms'].get('Asahikawa', {})
@@ -240,8 +222,8 @@ konbini_entry = rg.kept_door(prev, konbini_door, 'Konbini')
 if not konbini_entry:
     b.solid(*konbini_door)
 b.finish()      # picket fences + solid tracks: the room is complete without a post-pass
-for y in (2, 6):                       # the rail's fences run on over the seam: no end post
-    b.put('Collidables', 0, y, rg.PICKET_MID, replace=True)
+for y in (2, 6):
+    b.put('Collidables', 0, y, rg.PICKET_MID, replace=True)   # the line's fences run on over the seam: no end post
 cfg['rooms']['Asahikawa'] = b.room('Asahikawa', npcs=prev.get('npcs', []), transporters=rg.kept_order(prev,
     ([konbini_entry] if konbini_entry else []) + hk.seams('Asahikawa')))
 

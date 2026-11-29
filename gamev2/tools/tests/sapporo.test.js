@@ -67,7 +67,7 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
     test('Sapporo: the north has its own buildings, the towers and the street grid stay where they were (#219)', () => {
         assert.deepStrictEqual(at('sapporo-akarenga_0_0'), [[2, 11]]);
         assert.deepStrictEqual(at('sapporo-office-glass_0_0'), [[10, 11]]);
-        assert.deepStrictEqual(at('sapporo-office-brick_0_0'), [[49, 7]]);   // two rows north, fronting the lane (#513)
+        assert.deepStrictEqual(at('sapporo-office-brick_0_0'), [[49, 9]]);
         assert.deepStrictEqual(at('sapporo-clock-tower_0_0'), [[37, 11]], 'the Clock Tower has not moved');
         assert.deepStrictEqual(at('sapporo-tv-tower_0_0'), [[47, 17]], 'the TV Tower has not moved');
         assert.deepStrictEqual(at('seven-eleven_0_0'), [[38, 34]], 'the konbini moved to the arcade with stage 3');
@@ -84,9 +84,9 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
         // the way in to the other interiors of the north is untouched
         assert.strictEqual(doorAt(18, 18).targetRoom, 'DonTakoteSapporo_18_18');
         // every door of the town is one of: the station's pair, the konbini, the store, a lobby, a shop - no house is
-        // left - and the five hidden seam cells into Asahikawa (#444, #494, #513, tools/hokkaido.py)
+        // left - and the three hidden seam cells onto Route 12 (#444, tools/hokkaido.py)
         const kinds = room.transporters.map((t) => t.targetRoom.replace(/(_\d+_\d+|\d+)$/, '')).sort();
-        assert.deepStrictEqual([...new Set(kinds)], ['Asahikawa', 'ChikagaiSapporo', 'DonTakoteSapporo', 'KonbiniSapporo', 'LobbySapporo', 'SapporoStation', 'ShopSapporo']);
+        assert.deepStrictEqual([...new Set(kinds)], ['ChikagaiSapporo', 'DonTakoteSapporo', 'KonbiniSapporo', 'LobbySapporo', 'Route', 'SapporoStation', 'ShopSapporo']);
     });
 
     test('Sapporo: the two northern districts stand on ground of their own (#219)', () => {
@@ -95,8 +95,8 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
         for (const [x, y] of [[23, 11], [29, 18], [26, 14], [28, 11], [29, 11], [36, 9], [5, 17], [12, 18]]) {
             assert.strictEqual(fam(x, y), 'brown-brick-autotile', `${x},${y}`);      // stone slabs: the red brick is Tanukikoji's alone (stage 3)
         }
-        // Clock Tower block: from the avenue to the east hedge, and the lane east out of it into Asahikawa
-        for (const [x, y] of [[34, 12], [39, 18], [43, 15], [47, 14], [53, 18], [51, 16], [51, 14], [54, 14], [55, 15]]) {   // ...and its lane over the seam (#513)
+        // Clock Tower block: from the avenue to the east tree line
+        for (const [x, y] of [[34, 12], [39, 18], [43, 15], [47, 14], [53, 18], [51, 16]]) {
             assert.strictEqual(fam(x, y), 'flat-grey-brick-autotile', `${x},${y}`);
         }
         // neither is the paving of anywhere else in town, and the two differ
@@ -109,10 +109,10 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
 
     test('Sapporo: the office blocks have lobbies, and nobody can walk behind a building of the north (#219)', () => {
         const lobby = (k) => cfg.rooms[k].lobby;
-        assert.deepStrictEqual(Object.keys(cfg.rooms).filter((k) => /^LobbySapporo/.test(k)).sort(), ['LobbySapporo_12_16', 'LobbySapporo_35_46', 'LobbySapporo_51_13']);    // 3: Susukino's (stage 4)
-        assert.deepStrictEqual(lobby('LobbySapporo_51_13'), { host: 'Sapporo', door: [51, 13], doors: [[51, 13]] });   // the brick block, onto the lane (#513)
+        assert.deepStrictEqual(Object.keys(cfg.rooms).filter((k) => /^LobbySapporo/.test(k)).sort(), ['LobbySapporo_12_16', 'LobbySapporo_35_46', 'LobbySapporo_51_15']);    // 3: Susukino's (stage 4)
+        assert.deepStrictEqual(lobby('LobbySapporo_51_15'), { host: 'Sapporo', door: [51, 15], doors: [[51, 15]] });   // the brick block
         assert.deepStrictEqual(lobby('LobbySapporo_12_16'), { host: 'Sapporo', door: [12, 16], doors: [[12, 16]] });   // the glass block
-        for (const k of ['LobbySapporo_51_13', 'LobbySapporo_12_16']) {
+        for (const k of ['LobbySapporo_51_15', 'LobbySapporo_12_16']) {
             const [dx, dy] = lobby(k).door, t = doorAt(dx, dy);
             assert.ok(t && t.targetRoom === k && t.hidden && !solid(dx, dy), `${k}: its door is open`);
             assert.ok(reach.has(`${dx},${dy + 1}`), `${k}: the cell in front of its door can be walked to`);
@@ -134,7 +134,7 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
             for (let y = 1; y < h; y++) for (let x = 0; x < w; x++) assert.ok(p.cells.has(`${x},${y}`), `${key} ${x},${y}`);
         }
         // in the town: no reachable cell inside the box of a northern building, bar its open door
-        const boxes = [[24, 4, 10, 7], [2, 11, 7, 6], [10, 11, 5, 6], [49, 7, 4, 7]];
+        const boxes = [[24, 4, 10, 7], [2, 11, 7, 6], [10, 11, 5, 6], [49, 9, 4, 7]];
         for (const [x0, y0, w, h] of boxes) {
             for (let y = y0 + (w === 4 || w === 5 ? 1 : 0); y < y0 + h; y++) {
                 for (let x = x0; x < x0 + w; x++) {
@@ -444,8 +444,7 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
         assert.ok(kd && kd.targetRoom === 'KonbiniSapporo_39_37' && !solid(39, 37) && fam(39, 38) === 'arcade-brick-autotile');
         for (const t of k.transporters) assert.deepStrictEqual([t.targetRoom, t.targetX, t.targetY], ['Sapporo', 39, 38]);
         assert.ok(k.transporters.some((t) => t.gridX === kd.targetX && t.gridY === kd.targetY + 1), 'you arrive just inside its mat');
-        // nothing is left of the old door by the Clock Tower: the tree moved off the lane stands its trunk there (#513)
-        assert.ok(!doorAt(45, 18) && name(layer('Collidables')['45,18']) === 'tree-3-base-shadow-snow_0_0', 'nothing is left of the old door by the Clock Tower');
+        assert.ok(!doorAt(45, 18) && !solid(45, 18), 'nothing is left of the old door by the Clock Tower');
         assert.strictEqual(room.transporters.filter((t) => /^Konbini/.test(t.targetRoom)).length, 1);
     });
 
@@ -509,15 +508,14 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
         assert.deepStrictEqual(map.rooms.Sapporo.cells, [56, 51]);
         const tmj = JSON.parse(fs.readFileSync(path.join(GV2, 'tiled', 'sapporo.tmj'), 'utf8'));
         assert.deepStrictEqual([tmj.width, tmj.height], [56, 51]);
-        // closed all round but for the way east into Asahikawa (#444): nobody reaches the outermost rows or columns
-        // except (54..55, 28..33), Minami-Odori's end turning north onto the street over the seam (#494), and the
-        // open snow inside the seam's bank, (54, 7..16) and (54, 23..25), and the lane on into Asahikawa's ramen
-        // alley, (55, 14..15) (#513); the rails run out
+        // closed all round but for the way east onto Route 12 (#444): nobody reaches the outermost rows or columns
+        // except (54..55, 31..33), Minami-Odori running out of town; the east edge is a line of the wood's trees,
+        // the west a hedge; the rails run out
         // through the hedge (those four cells are shut), and the south kerb is one line of fence, poles, the
         // bench and the stop sign
         for (let x = 0; x < W; x++) assert.ok(solid(x, 50) && !reach.has(`${x},50`), `${x},50`);
         for (let y = 0; y < H; y++) for (const x of [0, 1, 54, 55]) {
-            assert.strictEqual(reach.has(`${x},${y}`), x >= 54 && y >= 28 && y <= 33 || x === 55 && (y === 14 || y === 15) || x === 54 && (y >= 7 && y <= 16 || y >= 23 && y <= 25), `${x},${y}`);
+            assert.strictEqual(reach.has(`${x},${y}`), x >= 54 && y >= 31 && y <= 33, `${x},${y}`);
         }
         for (const x of [0, 1, 54, 55]) assert.ok(solid(x, 48) && /^tram-rail-h/.test(floor(x, 48)), `${x},48`);
         // every cell has a floor
@@ -647,9 +645,9 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
         const energy = fs.readFileSync(path.join(GV2, 'src', 'Energy.js'), 'utf8');
         assert.ok(energy.includes("return kind === 'vending' && room ? 'vending:' + room : null;"));
         // the only doors of the town: the station's pair, the konbini, the store, three lobbies, four shops, the
-        // underground arcade's four stairs, two cells each, and the five hidden seam cells into Asahikawa (#444, #494, #513)
-        assert.strictEqual(room.transporters.filter((t) => t.targetRoom !== 'ChikagaiSapporo').length, 16);
-        assert.strictEqual(room.transporters.length, 24);
+        // underground arcade's four stairs, two cells each, and the three hidden seam cells onto Route 12 (#444)
+        assert.strictEqual(room.transporters.filter((t) => t.targetRoom !== 'ChikagaiSapporo').length, 14);
+        assert.strictEqual(room.transporters.length, 22);
     });
 
     test('Susukino: the streetcar is declared on its rails, with a stop outside the ramen alley (#219)', () => {

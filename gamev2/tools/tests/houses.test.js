@@ -313,10 +313,10 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
             const after = JSON.parse(read()), town = after.rooms.Asahikawa;
             assert.ok(!('HouseAsahikawa_10_26' in after.rooms), 'the skipped house kept its room');
             assert.ok(`${dx},${dy}` in tiles(town, 'Colliders'), 'the skipped house is not sealed');
-            // (the station's, the 7-Eleven's, the shops' doors and the five seam cells into Sapporo, #444, #494, #513, are other
+            // (the station's, the 7-Eleven's, the shops' doors and the two seam cells onto Route 12, #444, are other
             // generators': this one leaves them where they are)
             assert.deepStrictEqual(town.transporters.map((t) => t.targetRoom), ['KonbiniAsahikawa_13_9',
-                'HouseAsahikawa_5_26', 'HouseAsahikawa_15_26', 'ShopAsahikawa_19_9', 'ShopAsahikawa_22_9', 'ShopAsahikawa_27_9', 'ShopAsahikawa_5_13', 'Sapporo', 'Sapporo', 'Sapporo', 'Sapporo', 'Sapporo', 'ShopAsahikawa_17_9']);
+                'HouseAsahikawa_5_26', 'HouseAsahikawa_15_26', 'ShopAsahikawa_19_9', 'ShopAsahikawa_22_9', 'ShopAsahikawa_27_9', 'ShopAsahikawa_5_13', 'ShopAsahikawa_17_9', 'Route12', 'Route12']);
             // the other two keep their numbers and their rooms, and nobody was moved to make way
             assert.deepStrictEqual(after.rooms.HouseAsahikawa_5_26, orig.rooms.HouseAsahikawa_5_26);
             assert.deepStrictEqual(after.rooms.HouseAsahikawa_15_26, orig.rooms.HouseAsahikawa_15_26);
@@ -329,7 +329,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
             assert.deepStrictEqual(again.rooms.HouseAsahikawa_10_26, orig.rooms.HouseAsahikawa_10_26);
             assert.deepStrictEqual(new Set(again.rooms.Asahikawa.transporters.map((t) => t.targetRoom)),
                 new Set(['KonbiniAsahikawa_13_9', 'HouseAsahikawa_5_26', 'HouseAsahikawa_10_26', 'HouseAsahikawa_15_26',
-                    'ShopAsahikawa_17_9', 'ShopAsahikawa_19_9', 'ShopAsahikawa_22_9', 'ShopAsahikawa_27_9', 'ShopAsahikawa_5_13', 'Sapporo']));
+                    'ShopAsahikawa_17_9', 'ShopAsahikawa_19_9', 'ShopAsahikawa_22_9', 'ShopAsahikawa_27_9', 'ShopAsahikawa_5_13', 'Route12']));
             assert.ok(!(`${dx},${dy}` in tiles(again.rooms.Asahikawa, 'Colliders')), 'the door did not open again');
         });
     });
@@ -455,8 +455,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
                 assert.deepStrictEqual(at(cx, y + h - 1), [], key);
             }
         }
-        // and that is every door in the town, with the five hidden seam cells into Sapporo (#444, #494, #513)
-        assert.strictEqual(town.transporters.filter((t) => t.targetRoom !== 'Sapporo').length, 9);
-        assert.strictEqual(town.transporters.length, 14);
+        // and that is every door in the town, with the two hidden seam cells onto Route 12 (#444)
+        assert.strictEqual(town.transporters.filter((t) => t.targetRoom !== 'Route12').length, 9);
+        assert.strictEqual(town.transporters.length, 11);
     });
 };

@@ -308,6 +308,9 @@ PREFABS = {
     # A ramen shop's nobori: the pole's foot collides, the cloth is overhead.
     'ramen-banner':        dict(w=1, h=2, sprites=[('Collidables', 0, 0, 'ramen-banner_0_0')],
                                 colliders=[(0, 1)], doors=[]),
+    # Route 12's marker (generate_hokkaido.py): the post's foot collides, the shield is overhead.
+    'route12-sign':        dict(w=1, h=2, sprites=[('Collidables', 0, 0, 'route12-sign_0_0')],
+                                colliders=[(0, 1)], doors=[]),
     # ---- Asahikawa's own pieces (issue #219, stage B; art drawn by
     # tools/generate_asahikawa_art.py). The station front: the glass hall (rows
     # 2-4) collides, the train hall's tier behind it is roof; its doors are a pair.

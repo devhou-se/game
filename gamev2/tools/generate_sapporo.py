@@ -4,11 +4,9 @@
 A generated room (roomgen + prefabs, the generate_osaka.py recipe). Reachable
 by train: the doors under the station's star clock on the north side lead
 into the SapporoStation interior (built by generate_stations.py); and on foot
-from Asahikawa, its neighbour in the stitched HokkaidoCity (issue #444,
-tools/hokkaido.py): Minami-Odori turns north at its east end and runs on over
-the seam on rows 28-30 as Asahikawa's street; Asahikawa's ramen alley runs on
-over it on rows 14-15 as a lane into the Clock Tower block's square; and the
-rail corridor runs on across it. The rest of the seam is a ploughed snowbank. Unlike the other towns it
+along Route 12, its neighbour in the stitched HokkaidoCity (issue #444,
+tools/hokkaido.py): Minami-Odori ends at the east edge (rows 31-33), where the
+route's path to Asahikawa starts, and the rail corridor runs on across the seam. Unlike the other towns it
 is laid out on a street GRID, the way Sapporo is.
 
 It was rebuilt district by district (issue #219, four stages) into five
@@ -21,10 +19,8 @@ districts with ground and buildings of their own:
           on the same slabs, the red-brick government hall (Akarenga, sealed:
           a landmark) and the glass KITA office block, then the discount store.
   CLOCK TOWER BLOCK       dark setts (flat-grey-brick-autotile), east of the
-          avenue: the SAPPORO CLOCK TOWER where it always stood, and a lane
-          of the same setts (rows 14-15) running east out of the square over
-          the seam into Asahikawa's ramen alley, with the red-brick office
-          block on its north side, fronting it.
+          avenue: the SAPPORO CLOCK TOWER where it always stood and the
+          red-brick office block in the north-east corner.
   ODORI PARK              the snow festival on a packed-snow path (stage 2).
   TANUKIKOJI              the covered shopping arcade south of Minami-Odori, on
           red basket-weave brick (arcade-brick-autotile, its alone): two
@@ -137,14 +133,14 @@ WEST, AVENUE, EAST = 14, 30, 44       # the three north-south streets (left colu
 
 # ---- rail corridor across the north (ambient trains run along the track) ------
 b.autotile('gravel-snow-autotile', rect(0, 3, W - 1, 5))   # gravel with a snow bank, not a grass fringe
-for y, role in zip(hk.RAIL, ('edge-n', 'center', 'edge-s')):   # the east end runs on into Asahikawa (tools/hokkaido.py)
+for y, role in zip(hk.RAIL, ('edge-n', 'center', 'edge-s')):   # the east end runs on into Route 12 (tools/hokkaido.py)
     b.put('Floor', W - 1, y, 'gravel-snow-autotile_' + role)
 for x in range(W):
     b.put('Over Floor', x, 4, 'train-track_0_0')
 for x in range(1, W):
-    b.fence(x, 2, x)                                  # north fence line, on into Asahikawa's
+    b.fence(x, 2, x)                                  # north fence line, on into Route 12's
 for x in list(range(1, 24)) + list(range(34, W)):
-    b.fence(x, 6, x)                                  # south fence, up to the station's wings and on into Asahikawa's
+    b.fence(x, 6, x)                                  # south fence, up to the station's wings, and on into Route 12's
 for y in (3, 4, 5):                                   # snowy caps at the corridor's west end
     b.stamp('shrub-small-snow', 0, y)
 for x in range(3, W - 3, 6):                          # drifts beyond the tracks
@@ -159,13 +155,8 @@ STATION = (24, 4)                             # the station front, 10x7: its fee
 # plaza down to Kita-Odori, and the forecourt of the row west of the plaza
 b.autotile(STATION_BRICK, set(rect(23, 7, 38, 10)) | set(rect(23, 11, 29, 18)))
 b.autotile(STATION_BRICK, rect(2, 17, 15, 18))
-# Clock Tower block: one square from the avenue to the east hedge, and the lane
-# out of it east over the seam, where it runs on as Asahikawa's ramen alley
-# (tools/hokkaido.py): straight edges on the seam line, no corners
-LANE = hk.S_LANE
-b.autotile(CLOCK_SETTS, rect(34, 12, 53, 18) + rect(54, LANE[0], W - 1, LANE[-1]))
-b.put('Floor', W - 1, LANE[0], CLOCK_SETTS + '_edge-n')
-b.put('Floor', W - 1, LANE[-1], CLOCK_SETTS + '_edge-s')
+# Clock Tower block: one square from the avenue to the east hedge
+b.autotile(CLOCK_SETTS, rect(34, 12, 53, 18))
 
 # ---- the station front, across the rail line: the track runs behind it and the
 #      doors under the star clock (a pair) open onto the plaza -> SapporoStation --
@@ -195,23 +186,8 @@ b.autotile(ODORI_PATH, set(rect(9, 26, 46, 27))                      # the path,
 b.autotile('grey-brick-autotile', rect(47, 23, 53, 30))          # the TV Tower's plaza
 
 hroad(KITA, 2, 53)
-hroad(MINAMI, 2, W - 3)
-# Minami-Odori's east end is a junction box two cells wide (tools/square_junctions.py's
-# way of laying one): the road comes in from the west on its own rows, turns north
-# beside the TV Tower's plaza and leaves east on the seam's rows (tools/hokkaido.py),
-# running on into Asahikawa as its street
-SEAM_ROAD = hk.S_ROAD[0]
-for y in range(SEAM_ROAD, MINAMI + 3):
-    if y == SEAM_ROAD:
-        pieces = ('corner-nw', 'edge-top')
-    elif y < MINAMI:
-        pieces = ('edge-left', 'plain')
-    elif y < MINAMI + 2:
-        pieces = ('plain', 'edge-right')
-    else:
-        pieces = ('edge-bottom', 'corner-se')
-    for x, piece in zip((W - 2, W - 1), pieces):
-        b.put('Floor', x, y, 'road-' + piece + '_0_0')
+assert tuple(range(MINAMI, MINAMI + 3)) == hk.ROAD
+hroad(MINAMI, 2, W - 1)                 # Minami-Odori runs on to the east edge, where Route 12's path starts
 # Susukino (issue #219, stage 4): the rows the room grew by. BACK is the strip
 # behind its buildings (closed), FEET the row they stand on, then the tram
 # street: asphalt, the rails, asphalt, and the kerb that closes the town
@@ -254,16 +230,15 @@ b.stamp('tree-snow', 26, 13)
 b.stamp('vending-white', 24, 11); b.stamp('vending-red', 25, 11)
 b.stamp('lantern-red', 23, 17); b.stamp('lantern-red', 29, 17)
 
-# ---- east of the avenue, the Clock Tower block: the Clock Tower, and the
-#      red-brick office block (a lobby, as the glass one) on the north side of
-#      the lane, its door onto the lane's top row ------------------------------
+# ---- east of the avenue, the Clock Tower block: the Clock Tower, the konbini and
+#      the red-brick office block (a lobby, as the glass one) --------------------
 CLOCK = (37, 11)
 b.stamp('sapporo-clock-tower', *CLOCK)
 b.stamp('lantern-red', 36, 17); b.stamp('lantern-red', 42, 17)
 b.stamp('shrub-small-snow', 34, 12); b.stamp('shrub-small-snow', 43, 12)
 b.stamp('tree-snow', 34, 13)
-b.stamp('tree-snow', 45, LANE[-1] + 1)                # crown off the lane's rows (the konbini stood near here until stage 3)
-b.stamp('sapporo-office-brick', 49, LANE[0] - 7)      # rows 7-13, door (51,13): you stand on the lane
+b.stamp('tree-snow', 45, 15)                          # where the konbini stood until it moved to the arcade (stage 3)
+b.stamp('sapporo-office-brick', 49, 9)
 b.stamp('tree-snow', 45, 9); b.stamp('tree-snow', 40, 7)
 b.stamp('shrub-small-snow', 48, 13)
 
@@ -436,32 +411,27 @@ for trees, banks, heaps, pole in (((3, 9), (2, 3, 4, 8, 9, 10), (5, 11), 12),
     bank(row=FEET, cells=banks, heaps=[(x, FEET) for x in heaps])
     b.stamp('susukino-neon-lanterns', pole, FEET - 1)
 
-# ---- borders: snowy hedges west, and east south of the street, broken by the
-#      tram track (the rails run out of town through the hedge: those cells are
-#      closed); a fence along the south kerb, and along row 42 beside the arcade
-#      (continuous with its south row - a gap would let the player slip round behind).
-#      North of the street the east edge faces Asahikawa: a ploughed bank on the edge
-#      column with open snow inside it, a hedge kept only where the frozen river and
-#      Kita-Odori end against the seam and on the street's north kerb, which marks
-#      the way into Asahikawa (the street, rows 28-30 at the edge). The bank is open
-#      for the lane (rows 14-15), a shovelled heap either side of its mouth -------
-STREET_MOUTH = SEAM_ROAD - 2                           # the bush on the street's north kerb
+# ---- borders: snowy hedges west / east, broken by the tram track (the rails
+#      run out of town through the hedge: those cells are closed) and on the east
+#      by the way onto Route 12, rows 31-33 (Minami-Odori's end); a fence
+#      along the south kerb, and along row 42 beside the arcade (continuous with
+#      its south row - a gap would let the player slip round behind) ------------
+SEAM_GAP = (31, 33)                                    # the east hedge's shrubs that would close the way east
 for y in list(range(7, 41, 2)) + [BACK, BACK + 2]:
     b.stamp('shrub-large-snow', 0, y)
-    if y in (17, 19, 21) or y > MINAMI + 2:
-        b.stamp('shrub-large-snow', W - 2, y)
-b.stamp('shrub-large-snow', W - 2, STREET_MOUTH)
-bank(col=W - 1, cells=[y for y in range(7, 17) if not LANE[0] - 1 <= y <= LANE[-1] + 1] + list(range(23, STREET_MOUTH)),
-     heaps=[(W - 1, LANE[0] - 1), (W - 1, LANE[-1] + 1)])
-for x in (W - 2, W - 1):                               # the hedge closed again south of the street
-    b.stamp('shrub-small-snow', x, MINAMI + 3)
+    if y not in SEAM_GAP:                               # the east edge is the wood's first trees, not a hedge:
+        b.stamp('tree-snow', W - 2, y - 1)              # the town runs out into Route 12's wood (trunk on row y + 1)
+        for x in (W - 2, W - 1):
+            b.stamp('shrub-small-snow', x, y)
+for x in (W - 2, W - 1):                               # ...and the hedge closed again either side of it
+    b.stamp('shrub-small-snow', x, SEAM_GAP[-1] + 1)
 for x in (0, 1, W - 2, W - 1):
     b.stamp('shrub-small-snow', x, 41)
     b.stamp('shrub-small-snow', x, TRAM_STREET); b.stamp('shrub-small-snow', x, RAIL + 1)
     b.solid(x, RAIL)
-b.stamp('shrub-small-snow', 0, 6)                     # (the east end of the rail's south fence runs on over the seam)
 for x in (0, W - 1):
     b.stamp('shrub-small-snow', x, 42); b.stamp('shrub-small-snow', x, KERB)
+b.stamp('shrub-small-snow', 0, 6)                      # the west end of the line's south fence; its east end runs on
 for i, x in enumerate(range(1, W - 1)):
     if x <= 13 or x >= 47:                            # the corners' fence; the arcade's south row and the streets are between
         b.fence(x, 42, i)
@@ -469,8 +439,8 @@ for i, x in enumerate(range(1, W - 1)):
         b.fence(x, KERB, i)
 
 # the ways out are the station's doors into SapporoStation and, on foot, the
-# seam into Asahikawa by the street or the lane (tools/hokkaido.py: stitched you
-# just walk; its hidden transporters are for ?stitch=0). The konbini, the discount store and the
+# seam onto Route 12 (tools/hokkaido.py: stitched you just walk; its hidden
+# transporters are for ?stitch=0). The konbini, the discount store and the
 # underground arcade lead to their own interiors and back.
 # NPCs are placed here by the blog pipeline (tools/blog_to_npc.py) - keep them.
 prev = cfg['rooms'].get('Sapporo', {})
@@ -509,8 +479,8 @@ konbini_entry = rg.kept_door(prev, konbini_door, 'Konbini')
 if not konbini_entry:
     b.solid(*konbini_door)
 b.finish()      # picket fences + solid tracks: the room is complete without a post-pass
-for y in (2, 6):                       # the rail's fences run on over the seam: no end post
-    b.put('Collidables', W - 1, y, rg.PICKET_MID, replace=True)
+for y in (2, 6):
+    b.put('Collidables', W - 1, y, rg.PICKET_MID, replace=True)   # the line's fences run on over the seam: no end post
 # (listed in the order they already are: generate_konbinis.py appends its door)
 room = b.room('Sapporo', npcs=prev.get('npcs', []), transporters=rg.kept_order(prev, [
     # into the station at its entry cell (generate_stations.py: a large station's is not 11,11)
