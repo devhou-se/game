@@ -73,6 +73,19 @@ a colour of this file's sprites in SWAP, not in the constant.
     shateki-in-counter_0_0      6x1  the counter (the till): rifles, corks, a price card, the cash tin
     shateki-in-crate_0_0        1x1  a crate of spare prizes
 
+  the okonomiyaki house of Osaka (issue #472; tools/generate_houses.py OKONOMIYAKI), in the house look in
+  sheet colours that SWAP leaves alone; the sign's お好み焼 is PixelMplus12
+    okonomiyaki-in-wall_0_0            1x1  a timber beam, charred boards, a copper skirting (tiles sideways)
+    okonomiyaki-in-sign_0_0            2x1  お好み焼 on the front's green board in a timber frame
+    okonomiyaki-in-hood_0_0            3x1  the copper hood over the range, a steel duct up the middle
+    okonomiyaki-in-menu_0_0            2x1  seven menu plaques on a rail, the fourth red
+    okonomiyaki-in-range_0_0           3x1  the back range: a stockpot, shredded cabbage, batter, eggs
+    okonomiyaki-in-dresser_0_0         2x1  a dresser: plates and bowls, sauce tins and beer bottles
+    okonomiyaki-in-counter-sauce_0_0   2x1  the counter: a sauce pot, mayonnaise, shakers, a menu card
+    okonomiyaki-in-counter-teppan_0_0  3x1  the counter's iron teppan: one okonomiyaki done, one cooking
+    okonomiyaki-in-counter-till_0_0    2x1  the counter: chopsticks, small plates, the till
+    (the three counter pieces are one drawing, okonomi_counter, so they join with no outline between them)
+
 Deterministic and idempotent (no source image): rewrites the PNGs in
   the karaoke bar (issue #372): house_look.py's helpers and ink outline, sheet
   colours as drawn (nothing of it goes through SWAP)
@@ -1947,6 +1960,273 @@ def shateki_crate():
     return im
 
 
+# ---- the okonomiyaki house of Osaka (issue #472) ----------------------------------------
+# The #371 section's helpers and TIMBER, sheet colours only, rectangles and single pixels, the sign's
+# お好み焼 in PixelMplus12; the ink outline (hl.INK) on every piece but the wall tile.
+def okonomi_wall():
+    """1x1, the back wall: a timber beam, charred upright boards, a copper skirting. Tiles sideways."""
+    im = hl.canvas(32, 32)
+    W = TIMBER
+    f(im, (0, 0, 31, 0), W[3])                  # the beam
+    f(im, (0, 1, 31, 2), W[2])
+    f(im, (0, 3, 31, 3), W[0])
+    for x in range(0, 32, 4):                   # the boards, 4px wide, each lit on its left
+        f(im, (x, 4, x, 27), ST[1])
+        f(im, (x + 1, 4, x + 2, 27), ST[0])
+        f(im, (x + 3, 4, x + 3, 27), NT[1])
+    f(im, (0, 4, 31, 4), NT[1])                 # in the beam's shadow
+    for x, y in ((1, 9), (6, 15), (10, 21), (13, 7), (17, 18), (22, 11), (25, 24), (29, 14)):
+        dot(im, x, y, ST[1])                    # the char's grain
+    f(im, (0, 28, 31, 28), OR[2])               # the copper skirting
+    f(im, (0, 29, 31, 30), OR[1])
+    f(im, (0, 31, 31, 31), OR[0])
+    for x in range(3, 32, 8):
+        dot(im, x, 29, OR[3])
+    return im
+
+
+def okonomi_sign():
+    """2x1: the front's green board in a timber frame, お好み焼."""
+    im = hl.canvas(64, 32)
+    lit(im, 2, 4, 61, 27, TIMBER[2], TIMBER[4], TIMBER[0])      # the frame
+    hl.scanlines(im, (4, 6, 59, 25), GN[1], GN[2])              # the board
+    f(im, (4, 6, 59, 6), GN[0])                 # in the frame's shadow
+    f(im, (4, 25, 59, 25), GN[3])
+    hl.text(im, 9, 10, 'お好み焼', CR[3], GN[0])
+    hl.outline(im)
+    return im
+
+
+def okonomi_hood():
+    """3x1: the copper hood over the back range, widening downward, a steel duct up the middle."""
+    im = hl.canvas(96, 32)
+    lit(im, 42, 0, 53, 9, ST[3], ST[4], ST[2])  # the duct
+    f(im, (42, 4, 53, 4), ST[2])
+    for y in range(8, 27):                      # the canopy, a step out every few rows
+        x0 = 30 - (y - 8) * 26 // 18
+        f(im, (x0, y, 95 - x0, y), OR[2])
+        dot(im, x0, y, OR[3])
+        dot(im, 95 - x0, y, OR[1])
+    f(im, (30, 8, 65, 8), OR[3])
+    for y in range(20, 27):                     # its lower third, through one dithered row
+        x0 = 30 - (y - 8) * 26 // 18
+        for x in range(x0 + 1, 95 - x0):
+            if y > 20 or (x + y) % 2:
+                dot(im, x, y, OR[1])
+    f(im, (4, 27, 91, 28), OR[0])               # the lip
+    f(im, (4, 27, 91, 27), OR[1])
+    f(im, (24, 23, 71, 24), NT[3])              # the filter slot
+    f(im, (24, 24, 71, 24), NT[2])
+    for x in range(26, 70, 6):
+        dot(im, x, 23, NT[2])
+    for x in range(26, 70, 8):                  # rivets
+        dot(im, x, 11, OR[0])
+        dot(im, x + 1, 10, OR[3])
+    for x, y in ((18, 17), (19, 18), (60, 14), (75, 19), (37, 16), (84, 25)):
+        dot(im, x, y, GN[3])                    # verdigris
+    for x, y in ((19, 17), (61, 14), (76, 19)):
+        dot(im, x, y, GN[4])
+    hl.outline(im)
+    return im
+
+
+def okonomi_menu():
+    """2x1: seven plaques hung from a timber rail, the fourth red: the front's."""
+    im = hl.canvas(64, 32)
+    W = TIMBER
+    f(im, (1, 2, 62, 4), W[2])                  # the rail
+    f(im, (1, 2, 62, 2), W[4])
+    f(im, (1, 4, 62, 4), W[0])
+    for i in range(7):
+        x = 4 + 8 * i
+        red = i == 3
+        base, hi, lo = (RD[1], RD[2], RD[0]) if red else (CR[2], CR[3], CR[1])
+        ink, seal = (CR[3], CR[3]) if red else (W[1], RD[1])
+        dot(im, x + 3, 5, W[0])                 # its cord
+        lit(im, x, 6, x + 6, 26, base, hi, lo)
+        for y in (10, 14, 18):
+            f(im, (x + 2, y, x + 4, y), ink)
+        dot(im, x + 3, 23, seal)
+    hl.outline(im)
+    return im
+
+
+def okonomi_range():
+    """3x1: the back range: a steel bench with doors; on it a stockpot on its ring, a heap of shredded
+    cabbage, a bowl of batter and a tray of eggs."""
+    im = hl.canvas(96, 32)
+    f(im, (1, 13, 94, 16), ST[4])               # the bench top
+    f(im, (1, 13, 94, 13), ST[5])
+    f(im, (1, 16, 94, 16), ST[3])
+    f(im, (1, 17, 94, 30), ST[2])               # its front: three doors
+    f(im, (1, 17, 94, 17), ST[1])
+    for x0 in (3, 34, 65):
+        lit(im, x0, 19, x0 + 28, 28, ST[2], ST[3], ST[1])
+        f(im, (x0 + 12, 22, x0 + 16, 22), ST[5])
+    f(im, (1, 29, 94, 30), ST[1])
+    f(im, (5, 11, 26, 12), NT[2])               # the gas ring, a blue flame
+    for x in range(7, 26, 3):
+        dot(im, x, 11, BL[4])
+    lit(im, 7, 1, 24, 10, ST[3], ST[4], ST[1])  # the stockpot
+    f(im, (6, 1, 25, 2), ST[5])
+    f(im, (6, 2, 25, 2), ST[4])
+    hl.scanlines(im, (8, 4, 23, 9), ST[3], ST[2])
+    f(im, (4, 4, 5, 5), ST[1])
+    f(im, (26, 4, 27, 5), ST[1])
+    for y in range(5, 13):                      # the cabbage, heaped
+        w = min(y - 4, 4) * 3
+        f(im, (42 - w, y, 42 + w, y), GN[3])
+    for x, y in ((40, 6), (37, 8), (44, 8), (41, 9), (34, 10), (47, 10), (38, 11), (44, 11), (31, 12)):
+        dot(im, x, y, GN[4])
+    for x, y in ((42, 7), (36, 9), (46, 9), (40, 11), (49, 12), (35, 12)):
+        dot(im, x, y, CR[3])
+    lit(im, 57, 7, 70, 12, BL[2], BL[3], BL[1])   # the bowl of batter
+    f(im, (58, 6, 69, 7), CR[2])
+    f(im, (59, 6, 64, 6), CR[3])
+    f(im, (75, 10, 92, 12), TIMBER[4])          # the tray of eggs
+    f(im, (75, 12, 92, 12), TIMBER[2])
+    for x in range(76, 91, 4):
+        f(im, (x, 8, x + 2, 10), CR[3])
+        dot(im, x + 2, 10, CR[2])
+    hl.outline(im)
+    return im
+
+
+def okonomi_dresser():
+    """2x1: a timber dresser, two shelves: plates and blue bowls above, sauce tins and beer bottles below."""
+    im = hl.canvas(64, 32)
+    W = TIMBER
+    lit(im, 2, 0, 61, 30, W[2], W[4], W[0])     # the carcass
+    f(im, (4, 2, 59, 12), W[0])                 # the two shelves' backs, each under its board
+    f(im, (4, 16, 59, 26), W[0])
+    for y in (13, 27):
+        f(im, (4, y, 59, y + 1), W[3])
+        f(im, (4, y, 59, y), W[5])
+    for y in range(4, 13, 2):                   # stacked plates
+        f(im, (7, y, 20, y), CR[3])
+        f(im, (7, y + 1, 20, y + 1), CR[1])
+    for x in (25, 41):                          # blue bowls, two stacks
+        for y in (6, 10):
+            f(im, (x, y, x + 12, y + 2), BL[2])
+            f(im, (x, y, x + 12, y), BL[3])
+            f(im, (x + 2, y + 2, x + 10, y + 2), BL[1])
+    for x in (7, 14):                           # sauce tins
+        lit(im, x, 20, x + 5, 26, RD[1], RD[2], RD[0])
+        f(im, (x + 1, 22, x + 4, 23), CR[2])
+    for x in range(26, 58, 8):                  # brown beer bottles, cream labels
+        f(im, (x + 1, 17, x + 2, 19), W[1])
+        f(im, (x, 20, x + 3, 26), W[1])
+        dot(im, x, 20, W[3])
+        f(im, (x, 22, x + 3, 24), CR[3])
+    hl.outline(im)
+    return im
+
+
+def okonomi_counter(w):
+    """The counter, w px wide, edge to edge: the three lengths start from this, so they join with no ink
+    between them. The top on rows 8-17, its shadow on 18, boards on 19-26 (a seam every 8px), a copper kick
+    rail on 27-29."""
+    im = hl.canvas(w, 32)
+    W = TIMBER
+    f(im, (0, 8, w - 1, 17), W[4])
+    f(im, (0, 8, w - 1, 8), W[5])
+    f(im, (0, 17, w - 1, 17), W[3])
+    for x in range(6, w - 8, 19):               # grain
+        f(im, (x, 10 + x % 3, x + 5, 10 + x % 3), W[3])
+        f(im, (x + 9, 14 - x % 2, x + 12, 14 - x % 2), W[3])
+    f(im, (0, 18, w - 1, 18), W[1])
+    f(im, (0, 19, w - 1, 26), W[2])
+    for x in range(0, w, 8):
+        f(im, (x + 7, 19, x + 7, 26), W[1])
+        f(im, (x, 19, x, 26), W[3])
+    f(im, (0, 27, w - 1, 27), OR[2])
+    f(im, (0, 28, w - 1, 28), OR[1])
+    f(im, (0, 29, w - 1, 29), OR[0])
+    return im
+
+
+def okonomi_sauce():
+    """2x1: the counter, on it a sauce pot and brush, a mayonnaise bottle, two shaker tins, a menu card."""
+    im = okonomi_counter(64)
+    lit(im, 4, 6, 14, 14, ST[2], ST[3], ST[1])  # the sauce pot, its brush
+    f(im, (5, 6, 13, 7), TIMBER[1])
+    f(im, (10, 1, 11, 6), TIMBER[4])
+    dot(im, 10, 1, TIMBER[5])
+    lit(im, 18, 3, 22, 14, CR[3], CR[3], CR[2])   # the mayonnaise, a red cap
+    f(im, (19, 0, 21, 2), RD[1])
+    dot(im, 19, 0, RD[2])
+    f(im, (18, 8, 22, 9), RD[2])
+    lit(im, 26, 7, 30, 14, GN[2], GN[3], GN[1])   # the shakers: laver and bonito
+    f(im, (26, 6, 30, 6), ST[4])
+    lit(im, 33, 7, 37, 14, GD[2], GD[2], GD[1])
+    f(im, (33, 6, 37, 6), ST[4])
+    lit(im, 43, 2, 56, 13, CR[3], CR[3], CR[1])   # the standing menu card
+    for y in (4, 7, 10):
+        f(im, (45, y, 52, y), TIMBER[1])
+    dot(im, 54, 11, RD[1])
+    f(im, (44, 14, 55, 14), TIMBER[3])
+    hl.outline(im)
+    return im
+
+
+def okonomi_teppan():
+    """3x1: the counter, its top an iron plate in a timber rim: one okonomiyaki done (sauce, mayonnaise,
+    laver), one cooking (batter, cabbage, pork), two steel turners."""
+    im = okonomi_counter(96)
+    f(im, (6, 10, 89, 16), ST[0])               # the plate, its sheen and glints
+    f(im, (6, 10, 89, 10), ST[1])
+    f(im, (6, 10, 6, 16), ST[1])
+    for x, y in ((40, 12), (44, 15), (74, 13), (86, 12), (9, 14)):
+        dot(im, x, y, ST[2])
+    f(im, (13, 7, 35, 14), OR[1])               # done: the crust, sauce on top, a lattice of mayonnaise
+    f(im, (14, 7, 34, 13), TIMBER[1])
+    f(im, (13, 15, 35, 15), OR[0])
+    for x in range(14, 35):
+        for y in range(7, 14):
+            if (x + y) % 5 == 0 or (x - y) % 5 == 0:
+                dot(im, x, y, CR[3])
+    for x, y in ((17, 9), (23, 12), (28, 8), (31, 11), (20, 11)):
+        dot(im, x, y, GN[3])
+    dot(im, 13, 7, hl.CLEAR)                    # its corners rounded
+    dot(im, 35, 7, hl.CLEAR)
+    f(im, (53, 9, 75, 14), CR[2])               # cooking: pale batter, cabbage, pork
+    f(im, (53, 9, 75, 9), CR[3])
+    f(im, (53, 15, 75, 15), GD[2])
+    for x, y in ((56, 11), (61, 13), (66, 10), (71, 12), (58, 14), (73, 10)):
+        dot(im, x, y, GN[4])
+    for x, y in ((59, 10), (68, 12)):
+        f(im, (x, y, x + 3, y), PK[2])
+        dot(im, x, y, PK[3])
+    for x, y in ((40, 8), (80, 9)):             # the turners, steel blades on timber handles
+        f(im, (x, y + 3, x + 5, y + 5), ST[4])
+        f(im, (x, y + 3, x + 5, y + 3), ST[5])
+        f(im, (x + 2, y, x + 3, y + 2), TIMBER[1])
+        f(im, (x + 2, y - 4, x + 3, y - 1), TIMBER[4])
+    hl.outline(im)
+    return im
+
+
+def okonomi_till():
+    """2x1: the counter, on it a pot of chopsticks, a stack of small plates and the till."""
+    im = okonomi_counter(64)
+    for x in (6, 8, 10, 12):                    # the chopsticks, in their pot
+        f(im, (x, 1 + x % 3, x, 7), TIMBER[5] if x % 4 else TIMBER[3])
+    lit(im, 5, 7, 13, 14, BL[2], BL[3], BL[1])
+    f(im, (5, 10, 13, 10), BL[4])
+    for y in range(8, 15, 2):                   # small plates
+        f(im, (17, y, 30, y), CR[3])
+        f(im, (18, y + 1, 29, y + 1), CR[1])
+    lit(im, 36, 2, 59, 14, ST[2], ST[3], ST[1])   # the till: a dark window, cream keys
+    glass(im, 39, 4, 49, 7)
+    for kx in range(39, 56, 3):
+        for ky in (10, 12):
+            dot(im, kx, ky, CR[2])
+    f(im, (52, 4, 56, 7), ST[4])
+    dot(im, 52, 4, ST[5])
+    hl.outline(im)
+    return im
+
+
 SPRITES = {      # key: (builder, tileNames label)
     'home-tatami-green_w': (tatami('green', 'w'), 'home-tatami'),
     'home-tatami-green_e': (tatami('green', 'e'), 'home-tatami'),
@@ -2032,6 +2312,15 @@ SPRITES = {      # key: (builder, tileNames label)
     'shateki-in-rack_0_0': (shateki_rack, 'shateki-in-rack'),
     'shateki-in-counter_0_0': (shateki_counter, 'shateki-in-counter'),
     'shateki-in-crate_0_0': (shateki_crate, 'shateki-in-crate'),
+    'okonomiyaki-in-wall_0_0': (okonomi_wall, 'okonomiyaki-in-wall'),
+    'okonomiyaki-in-sign_0_0': (okonomi_sign, 'okonomiyaki-in-sign'),
+    'okonomiyaki-in-hood_0_0': (okonomi_hood, 'okonomiyaki-in-hood'),
+    'okonomiyaki-in-menu_0_0': (okonomi_menu, 'okonomiyaki-in-menu'),
+    'okonomiyaki-in-range_0_0': (okonomi_range, 'okonomiyaki-in-range'),
+    'okonomiyaki-in-dresser_0_0': (okonomi_dresser, 'okonomiyaki-in-dresser'),
+    'okonomiyaki-in-counter-sauce_0_0': (okonomi_sauce, 'okonomiyaki-in-counter-sauce'),
+    'okonomiyaki-in-counter-teppan_0_0': (okonomi_teppan, 'okonomiyaki-in-counter-teppan'),
+    'okonomiyaki-in-counter-till_0_0': (okonomi_till, 'okonomiyaki-in-counter-till'),
 }
 
 

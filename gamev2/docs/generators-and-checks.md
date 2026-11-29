@@ -518,6 +518,9 @@ The crab shop of Tanukikoji (issue #370) is drawn in this look by the last secti
 `house_look` and nothing from `generate_hokkaido`; the noren's かに and the counter card's 蟹 are PixelMplus12,
 so that tool now reads `fonts/PixelMplus12-Grid.ttf` and is run from `gamev2/`.
 `tools/tests/crab-shop.test.js` holds the seven sprites to the ramps, the ink silhouette and the colour counts.
+The okonomiyaki house of Osaka (issue #472) is drawn in the look by the section after it (`okonomiyaki-in-*`: wall,
+sign, hood, menu, range, dresser and the counter's three lengths, which start from one drawing, `okonomi_counter`,
+so they join with no ink between them); `tools/tests/osaka.test.js` holds the nine sprites and the join.
 
 ## Asset Generation
 

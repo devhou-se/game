@@ -22,7 +22,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         };
         return { cfg, name, layer, floor, colliders, open, reach };
     };
-    // front, its stamp cell, its size and its door (the bottom row): sealed, but for the five with a shop room (#398, #474)
+    // front, its stamp cell, its size and its door (the bottom row): sealed, but for the six with a shop room (#398, #472, #474)
     const FRONTS = [
         ['osaka-okonomiyaki-front', 18, 13, 3, 4, 19], ['osaka-crab-restaurant', 29, 12, 4, 5, 30],
         ['osaka-oni-kushikatsu', 4, 33, 4, 5, 6], ['osaka-shogi-parlour', 9, 34, 3, 4, 10],
@@ -30,13 +30,15 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         ['osaka-tachinomi', 40, 34, 3, 4, 41], ['osaka-dragon-ramen', 44, 33, 4, 5, 45],
         ['osaka-shooting-gallery', 37, 34, 3, 4, 39],
     ];
-    // the five fronts you can walk into: the room, its front, its door, its name, what its till sells and the till
+    // the six fronts you can walk into: the room, its front, its door, its name, what its till sells and the till
+    // (rooms are numbered in door order, so the okonomiyaki house, #472, is the first)
     const SHOPS = {
-        ShopOsaka1: ['osaka-crab-restaurant', 30, 16, 'Crab house · Osaka', 'crab', 'crabshop-counter_0_0'],
-        ShopOsaka2: ['osaka-oni-kushikatsu', 6, 37, 'Kushikatsu · Osaka', 'kushikatsu', 'office-counter2_0_0'],
-        ShopOsaka3: ['osaka-shooting-gallery', 39, 37, 'Shooting gallery · Osaka', 'shateki', 'shateki-in-counter_0_0'],
-        ShopOsaka4: ['osaka-tachinomi', 41, 37, 'Stand bar · Osaka', 'standbar', 'office-counter2_0_0'],
-        ShopOsaka5: ['osaka-dragon-ramen', 45, 37, 'Ramen · Osaka', 'ramenya', 'izakaya-in-bar_0_0'],
+        ShopOsaka1: ['osaka-okonomiyaki-front', 19, 16, 'Okonomiyaki · Osaka', 'okonomiyaki', 'okonomiyaki-in-counter-till_0_0'],
+        ShopOsaka2: ['osaka-crab-restaurant', 30, 16, 'Crab house · Osaka', 'crab', 'crabshop-counter_0_0'],
+        ShopOsaka3: ['osaka-oni-kushikatsu', 6, 37, 'Kushikatsu · Osaka', 'kushikatsu', 'office-counter2_0_0'],
+        ShopOsaka4: ['osaka-shooting-gallery', 39, 37, 'Shooting gallery · Osaka', 'shateki', 'shateki-in-counter_0_0'],
+        ShopOsaka5: ['osaka-tachinomi', 41, 37, 'Stand bar · Osaka', 'standbar', 'office-counter2_0_0'],
+        ShopOsaka6: ['osaka-dragon-ramen', 45, 37, 'Ramen · Osaka', 'ramenya', 'izakaya-in-bar_0_0'],
     };
     const OPEN = Object.values(SHOPS).map(([, x, y]) => `${x},${y}`);
 
@@ -54,7 +56,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.strictEqual(cfg.game.lookUp.sprites['osaka-tsutenkaku'], 0, 'you can look up at it');
     });
 
-    test('Osaka: the fronts stand on their rows, their doors sealed but the five shops\' (#397, #398, #474)', () => {
+    test('Osaka: the fronts stand on their rows, their doors sealed but the six shops\' (#397, #398, #472, #474)', () => {
         const { name, layer, colliders } = osaka();
         const coll = layer('Collidables');
         for (const [key, x, y, , h, door] of FRONTS) {
@@ -125,7 +127,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.deepStrictEqual([...ds.shinsekai.spots].sort(), ['Tsutenkaku Tower', 'the Shinsekai gate']);
     });
 
-    test('Osaka: five fronts are shops you walk into - the crab house, the kushikatsu counter, the shooting gallery, the stand bar and the ramen shop (#398, #474)', () => {
+    test('Osaka: six fronts are shops you walk into - the okonomiyaki house, the crab house, the kushikatsu counter, the shooting gallery, the stand bar and the ramen shop (#398, #472, #474)', () => {
         const { name, colliders } = osaka();
         const cfg = JSON.parse(JSON.stringify(realConfig()));      // out of the game's realm
         if (game('typeof Interactions') === 'undefined') load('utils/Interactions.js');
@@ -148,10 +150,10 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         // the kushikatsu counter is the one new list: fried things and what is drunk with them, all in the catalogue already
         const sells = (kind) => items.filter((i) => venues[kind].sells(i)).map((i) => i.id).sort();
         assert.deepStrictEqual(sells('kushikatsu'), ['edamame', 'highball', 'karaage', 'nama-beer']);
-        assert.strictEqual(game('Shop.titleFor')('kushikatsu', cfg.rooms.ShopOsaka2), 'KUSHIKATSU');
+        assert.strictEqual(game('Shop.titleFor')('kushikatsu', cfg.rooms.ShopOsaka3), 'KUSHIKATSU');
         assert.ok(!venues.kushikatsu.buys && !venues.kushikatsu.grills, 'it buys no fish and grills none');
         // the ramen shop is the bar you sit at (#367, #441): six stools under it
-        const r5 = cfg.rooms.ShopOsaka5, coll = (r5.layers.find((l) => l.name === 'Collidables') || {}).tiles || {};
+        const r6 = cfg.rooms.ShopOsaka6, coll = (r6.layers.find((l) => l.name === 'Collidables') || {}).tiles || {};
         const stools = Object.keys(coll).filter((xy) => name(coll[xy]) === 'izakaya-stool_0_0').sort();
         assert.deepStrictEqual(stools, ['10,8', '11,8', '6,8', '7,8', '8,8', '9,8']);
         // walking it: from the station's door front through the gate to each door, in and out, stitched and not
@@ -183,6 +185,138 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         }
         for (const [front] of FRONTS.filter(([k]) => !Object.values(SHOPS).some(([f]) => f === k))) {
             assert.ok(!doors.includes(`'${front}_0_0'`) && !types.includes(`'${front}'`), `${front} keeps a sealed door`);
+        }
+    });
+
+    test('Osaka: the okonomiyaki house is a teppan counter with three stools, the customer\'s side open (#472)', () => {
+        const cfg = JSON.parse(JSON.stringify(realConfig()));      // out of the game's realm
+        const name = (t) => (typeof t === 'number' ? cfg.tilePalette[t] : t) || '';
+        const layer = (r, n) => ((r.layers.find((l) => l.name === n) || {}).tiles) || {};
+        const named = (r, n) => Object.fromEntries(Object.entries(layer(r, n)).map(([xy, t]) => [xy, name(t)]));
+        const r = cfg.rooms.ShopOsaka1, K = (s) => `okonomiyaki-in-${s}_0_0`;
+        const cells = (x0, x1, y) => Array.from({ length: x1 - x0 + 1 }, (_, i) => `${x0 + i},${y}`);
+        const sorted = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
+        const want = Object.fromEntries(cells(6, 12, 4).map((xy) => [xy, K('wall')]));
+        Object.assign(want, { '6,5': K('dresser'), '11,5': K('dresser'), '8,5': K('range'),
+            '6,6': K('counter-sauce'), '8,6': K('counter-teppan'), '11,6': K('counter-till'),
+            '8,7': 'izakaya-stool_0_0', '9,7': 'izakaya-stool_0_0', '10,7': 'izakaya-stool_0_0', '12,9': 'osaka-beer-crates_0_0' });
+        assert.deepStrictEqual(sorted(named(r, 'Collidables')), sorted(want));
+        assert.deepStrictEqual(sorted(named(r, 'Other')), sorted({ '6,4': K('sign'), '8,4': K('hood'), '11,4': K('menu') }));
+        assert.deepStrictEqual(named(r, 'Tops'), {});
+        assert.deepStrictEqual(named(r, 'Over Floor'), { '9,10': 'lobby-mat_0_0' });
+        const floor = named(r, 'Floor');
+        const boards = [...[5, 6, 7, 8, 9].flatMap((y) => cells(6, 12, y)), '9,10'];
+        for (const xy of boards) assert.strictEqual(floor[xy], 'home-wood-floor_0_0', xy);
+        assert.ok(Object.entries(floor).every(([xy, k]) => boards.includes(xy) || k === 'office-void-autotile_center'), 'the void elsewhere');
+        const solid = [...cells(6, 12, 4), ...cells(6, 12, 5), ...cells(6, 12, 6), '8,7', '9,7', '10,7', '12,9'].sort();
+        assert.deepStrictEqual(Object.keys(layer(r, 'Colliders')).sort(), solid, 'the counter and all behind it solid, the customer\'s side free');
+        assert.deepStrictEqual(r.boundary, [[6, 5], [13, 5], [13, 10], [10, 10], [10, 11], [9, 11], [9, 10], [6, 10]]);
+        assert.deepStrictEqual(r.transporters, [{ gridX: 9, gridY: 10, hidden: true, targetRoom: 'Osaka', targetX: 19, targetY: 17 }]);
+        const placed = (room) => room.layers.flatMap((l) => Object.values(l.tiles || {}).map(name));
+        assert.deepStrictEqual(placed(r).filter((k) => /^(office-|crabshop-|karaoke-in-|omiyage-in-|drugstore-in-)/.test(k) && k !== 'office-void-autotile_center'), [], 'no other shop\'s kit');
+        for (const n of [2, 3, 4, 5]) assert.ok(!placed(cfg.rooms[`ShopOsaka${n}`]).some((k) => k.startsWith('okonomiyaki-in-')), `ShopOsaka${n}`);
+        // the whole counter is the till; nothing else in the room opens anything
+        if (game('typeof Interactions') === 'undefined') load('utils/Interactions.js');
+        const Interactions = game('Interactions'), venues = game('Shop.VENUES'), items = Array.from(game('Shop.DEFAULT_ITEMS'));
+        for (const piece of ['counter-sauce', 'counter-teppan', 'counter-till']) {
+            assert.deepStrictEqual({ ...Interactions.match(K(piece), r, venues) }, { kind: 'okonomiyaki', group: 'shop', footprint: true }, piece);
+            assert.strictEqual(Interactions.match(K(piece), cfg.rooms.Osaka, venues), null, `${piece} outside the room`);
+        }
+        for (const k of [...['wall', 'sign', 'hood', 'menu', 'range', 'dresser'].map(K), 'izakaya-stool_0_0', 'osaka-beer-crates_0_0']) {
+            assert.strictEqual(Interactions.match(k, r, venues), null, k);
+        }
+        assert.deepStrictEqual(items.filter((i) => venues.okonomiyaki.sells(i)).map((i) => i.id).sort(), ['edamame', 'highball', 'nama-beer', 'ramune']);
+        assert.strictEqual(game('Shop.titleFor')('okonomiyaki', r), 'OKONOMIYAKI');
+        assert.ok(!venues.okonomiyaki.buys && !venues.okonomiyaki.grills, 'it buys no fish and grills none');
+        // played: up onto the middle stool and order; at either end of the counter on foot
+        const { world } = worldWith(false);
+        world.enter('ShopOsaka1', 9, 9);
+        let s = world.step('n');
+        assert.ok(s.moved && world.here().y === 8);
+        s = world.step('n');
+        assert.ok(s.moved && world.here().y === 7 && s.seat && s.seat.kind === 'stool', 'onto the stool');
+        s = world.step('n');
+        assert.strictEqual(s.moved, false);
+        assert.ok(/^opens the OKONOMIYAKI shop: /.test(world.describe(s.interaction)), world.describe(s.interaction));
+        for (const x of [6, 12]) {
+            world.enter('ShopOsaka1', x, 7);
+            const b = world.step('n');
+            assert.ok(!b.moved && /^opens the OKONOMIYAKI shop: /.test(world.describe(b.interaction)), `on foot at ${x},7`);
+        }
+    });
+
+    test('Osaka: the okonomiyaki house\'s nine sprites are in the house look, and the counter is one piece (#472)', () => {
+        const png = require(path.join(GV2, 'tools', 'png'));
+        const cfg = realConfig();
+        const hex = (d, i) => [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
+        // key: [cells wide, the most colours]
+        const KIT = {
+            wall: [1, 16], sign: [2, 16], hood: [3, 24], menu: [2, 16], range: [3, 24], dresser: [2, 16],
+            'counter-sauce': [2, 24], 'counter-teppan': [3, 24], 'counter-till': [2, 24],
+        };
+        const known = new Set();
+        const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+            const p = path.join(dir, e.name);
+            if (e.isDirectory()) walk(p);
+            else if (e.name.endsWith('.png') && !e.name.startsWith('preview')) {
+                const { data } = png.decode(fs.readFileSync(p));
+                for (let i = 0; i < data.length; i += 4) if (data[i + 3] === 255) known.add(hex(data, i));
+            }
+        });
+        walk(path.join(GV2, '..', 'art-source', 'GuttyKreum'));
+        const lit = new Set(['f3d890', 'f2c66a', 'fbe6a4', 'f9c22e', 'f0943a', 'e8623a']);
+        const read = {};
+        for (const [piece, [cw, most]] of Object.entries(KIT)) {
+            const key = `okonomiyaki-in-${piece}_0_0`;
+            const im = read[piece] = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', `${key}.png`)));
+            const { width: w, height: h, data } = im;
+            assert.deepStrictEqual([w, h], [cw * 64, 64], key);
+            assert.deepStrictEqual({ ...cfg.spriteMetadata[key] }, { frameCount: 1, anchorX: 32 / w, anchorY: 32 / h }, key);
+            assert.strictEqual(cfg.tileNames[key], key.replace(/_0_0$/, ''), key);
+            assert.ok(cfg.tilePalette.includes(key), `${key} is in the palette`);
+            const px = (x, y) => (y * w + x) * 4;
+            for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+                const v = data.readUInt32BE(px(x, y));
+                assert.ok([[1, 0], [0, 1], [1, 1]].every(([dx, dy]) => data.readUInt32BE(px(x + dx, y + dy)) === v), `${key}: (${x},${y}) is not a 2x2 block`);
+            }
+            const count = new Map();
+            let opaque = 0;
+            for (let i = 0; i < data.length; i += 4) {
+                assert.ok(data[i + 3] === 0 || data[i + 3] === 255, `${key}: a half-clear pixel`);
+                if (!data[i + 3]) continue;
+                const c = hex(data, i);
+                assert.ok(!lit.has(c), `${key}: ${c} is lit yellow`);
+                assert.ok(known.has(c), `${key}: ${c} is in no GuttyKreum sheet`);
+                count.set(c, (count.get(c) || 0) + 1);
+                opaque++;
+            }
+            assert.ok(count.size >= (piece === 'wall' ? 4 : 8) && count.size <= most, `${key}: ${count.size} colours`);
+            for (const [c, n] of count) assert.ok(n <= opaque / 2, `${key}: ${c} is over half the sprite`);
+            if (piece === 'wall') {
+                for (let i = 3; i < data.length; i += 4) assert.strictEqual(data[i], 255, 'the wall tile fills its cell');
+                continue;
+            }
+            const clear = (x, y) => x >= 0 && y >= 0 && x < w && y < h && data[px(x, y) + 3] === 0;
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+                if (clear(x, y) || ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => clear(x + dx, y + dy))) continue;
+                assert.strictEqual(hex(data, px(x, y)), '0a1627', `${key}: (${x},${y}) is on the silhouette and not ink`);
+            }
+        }
+        assert.deepStrictEqual(Object.keys(cfg.spriteMetadata).filter((k) => k.startsWith('okonomiyaki-in-')).sort(),
+            Object.keys(KIT).map((p) => `okonomiyaki-in-${p}_0_0`).sort());
+        // the three counter lengths meet with no outline between them: their end columns are alike, one run inked only at its ends
+        const column = ({ width: w, height: h, data }, x) => Array.from({ length: h }, (_, y) => {
+            const i = (y * w + x) * 4;
+            return data[i + 3] ? hex(data, i) : null;
+        });
+        const counters = ['counter-sauce', 'counter-teppan', 'counter-till'].map((p) => read[p]);
+        for (const end of ['first', 'last']) {
+            const cols = counters.map((im) => column(im, end === 'first' ? 0 : im.width - 1));
+            for (const c of cols) assert.deepStrictEqual(c, cols[0], `the ${end} columns differ`);
+            const run = cols[0].map((c, y) => [c, y]).filter(([c]) => c);
+            const ys = run.map(([, y]) => y);
+            assert.strictEqual(ys[ys.length - 1] - ys[0] + 1, ys.length, `the ${end} column is one run`);
+            assert.ok(run.every(([c], i) => (c === '0a1627') === (i < 2 || i >= run.length - 2)), `the ${end} column is inked only at its ends`);     // one doubled pixel each
         }
     });
 };

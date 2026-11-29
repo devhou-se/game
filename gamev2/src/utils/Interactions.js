@@ -31,6 +31,9 @@ const Interactions = {
         { kind: 'venue', group: 'shop', pattern: /^(omiyage|drugstore)-in-counter/, footprint: true, room: 'venue' },
         // CoCo Ichibanya's counter in Osaka (tools/generate_coco.py, issue #376): bumped from its stools
         { kind: 'venue', group: 'shop', pattern: /^coco-in-counter/, footprint: true, room: 'venue' },
+        // the okonomiyaki house's counter in Osaka (tools/generate_houses.py OKONOMIYAKI, issue #472): every length
+        // is the till, bumped from its stools or from the floor at either end
+        { kind: 'venue', group: 'shop', pattern: /^okonomiyaki-in-counter/, footprint: true, room: 'venue' },
         { kind: 'water', group: 'water', pattern: /^(office-watercooler|konbini-water)/, footprint: true, room: 'konbini' },
         // inside a shrine's worship hall (tools/generate_shrines.py; src/ShrineVisit.js)
         { kind: 'offering', group: 'shrine', pattern: /^shrine-in-saisen/, footprint: true },
