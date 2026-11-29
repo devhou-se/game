@@ -143,7 +143,10 @@ class Interior:
         view=True puts the wall inside the room's boundary. A phone's camera holds a
         room no taller than its view to the boundary (GameScene.applyRoomBounds):
         drawn round the floor alone, it leaves a wall of two rows or more, and the
-        top of whatever stands against it, off the top of the screen."""
+        top of whatever stands against it, off the top of the screen. With the wall
+        inside it a room of 8 rows or more is taller than a landscape phone's view:
+        the camera then follows you and stops at the door (#481), so the wall shows
+        whole only from floor you can walk to near it."""
         for fx, key, w in pieces:
             self.prop(key, fx, -depth, w, depth)
             if view:

@@ -804,11 +804,15 @@ class RoomManager {
      * spanning `rows` in a view `viewH` tall whose top `bar` px are under
      * the HUD bar: the room centred in what shows below the bar, or - when
      * it is taller than that - from its top edge just under the bar to its
-     * bottom edge at the foot of the view. null for a room taller than the
-     * view, which the camera follows the player through as ever.
+     * bottom edge at the foot of the view. A room taller than the view is
+     * followed as ever, from the top of its map (a back wall drawn above the
+     * outline stays in reach) down to the foot of its outline and no further,
+     * since nothing is drawn below a room's door (#481). null only for a room
+     * with no outline.
      */
     static heldRows(rows, viewH, bar) {
-        if (!rows || rows.y1 - rows.y0 > viewH) return null;
+        if (!rows) return null;
+        if (rows.y1 - rows.y0 > viewH) return { y: 0, height: rows.y1 };
         const height = Math.max(viewH, rows.y1 - rows.y0 + bar);
         return { y: (rows.y0 + rows.y1 - bar - height) / 2, height };
     }

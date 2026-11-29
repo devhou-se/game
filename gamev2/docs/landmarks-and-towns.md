@@ -1078,7 +1078,7 @@ pipeline has placed someone there.
   does something, or a `Seats.RULES` row if it is something to sit on - "Sitting on furniture" in
   `architecture.md`). The room's `boundary` is the floor, the mat and the two wall rows
   (`back_wall(..., view=True)`): the wall is solid,
-  and with it the outline is taller than a landscape phone's view, so the camera follows you instead of
+  and with it the outline is taller than a landscape phone's view, so the camera follows you, down to the mat and no further, instead of
   being held to the floor with the wall off the top of the screen. The art is the `konbini-*` kit,
   27 sprites drawn by `tools/generate_konbini_art.py [--preview out.png]` (procedural, needs Pillow, in
   `check_generators.py`, in the house look; `konbini-wall-tobacco-fm` is the tobacco wall with Family Mart's

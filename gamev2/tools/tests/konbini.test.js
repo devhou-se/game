@@ -71,15 +71,17 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, require }) => {
             const floor = floorOf(room);
             assert.strictEqual(left.gridX - floor.x0, floor.x1 - right.gridX - 1, `${key}: the doors are in the middle of the front`);
             assert.strictEqual(name(tiles(room, 'Over Floor')[`${left.gridX},${left.gridY}`]), 'konbini-mat_0_0', key);
-            // the outline takes in the two rows of back wall over the floor, so a landscape phone (a view 7.5
-            // rows tall) follows the player up to the wall: held to the floor alone, the wall and the top half
-            // of every cooler against it would be off the top of the screen
+            // the outline takes in the two rows of back wall over the floor, so it is taller than a landscape
+            // phone's view (7.5 rows) and is not held under the bar: the camera follows the player up to the
+            // wall and stops at the mat (#481). Held to the floor alone, the wall and the top half of every
+            // cooler against it would be off the top of the screen
             const ys = room.boundary.map((p) => p[1]);
             assert.deepStrictEqual([Math.min(...ys), Math.max(...ys)], [floor.top - 2, left.gridY + 1], key);
             for (let x = floor.x0; x < floor.x1; x++) {
                 assert.ok(/^konbini-wall/.test(name(tiles(room, 'Collidables')[`${x},${floor.top - 2}`]) || name(tiles(room, 'Collidables')[`${x - 1},${floor.top - 2}`])), `${key}: no wall over column ${x}`);
             }
-            assert.strictEqual(game('RoomManager.heldRows')({ y0: Math.min(...ys) * 64, y1: Math.max(...ys) * 64 }, 480, 20), null, key);
+            const held = game('RoomManager.heldRows')({ y0: Math.min(...ys) * 64, y1: Math.max(...ys) * 64 }, 480, 20);
+            assert.deepStrictEqual([held.y, held.height], [0, (left.gridY + 1) * 64], key);
         }
     });
 

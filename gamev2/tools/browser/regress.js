@@ -2664,6 +2664,60 @@ async function phones() {
             }
         });
 
+        // a room taller than the phone's view stops at its door (issue #481): no void under the karaoke bar's mat, its
+        // counter and the wall's lower row in view on arrival, the whole wall from its top row of floor; a house likewise
+        await cleanly('phone-landscape-room-foot', async () => {
+            const look = () => page.evaluate(() => {
+                const { s } = __t, v = s.cameras.main.worldView;
+                return { top: v.y, bottom: v.bottom, bar: s.hudCover(), pos: __t.pos(), screen: __t.onScreen() };
+            });
+            const spot = await page.evaluate(() => {
+                const { s, rm } = __t, room = rm.rooms.ShopSapporo4;
+                if (!room) return null;
+                const mat = room.transporters[0];
+                __t.place('ShopSapporo4', mat.gridX, mat.gridY - 1);
+                return { x: mat.gridX, y: mat.gridY - 1, rows: rm.contentRows('ShopSapporo4'), G: s.GRID_SIZE };
+            });
+            need(spot && spot.rows, { noKaraokeBar: spot });
+            await idle(page);
+            await frames(page);
+            const at = await look();
+            need(Math.abs(at.bottom - spot.rows.y1) < 0.5 && at.top <= spot.rows.y0 + spot.G, { voidUnderTheMatOrWallOffTheTop: at, spot });
+            need(at.screen.inView && at.screen.inWindow && at.screen.visible, { playerOffScreenAtTheDoor: at });
+            await page.screenshot({ path: path.join(SHOTS, 'regress_phone_bar.png') });
+            const up = await page.evaluate(() => {
+                const b = [...document.querySelectorAll('#touch-controls .tc-padzone .tc-pad')].find(q => q.textContent === '▲'), q = b && b.getBoundingClientRect();
+                return q && { x: Math.round(q.left + q.width / 2), y: Math.round(q.top + q.height / 2) };
+            });
+            need(up, 'no ▲ on the d-pad');
+            const cdp = await context.newCDPSession(page);
+            // ▲ held up column 9 to the wall, which stops you on row 5 (held, not a press per cell: #417)
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [up] });
+            const there = await until(page, `__t.at(${spot.x}, 5) && __t.idle()`, 5000);
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+            need(there, { dpadDidNotWalkUpToTheWall: await page.evaluate('__t.pos()') });
+            need(await until(page, '!Object.values(__t.s.touchControls.state).some(Boolean)', 1500), 'the d-pad stayed held after the touch ended');
+            // the camera trails the player: wait for the wall's top, not for a time
+            const seen = await until(page, `__t.s.cameras.main.worldView.y <= ${spot.rows.y0}`, 3000);
+            const wall = await look();
+            need(seen && wall.top + wall.bar < spot.rows.y0 + spot.G && wall.screen.inView && wall.screen.visible, { wallNotAllInView: wall, spot });
+            // a house: its outline ends at its genkan, and so does the view
+            const house = await page.evaluate(() => {
+                const { rm } = __t, room = rm.rooms.HouseAsahikawa1;
+                if (!room) return null;
+                const mat = room.transporters[0];
+                __t.place('HouseAsahikawa1', mat.gridX, mat.gridY - 1);
+                return rm.contentRows('HouseAsahikawa1');
+            });
+            need(house, 'no HouseAsahikawa1');
+            await idle(page);
+            await frames(page);
+            const genkan = await look();
+            need(Math.abs(genkan.bottom - house.y1) < 0.5 && genkan.screen.inView && genkan.screen.visible, { voidUnderTheGenkan: genkan, house });
+            await page.evaluate('__t.home()');
+            need(errors.length === 0, { errors });
+        });
+
         // a back wall taller than the phone's view shows (issue #258): up to Canal City's wall on the d-pad, and the
         // camera looks up at all five rows of it
         await cleanly('phone-landscape-atrium-wall', async () => {

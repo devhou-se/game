@@ -200,9 +200,15 @@ The game always renders 1280x960; everything below is about showing that on anyt
     (`roomManager.contentRows()`) is held in the part of it under the HUD bar (`GameScene.hudCover()`,
     world px) — centred there if it fits, else scrolling only from its back wall under the bar to its
     door (`RoomManager.heldRows`); `layoutHUD` re-applies the bounds when the bar's height changes.
-    A room taller than the view is not held and the camera follows the player through it; a 7-Eleven's
-    outline takes in its two back-wall rows for that reason (issue #221: held to its floor, the wall and
-    the top half of every cooler against it were off the top of a landscape phone).
+    A room taller than the view is not held and the camera follows the player through it, from the top
+    of its map down to the foot of its outline and no further (issue #481), so no void shows under its
+    door: nothing is drawn below a room's outline (a unit test holds that for every room). The top is
+    left as the map's because most interiors (houses, the Devhouse floors, the Distillery, the pagodas)
+    draw their back wall above the outline, which alone cannot tell them from a room built with its wall
+    inside it. A 7-Eleven's outline takes in its two back-wall rows (issue #221: held to its floor, the
+    wall and the top half of every cooler against it were off the top of a landscape phone); a room so
+    built 8 rows tall cannot show whole under the bar, and shows the 7 rows around the player: at the
+    door everything down to the mat, from the top row of floor the whole wall.
     **Looking up at landmarks (issues #176 / #90) — `src/systems/LandmarkView.js` (`scene.landmarkView`).**
     The camera trails the player by the deadzone, so walking north leaves about five rows above them
     and the roof of an eight-row shrine hall, or most of a tower, is off the top of the screen. In

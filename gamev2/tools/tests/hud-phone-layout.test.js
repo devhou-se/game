@@ -69,13 +69,60 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         assert.deepStrictEqual([held.y, held.height], [206, 498]);
         assert.strictEqual(held.y + 50, 256);
         assert.strictEqual(held.y + held.height, 704);
-        // taller than the view, or no outline: the camera follows as ever
-        assert.strictEqual(RM.heldRows(rows, 400, 50), null);
+        // taller than the view: the camera follows as ever, down to the door (#481); no outline: as ever
+        held = RM.heldRows(rows, 400, 50);
+        assert.deepStrictEqual([held.y, held.height], [0, 704]);
         assert.strictEqual(RM.heldRows(null, 480, 50), null);
         // only a zoomed view is held, and a HUD bar that changes height re-applies the bounds
         const src = fs.readFileSync(path.join(GV2, 'src', 'GameScene.js'), 'utf8');
         assert.ok(/if \(viewH < this\.scale\.height\) \{\s*const held = RoomManager\.heldRows\(this\.roomManager\.contentRows\(roomKey\), viewH, this\.hudCover\(\)\)/.test(src));
         assert.ok(/this\.hudBarCover = this\.hudBarHeight \* zoom;\s*this\.applyRoomBounds\(/.test(src));
+    });
+
+    test('a room taller than a zoomed view is followed down to its door and no further (#481)', () => {
+        const RM = game('RoomManager'), config = realConfig(), BAR = 34.4;
+        const rm = { scene: { GRID_SIZE: 64 }, rooms: config.rooms };
+        const rowsOf = (key) => RM.prototype.contentRows.call(rm, key);
+        // the karaoke bar, its two rows of back wall inside the outline: 8 rows against a landscape phone's 7.5
+        const rows = rowsOf('ShopSapporo4');
+        assert.strictEqual(JSON.stringify(rows), '{"y0":192,"y1":704}');
+        let held = RM.heldRows(rows, 480, BAR);
+        assert.deepStrictEqual([held.y, held.height], [0, 704]);
+        assert.ok(704 - 480 <= rows.y0 + 64, 'at the door the view starts above the wall\'s lower row');
+        // a house: the top is the map's, not the outline's, so its back wall drawn above the outline is in reach
+        held = RM.heldRows({ y0: 256, y1: 768 }, 480, BAR);
+        assert.deepStrictEqual([held.y, held.height], [0, 768]);
+        // a room whose outline reaches the foot of its map (a town, a station) is bounded as before
+        const GS = 64, cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
+        const name = (t) => (typeof t === 'number' ? cfg.tilePalette[t] : t) || '';
+        let whole = 0, below = 0;
+        for (const [key, room] of Object.entries(config.rooms)) {
+            const r = rowsOf(key);
+            if (!r) continue;
+            const wh = room.worldHeight || 960;
+            if (r.y1 === wh) {
+                if (r.y1 - r.y0 <= 480) continue;
+                held = RM.heldRows(r, 480, BAR);
+                assert.deepStrictEqual([held.y, held.height], [0, wh], key);
+                whole++;
+                continue;
+            }
+            // what the bound rests on: nothing is drawn, and no door stands, at or below an outline's foot
+            const foot = r.y1 / GS;
+            let rowsBelow = false;
+            for (const layer of room.layers || []) {
+                if (layer.collision) continue;
+                for (const [xy, t] of Object.entries(layer.tiles)) {
+                    if (+xy.split(',')[1] < foot) continue;
+                    rowsBelow = true;
+                    assert.ok(/^office-void-autotile/.test(name(t)), `${key}: ${name(t)} at ${xy} on ${layer.name}, below the outline's foot`);
+                }
+            }
+            for (const t of room.transporters || []) assert.ok(t.gridY < foot, `${key}: a door at ${t.gridX},${t.gridY}, below the outline's foot`);
+            if (rowsBelow) below++;
+        }
+        assert.ok(whole > 0, 'some rooms reach the foot of their map');
+        assert.ok(below >= 100, `rooms with rows below their outline's foot were checked (${below})`);
     });
 
     test('a shop whose one-row back wall is above its outline is held with its hung signage under the HUD bar (#511)', () => {

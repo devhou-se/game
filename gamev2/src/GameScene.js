@@ -512,7 +512,8 @@ class GameScene extends Phaser.Scene {
         // Down the screen likewise, when the view is shorter than the canvas
         // (zoomed in): a room no taller than the view keeps to the part of
         // it under the HUD bar - centred there if it fits, else scrolled no
-        // further than from its back wall under the bar to its door.
+        // further than from its back wall under the bar to its door; a
+        // taller room is followed, down to its door and no further (#481).
         const viewH = cam.height / cam.zoom;
         let by = 0, bh = wh;
         if (viewH < this.scale.height) {
