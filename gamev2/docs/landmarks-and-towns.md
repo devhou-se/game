@@ -39,14 +39,14 @@ solid at the base, walk-behind above), each wrapped in a prefab so generators ca
 | Higashi Chaya teahouses, the whisky bar | Kanazawa | `kanazawa-chaya-a/-b_0_0`, `kanazawa-whisky-bar_0_0` | shaded pixel art drawn by `tools/generate_hokuriku_art.py` |
 | Gassho farmhouses, the suspension bridge, the viewpoint, the peaks | Shirakawago | `shirakawa-*_0_0` | shaded pixel art drawn by `tools/generate_hokuriku_art.py` |
 | Glass Art Museum, tram and stop, black-ramen shop, port observation tower | Toyama | `toyama-*_0_0` | shaded pixel art drawn by `tools/generate_hokuriku_art.py` |
-| Himeji Castle: the keep, a corner turret, the gatehouse, the white wall, the moat bridge | Himeji | `himeji-keep_0_0`, `himeji-turret_0_0`, `himeji-gate_0_0`, `himeji-wall_0_0`, `himeji-bridge_0_0` | shaded pixel art drawn by `tools/generate_kansai_art.py` (see "Kansai") |
-| Koko-en's roofed gate and its north-south walls | Himeji | `himeji-kokoen-gate_0_0`, `himeji-kokoen-wall-v_0_0`, `-v-top_0_0`, `-v-end_0_0` | shaded pixel art drawn by `tools/generate_kansai_art.py` |
-| Okayama Castle: the black "crow" keep | Okayama | `okayama-keep_0_0` | shaded pixel art drawn by `tools/generate_kansai_art.py` (see "Kansai") |
-| Korakuen: the Tsukimi bridge, the red-crowned cranes, Yuishinzan (the hill), the stones at the bend's inner corner | Okayama | `okayama-bridge_0_0`, `okayama-crane_0_0`, `okayama-mound_0_0`, `okayama-bank-rock_0_0` | shaded pixel art drawn by `tools/generate_kansai_art.py` |
-| The Momotaro statue, the Bizen-ware stall | Okayama | `okayama-momotaro_0_0`, `okayama-bizen-stall_0_0` | shaded pixel art drawn by `tools/generate_kansai_art.py` |
-| Todaiji: the Great Buddha Hall, the Nandaimon gate | Nara | `nara-daibutsuden_0_0`, `nara-nandaimon_0_0` | shaded pixel art drawn by `tools/generate_kansai_art.py` (see "Kansai") |
-| Kasuga Taisha: the torii, the stone lanterns (the hall is the stock `shrine-red`) | Nara | `nara-kasuga-torii_0_0`, `nara-stone-lantern_0_0` | shaded pixel art drawn by `tools/generate_kansai_art.py` |
-| The deer of Nara Park, the deer cracker stall | Nara | `nara-deer-doe_0_0`, `nara-deer-stag_0_0` (cut from the UrbanAccessoriesv2 sheet by `tools/extract_street.py`), `nara-deer-bow_0_0`, `nara-senbei-stall_0_0` | the bowing deer and the stall drawn by `tools/generate_kansai_art.py` |
+| Himeji Castle: the keep, a corner turret, the gatehouse, the white wall, the moat bridge | Himeji | `himeji-keep_0_0`, `himeji-turret_0_0`, `himeji-gate_0_0`, `himeji-wall_0_0`, `himeji-bridge_0_0` | in the house look, drawn by `tools/generate_kansai_art.py` (see "Kansai") |
+| Koko-en's roofed gate and its north-south walls | Himeji | `himeji-kokoen-gate_0_0`, `himeji-kokoen-wall-v_0_0`, `-v-top_0_0`, `-v-end_0_0` | in the house look, drawn by `tools/generate_kansai_art.py` |
+| Okayama Castle: the black "crow" keep | Okayama | `okayama-keep_0_0` | in the house look, drawn by `tools/generate_kansai_art.py` (see "Kansai") |
+| Korakuen: the Tsukimi bridge, the red-crowned cranes, Yuishinzan (the hill), the stones at the bend's inner corner | Okayama | `okayama-bridge_0_0`, `okayama-crane_0_0`, `okayama-mound_0_0`, `okayama-bank-rock_0_0` | in the house look, drawn by `tools/generate_kansai_art.py` |
+| The Momotaro statue, the Bizen-ware stall | Okayama | `okayama-momotaro_0_0`, `okayama-bizen-stall_0_0` | in the house look, drawn by `tools/generate_kansai_art.py` |
+| Todaiji: the Great Buddha Hall, the Nandaimon gate | Nara | `nara-daibutsuden_0_0`, `nara-nandaimon_0_0` | in the house look, drawn by `tools/generate_kansai_art.py` (see "Kansai") |
+| Kasuga Taisha: the torii, the stone lanterns (the hall is the stock `shrine-red`) | Nara | `nara-kasuga-torii_0_0`, `nara-stone-lantern_0_0` | in the house look, drawn by `tools/generate_kansai_art.py` |
+| The deer of Nara Park, the deer cracker stall | Nara | `nara-deer-doe_0_0`, `nara-deer-stag_0_0` (cut from the UrbanAccessoriesv2 sheet by `tools/extract_street.py`), `nara-deer-bow_0_0`, `nara-senbei-stall_0_0` | the bowing deer and the stall drawn in the house look by `tools/generate_kansai_art.py` |
 
 The three placeholders are line drawings with colour laid on (#271): the drawing is kept in
 `../art-source/line-art/`, `tools/line_art.py` paints it by rule (regions of the drawing take a material, small

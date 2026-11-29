@@ -404,6 +404,21 @@ are drawn by it too, the two `kanazawa-chaya` teahouses first as the model, and 
 to their pixels, by `tools/tests/hokuriku-art.test.js`; it borrows #385's castle and shopfront helpers from
 `generate_kanazawa_art.py` through a lazy import, since that file imports `kawara` and `bars` from it.
 
+All 25 sprites of `tools/generate_kansai_art.py` (Himeji, Okayama, Nara and the district fingerposts; #425,
+part of #296) are drawn in the look. The keeps, the gatehouses, the hall and the Nandaimon are built from
+Kanazawa's castle helpers (`lead_hip`, `lead_band`, which now takes a `pal` as `lead_hip` does, `plaster`,
+`musha`, `iron_post`): roofs hipped and seen from above, a keep's lower roofs skirts under the storey drawn
+over them, gables stepped into the front falls in rows of whole numbers. Three roof palettes keep the towns
+apart: `HIMEJI` (grey tiles, every joint white), `CROW` (Okayama: the pack's kawara, Sendai's `roof_tile`
+tones) and `NARA` (Todaiji's grey-green). The stone is the file's own `stonework` and `batter`, Kanazawa's
+courses in greys only. Openings are dark and barred, never lit; gold is the dim `c6a663`. The Koko-en gate's
+wings and wall end keep Sendai's `coping` / `plaster` / `footing`. `okayama-bank-rock` is left as it was: it
+is the pond rim's own stone (`pebble`, the only Pillow polygons left in the tool). `tools/tests/kansai-art.test.js`
+holds the 25 to the recipe and pins the four gateways clear, the wall and Koko-en wall seams, the Koko-en
+gate's wings against `sendai-earthen-wall`, the two decks, the three fingerposts as one drawing and the bank
+rock's pixels. Kansai's PNGs depend on Sendai's and Kanazawa's helpers: a change there shows as
+`DRIFT generate_kansai_art.py`, fixed by re-running it and `make_worldmap.py --pil`.
+
 The station interior kit in `tools/generate_station_art.py` (walls, concourse, gates, machines, kiosk, signs,
 lockers and the name boards; #327, part of #294) is drawn the same way and held to it by the #327 test in
 `tools/tests/station-interior.test.js`.

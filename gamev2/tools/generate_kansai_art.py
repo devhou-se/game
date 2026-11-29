@@ -2,11 +2,16 @@
 """generate_kansai_art.py — draw the Kansai sprites (issues #255, #267, #268):
 Himeji, Okayama, Nara, and the fingerposts where the districts meet.
 
-No asset pack has them, so they are drawn here the way
-tools/generate_hokuriku_art.py draws Hokuriku (it imports that file's and
-Sendai's palette and helpers): shaded pixel art in the GuttyKreum palette, at
-half size and pixel-doubled, with a 1px ink outline. Nothing here is a white
-line-art placeholder.
+No asset pack has them, so they are drawn here in the house look (#425, part
+of #296; docs/generators-and-checks.md, "House look: GuttyKreum"): only the
+GuttyKreum sheets' colours, light from the upper left, a 1px ink silhouette,
+at half size and pixel-doubled, rectangles and pixels only. Roofs are seen
+from above, hipped, after Kanazawa's castle (tools/generate_kanazawa_art.py's
+lead_hip, plaster, musha), in three palettes that keep the towns apart:
+Himeji's grey tiles pointed in white, Okayama's dark kawara (the pack's tile,
+Sendai's roof_tile), Todaiji's grey-green. Openings are dark and barred, never
+lit; gold is the pack's dim c6a663. tools/tests/kansai-art.test.js holds them
+to it.
 
 Himeji
   himeji-keep_0_0          10x8  the castle: the white main keep, five roofs of
@@ -43,7 +48,8 @@ Okayama
   okayama-bank-rock_0_0    2x2   a heap of the pond rim's white stones, centred
                                  where its four cells meet (flat): the rim has
                                  no inner-corner piece, and this covers the
-                                 notch at the inner corner of a river's bend
+                                 notch at the inner corner of a river's bend.
+                                 The pond rim's own stone, left as it is drawn
   okayama-crane_0_0        1x2   a red-crowned crane
   okayama-mound_0_0        5x4   Yuishinzan, Korakuen's hill: a bell of turf,
                                  clipped azaleas and rocks, stone steps up the
@@ -81,7 +87,9 @@ Kansai
 
 Deterministic and idempotent: rewrites the PNGs in assets/sprites/, registers
 them in config.json spriteMetadata + tileNames, and asks the camera to look up
-at the two keeps and the hall (game.lookUp.sprites). Needs Pillow.
+at the two keeps and the hall (game.lookUp.sprites). Needs Pillow. It imports
+the helpers of generate_sendai_art.py and generate_kanazawa_art.py, so a
+change to those shows as DRIFT here: re-run this and make_worldmap.py --pil.
 
 Run from gamev2/ BEFORE make_prefabs.py and the generators:
     python3 tools/generate_kansai_art.py [--preview out.png]
@@ -91,287 +99,275 @@ import math
 import sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-from generate_hokkaido import (CLEAR, rgb, canvas, outline, INK, CREAM, CREAM_LO, WHITE, SNOW_LO, WOOD, WOOD_LO,
-                               WOOD_DK, STONE, STONE_LO, STONE_DK, GOLD)
-from generate_sendai_art import (roof_rows, coping, plaster, footing, LACQUER_LO, GOLD_HI, GOLD_LO,
-                                 SLATE, SLATE_HI, SLATE_LO)
-from generate_hokuriku_art import (masonry, PLASTER, PLASTER_LO, BOARD, BOARD_LO, SOOT, SOOT_HI, SOOT_LO,
-                                   INDIGO, INDIGO_HI)
+from generate_hokkaido import CLEAR, rgb, canvas
+import generate_sendai_art as se
+import generate_kanazawa_art as ka
+import house_look as hl
 
-# Himeji's roofs: grey tiles with every joint sealed in white plaster, which is
-# why the whole castle reads white
-ROOF, ROOF_HI, ROOF_LO, ROOF_DK = rgb('8794a6'), rgb('d5dce4'), rgb('66748a'), rgb('4a566c')
-TILES = (ROOF, ROOF_HI, ROOF_LO, ROOF_DK)
-# Okayama's: plain grey tiles, darker, over black boards - the "crow castle"
-KAWARA = (rgb('5f6b80'), rgb('8d99ab'), rgb('465166'), rgb('2f384a'))
-WHITE_FACE = (PLASTER, PLASTER_LO, SLATE_LO, PLASTER)             # a gable's face, its shade, its window, the bar
-CROW_FACE = (SOOT, SOOT_LO, PLASTER, SOOT_LO)
-PLANK, PLANK_HI = rgb('a97c62'), rgb('d8ae94')
-BRONZE, BRONZE_HI = rgb('6f7f6a'), rgb('a3b596')
-STEEL, STEEL_HI, STEEL_LO, STEEL_DK = rgb('9aa6b4'), rgb('cfd8e0'), rgb('6f7b8c'), rgb('4b566a')
-STATUE, STATUE_HI, STATUE_LO = rgb('4f6359'), rgb('7d9584'), rgb('2f3d3a')     # weathered bronze (Sendai's Masamune)
-BIZEN, BIZEN_HI, BIZEN_LO, BIZEN_DK = rgb('99593f'), rgb('c28563'), rgb('6e3d30'), rgb('44302c')
+INK = hl.INK
+rect = ka.rect
+
+
+def tones(s):
+    return [rgb(c) for c in s.split()]
+
+
+# ---- the three roofs, in ka.LEAD_PAL's order: (tile, lit fall, shaded fall, ridge, ridge_hi, eave, eave_dk);
+# a fall is roof_tile's (course line, joint, lit lip, shade, base)
+HIMEJI = (tones('575f79 dae2e4 a4b0b5 646e86 848295'), tones('646e86 fafcfd bcc7cc 848295 949bb2'),
+          tones('47485d a4b0b5 848295 575f79 646e86'), rgb('848295'), rgb('dae2e4'), rgb('575f79'), rgb('47485d'))
+CROW = (se.ROOF_TILE, se.ROOF_LIT, se.H_ROOF_SH, se.H_RIDGE, se.H_RIDGE_HI, rgb('2e4040'), rgb('0a1627'))
+NARA = (tones('2e4040 395050 668382 4a6262 506b6b'), tones('395050 4a6262 7f9488 506b6b 5b7975'),
+        tones('21272d 2e4040 506b6b 395050 4a6262'), rgb('506b6b'), rgb('7f9488'), rgb('395050'), rgb('21272d'))
+
+PL, PL_LO, PL_SH = ka.C_PL, ka.C_PL_LO, ka.C_PL_SH                 # white plaster, its shade, an eave's shadow
+DARK, DARK_LO = ka.C_DARK, ka.C_DARK_LO                           # an opening: never lit
+TB, TB_HI, TB_LO, TB_DK = ka.C_TB, ka.C_TB_HI, ka.C_TB_LO, ka.C_TB_DK     # castle timber
+PALE, PALE_HI, PALE_LO, PALE_DK = rgb('aa775f'), rgb('bb8971'), rgb('86624f'), rgb('71412a')   # pale timber
+IRON, IRON_HI = ka.C_IRON, ka.C_IRON_HI
+GILT, GILT_LO, GILT_HI = rgb('c6a663'), rgb('a7843b'), rgb('f3d890')
+BOARD, BOARD_HI, BOARD_LO = rgb('2a2636'), rgb('47485d'), rgb('191c2a')    # Okayama's black weatherboards
+VERM, VERM_HI, VERM_LO, VERM_DK = rgb('d16b56'), rgb('e78d7b'), rgb('aa4d31'), rgb('8a3a22')
+BRONZE, BRONZE_HI, BRONZE_LO, BRONZE_DK = rgb('506b6b'), rgb('6c8e7f'), rgb('395050'), rgb('2e4040')
+STEEL = [hl.tone('steel', i) for i in range(6)]                  # 2a2636 47485d 575f79 848295 a4b0b5 dae2e4
+MOSS, MOSS_HI, MOSS_LO = rgb('678e57'), rgb('83af6f'), rgb('506b6b')
+SHADE = se.P_SHADE                                                # 2a3151 at alpha 90: a prop's shadow on the ground
+# fitted grey stone, as ka.stonework but greys only (no Tomuro pink)
+ST = tones('bcc7cc a4b0b5 d1e2eb bcc7cc a4b0b5 d1e2eb bcc7cc')
+ST_HI, ST_LO, ST_JOINT, ST_DK = rgb('fafcfd'), rgb('949bb2'), rgb('848295'), rgb('646e86')
 PEBBLE = (rgb('ffffff'), rgb('e3e3e3'), rgb('bdbdbd'), rgb('919191'), rgb('737373'), rgb('585575'))   # the pond rim's stones
-CROWN = rgb('d8442f')
 
 
-def castle_roof(d, rows, tiles=TILES):
-    """A fall of castle tiles over (y, x0, x1) scanlines: ribs down the slope
-    (Himeji's are white plaster), a darker line under each course, lit on the
-    left and shaded on the right. `tiles` is (tile, light, shade, dark)."""
-    ROOF, ROOF_HI, ROOF_LO, _ = tiles
-    for y, x0, x1 in rows:
+def stonework(im, x0, y0, x1, y1, seed=0, ch=8):
+    """Fitted grey stone in courses of `ch`: each block lit along its top, its
+    joints below and to the east. Period 32 in x, so runs tile."""
+    px = im.load()
+    for y in range(y0, y1 + 1):
+        j, yy = (y - y0) // ch, (y - y0) % ch
+        off = (j * 13 + seed * 7) % 32
         for x in range(x0, x1 + 1):
-            d.point((x, y), fill=ROOF_LO if y % 5 == 4 else ROOF_HI if x % 4 == 0 else ROOF)
-        d.point((x0, y), fill=ROOF_HI); d.point((x0 + 1, y), fill=ROOF_HI)
-        d.point((x1, y), fill=ROOF_LO); d.point((x1 - 1, y), fill=ROOF_LO)
+            u = (x - off) % 32
+            seg = 2 if u >= 21 else (1 if u >= 11 else 0)
+            if u in (0, 11, 21) or yy == ch - 1:
+                c = ST_JOINT
+            elif yy == 0:
+                c = ST_HI
+            elif u in (10, 20, 31):
+                c = ST_LO
+            else:
+                c = ST[(seg * 3 + j * 5 + ((x - off) // 32) * 2 + seed) % 7]
+            px[x, y] = c
 
 
-def eave(d, x0, x1, y, lift=4, tiles=TILES):
-    """The eave under a roof, two pixels deep from y: the round tile ends, and
-    the corners turned up."""
-    ROOF, ROOF_HI, ROOF_LO, ROOF_DK = tiles
-    d.rectangle([x0, y, x1, y + 1], fill=ROOF_LO)
-    for x in range(x0 + 2, x1, 4):
-        d.point((x, y + 1), fill=ROOF_HI)
-    d.line([(x0, y + 2), (x1, y + 2)], fill=ROOF_DK)
-    if lift:
-        for sx, x in ((1, x0), (-1, x1)):
-            d.polygon([(x, y + 1), (x + sx * (lift + 3), y + 1), (x, y - lift)], fill=ROOF)
-            d.line([(x, y - lift), (x, y + 1)], fill=ROOF_HI if sx > 0 else ROOF_LO)
+def batter(im, x0, y0, x1, y1, lean):
+    """Clear the two wedges of a battered base `lean` narrower each side at the
+    top; light its west arris and turn its east one from the light."""
+    px = im.load()
+    for y in range(y0, y1 + 1):
+        inset = lean * (y1 - y) // max(1, y1 - y0)
+        for x in list(range(x0, x0 + inset)) + list(range(x1 - inset + 1, x1 + 1)):
+            px[x, y] = CLEAR
+        px[x0 + inset, y] = ST_HI
+        for x in range(x1 - inset - 4, x1 - inset + 1):
+            if px[x, y] != ST_JOINT:
+                px[x, y] = ST[1] if px[x, y] == ST_HI else ST_LO
 
 
-def ridge(d, x0, x1, y, tiles=TILES, fish=None):
-    """A ridge five pixels deep from y, a shachi (the roof's fish) on each end:
-    tile, or `fish` (the fish's colour, its light, its shade)."""
-    ROOF, ROOF_HI, ROOF_LO, ROOF_DK = tiles
-    body, lit, dark = fish or (ROOF, ROOF_HI, ROOF_DK)
-    d.rectangle([x0, y, x1, y + 4], fill=ROOF_LO); d.line([(x0, y), (x1, y)], fill=ROOF_HI)
-    for x in range(x0 + 3, x1, 5):
-        d.point((x, y + 2), fill=ROOF_HI)
-    for sx, x in ((1, x0), (-1, x1)):
-        d.polygon([(x - sx * 2, y + 4), (x + sx * 4, y + 4), (x + sx * 4, y - 1), (x + sx, y - 5), (x - sx * 2, y - 1)],
-                  fill=body)
-        d.point((x, y - 2), fill=lit); d.point((x + sx * 2, y), fill=dark)
+def white(im, x0, y0, x1, y1, east=6):
+    """A storey of white plaster (ka.plaster: the eave's shadow along the top,
+    the east end turned from the light), its lowest rows in shade."""
+    ka.plaster(im, x0, y0, x1, y1, east)
+    low = max(1, (y1 - y0 + 1) // 4)
+    rect(im, x0, y1 - low + 1, x1, y1, PL_LO)
+    px = im.load()
+    for x in range(x0, x1 + 1):
+        if (x + y1 - low) % 2 and y1 - low > y0 + 2:
+            px[x, y1 - low] = PL_LO
 
 
-def white_wall(d, x0, y0, x1, y1):
-    """A storey of white plaster: lit on the left, shaded on the right and under the eave above."""
-    d.rectangle([x0, y0, x1, y1], fill=PLASTER)
-    d.line([(x0, y0), (x0, y1)], fill=WHITE)
-    d.rectangle([x1 - 3, y0, x1, y1], fill=PLASTER_LO)
-    d.rectangle([x0, y0, x1, y0 + 1], fill=PLASTER_LO)
+def windows(im, x0, x1, y0, y1, n, w=8):
+    """`n` barred openings evenly spaced between x0 and x1."""
+    gap = (x1 - x0 + 1 - n * w) // (n + 1)
+    spare = x1 - x0 + 1 - n * w - gap * (n + 1)
+    for i in range(n):
+        x = x0 + gap * (i + 1) + w * i + spare // 2
+        ka.musha(im, x, y0, x + w - 1, y1)
 
 
-def lattice_windows(d, xs, y0, y1, w=6):
-    """The keep's windows: dark openings behind white bars."""
-    for x in xs:
-        d.rectangle([x, y0, x + w - 1, y1], fill=SLATE_LO)
-        for bx in range(x + 1, x + w - 1, 2):
-            d.line([(bx, y0 + 1), (bx, y1)], fill=PLASTER)
-        d.line([(x - 1, y1 + 1), (x + w, y1 + 1)], fill=PLASTER_LO)
+def tier(im, cx, y0, y1, top, out, pal, caps=False, side=4):
+    """One roof of a keep, seen from above: its fall from y0 + 4 to the eave lip
+    ending on y1, `top` half wide under the ridge and `out` at the eave. A skirt
+    (caps=False) has its ridge hidden by the storey drawn over it next."""
+    ka.lead_hip(im, cx - out, cx + out - 1, y0 + 4, y1 - 3, out - top, side, caps, pal)
 
 
-def spread(x0, x1, n, w=6):
-    """`n` windows of width `w`, evenly spaced between x0 and x1: their left edges."""
-    gap = (x1 - x0 + 1 - n * w) / (n + 1)
-    return [round(x0 + gap * (i + 1) + w * i) for i in range(n)]
+def gable(im, cx, y, n, half, pal, face=(PL, PL_SH, PL_LO), boards=False):
+    """A triangular gable stepped into a front fall: `n` rows from its apex on y
+    to `half` either side, the west verge lit and the east one in shade, a face
+    of plaster (or of black boards), a dim-gold boss at its point."""
+    tile, lit, sh = pal[0], pal[1], pal[2]
+    body, edge, east = face
+    for i in range(n):
+        w = 2 + i * (half - 2) // max(1, n - 1)
+        yy = y + i
+        rect(im, cx - w, yy, cx + w - 1, yy, tile[0] if i < 2 else body)
+        if i >= 2:
+            rect(im, cx, yy, cx + w - 3, yy, east)
+            if boards and i % 4 == 3:
+                rect(im, cx - w + 2, yy, cx + w - 3, yy, BOARD_HI)
+            rect(im, cx - w + 2, yy, cx - w + 2, yy, edge)
+        rect(im, cx - w, yy, cx - w + 1, yy, lit[2])
+        rect(im, cx + w - 2, yy, cx + w - 1, yy, sh[0])
+    rect(im, cx - half, y + n, cx + half - 1, y + n, tile[0])
+    rect(im, cx - 1, y + 2, cx, y + 2, GILT)
 
 
-def chidori(d, cx, apex, base, half, tiles=TILES, face=WHITE_FACE):
-    """A triangular dormer gable (chidori-hafu): tiled slopes round a face
-    (white at Himeji, black boards at Okayama)."""
-    ROOF, ROOF_HI, ROOF_LO, ROOF_DK = tiles
-    PLASTER, PLASTER_LO, SLATE_LO, bar = face
-    for y in range(apex, base + 1):
-        w = (y - apex) * half // max(1, base - apex)
-        d.line([(cx - w, y), (cx + w, y)], fill=ROOF)
-        d.point((cx - w, y), fill=ROOF_HI); d.point((cx - w + 1, y), fill=ROOF_HI)
-        d.point((cx + w, y), fill=ROOF_DK); d.point((cx + w - 1, y), fill=ROOF_LO)
-        inner = w - 5
-        if inner > 0 and y < base:
-            d.line([(cx - inner, y), (cx + inner, y)], fill=PLASTER)
-            d.point((cx + inner, y), fill=PLASTER_LO)
-    d.line([(cx - half + 4, base), (cx + half - 4, base)], fill=ROOF_LO)
-    if half > 12:
-        d.rectangle([cx - 2, base - 8, cx + 1, base - 3], fill=SLATE_LO)
-        d.line([(cx, base - 7), (cx, base - 3)], fill=bar)
-    d.point((cx, apex), fill=ROOF_HI); d.point((cx, apex + 1), fill=GOLD)
+def cusp(im, cx, y, n, half, pal, face=(PL, PL_SH, PL_LO)):
+    """A cusped gable (kara-hafu): a bell of tiles `n` rows deep rising over its
+    face, a row table of whole numbers, lit west and shaded east."""
+    tile, lit, sh = pal[0], pal[1], pal[2]
+    body, edge, east = face
+    for i in range(n):
+        t = i + 1
+        w = max(2, half * t * t * (3 * n - 2 * t) // (n ** 3))
+        yy = y + i
+        rect(im, cx - w, yy, cx + w - 1, yy, tile[4])
+        if w > 5 and i >= 3:
+            rect(im, cx - w + 3, yy, cx + w - 4, yy, body)
+            rect(im, cx, yy, cx + w - 4, yy, east)
+            rect(im, cx - w + 3, yy, cx - w + 3, yy, edge)
+        rect(im, cx - w, yy, cx - w + 1, yy, lit[2])
+        rect(im, cx + w - 2, yy, cx + w - 1, yy, sh[0])
+    rect(im, cx - half, y + n, cx + half - 1, y + n, tile[0])
+    rect(im, cx - 1, y + 1, cx, y + 1, GILT)
 
 
-def karahafu(d, cx, y, half, depth, tiles=TILES, face=WHITE_FACE):
-    """A cusped gable (kara-hafu): the eave swells up over a panel."""
-    ROOF, ROOF_HI, ROOF_LO, ROOF_DK = tiles
-    PLASTER = face[0]
-    d.pieslice([cx - half, y - depth, cx + half, y + depth], 180, 360, fill=ROOF)
-    d.pieslice([cx - half + 4, y - depth + 4, cx + half - 4, y + depth - 4], 180, 360, fill=PLASTER)
-    d.arc([cx - half, y - depth, cx + half, y + depth], 180, 270, fill=ROOF_HI)
-    d.arc([cx - half, y - depth, cx + half, y + depth], 270, 360, fill=ROOF_LO)
-    d.line([(cx - half + 3, y), (cx + half - 3, y)], fill=ROOF_LO)
-    d.point((cx, y - depth + 2), fill=GOLD)
+def shachi(im, x, y, sx):
+    """A dim-gold roof fish standing on (x, y), its tail curled up, facing in (`sx` -1 west end, 1 east)."""
+    for i, (a, b) in enumerate(((0, 1), (-1, 1), (-1, 2), (0, 2), (0, 3), (1, 3))):
+        xa, xb = (x + a, x + b) if sx > 0 else (x - b, x - a)
+        rect(im, xa, y - i, xb, y - i, GILT_LO if i == 0 else GILT)
+    rect(im, x + (3 if sx > 0 else -3), y - 6, x + (3 if sx > 0 else -3), y - 6, GILT_HI)
 
 
-def stone_base(im, x0, y0, x1, y1, lean, seed=0):
-    """A battered stone base laid over what is drawn: `lean` pixels narrower at the top on each side."""
-    layer = Image.new('RGBA', im.size, CLEAR)
-    d = ImageDraw.Draw(layer)
-    masonry(d, x0, y0, x1, y1, seed)
-    d.polygon([(x0 - 1, y0 - 1), (x0 + lean, y0 - 1), (x0 - 1, y1 + 1)], fill=CLEAR)
-    d.polygon([(x1 + 1, y0 - 1), (x1 - lean, y0 - 1), (x1 + 1, y1 + 1)], fill=CLEAR)
-    for y in range(y0, y1 + 1):                                   # its two corners: an ink edge, lit and shaded
-        t = (y1 - y) * lean // max(1, y1 - y0)
-        d.point((x0 + t, y), fill=INK); d.point((x0 + t + 1, y), fill=WHITE)
-        d.point((x1 - t, y), fill=INK); d.point((x1 - t - 1, y), fill=STONE_LO); d.point((x1 - t - 2, y), fill=STONE_LO)
-    im.alpha_composite(layer)
-
-
-def white_storey(d, x0, y0, x1, y1, n):
-    """A storey of Himeji's: white plaster and `n` lattice windows."""
-    white_wall(d, x0, y0, x1, y1)
-    if n:
-        lattice_windows(d, spread(x0 + 3, x1 - 4, n), y0 + 5, min(y1 - 3, y0 + 13))
-
-
-def crow_storey(d, x0, y0, x1, y1, n):
-    """A storey of Okayama's: black weatherboards, lapped, under a band of white
-    plaster that holds the `n` windows."""
-    band = y0 + 10                                                # the eave above hides its first three rows
-    d.rectangle([x0, y0, x1, band], fill=PLASTER)
-    d.rectangle([x0, y0, x1, y0 + 4], fill=PLASTER_LO)
-    d.rectangle([x1 - 3, y0, x1, band], fill=PLASTER_LO)
-    for x in (spread(x0 + 3, x1 - 4, n) if n else ()):
-        d.rectangle([x, y0 + 6, x + 5, band], fill=SOOT_LO)
-        d.line([(x + 2, y0 + 6), (x + 2, band)], fill=SOOT_HI); d.line([(x + 4, y0 + 6), (x + 4, band)], fill=SOOT_HI)
-    d.rectangle([x0, band + 1, x1, y1], fill=SOOT)
-    for i, y in enumerate(range(band + 1, y1 + 1, 4)):            # each board laps the one under it
-        d.line([(x0, y), (x1, y)], fill=SOOT_LO)
-        if y + 1 <= y1:
-            for x in range(x0 + 2 + (i * 5) % 9, x1 - 3, 9):
-                d.line([(x, y + 1), (x + 3, y + 1)], fill=SOOT_HI)
-    d.line([(x0, band + 1), (x0, y1)], fill=SOOT_HI)
-    d.rectangle([x1 - 3, band + 1, x1, y1], fill=SOOT_LO)
-
-
-def storeys(im, d, cx, tiers, base, wall=white_storey, tiles=TILES):
-    """A keep or a turret: `tiers` from the top, each (roof y0, roof y1, the
-    roof's top half-width, its eave half-width, the wall's bottom y, the wall's
-    half-width, windows), on a stone `base` (y0, y1, half-width at the foot, lean, seed).
-    `wall` draws one storey (white_storey, crow_storey) and `tiles` roofs it."""
-    for y0, y1, top, out, wy, half, n in tiers:
-        wall(d, cx - half, y1 + 1, cx + half - 1, wy, n)
-    by0, by1, foot, lean, seed = base
-    stone_base(im, cx - foot, by0, cx + foot - 1, by1, lean, seed)
-    d = ImageDraw.Draw(im)
-    for y0, y1, top, out, wy, half, n in tiers:
-        castle_roof(d, roof_rows(y0, y1, (cx - top, cx + top - 1), (cx - out, cx + out - 1)), tiles)
-        d.line([(cx - top, y0), (cx + top - 1, y0)], fill=tiles[2])
-        eave(d, cx - out, cx + out - 1, y1 + 1, tiles=tiles)
-    return d
 
 
 # ---------------------------------------------------------------- Himeji
+def keep_tiers(im, cx, tiers, base, pal=HIMEJI, storey=None):
+    """A keep drawn from the ground up: its battered stone `base` (y0, y1, half,
+    lean, seed), then each tier from the lowest: (roof y0, y1, top half, eave
+    half, wall half, windows). Each storey's wall runs down over the ridge of
+    the skirt under it; the top roof is hipped with its ridge capped."""
+    by0, by1, foot, lean, seed = base
+    stonework(im, cx - foot, by0, cx + foot - 1, by1, seed)
+    batter(im, cx - foot, by0, cx + foot - 1, by1, lean)
+    rect(im, cx - foot + lean, by0, cx + foot - 1 - lean, by0, ST_DK)
+    floor = by0 - 1
+    storey = storey or (lambda x0, y0, x1, y1, n: (white(im, x0, y0, x1, y1),
+                                                  windows(im, x0 + 3, x1 - 6, y0 + 5, min(y1 - 4, y0 + 12), n)))
+    for i, (y0, y1, top, out, half, n) in enumerate(reversed(tiers)):
+        storey(cx - half, y1 + 1, cx + half - 1, floor, n)
+        last = i == len(tiers) - 1
+        tier(im, cx, y0, y1, top, out, pal, caps=last, side=8 if last else 4)
+        floor = y0 + 3
+
+
 def keep():
     im, d = canvas(10, 8)                # 320 x 256: nothing above y 1, the castle fills its footprint
     # ---- the stone terrace everything stands on, and the corridors between the keeps
-    masonry(d, 1, 216, 318, 254, 5)
-    white_wall(d, 58, 166, 92, 215)                               # the corridor from the small keep
-    lattice_windows(d, (66, 78), 176, 184)
-    lattice_windows(d, (66, 78), 196, 204)
-    castle_roof(d, [(y, 54, 96) for y in range(152, 165)]); eave(d, 54, 96, 165, lift=0)
-    white_wall(d, 272, 186, 314, 215)                             # and the one running off east
-    lattice_windows(d, (282, 296), 194, 203)
-    castle_roof(d, [(y, 268, 318) for y in range(172, 185)]); eave(d, 268, 318, 185, lift=0)
+    stonework(im, 1, 216, 318, 254, 5)
+    rect(im, 1, 216, 318, 216, ST_DK)
+    white(im, 58, 166, 92, 215)                                   # the corridor from the small keep
+    windows(im, 60, 86, 174, 181, 2)
+    windows(im, 60, 86, 196, 203, 2)
+    ka.lead_band(im, 54, 152, 96, 165, pal=HIMEJI)
+    white(im, 272, 186, 314, 215)                                 # and the one running off east
+    windows(im, 274, 308, 193, 200, 2)
+    ka.lead_band(im, 268, 172, 318, 185, pal=HIMEJI)
     for x in (286, 302):
-        d.point((x, 208), fill=SLATE_LO); d.point((x + 1, 208), fill=SLATE_LO)      # loopholes
+        rect(im, x, 208, x + 1, 209, DARK)                        # loopholes
     # ---- the west small keep: three storeys on its own tall base
-    d = storeys(im, d, 36, [(86, 101, 12, 25, 115, 17, 2),
-                            (116, 131, 19, 30, 149, 22, 3),
-                            (150, 165, 24, 34, 185, 27, 3)],
-                (186, 254, 34, 6, 2))
-    ridge(d, 26, 46, 81)
-    karahafu(d, 36, 132, 9, 7)
+    keep_tiers(im, 36, [(86, 101, 12, 25, 17, 2), (116, 131, 19, 30, 22, 3), (150, 165, 24, 34, 27, 3)],
+               (186, 254, 34, 6, 2))
+    shachi(im, 24, 83, 1); shachi(im, 47, 83, -1)
+    cusp(im, 36, 123, 8, 9, HIMEJI)
     # ---- the main keep: five roofs, the gables every picture of it has
     cx = 178
-    d = storeys(im, d, cx, [(13, 30, 22, 44, 46, 30, 5),
-                            (47, 64, 34, 58, 82, 46, 6),
-                            (83, 102, 50, 74, 122, 62, 8),
-                            (123, 144, 66, 88, 166, 76, 9),
-                            (167, 186, 80, 98, 205, 88, 10)],
-                (206, 254, 100, 10, 1))
-    ridge(d, cx - 22, cx + 21, 8)
-    karahafu(d, cx, 65, 15, 11)                                   # the cusped gable under the top storey
-    chidori(d, cx - 30, 84, 103, 15); chidori(d, cx + 30, 84, 103, 15)    # the pair of dormers
-    chidori(d, cx, 116, 145, 32)                                  # the great gable
-    karahafu(d, cx, 187, 17, 10)
-    d.rectangle([cx - 5, 190, cx + 4, 199], fill=SLATE_LO)        # the bell-shaped window under it
-    for bx in range(cx - 4, cx + 4, 2):
-        d.line([(bx, 191), (bx, 199)], fill=PLASTER)
-    outline(im)
+    keep_tiers(im, cx, [(13, 30, 22, 44, 30, 4), (47, 64, 34, 58, 46, 6), (83, 102, 50, 74, 62, 8),
+                        (123, 144, 66, 88, 76, 9), (167, 186, 80, 98, 88, 10)], (206, 254, 100, 10, 1))
+    shachi(im, cx - 24, 10, 1); shachi(im, cx + 23, 10, -1)
+    cusp(im, cx, 54, 10, 15, HIMEJI)                              # the cusped gable under the top storey
+    gable(im, cx - 30, 86, 14, 15, HIMEJI); gable(im, cx + 30, 86, 14, 15, HIMEJI)    # the pair of dormers
+    gable(im, cx, 116, 25, 32, HIMEJI)                            # the great gable
+    rect(im, cx - 2, 132, cx + 1, 137, DARK); rect(im, cx - 2, 132, cx + 1, 132, DARK_LO)
+    cusp(im, cx, 177, 9, 17, HIMEJI)
+    ka.musha(im, cx - 5, 190, cx + 4, 199)                        # the bell-shaped window under it
+    hl.outline(im)
     return im
 
 
 def turret():
     im, d = canvas(3, 4)                 # 96 x 128
-    d = storeys(im, d, 48, [(16, 35, 16, 40, 49, 27, 3),
-                            (50, 63, 30, 44, 93, 35, 4)],
-                (94, 126, 43, 6, 4))
-    ridge(d, 33, 62, 11)
-    chidori(d, 48, 44, 64, 14)
+    keep_tiers(im, 48, [(16, 35, 16, 40, 27, 3), (50, 63, 30, 44, 35, 4)], (94, 126, 43, 6, 4))
+    shachi(im, 30, 13, 1); shachi(im, 65, 13, -1)
+    gable(im, 48, 46, 16, 14, HIMEJI)
+    rect(im, 46, 54, 49, 58, DARK); rect(im, 46, 54, 49, 54, DARK_LO)
     for x in (22, 46, 70):                                        # loopholes under the windows
-        d.rectangle([x, 82, x + 3, 86], fill=SLATE_LO)
-    outline(im)
+        rect(im, x, 82, x + 3, 86, DARK); rect(im, x, 82, x + 3, 82, DARK_LO)
+        rect(im, x - 1, 87, x + 4, 87, PL)
+    hl.outline(im)
     return im
 
 
 def gate():
     im, d = canvas(6, 4)                 # 192 x 128; the gateway is columns 2-3 (x 64-127)
-    # ---- the stone piers either side
-    for x0, x1, s in ((1, 62, 6), (129, 190, 7)):
-        masonry(d, x0, 58, x1, 126, s)
-    # ---- the gate: posts, the leaves folded back, a lintel studded with iron
-    for x0 in (60, 124):
-        d.rectangle([x0, 58, x0 + 7, 126], fill=WOOD_LO)
-        d.line([(x0, 58), (x0, 126)], fill=WOOD); d.line([(x0 + 7, 58), (x0 + 7, 126)], fill=WOOD_DK)
-        for y in (74, 98, 118):
-            d.rectangle([x0, y, x0 + 7, y + 2], fill=LACQUER_LO)   # iron bands
-        d.rectangle([x0 - 1, 122, x0 + 8, 126], fill=STONE_LO)
-    for x0, x1 in ((68, 73), (118, 123)):
-        d.rectangle([x0, 64, x1, 124], fill=WOOD_DK)
-        d.line([(x0 + 2, 66), (x0 + 2, 123)], fill=WOOD_LO)
-        for y in (78, 102):
-            d.point((x0 + 4, y), fill=GOLD)
-    d.rectangle([56, 52, 135, 63], fill=WOOD_LO); d.line([(56, 52), (135, 52)], fill=WOOD)
-    d.line([(56, 63), (135, 63)], fill=WOOD_DK)
+    # ---- the stone piers either side, flush to the canvas so the wall runs on from them
+    stonework(im, 0, 58, 63, 127, 6)
+    stonework(im, 128, 58, 191, 127, 3)
+    rect(im, 0, 58, 191, 59, ST_DK)                               # the storey's shadow on them
+    # ---- the storey over the gateway: white plaster, a row of barred windows, the castle's tiles
+    white(im, 4, 30, 187, 57, east=8)
+    windows(im, 8, 180, 36, 44, 9)
+    ka.lead_hip(im, 1, 190, 12, 26, 20, 8, True, HIMEJI)
+    shachi(im, 14, 5, 1); shachi(im, 177, 5, -1)
+    # ---- the gate: a lintel studded with iron, iron-bound posts, the leaves folded back
+    rect(im, 56, 52, 135, 63, TB)
+    rect(im, 56, 52, 135, 52, TB_DK); rect(im, 56, 53, 135, 53, TB_HI); rect(im, 56, 62, 135, 63, TB_LO)
     for x in range(62, 134, 9):
-        d.rectangle([x, 56, x + 1, 59], fill=LACQUER_LO)          # nail heads
-    # ---- the storey over the gateway: white plaster, a row of windows, the castle's tiles
-    white_wall(d, 6, 29, 185, 57)
-    d.rectangle([56, 50, 135, 57], fill=WOOD_LO); d.line([(56, 50), (135, 50)], fill=WOOD)
-    lattice_windows(d, spread(12, 180, 9, 8), 36, 45, 8)
-    castle_roof(d, roof_rows(8, 28, (18, 173), (1, 190)))
-    d.line([(18, 8), (173, 8)], fill=ROOF_LO)
-    eave(d, 1, 190, 29)
-    ridge(d, 16, 175, 3)
-    outline(im)
+        rect(im, x, 56, x + 1, 58, IRON); rect(im, x, 56, x, 56, IRON_HI)
+    for x0 in (58, 126):
+        ka.iron_post(im, x0, 64, x0 + 7, 127, (74, 98, 118))
+    for x0, x1 in ((66, 71), (120, 125)):
+        rect(im, x0, 66, x1, 125, TB_DK)
+        rect(im, x0 + 2, 68, x0 + 2, 124, TB_LO)
+        for y in range(72, 124, 8):
+            rect(im, x0 + 4, y, x0 + 4, y, IRON_HI)
+    hl.outline(im)
     return im
 
 
 def bridge():
-    im, d = canvas(2, 4)                 # 64 x 128, walked north-south
-    d.rectangle([5, 2, 58, 125], fill=PLANK)
-    for i, y in enumerate(range(2, 126, 5)):                      # the planks
-        d.line([(5, y), (58, y)], fill=WOOD_LO)
-        d.line([(5, y + 1), (58, y + 1)], fill=PLANK_HI if i % 3 == 0 else PLANK)
-        d.point((12 + (i * 19) % 40, y + 3), fill=WOOD_LO)
+    im, d = canvas(2, 4)                 # 64 x 128, walked north-south: a timber deck in plan
+    px = im.load()
+    for y in range(2, 126):                                       # planks across the way, a joint each 5 rows
+        r = (y - 2) % 5
+        for x in range(5, 59):
+            c = PALE_LO if r == 4 else (PALE_HI if r == 0 else (PALE if (r + x // 9) % 2 else PALE_HI))
+            if r == 2 and se.speck(x // 3, y // 5, 4) < 6:
+                c = PALE_DK                                       # a knot
+            if r in (1, 3) and x in (12, 51):
+                c = PALE_DK                                       # the nails into the beams under
+            px[x, y] = c
     for x0 in (2, 56):                                            # the rails, a capped post every cell
-        d.rectangle([x0, 1, x0 + 5, 126], fill=WOOD_LO)
-        d.line([(x0, 1), (x0, 126)], fill=WOOD); d.line([(x0 + 5, 1), (x0 + 5, 126)], fill=WOOD_DK)
-        for y in range(4, 126, 30):
-            d.rectangle([x0 - 1, y, x0 + 6, y + 6], fill=BRONZE)
-            d.line([(x0 - 1, y), (x0 + 6, y)], fill=BRONZE_HI)
-            d.rectangle([x0 + 1, y + 2, x0 + 4, y + 4], fill=GOLD)
-            d.point((x0 + 2, y + 2), fill=GOLD_HI)
-    outline(im)
+        rect(im, x0, 1, x0 + 5, 126, se.P_BARK)
+        rect(im, x0, 1, x0, 126, PALE_HI); rect(im, x0 + 4, 1, x0 + 5, 126, se.P_BARK_LO)
+        rect(im, x0 + 6 if x0 == 2 else x0 - 1, 2, x0 + 6 if x0 == 2 else x0 - 1, 125, PALE_LO)   # its shade on the deck
+        for y in range(4, 126, 32):
+            rect(im, x0 - 1, y, x0 + 6, y + 6, BRONZE)
+            rect(im, x0 - 1, y, x0 + 6, y, BRONZE_HI); rect(im, x0 - 1, y, x0 - 1, y + 6, BRONZE_HI)
+            rect(im, x0 + 6, y + 1, x0 + 6, y + 6, BRONZE_LO); rect(im, x0 - 1, y + 6, x0 + 6, y + 6, BRONZE_LO)
+            rect(im, x0 + 2, y + 2, x0 + 3, y + 3, GILT); rect(im, x0 + 3, y + 3, x0 + 3, y + 3, GILT_LO)
+    hl.outline(im)
     return im
 
 
@@ -379,60 +375,72 @@ def kokoen_gate():
     im, d = canvas(4, 3)                 # 128 x 96; the gateway is columns 1-2 (x 32-95)
     # wing walls joining the earthen wall either side (sendai-earthen-wall's own courses)
     for x0, x1 in ((0, 27), (100, 127)):
-        coping(d, x0, x1, 44)
-        plaster(d, x0, x1, 58, 87)
-        footing(d, x0, x1, 88, 95)
+        se.coping(d, x0, x1, 44)
+        se.plaster(d, x0, x1, 58, 87)
+        se.footing(d, x0, x1, 88, 95)
     # the posts, pale cypress, on stone feet; the lintel and a tie beam under it
     for x0 in (26, 94):
-        d.rectangle([x0, 34, x0 + 7, 95], fill=WOOD)
-        d.line([(x0, 34), (x0, 95)], fill=PLANK_HI); d.line([(x0 + 7, 34), (x0 + 7, 95)], fill=WOOD_LO)
-        d.rectangle([x0 - 1, 90, x0 + 8, 95], fill=STONE_LO); d.line([(x0 - 1, 90), (x0 + 8, 90)], fill=STONE)
-    d.rectangle([22, 34, 105, 41], fill=WOOD); d.line([(22, 34), (105, 34)], fill=PLANK_HI)
-    d.line([(22, 41), (105, 41)], fill=WOOD_LO)
-    d.rectangle([34, 46, 93, 48], fill=WOOD_LO)
+        rect(im, x0, 34, x0 + 7, 95, PALE)
+        rect(im, x0, 34, x0 + 1, 95, PALE_HI); rect(im, x0 + 6, 34, x0 + 7, 95, PALE_LO)
+        for y in range(44, 88, 7):
+            rect(im, x0 + 3 + y % 2, y, x0 + 3 + y % 2, y + 2, PALE_LO)      # the grain
+        rect(im, x0 - 1, 89, x0 + 8, 95, se.H_STONE)
+        rect(im, x0 - 1, 89, x0 + 8, 89, se.H_STONE_HI); rect(im, x0 + 7, 90, x0 + 8, 95, se.H_STONE_LO)
+        rect(im, x0 - 1, 95, x0 + 8, 95, se.H_STONE_DK)
+    rect(im, 22, 34, 105, 41, PALE)
+    rect(im, 22, 34, 105, 35, PALE_DK)                            # the eave's shadow
+    rect(im, 22, 36, 105, 36, PALE_HI); rect(im, 22, 41, 105, 41, PALE_LO)
+    rect(im, 34, 46, 93, 48, PALE); rect(im, 34, 46, 93, 46, PALE_HI); rect(im, 34, 48, 93, 48, PALE_DK)
     for x in range(40, 92, 8):                                    # the slats between the beams
-        d.line([(x, 42), (x, 45)], fill=WOOD_LO)
-    # the garden's name on a board over the way in
-    d.rectangle([52, 36, 75, 49], fill=BOARD_LO)
-    d.rectangle([53, 37, 74, 48], fill=BOARD)
-    for x in (57, 63, 69):
-        d.rectangle([x, 40, x + 2, 45], fill=GOLD); d.point((x + 1, 42), fill=BOARD)
-    # the roof: the castle's tiles, a low gable with wide eaves
-    castle_roof(d, roof_rows(12, 31, (18, 109), (3, 124)))
-    d.line([(18, 12), (109, 12)], fill=ROOF_LO)
-    eave(d, 3, 124, 32, lift=3)
-    d.rectangle([16, 7, 111, 11], fill=ROOF_LO); d.line([(16, 7), (111, 7)], fill=ROOF_HI)
-    for x0 in (12, 110):
-        d.rectangle([x0, 4, x0 + 5, 11], fill=ROOF); d.point((x0 + 1, 5), fill=ROOF_HI)
-    outline(im)
+        rect(im, x, 42, x, 45, PALE_DK); rect(im, x + 1, 42, x + 1, 45, PALE_LO)
+    # the garden's name on a board over the way in: dark, three dim-gold characters
+    rect(im, 52, 36, 75, 50, PALE_DK)
+    rect(im, 53, 37, 74, 49, se.H_GREEN_LO); rect(im, 53, 37, 74, 37, se.H_RIDGE)
+    for x in (56, 62, 68):
+        rect(im, x, 40, x + 3, 40, GILT); rect(im, x + 1, 41, x + 2, 44, GILT)
+        rect(im, x, 45, x + 3, 45, PALE_LO); rect(im, x + 3, 42, x + 3, 43, PALE_LO)
+    # the roof, Himeji's tiles, hipped and seen from above, a tile at either end of the ridge
+    ka.lead_hip(im, 3, 124, 12, 29, 16, 8, True, HIMEJI)
+    hl.outline(im)
     return im
 
 
 def wall():
     im, d = canvas(1, 2)                 # 32 x 64: full bleed side to side, so a run has no seams
-    # the coping
-    d.rectangle([0, 1, 31, 3], fill=ROOF_LO); d.line([(0, 1), (31, 1)], fill=ROOF_HI)
-    castle_roof(d, [(y, -2, 33) for y in range(4, 13)])
-    d.rectangle([0, 13, 31, 14], fill=ROOF_LO)
+    ka.lead_band(im, 0, 1, 31, 15, pal=HIMEJI)                    # the coping
+    rect(im, 0, 14, 31, 14, HIMEJI[0][2])
     for x in range(1, 32, 4):
-        d.point((x, 14), fill=ROOF_HI)                            # the round tile ends
-    d.line([(0, 15), (31, 15)], fill=ROOF_DK)
-    # the plaster, in the coping's shadow at the top
-    d.rectangle([0, 16, 31, 52], fill=PLASTER)
-    d.rectangle([0, 16, 31, 18], fill=PLASTER_LO)
-    d.line([(0, 52), (31, 52)], fill=PLASTER_LO)
-    # loopholes, Himeji's mixed shapes: an oblong for an arrow, a triangle for a gun
-    d.rectangle([6, 27, 8, 37], fill=SLATE_LO); d.line([(5, 38), (9, 38)], fill=PLASTER_LO)
-    d.polygon([(22, 29), (18, 36), (26, 36)], fill=SLATE_LO); d.line([(17, 37), (27, 37)], fill=PLASTER_LO)
-    # the stone footing
-    d.rectangle([0, 53, 31, 62], fill=STONE)
-    d.line([(0, 53), (31, 53)], fill=WHITE); d.rectangle([0, 61, 31, 62], fill=STONE_LO)
-    for x, y0, y1 in ((0, 54, 60), (11, 54, 57), (17, 58, 60), (24, 54, 60)):
-        d.line([(x, y0), (x, y1)], fill=STONE_LO)
-    d.line([(0, 57), (23, 57)], fill=STONE_LO)
-    d.point((5, 55), fill=WHITE); d.point((28, 56), fill=WHITE); d.point((20, 59), fill=STONE_DK)
-    outline(im)
+        rect(im, x, 14, x, 14, HIMEJI[1][1])                      # the round tile ends
+    white(im, 0, 16, 31, 52, east=0)                              # the plaster, in the coping's shadow
+    # loopholes, Himeji's mixed shapes: an oblong for an arrow, a stepped triangle for a gun
+    rect(im, 6, 27, 8, 37, DARK); rect(im, 6, 27, 8, 27, DARK_LO); rect(im, 5, 38, 9, 38, PL)
+    for i in range(8):
+        w = i // 2
+        rect(im, 22 - w, 29 + i, 22 + w, 29 + i, DARK_LO if i == 0 else DARK)
+    rect(im, 17, 37, 27, 37, PL)
+    rect(im, 0, 52, 31, 52, PL_SH)
+    stonework(im, 0, 53, 31, 62, 2, ch=5)                          # the stone footing
+    hl.outline(im)
     return im
+
+
+def kokoen_coping(im, y0, y1):
+    """Koko-en's earthen wall seen from above, x 8..23: the coping's two falls of
+    the pack's tile, the west lit, the east in shade, a ridge down the middle.
+    Its courses repeat every 4 rows, so a run of cells has no seam."""
+    px = im.load()
+    for y in range(y0, y1 + 1):
+        for x in range(9, 15):
+            px[x, y] = se.roof_tile(y, 14 - x, se.ROOF_LIT)
+        for x in range(17, 23):
+            px[x, y] = se.roof_tile(y, x - 17, se.H_ROOF_SH)
+    rect(im, 8, y0, 8, y1, se.H_RIDGE_HI)
+    rect(im, 23, y0, 23, y1, se.H_GREEN_LO)
+    rect(im, 15, y0, 15, y1, se.H_RIDGE_HI)
+    rect(im, 16, y0, 16, y1, se.H_RIDGE)
+    for y in range(y0, y1 + 1):
+        if y % 8 == 7:
+            rect(im, 15, y, 16, y, se.H_GREEN_LO)                 # the ridge tiles' joints
 
 
 def kokoen_wall_v(part):
@@ -440,99 +448,111 @@ def kokoen_wall_v(part):
     coping, 16px wide down the middle of the cell. 'v' tiles into a run, 'top'
     is a run's north end, 'end' (1x2) its south end, where the wall's end face shows."""
     im, d = canvas(1, 2 if part == 'end' else 1)
-    x0, x1 = 8, 23
-    y0, y1 = (1 if part == 'top' else 0), (13 if part == 'end' else 31)
-    d.rectangle([x0, y0, x1, y1], fill=SLATE)
-    for y in range(y0, y1 + 1):
-        if y % 4 == 3:
-            d.line([(x0, y), (x1, y)], fill=SLATE_LO)             # the courses of tiles, falling east and west
-    d.line([(x0, y0), (x0, y1)], fill=SLATE_LO); d.line([(x1, y0), (x1, y1)], fill=SLATE_LO)
-    d.line([(x0 + 1, y0), (x0 + 1, y1)], fill=SLATE_HI)
-    d.rectangle([15, y0, 16, y1], fill=SLATE_LO); d.line([(15, y0), (15, y1)], fill=SLATE_HI)   # the ridge
-    if part == 'top':
-        d.line([(x0, 1), (x1, 1)], fill=SLATE_LO)
     if part == 'end':
-        coping(d, x0, x1, 12)
-        plaster(d, x0, x1, 26, 55)
-        footing(d, x0, x1, 56, 63)
-    outline(im)
+        kokoen_coping(im, 0, 11)
+        se.coping(d, 8, 23, 12)
+        se.plaster(d, 8, 23, 26, 55)
+        se.footing(d, 8, 23, 56, 63)
+    else:
+        kokoen_coping(im, 2 if part == 'top' else 0, 31)
+    if part == 'top':                                             # the north end, its lip lit
+        rect(im, 8, 2, 23, 2, se.H_RIDGE_HI)
+        rect(im, 9, 3, 22, 3, se.H_RIDGE)
+    hl.outline(im)
     return im
 
 
 def fingerpost():
     im, d = canvas(1, 2)                 # 32 x 64
-    d.rectangle([14, 8, 17, 60], fill=BOARD); d.line([(14, 8), (14, 60)], fill=WOOD)
-    d.line([(17, 8), (17, 60)], fill=BOARD_LO)
-    d.rectangle([13, 5, 18, 8], fill=WOOD_LO); d.line([(13, 5), (18, 5)], fill=WOOD)       # the cap
-    d.rectangle([11, 58, 20, 62], fill=STONE_LO); d.line([(11, 58), (20, 58)], fill=STONE)
-    # the arm west, and under it the arm east: boards cut to a point
-    for y, tip, x0, x1 in ((12, 2, 6, 22), (26, 29, 9, 25)):
-        d.polygon([(x0, y), (x1, y), (x1, y + 9), (x0, y + 9)] if tip > x1 else
-                  [(x0, y), (x1, y), (x1, y + 9), (x0, y + 9)], fill=WOOD)
-        side = x0 if tip < x0 else x1
-        d.polygon([(side, y), (tip, y + 4), (tip, y + 5), (side, y + 9)], fill=WOOD)
-        d.line([(min(x0, tip + 2), y), (max(x1, tip - 2), y)], fill=PLANK_HI)
-        d.line([(min(x0, tip + 2), y + 9), (max(x1, tip - 2), y + 9)], fill=WOOD_LO)
+    rect(im, 14, 8, 17, 59, TB)                                   # the post, a cap, a stone foot
+    rect(im, 14, 8, 14, 59, TB_HI); rect(im, 17, 8, 17, 59, TB_LO)
+    rect(im, 13, 5, 18, 7, TB_LO); rect(im, 13, 5, 18, 5, TB_HI); rect(im, 18, 6, 18, 7, TB_DK)
+    rect(im, 11, 58, 20, 62, ST[1]); rect(im, 11, 58, 20, 58, ST_HI); rect(im, 19, 59, 20, 62, ST_LO)
+    rect(im, 11, 62, 20, 62, ST_JOINT)
+    # the arm west, and under it the arm east: boards stepped to a point
+    for y, west, x0, x1 in ((12, True, 6, 22), (26, False, 9, 25)):
+        rect(im, x0, y, x1, y + 8, PALE)
+        rect(im, x0, y, x1, y, PALE_HI); rect(im, x0, y + 7, x1, y + 8, PALE_LO)
+        for i in range(4):                                        # the point, a step a row
+            for yy in (y + 4 - i, y + 4 + i):
+                xa, xb = (x0 - 4 + i, x0 - 1) if west else (x1 + 1, x1 + 4 - i)
+                rect(im, xa, yy, xb, yy, PALE_HI if yy == y + 4 - i and west else PALE_LO if yy > y + 4 else PALE)
         for x in range(x0 + 2, x1 - 1, 3):                        # the place's name, painted on
-            d.line([(x, y + 3), (x, y + 6)], fill=CREAM)
-        d.point(((x0 + x1) // 2, y + 1), fill=WOOD_DK)            # its nail
-    outline(im)
+            rect(im, x, y + 3, x, y + 5, PL_LO)
+        rect(im, (x0 + x1) // 2, y + 1, (x0 + x1) // 2, y + 1, PALE_DK)     # its nail
+    rect(im, 14, 21, 17, 21, TB_DK); rect(im, 14, 35, 17, 35, TB_DK)        # the boards' shadow on the post
+    hl.outline(im)
     return im
 
 
 # ---------------------------------------------------------------- Okayama
-GOLD_FISH = (GOLD, GOLD_HI, GOLD_LO)
+def crow_storey(im):
+    """A storey of Okayama's: a band of white plaster holding the `n` windows
+    over black weatherboards, lapped, a lit lip every fourth row."""
+    def storey(x0, y0, x1, y1, n):
+        band = y0 + 11
+        ka.plaster(im, x0, y0, x1, band, east=5)
+        if n:
+            windows(im, x0 + 3, x1 - 6, y0 + 4, band - 2, n, w=7)
+        for y in range(band + 1, y1 + 1):
+            rect(im, x0, y, x1, y, BOARD_HI if (y - band) % 4 == 1 else BOARD)
+        rect(im, x0, band + 1, x0, y1, BOARD_HI)
+        rect(im, x1 - 4, band + 1, x1, y1, BOARD_LO)
+        rect(im, x0, band + 1, x1, band + 1, BOARD_LO)            # the plaster's lip casts a row of shadow
+    return storey
 
 
 def crow_keep():
     im, d = canvas(8, 7)                 # 256 x 224: the art fills its footprint, nothing above it
     cx = 128
-    d = storeys(im, d, cx, [(13, 30, 22, 46, 54, 34, 3),
-                            (55, 74, 38, 68, 100, 56, 5),
-                            (101, 122, 60, 92, 150, 80, 7),
-                            (151, 172, 84, 118, 196, 104, 9)],
-                (197, 222, 114, 5, 3), wall=crow_storey, tiles=KAWARA)
-    ridge(d, cx - 22, cx + 21, 8, KAWARA, GOLD_FISH)
-    chidori(d, cx, 48, 75, 28, KAWARA, CROW_FACE)                 # the great gable over the second roof
+    keep_tiers(im, cx, [(13, 30, 22, 46, 34, 3), (55, 74, 38, 68, 56, 5), (101, 122, 60, 92, 80, 7),
+                        (151, 172, 84, 118, 104, 9)], (197, 222, 114, 5, 3), pal=CROW, storey=crow_storey(im))
+    shachi(im, cx - 24, 10, 1); shachi(im, cx + 23, 10, -1)
+    boards = (BOARD, BOARD_HI, BOARD_LO)
+    gable(im, cx, 48, 26, 28, CROW, boards, boards=True)          # the great gable over the second roof
     for sx in (-1, 1):                                            # a dormer either side on the third
-        chidori(d, cx + sx * 44, 104, 123, 16, KAWARA, CROW_FACE)
-    karahafu(d, cx, 173, 18, 10, KAWARA, CROW_FACE)               # and the cusped one over the way in
-    d.rectangle([cx - 6, 180, cx + 5, 196], fill=SOOT_LO)         # the door under it: iron-bound, shut
-    d.line([(cx - 1, 180), (cx - 1, 196)], fill=SOOT_HI)
-    for y in (184, 190):
-        d.line([(cx - 6, y), (cx + 5, y)], fill=GOLD_LO)
-    # gold on every gable's point and on the tile ends of the corners: the castle was "the golden crow"
-    for x, y in ((cx, 49), (cx - 44, 105), (cx + 44, 105), (cx, 164)):
-        d.rectangle([x - 1, y, x, y + 1], fill=GOLD); d.point((x - 1, y), fill=GOLD_HI)
+        gable(im, cx + sx * 44, 103, 18, 16, CROW, boards, boards=True)
+    cusp(im, cx, 162, 10, 18, CROW, boards)                       # and the cusped one over the way in
+    rect(im, cx - 7, 180, cx + 6, 196, BOARD_LO)                  # the door under it: iron-bound, shut
+    rect(im, cx - 6, 181, cx + 5, 196, BOARD)
+    rect(im, cx - 6, 181, cx - 6, 196, BOARD_HI); rect(im, cx, 181, cx, 196, BOARD_LO)
+    for y in (185, 191):
+        rect(im, cx - 6, y, cx + 5, y, GILT_LO)
+    # gold on the tile ends of the corners: the castle was "the golden crow"
     for y1, out in ((30, 46), (74, 68), (122, 92), (172, 118)):
-        for sx, x in ((1, cx - out), (-1, cx + out - 1)):
-            d.rectangle([min(x, x + sx), y1 - 3, max(x, x + sx), y1 - 2], fill=GOLD)
-            d.point((x, y1 - 3), fill=GOLD_HI)
-    outline(im)
+        rect(im, cx - out, y1 - 2, cx - out + 1, y1 - 2, GILT)
+        rect(im, cx + out - 2, y1 - 2, cx + out - 1, y1 - 2, GILT_LO)
+    hl.outline(im)
     return im
 
 
 def tsukimi_bridge():
-    im, d = canvas(2, 4)                 # 64 x 128, walked north-south: a steel footbridge
-    d.rectangle([5, 2, 58, 125], fill=STEEL)
-    for i, y in enumerate(range(2, 126, 16)):                     # the deck's plates, a joint between each
-        d.line([(5, y), (58, y)], fill=STEEL_LO)
-        d.line([(5, y + 1), (58, y + 1)], fill=STEEL_HI)
-        for x in range(12, 54, 6):                                # the tread: rows of raised studs
-            for dy in (5, 9, 13):
-                if y + dy < 125:
-                    d.point((x + (dy // 4) % 2 * 3, y + dy), fill=STEEL_LO)
-    d.line([(31, 3), (31, 124)], fill=STEEL_LO); d.line([(32, 3), (32, 124)], fill=STEEL_HI)   # the deck's spine
+    im, d = canvas(2, 4)                 # 64 x 128, walked north-south: a steel footbridge in plan
+    px = im.load()
+    for y in range(2, 126):                                       # the deck's plates, a joint between each
+        r, plate = (y - 2) % 16, (y - 2) // 16
+        for x in range(5, 59):
+            c = STEEL[4] if (plate + (x >= 32)) % 2 else ST[0]
+            if r == 0:
+                c = STEEL[3]
+            elif r == 1:
+                c = STEEL[5]
+            elif r in (5, 9, 13) and (x - 9 - (r // 4) % 2 * 3) % 6 == 0:
+                c = STEEL[3]                                      # the tread: rows of raised studs
+            elif r in (6, 10, 14) and (x - 9 - (r // 4) % 2 * 3) % 6 == 0:
+                c = STEEL[5]
+            px[x, y] = c
+    rect(im, 31, 2, 31, 125, STEEL[3]); rect(im, 32, 2, 32, 125, STEEL[5])   # the deck's spine
     for x0 in (2, 56):                                            # the rails: a girder, riveted, a post every cell
-        d.rectangle([x0, 1, x0 + 5, 126], fill=STEEL_DK)
-        d.line([(x0, 1), (x0, 126)], fill=STEEL_LO); d.line([(x0 + 1, 1), (x0 + 1, 126)], fill=STEEL_HI)
+        rect(im, x0, 1, x0 + 5, 126, STEEL[2])
+        rect(im, x0, 1, x0, 126, STEEL[4]); rect(im, x0 + 4, 1, x0 + 5, 126, STEEL[1])
         for y in range(6, 126, 8):
-            d.point((x0 + 3, y), fill=STEEL_HI)
-        for y in range(4, 126, 30):
-            d.rectangle([x0 - 1, y, x0 + 6, y + 5], fill=STEEL_LO)
-            d.line([(x0 - 1, y), (x0 + 6, y)], fill=STEEL_HI)
-            d.rectangle([x0 + 1, y + 2, x0 + 4, y + 3], fill=STEEL_DK)
-    outline(im)
+            rect(im, x0 + 2, y, x0 + 2, y, STEEL[5])
+        for y in range(4, 126, 32):
+            rect(im, x0 - 1, y, x0 + 6, y + 5, STEEL[3])
+            rect(im, x0 - 1, y, x0 + 6, y, STEEL[5]); rect(im, x0 + 6, y + 1, x0 + 6, y + 5, STEEL[1])
+            rect(im, x0 + 1, y + 2, x0 + 4, y + 3, STEEL[1])
+    hl.outline(im)
     return im
 
 
@@ -562,6 +582,8 @@ def bank_rock():
                       ([(25, 27), (33, 23), (40, 27), (41, 35), (34, 41), (27, 39), (23, 33)], 0)):
         pebble(im, pts, tone)
     return im
+
+
 
 
 def mound():
@@ -596,17 +618,6 @@ def mound():
         f = (x - x0) / (x1 - x0)
         d.rectangle([x, y, x + 2, y], fill=TURF_DK if f > 0.72 else TURF_HI if i % 3 == 0 else TURF_LO)
 
-    def azalea(x, y, w, h):
-        """A clipped azalea: a low dome, lit on top, dark under, its shadow on the turf."""
-        for j in range(h):
-            inset = (3, 1, 0)[j] if j < 3 else (1 if j == h - 1 else 0)
-            d.rectangle([x + inset, y + j, x + w - 1 - inset, y + j],
-                        fill=rgb('395050') if j >= h - 2 else rgb('506b6b') if j >= h - 5 or j == 0 else rgb('6c8e7f'))
-        d.rectangle([x + w - 3, y + 2, x + w - 1, y + h - 3], fill=rgb('395050'))
-        d.rectangle([x + 4, y + 1, x + w // 2 + 1, y + 1], fill=rgb('93c297'))
-        d.rectangle([x + 2, y + 2, x + 4, y + 2], fill=rgb('93c297'))
-        d.rectangle([x + 1, y + h, x + w, y + h], fill=rgb('506b6b'))
-
     def rock(x, y, w, h):
         d.rectangle([x + 1, y, x + w - 2, y], fill=rgb('dae2e4'))
         d.rectangle([x, y + 1, x + w - 1, y + h - 1], fill=rgb('a4b0b5'))
@@ -615,10 +626,13 @@ def mound():
         d.rectangle([x, y + h - 2, x + w - 1, y + h - 1], fill=rgb('575f79'))
         d.rectangle([x, y + h, x + w, y + h], fill=rgb('506b6b'))
 
-    for x, y, w, h in ((14, 104, 16, 9), (34, 108, 20, 10), (30, 84, 15, 8), (48, 66, 14, 8), (58, 92, 13, 7),
-                       (60, 44, 12, 7), (100, 58, 14, 8), (104, 84, 16, 9), (122, 104, 18, 9), (100, 108, 15, 8),
-                       (134, 110, 12, 7)):
-        azalea(x, y, w, h)
+    # the clipped azaleas: ragged clumps, pale green to purple, each on a dark foot in the turf
+    shrubs = ((14, 104, 16, 9), (34, 108, 20, 10), (30, 84, 15, 8), (48, 66, 14, 8), (58, 92, 13, 7),
+              (60, 44, 12, 7), (100, 58, 14, 8), (104, 84, 16, 9), (122, 104, 18, 9), (100, 108, 15, 8),
+              (134, 110, 12, 7))
+    for x, y, w, h in shrubs:
+        d.rectangle([x + 2, y + h - 1, x + w - 2, y + h], fill=rgb('395050'))
+    se.foliage(im, [(x + w // 2, y + h // 2, w // 2, h // 2) for x, y, w, h in shrubs], se.LEAF, 11)
     for x, y, w, h in ((22, 96, 8, 6), (118, 94, 9, 6), (92, 40, 7, 5)):
         rock(x, y, w, h)
     # the steps: slabs up the south face, turning once
@@ -630,259 +644,263 @@ def mound():
         d.rectangle([x + w, y + 1, x + w, y + 3], fill=rgb('848295'))
         d.rectangle([x, y + 4, x + w, y + 4], fill=rgb('506b6b'))
     rock(72, 21, 16, 10)                                          # the stone on top
-    outline(im)
+    hl.outline(im)
     return im
+
+
+CRANE = ('...................RRR..........',
+         '..................WRRRW.........',
+         '..................WWKWWYYY......',
+         '..................BBBBByyyy.....',
+         '...................BBBB.........',
+         '...................bBBB.........',
+         '...................bBB..........',
+         '...................bBB..........',
+         '..................bBB...........',
+         '..................bBB...........',
+         '..................bBB...........',
+         '..................bBB...........',
+         '.................bBB............',
+         '.................bBB............',
+         '.................WWw............',
+         '................WWWw............',
+         '...............WWWWw............',
+         '.............WWWWWWw............',
+         '...........WWWWWWWWWw...........',
+         '.........WWWWWWWWWWWWw..........',
+         '.......WWWWWWWWWWWWWWww.........',
+         '.....bBWWWWWWWWWWWWWWww.........',
+         '....bBBBWWWWWWWWWWWWwww.........',
+         '...bBBBBBWWWWWWWWWWwwwg.........',
+         '...BBBBBBBWWWWWWWWwwwgg.........',
+         '...BBBBBBBBwwwwwwwwggg..........',
+         '....BBBBBBBBBwwwwggg............',
+         '....BBBBBBBBBgggg...............',
+         '.....BBBBBBB.l....l.............',
+         '......BBBB...L....L.............',
+         '.......BB....L....L.............',
+         '.............L....L.............',
+         '.............L....L.............',
+         '.............L....L.............',
+         '.............L....L.............',
+         '.............LL...LL............',
+         '..............L....L............',
+         '..............L....L............',
+         '..............L....L............',
+         '..............L....L............',
+         '..............L....L............',
+         '..............L....L............',
+         '..............L....L............',
+         '............llLL.llLL...........')
 
 
 def crane():
     im, d = canvas(1, 2)                 # 32 x 64: a red-crowned crane, facing east
-    d.ellipse([7, 58, 25, 62], fill=rgb('3a5f66', 150))           # ground shadow
-    for x, bend in ((13, 1), (17, -1)):                           # the legs: long, grey, a knee each
-        d.line([(x, 40), (x + bend, 50), (x, 60)], fill=STONE_DK)
-        d.line([(x, 60), (x + 3, 60)], fill=STONE_DK)
-    d.ellipse([5, 28, 23, 41], fill=WHITE)                        # the body
-    d.chord([5, 28, 23, 41], 20, 160, fill=SNOW_LO)
-    d.polygon([(3, 33), (10, 30), (12, 40), (6, 45), (2, 43)], fill=SOOT)        # the black bustle of the wings
-    d.line([(4, 35), (9, 32)], fill=SOOT_HI); d.line([(3, 43), (6, 44)], fill=SOOT_LO)
-    d.line([(20, 31), (22, 22), (20, 14)], fill=SOOT, width=3)    # the neck: black, white behind
-    d.line([(19, 31), (21, 22), (19, 15)], fill=WHITE)
-    d.ellipse([17, 8, 24, 15], fill=WHITE)                        # the head
-    d.rectangle([19, 7, 22, 9], fill=CROWN)                       # the red crown
-    d.rectangle([20, 13, 23, 15], fill=SOOT)                      # the black throat
-    d.polygon([(24, 10), (30, 12), (24, 13)], fill=GOLD_LO)       # the bill
-    d.point((22, 11), fill=INK)                                   # the eye
-    outline(im)
+    se.ground_shade(d, 17, 55, 9)
+    hl.stamp(im, hl.pixmap(CRANE, {
+        'R': VERM_LO, 'W': PL, 'w': hl.tone('steel', 5), 'g': hl.tone('steel', 4), 'K': INK, 'B': BOARD,
+        'b': BOARD_HI, 'Y': GILT, 'y': GILT_LO, 'L': hl.tone('steel', 3), 'l': hl.tone('steel', 2)}), 0, 13)
+    hl.outline(im)
     return im
 
 
 def momotaro():
     im, d = canvas(2, 3)                 # 64 x 96
-    # ---- the plinth: dressed stone with a cap, a bronze plate
-    for y in range(62, 94):
-        w = 20 + (y - 62) * 3 // 32
-        d.line([(32 - w, y), (31 + w, y)], fill=STONE)
-        d.point((32 - w, y), fill=WHITE); d.point((33 - w, y), fill=WHITE)
-        d.line([(31 + w - 4, y), (31 + w, y)], fill=STONE_LO)
-    for y in (72, 83):
-        d.line([(12, y), (51, y)], fill=STONE_LO)
-    for x, y0 in ((22, 62), (42, 62), (16, 73), (32, 73), (47, 73), (24, 84), (40, 84)):
-        d.line([(x, y0 + 1), (x, y0 + 9)], fill=STONE_LO)
-    d.rectangle([9, 57, 54, 62], fill=STONE); d.line([(9, 57), (54, 57)], fill=WHITE)
-    d.line([(9, 62), (54, 62)], fill=STONE_DK)
-    d.rectangle([7, 92, 56, 95], fill=STONE_LO); d.line([(7, 92), (56, 92)], fill=STONE)
-    d.rectangle([22, 75, 41, 82], fill=STATUE_LO); d.rectangle([23, 76, 40, 81], fill=STATUE)
-    for y in (77, 79):
-        d.line([(25, y), (38, y)], fill=STATUE_HI)
-    d.rectangle([12, 54, 51, 57], fill=STATUE_LO); d.line([(12, 54), (51, 54)], fill=STATUE)     # the bronze base
-    # ---- Momotaro: legs apart, a sword at his hip, a hand to his brow, looking out for the ogres' island
-    for x0, x1 in ((28, 25), (35, 38)):                           # the legs, in leggings
-        d.line([(x0, 38), (x1, 53)], fill=STATUE, width=4)
-        d.line([(x0 + 2, 39), (x1 + 2, 53)], fill=STATUE_LO)
-        d.rectangle([x1 - 2, 52, x1 + 3, 54], fill=STATUE_LO)
-    d.polygon([(25, 22), (38, 22), (42, 41), (21, 41)], fill=STATUE)              # the jinbaori, flared
-    d.line([(25, 22), (21, 41)], fill=STATUE_HI); d.line([(38, 23), (42, 41)], fill=STATUE_LO)
-    d.line([(31, 23), (31, 40)], fill=STATUE_LO)
-    d.rectangle([24, 32, 39, 34], fill=STATUE_LO)                 # his sash
-    d.ellipse([33, 25, 37, 29], fill=STATUE_HI); d.point((35, 24), fill=STATUE_HI)                 # the peach crest
-    d.line([(22, 35), (13, 31)], fill=STATUE_LO, width=2)         # the sword at his hip
-    d.line([(38, 24), (45, 19), (38, 14)], fill=STATUE, width=3)  # an arm up, the hand at his brow
-    d.line([(44, 20), (39, 16)], fill=STATUE_HI)
-    d.line([(25, 24), (19, 30), (24, 34)], fill=STATUE, width=3)  # the other on his hip
-    d.ellipse([26, 10, 37, 21], fill=STATUE)                      # the head
-    d.rectangle([29, 15, 35, 19], fill=STATUE_HI)                 # his face in the light
-    d.point((30, 16), fill=STATUE_LO); d.point((34, 16), fill=STATUE_LO)
-    d.rectangle([26, 12, 37, 13], fill=STATUE_LO)                 # the headband, its knot behind
-    d.line([(25, 13), (23, 16)], fill=STATUE_LO)
-    d.rectangle([31, 6, 32, 10], fill=STATUE_LO); d.rectangle([30, 4, 33, 6], fill=STATUE)         # the topknot
-    # ---- the pheasant on his shoulder: a long tail down behind
-    d.ellipse([16, 16, 23, 21], fill=STATUE); d.line([(18, 17), (21, 17)], fill=STATUE_HI)
-    d.rectangle([21, 12, 24, 16], fill=STATUE); d.point((25, 14), fill=STATUE_HI); d.point((23, 13), fill=STATUE_LO)
-    d.line([(17, 20), (11, 25), (8, 31)], fill=STATUE_HI)
+    # ---- the plinth: cut stone in running bond, a cap and a foot, a bronze plaque
+    stonework(im, 13, 63, 50, 91, 1, ch=7)
+    rect(im, 47, 63, 50, 91, ST_LO); rect(im, 13, 63, 13, 91, ST_HI)
+    rect(im, 9, 57, 54, 62, ST[0]); rect(im, 9, 57, 54, 57, ST_HI)
+    rect(im, 52, 58, 54, 62, ST_LO); rect(im, 9, 62, 54, 62, ST_DK)
+    rect(im, 9, 63, 50, 63, ST_JOINT)                             # the cap's shadow
+    rect(im, 7, 92, 56, 95, ST[1]); rect(im, 7, 92, 56, 92, ST_HI); rect(im, 53, 93, 56, 95, ST_LO)
+    rect(im, 22, 74, 41, 83, BRONZE_DK); rect(im, 23, 75, 40, 82, BRONZE)
+    rect(im, 23, 75, 40, 75, BRONZE_HI)
+    for y in (77, 80):
+        rect(im, 25, y, 38, y, BRONZE_LO)
+    rect(im, 12, 53, 51, 56, BRONZE)                              # the bronze base
+    # ---- Momotaro, cast in one tone: legs apart, a hand at his brow, looking out for the ogres' island
+    B = BRONZE
+    se.cast(d, [(28, 38), (25, 52)], 4, B); se.cast(d, [(35, 38), (38, 52)], 4, B)
+    for y in range(22, 42):                                       # the jinbaori, flared
+        w = 6 + (y - 22) * 5 // 19
+        rect(im, 31 - w, y, 32 + w, y, B)
+    se.cast(d, [(38, 24), (45, 19), (39, 14)], 3, B)              # an arm up, the hand at his brow
+    se.cast(d, [(25, 24), (19, 30), (24, 34)], 3, B)              # the other on his hip
+    se.cast(d, [(22, 36), (13, 31)], 2, B)                        # the sword
+    se.oval(d, 31, 15, 5, 5, B)                                   # the head, the topknot
+    rect(im, 30, 5, 33, 9, B)
+    # ---- the pheasant on his shoulder, a long tail down behind
+    se.oval(d, 19, 18, 4, 2, B); rect(im, 21, 12, 24, 16, B)
+    se.cast(d, [(17, 20), (11, 25), (8, 31)], 2, B)
     # ---- the dog, sitting at his right foot, and the monkey, crouched at his left
-    d.polygon([(12, 53), (12, 45), (15, 42), (19, 45), (21, 53)], fill=STATUE)    # the dog's back and haunch
-    d.line([(12, 46), (12, 53)], fill=STATUE_HI); d.line([(20, 50), (23, 46)], fill=STATUE_LO)   # ...and tail
-    d.rectangle([11, 37, 18, 43], fill=STATUE); d.rectangle([8, 40, 11, 43], fill=STATUE)        # head, muzzle
-    d.polygon([(11, 37), (12, 34), (14, 37)], fill=STATUE); d.polygon([(15, 37), (17, 34), (18, 37)], fill=STATUE)
-    d.point((8, 40), fill=STATUE_LO); d.point((12, 39), fill=STATUE_LO); d.line([(11, 37), (13, 37)], fill=STATUE_HI)
-    d.ellipse([42, 44, 52, 53], fill=STATUE); d.chord([42, 44, 52, 53], 20, 160, fill=STATUE_LO)   # the monkey
-    d.ellipse([43, 37, 51, 45], fill=STATUE); d.ellipse([45, 39, 50, 44], fill=STATUE_HI)
-    d.point((46, 41), fill=STATUE_LO); d.point((49, 41), fill=STATUE_LO)
-    d.point((42, 40), fill=STATUE); d.point((52, 40), fill=STATUE)                # its ears
-    d.line([(52, 51), (55, 47), (54, 43)], fill=STATUE_LO)                        # its tail
-    outline(im)
+    rect(im, 12, 45, 20, 52, B); rect(im, 11, 37, 18, 43, B); rect(im, 8, 40, 11, 43, B)
+    rect(im, 11, 35, 12, 36, B); rect(im, 16, 35, 17, 36, B)
+    se.cast(d, [(20, 50), (23, 46)], 2, B)
+    se.oval(d, 47, 48, 5, 4, B); se.oval(d, 47, 41, 4, 4, B)
+    se.cast(d, [(52, 51), (55, 47), (54, 43)], 1, B)
+    se.modelled(im, (0, 0, 63, 56), BRONZE, BRONZE_HI, BRONZE_LO, BRONZE_DK)
+    # ---- the few points the casting is read by
+    rect(im, 29, 15, 34, 18, BRONZE_HI)                           # his face in the light
+    rect(im, 30, 16, 30, 16, BRONZE_DK); rect(im, 33, 16, 33, 16, BRONZE_DK)
+    rect(im, 26, 12, 36, 12, BRONZE_DK)                           # the headband
+    rect(im, 25, 32, 38, 33, BRONZE_LO)                           # his sash
+    rect(im, 34, 26, 35, 27, GILT_LO)                             # the peach crest, worn bright
+    rect(im, 45, 40, 46, 40, BRONZE_DK); rect(im, 48, 40, 49, 40, BRONZE_DK)
+    rect(im, 13, 39, 13, 39, BRONZE_DK); rect(im, 8, 40, 8, 40, BRONZE_DK)
+    hl.outline(im)
     return im
 
 
-def pot(d, x, y, kind, seed=0):
+POTS = {
+    'jar': ('..ddd..', '..hos..', '.hooos.', 'hhoooss', 'hooooss', 'hooooss', 'ooooosd', '.ooosd.', '.ssssd.'),
+    'flask': ('.dd..', '.hs..', '.hs..', '.hos.', 'hooss', 'hooss', 'hooos', 'ooosd', '.ssd.'),
+    'bowl': ('dhhhhhsd', 'hooooosd', '.ooossd.', '..ssdd..'),
+    'cup': ('hhos', 'hoss', 'hoss', 'ooss', '.sd.'),
+}
+BIZEN = {'h': rgb('ce6a42'), 'o': rgb('aa4d31'), 's': rgb('904a37'), 'd': rgb('5a3827')}
+
+
+def pot(im, x, y, kind):
     """A piece of Bizen ware standing on (x, y), its foot's left end: unglazed
-    brown, a scorch down one side, pale ash on the shoulder. kind: a jar, a
-    flask (tokkuri), a bowl, a cup."""
-    if kind == 'jar':
-        d.ellipse([x, y - 11, x + 9, y], fill=BIZEN); d.rectangle([x + 3, y - 13, x + 6, y - 10], fill=BIZEN_LO)
-        d.chord([x, y - 11, x + 9, y], -60, 80, fill=BIZEN_LO); d.line([(x + 2, y - 8), (x + 3, y - 9)], fill=BIZEN_HI)
-        d.point((x + 5 + seed % 2, y - 5), fill=BIZEN_DK)
-    elif kind == 'flask':
-        d.ellipse([x, y - 8, x + 6, y], fill=BIZEN); d.rectangle([x + 2, y - 12, x + 4, y - 7], fill=BIZEN)
-        d.line([(x + 1, y - 12), (x + 5, y - 12)], fill=BIZEN_LO); d.line([(x + 5, y - 6), (x + 5, y - 1)], fill=BIZEN_LO)
-        d.point((x + 2, y - 5), fill=BIZEN_HI)
-    elif kind == 'bowl':
-        d.chord([x, y - 9, x + 9, y], 0, 180, fill=BIZEN); d.line([(x, y - 5), (x + 9, y - 5)], fill=BIZEN_HI)
-        d.line([(x + 6, y - 3), (x + 8, y - 4)], fill=BIZEN_LO); d.line([(x + 3, y), (x + 6, y)], fill=BIZEN_LO)
-    else:
-        d.rectangle([x, y - 5, x + 4, y], fill=BIZEN); d.line([(x, y - 5), (x + 4, y - 5)], fill=BIZEN_HI)
-        d.line([(x + 4, y - 4), (x + 4, y)], fill=BIZEN_LO)
+    red-brown, lit on the west, a scorch down the east."""
+    pic = hl.pixmap(POTS[kind], BIZEN)
+    hl.stamp(im, pic, x, y - pic.height + 1)
 
 
 def bizen_stall():
     im, d = canvas(3, 3)                 # 96 x 96: open to the south, the potter's wares on two shelves and the counter
-    d.ellipse([4, 88, 91, 95], fill=rgb('3a5f66', 150))           # ground shadow
+    se.ground_shade(d, 48, 89, 45)
+    CL, CL_HI, CL_LO = rgb('314b8e'), rgb('425faa'), rgb('172459')     # the awning's indigo
     for x0 in (5, 86):                                            # the posts
-        d.rectangle([x0, 30, x0 + 4, 93], fill=WOOD); d.line([(x0, 30), (x0, 93)], fill=PLANK_HI)
-        d.line([(x0 + 4, 30), (x0 + 4, 93)], fill=WOOD_LO)
-    d.rectangle([10, 34, 85, 62], fill=BOARD_LO)                  # the back of the stall, in shade
+        rect(im, x0, 30, x0 + 4, 93, PALE)
+        rect(im, x0, 30, x0, 93, PALE_HI); rect(im, x0 + 3, 30, x0 + 4, 93, PALE_LO)
+    rect(im, 10, 34, 85, 62, PALE_DK)                             # the back of the stall, in shade
     for x in range(16, 85, 9):
-        d.line([(x, 34), (x, 62)], fill=WOOD_DK)
+        rect(im, x, 34, x, 62, TB_LO)
+    rect(im, 10, 34, 85, 37, TB_LO)                               # the awning's shadow on it
     for y in (46, 60):                                            # two shelves
-        d.rectangle([10, y, 85, y + 2], fill=WOOD); d.line([(10, y + 2), (85, y + 2)], fill=WOOD_LO)
-    for i, (x, kind) in enumerate(((13, 'jar'), (25, 'flask'), (33, 'flask'), (42, 'jar'), (54, 'cup'), (61, 'cup'),
-                                   (68, 'jar'), (79, 'flask'))):
-        pot(d, x, 45, kind, i)
-    for i, (x, kind) in enumerate(((12, 'bowl'), (24, 'cup'), (31, 'jar'), (43, 'bowl'), (55, 'flask'), (63, 'jar'),
-                                   (75, 'bowl'))):
-        pot(d, x, 59, kind, i + 1)
-    d.rectangle([3, 63, 92, 68], fill=WOOD); d.line([(3, 63), (92, 63)], fill=PLANK_HI)          # the counter
-    d.line([(3, 68), (92, 68)], fill=WOOD_LO)
-    d.rectangle([5, 69, 90, 93], fill=BOARD); d.rectangle([5, 69, 90, 71], fill=BOARD_LO)
+        rect(im, 10, y, 85, y + 2, PALE); rect(im, 10, y, 85, y, PALE_HI); rect(im, 10, y + 2, 85, y + 2, PALE_LO)
+    for x, kind in ((13, 'jar'), (25, 'flask'), (33, 'flask'), (42, 'jar'), (54, 'cup'), (61, 'cup'),
+                    (68, 'jar'), (79, 'flask')):
+        pot(im, x, 45, kind)
+    for x, kind in ((12, 'bowl'), (24, 'cup'), (31, 'jar'), (43, 'bowl'), (55, 'flask'), (63, 'jar'), (75, 'bowl')):
+        pot(im, x, 59, kind)
+    rect(im, 3, 63, 92, 68, PALE); rect(im, 3, 63, 92, 63, PALE_HI)                   # the counter
+    rect(im, 3, 68, 92, 68, PALE_LO)
+    rect(im, 5, 69, 90, 93, PALE_LO); rect(im, 5, 69, 90, 70, PALE_DK)
     for x in range(14, 90, 10):
-        d.line([(x, 72), (x, 93)], fill=BOARD_LO)
-    d.rectangle([5, 91, 90, 93], fill=BOARD_LO)
-    for i, (x, kind) in enumerate(((8, 'flask'), (17, 'bowl'), (30, 'jar'), (42, 'cup'), (49, 'cup'), (57, 'bowl'),
-                                   (70, 'jar'), (82, 'flask'))):
-        pot(d, x, 64, kind, i + 2)
-    d.rectangle([34, 75, 61, 87], fill=CREAM); d.rectangle([34, 75, 61, 87], outline=WOOD_LO)    # the price board
-    for y in (78, 81, 84):
-        d.line([(37, y), (58 - (y % 2) * 6, y)], fill=WOOD_DK)
-    # the awning: indigo cloth, a pale stripe, sagging between the posts
-    for y in range(6, 31):
-        w = 40 + (y - 6) * 7 // 24
+        rect(im, x, 71, x, 93, PALE_DK); rect(im, x + 1, 71, x + 1, 93, PALE)
+    rect(im, 5, 92, 90, 93, PALE_DK)
+    for x, kind in ((8, 'flask'), (17, 'bowl'), (30, 'jar'), (42, 'cup'), (49, 'cup'), (57, 'bowl'),
+                    (70, 'jar'), (82, 'flask')):
+        pot(im, x, 62, kind)
+    rect(im, 34, 75, 61, 87, PALE_DK); rect(im, 35, 76, 60, 86, PL_LO)     # the price board
+    rect(im, 35, 76, 60, 76, PL)
+    for y in (79, 82, 85):
+        rect(im, 37, y, 58 - (y % 2) * 6, y, TB_LO)
+    # the awning, its roof: indigo cloth, pale stripes, lit along the pole, a darker hem, a scalloped edge
+    for y in range(8, 31):
+        w = 41 + (y - 8) * 6 // 22
         for x in range(48 - w, 48 + w):
             stripe = (x - 48) % 16 in (0, 1, 2, 3)
-            d.point((x, y), fill=(CREAM if y < 26 else CREAM_LO) if stripe else (INDIGO_HI if y < 26 else INDIGO))
-        d.point((48 - w, y), fill=INDIGO_HI); d.point((47 + w, y), fill=INDIGO)
-    d.line([(8, 6), (87, 6)], fill=WOOD); d.line([(8, 7), (87, 7)], fill=WOOD_LO)                # its pole
-    for x in range(1, 95, 8):                                     # the scalloped hem
-        d.polygon([(x, 31), (x + 7, 31), (x + 3, 35)], fill=INDIGO)
-    outline(im)
+            lit, low = y < 11, y > 26
+            c = (PL if lit else PL_SH if low else PL_LO) if stripe else (CL_HI if lit else CL_LO if low else CL)
+            rect(im, x, y, x, y, c)
+        rect(im, 48 - w, y, 48 - w, y, CL_HI if y < 27 else CL); rect(im, 47 + w, y, 47 + w, y, CL_LO)
+    rect(im, 6, 6, 89, 7, PALE); rect(im, 6, 6, 89, 6, PALE_HI)  # its pole
+    rect(im, 89, 6, 89, 7, PALE_LO)
+    for x in range(1, 94, 8):                                     # the scalloped hem, stepped
+        for i, (a, b) in enumerate(((0, 7), (1, 6), (2, 5))):
+            rect(im, x + a, 31 + i, x + b, 31 + i, CL_LO)
+    hl.outline(im)
     return im
 
 
 # ---------------------------------------------------------------- Nara
-# Todaiji's roof: dark grey tiles, a little green in them; its timber: dark,
-# weathered red-brown between white plaster
-NARA_TILES = (rgb('5a6470'), rgb('8a95a0'), rgb('424b58'), rgb('2c333f'))
-TIMBER, TIMBER_HI, TIMBER_LO = rgb('7a4a36'), rgb('9c6650'), rgb('4e2f26')
-VERMILION, VERMILION_HI, VERMILION_LO = rgb('d9543a'), rgb('f0826a'), rgb('a83a28')
-MOSS, MOSS_HI = rgb('6f8a4e'), rgb('9cb36a')
-PARASOL, PARASOL_HI, PARASOL_LO = rgb('cf3f36'), rgb('ec6c5e'), rgb('962a2a')
-CRACKER, CRACKER_HI, CRACKER_LO = rgb('d9a868'), rgb('f0cf94'), rgb('a8773f')
+# Todaiji's timber is the castles' (ka.C_TB*); its platform the pale granite of the steps
+GR, GR_HI, GR_LO = rgb('a4b0b5'), rgb('dae2e4'), rgb('848295')
 DEER, DEER_LO, DEER_DK, DEER_HI = rgb('aa775f'), rgb('7f513b'), rgb('4d3326'), rgb('bb8971')
 DEER_PALE, DEER_SPOT, DEER_HOOF = rgb('e4cecc'), rgb('be9e8c'), rgb('827265')
+CRACKER, CRACKER_HI, CRACKER_LO = rgb('e3c587'), rgb('fafcfd'), rgb('c6aa71')
 
 
-def shibi(d, x, y, sx):
-    """One of the two gold horns on the hall's ridge (shibi), standing on (x, y)
-    and curling outwards (`sx` -1 west, 1 east)."""
+def shibi(im, x, y, sx):
+    """One of the two dim-gold horns on the hall's ridge (shibi), standing on (x, y)
+    and curling outwards (`sx` -1 west, 1 east): stepped rows."""
     for i in range(16):
-        w = 5 - i // 4
-        cx = x + sx * (i * i // 40)
-        d.line([(cx - w, y - i), (cx + w, y - i)], fill=GOLD)
-        d.point((cx - sx * w, y - i), fill=GOLD_HI)
-        d.point((cx + sx * w, y - i), fill=GOLD_LO)
-    d.line([(x - sx * 2, y - 2), (x - sx * 2, y - 11)], fill=GOLD_HI)
+        w = 4 - i // 5
+        c = x + sx * (i * i // 40)
+        rect(im, c - w, y - i, c + w, y - i, GILT)
+        rect(im, c - w, y - i, c - w, y - i, GILT_HI if i in (6, 7) else GILT)
+        rect(im, c + w, y - i, c + w, y - i, GILT_LO)
     for i in range(3, 14, 4):                                     # the scales down its face
-        d.point((x + sx * (i * i // 40), y - i), fill=GOLD_LO)
-
-
-def timber_bay(d, x0, x1, y0, y1, kind):
-    """One bay of the hall's wall between two posts: white plaster, or the
-    lattice of a window, or a door, the posts and the tie beams dark timber."""
-    d.rectangle([x0, y0, x1, y1], fill=PLASTER)
-    d.rectangle([x1 - 2, y0, x1, y1], fill=PLASTER_LO)
-    if kind == 'window':
-        d.rectangle([x0 + 4, y0 + 8, x1 - 4, y1 - 10], fill=SLATE_LO)
-        for bx in range(x0 + 6, x1 - 4, 3):
-            d.line([(bx, y0 + 9), (bx, y1 - 10)], fill=TIMBER_LO)
-        d.line([(x0 + 4, (y0 + y1) // 2), (x1 - 4, (y0 + y1) // 2)], fill=TIMBER_LO)
-    elif kind == 'door':
-        d.rectangle([x0 + 2, y0 + 6, x1 - 2, y1], fill=SOOT_LO)
-        d.rectangle([x0 + 2, y0 + 6, x1 - 2, y0 + 9], fill=TIMBER_LO)
-        for gx in (x0 + 4, x1 - 6):                               # the two leaves, folded back
-            d.rectangle([gx, y0 + 10, gx + 2, y1], fill=TIMBER)
-        d.point(((x0 + x1) // 2, y0 + 20), fill=GOLD)             # the Buddha's light, far inside
-        d.point(((x0 + x1) // 2 + 1, y0 + 20), fill=GOLD_LO)
-    d.rectangle([x0, y0, x1, y0 + 3], fill=TIMBER)                # the tie beam
-    d.line([(x0, y0 + 3), (x1, y0 + 3)], fill=TIMBER_LO)
+        rect(im, x + sx * (i * i // 40), y - i, x + sx * (i * i // 40), y - i, GILT_LO)
 
 
 def daibutsuden():
     im, d = canvas(12, 8)                # 384 x 256: the hall fills its footprint, nothing above it
     cx = 192
-    T = NARA_TILES
     # ---- the stone platform it stands on, and the steps up to the middle doors
-    masonry(d, 2, 232, 381, 254, 6)
-    d.rectangle([cx - 26, 236, cx + 25, 254], fill=STONE)
-    for y in range(238, 254, 4):
-        d.line([(cx - 26, y), (cx + 25, y)], fill=STONE_LO)
-    # ---- the lower storey: seven bays of white plaster between dark posts
+    rect(im, 2, 232, 381, 254, GR)
+    for y in range(232, 255):
+        r = (y - 232) % 6
+        if r == 0:
+            rect(im, 2, y, 381, y, GR_HI)
+        elif r == 5:
+            rect(im, 2, y, 381, y, GR_LO)
+        else:
+            for x in range(2 + ((y - 232) // 6 % 2) * 12, 382, 24):
+                rect(im, x, y, x, y, GR_LO)
+    rect(im, 374, 233, 381, 254, GR_LO)
+    for i, y in enumerate(range(234, 254, 4)):                    # the steps
+        rect(im, cx - 26, y, cx + 25, y + 3, GR)
+        rect(im, cx - 26, y, cx + 25, y, GR_HI); rect(im, cx - 26, y + 3, cx + 25, y + 3, GR_LO)
+        rect(im, cx + 23, y + 1, cx + 25, y + 2, GR_LO)
+    # ---- the lower storey: eleven bays of white plaster between dark posts
     x0, x1, wy0, wy1 = 14, 369, 168, 231
     bays = 11
-    edges = [round(x0 + (x1 - x0) * i / bays) for i in range(bays + 1)]
+    edges = [x0 + (x1 - x0) * i // bays for i in range(bays + 1)]
     for i in range(bays):
-        kind = 'door' if i in (4, 5, 6) else 'window' if i in (1, 3, 7, 9) else 'plain'
-        timber_bay(d, edges[i] + 3, edges[i + 1] - 3, wy0, wy1, kind)
+        a, b = edges[i] + 3, edges[i + 1] - 3
+        ka.plaster(im, a, wy0 + 4, b, wy1, east=3)
+        rect(im, a, wy1 - 6, b, wy1, PL_LO)
+        if i in (4, 5, 6):                                        # the doors: dark, a dim-gold point far inside
+            rect(im, a + 2, wy0 + 10, b - 2, wy1, DARK)
+            rect(im, a + 2, wy0 + 10, b - 2, wy0 + 11, DARK_LO)
+            for gx in (a + 3, b - 5):                             # the two leaves, folded back
+                rect(im, gx, wy0 + 12, gx + 2, wy1, TB_LO)
+                rect(im, gx, wy0 + 12, gx, wy1, TB)
+            rect(im, (a + b) // 2, wy0 + 30, (a + b) // 2, wy0 + 30, GILT)
+            rect(im, (a + b) // 2 + 1, wy0 + 30, (a + b) // 2 + 1, wy0 + 31, GILT_LO)
+        elif i in (1, 3, 7, 9):
+            ka.musha(im, a + 5, wy0 + 14, b - 5, wy0 + 30)
     for x in edges:                                               # the posts
-        d.rectangle([x - 3, wy0, x + 3, wy1], fill=TIMBER)
-        d.line([(x - 3, wy0), (x - 3, wy1)], fill=TIMBER_HI); d.line([(x + 3, wy0), (x + 3, wy1)], fill=TIMBER_LO)
-    d.rectangle([x0 - 3, wy0, x1 + 3, wy0 + 5], fill=TIMBER_LO)   # the beam under the eave's brackets
-    for x in range(x0, x1, 8):
-        d.rectangle([x, wy0 - 1, x + 4, wy0 + 3], fill=TIMBER)    # the brackets
-    # ---- the upper storey: a short band of plaster and windows under the upper roof
-    ux0, ux1, uy0, uy1 = 70, 313, 80, 110
-    d.rectangle([ux0, uy0, ux1, uy1], fill=PLASTER)
-    d.rectangle([ux1 - 3, uy0, ux1, uy1], fill=PLASTER_LO)
-    for x in range(ux0, ux1 + 1, 27):
-        d.rectangle([x - 2, uy0, x + 2, uy1], fill=TIMBER)
-        d.line([(x + 2, uy0), (x + 2, uy1)], fill=TIMBER_LO)
+        rect(im, x - 3, wy0, x + 3, wy1, TB)
+        rect(im, x - 3, wy0, x - 2, wy1, TB_HI); rect(im, x + 2, wy0, x + 3, wy1, TB_LO)
+    rect(im, x0 - 3, wy0, x1 + 3, wy0 + 3, TB)                    # the tie beam
+    rect(im, x0 - 3, wy0 + 3, x1 + 3, wy0 + 3, TB_DK)
+    # ---- the bracket sets under the eave, in its shade
+    rect(im, 8, 160, 375, 167, TB_DK)
+    for x in range(10, 372, 8):
+        rect(im, x, 162, x + 4, 166, TB_LO); rect(im, x, 162, x + 4, 162, TB)
+    # ---- the lower roof, a skirt all round the hall
+    ka.lead_hip(im, 4, 379, 116, 157, 56, 6, False, NARA)
+    # ---- the upper storey: a short band of plaster and barred windows between posts
+    ux0, ux1, uy0, uy1 = 70, 313, 80, 115
+    white(im, ux0, uy0, ux1, uy1, east=5)
     for x in range(ux0 + 6, ux1 - 20, 27):
-        d.rectangle([x, uy0 + 8, x + 14, uy1 - 6], fill=SLATE_LO)
-        for bx in range(x + 2, x + 14, 3):
-            d.line([(bx, uy0 + 9), (bx, uy1 - 6)], fill=TIMBER_LO)
-    d.rectangle([ux0, uy0, ux1, uy0 + 4], fill=TIMBER_LO)
-    # ---- the lower roof: broad and shallow, all round the hall
-    castle_roof(d, roof_rows(112, 160, (60, 323), (4, 379)), T)
-    d.line([(60, 112), (323, 112)], fill=T[2])
-    eave(d, 4, 379, 161, lift=5, tiles=T)
-    # the curved gable over the middle doors (kara-hafu), and the window under it the Buddha looks out of
-    karahafu(d, cx, 162, 46, 26, T, (PLASTER, PLASTER_LO, SLATE_LO, PLASTER))
-    d.rectangle([cx - 16, 146, cx + 15, 158], fill=SLATE_LO)
-    for bx in range(cx - 14, cx + 15, 4):
-        d.line([(bx, 147), (bx, 158)], fill=TIMBER_LO)
-    d.rectangle([cx - 46, 160, cx + 45, 164], fill=T[2]); d.line([(cx - 46, 165), (cx + 45, 165)], fill=T[3])
-    # ---- the upper roof: hipped, the ridge long and straight
-    castle_roof(d, roof_rows(30, 78, (96, 287), (36, 347)), T)
-    d.line([(96, 30), (287, 30)], fill=T[2])
-    eave(d, 36, 347, 79, lift=6, tiles=T)
-    for sx in (-1, 1):                                            # the hips, running down to the corners
-        for y in range(31, 79, 2):
-            x = cx + sx * (96 + (y - 30) * 60 // 48)
-            d.point((x, y), fill=T[1] if sx < 0 else T[3])
-    d.rectangle([92, 22, 291, 29], fill=T[2]); d.line([(92, 22), (291, 22)], fill=T[1])   # the ridge
-    d.line([(92, 29), (291, 29)], fill=T[3])
-    for x in range(96, 290, 6):
-        d.point((x, 25), fill=T[1])
-    for sx, x in ((-1, 96), (1, 287)):                            # the two gold horns
-        shibi(d, x, 22, sx)
-    outline(im)
+        ka.musha(im, x + 2, uy0 + 9, x + 14, uy0 + 20)
+    for x in range(ux0, ux1 + 1, 27):
+        rect(im, x - 2, uy0, x + 2, uy1, TB)
+        rect(im, x - 2, uy0, x - 2, uy1, TB_HI); rect(im, x + 2, uy0, x + 2, uy1, TB_LO)
+    rect(im, ux0, uy0, ux1, uy0 + 3, TB_DK)                       # the upper eave's brackets, in shade
+    # ---- the curved gable over the middle doors (kara-hafu), and the window under it the Buddha looks out of
+    cusp(im, cx, 136, 26, 46, NARA)
+    ka.musha(im, cx - 16, 149, cx + 15, 157)
+    # ---- the upper roof: hipped, the ridge long and straight, the two gold horns
+    ka.lead_hip(im, 36, 347, 34, 75, 60, 10, True, NARA)
+    shibi(im, 93, 28, -1); shibi(im, 290, 28, 1)
+    hl.outline(im)
     return im
 
 
@@ -890,137 +908,156 @@ def nandaimon():
     im, d = canvas(6, 4)                 # 192 x 128; the gateway is columns 2-3 (x 64-127), open below the roof
     # ---- the bays either side: bare timber posts, a dark bay where a guardian stands
     for bx0, bx1 in ((6, 62), (130, 186)):
-        d.rectangle([bx0, 70, bx1, 124], fill=SOOT_LO)
-        for x in (bx0, (bx0 + bx1) // 2, bx1):
-            d.rectangle([x - 3, 66, x + 3, 126], fill=TIMBER)
-            d.line([(x - 3, 66), (x - 3, 126)], fill=TIMBER_HI); d.line([(x + 3, 66), (x + 3, 126)], fill=TIMBER_LO)
+        rect(im, bx0, 64, bx1, 124, DARK)
+        rect(im, bx0, 64, bx1, 66, DARK_LO)
         for gx in ((bx0 + (bx0 + bx1) // 2) // 2, ((bx0 + bx1) // 2 + bx1) // 2):
-            d.rectangle([gx - 4, 84, gx + 4, 118], fill=TIMBER_LO)   # the guardians, in the dark
-            d.ellipse([gx - 4, 76, gx + 4, 86], fill=TIMBER_LO)
-            d.point((gx - 2, 80), fill=GOLD); d.point((gx + 2, 80), fill=GOLD)
-        d.rectangle([bx0 - 2, 108, bx1 + 2, 111], fill=TIMBER)    # the low rail before them
-        d.line([(bx0 - 2, 108), (bx1 + 2, 108)], fill=TIMBER_HI)
-        d.rectangle([bx0 - 4, 122, bx1 + 4, 126], fill=STONE_LO); d.line([(bx0 - 4, 122), (bx1 + 4, 122)], fill=STONE)
+            rect(im, gx - 4, 84, gx + 4, 118, ka.C_SOFFIT)       # the guardians, darker in the dark
+            rect(im, gx - 3, 76, gx + 3, 83, ka.C_SOFFIT); rect(im, gx - 6, 88, gx + 6, 92, ka.C_SOFFIT)
+            rect(im, gx - 2, 79, gx - 2, 79, GILT); rect(im, gx + 2, 79, gx + 2, 79, GILT_LO)
+        for x in (bx0, (bx0 + bx1) // 2, bx1):
+            rect(im, x - 3, 64, x + 3, 126, TB)
+            rect(im, x - 3, 64, x - 2, 126, TB_HI); rect(im, x + 2, 64, x + 3, 126, TB_LO)
+        rect(im, bx0 - 2, 108, bx1 + 2, 111, TB)                  # the low rail before them
+        rect(im, bx0 - 2, 108, bx1 + 2, 108, TB_HI); rect(im, bx0 - 2, 111, bx1 + 2, 111, TB_DK)
+        rect(im, bx0 - 4, 122, bx1 + 4, 126, GR); rect(im, bx0 - 4, 122, bx1 + 4, 122, GR_HI)
+        rect(im, bx0 - 4, 126, bx1 + 4, 126, GR_LO)
     for x in (66, 125):                                           # the gateway's own posts
-        d.rectangle([x - 3, 60, x + 3, 126], fill=TIMBER)
-        d.line([(x - 3, 60), (x - 3, 126)], fill=TIMBER_HI); d.line([(x + 3, 60), (x + 3, 126)], fill=TIMBER_LO)
-        d.rectangle([x - 4, 121, x + 4, 126], fill=STONE_LO)
-    # ---- the bracket sets and the beam the lower roof sits on
-    d.rectangle([2, 56, 189, 63], fill=TIMBER); d.line([(2, 63), (189, 63)], fill=TIMBER_LO)
+        rect(im, x - 3, 60, x + 3, 126, TB)
+        rect(im, x - 3, 60, x - 2, 126, TB_HI); rect(im, x + 2, 60, x + 3, 126, TB_LO)
+        rect(im, x - 4, 121, x + 4, 126, GR); rect(im, x - 4, 121, x + 4, 121, GR_HI)
+    # ---- the bracket sets and the beam the lower roof sits on, in its shade
+    rect(im, 2, 56, 189, 63, TB_DK)
     for x in range(4, 188, 7):
-        d.rectangle([x, 58, x + 3, 61], fill=TIMBER_LO)
-    # ---- two tiers of roof: the lower all round, the upper over a short storey of timber
-    T = NARA_TILES
-    castle_roof(d, roof_rows(40, 53, (16, 175), (1, 190)), T)
-    eave(d, 1, 190, 54, lift=4, tiles=T)
-    d.rectangle([30, 26, 161, 39], fill=TIMBER_LO)
+        rect(im, x, 58, x + 3, 61, TB_LO); rect(im, x, 58, x + 3, 58, TB)
+    rect(im, 63, 62, 128, 63, TB_LO)
+    # ---- two tiers of roof seen from above: the lower a skirt, the upper over a short storey of timber
+    ka.lead_hip(im, 1, 190, 44, 52, 16, 4, False, NARA)
+    rect(im, 30, 26, 161, 43, TB_DK)
     for x in range(30, 162, 9):
-        d.rectangle([x, 28, x + 4, 37], fill=TIMBER)
-    castle_roof(d, roof_rows(8, 22, (40, 151), (14, 177)), T)
-    d.line([(40, 8), (151, 8)], fill=T[2])
-    eave(d, 14, 177, 23, lift=4, tiles=T)
-    d.rectangle([38, 3, 153, 7], fill=T[2]); d.line([(38, 3), (153, 3)], fill=T[1])
-    outline(im)
+        rect(im, x, 29, x + 4, 42, TB_LO); rect(im, x, 29, x, 42, TB)
+    rect(im, 30, 26, 161, 28, ka.C_SOFFIT)
+    ka.lead_hip(im, 14, 177, 12, 22, 22, 6, True, NARA)
+    hl.outline(im)
     return im
 
 
 def kasuga_torii():
     im, d = canvas(4, 4)                 # 128 x 128; the posts on columns 0 and 3, nothing below the top row between
     for x0 in (12, 104):                                          # the posts, a black foot each
-        d.rectangle([x0, 18, x0 + 11, 126], fill=VERMILION)
-        d.line([(x0, 18), (x0, 126)], fill=VERMILION_HI); d.line([(x0 + 1, 18), (x0 + 1, 126)], fill=VERMILION_HI)
-        d.rectangle([x0 + 9, 18, x0 + 11, 126], fill=VERMILION_LO)
-        d.rectangle([x0 - 1, 112, x0 + 12, 126], fill=SOOT)
-        d.line([(x0 - 1, 112), (x0 + 12, 112)], fill=SOOT_HI)
+        rect(im, x0, 14, x0 + 11, 126, VERM)
+        rect(im, x0, 14, x0 + 1, 126, VERM_HI); rect(im, x0 + 9, 14, x0 + 11, 126, VERM_LO)
+        rect(im, x0, 28, x0 + 11, 28, VERM_DK)                    # the tie beam's shadow
+        rect(im, x0 - 1, 112, x0 + 12, 126, BOARD)
+        rect(im, x0 - 1, 112, x0 + 12, 112, BOARD_HI); rect(im, x0 - 1, 113, x0, 126, BOARD_HI)
+        rect(im, x0 + 10, 113, x0 + 12, 126, BOARD_LO)
     # the tie beam (nuki), through both posts and out past them
-    d.rectangle([4, 22, 123, 27], fill=VERMILION); d.line([(4, 22), (123, 22)], fill=VERMILION_HI)
-    d.line([(4, 27), (123, 27)], fill=VERMILION_LO)
-    d.rectangle([60, 14, 67, 22], fill=VERMILION)                 # the strut between the beams
+    rect(im, 4, 22, 123, 27, VERM); rect(im, 4, 22, 123, 22, VERM_HI)
+    rect(im, 4, 26, 123, 27, VERM_LO); rect(im, 121, 23, 123, 27, VERM_DK)
+    rect(im, 60, 14, 67, 21, VERM)                                # the strut between the beams
+    rect(im, 60, 14, 61, 21, VERM_HI); rect(im, 65, 14, 67, 21, VERM_LO)
     # the top lintel: vermilion under a black cap, its ends swept up
-    for y in range(6, 15):
-        lift = max(0, 3 - (y - 6)) if y < 9 else 0
-        d.line([(1, y), (126, y)], fill=VERMILION if y >= 10 else SOOT)
-    for sx, x in ((1, 1), (-1, 126)):
-        d.polygon([(x, 6), (x + sx * 10, 6), (x, 1)], fill=SOOT)
-    d.line([(1, 6), (126, 6)], fill=SOOT_HI)
-    d.line([(1, 14), (126, 14)], fill=VERMILION_LO)
-    outline(im)
+    rect(im, 2, 10, 125, 13, VERM); rect(im, 2, 13, 125, 13, VERM_DK)
+    rect(im, 2, 10, 125, 10, VERM_LO)                             # the cap's shadow
+    rect(im, 1, 6, 126, 9, BOARD)
+    rect(im, 1, 6, 126, 6, BOARD_HI); rect(im, 1, 9, 126, 9, BOARD_LO)
+    for i, n in enumerate((9, 6, 3, 1)):                          # the swept-up ends, a step a row
+        rect(im, 1, 5 - i, n, 5 - i, BOARD_HI if i else BOARD)
+        rect(im, 126 - n + 1, 5 - i, 126, 5 - i, BOARD)
+    hl.outline(im)
     return im
+
+
+DEER_BOW = ('................................',
+            '............HHHHHHHHHHHHH.......',
+            '..........HHDDDDSDDDDSDDDDPPP...',
+            '.........HDDDDDDDDSDDDDDDDDPPL..',
+            '.........DDDDSDDDDDDDDDSDDDDPL..',
+            '........HDDDDDDDDDDDDDDDDDDDDL..',
+            '.......HDDDDDDDDDDDDDDDDDDDDDL..',
+            '......HDDDLLDDDDDDDDDDDDDDDDLL..',
+            '.....HDDDL..LLLLLLLLLLLLLLLLL...',
+            '....HDDDL...LL.LL......LL.LL....',
+            '...HDDDL....LL.LL......LL.LL....',
+            '..HDDDDL....LL.LK......LL.LK....',
+            '..DKDDL.....LL.LK......LL.LK....',
+            '..DDDDL.....LL.LK......LL.LK....',
+            '.KDDDL......LL.LK......LL.LK....',
+            '..PPP.......LL.LK......LL.LK....',
+            '............LL.LK......LL.LK....',
+            '............LL.LK......LL.LK....',
+            '............FF.FF......FF.FF....')
 
 
 def deer_bow():
     im, d = canvas(1, 1)                 # 32 x 32: a standing deer facing west, its head down in a bow
-    d.ellipse([6, 27, 28, 31], fill=rgb('3a5f66', 150))           # ground shadow
-    for x in (10, 13, 22, 25):                                    # the legs
-        d.rectangle([x, 20, x + 1, 29], fill=DEER_LO)
-        d.point((x, 29), fill=DEER_HOOF); d.point((x + 1, 29), fill=DEER_HOOF)
-    d.ellipse([8, 12, 28, 22], fill=DEER)                         # the body
-    d.chord([8, 12, 28, 22], 20, 160, fill=DEER_LO)
-    d.line([(11, 13), (24, 13)], fill=DEER_HI)
-    for x, y in ((14, 15), (18, 14), (22, 16), (16, 17)):        # the dappling
-        d.point((x, y), fill=DEER_SPOT)
-    d.rectangle([26, 13, 28, 16], fill=DEER_PALE)                 # the white rump and tail
-    d.polygon([(10, 14), (6, 18), (5, 22), (8, 22), (11, 17)], fill=DEER)          # the neck, bowed
-    d.ellipse([2, 20, 9, 25], fill=DEER)                          # the head, low
-    d.point((2, 23), fill=DEER_DK); d.point((5, 21), fill=DEER_DK)                 # nose, eye
-    d.polygon([(7, 19), (9, 16), (10, 19)], fill=DEER_LO)         # an ear
-    d.line([(4, 25), (7, 25)], fill=DEER_PALE)                    # the pale throat
-    outline(im)
+    se.ground_shade(d, 20, 25, 11)
+    hl.stamp(im, hl.pixmap(DEER_BOW, {'D': DEER, 'L': DEER_LO, 'K': DEER_DK, 'H': DEER_HI, 'P': DEER_PALE,
+                                      'S': DEER_SPOT, 'F': DEER_HOOF}), 0, 10)
+    hl.outline(im)
     return im
 
 
 def senbei_stall():
     im, d = canvas(2, 2)                 # 64 x 64: a handcart of deer crackers under a red parasol
-    d.ellipse([4, 56, 60, 63], fill=rgb('3a5f66', 150))           # ground shadow
-    d.rectangle([8, 36, 55, 52], fill=WOOD); d.line([(8, 36), (55, 36)], fill=PLANK_HI)   # the cart
-    d.rectangle([8, 50, 55, 52], fill=WOOD_LO)
+    se.ground_shade(d, 32, 56, 28)
+    rect(im, 8, 36, 55, 52, PALE)                                 # the cart
+    rect(im, 8, 36, 55, 36, PALE_HI); rect(im, 8, 50, 55, 52, PALE_LO); rect(im, 53, 37, 55, 52, PALE_LO)
     for x in range(14, 55, 8):
-        d.line([(x, 38), (x, 49)], fill=WOOD_LO)
+        rect(im, x, 38, x, 49, PALE_LO)
     for x in (13, 50):                                            # its wheels
-        d.ellipse([x - 5, 49, x + 5, 59], fill=WOOD_DK); d.ellipse([x - 2, 52, x + 2, 56], fill=WOOD)
+        for dy, hw in enumerate(se.disc(5)):
+            rect(im, x - hw, 49 + dy, x + hw, 49 + dy, BOARD)
+        rect(im, x - 4, 50, x - 2, 50, BOARD_HI)
+        rect(im, x - 1, 53, x + 1, 55, PALE_LO); rect(im, x - 1, 53, x - 1, 53, PALE)
     for i, x in enumerate((11, 21, 31, 41)):                      # stacks of crackers, each tied with a paper band
         h = 10 - (i % 2) * 2
         for j in range(h):
             y = 35 - j
-            d.line([(x, y), (x + 8, y)], fill=CRACKER_HI if j == h - 1 else CRACKER if j % 2 else CRACKER_LO)
-        d.rectangle([x, 35 - h // 2 - 1, x + 8, 35 - h // 2 + 1], fill=WHITE)
-        d.point((x + 4, 35 - h // 2), fill=PARASOL)
-    d.line([(32, 4), (32, 36)], fill=WOOD_DK)                     # the parasol's pole
+            rect(im, x, y, x + 8, y, CRACKER_HI if j == h - 1 else (CRACKER if j % 2 else CRACKER_LO))
+        rect(im, x, 35 - h, x + 8, 35 - h, CRACKER)
+        rect(im, x, 35 - h // 2 - 1, x + 8, 35 - h // 2 + 1, PL)
+        rect(im, x + 8, 35 - h // 2 - 1, x + 8, 35 - h // 2 + 1, PL_LO)
+        rect(im, x + 4, 35 - h // 2, x + 4, 35 - h // 2, VERM_LO)
+    rect(im, 32, 4, 33, 36, BOARD)                                # the parasol's pole
     for y in range(4, 18):                                        # the parasol, red, ribbed
         w = (y - 3) * 30 // 14
-        for x in range(32 - w, 33 + w):
-            d.point((x, y), fill=PARASOL_HI if x < 32 - w // 2 else PARASOL_LO if x > 32 + w // 2 else PARASOL)
-    for x in range(3, 62, 6):
-        d.line([(32, 4), (x, 17)], fill=PARASOL_LO)
-    d.line([(2, 18), (62, 18)], fill=PARASOL_LO)
-    d.rectangle([31, 1, 33, 4], fill=WOOD_DK)
-    outline(im)
+        for x in range(32 - w, 34 + w):
+            c = VERM_HI if x < 33 - w // 3 else VERM_LO if x > 32 + w // 3 else VERM
+            if w and (x - 33) * 14 % (w * 3 + 1) == 0 and y > 5:
+                c = VERM_DK                                       # the ribs, a whole step a row
+            rect(im, x, y, x, y, c)
+    rect(im, 2, 18, 63, 18, VERM_DK)
+    rect(im, 31, 1, 34, 3, BOARD); rect(im, 31, 1, 31, 3, BOARD_HI)
+    hl.outline(im)
     return im
 
 
 def nara_lantern():
     im, d = canvas(1, 2)                 # 32 x 64: a tall stone lantern of the Kasuga approach, moss on it
-    d.rectangle([7, 57, 24, 62], fill=STONE_LO); d.line([(7, 57), (24, 57)], fill=STONE)      # the foot
-    d.rectangle([12, 34, 19, 57], fill=STONE); d.line([(12, 34), (12, 57)], fill=WHITE)       # the tall shaft
-    d.rectangle([18, 34, 19, 57], fill=STONE_LO)
-    for y in (40, 50):
-        d.line([(11, y), (20, y)], fill=STONE_LO)                                             # its collars
-    d.rectangle([8, 30, 23, 34], fill=STONE); d.line([(8, 34), (23, 34)], fill=STONE_DK)      # the platform
-    d.rectangle([10, 19, 21, 30], fill=STONE_LO)                                              # the six-sided light box
-    d.rectangle([12, 21, 19, 28], fill=SOOT_LO); d.line([(15, 21), (15, 28)], fill=STONE_DK)  # unlit
-    d.line([(10, 19), (10, 30)], fill=STONE)
-    d.polygon([(2, 19), (29, 19), (22, 11), (9, 11)], fill=STONE)                             # the hexagonal cap
-    d.line([(9, 11), (2, 19)], fill=WHITE); d.line([(22, 11), (29, 19)], fill=STONE_LO)
-    d.line([(2, 19), (29, 19)], fill=STONE_DK)
-    for x in (2, 29):
-        d.point((x, 17), fill=STONE)                                                          # its corners curled up
-    d.rectangle([14, 6, 17, 11], fill=STONE); d.rectangle([15, 3, 16, 6], fill=STONE_LO)      # the jewel
-    for pts in (((9, 12), (12, 12), (16, 15), (6, 16)), ((19, 12), (22, 12), (25, 15), (21, 15)),
-                ((7, 55), (12, 54), (14, 57), (7, 57)), ((19, 47), (19, 52), (17, 53))):      # the moss
-        d.polygon(pts, fill=MOSS)
-    d.point((10, 12), fill=MOSS_HI); d.point((20, 12), fill=MOSS_HI); d.point((13, 44), fill=MOSS)
-    d.point((8, 31), fill=MOSS); d.point((9, 31), fill=MOSS_HI)
-    outline(im)
+    rect(im, 7, 57, 24, 62, GR); rect(im, 7, 57, 24, 57, GR_HI); rect(im, 21, 58, 24, 62, GR_LO)    # the foot
+    rect(im, 12, 34, 19, 56, GR); rect(im, 12, 34, 13, 56, GR_HI); rect(im, 18, 34, 19, 56, GR_LO)    # the shaft
+    for y in (40, 50):                                            # its collars
+        rect(im, 11, y, 20, y + 1, GR); rect(im, 11, y, 20, y, GR_HI); rect(im, 19, y, 20, y + 1, GR_LO)
+        rect(im, 12, y + 2, 19, y + 2, ST_DK)
+    rect(im, 8, 30, 23, 33, GR); rect(im, 8, 30, 23, 30, GR_HI); rect(im, 8, 33, 23, 33, GR_LO)     # the platform
+    rect(im, 20, 31, 23, 32, GR_LO)
+    rect(im, 10, 19, 21, 29, GR); rect(im, 10, 19, 10, 29, GR_HI); rect(im, 19, 19, 21, 29, GR_LO)   # the light box
+    rect(im, 12, 21, 18, 28, DARK); rect(im, 12, 21, 18, 21, DARK_LO)                               # unlit
+    rect(im, 15, 21, 15, 28, GR_LO)
+    for i, (a, b) in enumerate(((11, 20), (9, 22), (7, 24), (5, 26), (3, 28), (2, 29))):     # the cap, stepped
+        y = 12 + i
+        rect(im, a, y, b, y, GR)
+        rect(im, a, y, a + 2, y, GR_HI); rect(im, (a + b) // 2 + 2, y, b, y, GR_LO)
+    rect(im, 2, 18, 29, 18, ST_DK)
+    rect(im, 1, 16, 1, 17, GR_HI); rect(im, 30, 16, 30, 17, GR_LO)                                  # its corners curled up
+    rect(im, 14, 7, 17, 11, GR); rect(im, 14, 7, 14, 11, GR_HI); rect(im, 17, 8, 17, 11, GR_LO)    # the jewel
+    rect(im, 15, 4, 16, 6, GR); rect(im, 15, 4, 15, 4, GR_HI)
+    for x, y, c in ((6, 15, MOSS), (8, 14, MOSS_HI), (10, 13, MOSS), (20, 13, MOSS_LO), (23, 15, MOSS_LO),
+                    (8, 56, MOSS), (11, 55, MOSS_HI), (12, 45, MOSS), (18, 52, MOSS_LO), (9, 30, MOSS_HI),
+                    (11, 31, MOSS)):
+        rect(im, x, y, x + 1, y, c)
+        rect(im, x, y + 1, x, y + 1, MOSS_LO)
+    hl.outline(im)
     return im
 
 

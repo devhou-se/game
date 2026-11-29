@@ -58,33 +58,16 @@ import math
 import sys
 from PIL import Image
 
-from generate_hokkaido import rgb, canvas, outline, CREAM, WHITE, STONE, STONE_LO
+from generate_hokkaido import rgb, canvas, outline, CREAM, WHITE
 from generate_sendai_art import (roof_tile, foliage, stem, limb, ground_shade, speck, pane,
                                  NEEDLE, AUTUMN)
 import house_look as hl
 
 SPR = 'assets/sprites'
 
-# The old look's colours. generate_kansai_art.py imports masonry and these (and the
-# T_NOREN keys below use BENGARA and INDIGO): they stay until that tool is redrawn.
-PLASTER, PLASTER_LO = rgb('f4f1ea'), rgb('d3cdc2')
+# The old look's colours the T_NOREN keys below are written in.
 BENGARA = rgb('8f4a3a')
 INDIGO, INDIGO_HI = rgb('2c3d6a'), rgb('4b6396')
-BOARD, BOARD_LO = rgb('6e5444'), rgb('4f3c33')
-SOOT, SOOT_HI, SOOT_LO = rgb('2b2a30'), rgb('45444d'), rgb('1a191e')
-
-
-def masonry(d, x0, y0, x1, y1, seed=0):
-    """A castle's stone base: fitted stones in uneven courses, lit from above."""
-    d.rectangle([x0, y0, x1, y1], fill=STONE)
-    d.line([(x0, y0), (x1, y0)], fill=WHITE)
-    for i, y in enumerate(range(y0 + 8, y1 + 1, 9)):
-        d.line([(x0, y), (x1, y)], fill=STONE_LO)
-        step = 11 + (i * 3 + seed) % 5
-        for x in range(x0 + (i * 7 + seed * 3) % step, x1, step):
-            d.line([(x, y - 8), (x, y - 1)], fill=STONE_LO)
-            d.point((x + 2, y - 6), fill=WHITE)
-    d.rectangle([x0, y1 - 2, x1, y1], fill=STONE_LO)
 
 
 def _ka():

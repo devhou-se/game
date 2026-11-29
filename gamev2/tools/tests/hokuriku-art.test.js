@@ -98,16 +98,10 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
 
     test('hokuriku art: the tool draws with rectangles and pixels only (#304)', () => {
         const src = fs.readFileSync(TOOL, 'utf8');
-        for (const call of ['.polygon(', '.ellipse(', '.arc(', '.pieslice(', '.chord(', '.rounded_rectangle(',
+        for (const call of ['.polygon(', '.ellipse(', '.arc(', '.pieslice(', '.chord(', '.rounded_rectangle(', '.line(',
             'lit_window', 'tiled_roof', 'blob(', 'trunk(']) {
             assert.ok(!src.includes(call), `the tool calls ${call}`);
         }
-        const lines = src.split('\n');
-        const start = lines.findIndex((l) => l.startsWith('def masonry('));
-        const end = lines.findIndex((l, i) => i > start && /^def /.test(l));
-        lines.forEach((l, i) => {      // masonry is the old look's, kept for generate_kansai_art.py
-            if (l.includes('.line(')) assert.ok(i > start && i < end, `line ${i + 1} calls .line( outside masonry`);
-        });
     });
 
     test('hokuriku art: the chaya teahouses are left as they were (#304)', () => {

@@ -254,8 +254,10 @@ def rect(im, x0, y0, x1, y1, c):
     hl.fill(im, (x0, y0, x1, y1), c)
 
 
-def lead_band(im, x0, y0, x1, y1, ridge=3):
-    """A straight band of lead tiles: a ridge course of `ridge` rows, the tiles, a dark eave of two."""
+def lead_band(im, x0, y0, x1, y1, ridge=3, pal=None):
+    """A straight band of lead tiles: a ridge course of `ridge` rows, the tiles, a dark eave of two.
+    `pal` is another roof's tones in LEAD_PAL's order, as lead_hip takes them."""
+    C_LEAD, _, _, C_RIDGE, C_RIDGE_HI, C_EAVE, C_EAVE_DK = pal or LEAD_PAL
     px = im.load()
     for y in range(y0, y1 + 1):
         for x in range(x0, x1 + 1):
