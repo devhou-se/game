@@ -399,8 +399,9 @@ there, in every lobby, and a lobby built later has the job without an edit. One 
 - **To add a job**: a row in `Career.JOBS` (`id`, `name`, `floor`, `levels`), its ladder on the same
   thresholds and rows with a clean shift paying the same (`career.test.js` holds every job to the
   invariants). The desk lists it, `Shop.careerOf` keeps its record, and the lift, the shift and the
-  Career card read it from the job held. A job's own game instead of the arrows is #460 and #461. To
-  take the job out again, the list is at the top of `src/Career.js`.
+  Career card read it from the job held. A job's own game instead of the arrows is #460 and #461. The
+  architect's rules are in `src/ArchitectDiagram.js` (tests: `career-architect.test.js`) and no shift
+  plays them until #491. To take the job out again, the list is at the top of `src/Career.js`.
 - Tests: `tools/tests/career.test.js` (the three ladders and the balance model, the desk's choice
   and its records - kept apart, never reset by a re-pick - the clock, the five judging rules, the key
   reader, whole stubbed shifts - clean, a miss, clocked off, time up, promoted, a designer's - the save
