@@ -230,4 +230,16 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         }
         assert.strictEqual(sep.tileIndexes.size, 0);
     });
+
+    test('blockedIn gives a district its own blocked cells, stitched or not (play.js render --colliders, #525)', () => {
+        const city = worldWith(true).world, alone = worldWith(false).world;
+        const before = city.state();
+        for (const k of ['Tokyo', 'Market', 'Palace', 'Park']) {
+            const cells = [...city.blockedIn(k)].sort();
+            assert.ok(cells.length > 0, k);
+            assert.deepStrictEqual(cells, [...alone.blockedIn(k)].sort(), k);
+        }
+        assert.deepStrictEqual(city.state(), before, 'the player is left where it was');
+        assert.strictEqual(city.blockedIn('TokyoCity').size, (city.enter('TokyoCity', 0, 0), city.blocked.size), 'a whole city keeps its own cells');
+    });
 };

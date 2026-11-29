@@ -403,13 +403,11 @@ const COMMANDS = {
         let img = png.blank(r.worldWidth, r.worldHeight);
         for (const t of w.drawOrder(k)) png.paste(img, sprite(t.key), t.x * 64, t.y * 64);
         if (colliders) {
-            const saved = w.state();
-            w.enter(k, 0, 0);
-            for (const xy of w.blocked) {
+            // in the room's own cells: a district of a stitched city is entered as the city
+            for (const xy of w.blockedIn(k)) {
                 const [x, y] = xy.split(',').map(Number);
                 png.wash(img, x * 64, y * 64, 64, 64, [255, 0, 0, 90]);
             }
-            w.enter(saved.room, saved.x, saved.y);
         }
         if (scale !== 1) img = png.scale(img, scale);
         fs.writeFileSync(file, png.encode(img));

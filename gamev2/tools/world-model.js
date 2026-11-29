@@ -109,6 +109,26 @@ class WorldModel {
         return `${at.room} ${at.x},${at.y}`;
     }
 
+    /**
+     * A room's blocked cells, "x,y" in that room's own coordinates - for a district of a
+     * stitched city, the city's blocked cells that fall inside it, moved back by its offset.
+     * Leaves the player where it was.
+     */
+    blockedIn(roomKey) {
+        const rm = this.roomManager, saved = this.state();
+        this.enter(roomKey, 0, 0);
+        let out = new Set(this.blocked);
+        if (rm.currentRoom !== roomKey) {
+            out = new Set();
+            for (const xy of this.blocked) {
+                const [x, y] = xy.split(',').map(Number);
+                for (const at of rm.districtsAt(x, y)) if (at.room === roomKey) out.add(`${at.x},${at.y}`);
+            }
+        }
+        this.enter(saved.room, saved.x, saved.y);
+        return out;
+    }
+
     /** The rooms that are entered at runtime: every config room, with a city in place of its districts. */
     runtimeRooms() {
         return [...new Set(Object.keys(this.config.rooms).map(k => this.roomManager.resolve(k, 0, 0).room))];
