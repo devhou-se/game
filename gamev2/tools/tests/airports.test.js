@@ -528,6 +528,62 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         }
     });
 
+    test('the station with the clocks is drawn as Flinders Street Station: brick and render, the dome over the open arch, nine dials, the striped tower (#483)', () => {
+        const png = require(path.join(GV2, 'tools', 'png.js'));
+        const im = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', 'sfb-clocks-station_0_0.png')));
+        // half-size pixel (x, y), drawn at full size (2x, 2y): its colour, or null where it is clear
+        const at = (x, y) => {
+            const i = (2 * y * im.width + 2 * x) * 4;
+            return im.data[i + 3] ? [0, 1, 2].map((j) => im.data[i + j].toString(16).padStart(2, '0')).join('') : null;
+        };
+        const box = (x0, y0, x1, y1) => {
+            const out = [];
+            for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) out.push(at(x, y));
+            return out;
+        };
+        const share = (cs, set) => cs.filter((c) => set.has(c)).length / cs.length;
+        const BRICK = new Set(['aa4d31', '904a37', '5b283b']), RENDER = new Set(['f3d890', 'e3c587', 'c6a663', 'a7843b']);
+        const COPPER = new Set(['b1dfdc', '93c297', '508582', '4a6262', '395050']);
+        // the entrance is open on both door cells: dark, and no glass glare
+        const door = box(166, 186, 217, 205);
+        assert.ok(share(door, new Set(['2a2636', '0a1627', '2c2d51', '2a3151'])) >= 0.8, 'the entrance is open and dark');
+        assert.ok(!door.includes('4b6396'), 'no glass in the entrance');
+        // nine dials, as the board inside copies them
+        let nine = false;
+        for (let y = 165; y <= 185 && !nine; y++) {
+            let runs = 0;
+            for (let x = 158; x <= 225; x++) if (at(x, y) === 'fafcfd' && at(x - 1, y) !== 'fafcfd') runs++;
+            nine = runs === 9;
+        }
+        assert.ok(nine, 'a row of nine dials over the entrance');
+        // the street lamp stands behind the station here
+        assert.ok(box(230, 0, 250, 33).every((c) => c === null), 'the lamp box is clear');
+        // red brick and yellow render, neither swamped
+        const all = box(0, 0, im.width / 2 - 1, im.height / 2 - 1).filter((c) => c !== null);
+        assert.ok(share(all, BRICK) >= 0.08, `brick ${share(all, BRICK)}`);
+        assert.ok(share(all, RENDER) >= 0.25, `render ${share(all, RENDER)}`);
+        const count = new Map();
+        for (const c of all) count.set(c, (count.get(c) || 0) + 1);
+        for (const [c, n] of count) assert.ok(n <= all.length / 2, `${c} is over half`);
+        // the big copper dome
+        let x0 = 192, x1 = 192;
+        while (at(x0 - 1, 56)) x0--;
+        while (at(x1 + 1, 56)) x1++;
+        const row = box(x0, 56, x1, 56);
+        assert.ok(row.length >= 76 && share(row, COPPER) >= 0.8, `the dome on row 56: ${row.length} wide`);
+        // the clock tower: red and yellow stripes, and its dial
+        let changes = 0, last = null;
+        for (let y = 106; y <= 180; y++) {
+            const c = at(343, y), fam = BRICK.has(c) ? 'brick' : RENDER.has(c) ? 'render' : null;
+            if (fam && last && fam !== last) changes++;
+            if (fam) last = fam;
+        }
+        assert.ok(changes >= 10, `the tower's stripes: ${changes} changes`);
+        assert.ok(box(343, 82, 355, 94).filter((c) => c === 'fafcfd').length >= 60, "the tower's dial");
+        // the name in gold over the clocks
+        assert.ok(box(162, 163, 221, 170).filter((c) => c === 'c6a663').length >= 60, 'FLINDERS ST');
+    });
+
     test('San Franbourne: the transport, sports, terrain and creature sprites are in the house look (#328)', () => {
         const png = require(path.join(GV2, 'tools', 'png'));
         const SIZES = {

@@ -24,8 +24,10 @@ colours, a 172459 silhouette, dark glass, unlit gold; the wall and the carpet ar
 flat on purpose; plane-sky is the six hours of AirTravel.SKY as flat panels.
 
 The city (tools/generate_sanfranbourne.py places them):
-  sfb-clocks-station_0_0   12x7  the yellow station with the copper dome and the
-                                 row of clocks over its door ("under the clocks")
+  sfb-clocks-station_0_0   12x7  Flinders Street Station from its corner: the copper
+                                 dome over the arch and the clocks ("under the
+                                 clocks"), red brick and yellow render, the striped
+                                 clock tower (#483)
   sfb-bridge-tower_0_0     6x7   a tower of the red suspension bridge: you walk
                                  between its legs, under the portal beams
   sfb-bridge-cable-{w,e}   1x1   the deck's red rail and suspender cables
@@ -193,147 +195,335 @@ def arch_pane(d, x0, y0, x1, y1, surround, step=7):
         R(d, x1 - n + 1, y0 + k, x1, y0 + k, surround)
 
 
-def band(d, x0, x1, y, shade):
-    """A maroon string course and the row of shadow it casts."""
-    for k, c in enumerate((T_MAROON[0], T_MAROON[1], T_MAROON[1], T_MAROON[2], shade)):
-        R(d, x0, y + k, x1, y + k, c)
+def render(d, x0, y0, x1, y1, ch=6):
+    """Banded render: the base, a channel row every ch rows and a lit row under each (no perpends)."""
+    R(d, x0, y0, x1, y1, T_MUSTARD[1])
+    for y in range(y0 + ch - 1, y1, ch):
+        R(d, x0, y, x1, y, T_MUSTARD[2])
+        R(d, x0, y + 1, x1, y + 1, T_MUSTARD[0])
+
+
+TINY = {
+    'F': ('111', '100', '110', '100', '100'), 'L': ('100', '100', '100', '100', '111'),
+    'I': ('111', '010', '010', '010', '111'), 'N': ('110', '101', '101', '101', '101'),
+    'D': ('110', '101', '101', '101', '110'), 'E': ('111', '100', '110', '100', '111'),
+    'R': ('110', '101', '110', '101', '101'), 'S': ('111', '100', '111', '001', '111'),
+    'T': ('111', '010', '010', '010', '010'), ' ': ('000',) * 5,
+}
+
+
+def tiny(d, x, y, word, fill):
+    """3x5 capitals a pixel apart, the top row at y."""
+    for ch in word:
+        pixmap(d, x, y, TINY[ch], {'1': fill})
+        x += 4
+
+
+def shade(im, x0, y0, x1, y1):
+    """One tone down on every ramp: the shade a taller neighbour casts."""
+    S = T_STEEL
+    down = {T_SLATE[1]: T_COPPER[4]}
+    for ramp in (T_MUSTARD, T_MAROON, T_COPPER, S[:5] + [S[6]]):
+        down.update(zip(ramp, ramp[1:]))
+    px = im.load()
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            px[x, y] = down.get(px[x, y], px[x, y])
 
 
 def clocks_station():
+    """Flinders Street Station from the corner of Swanston Street (#483): the entrance with the copper dome
+    in the middle, a brick bay with a small dome either side, the ranges of red brick and yellow render,
+    and the striped clock tower at the east end."""
     im, d = canvas(12, 7)                # 384 x 224
-    S, M, MA, CO, SL = T_STEEL, T_MUSTARD, T_MAROON, T_COPPER, T_SLATE
-    # ---- the wings: a slate roof seen from above, hipped at the ends, ribbed, a steel ridge cap
-    for y in range(80, 101):
-        inset = max(0, (91 - y) * 10 // 12)
-        R(d, 4 + inset, y, 379 - inset, y, SL[1])
-        if y >= 84:
-            for x in range(8 + inset - inset % 6, 376 - inset, 6):
-                if 4 + inset < x < 379 - inset:
-                    d.point((x, y), fill=CO[3])
-                    if y < 100:
-                        d.point((x + 1, y), fill=SL[0])
-    R(d, 14, 80, 369, 80, S[2]); R(d, 14, 81, 369, 82, S[3])
-    R(d, 4, 101, 379, 103, CO[3])
-    # the wall: coursed brick, banded in maroon, the eave's shadow along its top
-    courses(d, 4, 104, 379, 213, M[1], M[2])
-    R(d, 4, 104, 379, 105, M[3])
-    R(d, 4, 106, 5, 213, M[0]); R(d, 377, 106, 379, 213, M[3])
-    for y in (126, 168, 206):
-        band(d, 4, 379, y, M[3])
-    for x in (14, 36, 58, 80, 102, 124, 256, 278, 300):
-        for y0 in (134, 176):
-            R(d, x - 1, y0 - 1, x + 12, y0 + 26, S[0])
-            for k, n in enumerate((3, 2, 1)):          # the frame's round head
-                R(d, x - 1, y0 - 1 + k, x - 2 + n, y0 - 1 + k, M[1])
-                R(d, x + 13 - n, y0 - 1 + k, x + 12, y0 - 1 + k, M[1])
-            arch_pane(d, x, y0, x + 11, y0 + 26, S[0])
-            R(d, x + 5, y0 + 2, x + 6, y0 + 26, S[1])
-            R(d, x + 12, y0 + 2, x + 12, y0 + 26, S[1])
-            R(d, x - 2, y0 + 27, x + 13, y0 + 27, S[0]); R(d, x - 2, y0 + 28, x + 13, y0 + 28, S[1])
-            R(d, x - 2, y0 + 29, x + 13, y0 + 29, M[3])
-    R(d, 4, 214, 379, 221, S[3]); R(d, 4, 214, 379, 214, S[2]); R(d, 4, 220, 379, 221, S[4])
-    # ---- the corner pavilion: a flat roof seen from above, a white cornice, piers, the great arch
-    R(d, 144, 53, 239, 61, SL[1]); R(d, 144, 53, 239, 53, SL[0]); R(d, 144, 60, 239, 61, CO[3])
-    R(d, 140, 62, 243, 65, S[0]); R(d, 140, 65, 243, 65, S[1])
-    courses(d, 142, 66, 241, 213, M[1], M[2])
-    R(d, 142, 66, 241, 67, M[3])
-    for y in (84, 126, 206):
-        band(d, 142, 241, y, M[3])
-    for x0 in (142, 232):
-        R(d, x0, 66, x0 + 9, 213, M[0])
-        for y in range(73, 206, 8):
-            R(d, x0, y, x0 + 8, y, M[2])
-        R(d, x0 + 9, 66, x0 + 9, 213, M[3])
-    R(d, 242, 80, 244, 103, CO[3]); R(d, 242, 104, 244, 213, M[3])     # its shade on the east wing
-    for y in range(97, 214):             # the archivolt and its jambs
-        w = arc_w(34, 47, 143 - y) if y < 143 else 34
+    S, M, MA, CO, SL = T_STEEL, T_MUSTARD, T_MAROON, T_COPPER, T_SLATE[1]
+    DARK = S[6]
+
+    def wall(x0, y0, x1, y1, ch=6):      # banded render, lit on the west, shaded on the east
+        render(d, x0, y0, x1, y1, ch)
+        R(d, x0, y0, x0, y1, M[0]); R(d, x1 - 1, y0, x1, y1, M[3])
+
+    def brick(x0, y0, x1, y1):
+        courses(d, x0, y0, x1, y1, MA[0], MA[1], ch=4, cw=8)
+
+    def plinth(x0, x1, y0=206, y1=213):
+        R(d, x0, y0, x1, y1, S[2]); R(d, x0, y0, x1, y0, S[1]); R(d, x0, y1, x1, y1, S[4])
+        for x in range(x0 + 7, x1, 8):
+            R(d, x, y0 + 1, x, y1 - 1, S[3])
+
+    def round_head(x0, y0, x1, c, n=(3, 2, 1)):
+        for k, w in enumerate(n):
+            R(d, x0, y0 + k, x0 + w - 1, y0 + k, c); R(d, x1 - w + 1, y0 + k, x1, y0 + k, c)
+
+    def copper_dome(cx, y_base, rx, ry, ribs):
+        """A half dome on the line y_base, centred between cx - 1 and cx, lit from the west, ribbed."""
+        for y in range(y_base - ry, y_base + 1):
+            w = arc_w(rx, ry, y_base - y)
+            if w == 0:
+                continue
+            for x in range(cx - w, cx + w):
+                r = (2 * x - 2 * cx + 1) * 50 // w
+                c = CO[2] if r < -92 else CO[1] if r < -30 else CO[2] if r < 25 else CO[3] if r < 75 else CO[4]
+                d.point((x, y), fill=c)
+            for f in ribs:
+                x = cx - 1 + (f > 0) + (w * abs(f) // 100) * (1 if f > 0 else -1)
+                d.point((x, y), fill=CO[3] if f < -30 else CO[4])
+
+    # ---- the ranges: west x 4..95, east x 288..329, a stub x 370..379 beyond the tower
+    ranges = ((4, 95, (4, 26, 48, 70, 92)), (288, 329, (288, 308, 326)), (370, 379, (376,)))
+    for x0, x1, piers in ranges:
+        for y in range(96, 108):         # the roof seen from above, hipped at the west end
+            a = x0 + (max(0, 103 - y) if x0 == 4 else 0)
+            R(d, a, y, x1, y, SL)
+            if y >= 99:
+                for x in range(x0 + 5, x1, 6):
+                    if x > a:
+                        d.point((x, y), fill=CO[4])
+        R(d, x0 + (7 if x0 == 4 else 0), 96, x1, 96, S[2]); R(d, x0 + (6 if x0 == 4 else 0), 97, x1, 97, S[3])
+        R(d, x0, 108, x1, 113, M[1]); R(d, x0, 108, x1, 108, M[0]); R(d, x0, 112, x1, 113, M[2])
+        R(d, x0, 114, x1, 114, M[0]); R(d, x0, 115, x1, 115, M[1])        # the cornice
+        for x in range(x0, x1 + 1):
+            d.point((x, 116), fill=M[3] if x % 2 else M[1])
+        R(d, x0, 117, x1, 117, M[3]); R(d, x0, 118, x1, 118, MA[2])
+        brick(x0, 119, x1, 147)
+        R(d, x0, 148, x1, 148, M[0]); R(d, x0, 149, x1, 150, M[1]); R(d, x0, 151, x1, 151, M[3])
+        R(d, x0, 152, x1, 152, MA[2])
+        brick(x0, 153, x1, 175)
+        bays = [(p + 4, q - 1) for p, q in zip(piers, piers[1:])]
+        for p in piers:
+            if p + 3 <= x1:
+                d.point((p + 1, 106), fill=M[0]); d.point((p + 2, 106), fill=M[1])   # a ball on the parapet
+                d.point((p + 1, 107), fill=M[1]); d.point((p + 2, 107), fill=M[3])
+                wall(p, 119, p + 3, 175)
+                wall(p, 190, p + 3, 209)
+        for b0, b1 in bays:
+            x = b0 + (b1 - b0 + 1 - 12) // 2
+            R(d, x - 1, 121, x + 12, 144, M[0]); R(d, x + 12, 121, x + 12, 144, M[2])   # the arched top window
+            round_head(x - 1, 121, x + 12, MA[0])
+            arch_pane(d, x, 122, x + 11, 144, M[0])
+            R(d, x - 2, 145, x + 13, 145, M[0]); R(d, x - 2, 146, x + 13, 146, M[3])
+            R(d, x - 1, 153, x + 12, 153, M[0]); R(d, x - 1, 154, x + 12, 154, M[2])    # the square one
+            pane(d, x, 155, x + 11, 172, 7)
+            R(d, x - 1, 173, x + 12, 173, M[0]); R(d, x - 1, 174, x + 12, 174, M[3])
+            pane(d, b0, 190, b1, 205, 7)                    # a shopfront under the verandah
+            R(d, b0, 206, b1, 209, S[4]); R(d, b0, 206, b1, 206, S[3])
+        if x0 == 370:
+            R(d, 370, 190, 375, 209, MA[1])
+        # the street verandah seen from above, its fascia, then the plinth
+        R(d, x0, 176, x1, 186, S[2]); R(d, x0, 176, x1, 176, S[1])
+        for x in range(x0 + 3, x1 + 1, 4):
+            R(d, x, 177, x, 186, S[3])
+        R(d, x0, 187, x1, 188, M[1]); R(d, x0, 189, x1, 189, M[2])
+        plinth(x0, x1, 210, 213)
+
+    # ---- the clock tower, x 330..369: red and yellow stripes, the dial, a belfry under a dark dome
+    R(d, 349, 2, 350, 9, M[2]); d.point((349, 2), fill=M[0])
+    R(d, 348, 7, 351, 9, M[2]); d.point((348, 7), fill=M[0])
+    for y in range(10, 26):
+        w = arc_w(12, 15, 25 - y)
         if w == 0:
             continue
-        R(d, 192 - w, y, 191 + w, y, MA[1])
-        d.point((192 - w, y), fill=MA[0]); d.point((191 + w, y), fill=MA[2])
-        if y == 97 or (y < 143 and arc_w(34, 47, 144 - y) < w - 1):
-            R(d, 192 - w, y, 191, y, MA[0])
-    glass = set()
-    for y in range(103, 144):            # the fanlight
-        w = arc_w(29, 41, 143 - y)
-        if w == 0:
-            continue
-        for x in range(192 - w, 192 + w):
-            c = T_GLARE if (x + y) % 9 == 0 else T_GLASS
-            if (x, y - 1) not in glass:
-                c = T_GLASS_LO
-            d.point((x, y), fill=c); glass.add((x, y))
-    for dx, dy in ((-26, -10), (-21, -25), (-11, -35), (0, -40), (11, -35), (21, -25), (26, -10)):
-        x0 = 191 if dx <= 0 else 192
-        seg(d, x0, 143, x0 + dx, 143 + dy, M[2])
-    seg(d, 192, 143, 192, 103, M[2])
-    for t in range(0, 7):                # the hub
-        w = math.isqrt(49 - t * t)
-        R(d, 192 - w, 143 - t, 191 + w, 143 - t, M[2])
-    R(d, 163, 144, 220, 146, M[1]); R(d, 163, 146, 220, 146, M[2])
-    R(d, 163, 147, 220, 213, MA[2])
-    # THE CLOCKS: a board of nine dials over the doors
-    R(d, 160, 148, 223, 166, CO[4])
-    R(d, 160, 148, 223, 148, CO[2]); R(d, 160, 148, 160, 166, CO[2])
-    R(d, 160, 166, 223, 166, INK); R(d, 223, 148, 223, 166, INK)
-    for i in range(9):
-        cx = 165 + i * 6 + (i // 3) * 2
-        orb(d, cx, 156, 2, S[0])
-        d.point((cx, 156), fill=INK)
-        d.point(((cx + 1, 156), (cx, 155), (cx - 1, 156))[i % 3], fill=INK)
-        R(d, cx - 1, 162, cx + 1, 162, M[2])
-    for x in (166, 184, 202):            # three doors
-        R(d, x, 170, x + 14, 213, T_WOOD[4])
-        R(d, x + 1, 171, x + 13, 213, T_WOOD[3])
-        pane(d, x + 1, 172, x + 13, 190, 7)
-        R(d, x + 7, 170, x + 7, 213, T_WOOD[4])
-        for px0 in (x + 2, x + 9):
-            R(d, px0, 194, px0 + 3, 210, T_WOOD[4]); R(d, px0 + 1, 195, px0 + 3, 210, T_WOOD[3])
-        d.point((x + 6, 200), fill=M[2]); d.point((x + 8, 200), fill=M[2])
-    R(d, 154, 214, 229, 217, S[2]); R(d, 154, 214, 229, 214, S[1]); R(d, 154, 217, 229, 217, S[3])
-    R(d, 150, 218, 233, 221, S[2]); R(d, 150, 218, 233, 218, S[1]); R(d, 150, 221, 233, 221, S[3])
-    # ---- the dome: a white drum with dark windows, eight copper gores lit from the west
-    R(d, 160, 48, 223, 58, S[0]); R(d, 160, 58, 223, 58, S[1]); R(d, 222, 48, 223, 58, S[1])
-    for x in range(164, 222, 8):
-        R(d, x, 50, x + 3, 56, T_GLASS); R(d, x, 50, x + 3, 50, T_GLASS_LO); d.point((x, 53), fill=T_GLARE)
-    R(d, 157, 45, 226, 47, S[2]); R(d, 157, 45, 226, 45, S[1]); R(d, 157, 47, 226, 47, S[3])
-    for y in range(11, 45):
-        w = arc_w(34, 34, 44 - y)
-        for x in range(192 - w, 192 + w):
-            r = (2 * x - 383) * 50 // w
-            c = CO[2] if r < -90 else CO[1] if r < -34 else CO[2] if r < 34 else CO[3] if r < 90 else CO[4]
-            d.point((x, y), fill=c)
-        for f in (-90, -67, -34, 0, 34, 67, 90):
-            d.point((191 + (f > 0) + (w * abs(f) // 100) * (1 if f > 0 else -1), y), fill=CO[4])
-    R(d, 187, 3, 196, 11, CO[2]); R(d, 187, 3, 196, 3, CO[1]); R(d, 187, 3, 187, 11, CO[1])
-    R(d, 195, 3, 196, 11, CO[4]); R(d, 190, 5, 193, 9, T_GLASS); R(d, 190, 5, 193, 5, T_GLASS_LO)
-    R(d, 191, 0, 192, 2, M[2]); d.point((191, 0), fill=M[0])
-    # ---- the clock tower at the east end
-    courses(d, 330, 44, 368, 213, M[1], M[2])
-    R(d, 330, 44, 331, 213, M[0]); R(d, 366, 44, 368, 213, M[3])
-    for y in (84, 126, 168, 206):
-        band(d, 330, 368, y, M[3])
-    R(d, 369, 80, 371, 103, CO[3]); R(d, 369, 104, 371, 213, M[3])
-    orb(d, 349, 63, 13, M[3]); orb(d, 349, 63, 12, INK); orb(d, 349, 63, 11, S[0])
+        R(d, 350 - w, y, 349 + w, y, CO[4])
+        R(d, 350 - w, y, 350 - w + (2 * w) // 3 - 1, y, CO[3])
+        d.point((349 + w, y), fill=DARK)
+    R(d, 335, 26, 364, 26, CO[3])
+    wall(337, 27, 362, 50)
+    R(d, 337, 27, 362, 27, M[0]); R(d, 337, 28, 362, 28, M[3])
+    for x in (341, 356):                 # pilasters
+        R(d, x, 29, x + 1, 50, M[0]); R(d, x + 2, 29, x + 2, 50, M[2])
+    R(d, 346, 31, 353, 45, DARK); round_head(346, 31, 353, M[1])
+    wall(332, 51, 367, 66)
+    for y in range(51, 57):              # its small pediment
+        w = 2 + (y - 51) * 2
+        R(d, 350 - w, y, 349 + w, y, M[1]); d.point((350 - w, y), fill=M[0]); d.point((349 + w, y), fill=M[3])
+    for x in (338, 347, 356):
+        pane(d, x, 58, x + 5, 64, 5)
+    R(d, 332, 65, 367, 65, M[0])
+    for x in range(332, 368):
+        d.point((x, 66), fill=M[1] if x % 2 else M[3])
+    for x0 in (330, 362):                # the corner turrets
+        wall(x0, 50, x0 + 7, 57)
+        for y in range(46, 50):
+            w = arc_w(4, 4, 50 - y)
+            R(d, x0 + 4 - w, y, x0 + 3 + w, y, M[1]); d.point((x0 + 4 - w, y), fill=M[0])
+            d.point((x0 + 3 + w, y), fill=M[3])
+        R(d, x0 + 3, 44, x0 + 4, 45, M[2])
+    R(d, 328, 67, 371, 67, M[0]); R(d, 328, 68, 371, 69, M[1]); R(d, 328, 70, 371, 70, M[3])
+    R(d, 330, 71, 369, 71, M[4])
+    wall(330, 72, 369, 104)
+    R(d, 330, 72, 369, 72, M[4])
+    orb(d, 349, 88, 13, M[3]); orb(d, 349, 88, 12, INK); orb(d, 349, 88, 11, S[0])
     for t in range(-11, 12):
         for s in range(-11, 12):
             if s + t > 9 and s * s + t * t <= 121 + 11:
-                d.point((349 + s, 63 + t), fill=S[1])
+                d.point((349 + s, 88 + t), fill=S[1])
     for dx, dy in ((0, -9), (4, -8), (8, -4), (9, 0), (8, 4), (4, 8), (0, 9), (-4, 8), (-8, 4), (-9, 0),
                    (-8, -4), (-4, -8)):
-        d.point((349 + dx, 63 + dy), fill=INK)
-    seg(d, 349, 63, 349, 55, INK); seg(d, 349, 63, 355, 66, INK)
-    for y in range(16, 42):
-        w = (y - 16) * 23 // 25
-        dark = (y - 16) % 4 == 3
-        R(d, 349 - w, y, 349, y, CO[2] if dark else CO[1])
-        R(d, 350, y, 350 + w, y, CO[3] if dark else CO[2])
-    R(d, 325, 42, 374, 43, CO[2]); R(d, 325, 43, 374, 43, CO[4])
-    R(d, 349, 6, 350, 15, M[2]); R(d, 348, 9, 351, 11, M[2]); d.point((348, 9), fill=M[0])
-    for y0 in (96, 138, 178):
-        R(d, 342, y0, 356, y0 + 20, MA[1])
-        pane(d, 343, y0 + 1, 355, y0 + 19, 7)
-        R(d, 349, y0 + 1, 349, y0 + 19, MA[1]); R(d, 343, y0 + 10, 355, y0 + 10, MA[1])
+        d.point((349 + dx, 88 + dy), fill=INK)
+    seg(d, 349, 88, 349, 80, INK); seg(d, 349, 88, 355, 91, INK)
+    for y in range(105, 182):            # the stripes
+        k = (y - 105) % 10
+        c = (MA[1] if k == 5 else MA[0]) if k < 6 else (M[0] if k == 6 else M[1])
+        R(d, 330, y, 369, y, c)
+        if k >= 6:
+            d.point((330, y), fill=M[0])
+    for x in (338, 345, 352, 359):
+        R(d, x, 110, x + 2, 117, DARK); d.point((x, 110), fill=MA[0]); d.point((x + 2, 110), fill=MA[0])
+    R(d, 348, 150, 351, 160, DARK); round_head(348, 150, 351, MA[0], (1,))
+    shade(im, 367, 105, 369, 181)
+    wall(330, 182, 369, 205)
+    R(d, 341, 184, 358, 205, M[1]); round_head(341, 184, 358, M[1])
+    arch_pane(d, 343, 186, 356, 205, M[1])
+    plinth(330, 369)
+    shade(im, 370, 96, 372, 213)         # the tower's shade on the stub
+
+    # ---- the flank bays either side of the entrance: brick between render quoins, a small dome
+    for ox in (0, 156):
+        cx = 114 + ox
+        copper_dome(cx, 89, 15, 15, (-67, -34, 0, 34, 67))
+        R(d, cx - 1, 68, cx, 73, M[2]); d.point((cx - 1, 68), fill=M[0])
+        R(d, 96 + ox, 90, 131 + ox, 97, M[1]); R(d, 96 + ox, 90, 131 + ox, 90, M[0])
+        for x in range(96 + ox, 132 + ox):
+            R(d, x, 91, x, 95, M[1] if x % 2 else M[3])
+        R(d, 96 + ox, 96, 131 + ox, 96, M[1]); R(d, 96 + ox, 97, 131 + ox, 97, M[3])
+        for p in (96 + ox, 127 + ox):    # the pedestals and their balls
+            R(d, p, 90, p + 4, 97, M[1]); R(d, p, 90, p, 97, M[0]); R(d, p + 4, 90, p + 4, 97, M[3])
+            R(d, p + 1, 88, p + 3, 89, M[1]); d.point((p + 1, 88), fill=M[0]); d.point((p + 3, 89), fill=M[3])
+        brick(100 + ox, 104, 127 + ox, 205)
+        wall(96 + ox, 104, 99 + ox, 205); wall(128 + ox, 104, 131 + ox, 205)
+        R(d, 96 + ox, 104, 131 + ox, 104, MA[2])
+        R(d, 104 + ox, 106, 123 + ox, 142, M[1])          # the big arched window
+        R(d, 104 + ox, 106, 104 + ox, 142, M[0]); R(d, 122 + ox, 106, 123 + ox, 142, M[2])
+        R(d, 104 + ox, 106, 123 + ox, 106, M[0])
+        round_head(104 + ox, 106, 123 + ox, MA[0])
+        arch_pane(d, 107 + ox, 109, 120 + ox, 141, M[1])
+        R(d, 113 + ox, 112, 114 + ox, 141, M[1]); R(d, 107 + ox, 125, 120 + ox, 125, M[1])
+        R(d, 112 + ox, 105, 115 + ox, 109, M[0]); R(d, 115 + ox, 105, 115 + ox, 109, M[2])
+        R(d, 102 + ox, 143, 125 + ox, 143, M[0])
+        R(d, 96 + ox, 144, 131 + ox, 144, M[0]); R(d, 96 + ox, 145, 131 + ox, 147, M[1])
+        R(d, 96 + ox, 148, 131 + ox, 148, M[3]); R(d, 96 + ox, 149, 131 + ox, 149, MA[2])
+        R(d, 103 + ox, 151, 124 + ox, 151, M[0]); R(d, 103 + ox, 152, 124 + ox, 152, M[2])
+        R(d, 104 + ox, 153, 123 + ox, 176, M[1])          # three lights between render mullions
+        for x in (106, 112, 118):
+            pane(d, x + ox, 153, x + 3 + ox, 176, 5)
+        R(d, 103 + ox, 177, 124 + ox, 177, M[0])
+        R(d, 96 + ox, 178, 131 + ox, 178, M[0]); R(d, 96 + ox, 179, 131 + ox, 181, M[1])
+        R(d, 96 + ox, 182, 131 + ox, 182, M[3]); R(d, 96 + ox, 183, 131 + ox, 183, M[4])
+        wall(96 + ox, 184, 131 + ox, 205)
+        R(d, 105 + ox, 185, 122 + ox, 205, M[1]); round_head(105 + ox, 185, 122 + ox, M[1])
+        arch_pane(d, 107 + ox, 186, 120 + ox, 205, M[1])
+        plinth(96 + ox, 131 + ox)
+    shade(im, 288, 108, 290, 213)        # the east bay's shade on the east range
+
+    # ---- the entrance pavilion, x 132..251: the big dome and its ring
+    R(d, 191, 0, 192, 7, M[2]); d.point((191, 0), fill=M[0])
+    R(d, 188, 8, 195, 9, CO[3]); R(d, 188, 8, 195, 8, CO[2])
+    R(d, 186, 10, 197, 11, CO[2]); R(d, 186, 10, 186, 11, CO[1]); R(d, 196, 10, 197, 11, CO[4])
+    R(d, 187, 12, 196, 19, CO[2]); R(d, 187, 12, 187, 19, CO[1]); R(d, 195, 12, 196, 19, CO[4])
+    R(d, 190, 13, 193, 17, DARK)
+    R(d, 185, 20, 198, 21, CO[4]); R(d, 185, 20, 198, 20, CO[2])
+    copper_dome(192, 63, 46, 42, (-97, -90, -78, -62, -43, -22, 0, 22, 43, 62, 78, 90, 97))
+    for y in range(30, 45):              # a glint on the lit side
+        w = arc_w(46, 42, 63 - y)
+        d.point((192 - w * 55 // 100, y), fill=CO[0])
+    orb(d, 192, 46, 5, CO[4]); orb(d, 192, 46, 3, T_GLASS)
+    R(d, 190, 43, 194, 43, T_GLASS_LO); d.point((190, 45), fill=T_GLARE)
+    R(d, 187, 40, 197, 40, CO[2])
+    R(d, 142, 64, 241, 69, CO[4]); R(d, 142, 64, 241, 64, CO[2])
+    for x in range(144, 241, 4):
+        d.point((x, 66), fill=CO[1])
+    # the drum behind the pediment, and a render cupola on each pier
+    wall(142, 70, 241, 97)
+    R(d, 142, 70, 241, 70, M[4])
+    for x0 in (132, 234):
+        wall(x0, 82, x0 + 17, 96)
+        for y in range(75, 82):
+            w = arc_w(8, 7, 82 - y)
+            R(d, x0 + 9 - w, y, x0 + 8 + w, y, M[1])
+            R(d, x0 + 9 - w, y, x0 + 6, y, M[0]); R(d, x0 + 7 + w, y, x0 + 8 + w, y, M[3])
+        R(d, x0 + 8, 72, x0 + 9, 74, M[2]); d.point((x0 + 8, 72), fill=M[0])
+    # the pediment and its clock
+    for x in range(132, 252):
+        top = 72 + (x - 192 if x >= 192 else 191 - x) * 25 // 60
+        for y in range(top, 98):
+            k = y - top
+            if k < 3:
+                c = M[0] if x <= 191 else M[1] if k < 2 else M[3]
+            elif k == 3:
+                c = M[3] if x % 2 else M[2]
+            else:
+                c = M[1]
+            d.point((x, y), fill=c)
+    for c in (191, 192):
+        orb(d, c, 87, 8, M[2])
+    for c in (191, 192):
+        orb(d, c, 87, 5, S[0])
+    R(d, 191, 82, 192, 82, INK); R(d, 191, 92, 192, 92, INK); d.point((186, 87), fill=INK); d.point((197, 87), fill=INK)
+    R(d, 191, 84, 191, 87, INK); R(d, 192, 87, 194, 87, INK)
+    # the main cornice over the bays and the pavilion
+    for x0, x1, y0 in ((94, 289, 98), (130, 253, 97)):
+        R(d, x0, y0, x1, y0, M[0]); R(d, x0, y0 + 1, x1, 102, M[1])
+        for x in range(x0, x1 + 1):
+            d.point((x, y0 + 2), fill=M[3] if x % 2 else M[1])
+        R(d, x0, 103, x1, 103, M[3])
+    # the wall: banded render, the loggia of five windows, the frieze
+    wall(132, 104, 251, 205)
+    R(d, 132, 104, 251, 104, M[4])
+    for k in range(6):
+        x = 150 + k * 16
+        R(d, x, 105, x + 3, 119, S[4]); R(d, x, 105, x, 119, S[3])
+        R(d, x, 105, x + 3, 106, S[2]); R(d, x, 118, x + 3, 119, S[2])
+        if k < 5:
+            R(d, x + 4, 105, x + 15, 105, M[3])
+            pane(d, x + 4, 106, x + 15, 119, 7)
+    R(d, 148, 120, 235, 120, M[0]); R(d, 148, 121, 235, 121, M[3])
+    R(d, 133, 122, 249, 127, M[1]); R(d, 133, 124, 249, 124, M[2])
+    # the arch: render voussoirs round a fanlight of upright mullions
+    for y in range(128, 172):
+        w = arc_w(40, 43, 171 - y)
+        if w:
+            R(d, 192 - w, y, 191, y, M[0]); R(d, 192, y, 191 + w, y, M[1])
+    for dx, dy in ((42, 11), (38, 22), (31, 31), (22, 38), (11, 42)):
+        for sx in (-1, 1):
+            n = max(dx, dy)
+            for i in range(n + 1):
+                x = (191 if sx < 0 else 192) + sx * (dx * i // n)
+                y = 171 - dy * i // n
+                wo = arc_w(40, 43, 171 - y)
+                if 192 - wo <= x <= 191 + wo:
+                    d.point((x, y), fill=M[2])
+    R(d, 189, 127, 194, 137, M[0]); R(d, 193, 127, 194, 137, M[2]); R(d, 189, 127, 194, 127, M[0])
+    glass = set()
+    for y in range(136, 163):
+        w = arc_w(32, 35, 171 - y)
+        for x in range(192 - w, 192 + w):
+            c = T_GLARE if (x + y) % 7 == 0 else T_GLASS
+            if (x, y - 1) not in glass:
+                c = T_GLASS_LO
+            if x in (191, 192) or (x > 192 and (x - 192) % 8 == 0) or (x < 191 and (191 - x) % 8 == 0) or y == 150:
+                c = M[1]
+            d.point((x, y), fill=c); glass.add((x, y))
+    # the name and THE CLOCKS
+    R(d, 160, 163, 223, 170, CO[4]); R(d, 160, 163, 223, 163, CO[2]); R(d, 160, 170, 223, 170, INK)
+    tiny(d, 170, 164, 'FLINDERS ST', M[2])
+    R(d, 160, 171, 223, 180, CO[4]); R(d, 160, 181, 223, 181, INK)
+    for i in range(9):
+        cx = 165 + i * 6 + (i // 3) * 2
+        orb(d, cx, 174, 2, S[0])
+        d.point((cx, 174), fill=INK)
+        d.point(((cx + 1, 174), (cx, 173), (cx - 1, 174))[i % 3], fill=INK)
+        R(d, cx - 1, 178, cx + 1, 180, M[2]); R(d, cx - 1, 178, cx + 1, 179, M[0])
+    # the open entrance up its steps
+    R(d, 163, 182, 220, 213, DARK); R(d, 163, 182, 220, 183, INK)
+    for x in (177, 205):
+        R(d, x, 184, x + 1, 207, T_GLASS)
+    R(d, 163, 209, 220, 209, S[4]); R(d, 163, 212, 220, 212, S[4])
+    R(d, 158, 182, 162, 205, M[1]); R(d, 158, 182, 158, 205, M[0])
+    R(d, 221, 182, 225, 205, M[1]); R(d, 221, 182, 221, 205, M[3]); R(d, 225, 182, 225, 205, M[3])
+    plinth(132, 162); plinth(221, 251)
+    R(d, 4, 214, 379, 221, S[3]); R(d, 4, 214, 379, 214, S[2]); R(d, 4, 220, 379, 221, S[4])
+    R(d, 154, 214, 229, 217, S[2]); R(d, 154, 214, 229, 214, S[1]); R(d, 154, 217, 229, 217, S[3])
+    R(d, 150, 218, 233, 221, S[2]); R(d, 150, 218, 233, 218, S[1]); R(d, 150, 221, 233, 221, S[3])
     outline(im)
     cast(im, [(3, 223, 380, 223)])
     return im

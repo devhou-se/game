@@ -1214,8 +1214,9 @@ and the blog pipeline never offers it (`"blog": false` on the room, see `blog-pi
   the plaza with the **pointy pyramid** beside the **arts-centre spire** (both in `game.lookUp.sprites`), a glass
   tower, vending machines and the 7-Eleven `KonbiniSanFranbourne1`; the **brown river** (solid, rowers on it)
   under the **red suspension bridge** - the deck is the avenue, and you walk between the legs of both towers
-  (only the leg cells collide); the yellow **station with the clocks** over its door (nobody catches a
-  train there, a bump says so - you meet under the clocks; the two door cells under the clocks open into its
+  (only the leg cells collide); the yellow **station with the clocks** over its door, drawn as Flinders Street
+  Station seen from its corner (yellow render and red brick, the copper dome, `FLINDERS ST` and the nine
+  clocks over an open arch, the striped clock tower; #483) (nobody catches a train there, a bump says so - you meet under the clocks; the two door cells under the clocks open into its
   concourse, see "Flinders Street's concourse"), townhouses and a palm garden; the boardwalk, the
   **pier** (flat, walked on to its end) with the raft of **sea lions** beside it (a bump from the pier says a
   line), and the island with the lighthouse out in the bay. Four **leaners** (`sfb-lean-{a,b,c,d}`, `LEANERS`
@@ -2076,7 +2077,11 @@ walked behind, as they always were; only the two door cells opened.)
 ### Flinders Street's concourse (issue #246)
 
 **What the station is on the map.** One sprite, `sfb-clocks-station_0_0` (12x7), west of the avenue in
-`SanFranbourne`: the yellow station with the board of clocks over its door. It was sealed. The two door cells
+`SanFranbourne`: Flinders Street Station seen from its corner (#483), yellow render and red brick, the copper
+dome over the pediment, `FLINDERS ST` and the board of nine clocks over the open arch of its door, the striped
+clock tower at the east end. The art keeps x 230..250, y 0..33 (half size) clear for the street lamp behind it,
+and the nine dials' hands are the ones the board inside copies (`tools/tests/airports.test.js` pins both). It
+was sealed. The two door cells
 under the clocks (the sprite's cell + (5,6) and + (6,6); `SanFranbourne` 18,45 and 19,45 as the town stands)
 each carry a hidden transporter into `FlindersSanFranbourne1` (HUD: `Flinders St`, the Map footer
 `Flinders St (in San Franbourne, overseas)`). The west door puts you on the west half of the doorway and the
