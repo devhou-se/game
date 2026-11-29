@@ -1540,6 +1540,7 @@
     "startX": 29,
     "startY": 38
   },
+  "roomRenames": {},
   "rooms": {
     "Asahikawa": {
       "boundary": [

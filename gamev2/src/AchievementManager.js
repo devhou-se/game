@@ -13,6 +13,10 @@
  * stitch stays valid — but they are flood-filled together as the one map they
  * now are, and a cell two districts share counts once, for the district that
  * draws it (computeCityReachable).
+ *
+ * The save is keyed by room key, so when a generated interior's key changes
+ * config.json's `roomRenames` (old key -> new key) carries a returning
+ * player's cells to the new key on load (applyRenames).
  */
 class AchievementManager {
     constructor(scene) {
@@ -29,6 +33,7 @@ class AchievementManager {
             const raw = JSON.parse(localStorage.getItem(this.STORE_KEY) || '{}');
             const out = {};
             for (const r in raw) out[r] = new Set(raw[r]);
+            if (AchievementManager.applyRenames(out, (this.scene.config || {}).roomRenames)) this.write(out);
             return out;
         } catch (e) { return {}; }
     }
@@ -38,12 +43,39 @@ class AchievementManager {
         if (this._saveTimer) return;
         this._saveTimer = setTimeout(() => {
             this._saveTimer = null;
-            try {
-                const obj = {};
-                for (const r in this.painted) obj[r] = [...this.painted[r]];
-                localStorage.setItem(this.STORE_KEY, JSON.stringify(obj));
-            } catch (e) { /* ignore */ }
+            this.write(this.painted);
         }, 800);
+    }
+
+    write(painted) {
+        try {
+            const obj = {};
+            for (const r in painted) obj[r] = [...painted[r]];
+            localStorage.setItem(this.STORE_KEY, JSON.stringify(obj));
+        } catch (e) { /* ignore */ }
+    }
+
+    /**
+     * Move each renamed room's painted cells to its new key, merged into any
+     * the new key already has, and drop the old entry. A chain of renames
+     * (A -> B, B -> C) ends at the last key. True if `painted` changed.
+     */
+    static applyRenames(painted, renames) {
+        let changed = false;
+        for (const old of Object.keys(painted)) {
+            let to = old;
+            const seen = new Set([old]);
+            while (renames && Object.prototype.hasOwnProperty.call(renames, to) && !seen.has(renames[to])) {
+                to = renames[to];
+                seen.add(to);
+            }
+            if (to === old) continue;
+            const into = painted[to] || (painted[to] = new Set());
+            for (const k of painted[old]) into.add(k);
+            delete painted[old];
+            changed = true;
+        }
+        return changed;
     }
 
     /** Reachable walkable tiles per room, via flood-fill from the start cells. */

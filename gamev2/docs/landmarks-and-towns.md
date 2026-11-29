@@ -1290,6 +1290,11 @@ sits you at its bar (as Asahikawa's).
 - A new shopfront elsewhere is a row in `roomgen.SHOP_DOORS`, one in `SHOP_TYPES` and one in `tools/shopfronts.py`
   `FRONTS` naming its layout key (and a `Shop.VENUES` row if it sells something else); a front that stays shut
   gets a `FRONTS` row saying why. See `generators-and-checks.md`, "Shopfronts".
+- **A room whose key changes** (a front opened earlier in door order renumbers the rest) gets a row in
+  `config.json` `roomRenames` (old key -> new key, issue #486): `AchievementManager.load` moves a returning
+  player's saved "Paint the board" cells (`gamev2_painted_tiles`) to the new key, merged with any it has, and
+  saves. The table is empty until a rename needs it; a unit test (`room-renames.test.js`) holds that every old key
+  is no longer a room and every new one is.
 
 ### Tower lobbies: a door into every high-rise (issue #216)
 
