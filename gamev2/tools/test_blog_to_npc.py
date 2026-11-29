@@ -441,6 +441,7 @@ def test_shipped_coverage(cfg):
                                                   '2025-01-15': {'gridX': 2, 'gridY': 2, 'posts': [{'id': '6'}]}}),
                 npc('B', 5, 2, trip='t1'),
                 npc('C', 1, 1, trip='t2'),
+                npc('L', 9, 9, local=True),
                 npc('R', 5, 3, staff=True)]},
             'TownStation': {'npcs': [npc('S', 1, 1, trip='t1')]},
             'Shop': {'interior': True, 'npcs': [npc('I', 1, 1, trip='t1'),
@@ -457,6 +458,7 @@ def test_shipped_coverage(cfg):
     assert [(r['zone'], r['room']) for r in by('S')] == [('the platform', 'TownStation')]
     assert [(r['zone'], r['room']) for r in by('I')] == [(None, 'Shop')]
     assert by('O') == []
+    assert by('L') == []   # a townsperson is not the cast (#467)
     assert by('R') == []   # staff are not the cast (#492)
     assert [(r['first'], r['last'], r['trip'], r['zone']) for r in by('C')] == [('2025-03-01', '2025-03-05', 't2', 'Square')]
     assert [r['first'] for r in rows] == sorted(r['first'] for r in rows)
@@ -1365,6 +1367,8 @@ def test_trips(base_cfg):
     # every dated day so far belongs to exactly one trip, and its base cast is still valid data
     for room_key in ('Sapporo', 'Asahikawa'):
         for npc in base_cfg['rooms'][room_key]['npcs']:
+            if npc.get('local'):
+                continue   # a townsperson, not the cast
             assert npc.get('trip') == 'devhouse3' and npc.get('stay') == room_key, (room_key, npc['name'])
             assert npc.get('present') is not False and len(npc['dialogue']) >= 2
 

@@ -259,10 +259,10 @@ class Trips {
     /**
      * Is this NPC one of the travelling cast? Not somebody marked `staff:
      * true` (a receptionist, a clerk: they work where they stand, whatever
-     * sprite they wear), and not the izakaya's drinking-game opponent.
+     * sprite they wear), not a `local` townsperson, and not the izakaya's drinking-game opponent.
      */
     static isCast(npc) {
-        return !!npc && !npc.staff && !npc.drinkingGameOpponent;
+        return !!npc && !npc.staff && !npc.local && !npc.drinkingGameOpponent;
     }
 
     /**
@@ -283,7 +283,7 @@ class Trips {
      * Where the trip's members are standing on `date`: one entry per room
      * that has any, in config order — { room, name, members: [{ name, x, y }] }.
      * Only the travelling cast counts (a fixture like the izakaya's opponent,
-     * or staff, does not), and never `opts.played`, the member the player is playing as.
+     * staff, or a `local` townsperson wearing a member's look does not), and never `opts.played`, the member the player is playing as.
      */
     static membersByRoom(config, date, opts) {
         const trips = Trips.of(config);

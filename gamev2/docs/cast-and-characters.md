@@ -76,6 +76,11 @@ creator's composite (head / torso / legs / beard donors + recolours), run offlin
   names, same 64x64 template as the rest of the cast) and delete that name from `LOOKS`, or the next run
   overwrites them. Nothing else changes. Generated sets are cast, not creator donors (`DONORS` holds the
   measured palettes of the hand-drawn five); a hand-drawn replacement can be added there.
+- **Townsfolk borrow the cast's sprite sets.** An NPC marked `local` (`maps-and-rooms.md`, #467) wears one of
+  the seven members' looks under a role name; there is no other character art. So nobody meets a double,
+  `castLooks(npcs, date)` (`src/utils/NpcStates.js`) gives the looks the cast wears in a room on a date, and
+  a local of one of those looks steps out (`GameScene.syncNpcPresence`, `world-model.js` `npcsIn`). A local
+  follows its member's art when that is redrawn.
 - **Base NPCs** come from the same tool (`HOME`: room, cell, two placeholder lines that state no facts about
   anyone). They are added only while the room has no NPC of that name, so later edits and the blog pipeline's
   states are never undone. All three stand in Sapporo — Khoi in the Tanukikoji arcade beside the crab shop's door (27,38, the spot `the crab shop`), Sam in Odori

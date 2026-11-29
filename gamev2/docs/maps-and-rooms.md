@@ -27,6 +27,16 @@ Rooms are defined in `config.json` and loaded into `GameScene.rooms`. Each room 
   ("Receptionist"), `stationary: true` and no `states` (a dated state would count as a blog day). The rules
   are `Trips.isCast` and `Trips.spawns` (`blog_to_npc.is_cast` in Python); a generator writes one with
   `roomgen.make_npc(..., staff=True, stationary=True)`.
+  `local: true` marks a townsperson (#467): somebody who lives there, not one of the travelling cast. A local
+  has no `states`, `trip`, `stay` or `present`, so it wanders and is there on every date; it gets no intro
+  sentence, map dot, player start or district coverage (`Trips.membersByRoom`, `districts.coverage` skip it),
+  and it is out of sight while a cast NPC of its look stands in the same config room (`castLooks`) or the
+  player plays that look. A new local's home is reachable, plain ground (no road, track, stair or bridge deck)
+  with its eight neighbours and every walkable cell of its 5x5 box plain too, clear by `play.js wanderers`;
+  and it is 5 cells or more from every cast cell, blog spot, district stand, trip home or stay and the
+  player's start, 3 from a door's arrival cell and the room's edge, 5 from another local. It has a
+  world-unique role name of 9 letters at most (`Angler`), a look no other local of the room wears and never
+  `james`, and two undated lines (`tools/tests/townsfolk.test.js` holds every one to that).
   An NPC may also carry dated state updates under `states` (`{"YYYY-MM-DD": {fields}}`): at load, every
   state dated on-or-before the game date is applied over the base definition in chronological order —
   so viewing July 27 shows the July 26 update if the next one is July 28. The game date is

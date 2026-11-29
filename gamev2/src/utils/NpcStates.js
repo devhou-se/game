@@ -139,6 +139,24 @@ function resolveNpc(npcConfig, date, trips = loadedTrips) {
 }
 
 /**
+ * The looks the cast wears in one room's `npcs` on `date`: the Set of
+ * Trips.baseOf(sprite) of every NPC there that is not `local` and resolves
+ * (resolveNpc). A local (a townsperson, not one of the travelling cast)
+ * steps out while a cast NPC of its look is in the room, so nobody meets a
+ * double; the game (GameScene.syncNpcPresence) and tools/world-model.js
+ * both ask this.
+ */
+function castLooks(npcs, date, trips = loadedTrips) {
+    const looks = new Set();
+    for (const raw of npcs || []) {
+        if (raw.local) continue;
+        const npc = resolveNpc(raw, date, trips);
+        if (npc) looks.add(Trips.baseOf(npc.sprite));
+    }
+    return looks;
+}
+
+/**
  * The blog post dialogue line `lineIndex` came from, or null.
  *
  * `posts` is a resolved state's "posts": [{ id, lines, title?, url? }, ...]
@@ -263,6 +281,7 @@ if (typeof window !== 'undefined') {
     window.defaultGameDate = defaultGameDate;
     window.setTripDates = setTripDates;
     window.resolveNpc = resolveNpc;
+    window.castLooks = castLooks;
     window.postForLine = postForLine;
     window.postLink = postLink;
     window.contentChangeDates = contentChangeDates;

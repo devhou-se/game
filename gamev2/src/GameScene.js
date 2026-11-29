@@ -557,9 +557,13 @@ class GameScene extends Phaser.Scene {
             const home = this.roomManager.resolve(roomKey, 0, 0);
             const room = this.roomManager.rooms[home.room];
             const member = (this.roomManager.memberOf[roomKey] || {}).member;
+            // a local (a townsperson) never doubles the cast: it steps out
+            // while a cast NPC of its look is in the room (castLooks)
+            const looks = castLooks(this.config.rooms[roomKey].npcs, npcDate);
             for (const raw of this.config.rooms[roomKey].npcs) {
                 const resolved = resolveNpc(raw, npcDate);
-                const shouldExist = Trips.spawns(resolved, played, drinkingOpponent);
+                const shouldExist = Trips.spawns(resolved, played, drinkingOpponent) &&
+                    !(resolved && resolved.local && looks.has(baseOf(resolved.sprite)));
                 const idx = room.npcs.findIndex(n => n.name === raw.name && n.homeRoom === roomKey);
 
                 if (shouldExist && idx === -1) {
@@ -572,6 +576,7 @@ class GameScene extends Phaser.Scene {
                         photo: resolved.photo,
                         voice: resolved.voice,
                         posts: resolved.posts,
+                        local: resolved.local,
                         // wandering stops at the district's edge, as it did
                         // when the district was a room of its own
                         within: member,

@@ -4241,6 +4241,52 @@
           "sprite": "xander_front",
           "stay": "Asahikawa",
           "trip": "devhouse3"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Three houses, one snow shovel between us. It's my turn again.",
+            "The zoo gate is along the bank. You hear the penguins first."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 18,
+          "gridY": 24,
+          "local": true,
+          "name": "Neighbour",
+          "sprite": "khoi_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "The river's frozen right across. Good ice for fishing.",
+            "The green arch bridge is the way over to the zoo."
+          ],
+          "directionalSprites": {
+            "down": "dylan_front",
+            "left": "",
+            "right": "dylan_side",
+            "up": "dylan_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 35,
+          "gridY": 15,
+          "local": true,
+          "name": "Angler",
+          "sprite": "dylan_front"
         }
       ],
       "objects": [],
@@ -22827,6 +22873,75 @@
               "present": false
             }
           }
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Canal City has everything. I only came for socks.",
+            "The fountain's just there. Mind the spray."
+          ],
+          "directionalSprites": {
+            "down": "dylan_front",
+            "left": "",
+            "right": "dylan_side",
+            "up": "dylan_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 24,
+          "gridY": 30,
+          "local": true,
+          "name": "Shopper",
+          "sprite": "dylan_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Hakata Station. Trains to everywhere from here.",
+            "If you're hungry, the yatai stalls are down by the river."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 43,
+          "gridY": 10,
+          "local": true,
+          "name": "Commuter",
+          "sprite": "khoi_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Sand in my shoes again. Worth it.",
+            "That's Fukuoka Tower up the beach. You can't miss it."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 8,
+          "gridY": 11,
+          "local": true,
+          "name": "Beachgoer",
+          "sprite": "sam_front"
         }
       ],
       "objects": [],
@@ -29884,6 +29999,52 @@
               "present": false
             }
           }
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "These pines are trimmed by hand, needle by needle.",
+            "The castle is just over the road. White as a heron."
+          ],
+          "directionalSprites": {
+            "down": "julia_front",
+            "left": "",
+            "right": "julia_side",
+            "up": "julia_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 9,
+          "gridY": 34,
+          "local": true,
+          "name": "Gardener",
+          "sprite": "julia_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "I'm trying to draw the maples. They won't hold still.",
+            "The koi pond is in the middle garden, by the little bridge."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 35,
+          "gridY": 32,
+          "local": true,
+          "name": "Sketcher",
+          "sprite": "xander_front"
         }
       ],
       "objects": [],
@@ -48145,6 +48306,52 @@
               "present": false
             }
           }
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "These are the castle grounds. The Ishikawa gate is down the path.",
+            "Kenrokuen garden is right next door. Don't skip it."
+          ],
+          "directionalSprites": {
+            "down": "dylan_front",
+            "left": "",
+            "right": "dylan_side",
+            "up": "dylan_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 50,
+          "gridY": 10,
+          "local": true,
+          "name": "Guide",
+          "sprite": "dylan_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "The stone lantern by the pond has two legs: one on land, one in the water.",
+            "People come a long way to see it."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 53,
+          "gridY": 20,
+          "local": true,
+          "name": "Painter",
+          "sprite": "sam_front"
         }
       ],
       "objects": [],
@@ -53983,6 +54190,52 @@
               "present": false
             }
           }
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Keep on up this road and you reach Shiraito Falls.",
+            "The larches go gold all at once. It's something."
+          ],
+          "directionalSprites": {
+            "down": "bailey_front",
+            "left": "",
+            "right": "bailey_side",
+            "up": "bailey_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 14,
+          "gridY": 20,
+          "local": true,
+          "name": "Hiker",
+          "sprite": "bailey_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "It's cooler up here than down in Tokyo. That's why people come.",
+            "There's grilled corn at the falls, if you make it that far."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 37,
+          "gridY": 34,
+          "local": true,
+          "name": "Cyclist",
+          "sprite": "khoi_front"
         }
       ],
       "objects": [],
@@ -65483,6 +65736,52 @@
               "present": false
             }
           }
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "The Biwaichi goes right round the lake. Two hundred kilometres.",
+            "I'm resting. Just resting."
+          ],
+          "directionalSprites": {
+            "down": "julia_front",
+            "left": "",
+            "right": "julia_side",
+            "up": "julia_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 26,
+          "gridY": 26,
+          "local": true,
+          "name": "Rider",
+          "sprite": "julia_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "The rice is in. Now the fields get a rest, and so do I.",
+            "Climb the hill for the view over Shiga."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 37,
+          "gridY": 31,
+          "local": true,
+          "name": "Farmer",
+          "sprite": "xander_front"
         }
       ],
       "objects": [],
@@ -82963,6 +83262,75 @@
               "present": false
             }
           }
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Senso-ji is up the stall street, past the big lantern gate.",
+            "I bought too many souvenirs on the way."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 39,
+          "gridY": 28,
+          "local": true,
+          "name": "Sightseer",
+          "sprite": "khoi_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "I've lived in Asakusa all my life. The crowds are new. The temple isn't.",
+            "The pagoda has five storeys. Count them."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 5,
+          "gridY": 22,
+          "local": true,
+          "name": "Regular",
+          "sprite": "sam_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Dan Takote never closes. I have tested this.",
+            "You go in for one thing and come out with a bag."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 48,
+          "gridY": 38,
+          "local": true,
+          "name": "Haggler",
+          "sprite": "xander_front"
         }
       ],
       "objects": [],
@@ -87769,6 +88137,75 @@
               "present": false
             }
           }
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Bow to a deer and it bows back. Then it wants a cracker.",
+            "The cracker stall is up by the big gate."
+          ],
+          "directionalSprites": {
+            "down": "bailey_front",
+            "left": "",
+            "right": "bailey_side",
+            "up": "bailey_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 27,
+          "gridY": 25,
+          "local": true,
+          "name": "Feeder",
+          "sprite": "bailey_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "The Great Buddha Hall is through the Nandaimon gate.",
+            "It's bigger than you think. It's always bigger than you think."
+          ],
+          "directionalSprites": {
+            "down": "dylan_front",
+            "left": "",
+            "right": "dylan_side",
+            "up": "dylan_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 34,
+          "gridY": 21,
+          "local": true,
+          "name": "Pilgrim",
+          "sprite": "dylan_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "I put my lunch down for one second.",
+            "The deer here are not shy."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 26,
+          "local": true,
+          "name": "Picnicker",
+          "sprite": "khoi_front"
         }
       ],
       "objects": [],
@@ -91556,6 +91993,52 @@
               "present": false
             }
           }
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Korakuen is made for walking in circles. I'm on my third.",
+            "The black castle across the water is the Crow Castle."
+          ],
+          "directionalSprites": {
+            "down": "julia_front",
+            "left": "",
+            "right": "julia_side",
+            "up": "julia_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 23,
+          "gridY": 24,
+          "local": true,
+          "name": "Stroller",
+          "sprite": "julia_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Red-crowned cranes, right there on the lawn. Keep your voice down.",
+            "They have been kept in this garden for centuries."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 20,
+          "gridY": 35,
+          "local": true,
+          "name": "Birder",
+          "sprite": "sam_front"
         }
       ],
       "objects": [],
@@ -95462,6 +95945,75 @@
               "present": false
             }
           }
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Kushikatsu rule number one: no double dipping.",
+            "Rule number two: order more."
+          ],
+          "directionalSprites": {
+            "down": "julia_front",
+            "left": "",
+            "right": "julia_side",
+            "up": "julia_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 31,
+          "local": true,
+          "name": "Foodie",
+          "sprite": "julia_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "The arcades round here still take coins. Proper ones.",
+            "Tsutenkaku is the tower in the middle. You can't get lost."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 35,
+          "gridY": 31,
+          "local": true,
+          "name": "Gamer",
+          "sprite": "khoi_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Dotonbori is down the steps. Follow the neon.",
+            "The crab sign moves its legs. I've watched it for hours."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 27,
+          "gridY": 9,
+          "local": true,
+          "name": "Busker",
+          "sprite": "xander_front"
         }
       ],
       "objects": [],
@@ -102596,6 +103148,52 @@
               "present": false
             }
           }
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Lunch break. Twelve minutes left.",
+            "The red-brick front is Tokyo Station. A hundred years old and it looks it, in a good way."
+          ],
+          "directionalSprites": {
+            "down": "dylan_front",
+            "left": "",
+            "right": "dylan_side",
+            "up": "dylan_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 38,
+          "gridY": 13,
+          "local": true,
+          "name": "Worker",
+          "sprite": "dylan_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "I've got an hour before my shinkansen.",
+            "Tokyo Tower is the orange and white one on the skyline."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 5,
+          "gridY": 12,
+          "local": true,
+          "name": "Traveller",
+          "sprite": "sam_front"
         }
       ],
       "objects": [],
@@ -107089,6 +107687,75 @@
               "present": false
             }
           }
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Three laps of the gravel walk every morning.",
+            "Four, if nobody's watching."
+          ],
+          "directionalSprites": {
+            "down": "bailey_front",
+            "left": "",
+            "right": "bailey_side",
+            "up": "bailey_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 12,
+          "gridY": 30,
+          "local": true,
+          "name": "Jogger",
+          "sprite": "bailey_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Good park for doing nothing in. I recommend it.",
+            "The little shrine is up by the torii."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 38,
+          "gridY": 33,
+          "local": true,
+          "name": "Reader",
+          "sprite": "xander_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "The pagoda's the tall one. The shrine's the small one.",
+            "I come here to get away from the towers."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 49,
+          "gridY": 24,
+          "local": true,
+          "name": "Visitor",
+          "sprite": "khoi_front"
         }
       ],
       "objects": [],
@@ -114212,7 +114879,77 @@
         }
       ],
       "name": "San Franbourne",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Flat white? No? Suit yourself.",
+            "The tram runs along the main road. Listen for the bell."
+          ],
+          "directionalSprites": {
+            "down": "damian_front",
+            "left": "",
+            "right": "damian_side",
+            "up": "damian_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 53,
+          "gridY": 21,
+          "local": true,
+          "name": "Barista",
+          "sprite": "damian_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "The river's brown, but it's a good brown.",
+            "We row past here every morning."
+          ],
+          "directionalSprites": {
+            "down": "julia_front",
+            "left": "",
+            "right": "julia_side",
+            "up": "julia_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 10,
+          "gridY": 30,
+          "local": true,
+          "name": "Rower",
+          "sprite": "julia_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "The oval's just over there. Big game on Saturday.",
+            "I'm not saying who I go for."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 20,
+          "gridY": 5,
+          "local": true,
+          "name": "Supporter",
+          "sprite": "sam_front"
+        }
+      ],
       "objects": [],
       "tramways": [
         {
@@ -120489,6 +121226,52 @@
           },
           "stay": "Sapporo",
           "trip": "devhouse3"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Fresh snow and nobody has walked on it yet. Well, until me.",
+            "Odori Park is one block north. The snow castle is three storeys high."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 7,
+          "gridY": 39,
+          "local": true,
+          "name": "Sledder",
+          "sprite": "sam_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "I've been waiting for the Clock Tower to chime.",
+            "It's smaller than the postcards make it look. Everyone says so."
+          ],
+          "directionalSprites": {
+            "down": "julia_front",
+            "left": "",
+            "right": "julia_side",
+            "up": "julia_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 43,
+          "gridY": 9,
+          "local": true,
+          "name": "Tourist",
+          "sprite": "julia_front"
         }
       ],
       "objects": [],
@@ -129023,6 +129806,75 @@
               "present": false
             }
           }
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "This was the great hall of Aoba Castle. Only the foundations are left.",
+            "Masamune's statue still keeps an eye on the city."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 17,
+          "gridY": 10,
+          "local": true,
+          "name": "Historian",
+          "sprite": "khoi_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "These earthen walls are older than anyone's grandmother.",
+            "The dirt lane runs the whole length of the old town."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 31,
+          "gridY": 27,
+          "local": true,
+          "name": "Resident",
+          "sprite": "sam_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Follow the lane east and you come out at the bay.",
+            "Matsushima. Pine islands as far as you can see."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 47,
+          "gridY": 35,
+          "local": true,
+          "name": "Rambler",
+          "sprite": "xander_front"
         }
       ],
       "objects": [],
@@ -132818,7 +133670,54 @@
         }
       ],
       "name": "Shinjuku",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Forty floors, and the goods lift is out. Guess who's taking the stairs.",
+            "Marunouchi is east along the avenue."
+          ],
+          "directionalSprites": {
+            "down": "damian_front",
+            "left": "",
+            "right": "damian_side",
+            "up": "damian_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 10,
+          "gridY": 31,
+          "local": true,
+          "name": "Courier",
+          "sprite": "damian_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Every tower here looks the same. I've walked into the wrong one twice.",
+            "Today."
+          ],
+          "directionalSprites": {
+            "down": "bailey_front",
+            "left": "",
+            "right": "bailey_side",
+            "up": "bailey_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 23,
+          "gridY": 31,
+          "local": true,
+          "name": "Intern",
+          "sprite": "bailey_front"
+        }
+      ],
       "objects": [],
       "transporters": [
         {
@@ -135500,6 +136399,52 @@
               "present": false
             }
           }
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "A roof like these takes the whole village to re-thatch.",
+            "They're steep so the snow slides off."
+          ],
+          "directionalSprites": {
+            "down": "dylan_front",
+            "left": "",
+            "right": "dylan_side",
+            "up": "dylan_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 28,
+          "gridY": 12,
+          "local": true,
+          "name": "Thatcher",
+          "sprite": "dylan_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "The paddies are cut. Winter's next.",
+            "The lookout up the hill has the best view of the roofs."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 24,
+          "gridY": 21,
+          "local": true,
+          "name": "Villager",
+          "sprite": "xander_front"
         }
       ],
       "objects": [],
@@ -158900,6 +159845,52 @@
             }
           },
           "trip": "devhouse2"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Once round the palace moat is five kilometres.",
+            "I'm on my second lap. Don't ask about the first."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 43,
+          "gridY": 38,
+          "local": true,
+          "name": "Runner",
+          "sprite": "khoi_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "The cherry trees are why I carry this camera.",
+            "The blue-tiled gate is round the front."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 49,
+          "gridY": 38,
+          "local": true,
+          "name": "Snapper",
+          "sprite": "sam_front"
         }
       ],
       "objects": [],
@@ -164216,6 +165207,52 @@
               "present": false
             }
           }
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Iwase has been a port for as long as there have been boats.",
+            "The tower at the end of the quay looks out over the sea."
+          ],
+          "directionalSprites": {
+            "down": "bailey_front",
+            "left": "",
+            "right": "bailey_side",
+            "up": "bailey_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 25,
+          "gridY": 8,
+          "local": true,
+          "name": "Docker",
+          "sprite": "bailey_front"
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "The tram stops right here. It's never late.",
+            "The Glass Art Museum is along the street. The building alone is worth the walk."
+          ],
+          "directionalSprites": {
+            "down": "dylan_front",
+            "left": "",
+            "right": "dylan_side",
+            "up": "dylan_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 18,
+          "gridY": 17,
+          "local": true,
+          "name": "Passenger",
+          "sprite": "dylan_front"
         }
       ],
       "objects": [],

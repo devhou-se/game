@@ -65,7 +65,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         assert.strictEqual(JSON.stringify(city.warns), '{}');
         assert.ok(world.drawOrder('TokyoCity').some(t => /^tree-3-top/.test(t.key)), 'the woods are part of the render');
         assert.ok(world.npcsIn('TokyoCity').every(n => n.homeRoom && rm.checkBoundary(n.gridX, n.gridY, 'TokyoCity')));
-        assert.strictEqual(world.npcsIn('TokyoCity').length, ['Tokyo', 'Market', 'Palace', 'Park', 'Karuizawa'].reduce((n, k) => n + world.npcsIn(k).length, 0));
+        assert.strictEqual(world.npcsIn('TokyoCity').length, rm.cities.TokyoCity.members.reduce((n, m) => n + world.npcsIn(m.key).length, 0));
 
         // --stitch=0: the five rooms, joined by seam teleports, as ?stitch=0 plays them
         const legacy = worldWith(false).world;

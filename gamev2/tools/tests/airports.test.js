@@ -433,10 +433,11 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         for (const line of lines) assert.ok(line === line.toLowerCase() && !cast.some((n) => line.includes(n)), line);
     });
 
-    test('the home city is on no trip: nobody stands there, no player starts there, the blog never offers it (#218)', () => {
+    test('the home city is on no trip: nobody of the cast stands there, no player starts there, the blog never offers it (#218)', () => {
         const config = realConfig();
         const away = new Set([CITY, HOME, HANEDA, 'HanedaStation', 'KonbiniSanFranbourne1']);
-        for (const key of away) assert.deepStrictEqual(plain(config.rooms[key].npcs || []), [], `${key} has NPCs`);
+        // only townsfolk (`local`, #467): no cast NPC, base or dated
+        for (const key of away) assert.deepStrictEqual(plain((config.rooms[key].npcs || []).filter((n) => !n.local)), [], `${key} has cast NPCs`);
         const trips = T.of(config);
         assert.ok(trips.length >= 2);
         for (const trip of trips) {

@@ -66,6 +66,10 @@ module.exports = ({ test, assert, fs, path, GV2, ctx, game, realConfig, castOn, 
             assert.deepStrictEqual(box(made[0]), [8, 12, 3, 7]);
             assert.deepStrictEqual(box(made[1]), [9, 11, 4, 7]);
             assert.strictEqual(made[1].name, 'Bailey');
+            // a townsperson is marked as one (#467); anyone else is not
+            const npc = (o) => { const n = mgr.spawnNPC(10, 5, 'bailey_front', 'Bailey', o); return n.local; };
+            assert.strictEqual(npc({ local: true }), true);
+            assert.strictEqual(npc({}), false);
         } finally {
             delete ctx.Character;
         }

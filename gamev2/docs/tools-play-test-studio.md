@@ -38,7 +38,7 @@ from (`takes X,Y, the only cell the <kind> at X,Y is used from`). One that canno
 survey's `cannot be walked up to`. The wanderers who already could when the check came in are in
 `tools/wanderers_known.json` with their reason, and `check` passes one only while its reason is exactly that:
 take the line out when the NPC moves or the map opens up, and put a new NPC in open ground rather than adding
-it. `play.js wanderers [room]...` lists them all, `(known)` on the recorded ones; `check --no-wanderers` leaves
+it. Townsfolk (`local`, #467) are held to it with no known-list entry. `play.js wanderers [room]...` lists them all, `(known)` on the recorded ones; `check --no-wanderers` leaves
 them out. The blog pipeline holds its placements to the same rule (`wanders_in_way` in `tools/blog_to_npc.py`).
 
 `node tools/test_game.js` runs the game's own decision code in Node, with no browser: which train a

@@ -2354,7 +2354,7 @@ async function trips(shared) {
                 const played = Trips.baseOf(p.baseSpriteKey);
                 const groups = Trips.membersByRoom(s.config, date, { played });
                 const here = groups.find(g => g.room === rm.currentDistrict());
-                const live = __t.npcs().filter(n => !n.staff && t.members.includes(Trips.baseOf(n.baseSpriteKey)));
+                const live = __t.npcs().filter(n => !n.staff && !n.local && t.members.includes(Trips.baseOf(n.baseSpriteKey)));
                 const gap = live.map(n => Math.max(Math.abs(n.gridX - p.gridX), Math.abs(n.gridY - p.gridY)));
                 return { date, bare: formatGameDate(date), trip: t.id, name: t.name, during: Trips.during(t, date), base: stay.room, pos: __t.pos(), hud: __t.hud(),
                     newPlayer: s.newPlayer, overlays: __t.overlays(), members: t.members.length,
@@ -2392,7 +2392,7 @@ async function trips(shared) {
                 if (!lead) return { date, lead: null };
                 const t = lead.trip, base = (lead.stay || t.home).room;
                 const groups = Trips.membersByRoom(s.config, date, { played: Trips.baseOf(p.baseSpriteKey) });
-                const inBase = rm.npcsIn(base).filter(({ npc }) => t.members.includes(Trips.baseOf(npc.baseSpriteKey))).map(({ npc }) => npc.name);
+                const inBase = rm.npcsIn(base).filter(({ npc }) => !npc.local && t.members.includes(Trips.baseOf(npc.baseSpriteKey))).map(({ npc }) => npc.name);
                 const today = new Date();
                 return { date, today: today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0'),
                     lead: { trip: t.id, name: t.name, days: lead.days }, base, groups: groups.map(g => [g.room, g.members.length]),

@@ -131,7 +131,8 @@ day the trip starts. Days before the FIRST trip are not a lead-in (they show its
   place every day, which is what a script wants; `play.js start` goes where the game puts a player.
 - **The intro** — who devhouse is (`Intro.cast`: `CharacterSelect.lineup` of the trip's members, alphabetical —
   the cast row draws them and the sentence under it names them), which trip this is and whether it is on right now (`Intro.welcomeCopy`), and where everyone
-  is today (`Trips.membersByRoom` + `Trips.whereText`).
+  is today (`Trips.membersByRoom` + `Trips.whereText`; townsfolk, `local` NPCs, are not counted there, nor
+  in the Map's dots or where the player starts).
 - **Time Travel** (`src/DatePicker.js`) — a trip's own days are underlined in the grid whether or not
   they have posts, and a row under the grid names every trip (the selected day's is lit). A click / tap
   on a name, or SHIFT + left/right (touch: hold the sprint pill and press ◀ ▶), jumps to that trip's

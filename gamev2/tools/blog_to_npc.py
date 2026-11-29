@@ -1167,7 +1167,7 @@ def is_cast(npc):
     """One of the travelling cast (Trips.isCast in the game): not a `staff` NPC (a receptionist, a
     clerk: #492) and not the izakaya's drinking-game opponent. The pipeline never takes anyone else
     for an author's NPC, whatever their name; their cell still counts as taken."""
-    return not (npc.get('staff') or npc.get('drinkingGameOpponent'))
+    return not (npc.get('staff') or npc.get('local') or npc.get('drinkingGameOpponent'))
 
 
 def npc_in_room(room, name):

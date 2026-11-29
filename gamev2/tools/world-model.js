@@ -160,9 +160,11 @@ class WorldModel {
         }
         const opponent = this.as === 'damian' ? 'bailey' : 'damian';
         const list = [];
+        const looks = castLooks(this.config.rooms[roomKey].npcs, this.date, this.trips);
         for (const raw of this.config.rooms[roomKey].npcs || []) {
             const r = resolveNpc(raw, this.date, this.trips);
             if (!Trips.spawns(r, this.as, opponent)) continue;
+            if (r && r.local && looks.has(baseOf(r.sprite))) continue;   // a local steps out for the cast (castLooks)
             const [x, y] = this.npcCell(r);
             list.push(this.character(r.name, x, y,
                 { canInteract: true, dialogue: r.dialogue || [], photo: r.photo || null, posts: r.posts || null }));
