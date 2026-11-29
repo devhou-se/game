@@ -17,7 +17,8 @@ Station front (a threshold)
                                      plane of glass wider than the building,
                                      on steel trees; the deck, a gold clock, a
                                      train; four shop bays and the doors
-  osaka-wheel-mall_0_0          5x7  a red-tiled mall, a red wheel in its roof
+  osaka-wheel-mall_0_0          5x7  a brick mall, a red wheel in its flat roof
+                                     (both in the house look: #429, part of #296)
 Dotonbori (the canal)
   osaka-crab-restaurant_0_0     4x5  a seafood restaurant under a giant
                                      mechanical crab (riveted, steel joints)
@@ -965,172 +966,360 @@ P_HORN = (WHITE, DOUGH, DOUGH_LO, DOUGH_DK)
 # ==============================================================================
 # Station front
 # ==============================================================================
+# ---- the house look (#429): the station front and the wheel mall in the sheets' colours, rectangles and pixels only ----
+import house_look as hl                                      # noqa: E402
+from generate_hokkaido import seg                            # noqa: E402
+from generate_sendai_art import pane, modelled               # noqa: E402
+
+SF_ST = tuple(rgb(t) for t in ('dae2e4', 'a4b0b5', '848295', '575f79', '47485d'))     # steel, light to dark
+SF_DK, SF_DEEP, SF_WHITE = rgb('2a2636'), rgb('191c2a'), rgb('fafcfd')
+SF_CR, SF_CR_LO, SF_CR_DK = rgb('e4cecc'), rgb('be9e8c'), rgb('8e7366')                # cream stone
+SF_GLASS, SF_GLARE = rgb('2c2d51'), rgb('4b6396')                                      # what pane() paints
+SF_ROOF = tuple(rgb(t) for t in ('425faa', '5a86de', '7db9fa', 'bbe9ff'))              # roof glass, dark to light
+SF_FAR, SF_FAR_HI = rgb('3c396d'), rgb('444679')
+SF_G = tuple(rgb(t) for t in ('86624f', 'a7843b', 'c6a663', 'f3d890'))                 # gold; [2] is the lamps
+SF_R = tuple(rgb(t) for t in ('8a3a22', 'aa4d31', 'd16b56', 'e78d7b'))                 # red
+SF_OR, SF_OR_HI = rgb('ce6a42'), rgb('f6a583')
+SF_GR = tuple(rgb(t) for t in ('506b6b', '6c8e7f', '93c297'))                          # green
+SF_NAVY = rgb('314b8e')
+SF_WOOD, SF_WOOD_DK = rgb('7f513b'), rgb('594b45')
+SF_SKIN = rgb('d7b6ab')
+SF_SLATE = tuple(rgb(t) for t in ('444f5e', '5b6c79', '698592'))                       # a flat roof, dark to light
+SF_PINK = rgb('ff9b92')
+SF_CREAM = (SF_CR, SF_WHITE, SF_CR_LO, SF_CR_DK)                                       # (base, hi, lo, line)
+SF_COS = (1000, 981, 924, 831, 707, 556, 383, 195, 0)        # cos(k x 11.25 degrees) x 1000, k = 0..8
+SF_MARKS = ((0, -9), (5, -8), (8, -5), (9, 0), (8, 5), (5, 8), (0, 9), (-5, 8), (-8, 5), (-9, 0), (-8, -5), (-5, -8))
+
+
+def sf_top(x):
+    """The station roof's top row at x: high in the west, 20 rows lower in the east."""
+    return 3 + (20 * x + 159) // 319
+
+
+def sf_at(cx, cy, r, k):
+    """The point r from (cx, cy) in direction k of 32 (clockwise from east), rounded the same way on both sides."""
+    q, i = divmod(k % 32, 8)
+    c, s = SF_COS[i], SF_COS[8 - i]
+    c, s = ((c, s), (-s, c), (-c, -s), (s, -c))[q]
+
+    def near(v):
+        return (abs(v) + 500) // 1000 * (1 if v >= 0 else -1)
+    return cx + near(r * c), cy + near(r * s)
+
+
+def sf_ring(im, cx, cy, r0, r1, colour):
+    """Paint the pixels from r0 to r1 out from (cx, cy), an integer test; colour(dx, dy) picks each."""
+    px = im.load()
+    lo, hi = (r0 * r0 - r0 if r0 else -1), r1 * r1 + r1
+    for y in range(cy - r1, cy + r1 + 1):
+        for x in range(cx - r1, cx + r1 + 1):
+            dx, dy = x - cx, y - cy
+            if lo < dx * dx + dy * dy <= hi:
+                c = colour(dx, dy)
+                if c:
+                    px[x, y] = c
+
+
+def sf_stroke(im, x0, y0, x1, y1, brush):
+    """A slanted stroke by seg: brush is ((dx, dy, colour), ...) laid at every step."""
+    px = im.load()
+
+    def put(x, y):
+        for dx, dy, c in brush:
+            px[x + dx, y + dy] = c
+    seg(put, x0, y0, x1, y1)
+
+
+def sf_courses(d, x0, y0, x1, y1, base, hi, joint, w=8, h=4):
+    """Stone or brick in courses: a lit top row to each, a joint under it, every other course shifted."""
+    for y in range(y0, y1 + 1):
+        r = (y - y0) % h
+        for x in range(x0, x1 + 1):
+            if r == h - 1 or (x - x0 + (w // 2 if (y - y0) // h % 2 else 0)) % w == w - 1:
+                c = joint
+            else:
+                c = hi if r == 0 else base
+            d.point((x, y), fill=c)
+
+
+def sf_piers(d, x0, y0, x1, y1):
+    """A cream stone upright: lit down the west column, shaded down the east."""
+    d.rectangle([x0, y0, x1, y1], fill=SF_CR)
+    d.rectangle([x0, y0, x0, y1], fill=SF_WHITE)
+    d.rectangle([x1, y0, x1, y1], fill=SF_CR_LO)
+
+
+def sf_glass(d, x0, x1, top, bands, bar=10, ridge=2):
+    """Roof glass seen from above and in front: bands of 7 rows, lighter toward the eave, one dithered
+    row before each join, steel-white bars every `bar` px and at the joins, a slanted glare, a white ridge.
+    top(x) is the first row at x."""
+    n = 7 * bands
+    for x in range(x0, x1 + 1):
+        t = top(x)
+        for k in range(n):
+            b = k // 7
+            if k < ridge or (x - x0) % bar == 0 or (k % 7 == 0 and k):
+                c = SF_WHITE
+            elif ((x + 2 * k) // 14) % 5 == 0:
+                c = SF_ROOF[3]
+            elif k % 7 == 6 and b < bands - 1 and (x + k) % 2:
+                c = SF_ROOF[3 - bands + b + 1]
+            else:
+                c = SF_ROOF[3 - bands + b]
+            d.point((x, t + k), fill=c)
+
+
+def sf_housing(d, x0, y0, x1, y1):
+    """A board's steel housing: the lip lightest, the left lit, the right and foot dark."""
+    d.rectangle([x0, y0, x1, y1], fill=SF_ST[2])
+    d.rectangle([x0, y0, x0, y1], fill=SF_ST[1])
+    d.rectangle([x1, y0, x1, y1], fill=SF_ST[3]); d.rectangle([x0, y1, x1, y1], fill=SF_ST[3])
+    d.rectangle([x0, y0, x1, y0], fill=SF_ST[0])
+
+
+def sf_doors(d, x0, y0, x1, y1, frame=SF_ST[2]):
+    """A pair of glazed doors: a pane each side of the middle column, a handle either side of it."""
+    d.rectangle([x0, y0, x1, y1], fill=frame)
+    d.rectangle([x0, y0, x1, y0], fill=SF_ST[1])
+    mid = (x0 + x1) // 2
+    pane(d, x0 + 1, y0 + 1, mid - 1, y1 - 1)
+    pane(d, mid + 1, y0 + 1, x1 - 1, y1 - 1)
+    for x in (mid - 2, mid + 2):
+        d.rectangle([x, (y0 + y1) // 2 - 1, x, (y0 + y1) // 2 + 1], fill=SF_G[2])
+
+
+def sf_window(d, x0, y0, x1, y1, frame=SF_ST[3]):
+    """A shop window: dark glass in a frame, a dim gold lamp strip at its head."""
+    d.rectangle([x0, y0, x1, y1], fill=frame)
+    pane(d, x0 + 1, y0 + 1, x1 - 1, y1 - 1)
+    d.rectangle([x0 + 2, y0 + 1, x1 - 2, y0 + 1], fill=SF_G[2])
+    d.point(((x0 + x1) // 2, y0 + 1), fill=SF_G[3])
+
+
+def sf_sill(d, x0, y0, x1, y1):
+    d.rectangle([x0, y0, x1, y1], fill=SF_CR)
+    d.rectangle([x0, y0, x1, y0], fill=SF_WHITE); d.rectangle([x0, y1, x1, y1], fill=SF_CR_LO)
+
+
+def sf_flat_roof(d, x0, y0, x1, y1):
+    """A flat roof seen from above: slate in a steel coping, a lit row under the coping."""
+    d.rectangle([x0, y0, x1, y1], fill=SF_ST[1])
+    d.rectangle([x0, y0, x1, y0], fill=SF_ST[0]); d.rectangle([x0, y0, x0, y1], fill=SF_ST[0])
+    d.rectangle([x0, y1, x1, y1], fill=SF_ST[2]); d.rectangle([x1, y0, x1, y1], fill=SF_ST[2])
+    a, b = x0 + 1, y0 + 1
+    for y in range(b, y1):
+        for x in range(a, x1):
+            joint = (y - b) % 5 == 4 or (x - a + ((y - b) // 5) * 6) % 12 == 11
+            d.point((x, y), fill=SF_SLATE[2] if y == b else (SF_SLATE[0] if joint else SF_SLATE[1]))
+
+
+def sf_walker(d, x, y, shirt, shirt_lo, hair=SF_DEEP, legs=SF_GLASS):
+    """A person, 7 x 17, standing with the feet at y: hair, skin, a shirt shaded down its east column."""
+    d.rectangle([x - 2, y - 4, x - 1, y], fill=legs); d.rectangle([x + 1, y - 4, x + 2, y], fill=legs)
+    d.rectangle([x - 3, y - 10, x + 3, y - 5], fill=shirt)
+    d.rectangle([x + 2, y - 10, x + 3, y - 5], fill=shirt_lo)
+    d.rectangle([x - 3, y - 8, x - 3, y - 6], fill=SF_SKIN)
+    d.rectangle([x - 2, y - 15, x + 2, y - 11], fill=SF_SKIN)
+    d.rectangle([x - 2, y - 16, x + 2, y - 14], fill=hair); d.point((x - 2, y - 13), fill=hair)
+
+
+def sf_bust(d, x, y, fill=SF_DEEP):
+    """A head and shoulders seen through glass, the shoulders' foot at y."""
+    d.rectangle([x - 2, y - 11, x + 2, y - 7], fill=fill)
+    d.rectangle([x - 1, y - 6, x + 1, y - 6], fill=fill)
+    d.rectangle([x - 5, y - 5, x + 5, y], fill=fill)
+
+
+def sf_clock(im, d, cx, cy):
+    """The meeting-spot clock, a pixel at a time: a dim gold ring lit on the upper left, a white face shaded
+    on the lower right, twelve marks, the hands at ten past ten."""
+    def tone(dx, dy):
+        q = dx * dx + dy * dy
+        if q > 12 * 12 + 12:
+            return SF_G[3] if dx + dy < -14 else (SF_G[2] if dx + dy < 0 else SF_G[1])
+        if q > 11 * 11 + 11:
+            return SF_G[0]
+        return SF_CR if dx + dy > 8 else SF_WHITE
+    sf_ring(im, cx, cy, 0, 14, tone)
+    for k, (dx, dy) in enumerate(SF_MARKS):
+        d.point((cx + dx, cy + dy), fill=SF_DK if k % 3 == 0 else SF_ST[3])
+    sf_stroke(im, cx, cy, cx - 5, cy - 6, ((0, 0, SF_DK), (1, 0, SF_DK)))
+    sf_stroke(im, cx, cy, cx + 7, cy + 2, ((0, 0, SF_DK),))
+    d.point((cx, cy), fill=SF_R[1])
+
+
+def sf_name(im, cx, y, s, colour):
+    """A name in full-width capitals, stamped at x and x + 1 for a 2px stroke, centred on cx."""
+    w, _ = hl.text_size(s)
+    x = cx - (w + 1) // 2
+    hl.text(im, x, y, s, colour)
+    hl.text(im, x + 1, y, s, colour)
+
+
+def sf_word(im, x0, x1, y, s, colour, shadow):
+    """A fascia's word, centred between x0 and x1, its (+1, +1) shadow in the ground's dark tone."""
+    w, _ = hl.text_size(s)
+    hl.text(im, (x0 + x1 + 1 - w) // 2, y, s, colour, shadow=shadow)
+
+
+def sf_gondola(d, gx, gy, gold):
+    """A cabin hung level from (gx, gy): a red roof row, a window, cream or gold, lit on the west."""
+    base, hi, lo = (SF_G[2], SF_G[3], SF_G[1]) if gold else (SF_CR, SF_WHITE, SF_CR_LO)
+    d.point((gx, gy - 1), fill=SF_ST[3])
+    d.rectangle([gx - 4, gy, gx + 4, gy + 8], fill=base)
+    d.rectangle([gx - 4, gy, gx - 4, gy + 8], fill=hi); d.rectangle([gx + 4, gy, gx + 4, gy + 8], fill=lo)
+    d.rectangle([gx - 4, gy + 8, gx + 4, gy + 8], fill=lo)
+    d.rectangle([gx - 4, gy, gx + 4, gy], fill=SF_R[1])
+    d.rectangle([gx - 3, gy + 2, gx + 3, gy + 4], fill=SF_GLASS); d.point((gx - 3, gy + 2), fill=SF_GLARE)
+
+
 def station_front():
     """Osaka Station as its roof: one great sloping plane of glass, wider than
     the building and higher than anything beside it, on white steel trees; under
     it the open deck with the gold clock, a train standing at the platform
     behind, and a low stone front of shops with the doors in the middle."""
     im, d = canvas(10, 6)                # 320 x 192
-    FAR, FAR_LO, FAR_HI = rgb('3c4c7c'), rgb('2d3a62'), rgb('5269a3')
-
-    def top(x):
-        return 3 + int(round(20 * x / 319.0))
-
-    # ---- the far gate building, seen under the roof ------------------------------
+    top = sf_top
+    # ---- the far gate building, in shade under the roof ----------------------------
     for x in range(12, 308):
-        d.line([(x, top(x) + 21), (x, 97)], fill=FAR)
-    for j, y in enumerate(range(33, 70, 7)):
+        d.rectangle([x, top(x) + 28, x, 97], fill=SF_FAR)
+    for y in range(33, 70, 7):
         for x in range(14, 306):
             if y > top(x) + 30 and x % 6 != 5:
-                lit = h3(x // 6, j, 3) % 9 == 0
-                d.point((x, y), fill=WHITE if lit else FAR_HI)
-                d.line([(x, y + 1), (x, y + 3)], fill=WARM if lit else FAR_LO)
-    # ---- a train standing at the platform ---------------------------------------
-    d.rectangle([14, 71, 305, 72], fill=STEEL_LO)
-    d.rectangle([14, 73, 305, 88], fill=rgb('ece4d0'))
-    d.line([(14, 73), (305, 73)], fill=WHITE)
-    d.rectangle([14, 84, 305, 85], fill=rgb('f08a3c'))
+                d.point((x, y), fill=SF_FAR_HI)
+                d.rectangle([x, y + 1, x, y + 3], fill=SF_GLASS)
+    # ---- a train standing at the platform -----------------------------------------
+    d.rectangle([14, 71, 305, 72], fill=SF_ST[2])
+    d.rectangle([14, 73, 305, 88], fill=SF_CR)
+    d.rectangle([14, 73, 305, 73], fill=SF_WHITE); d.rectangle([14, 87, 305, 88], fill=SF_CR_LO)
+    d.rectangle([14, 84, 305, 85], fill=SF_OR)
     for x in range(18, 300, 9):
         k = ((x - 18) % 72) // 9
         if k == 7:
-            d.rectangle([x + 2, 73, x + 4, 88], fill=FAR_LO)                  # between two cars
+            d.rectangle([x + 2, 73, x + 4, 88], fill=SF_DK)                         # between two cars
         elif k in (2, 5):
-            d.rectangle([x, 75, x + 6, 88], fill=STEEL)
-            d.rectangle([x + 1, 76, x + 2, 82], fill=GLASS); d.rectangle([x + 4, 76, x + 5, 82], fill=GLASS)
+            d.rectangle([x, 75, x + 6, 88], fill=SF_ST[1])
+            d.rectangle([x, 75, x, 88], fill=SF_ST[0]); d.rectangle([x + 6, 75, x + 6, 88], fill=SF_ST[2])
+            d.rectangle([x + 1, 76, x + 2, 82], fill=SF_GLASS); d.rectangle([x + 4, 76, x + 5, 82], fill=SF_GLASS)
         else:
-            lit = h3(x, 1, 7) % 4 != 0
-            d.rectangle([x, 76, x + 6, 81], fill=WARM if lit else GLASS)
-            d.line([(x, 76), (x + 6, 76)], fill=WHITE if lit else GLASS_HI)
-    d.rectangle([12, 89, 307, 91], fill=STEEL_DK)
-    # ---- the white steel trees that carry the roof -------------------------------
+            d.rectangle([x, 76, x + 6, 81], fill=SF_GLASS)
+            d.rectangle([x, 76, x + 6, 76], fill=SF_GLARE)
+    d.rectangle([12, 89, 307, 91], fill=SF_ST[4])
+    # ---- the white steel trees that carry the roof --------------------------------
     for x in (52, 124, 196, 268):
         for bx in (x - 22, x, x + 22):
-            d.line([(x + 1, 66), (bx + 1, top(bx) + 27)], fill=STEEL_LO)
-            d.line([(x, 66), (bx, top(bx) + 27)], fill=WHITE)
-        bar(d, x - 1, 64, x + 2, 95, STEEL_HI, WHITE, STEEL_LO)
-    # ---- the two stone pylons at its ends ----------------------------------------
+            seg(lambda a, b: d.point((a, b + 1), fill=SF_ST[1]), x, 66, bx, top(bx) + 27)
+            seg(lambda a, b: d.point((a, b), fill=SF_WHITE), x, 66, bx, top(bx) + 27)
+        d.rectangle([x - 1, 64, x + 2, 95], fill=SF_ST[0])
+        d.rectangle([x - 1, 64, x - 1, 95], fill=SF_WHITE); d.rectangle([x + 2, 64, x + 2, 95], fill=SF_ST[1])
+    # ---- the two stone pylons at its ends -----------------------------------------
     for x0 in (8, 298):
         t = top(x0) + 28
-        facade_tile(d, x0, t, x0 + 13, 97, pal=(TAN, TAN_HI, TAN_LO, TAN_DK), tw=6, th=5)
-        d.rectangle([x0 + 5, t + 6, x0 + 8, 90], fill=GLASS_DK)
-        for y in range(t + 7, 88, 6):
-            d.rectangle([x0 + 6, y, x0 + 7, y + 3], fill=WARM if h3(x0, y, 2) % 3 == 0 else GLASS)
-    # ---- people on the deck, the clock they meet under ----------------------------
-    crowd = ((30, VERM, INDIGO_LO, INK), (40, TILE, TIMBER_DK, TIMBER_LO), (70, TEAL, INDIGO_LO, INK),
-             (104, YEL, TIMBER_DK, INK), (112, PINK, INDIGO_LO, TIMBER_LO), (146, INDIGO_HI, DARK, INK),
-             (170, TILE, INDIGO_LO, rgb('8a8078')), (216, VERM_LO, DARK, INK), (228, LIME, INDIGO_LO, TIMBER_LO),
-             (250, TEAL_DK, TIMBER_DK, INK), (284, YEL_LO, INDIGO_LO, INK))
-    for x, sh, lg, hr in crowd:
-        walker(d, x, 95, sh, lg, hr)
+        sf_courses(d, x0, t, x0 + 13, 97, SF_CR, SF_CR, SF_CR_LO, w=7, h=5)
+        d.rectangle([x0, t, x0, 97], fill=SF_WHITE)
+        d.rectangle([x0 + 12, t, x0 + 12, 97], fill=SF_CR_LO); d.rectangle([x0 + 13, t, x0 + 13, 97], fill=SF_CR_DK)
+        pane(d, x0 + 5, t + 6, x0 + 8, 90, step=6)
+    # ---- people on the deck, the clock they meet under -----------------------------
+    crowd = ((30, SF_R[1], SF_R[0], SF_DEEP), (40, SF_CR, SF_CR_LO, SF_WOOD_DK), (70, SF_GR[1], SF_GR[0], SF_DEEP),
+             (104, SF_G[2], SF_G[1], SF_DEEP), (112, SF_R[2], SF_R[1], SF_WOOD_DK), (146, SF_NAVY, SF_GLASS, SF_DEEP),
+             (170, SF_CR, SF_CR_LO, SF_ST[3]), (216, SF_R[1], SF_R[0], SF_DEEP), (228, SF_GR[2], SF_GR[1], SF_WOOD_DK),
+             (250, SF_GR[0], SF_ST[4], SF_DEEP), (284, SF_OR, SF_R[1], SF_DEEP))
+    for i, (x, sh, lo, hr) in enumerate(crowd):
+        sf_walker(d, x, 95, sh, lo, hr, (SF_GLASS, SF_ST[4])[i % 2])
     cxk, cyk = 88, 53
-    bar(d, cxk - 2, 62, cxk + 1, 95, YEL_LO, YEL_HI, YEL_DK)
-    d.rectangle([cxk - 5, 92, cxk + 4, 95], fill=YEL_DK); d.line([(cxk - 5, 92), (cxk + 4, 92)], fill=YEL_LO)
-    ball(im, cxk, cyk, 14, 14, P_GOLD)
-    ball(im, cxk, cyk, 11, 11, (WHITE, WHITE, PAPER, PAPER_LO))
-    d.ellipse([cxk - 11, cyk - 11, cxk + 11, cyk + 11], outline=YEL_DK)
-    for k in range(12):
-        a = math.radians(k * 30)
-        d.point((round(cxk + 9 * math.sin(a)), round(cyk - 9 * math.cos(a))), fill=INK if k % 3 == 0 else TERRA_DK)
-    d.line([(cxk, cyk), (cxk - 5, cyk - 6)], fill=INK, width=2); d.line([(cxk, cyk), (cxk + 7, cyk + 2)], fill=INK)
-    d.point((cxk, cyk), fill=VERM)
-    d.line([(8, 91), (311, 91)], fill=WHITE); d.line([(8, 92), (311, 92)], fill=STEEL_LO)      # the deck's rail
+    d.rectangle([cxk - 2, 62, cxk + 1, 95], fill=SF_G[1])
+    d.rectangle([cxk - 2, 62, cxk - 2, 95], fill=SF_G[2]); d.rectangle([cxk + 1, 62, cxk + 1, 95], fill=SF_G[0])
+    d.rectangle([cxk - 5, 92, cxk + 4, 95], fill=SF_G[0]); d.rectangle([cxk - 5, 92, cxk + 4, 92], fill=SF_G[1])
+    sf_clock(im, d, cxk, cyk)
+    d.rectangle([8, 91, 311, 91], fill=SF_WHITE); d.rectangle([8, 92, 311, 92], fill=SF_ST[1])   # the deck's rail
     for x in range(8, 312, 12):
-        d.line([(x, 92), (x, 96)], fill=STEEL)
-    # ---- the roof: glass in a white steel grid, a truss under its lower edge -------
-    for x in range(0, 320):
+        d.rectangle([x, 93, x, 95], fill=SF_ST[2])
+    # ---- the roof: glass seen from above in a white steel grid, a truss under its eave ----
+    sf_glass(d, 1, 318, top, 3)
+    for x in range(1, 319):
         t = top(x)
-        for k in range(21):
-            if x % 10 == 0 or k in (7, 14):
-                c = WHITE
-            elif ((x + k * 2) // 14) % 5 == 0:
-                c = rgb('d4eefc')
-            else:
-                c = (rgb('aad8f5'), rgb('93c8ee'), rgb('7fb6e4'))[k // 7]
-            d.point((x, t + k), fill=c)
-        d.point((x, t), fill=WHITE); d.point((x, t + 1), fill=WHITE)
-        d.point((x, t + 21), fill=STEEL_HI); d.point((x, t + 27), fill=STEEL_LO)
+        d.rectangle([x, t + 21, x, t + 21], fill=SF_ST[0])
+        d.rectangle([x, t + 22, x, t + 26], fill=SF_ST[3])
         w = x % 10
-        d.point((x, t + 22 + min(4, w if w < 5 else 10 - w)), fill=STEEL)
-    d.line([(0, top(0)), (0, top(0) + 27)], fill=STEEL_HI); d.line([(319, top(319)), (319, top(319) + 27)], fill=STEEL_LO)
+        d.point((x, t + 22 + min(4, w if w < 5 else 10 - w)), fill=SF_ST[1])
+        d.point((x, t + 27), fill=SF_ST[2])
     # ---- the stone front under the deck --------------------------------------------
-    facade_tile(d, 4, 98, 315, 188, pal=(TAN, TAN_HI, TAN_LO, TAN_DK), tw=10, th=5)
-    d.rectangle([0, 96, 319, 99], fill=STEEL_HI)
-    d.line([(0, 96), (319, 96)], fill=WHITE); d.line([(0, 99), (319, 99)], fill=STEEL_LO)
-    d.rectangle([4, 100, 315, 119], fill=CREAM)
-    d.line([(4, 100), (315, 100)], fill=WHITE); d.line([(4, 119), (315, 119)], fill=CREAM_LO)
-    d.line([(4, 120), (315, 120)], fill=TAN_DK)
-    d.rectangle([312, 100, 315, 119], fill=CREAM_LO)
-    ctext(d, 'OSAKA', 250, 103, TERRA_DK, 2)                                   # the name, east of the doors
-    d.rectangle([22, 102, 114, 117], fill=STEEL_DK)                            # the departures board, west of them
-    d.rectangle([23, 103, 113, 116], fill=rgb('141a2a'))
+    sf_courses(d, 4, 100, 315, 187, SF_CR, SF_CR, SF_CR_LO, w=10, h=5)
+    d.rectangle([1, 96, 318, 99], fill=SF_ST[1])
+    d.rectangle([1, 96, 318, 96], fill=SF_ST[0]); d.rectangle([1, 99, 318, 99], fill=SF_ST[2])
+    hl.shade(im, (4, 100, 315, 119), SF_CREAM)
+    d.rectangle([4, 120, 315, 120], fill=SF_CR_DK)
+    sf_name(im, 250, 104, 'ＯＳＡＫＡ', SF_R[0])                                  # the name, east of the doors
+    sf_housing(d, 22, 102, 114, 117)                                               # the departures board, west of them
+    hl.scanlines(im, (23, 104, 113, 116), SF_DEEP, SF_DK)
     for j, y in enumerate((105, 108, 111, 114)):
-        d.line([(26, y), (36, y)], fill=LIME)
-        d.line([(41, y), (41 + 14 + (h3(j, 2, 1) % 4) * 6, y)], fill=AMBER)
-        d.line([(88, y), (98, y)], fill=AMBER if j % 2 else VERM_HI)
-        d.line([(103, y), (109, y)], fill=CYAN)
+        d.rectangle([26, y, 36, y], fill=SF_GR[2])
+        d.rectangle([41, y, 41 + 14 + (h3(j, 2, 1) % 4) * 6, y], fill=SF_OR_HI)
+        d.rectangle([88, y, 98, y], fill=SF_OR_HI if j % 2 else SF_R[3])
+        d.rectangle([103, y, 109, y], fill=SF_ROOF[2])
 
-    def bay(x0, x1, col, lo, word, fg=WHITE, room=WARM):
-        d.rectangle([x0, 123, x1, 133], fill=col)
-        d.line([(x0, 133), (x1, 133)], fill=lo)
-        ctext(d, word, (x0 + x1 + 1) // 2, 125, fg, 1)
-        d.rectangle([x0, 136, x1, 182], fill=STONE_DK)
-        d.rectangle([x0 + 1, 137, x1 - 1, 181], fill=room)
-        d.line([(x0 + 1, 137), (x1 - 1, 137)], fill=WHITE)
-        d.rectangle([x0, 183, x1, 188], fill=TAN_LO); d.line([(x0, 183), (x1, 183)], fill=TAN_DK)
+    def bay(x0, x1, mat, word, fg, shadow):
+        hl.shade(im, (x0, 123, x1, 133), mat)
+        sf_word(im, x0, x1, 124, word, fg, shadow)
+        sf_window(d, x0, 136, x1, 182)
+        sf_sill(d, x0, 183, x1, 187)
 
     # a bakery: loaves on three shelves
-    bay(9, 57, TERRA, TERRA_DK, 'BAKERY', CREAM)
+    bay(9, 57, (SF_R[1], SF_R[2], SF_R[0], SF_R[0]), 'BAKERY', SF_CR, SF_R[0])
     for j, sy in enumerate((151, 164, 177)):
-        d.line([(10, sy), (56, sy)], fill=WOOD_LO); d.line([(10, sy + 1), (56, sy + 1)], fill=WOOD_DK)
+        d.rectangle([10, sy, 56, sy], fill=SF_WOOD); d.rectangle([10, sy + 1, 56, sy + 1], fill=SF_WOOD_DK)
         for i, x in enumerate(range(13 + (j % 2) * 3, 52, 8)):
-            c, hi = ((FRY, FRY_HI), (DOUGH_LO, DOUGH_HI), (rgb('b9783a'), FRY))[(i + j) % 3]
-            d.rectangle([x, sy - 4, x + 5, sy - 1], fill=c); d.line([(x + 1, sy - 5), (x + 4, sy - 5)], fill=c)
-            d.line([(x + 1, sy - 4), (x + 3, sy - 4)], fill=hi)
+            c, hi = ((SF_G[1], SF_G[2]), (SF_OR, SF_OR_HI), (SF_G[0], SF_G[1]))[(i + j) % 3]
+            d.rectangle([x, sy - 4, x + 5, sy - 1], fill=c); d.rectangle([x + 1, sy - 5, x + 4, sy - 5], fill=c)
+            d.rectangle([x + 1, sy - 4, x + 3, sy - 4], fill=hi)
     # the ticket office: two clerks at a counter
-    GREEN, GREEN_LO = rgb('3f8f5a'), rgb('2a6a42')
-    bay(65, 117, GREEN, GREEN_LO, 'TICKETS', WHITE, room=rgb('dfe9f2'))
-    d.line([(91, 137), (91, 162)], fill=STONE_DK)
-    person(d, 78, 146, INDIGO, cap=INDIGO_LO); person(d, 104, 146, INDIGO, cap=INDIGO_LO)
-    d.rectangle([66, 161, 116, 164], fill=STEEL_HI); d.line([(66, 164), (116, 164)], fill=STEEL_LO)
-    d.rectangle([66, 165, 116, 181], fill=GREEN)
-    d.line([(66, 165), (116, 165)], fill=GREEN_LO)
+    bay(65, 117, (SF_GR[1], SF_GR[2], SF_GR[0], SF_GR[0]), 'TICKETS', SF_WHITE, SF_GR[0])
+    d.rectangle([91, 139, 91, 160], fill=SF_ST[3])
+    sf_bust(d, 78, 160); sf_bust(d, 104, 160)
+    d.rectangle([66, 161, 116, 164], fill=SF_ST[1])
+    d.rectangle([66, 161, 116, 161], fill=SF_ST[0]); d.rectangle([66, 164, 116, 164], fill=SF_ST[2])
+    hl.shade(im, (66, 165, 116, 181), (SF_GR[1], SF_GR[2], SF_GR[0], SF_GR[0]))
     for x in (74, 100):
-        d.rectangle([x, 169, x + 8, 176], fill=WHITE); d.line([(x + 2, 171), (x + 6, 171)], fill=GREEN_LO)
-        d.line([(x + 2, 174), (x + 5, 174)], fill=GREEN_LO)
-    # a cafe: two people at a table
-    bay(203, 251, INDIGO, INDIGO_LO, 'CAFE', WARM)
-    person(d, 215, 150, VERM_LO); person(d, 239, 150, TEAL_DK, hair=TIMBER_LO)
-    d.rectangle([221, 163, 233, 164], fill=TIMBER); d.line([(227, 165), (227, 170)], fill=TIMBER_DK)
-    d.rectangle([222, 160, 224, 162], fill=WHITE); d.rectangle([230, 160, 232, 162], fill=WHITE)
-    d.rectangle([204, 168, 250, 181], fill=TIMBER); d.line([(204, 168), (250, 168)], fill=TIMBER_HI)
+        d.rectangle([x, 169, x + 8, 176], fill=SF_CR); d.rectangle([x, 169, x + 8, 169], fill=SF_WHITE)
+        d.rectangle([x + 2, 171, x + 6, 171], fill=SF_GR[0]); d.rectangle([x + 2, 174, x + 5, 174], fill=SF_GR[0])
+    # a cafe: two people at a table under a hanging lamp
+    bay(203, 251, (SF_NAVY, SF_ROOF[0], SF_GLASS, SF_GLASS), 'CAFE', SF_CR, SF_GLASS)
+    sf_bust(d, 215, 163); sf_bust(d, 239, 163)
+    d.rectangle([221, 163, 233, 164], fill=SF_WOOD); d.rectangle([227, 165, 227, 167], fill=SF_WOOD_DK)
+    d.rectangle([222, 160, 224, 162], fill=SF_WHITE); d.rectangle([230, 160, 232, 162], fill=SF_WHITE)
+    d.rectangle([204, 168, 250, 181], fill=SF_WOOD); d.rectangle([204, 168, 250, 168], fill=SF_G[0])
     for x in range(210, 250, 8):
-        d.line([(x, 170), (x, 181)], fill=TIMBER_LO)
-    d.rectangle([222, 140, 232, 146], fill=INDIGO_LO)                           # a hanging lamp
-    d.line([(227, 137), (227, 140)], fill=INK); d.line([(223, 147), (231, 147)], fill=WHITE)
+        d.rectangle([x, 170, x, 181], fill=SF_WOOD_DK)
+    d.rectangle([227, 139, 227, 140], fill=SF_DK)                                       # a hanging lamp
+    d.rectangle([223, 141, 231, 146], fill=SF_NAVY); d.rectangle([223, 141, 231, 141], fill=SF_ROOF[0])
+    d.rectangle([224, 147, 230, 147], fill=SF_G[2]); d.point((227, 147), fill=SF_G[3])
     # a station-bento counter: lacquer boxes stacked, a clerk
-    bay(261, 311, VERM, VERM_DK, 'BENTO', WHITE)
+    bay(261, 311, (SF_R[2], SF_R[3], SF_R[1], SF_R[0]), 'BENTO', SF_WHITE, SF_R[0])
     for j, sy in enumerate((152, 162, 172)):
-        d.line([(262, sy), (294, sy)], fill=WOOD_LO)
+        d.rectangle([262, sy, 294, sy], fill=SF_WOOD)
         for i, x in enumerate(range(264, 290, 9)):
-            d.rectangle([x, sy - 5, x + 6, sy - 1], fill=(VERM_LO, INK, rgb('5a3420'))[(i + j) % 3])
-            d.rectangle([x + 1, sy - 4, x + 3, sy - 2], fill=WHITE)
-            d.point((x + 5, sy - 4), fill=(YEL, LIME, PINK)[(i + j * 2) % 3]); d.point((x + 5, sy - 2), fill=FRY)
-    person(d, 302, 152, WHITE, cap=VERM)
-    d.rectangle([262, 173, 310, 181], fill=VERM_LO); d.line([(262, 173), (310, 173)], fill=VERM_HI)
+            d.rectangle([x, sy - 5, x + 6, sy - 1], fill=(SF_R[1], SF_DK, SF_R[0])[(i + j) % 3])
+            d.rectangle([x + 1, sy - 4, x + 3, sy - 2], fill=SF_CR)
+            d.point((x + 5, sy - 4), fill=(SF_G[2], SF_GR[2], SF_OR_HI)[(i + j * 2) % 3])
+    sf_bust(d, 302, 172)
+    hl.shade(im, (262, 173, 310, 181), (SF_R[1], SF_R[2], SF_R[0], SF_R[0]))
     for x in (4, 59, 119, 197, 253, 312):                                       # stone piers
-        d.rectangle([x, 122, x + 3, 188], fill=CREAM)
-        d.line([(x, 122), (x, 188)], fill=WHITE); d.line([(x + 3, 122), (x + 3, 188)], fill=CREAM_LO)
+        sf_piers(d, x, 122, x + 3, 187)
     # the way in: a glass canopy, two pairs of doors (cells 4 and 5 of row 5)
-    d.rectangle([126, 126, 193, 188], fill=STONE_DK)
-    glass_door(d, 129, 128, 158, 188); glass_door(d, 161, 128, 190, 188)
-    d.rectangle([121, 112, 198, 123], fill=rgb('9fd0f2'))
+    d.rectangle([126, 126, 193, 187], fill=SF_ST[3])
+    sf_doors(d, 129, 128, 158, 187); sf_doors(d, 161, 128, 190, 187)
+    sf_glass(d, 121, 198, lambda x: 112, 1, bar=11)
+    d.rectangle([121, 119, 198, 119], fill=SF_ROOF[0])
+    d.rectangle([121, 120, 198, 123], fill=SF_ROOF[1])
+    d.rectangle([121, 123, 198, 123], fill=SF_ROOF[0])
     for x in range(121, 199, 11):
-        d.line([(x, 112), (x, 123)], fill=WHITE)
-    d.line([(121, 112), (198, 112)], fill=WHITE); d.line([(121, 113), (198, 113)], fill=WHITE)
-    d.rectangle([121, 124, 198, 126], fill=STEEL); d.line([(121, 126), (198, 126)], fill=STEEL_DK)
+        d.rectangle([x, 112, x, 123], fill=SF_WHITE)
+    d.rectangle([121, 124, 198, 124], fill=SF_ST[0]); d.rectangle([121, 125, 198, 125], fill=SF_ST[1])
+    d.rectangle([121, 126, 198, 126], fill=SF_ST[2])
     for x in range(125, 197, 6):
-        d.point((x, 127), fill=WARM)
-    d.rectangle([2, 189, 317, 191], fill=STONE_LO); d.line([(2, 189), (317, 189)], fill=STONE)
+        d.point((x, 127), fill=SF_G[2])
+    d.rectangle([2, 188, 317, 190], fill=SF_ST[1])                              # the footing
+    d.rectangle([2, 188, 317, 188], fill=SF_ST[0]); d.rectangle([2, 190, 317, 190], fill=SF_ST[2])
     outline(im)
     return im
 
@@ -1142,75 +1331,80 @@ def wheel_mall():
     im, d = canvas(5, 7)
     cx, cy, R = 80, 68, 62
     hull = Image.new('L', (W, H), 0)
-    ImageDraw.Draw(hull).ellipse([cx - R, cy - R, cx + R, cy + R], fill=255)
-    for k in range(16):                                           # spokes, a far set behind them
-        a = math.radians(k * 22.5 + 11.25)
-        d.line([(cx, cy), (cx + (R - 3) * math.cos(a), cy + (R - 3) * math.sin(a))], fill=VERM_DK)
-    for k in range(16):
-        a = math.radians(k * 22.5)
-        ex, ey = cx + (R - 2) * math.cos(a), cy + (R - 2) * math.sin(a)
-        d.line([(cx + 1, cy), (ex + 1, ey)], fill=VERM_LO)
-        d.line([(cx, cy), (ex, ey)], fill=VERM_HI if math.cos(a) < 0 else VERM)
-    for r, c in ((R, VERM_LO), (R - 1, VERM), (R - 2, VERM_HI), (R - 3, VERM), (R - 16, VERM_LO), (R - 17, VERM)):
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=c)
-    for k in range(48):                                           # bulbs round the rim
-        a = math.radians(k * 7.5 + 3.75)
-        d.point((round(cx + (R - 1.5) * math.cos(a)), round(cy + (R - 1.5) * math.sin(a))), fill=WARM)
-    for k in range(16):                                           # gondolas, hanging level
-        a = math.radians(k * 22.5)
-        gx, gy = round(cx + R * math.cos(a)), round(cy + R * math.sin(a))
-        col, hi, lo = ((TILE, WHITE, TILE_LO), (YEL, YEL_HI, YEL_LO))[k % 2]
-        d.rectangle([gx - 4, gy, gx + 4, gy + 8], fill=col)
-        d.line([(gx - 4, gy), (gx - 4, gy + 8)], fill=hi); d.line([(gx + 4, gy), (gx + 4, gy + 8)], fill=lo)
-        d.rectangle([gx - 3, gy + 2, gx + 3, gy + 4], fill=rgb('9fd0f2')); d.point((gx - 3, gy + 2), fill=WHITE)
-        d.rectangle([gx - 4, gy, gx + 4, gy], fill=VERM_LO)
-        d.point((gx, gy - 1), fill=STEEL_DK)
-    ball(im, cx, cy, 8, 8, P_RED)
-    ball(im, cx, cy, 4, 4, P_WHITE)
-    # the legs that carry the hub down into the roof
-    for s in (-1, 1):
-        d.line([(cx, cy), (cx + s * 26, 126)], fill=STEEL_LO, width=3)
-        d.line([(cx - 1, cy), (cx + s * 26 - 1, 126)], fill=WHITE)
-    ball(im, cx, cy, 5, 5, P_RED)
-    # ---- the block ----------------------------------------------------------------
-    BR = (rgb('b8483a'), rgb('d06a55'), rgb('94382e'), rgb('6c2a24'))
-    facade_tile(d, 6, 118, 153, 221, pal=BR, tw=8, th=4)
-    bar(d, 4, 112, 155, 118, TILE, WHITE, TILE_LO); d.line([(4, 118), (155, 118)], fill=TILE_DK)
-    d.rectangle([10, 122, 149, 140], fill=TILE); d.line([(10, 122), (149, 122)], fill=WHITE)
-    d.line([(10, 140), (149, 140)], fill=TILE_LO)
-    ctext(d, 'WHEEL PLAZA', 80, 124, BR[2], 2)
-    d.rectangle([58, 144, 101, 186], fill=GLASS_DK)                # the glass atrium: floors, escalators
-    d.rectangle([60, 145, 99, 185], fill=rgb('9fd0f2'))
+    for dy in range(-R, R + 1):                                    # the disc the ink goes round
+        dx = math.isqrt(R * R + R - dy * dy)
+        hull.paste(255, (cx - dx, cy + dy, cx + dx + 1, cy + dy + 1))
+    # ---- the wheel: a far set of spokes, a near set, two rims, bulbs, gondolas ----
+    for k in range(1, 32, 2):
+        sf_stroke(im, cx, cy, *sf_at(cx, cy, 60, k), ((0, 0, SF_R[0]),))
+    px = im.load()
+    for k in range(0, 32, 2):
+        def put(x, y):
+            px[x, y] = SF_R[3] if x < cx else SF_R[2]
+            px[x + 1, y] = SF_R[1]
+        seg(put, cx, cy, *sf_at(cx, cy, 60, k))
+    sf_ring(im, cx, cy, 59, 62, lambda dx, dy: SF_R[3] if dx + dy < 0 else SF_R[1])
+    sf_ring(im, cx, cy, 60, 60, lambda dx, dy: SF_R[2] if dx + dy < 0 else SF_R[0])
+    sf_ring(im, cx, cy, 45, 46, lambda dx, dy: SF_R[2] if dx + dy < 0 else SF_R[0])
+    for k in range(32):
+        d.point(sf_at(cx, cy, 61, k), fill=SF_G[3] if k % 8 == 4 else SF_G[2])
+    for k in range(0, 32, 2):
+        sf_gondola(d, *sf_at(cx, cy, R, k), gold=k % 4 == 2)
+    # ---- the block: a flat roof the wheel stands in, the name, brick, glass ----------
+    sf_flat_roof(d, 3, 110, 156, 121)
+    for y in range(113, 116):                                      # the wheel's shade on the roof
+        for x in range(38, 123):
+            if y < 115 or (x + y) % 2:
+                d.point((x, y), fill=SF_SLATE[0])
+    d.rectangle([33, 111, 38, 112], fill=SF_DK); d.rectangle([122, 111, 127, 112], fill=SF_DK)   # where the rim goes in
+    sf_courses(d, 6, 122, 153, 221, SF_R[1], SF_R[2], SF_R[0], w=8, h=4)
+    d.rectangle([150, 122, 153, 221], fill=SF_R[0])
+    hl.shade(im, (10, 122, 149, 140), SF_CREAM)
+    sf_name(im, cx, 127, 'ＷＨＥＥＬ　ＰＬＡＺＡ', SF_R[0])
+    d.rectangle([10, 141, 149, 141], fill=SF_R[0])
+    d.rectangle([58, 144, 101, 186], fill=SF_ST[2])                 # the glass atrium: floors, escalators
+    pane(d, 59, 145, 100, 185)
     for y in (158, 172):
-        d.line([(60, y), (99, y)], fill=WHITE); d.line([(60, y + 1), (99, y + 1)], fill=rgb('6f9fd6'))
+        d.rectangle([59, y, 100, y], fill=SF_ST[1])
     for (a, b) in (((64, 157), (82, 146)), ((78, 171), (96, 159)), ((64, 184), (82, 173))):
-        d.line([a, b], fill=STEEL_DK, width=2); d.line([(a[0], a[1] - 2), (b[0], b[1] - 2)], fill=YEL)
-    for x, y, c in ((90, 157, VERM), (70, 171, INDIGO), (92, 185, TEAL_DK), (68, 157, TIMBER)):
-        d.rectangle([x - 1, y - 6, x + 1, y - 1], fill=c); d.rectangle([x - 1, y - 9, x + 1, y - 7], fill=SKIN)
+        sf_stroke(im, *a, *b, ((0, 0, SF_ST[2]), (0, 1, SF_ST[2]), (0, -2, SF_G[2])))
+    for x, y in ((90, 157), (70, 171), (92, 185), (68, 157)):
+        d.rectangle([x - 1, y - 6, x + 1, y - 1], fill=SF_DEEP); d.rectangle([x - 1, y - 9, x + 1, y - 7], fill=SF_DEEP)
     for x in (70, 80, 90):
-        d.line([(x, 145), (x, 185)], fill=WHITE)
-    posters = (PINK, TEAL, YEL, INDIGO_HI, VERM_HI, LIME)
-    for j, y in enumerate((146, 160, 174)):                         # lit display windows either side
+        d.rectangle([x, 145, x, 185], fill=SF_ST[0])
+    posters = (SF_PINK, SF_GR[2], SF_G[2], SF_ROOF[2], SF_R[3])
+    for j, y in enumerate((146, 160, 174)):                         # display windows either side
         for i, x in enumerate((12, 28, 44, 106, 122, 138)):
-            lit = (i + j) % 4 != 3
-            d.rectangle([x, y, x + 11, y + 10], fill=BR[3])
-            d.rectangle([x + 1, y + 1, x + 10, y + 9], fill=WARM if lit else GLASS)
-            d.line([(x + 1, y + 1), (x + 10, y + 1)], fill=WHITE if lit else GLASS_HI)
-            if lit:
-                d.rectangle([x + 3, y + 3, x + 8, y + 9], fill=posters[(i * 2 + j) % 6])
-                d.rectangle([x + 5, y + 4, x + 6, y + 5], fill=SKIN)
-    d.rectangle([2, 188, 157, 193], fill=TILE); d.line([(2, 188), (157, 188)], fill=WHITE)
-    d.line([(2, 193), (157, 193)], fill=TILE_DK)
-    d.rectangle([8, 194, 151, 221], fill=BR[3])
+            d.rectangle([x, y, x + 11, y + 10], fill=SF_R[0])
+            pane(d, x + 1, y + 1, x + 10, y + 9, step=7)
+            if (i + j) % 4 != 3:
+                d.rectangle([x + 3, y + 3, x + 8, y + 9], fill=posters[(i * 2 + j) % 5])
+                d.rectangle([x + 5, y + 5, x + 6, y + 6], fill=SF_CR)
+    d.rectangle([2, 188, 157, 193], fill=SF_CR)                    # the canopy
+    d.rectangle([2, 188, 157, 188], fill=SF_WHITE); d.rectangle([2, 193, 157, 193], fill=SF_CR_LO)
+    d.rectangle([6, 194, 153, 194], fill=SF_R[0])
     for x0, x1 in ((10, 60), (100, 149)):                           # shop windows: mannequins
-        d.rectangle([x0, 196, x1, 218], fill=WARM); d.line([(x0, 196), (x1, 196)], fill=WHITE)
+        sf_window(d, x0, 196, x1, 218, frame=SF_R[0])
         for i, x in enumerate(range(x0 + 8, x1 - 4, 11)):
-            walker(d, x, 217, (PINK, TEAL, YEL, VERM, INDIGO_HI)[(i + x0) % 5], (DARK, TILE_LO)[i % 2], TIMBER_LO)
-        d.rectangle([x0, 219, x1, 221], fill=TILE_LO)
-    glass_door(d, 66, 196, 93, 221, frame=BR[3])
-    d.rectangle([4, 222, 155, 223], fill=STONE_LO)
+            sh = posters[(i + x0) % 5]
+            sf_walker(d, x, 217, sh, SF_R[1] if sh in (SF_PINK, SF_R[3]) else SF_ST[2], SF_ST[3], (SF_DK, SF_ST[2])[i % 2])
+        sf_sill(d, x0, 219, x1, 221)
+    sf_doors(d, 66, 196, 93, 221)
+    d.rectangle([4, 222, 155, 222], fill=SF_ST[2])
+    # ---- the legs that carry the hub down into the roof, and the hub -----------------
+    for x in (59, 101):                                             # the plinths
+        d.rectangle([x - 4, 114, x + 4, 119], fill=SF_ST[1])
+        d.rectangle([x - 4, 114, x + 4, 114], fill=SF_ST[0]); d.rectangle([x + 4, 114, x + 4, 119], fill=SF_ST[2])
+        d.rectangle([x - 4, 119, x + 4, 119], fill=SF_ST[2])
+        sf_stroke(im, cx, cy, x, 114, ((-1, 0, SF_WHITE), (0, 0, SF_ST[1]), (1, 0, SF_ST[2])))
+    hub = hl.canvas(W, H)
+    sf_ring(hub, cx, cy, 0, 8, lambda dx, dy: SF_R[2])
+    modelled(hub, (cx - 9, cy - 9, cx + 9, cy + 9), SF_R[2], SF_R[3], SF_R[1], SF_R[0])
+    hl.stamp(im, hub, 0, 0)
+    sf_ring(im, cx, cy, 0, 4, lambda dx, dy: SF_WHITE if dx + dy < -2 else (SF_CR if dx + dy < 3 else SF_CR_LO))
     outline_hull(im, hull)
     return im
+# ---- end of the house look (#429) ----
 
 
 # ==============================================================================
@@ -2430,23 +2624,24 @@ PIECES = [
              L(2.1, 3.4, 0xffb347, 1.2, 0.45, ry=0.4), L(7.8, 3.4, G_PAPER, 1.2, 0.3, ry=0.4),
              L(5, 4.9, G_COOL, 1.3, 0.6), L(1.05, 4.95, G_WARM, 0.9, 0.55), L(2.85, 4.9, 0xdfe9f2, 0.9, 0.45),
              L(7.1, 4.95, G_WARM, 0.9, 0.55), L(8.95, 4.95, G_WARM, 0.9, 0.55)]),
-     'Osaka Station as its roof: one great sloping plane of glass in a white steel grid, wider than the '
-     'building and higher than anything beside it, carried on four white steel trees and two slim stone '
-     'pylons. Under it the open deck: people along a rail, a gold clock on a post (the meeting spot, west of '
-     'centre), a cream and orange train standing at the platform behind, the far building in shade. Below, '
-     'a low stone front: a departures board, OSAKA cut in the cream band east of the doors, a glass canopy '
-     'over two pairs of glass doors (the two middle cells), and four different bays: a bakery, the ticket '
-     'office with two clerks, a cafe with two people at a table, a station-bento counter.'),
+     'Osaka Station as its roof: one great sloping plane of glass seen from above, in a white steel grid, '
+     'wider than the building and higher than anything beside it, carried on four white steel trees and two '
+     'slim stone pylons. Under it the open deck: people along a rail, a dim gold clock on a post (the meeting '
+     'spot, west of centre), a cream and orange train standing at the platform behind, the far building in '
+     'shade. Below, a cream stone front: a departures board, OSAKA in the cream band east of the doors, a '
+     'glass canopy over two pairs of dark glass doors (the two middle cells), and four bays of dark glass '
+     'under gold lamp strips: a bakery, the ticket office with two clerks in silhouette, a cafe with two '
+     'people at a table, a station-bento counter.'),
     ('osaka-wheel-mall_0_0', wheel_mall, (5, 7), ST, dict(
         door=[[2, 6]], solid=rows(5, 4, 6),
         lit=[L(2.5, 2.1, G_RED, 2.3, 0.35), L(2.5, 2.1, 0xfff0c0, 0.6, 0.6), L(2.5, 4.1, G_PAPER, 2.0, 0.35, ry=0.4),
              L(2.5, 5.15, G_COOL, 0.9, 0.5), L(1.1, 5.1, G_WARM, 1.0, 0.4), L(3.9, 5.1, G_WARM, 1.0, 0.4),
              L(1.1, 6.45, G_WARM, 1.0, 0.6), L(3.9, 6.45, G_WARM, 1.0, 0.6), L(2.5, 6.5, G_COOL, 0.6, 0.4)]),
-     'The station district\'s second landmark: a red-tiled shopping block with a red observation wheel '
-     'rising out of its roof (see-through between the spokes; sixteen cream and yellow gondolas, bulbs '
-     'round the rim). WHEEL PLAZA on a white band, a glass atrium with escalators, lit display windows, '
-     'mannequins in the shop windows either side of the glass door. An invented name; round and red, where '
-     'the existing dotonbori-wheel is a yellow oval on the discount store.'),
+     'The station district\'s second landmark: a red brick shopping block with a red observation wheel '
+     'standing in its flat roof on two white legs (see-through between the spokes; sixteen cream and gold '
+     'gondolas, gold bulbs round the rim). WHEEL PLAZA on a cream band, a dark glass atrium with escalators, '
+     'display windows with posters, mannequins in the dark shop windows either side of the glass doors. An '
+     'invented name; round and red, where the existing dotonbori-wheel is a yellow oval on the discount store.'),
     ('osaka-crab-restaurant_0_0', crab_restaurant, (4, 5), DB, dict(
         door=[[1, 4]], solid=rows(4, 2, 4),
         lit=[L(2, 2.55, 0x8fc4ff, 1.6, 0.5, ry=0.6), L(2, 1.5, G_RED, 1.6, 0.35), L(2, 3.3, G_WARM, 1.7, 0.4, ry=0.5),

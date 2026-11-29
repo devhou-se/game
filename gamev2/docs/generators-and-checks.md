@@ -386,6 +386,14 @@ lamps only, never a tube, and the night colour comes from the glow spots in `PIE
 pixels. `neon()` and `dim()` are shared with the Nakasu gate and were not changed. They are held by
 `tools/tests/fukuoka-food-night-art.test.js`.
 
+Osaka's station front and wheel mall in `tools/generate_osaka_art.py` (#429, part of #296) are drawn in the
+look, in one marked section with its own `SF_` palette and `sf_` helpers. The station's roof is glass seen from
+above in three bands of the blue ramp, the bays and doors dark glass under `c6a663` lamp strips with what is
+behind the glass drawn over it (shelves, `191c2a` silhouettes), and the lettering PixelMplus12; the wheel is an
+open red lattice by an integer direction table (`sf_at`), standing in a new flat roof, and is edged in ink round
+its rim only (`outline_hull`), so it stays see-through. The night light is the glow spots in `PIECES`, which did
+not change. Neither sprite is placed in a room. They are held by `tools/tests/osaka-station-art.test.js`.
+
 Sendai's 17 Samurai quarter pieces in the same tool (the gate, the board fence family, the two houses and the
 store, the well, the propped pine, the kabuto stand, the andon lamp and the stepping stones; #333, part of #288)
 are drawn by it too, in black lacquer, gilt, verdigris copper, thatch and cut grey stone: their roofs are hipped
