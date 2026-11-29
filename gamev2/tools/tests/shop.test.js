@@ -67,13 +67,13 @@ module.exports = ({ test, assert, fs, path, GV2, ctx, game, shopWith, showdownWi
         assert.ok(/old boot.*throw it back/.test(msg(byId('old-boot'), '¥0')));
     });
 
-    test("a room's shopTitle renames its counter list: the Don Takote tills say DON TAKOTE, konbinis KONBINI (#136)", () => {
+    test("a room's shopTitle renames its counter list: the Dan Takote tills say DAN TAKOTE, konbinis KONBINI (#136)", () => {
         const rooms = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8')).rooms;
         const titleFor = game('Shop.titleFor');
         const stores = Object.keys(rooms).filter(k => k.startsWith('DonTakote'));
         assert.ok(stores.length >= 3);
         for (const k of stores) {
-            assert.strictEqual(titleFor('counter', rooms[k]), 'DON TAKOTE', k);
+            assert.strictEqual(titleFor('counter', rooms[k]), 'DAN TAKOTE', k);
             assert.strictEqual(titleFor('drinks', rooms[k]), 'DRINKS', 'shelves keep their own title');
             assert.strictEqual(titleFor('vending', rooms[k]), 'VENDING MACHINE');
         }

@@ -212,7 +212,7 @@ LANDMARKS = [
     ('osaka-tsutenkaku_', 'Tsutenkaku Tower', (5, 14)),   # the plaza in front of it (the house-look tower, #397)
     ('dotonbori-arch_', 'the Dotonbori arch', (0, 6)),  # through the arch, on the west pavement clear of the road and its signal (#106)
     ('dotonbori-wheel_', 'the Dotonbori ferris wheel', (6, 12)),   # the canal bank below it
-    ('discount-store_', 'the Don Takote discount store', (3, 8)),  # beside its doors (in front is where shoppers step out, #91)
+    ('discount-store_', 'the Dan Takote discount store', (3, 8)),  # beside its doors (in front is where shoppers step out, #91)
     # Osaka's own fronts (issue #397)
     ('osaka-boat-pier_', 'the Dotonbori boat pier', (3, 1), {'rooms': ('Osaka',)}),   # the boardwalk beside its gangway gate
     ('osaka-shinsekai-arch_', 'the Shinsekai gate', (-2, 4), {'rooms': ('Osaka',)}),  # Shinsekai's paving, west of the gate's post

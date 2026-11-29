@@ -255,12 +255,12 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
     test('every separator on the HUD bar is a pipe (#207)', () => {
         const config = realConfig(), T = game('Trips'), trips = T.of(config), fmt = game('formatGameDate'), hudName = game('hudName');
         assert.strictEqual(hudName('7-Eleven · Park 1'), '7-Eleven | Park 1');
-        assert.strictEqual(hudName('Don Takote · Osaka'), 'Don Takote | Osaka');
+        assert.strictEqual(hudName('Dan Takote · Osaka'), 'Dan Takote | Osaka');
         assert.strictEqual(hudName('Sapporo Station'), 'Sapporo Station');
         assert.strictEqual(hudName('a · b · c'), 'a | b | c');
         // every room's name as the bar writes it, and every form of the countdown
         const dotted = Object.values(config.rooms).filter((r) => r.name && r.name.includes('·'));
-        assert.ok(dotted.length >= 10, 'the konbinis and Don Takotes keep their dotted names in config');
+        assert.ok(dotted.length >= 10, 'the konbinis and Dan Takotes keep their dotted names in config');
         for (const [key, def] of Object.entries(config.rooms)) assert.ok(!hudName(def.name || key).includes('·'), key);
         for (const fits of [undefined, (l) => !/days|tomorrow/.test(l), (l) => !/in \d/.test(l) && !/tomorrow/.test(l)]) {
             for (const iso of ['2027-01-19', '2027-02-04', '2027-02-10', '2027-02-17']) {
@@ -276,7 +276,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         // the short form (hudBrief): the first part, but a house keeps its town - "House" alone says nothing (#208)
         const hudBrief = game('hudBrief');
         assert.strictEqual(hudBrief('7-Eleven | Park 1'), '7-Eleven');
-        assert.strictEqual(hudBrief('Don Takote | Osaka'), 'Don Takote');
+        assert.strictEqual(hudBrief('Dan Takote | Osaka'), 'Dan Takote');
         assert.strictEqual(hudBrief('Sapporo Station'), 'Sapporo Station');
         assert.strictEqual(hudBrief('House | Sapporo 3'), 'Sapporo house');
         assert.strictEqual(hudBrief('House | Asahikawa 2'), 'Asahikawa house');

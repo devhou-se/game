@@ -149,7 +149,7 @@ module.exports = ({ test, assert, game, realConfig, shopWith }) => {
         const stores = Array.from(St.stores(config));
         const expected = Object.keys(config.rooms).filter(k => config.rooms[k].interior && config.rooms[k].shopEnabled !== false);
         assert.deepStrictEqual(stores.map(s => s.id), expected);
-        assert.ok(stores.length >= 14, 'the konbini and Don Takote stores');
+        assert.ok(stores.length >= 14, 'the konbini and Dan Takote stores');
         assert.ok(stores.some(s => s.id === 'KonbiniSendai1') && stores.some(s => s.id === 'DonTakoteOsaka'));
         assert.ok(!stores.some(s => s.id === 'Izakaya'), 'the izakaya is no store');
         for (const s of stores) assert.ok(s.name && s.name !== s.id, `${s.id} has a display name`);
@@ -260,7 +260,7 @@ module.exports = ({ test, assert, game, realConfig, shopWith }) => {
         for (const st of game('Stamps.stores')(config)) if (st.id !== 'DonTakoteOsaka') s.shop.stamps[st.id] = 1;
         s.shop.money = 5000;
         at(s, 'DonTakoteOsaka');
-        buy(s, 'counter', 'green-tea');
+        buy(s, 'discount', 'green-tea');   // its checkout sells the chain's list (#430)
         assert.ok(Array.from(s.shop.notices).includes('★ achievement: Konbini Pilgrim'));
         assert.ok(s.shop.scene.achievementManager.stampProgress()[0].complete);
     });

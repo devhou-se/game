@@ -157,7 +157,7 @@ python3 tools/test_blog_to_npc.py                                   # unit check
   Step 1 of the city redesign (issue #219) moved the four the audit found
   in the wrong place for want of labels, each checked against its post: Bailey's Senso-ji day (560, 1 Nov
   2025) from the palace pond to `Market · Senso-ji temple`, Julia's four Don Quijotes (545, 1 Nov) from the
-  palace's vending machines to `Market · the Don Takote discount store`, Dylan's izakaya and karaoke night
+  palace's vending machines to `Market · the Dan Takote discount store`, Dylan's izakaya and karaoke night
   (549, 1 Nov) from a 7-Eleven to `Market · the izakaya`, and Damian's Hakata-to-Okayama shinkansen (745,
   12 Nov) from Tokyo's Park to `FukuokaStation · the platform`. Karuizawa (issue #263), once it was built,
   took the two posts about it off Tokyo Station's platform: Damian's day at the falls (544, 1 Nov) to

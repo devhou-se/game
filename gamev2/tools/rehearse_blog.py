@@ -98,7 +98,7 @@ POSTS = [
     # area by its name - the longest one, "Station front" alone is Kanazawa's
     P(9019, 'Dylan', '2027-02-21T02:00:00Z', 'Sapporo · Sapporo Station front (area)', 'Rehearsal: nothing planned',
       ['Rehearsal: nothing planned, so I hung around Sapporo Station front.', 'People-watching in the snow.'], named=True),
-    P(9006, 'Bailey', '2027-02-21T13:00:00Z', 'Sapporo · the Don Takote discount store', 'Rehearsal: laaate night',
+    P(9006, 'Bailey', '2027-02-21T13:00:00Z', 'Sapporo · the Dan Takote discount store', 'Rehearsal: laaate night',
       ['Rehearsal: we have beeen to the discount store.', 'I own a penguin hat now.'], drunk=True),
     # the three new members
     P(9007, 'Khoi', '2027-02-22T01:00:00Z', 'Sapporo · the Sapporo Clock Tower', 'Rehearsal: Khoi at the tower',

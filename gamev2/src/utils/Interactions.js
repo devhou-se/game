@@ -175,10 +175,12 @@ const Interactions = {
         { kind: 'magazines', group: 'flavour', pattern: /^konbini-magazines/, footprint: true, say: 'this week\'s manga, thick as a brick and taped shut' },
         { kind: 'ice-cream', group: 'flavour', pattern: /^konbini-freezer/, footprint: true, say: 'ice cream, whatever the season. the lid is cold enough to stick to' },
         { kind: 'sundries', group: 'flavour', pattern: /^konbini-gondola-daily/, footprint: true, say: 'umbrellas, socks, phone chargers. everything you forgot to pack' },
-        // Sapporo's Don Takote (issue #373): the gondolas, the bargain wagons and the pallets of stock sell nothing
+        // the Dan Takote stores (issues #373, #430): the gondolas and racks, the bargain wagons, the pallets of stock
+        // and the patrol lamps sell nothing
         { kind: 'stacked-goods', group: 'flavour', pattern: /^don-takote-goods/, footprint: true, say: 'stacked to the ceiling: socks, rice cookers, a horse mask. somewhere in here is what you came for' },
         { kind: 'bargain-wagon', group: 'flavour', pattern: /^don-takote-wagon/, footprint: true, say: 'the bargain wagon. everything in it is 99 yen and none of it is what you came in for' },
         { kind: 'pallet', group: 'flavour', pattern: /^don-takote-pallet/, footprint: true, say: 'cases of tea on a pallet, still in their wrap. cheaper by the twenty-four' },
+        { kind: 'patrol-lamp', group: 'flavour', pattern: /^don-takote-beacon/, footprint: true, say: 'a red lamp going round over a sign that says SALE. the store jingle starts again. it never stopped' },
         // the Devhouses (issue #69). Not the tables or the chairs: you walk round them all day
         { kind: 'locked-door', group: 'flavour', pattern: /^devhouse-door/, footprint: true, say: 'locked. whoever lives behind it is not one of us' },
         { kind: 'bath', group: 'flavour', pattern: /^devhouse-bath/, footprint: true, say: 'the bath is full and hot. somebody has called it for after dinner' },

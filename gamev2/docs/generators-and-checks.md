@@ -18,7 +18,7 @@ change (issues #186, #193). Last it runs `make_worldmap.py --pil` and fails if `
 generated room, a map or a generator. The room and map checks take a few seconds and need no Pillow; the
 art tools are listed as `skip` without it, so use `/Library/Developer/CommandLineTools/usr/bin/python3
 tools/check_generators.py` to cover them (ten seconds). None needs a system font: `generate_ads` (#279) and
-`extract_city`'s Don Takote sign (#346) set their text in the game's own PixelMplus12, so they are checked wherever
+`extract_city`'s Dan Takote sign (#346) set their text in the game's own PixelMplus12, so they are checked wherever
 Pillow is.
 
 The `extract_*.py` tools cut their sprites from the source sheets in `../art-source/GuttyKreum` (the
@@ -227,7 +227,8 @@ What a new interior has to decide beyond that:
   (`Interactions.js`, `Energy.isStore`). `room()` sets `interior` and nothing else.
 - `lanternLight` / `shopMenu` if it wants them, and a rule in `Shop.VENUES` / `Interactions.js` for anything a
   bump should open. `daylight` for a room that is all window (Fukuoka Tower's deck): it is graded by the hour
-  as the street is (`DayNight.gradeFor`).
+  as the street is (`DayNight.gradeFor`). `neonLight` for a room lit by its own signs (the Dan Takote stores):
+  the same light at every hour, its glow spots always on.
 - **Who draws the mat**: a `front_wall` threshold, or `doorway(mat=<Floor key>)` (or `mat=key_of`, as
   `floor` takes, where the cells differ). `doorway` draws nothing otherwise, and an exit cell left on the
   void is invisible.
@@ -327,9 +328,10 @@ clear; a steel housing, its lip `dae2e4` lightest, the bottom and right darkest,
 shadow on the face; a lit face in scanlines or a painted one shaded, the text on it, the sub on a band along
 the bottom.
 
-The sales floor of Sapporo's Don Takote (`generate_discount_art.py`, issue #373) is drawn with these helpers
-only: a floor tile, three gondola cells, a pallet, a bargain wagon, a checkout and baskets, each object 8 to
-16 colours with none over half of it and an ink outline. `tools/tests/don-takote.test.js` holds them to the
+The sales floor of every Dan Takote (`generate_discount_art.py`, issues #373 and #430) is drawn with these
+helpers only: a floor tile, six gondola cells and a rack two cells tall, a pallet, a bargain wagon, a checkout,
+baskets, a patrol lamp and two hanging banners, each object 8 to 16 colours with none over half of it and an
+ink outline; two wall posters (8 to 24 colours) and a floor sticker (3 to 8, flat: no outline). `tools/tests/don-takote.test.js` holds them to the
 sheets' colours and the recipe.
 
 Ground and recoloured pack tiles (`make_snow_tiles.py`, #357): an exact swap of pack colours to sheet
@@ -493,7 +495,7 @@ pixel-doubled. Size (64x128) and anchor (0.5, 0.25) are fixed by the
 maps that already place it - change the art, not the footprint. Needs Pillow. In a 7-Eleven it stands
 against the back wall, its upper cell over the wall's lower row (issue #221).
 
-`tools/generate_office_art.py [--sheet out.png]` draws the office kit of the shop floors and Don Takote in the
+`tools/generate_office_art.py [--sheet out.png]` draws the office kit of the shop floors in the
 house look at the old keys, sizes and anchors, and writes the PNGs only: `office-register` (the till),
 `office-plant-b` (a snake plant), `office-poster-menu` (the wall calendar that opens Time Travel) and
 `office-poster-photo` (the framed picture) (issue #301), and `office-plant-a` (a rubber plant), the three
@@ -503,7 +505,9 @@ shelves (`office-shelf-drinks`, `-snacks`, `-glass`), `office-freezer`, `office-
 (`office-floor-autotile`, `office-warm-autotile`) (issue #415). The wall and floors are tiles: opaque, no
 ink. Not drawn there: `office-fridge` (`generate_cooler_art.py`), `office-void-autotile` (the pagodas' and
 the temple's walls are painted to meet its `0c0c11`), and `office-clock` / `office-poster-chart`, placed by
-nothing: redraw one before placing it again. `office-art.test.js` holds all of it and fails on any other
+nothing: redraw one before placing it again. Since the Dan Takote stores got their own floor (issue #430),
+`office-plant-b`, `office-freezer`, `office-cabinet`, both piles of cartons and `office-floor-autotile` are
+drawn and placed by no room, with `office-counter` and `office-watercooler`. `office-art.test.js` holds all of it and fails on any other
 `office-*` PNG.
 
 `tools/generate_konbini_art.py [--preview out.png]` draws the rest of a konbini's interior, the 27

@@ -37,7 +37,7 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, realConfig, worldWi
         }
     });
 
-    test('every shelf, cooler and till in a konbini or Don Takote can be bumped from a free cell the door leads to', () => {
+    test('every shelf, cooler and till in a konbini or Dan Takote can be bumped from a free cell the door leads to', () => {
         // #152: a fixture is used from the cell below it (the till, against the front wall, from any side)
         if (game('typeof Interactions') === 'undefined') load('utils/Interactions.js');   // once: other tests load it too
         const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
@@ -85,7 +85,9 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, realConfig, worldWi
                 }
             }
         }
-        assert.ok(stores >= 13 && fixtures > 150, `expected every store and its fixtures, saw ${stores} / ${fixtures}`);
+        // (> 150 until #430: Market's and Osaka's Dan Takote had 132 konbini shelves and counters; every store's
+        // goods are flavour now and only its checkout is a shop fixture)
+        assert.ok(stores >= 13 && fixtures > 100, `expected every store and its fixtures, saw ${stores} / ${fixtures}`);
         assert.deepStrictEqual(bad, []);
     });
 

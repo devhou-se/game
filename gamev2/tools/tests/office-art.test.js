@@ -1,4 +1,4 @@
-// Issues #301 and #415: the office kit of the shop floors and Don Takote (tools/generate_office_art.py) is on
+// Issues #301 and #415: the office kit of the shop floors (tools/generate_office_art.py) is on
 // the game's 2x2 grid in the house look, at the keys, sizes and anchors it had.
 module.exports = ({ test, assert, fs, path, GV2 }) => {
     const png = require(path.join(GV2, 'tools', 'png'));
@@ -18,8 +18,9 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
     // not the tool's: two no room places (#301), the cooler (generate_cooler_art.py), and the dark round every interior,
     // which the pagodas' and the temple's wall pieces are drawn to meet (0c0c11: pagodas.test.js, temple.test.js)
     const LEFT = ['office-clock_0_0', 'office-poster-chart_0_0', 'office-fridge_0_0', 'office-void-autotile_center'];
-    // drawn, and placed by no room today
-    const SPARE = ['office-counter_0_0', 'office-watercooler_0_0'];
+    // drawn, and placed by no room today (the last six were the Dan Takote stores' until their own floor, #430)
+    const SPARE = ['office-counter_0_0', 'office-watercooler_0_0', 'office-plant-b_0_0', 'office-freezer_0_0', 'office-cabinet_0_0',
+        'office-boxes-small_0_0', 'office-boxes-large_0_0', 'office-floor-autotile_center'];
     const sprite = (key) => png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', key + '.png')));
     const hex = (d, i) => [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
     // the first block that is not one colour, or null: shrunk by 2 and enlarged again, the picture is the same
@@ -99,7 +100,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
             'check_generators.py runs the art tool, before the world map');
     });
 
-    test('every office-* sprite a room places is on the 2x2 grid; the two left as they were are placed by none (#301)', () => {
+    test('every office-* sprite a room places is on the 2x2 grid; the spares are placed by none (#301, #430)', () => {
         const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
         const placed = new Set();
         for (const room of Object.values(cfg.rooms)) {

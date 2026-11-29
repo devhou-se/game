@@ -9,7 +9,7 @@ A "see X" in the text names a section; if it is not in this file, the index in [
 Street buildings beyond the ported houses / konbini / shrines. Each is ONE sprite on `Collidables` wrapped in
 a prefab (`building()` in `tools/make_prefabs.py`): solid from the ground up, with only the top two rows (the
 roof line) walk-behind, as behind a house roof - so the player is never lost behind a tower. A building is
-stamped with its door sealed; the discount store's opens into its Don Takote shop floor (issue #91,
+stamped with its door sealed; the discount store's opens into its Dan Takote shop floor (issue #91,
 see Shop, Food and Drink) and every high-rise's and apartment block's into a lobby (issue #216, see Tower
 lobbies in `landmarks-and-towns.md`). Of the ported houses, one opens: the red house at Market `(6,33)` is the Izakaya
 (issue #68, door `(7,37)`, a `lantern-red` either side; `tools/generate_izakaya.py`). Houses (the
@@ -30,7 +30,7 @@ apartment blocks get a lobby from the same tool (`--lobbies`; twenty-four in the
 | `family-mart` (the second konbini chain: the `seven-eleven` building under its own fascia, `tools/generate_family_mart_art.py`; door the bottom row's middle cell) and `sign-family-mart` (its 1x2 pole sign, solid at its foot) | 3x4 / 1x2 | Osaka (11,29) / (14,30), at the top of Shinsekai (issue #374) - its interior is `KonbiniOsaka1` |
 | `coco-ichibanya` (CoCo Ichibanya, the curry house; solid to its roof like the `seven-eleven` prefab, only the door `(1, 3)` open, because `building(3, 4)` would walk behind two roof rows and open Osaka's station-row fence; art `tools/generate_coco_art.py`) | 3x4 | Osaka (30,6) east of the Dotonbori arch - opens into `CocoOsaka1` (issue #376) |
 | `machiya-black` / `-red` / `-blue` (Kyoto townhouse) | 5x5 | Sendai, Kanazawa, Toyama's old street, Fukuoka (Asahikawa's ramen alley has fronts of its own since #219) |
-| `devhouse-tokyo` (the trips' house in Minato, six storeys; `door=3`) / `devhouse-osaka` (the one on Dotonbori, four; `door=1`) | 5x8 / 3x7 | Park (10,9) under Tokyo Tower / Osaka (9,10) beside Don Takote - each opens onto its floors (issue #69, see "The Devhouses of Tokyo and Osaka"; art `tools/generate_devhouse_art.py`) |
+| `devhouse-tokyo` (the trips' house in Minato, six storeys; `door=3`) / `devhouse-osaka` (the one on Dotonbori, four; `door=1`) | 5x8 / 3x7 | Park (10,9) under Tokyo Tower / Osaka (9,10) beside Dan Takote - each opens onto its floors (issue #69, see "The Devhouses of Tokyo and Osaka"; art `tools/generate_devhouse_art.py`) |
 
 - **Art** is assembled by `tools/extract_city.py` from the GuttyKreum RPG Maker tile kits in `../art-source/GuttyKreum`
   (Osaka `GK_Osaka_C_2`, Dotonbori `GK_DB_B`, Japanese City `GK_JC_C_2`) - a kit holds a roof cap, one window
@@ -41,7 +41,7 @@ apartment blocks get a lobby from the same tool (`--lobbies`; twenty-four in the
   Do not mix in the LimeZu `Modern_Exteriors` pack (different, more saturated style; it left the tree with the
   Godot project and is in git history, see `art-source/README.md`).
 - **The discount store** carries no real branding, like the ad pool: its sign is drawn by `extract_city.py`
-  in the house look (`tools/house_look.py`), built like the ad pool's boards - ドン・タコーテ ("Don Takote") in
+  in the house look (`tools/house_look.py`), built like the ad pool's boards - ダン・タコーテ ("Dan Takote") in
   the game's own `fonts/PixelMplus12-Grid.ttf`, a shaded gold board in a steel housing, marquee bulbs, a blue
   band, a red octopus (#346). It needs no system font, so `check_generators.py` checks it wherever Pillow is.
 - **Placing one**: generated rooms `b.stamp('highrise-glass', x, y)` in their generator (Fukuoka does). Ported
@@ -51,7 +51,7 @@ apartment blocks get a lobby from the same tool (`--lobbies`; twenty-four in the
   cells off from the room's transporters (flood-fill). To change a building prefab's collision, `--remove` it
   from the ported rooms first, re-run `make_prefabs.py`, then `--add` it back. Then
   `config_to_tiled.py`, `play.js lint` (it reads the Tiled map), `make_worldmap.py`.
-- Blog NPCs can be sent to `the Don Takote discount store` (`LANDMARKS` in `tools/blog_to_npc.py`).
+- Blog NPCs can be sent to `the Dan Takote discount store` (`LANDMARKS` in `tools/blog_to_npc.py`).
 
 ### Street accessories: traffic lights, zebra crossings, kerbside props, no bins (issue #19)
 
@@ -150,7 +150,10 @@ graded at night.
   fox board, the karaoke front, the ramen gate); that one lights nothing until it is. Indoors the table also holds the temple hall's
   lights, `devhouse-lantern_0_0`, the stone lantern in the Osaka Devhouse's roof garden (the one Devhouse floor
   that is `lanternLight`, issue #69), and the pendant lamps and the town's lights in the panes of Fukuoka
-  Tower's deck (`deck-in-downlight`, `deck-in-window-1..6`; the room is `daylight`, graded as the street is, issue #242). A unit
+  Tower's deck (`deck-in-downlight`, `deck-in-window-1..6`; the room is `daylight`, graded as the street is, issue #242). The Dan
+  Takote stores are `neonLight` (issue #430): `DayNight.gradeFor` gives them `DayNight.NEON` at every hour, a light
+  dimming grade with the lights on, so the `glow` lists `generate_discount_art.py` writes to `spriteMetadata` for the
+  store's sign, posters, patrol lamps, wagons and till pulse and flicker day and night (no pulse under 500 ms). A unit
   test (`tools/tests/glows-trams.test.js`) holds every glowing sprite, in the table or in `spriteMetadata`, to
   having art, spots on it and radii the cull allows; registering or placing one needs no change to it.
 - **Cost**: each spot is one Image of a single shared 96px halo texture (`glow-halo`, made the first time a room

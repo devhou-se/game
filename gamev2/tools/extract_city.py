@@ -31,7 +31,7 @@ and the pixels are the same size as the houses, konbini and floors next door.
 The discount store's sign is drawn here in the house look (tools/house_look.py),
 built like the ad pool's boards in tools/generate_ads.py, its text in the game's
 own fonts/PixelMplus12-Grid.ttf (issue #346), and like that pool it carries no
-real branding: ドン・タコーテ ("Don Takote", an octopus instead of a penguin).
+real branding: ダン・タコーテ ("Dan Takote", an octopus instead of a penguin).
 
 Registers every key in config.json spriteMetadata + tileNames (the game only
 loads a tile that has a spriteMetadata entry). Needs Pillow.
@@ -140,7 +140,7 @@ def apartment(floors):
 
 
 # ---- discount store (GK_DB_B department-store facade + generated sign) ---------
-SIGN = dict(text='ドン・タコーテ', sub='なんでも激安  24h')
+SIGN = dict(text='ダン・タコーテ', sub='なんでも激安  24h')
 # the octopus mascot, one character a pixel (house_look.pixmap): H lit, h base, R and r
 # the shadow side, W the eyes' whites, k the pupils and mouth, p the cheeks
 OCTOPUS = ['.......HHHHHH.......',

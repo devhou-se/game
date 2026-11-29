@@ -1,21 +1,28 @@
 #!/usr/bin/env python3
-"""generate_discount_stores.py — the Don Takote interiors (issue #91).
+"""generate_discount_stores.py — the Dan Takote interiors (issue #91).
 
 Every `discount-store` facade in a host town gets its own shop floor, wired to
 its door both ways, on the generate_konbinis.py pattern - only bigger and
-louder, the way the real thing is: the facade's sign across a yellow back wall,
-a run of drink coolers, three ranks of shelves packed either side of a centre
-aisle, stock piled in cartons, POP cards, one till by the door.
+louder, the way the real thing is (issue #430: overwhelming on purpose): the
+facade's sign across a yellow back wall papered with posters, goods two rows
+deep along aisles one cell wide, a spine down the middle that splits the shop
+into two wings, racks to the ceiling, pallets and bargain wagons, sale banners
+hung over the aisles, stickers on the floor, red patrol lamps, one checkout by
+the door. All of it is drawn by tools/generate_discount_art.py. No rubbish bins
+(issue #19; `play.js lint` would fail).
 
-It is a shop through the existing rules, with no code of its own: the room is
-`interior: true`, so src/utils/Interactions.js treats it as a konbini - the
-counter sells everything, drink shelves and coolers the drinks, snack
-shelves the food. No rubbish bins (issue #19; `play.js lint` would fail).
+It is a store through the existing rules: the room is `interior: true` with a
+`shopMenu` of `discount`, so src/utils/Interactions.js opens the checkout on
+Shop.VENUES.discount's short list (titled DAN TAKOTE, one list for the chain)
+and the goods are flavour; a purchase stamps the card. The room is `neonLight`:
+the glow spots of its sign, posters, lamps and wagons (spriteMetadata `glow`)
+pulse and flicker at every hour (src/DayNight.js).
 
-The floor plan is FIXED (so the town generators can wire their door without
-running this first); what is seeded per store - by host room and door cell, so
-a rebuild reproduces it - is the stock: which wing the coolers are on, what
-each shelf rank carries, which side the till is, the floor.
+The box and the plan are FIXED (so the town generators can wire their door
+without running this first): every store is laid from PLAN and OVER. What is
+seeded per store - by host room and door cell, so a rebuild reproduces it - is
+whether the plan is mirrored and how its six shelf kinds are turned, so the
+three shops are not the same picture.
 
 Hosts and their generators:
   Osaka, Sapporo   generator-owned. generate_osaka.py / generate_sapporo.py
@@ -26,13 +33,6 @@ Hosts and their generators:
                    surgically (lifts the one collider, adds the transporter)
                    and touches nothing else. It does the same, idempotently,
                    for the generated hosts.
-Sapporo's store (issue #373; OWN_HOSTS) has a floor of its own on the same
-plan: no konbini furniture, but gondolas packed to the top, pallets, four
-bargain wagons and one checkout, all drawn by generate_discount_art.py. The
-room's `shopMenu` is `discount`, so its checkout sells Shop.VENUES.discount's
-short list (titled DON TAKOTE) and its goods are flavour; it is still a store,
-so a purchase stamps the card. Market and Osaka keep the konbini floor.
-
 A facade that is no longer on its host's map loses its room, the room's
 tiled/*.tmj and its old door on the next run (roomgen.drop_stale, issue #243).
 
@@ -64,17 +64,54 @@ MAT_Y = Y0 + BH - 2
 MAT = (MID - 1, MID, MID + 1)                # the door mat: three cells wide
 ARRIVE = (MID, BOTTOM)                       # where you come in: just inside the mat
 
-SHELVES = ['office-shelf-snacks_0_0', 'office-shelf-drinks_0_0', 'office-shelf-glass_0_0']
-PLANTS = ['office-plant-a_0_0', 'office-plant-b_0_0']
 POPS = ['don-takote-pop-yen_0_0', 'don-takote-pop-sale_0_0']
-KEYS = SHELVES + PLANTS + POPS + [
-    'don-takote-sign_0_0', 'don-takote-wall_0_0', 'don-takote-wall-top_0_0', 'office-freezer_0_0',
-    'office-cabinet_0_0', 'office-counter2_0_0', 'office-register_0_0', 'office-boxes-large_0_0',
-    'office-boxes-small_0_0', 'office-floor-autotile_center', 'office-warm-autotile_center',
-    'office-void-autotile_center',
-    # Sapporo's own sales floor (issue #373; tools/generate_discount_art.py)
-    'don-takote-floor_0_0', 'don-takote-goods-snacks_0_0', 'don-takote-goods-home_0_0', 'don-takote-goods-toys_0_0',
-    'don-takote-pallet_0_0', 'don-takote-wagon_0_0', 'don-takote-till_0_0', 'don-takote-baskets_0_0',
+FLOOR = 'don-takote-floor_0_0'
+NAME, TITLE = 'Dan Takote', 'DAN TAKOTE'
+
+KINDS = 'shtbdp'      # gondolas: snacks, home, toys, beauty, drinks, party
+SOLID = {'s': 'don-takote-goods-snacks_0_0', 'h': 'don-takote-goods-home_0_0', 't': 'don-takote-goods-toys_0_0',
+         'b': 'don-takote-goods-beauty_0_0', 'd': 'don-takote-goods-drinks_0_0', 'p': 'don-takote-goods-party_0_0',
+         'G': 'don-takote-goods-tower_0_0', 'P': 'don-takote-pallet_0_0', 'W': 'don-takote-wagon_0_0',
+         'T': 'don-takote-till_0_0', 'L': 'don-takote-beacon_0_0', 'B': 'don-takote-baskets_0_0'}
+# the floor, fy 0 (against the back wall) to fy 9 (the row inside the door). A letter is a piece's first cell,
+# `>` the second cell of a two-cell one, `|` the foot of a tower, `.` free. Goods are two rows deep, the
+# aisles one cell wide, and column 9 is a spine from the wall to the front aisle: two wings, joined in front
+PLAN = [
+    'shbP>tdpsGhP>btdpsh',      # P> pallet   W> wagon   T> checkout
+    '.........|.........',      # G| tower    L beacon   B baskets
+    'sbW>t.ssP>phhd.W>bt',
+    'dsshh.dpsGtbbs.shhp',
+    '.........|.........',
+    'pb.ddsthP>bthhsd.td',
+    'ts.hW>sdtbssW>pb.dp',
+    '.....L.......L.....',
+    '.T>.W>.B...B.W>.P>.',
+    '.................P>',
+]
+# what hangs over the free cells and lies on them: A> Y> the two banners, * a sticker (Over Floor). A banner is
+# laid on Tops on the two cells behind its aisle cells, which must be goods: drawn in their lower half, it hangs
+# over the aisle and hides no one
+OVER = [
+    '...................',
+    '.A>...Y>..A>...Y>..',
+    '.....*........*....',
+    '...................',
+    'Y>.*..A>...Y>.*..A>',
+    '..*.............*..',
+    '...................',
+    'A>.*..Y>.A>.*.Y>...',
+    '...*.....*.....*...',
+    '....*....*....*....',
+]
+OVER_KEYS = {'A': ('Tops', 'don-takote-banner-sale_0_0'), 'Y': ('Tops', 'don-takote-banner-yasui_0_0'),
+             '*': ('Over Floor', 'don-takote-sticker_0_0')}
+# the back wall either side of the sign (fx 7-11): (fx, row under Y0, name). Posters are 2x2, cards 1x1
+WALL = [(0, 0, 'poster-geki'), (2, 1, 'pop-yen'), (3, 0, 'poster-tokka'), (5, 0, 'poster-geki'),
+        (12, 0, 'poster-tokka'), (14, 0, 'poster-geki'), (16, 1, 'pop-sale'), (17, 0, 'poster-tokka')]
+
+KEYS = sorted(set(SOLID.values())) + POPS + [k for _, k in OVER_KEYS.values()] + [
+    'don-takote-sign_0_0', 'don-takote-wall_0_0', 'don-takote-wall-top_0_0', 'don-takote-poster-geki_0_0',
+    'don-takote-poster-tokka_0_0', FLOOR, 'office-void-autotile_center',
 ]
 
 
@@ -98,127 +135,56 @@ def find_stores(cfg, hosts):
             stores.append({'host': host, 'door': door, 'front': (door[0], door[1] + 1),
                            'key': room_key(host, n, len(found)),
                            # the HUD shows this, never the room key; numbered only where a host has several
-                           'name': interiors.named(cfg, 'Don Takote', host, n if len(found) > 1 else None)})
+                           'name': interiors.named(cfg, NAME, host, n if len(found) > 1 else None)})
     return stores
 
 
-def furnish(b, rng):
-    def put_solid(key, x, y):
-        b.prop(key, x, y, *rg.sprite_cells(key))
-
-    flip = rng.random() < 0.5                    # mirror the whole shop left-right
-    mx = (lambda x, w=1: LEFT + RIGHT - x - (w - 1)) if flip else (lambda x, w=1: x)
-
-    # ---- the back wall: the sign in the middle, POP cards either side ----------
-    b.put('Other', MID - 2, Y0, 'don-takote-sign_0_0')
-    for i, x in enumerate((LEFT + 1, LEFT + 4, RIGHT - 4, RIGHT - 1)):
-        b.put('Other', x, Y0 + 1, POPS[(i + flip) % 2])
-
-    # ---- the back row, wall to wall: one wing is a run of drink coolers, the
-    #      other shelving, snacks under the sign, a stock cabinet in each corner.
-    #      (office-freezer, one cell; office-fridge is the two-cell upright cooler
-    #      from tools/generate_cooler_art.py and is left to the konbinis.)
-    for x in range(LEFT + 1, MID - 2):
-        put_solid('office-freezer_0_0', mx(x), TOP)
-    wing = rng.choice(SHELVES)
-    for x in range(MID + 3, RIGHT):
-        put_solid(wing if rng.random() > 0.3 else rng.choice(SHELVES), mx(x), TOP)
-    for x in range(MID - 2, MID + 3):
-        put_solid('office-shelf-snacks_0_0', x, TOP)
-    for x in (LEFT, RIGHT):
-        put_solid('office-cabinet_0_0', x, TOP)
-
-    # ---- three ranks of shelves, packed solid either side of the centre aisle;
-    #      the side columns and the rows between are the only walkways ------------
-    for y in (TOP + 2, TOP + 4, TOP + 6):
-        for x0, x1 in ((LEFT + 1, MID - 1), (MID + 1, RIGHT - 1)):
-            theme = rng.choice(SHELVES)
-            for x in range(x0, x1 + 1):
-                put_solid(theme if rng.random() > 0.2 else rng.choice(SHELVES), x, y)
-
-    # ---- the front row: the till on one side of the door, cartons of stock
-    #      stacked in both front corners (two rows deep - nothing else may close
-    #      the last walkway, or it leaves a pocket), a plant either side of the mat
-    # (office-counter2, as in the konbini: its art fills its two cells, where the
-    #  three-cell office-counter leaves an invisible third)
-    put_solid('office-counter2_0_0', mx(MID - 6, 2), BOTTOM)
-    b.put('Tops', mx(MID - 5), BOTTOM, 'office-register_0_0')
-    put_solid('office-boxes-small_0_0', mx(LEFT, 2), BOTTOM - 1)
-    put_solid('office-boxes-large_0_0', mx(RIGHT - 2, 3), BOTTOM - 1)
-    for x in (MID - 2, MID + 2):
-        put_solid(rng.choice(PLANTS), x, BOTTOM)
+def mirrored(rows):
+    """A plan seen in a mirror: each row reversed, a two-cell piece still led by its letter."""
+    return [re.sub(r'>(.)', r'\1>', row[::-1]) for row in rows]
 
 
-# ---- a floor of its own (issue #373): hosts whose store is laid from OWN_FLOOR instead of furnish() ----
-OWN_HOSTS = {'Sapporo'}
-FLOOR = 'don-takote-floor_0_0'
-# the floor, fy 0 (against the back wall) to fy 9 (the door's row), 19 columns: a letter is a sprite's
-# first cell, `>` the second cell of a two-cell one, `.` free
-OWN_FLOOR = [
-    'sshhhttP>sP>tthhhss',
-    '...................',
-    '.sshhttss.tthhsstt.',
-    '...................',
-    '.ttss.hhh.sss.hhtt.',
-    '...................',
-    '.T>.W>.W>.W>.W>.P>.',
-    '...................',
-    'P>P>...........P>P>',
-    '.......B...B.......',
-]
-OWN_KEYS = {'s': 'don-takote-goods-snacks_0_0', 'h': 'don-takote-goods-home_0_0', 't': 'don-takote-goods-toys_0_0',
-            'P': 'don-takote-pallet_0_0', 'W': 'don-takote-wagon_0_0', 'T': 'don-takote-till_0_0',
-            'B': 'don-takote-baskets_0_0'}
+def build_interior(store):
+    """One store: the fixed box, wall, sign, mat and arrival cell round PLAN, mirrored or not and its shelf
+    kinds turned, both by the store's seed (host and door), so the three are not the same picture."""
+    fw, fh = RIGHT - LEFT + 1, BOTTOM - TOP + 1
+    for grid in (PLAN, OVER):
+        assert len(grid) == fh and all(len(r) == fw for r in grid), 'a plan is 10 rows of 19'
+    for fy, row in enumerate(PLAN):
+        for fx, ch in enumerate(row):
+            assert ch != '>' or row[fx - 1] in 'PWT', f'PLAN {fx},{fy}: `>` follows a two-cell piece'
+            assert ch != '|' or PLAN[fy - 1][fx] == 'G', f'PLAN {fx},{fy}: `|` is under a tower'
+            assert OVER[fy][fx] == '.' or ch == '.', f'OVER {fx},{fy}: hangs over a piece, not an aisle'
+            assert OVER[fy][fx] not in 'AY>' or (fy and PLAN[fy - 1][fx] != '.'), f'OVER {fx},{fy}: a banner hangs from goods'
+    rng = random.Random(interiors.seed_of(f"don:{store['host']}:{store['door']}"))
+    flip = rng.random() < 0.5
+    turn = rng.randrange(len(KINDS))
+    plan, over = (mirrored(PLAN), mirrored(OVER)) if flip else (PLAN, OVER)
+    plan = [row.translate(str.maketrans(KINDS, KINDS[turn:] + KINDS[:turn])) for row in plan]
 
-
-def build_own(store):
-    """The discount store's own floor (issue #373): the same box, wall, sign, mat and arrival cell."""
-    assert len(OWN_FLOOR) == BOTTOM - TOP + 1 and all(len(r) == RIGHT - LEFT + 1 for r in OWN_FLOOR)
-    it = Interior(RIGHT - LEFT + 1, BOTTOM - TOP + 1, ox=LEFT, oy=TOP, w=ROOM_W, h=ROOM_H)
+    it = Interior(fw, fh, ox=LEFT, oy=TOP, w=ROOM_W, h=ROOM_H)
     it.floor(lambda fx, fy: FLOOR)
-    for fx in range(it.fw):
+    for fx in range(fw):
         it.prop('don-takote-wall-top_0_0', fx, -2)
         it.prop('don-takote-wall_0_0', fx, -1)
     it.b.put('Other', MID - 2, Y0, 'don-takote-sign_0_0')
-    for i, x in enumerate((LEFT + 1, LEFT + 4, RIGHT - 4, RIGHT - 1)):
-        it.b.put('Other', x, Y0 + 1, POPS[i % 2])
-    for fy, row in enumerate(OWN_FLOOR):
+    for fx, row, name in WALL:
+        w = 2 if name.startswith('poster') else 1
+        it.b.put('Other', LEFT + (fw - fx - w if flip else fx), Y0 + row, f'don-takote-{name}_0_0')
+    for fy, row in enumerate(plan):
         for fx, ch in enumerate(row):
-            if ch in OWN_KEYS:
-                it.prop(OWN_KEYS[ch], fx, fy, *rg.sprite_cells(OWN_KEYS[ch]))
+            if ch in SOLID:
+                it.prop(SOLID[ch], fx, fy, *rg.sprite_cells(SOLID[ch]))
+            if over[fy][fx] in OVER_KEYS:
+                layer, key = OVER_KEYS[over[fy][fx]]
+                it.put(layer, fx, fy - (layer == 'Tops'), key)
     inside = it.doorway(MAT[0] - LEFT, store['host'], store['front'], n=len(MAT), mat=FLOOR)
     for i, x in enumerate(MAT):
         it.b.paver(x, MAT_Y, i)
     assert inside[1] == ARRIVE, 'the town generators wire their door to ARRIVE'
-    return it.room(store['name'], shopTitle='DON TAKOTE', shopMenu='discount')
-
-
-def build_interior(store):
-    if store['host'] in OWN_HOSTS:
-        return build_own(store)
-    rng = random.Random(interiors.seed_of(f"don:{store['host']}:{store['door']}"))
-    # a dark void with the lit shop floor floating in it (as the konbini are)
-    it = Interior(RIGHT - LEFT + 1, BOTTOM - TOP + 1, ox=LEFT, oy=TOP, w=ROOM_W, h=ROOM_H)
-    floor = rng.choice(['office-warm-autotile', 'office-warm-autotile', 'office-floor-autotile'])
-    it.floor(lambda fx, fy: f'{floor}_center')
-
-    # only the back wall is drawn, two panels tall so the sign fits; the sides
-    # and front are framed by the void and closed by the room boundary
-    for fx in range(it.fw):
-        it.prop('don-takote-wall-top_0_0', fx, -2)
-        it.prop('don-takote-wall_0_0', fx, -1)
-
-    furnish(it.b, rng)
-
-    # the door mat: one row sticking out below the floor; the exits sit on it
-    inside = it.doorway(MAT[0] - LEFT, store['host'], store['front'], n=len(MAT), mat=f'{floor}_center')
-    for i, x in enumerate(MAT):
-        it.b.paver(x, MAT_Y, i)
-    assert inside[1] == ARRIVE, 'the town generators wire their door to ARRIVE'
-
-    # movement is confined to the lit floor plus the mat. `interior` and no shopEnabled: a shop
-    # (Interactions.js); the till's list is not titled KONBINI (Shop.titleFor, #136)
-    return it.room(store['name'], shopTitle='DON TAKOTE')
+    # `interior` and no shopEnabled: a store (Interactions.js); its checkout sells the discount list under
+    # its own title (Shop.VENUES.discount, Shop.titleFor), and its signs are lit at every hour (DayNight)
+    return it.room(store['name'], shopTitle=TITLE, shopMenu='discount', neonLight=True)
 
 
 def main(argv):

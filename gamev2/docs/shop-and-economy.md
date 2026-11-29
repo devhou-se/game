@@ -1,6 +1,6 @@
 # Shop, food and drink, fishing, the drinking game stake
 
-The wallet, konbini / vending machines / Don Takote, items and effects, the energy meter and the stamp card, selling fish, the save blob (`src/Shop.js` and friends).
+The wallet, konbini / vending machines / Dan Takote, items and effects, the energy meter and the stamp card, selling fish, the save blob (`src/Shop.js` and friends).
 
 A "see X" in the text names a section; if it is not in this file, the index in [`../CLAUDE.md`](../CLAUDE.md) says which file has it.
 
@@ -13,7 +13,7 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
 | Bump | Opens (`Shop.VENUES`) |
 |------|-----------------------|
 | any `vending-machine*` tile, any room (bump the machine's foot from the cell in front) | `vending` — items with `where: 'vending'` |
-| the till in a konbini: a 7-Eleven's or a Family Mart's `konbini-counter*` (any cell of the counter nook, the clerk drawn into it), Don Takote's `office-counter*` (Market's and Osaka's) | `counter` — every vending + counter item |
+| the till in a konbini: a 7-Eleven's or a Family Mart's `konbini-counter*` (any cell of the counter nook, the clerk drawn into it) | `counter` — every vending + counter item |
 | the 7-Eleven kiosk inside a station (`station-kiosk*`, any cell of the booth; see "The station interior") | `counter` — the same list |
 | the 7-Eleven kiosk in an airport hall (the same booth and rule) | `counter` — the same list; no stamp |
 | the pub's bar in an airport lounge (`airport-bar*`, issue #218) | `pub` — the izakaya's drinks and food, titled AIRPORT PUB; buys no fish, no stamp |
@@ -26,16 +26,16 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
 | the counter of CoCo Ichibanya in Osaka (`coco-in-counter*`, the full width of `CocoOsaka1`, `"shopMenu": "curry"`, reached only from its stools; `tools/generate_coco.py`, issue #376) | `curry` — COCO ICHIBANYA: Katsu Curry, Cheese Curry, Level 6 Curry (all eaten there); no stamp, buys no fish |
 | a ramen yatai on Fukuoka's river street (`yatai-ramen*`, any cell of it, bumped from the promenade or from its middle stool, issue #367; the yakitori and oden carts sell nothing) | `yatai` — YATAI: Tonkotsu Ramen (eaten there), Nama Beer, Edamame; no stamp, buys no fish |
 | the counter of MOS Burger in Osaka, or any of its five tables, bumped from the floor or from the chair you sit on (`mos-in-counter*` / `mos-in-table*`; `tools/generate_mos.py`, issue #377) | `mos` — MOS BURGER: MOS Burger, Teriyaki Burger, Rice Burger (eaten there), Green Tea, Canned Coffee; no stamp, buys no fish |
-| the checkout of Sapporo's Don Takote (`don-takote-till*`, `"shopMenu": "discount"`, issue #373) | `discount` — DON TAKOTE: Green Tea, Canned Coffee, Melon Pan, Dagashi (sold nowhere else), Fishing Rod; still a store, so a purchase stamps the card, and it buys fish. Its gondolas (`don-takote-goods-*`), bargain wagons (`don-takote-wagon`) and pallets (`don-takote-pallet`) say a line; the baskets do nothing |
+| the checkout of every Dan Takote (`don-takote-till*`, `"shopMenu": "discount"`, issues #373, #430) | `discount` — DAN TAKOTE: Green Tea, Canned Coffee, Melon Pan, Dagashi (sold nowhere else), Fishing Rod; still a store, so a purchase stamps the card, and it buys fish. Its gondolas and racks (`don-takote-goods-*`), bargain wagons (`don-takote-wagon`), pallets (`don-takote-pallet`) and patrol lamps (`don-takote-beacon`) say a line; the baskets, banners, stickers and posters do nothing |
 | three shopfronts of an underground arcade (`chika-shop-bakery*` / `-kissa*` / `-bar*`, any cell of the front, `tools/generate_chikagai.py`) | `bakery` — BAKERY: Melon Pan, Nikuman, Canned Coffee; `kissa` — KISSATEN: Canned Coffee, Green Tea, Melon Pan; `standbar` — STAND BAR: Highball, Nama Beer, Edamame, Karaage; no stamp, buys no fish |
-| a 7-Eleven's drinks coolers (`office-fridge`) and coffee machine (`konbini-coffee`); `office-shelf-drinks` / `-shelf-glass` / `office-freezer` in Market's and Osaka's Don Takote | `drinks` — the drinks only |
-| a 7-Eleven's open chillers (`konbini-chiller-a` / `-b`) and its snack, noodle and bread shelf blocks (`konbini-gondola-snacks` / `-noodles` / `-bread`); `office-shelf-snacks` in Market's and Osaka's Don Takote | `snacks` — the food only |
+| a 7-Eleven's drinks coolers (`office-fridge`) and coffee machine (`konbini-coffee`) | `drinks` — the drinks only |
+| a 7-Eleven's open chillers (`konbini-chiller-a` / `-b`) and its snack, noodle and bread shelf blocks (`konbini-gondola-snacks` / `-noodles` / `-bread`) | `snacks` — the food only |
 | the rest of a 7-Eleven, or of a Family Mart: the same kit (issues #221, #374) | the dispenser on the back wall (`konbini-water`) pours a cup of water; the wall clock (`konbini-wall-clock`, bumped from the floor under it) opens Time Travel; the cash machine, the copier, the magazine rack, the ice-cream chest and the sundries shelf block (`konbini-gondola-daily`) say a line; the baskets and the plain wall do nothing |
 | `izakaya-in-bar` (the bar, any cell of it, bumped from between the stools) in a room with `"shopMenu": "izakaya"` | `izakaya` — items with `where: 'izakaya'` |
 | the rest of the Izakaya (issue #286) | the wall clock (`izakaya-in-wall-clock`, bumped from the floor under it) opens Time Travel; the menu strips (`izakaya-in-wall-menu`) say a line; the back bar, the tables, the lanterns and the casks do nothing |
 
 - A "konbini" is any room with `interior: true` and `shopEnabled !== false` — the
-  7-Eleven interiors and the Don Takote discount stores (below). The
+  7-Eleven interiors and the Dan Takote discount stores (below). The
   Izakaya is `shopEnabled: false` + `shopMenu: "izakaya"` (set in
   `tools/generate_izakaya.py`): its shelves and tables stay furniture, only the bar
   sells, and the drinking game's `triggerCells` are checked first so they never
@@ -76,7 +76,7 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
   fails a room with `vending-walkable` otherwise, and `python3 tools/seal_vending.py [Room ...] [--dry-run]` repairs room data
   (it refuses to seal a cell holding a transporter or a dated NPC). The same goes for the fixtures
   INSIDE a store (issue #152): a shelf or cooler is bumped from the cell below it, so lint fails with
-  `shop-no-front` when any column of a konbini / Don Takote shelf or cooler has no walkable cell under
+  `shop-no-front` when any column of a konbini / Dan Takote shelf or cooler has no walkable cell under
   it that the door leads to (the till, against the front wall, needs any reachable side), and with
   `shop-sealed-floor` when a store has bare floor the door does not lead to (issue #182: a corner
   water dispenser once stood a row below the back wall and boxed in the cell above it; nothing in a
@@ -94,28 +94,30 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
   a nook in a back corner, and the bottom row is open but for the baskets and the magazines by the
   door - see "Konbini interiors" in `landmarks-and-towns.md`. Keep NPC spots and
   door arrivals off the cell in front of a machine's cabinet.
-- **Don Takote** (issue #91): every `discount-store` facade has a shop floor -
-  `DonTakoteMarket`, `DonTakoteOsaka`, `DonTakoteSapporo` (HUD: `Don Takote | Osaka`, name `Don Takote · Osaka`; the room's
-  `shopTitle: "DON TAKOTE"` titles the till's list instead of `KONBINI` - `Shop.titleFor`), built
+- **Dan Takote** (issue #91): every `discount-store` facade has a shop floor -
+  `DonTakoteMarket`, `DonTakoteOsaka`, `DonTakoteSapporo` (HUD: `Dan Takote | Osaka`, name `Dan Takote · Osaka`; the room's
+  `shopTitle: "DAN TAKOTE"` titles the till's list instead of `KONBINI` - `Shop.titleFor`), built
   by `tools/generate_discount_stores.py [Host ...]` on the konbini pattern. 27x19 room, one
-  fixed floor plan (so a town generator can wire its door without running it first): the
-  facade's own sign on a gold back wall, a wall-to-wall back row (drink coolers one side,
-  shelving the other), three ranks of shelves either side of a centre aisle, cartons of
-  stock in the front corners, one till by the three-cell door mat. What is seeded per store
-  (host + door cell) is the stock, the floor and which side the till is on. It adds no shop
-  code: `interior: true` makes it a konbini to `Interactions.js`, so the counter, shelves
-  and coolers sell through the rows above (the buy list is still titled KONBINI). The
-  signage (`don-takote-sign` / `-wall` / `-wall-top` / `-pop-yen` / `-pop-sale`) is drawn by
-  `tools/generate_discount_art.py` in the pack's colours (the house look); only the sign's lettering
-  is taken from the facade sprite, as a mask (Pillow, no font needed).
-  **Sapporo's own floor** (issue #373): a host in `OWN_HOSTS` (Sapporo only) is laid by `build_own()` from
-  the text grid `OWN_FLOOR` on the same plan (box, wall, sign, mat, `ARRIVE`, boundary and door unchanged):
-  a vinyl floor, gondolas packed to the top (`don-takote-goods-snacks` / `-home` / `-toys`), pallets of tea,
-  four bargain wagons (`don-takote-wagon`: not `-bin`, which the lint reads as a rubbish bin), one checkout
-  (`don-takote-till`) and baskets by the mat, all drawn by `generate_discount_art.py` with
-  `tools/house_look.py`. The room has `shopMenu: "discount"`, so the checkout opens that list (above) and no
-  konbini shelf is left to sell drinks or snacks. Market and Osaka keep the konbini floor; adding a host to
-  `OWN_HOSTS` moves it over.
+  fixed box (so a town generator can wire its door without running it first): the facade's own
+  sign on a gold back wall papered with posters, and one loud floor for every store (issue #430),
+  laid from the text grids `PLAN` and `OVER`: goods two rows deep along aisles one cell wide, a spine
+  down the middle splitting the shop into two wings, six kinds of gondola (`don-takote-goods-snacks` /
+  `-home` / `-toys` / `-beauty` / `-drinks` / `-party`), racks to the ceiling (`don-takote-goods-tower`,
+  1x2, solid on both cells), pallets of tea, bargain wagons (`don-takote-wagon`: not `-bin`, which the
+  lint reads as a rubbish bin), red patrol lamps (`don-takote-beacon`), one checkout (`don-takote-till`)
+  and baskets by the three-cell door mat; sale banners (`don-takote-banner-sale` / `-yasui`, on `Tops`,
+  laid on the two cells of goods behind an aisle and drawn in their lower half, strings to the ceiling, so
+  they hang over the aisle and no one can stand behind one) hang over the aisles, stickers (`don-takote-sticker`, `Over Floor`) lie on them, and posters
+  (`don-takote-poster-geki` / `-tokka`, 2x2) cover the back wall. About 87 of the 190 floor cells are
+  free. What is seeded per store (host + door cell) is whether the plan is mirrored and how the six shelf
+  kinds are turned, so no two stores are the same picture. Every piece is drawn by
+  `tools/generate_discount_art.py` in the house look (`tools/house_look.py`); only the sign's lettering
+  is taken from the facade sprite, as a mask (Pillow, no font needed). The room has
+  `shopMenu: "discount"`, so the checkout opens the chain's one list (above) and the goods are flavour;
+  it is `neonLight`, so the glow spots its sign, posters, lamps, wagons and till declare
+  (`spriteMetadata` `glow`, `src/utils/Glows.js`) pulse and flicker at every hour under a light dimming
+  grade (`DayNight.NEON`). The room keys (`DonTakote<Host>`: a stamp card is saved by them) and the sprite
+  keys (`don-takote-*`) keep the old spelling, with an o; the name a player reads is Dan Takote.
   **Doors**: `generate_osaka.py` and `generate_sapporo.py` stamp the facade with
   `seal=False` and add `don.door_transporter(host, door)` themselves, so regenerating the
   town keeps the shop open; Market is ported, so `generate_discount_stores.py` lifts the
@@ -430,7 +432,7 @@ draws the meter and pays the rewards; tests are `tools/tests/energy.test.js`.
 **The stamp card** (menu -> Stamp Card, `GameScene.showStampCard`; it is the achievements overlay's
 kind of panel and closes the same way). Buying anything stamps the place, once:
 
-- a store - any konbini or Don Takote, by room key (`Stamps.isStore`, the same test as
+- a store - any konbini or Dan Takote, by room key (`Stamps.isStore`, the same test as
   `Interactions`' konbini; the till and the shelves both count);
 - the vending machines of an area - `vending:<room>`, the district underfoot in the stitched city
   (so Market's machines are one stamp, Park's another);

@@ -196,7 +196,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         }
     });
 
-    test('extract_city: the Don Takote sign is drawn in the house look, its colours the sheets\' (#346)', () => {
+    test('extract_city: the Dan Takote sign is drawn in the house look, its colours the sheets\' (#346)', () => {
         // the sign is the store's top two cells; the facade under it is cut from the sheets as it is
         const { width: w, data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', 'discount-store_0_0.png')));
         const h = 128, at = (x, y) => (y * w + x) * 4, known = sheets(), colours = new Set();

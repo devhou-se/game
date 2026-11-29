@@ -1,30 +1,31 @@
 #!/usr/bin/env python3
-"""generate_office_art.py — the office kit of the shop floors and Don Takote, drawn on the
+"""generate_office_art.py — the office kit of the shop floors, drawn on the
 game's 2x2 grid in the house look (issues #301 and #415).
 
   office-register_0_0       the till on a counter (Tops, over an office-counter2 cell)
-  office-plant-b_0_0        a snake plant in a blue glazed pot (the Don Takote door)
+  office-plant-b_0_0        a snake plant in a blue glazed pot (unplaced since #430)
   office-poster-menu_0_0    the wall calendar: bumped, it opens Time Travel
   office-poster-photo_0_0   a framed night landscape
   office-plant-a_0_0        a rubber plant in a terracotta pot
   office-shelf-drinks_0_0   a display case of bottles and cans   } bumped, a shelf
   office-shelf-snacks_0_0   the case, packs of snacks            } opens its list
   office-shelf-glass_0_0    the case behind glass doors          } (src/utils/Interactions.js)
-  office-freezer_0_0        the frozen-food case
-  office-cabinet_0_0        a timber stock cupboard
+  office-freezer_0_0        the frozen-food case (unplaced since #430)
+  office-cabinet_0_0        a timber stock cupboard (unplaced since #430)
   office-counter2_0_0       the counter, two cells: a bare timber table, the till on either cell
   office-counter_0_0        the same table in a canvas a cell wider (placed by nothing)
-  office-boxes-small_0_0    cartons of stock, 2x2 cells
-  office-boxes-large_0_0    cartons of stock, 3x2 cells
+  office-boxes-small_0_0    cartons of stock, 2x2 cells (unplaced since #430)
+  office-boxes-large_0_0    cartons of stock, 3x2 cells (unplaced since #430)
   office-watercooler_0_0    a water cooler (placed by nothing)
   office-wall-white_0_0     the shop floors' back wall: a tile
-  office-floor-autotile_center   Osaka's Don Takote floor, cool vinyl: a tile
-  office-warm-autotile_center    the shop floors' and Market's Don Takote floor, warm vinyl: a tile
+  office-floor-autotile_center   cool vinyl: a tile (unplaced since #430)
+  office-warm-autotile_center    the shop floors' floor, warm vinyl: a tile
 
 They were slices of the old office pack: Material colours, no ink, four of them
 pasted a pixel off the grid; nothing drew them. The keys, sizes and anchors
 stay, so no map or config.json changes: tools/generate_houses.py (the shop
-floors) and tools/generate_discount_stores.py place them as before. Not drawn
+floors) places them as before; the Dan Takote stores have their own floor (#430)
+and place none but the void. Not drawn
 here: office-fridge (tools/generate_cooler_art.py); office-void-autotile, the
 dark round every interior, which other tools' walls are drawn to meet; and
 office-clock and office-poster-chart, which no room places.
@@ -175,7 +176,7 @@ def poster_photo():
     return im
 
 
-# ---- the rest of the kit (issue #415): the shop floors' and Don Takote's furniture, wall and floors ----
+# ---- the rest of the kit (issue #415): the shop floors' and Dan Takote's furniture, wall and floors ----
 SNOW = hl.RAMPS['snow']
 BEIGE = [hl.rgb(t) for t in 'ac9f96 c2ac9e d7d0ba e6d6cd'.split()]     # the warm floor: seam, the darker tile, the lighter, the lit edge
 
@@ -483,7 +484,7 @@ def wall_white():
 
 def vinyl(a, b, hi, lo):
     """A floor of vinyl tiles, four a cell, `a` and `b` by turns: lit top and left, a seam bottom and right
-    (as tools/generate_discount_art.py lays Sapporo's Don Takote). A tile: no ink."""
+    (as tools/generate_discount_art.py lays the Dan Takote floor). A tile: no ink."""
     def draw():
         im = hl.canvas(32, 32)
         for ty in range(2):

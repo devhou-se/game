@@ -201,7 +201,7 @@ function shortGameDate(iso, year = true) {
 
 /**
  * A display name as the HUD bar writes it: the bar's one separator is " | "
- * (issue #207), so a name's own " · " ("7-Eleven · Park 1", "Don Takote · Osaka")
+ * (issue #207), so a name's own " · " ("7-Eleven · Park 1", "Dan Takote · Osaka")
  * becomes one. Only the bar: the name in config, on the Map, the shop panel
  * and the departures board keeps its dot.
  */

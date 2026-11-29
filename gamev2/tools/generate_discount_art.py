@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""generate_discount_art.py — interior signage for the Don Takote discount
+"""generate_discount_art.py — interior signage for the Dan Takote discount
 store (issue #91): the pieces tools/generate_discount_stores.py dresses the
 shop floor with.
 
@@ -251,6 +251,16 @@ STOCK = {
     'toys':   ([(5, 'purple', 3), (4, 'pink', 2)],
                [(3, 'pink', 2), (3, 'purple', 3), (2, 'pink', 2), (4, 'purple', 3)],
                [(4, 'purple', 3), (5, 'pink', 2), (3, 'purple', 3)]),
+    # the shelf kinds every store has since issue #430
+    'beauty': ([(3, 'pink', 2), (2, 'green', 3), (4, 'pink', 2), (3, 'green', 3)],
+               [(2, 'green', 3), (3, 'pink', 2), (2, 'green', 3), (5, 'pink', 2)],
+               [(4, 'pink', 2), (3, 'green', 3), (3, 'pink', 2)]),
+    'drinks': ([(2, 'blue', 4), (2, 'orange', 2), (2, 'blue', 4), (3, 'orange', 2)],
+               [(3, 'orange', 2), (2, 'blue', 4), (2, 'blue', 4), (3, 'orange', 2)],
+               [(2, 'blue', 4), (3, 'orange', 2), (2, 'blue', 4), (2, 'orange', 2)]),
+    'party':  ([(4, 'purple', 4), (3, 'gold', 3), (2, 'purple', 4), (4, 'gold', 3)],
+               [(3, 'gold', 3), (5, 'purple', 4), (3, 'gold', 3)],
+               [(2, 'purple', 4), (4, 'gold', 3), (3, 'purple', 4), (3, 'gold', 3)]),
 }
 
 
@@ -276,15 +286,47 @@ def _run(im, x0, x1, y0, y1, run):
         x, i = x + w, i + 1
 
 
+def _cartons(im):
+    for x0, x1, y0 in ((2, 12, 2), (14, 21, 4), (23, 29, 1)):
+        _carton(im, (x0, y0, x1, 8))
+
+
+def _pop_cards(im):
+    """POP cards on sticks: a pink one and a green one leaning out over the shelf."""
+    for x0, y0, ramp, t in ((3, 0, 'pink', 2), (17, 1, 'green', 3)):
+        hl.fill(im, (x0 + 5, y0 + 6, x0 + 5, 8), T('steel', 4))
+        hl.fill(im, (x0, y0, x0 + 10, y0 + 5), T(ramp, t)); hl.bevel(im, (x0, y0, x0 + 10, y0 + 5), hl.material(ramp, t))
+        hl.fill(im, (x0 + 2, y0 + 2, x0 + 8, y0 + 3), T('cream', 3))
+
+
+def _bottle_necks(im):
+    """The necks of a row of bottles too tall for the top shelf, caps alternately blue and orange."""
+    for i, x in enumerate(range(3, 29, 4)):
+        ramp = 'blue' if i % 2 == 0 else 'orange'
+        hl.fill(im, (x, 4, x + 1, 8), T('blue', 3) if ramp == 'blue' else T('orange', 1))
+        hl.fill(im, (x, 4, x, 8), T('blue', 4) if ramp == 'blue' else T('orange', 2))
+        hl.fill(im, (x - 1, 2, x + 2, 3), T(ramp, 3))
+
+
+def _masks(im):
+    """A heap of party masks: round faces, purple and gold, with their eye holes."""
+    for x0, y0, ramp, t in ((2, 3, 'gold', 3), (10, 1, 'purple', 4), (19, 3, 'gold', 3), (24, 2, 'purple', 4)):
+        hl.fill(im, (x0, y0, x0 + 6, 8), T(ramp, t)); hl.fill(im, (x0, y0, x0 + 6, y0), T(ramp, t + 1))
+        hl.fill(im, (x0 + 1, y0 + 2, x0 + 2, y0 + 2), T('night', 1)); hl.fill(im, (x0 + 4, y0 + 2, x0 + 5, y0 + 2), T('night', 1))
+
+
+TOPS = {'beauty': _pop_cards, 'drinks': _bottle_necks, 'party': _masks}
+
+
 def goods(kind):
-    """One cell of gondola, packed: cartons piled on its top, three shelves of stock behind red price rails."""
+    """One cell of gondola, packed: cartons (or the kind's own pile) on its top, three shelves of stock
+    behind red price rails."""
     def draw():
         im = hl.canvas(32, 32)
         rows = STOCK[kind]
         hl.fill(im, (1, 8, 30, 30), T('steel', 2))                       # the frame
         hl.fill(im, (1, 8, 1, 30), T('steel', 4)); hl.fill(im, (30, 8, 30, 30), T('steel', 1))
-        for x0, x1, y0 in ((2, 12, 2), (14, 21, 4), (23, 29, 1)):         # the pile on top
-            _carton(im, (x0, y0, x1, 8))
+        TOPS.get(kind, _cartons)(im)                                     # the pile on top
         for i, run in enumerate(rows):
             y = 10 + i * 6
             _run(im, 2, 29, y, y + 4, run)
@@ -393,6 +435,156 @@ def floor():
     return hl.double(im)
 
 
+# ---- issue #430: the pieces that make every store too much ------------------------------
+def tower():
+    """A rack from floor to ceiling: six shelves of mixed packs, cartons jammed in at the top, a price card half way up."""
+    im = hl.canvas(32, 64)
+    hl.fill(im, (1, 6, 30, 62), T('steel', 2))
+    hl.fill(im, (1, 6, 1, 62), T('steel', 4)); hl.fill(im, (30, 6, 30, 62), T('steel', 1))
+    for x0, x1, y0 in ((2, 10, 1), (11, 20, 3), (21, 29, 0)):
+        _carton(im, (x0, y0, x1, 6))
+    # three ramps only, so two cells stay inside the recipe's 16 colours
+    runs = [[(3, 'red', 2), (4, 'blue', 3), (3, 'gold', 3)], [(4, 'blue', 3), (3, 'red', 2), (3, 'gold', 3)],
+            [(2, 'gold', 3), (5, 'red', 2), (3, 'blue', 3)], [(3, 'blue', 3), (3, 'gold', 3), (4, 'red', 2)],
+            [(4, 'red', 2), (3, 'blue', 3), (2, 'gold', 3), (2, 'blue', 3)], [(3, 'red', 2), (3, 'gold', 3), (4, 'blue', 3)]]
+    for i, run in enumerate(runs):
+        y = 8 + i * 9
+        _run(im, 2, 29, y, y + 6, run)
+        hl.fill(im, (2, y + 7, 29, y + 7), T('red', 2))
+        for x in range(4, 29, 6):
+            hl.fill(im, (x, y + 7, x + 2, y + 7), T('gold', 3))
+    hl.fill(im, (8, 29, 23, 39), T('gold', 3)); hl.bevel(im, (8, 29, 23, 39), hl.material('gold', 2))   # the price card
+    hl.text(im, 10, 30, '99', T('red', 1))
+    hl.fill(im, (1, 61, 30, 62), T('steel', 1)); hl.fill(im, (1, 61, 30, 61), T('steel', 4))
+    hl.outline(im)
+    return hl.double(im)
+
+
+def _burst(im, cx, cy, r0, r1, points, colour):
+    """A starburst, a pixel at a time: inside where the distance is under a radius that swings between r0 and r1."""
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            dx, dy = x - cx + 0.5, y - cy + 0.5
+            a = math.atan2(dy, dx) * points / (2 * math.pi)
+            r = r0 + (r1 - r0) * abs(1 - 2 * (a - math.floor(a)))
+            if dx * dx + dy * dy <= r * r:
+                px[x, y] = colour
+
+
+def _big_text(im, x, y, s, colour, shadow=None):
+    """s at twice the font's size (the poster's shout): its mask pixel-doubled, then set."""
+    mask = hl.text_mask(s)
+    mask = mask.resize((mask.width * 2, mask.height * 2), Image.NEAREST)
+    if shadow:
+        im.paste(shadow, (x + 1, y + 1), mask)
+    im.paste(colour, (x, y), mask)
+    return mask.size
+
+
+def poster(face, frame, frame_hi, frame_lo):
+    """A wall poster two panels tall, built like the ad pool's boards: a frame lit top and left over the face."""
+    im = hl.canvas(64, 64)
+    hl.fill(im, (1, 1, 62, 62), frame); hl.bevel(im, (1, 1, 62, 62), (frame, frame_hi, frame_lo, None))
+    hl.fill(im, (3, 3, 60, 60), face)
+    return im
+
+
+def poster_geki():
+    """激安 in red on gold, a starburst behind it, a ¥ card in the corner."""
+    im = poster(T('gold', 3), T('red', 2), T('red', 3), T('red', 0))
+    _burst(im, 32, 30, 16, 26, 12, T('orange', 3))
+    _burst(im, 32, 30, 12, 20, 12, T('gold', 4))
+    w, h = hl.text_size('激安')
+    _big_text(im, 32 - w, 30 - h, '激安', T('red', 1), T('red', 0))
+    hl.fill(im, (5, 49, 58, 58), T('red', 1)); hl.fill(im, (5, 49, 58, 49), T('red', 2))
+    hl.text(im, 32 - hl.text_size('SALE')[0] // 2, 49, 'SALE', T('gold', 3))
+    hl.outline(im)
+    return hl.double(im)
+
+
+def poster_tokka():
+    """大特価 in cream on red over ¥99, a blue band at the foot."""
+    im = poster(T('red', 2), T('gold', 2), T('gold', 3), T('gold', 0))
+    hl.fill(im, (3, 3, 60, 4), T('red', 3))
+    w, h = hl.text_size('大特価')
+    hl.text(im, 32 - w // 2, 7, '大特価', T('cream', 3), T('red', 0))
+    _burst(im, 32, 37, 13, 21, 10, T('gold', 3))
+    w, h = hl.text_size('¥99')
+    _big_text(im, 32 - w, 37 - h, '¥99', T('red', 1), T('red', 0))
+    hl.fill(im, (3, 54, 60, 60), T('blue', 2)); hl.fill(im, (3, 54, 60, 54), T('blue', 3))
+    for x in range(6, 58, 8):
+        hl.fill(im, (x, 57, x + 3, 57), T('cream', 3))
+    hl.outline(im)
+    return hl.double(im)
+
+
+def banner(face, hi, lo, words, ink, shade, trim):
+    """A card hung on two strings over an aisle. It is laid on the gondola cell behind the aisle and drawn in
+    that cell's lower half, its strings running up to the ceiling: the aisle stays clear, so a shopper walks
+    under it seen whole, and nobody can stand where it hides them (the cell it is on is solid)."""
+    im = hl.canvas(64, 32)
+    for x in (12, 50):
+        hl.fill(im, (x, 0, x, 18), T('steel', 3))
+    hl.fill(im, (4, 19, 59, 29), face)
+    hl.fill(im, (4, 19, 59, 19), hi); hl.fill(im, (4, 29, 59, 29), lo); hl.fill(im, (59, 19, 59, 29), lo)
+    for x in range(5, 58, 4):                                           # a trim of dashes along the hem
+        hl.fill(im, (x, 28, x + 1, 28), trim)
+    w, h = hl.text_size(words)
+    hl.text(im, 32 - w // 2, 20 + (8 - h) // 2, words, ink, shade)
+    for x in (7, 55):                                                   # a star either side
+        hl.fill(im, (x - 1, 23, x + 1, 23), ink); hl.fill(im, (x, 22, x, 24), ink)
+    hl.outline(im)
+    return hl.double(im)
+
+
+def banner_sale():
+    return banner(T('red', 2), T('red', 3), T('red', 1), 'SALE', T('gold', 3), T('red', 0), T('gold', 2))
+
+
+def banner_yasui():
+    # 安い! is 12 rows of font, too tall for the card: it shouts the price
+    return banner(T('gold', 3), T('gold', 4), T('gold', 2), '¥100', T('red', 1), T('gold', 1), T('red', 2))
+
+
+def sticker():
+    """A floor sticker: a yellow and ink hazard-striped ring round a red 安 on a cream disc, worn at one edge. Flat:
+    no outline, transparent round it."""
+    im = hl.canvas(32, 32)
+    px = im.load()
+    for y in range(32):
+        for x in range(32):
+            dx, dy = x - 15.5, y - 15.5
+            d2 = dx * dx + dy * dy
+            if d2 <= 9.5 * 9.5:
+                px[x, y] = T('cream', 3)
+            elif d2 <= 11 * 11:
+                px[x, y] = T('red', 2)
+            elif d2 <= 14.5 * 14.5:
+                px[x, y] = T('gold', 3) if (x + y) // 3 % 2 else T('night', 1)
+    w, h = hl.text_size('安')
+    hl.text(im, 16 - (w + 1) // 2, 16 - h // 2, '安', T('red', 1))
+    for x, y in ((25, 22), (26, 21), (24, 24), (27, 19), (22, 26), (26, 23), (28, 20), (23, 25), (25, 25)):
+        px[x, y] = (0, 0, 0, 0)                                         # the worn edge: scuffed through to the floor
+    return hl.double(im)
+
+
+def beacon():
+    """A red patrol lamp on a steel stand, a SALE placard under it."""
+    im = hl.canvas(32, 32)
+    hl.fill(im, (8, 28, 23, 30), T('steel', 1)); hl.fill(im, (8, 28, 23, 28), T('steel', 4))   # the foot
+    hl.fill(im, (15, 9, 16, 27), T('steel', 3)); hl.fill(im, (15, 9, 15, 27), T('steel', 4))   # the pole
+    for y, (x0, x1) in zip(range(1, 9), ((14, 17), (13, 18), (12, 19), (11, 20), (11, 20), (11, 20), (11, 20), (10, 21))):
+        hl.fill(im, (x0, y, x1, y), T('red', 2))
+        hl.fill(im, (x0, y, x0, y), T('red', 3)); hl.fill(im, (x1, y, x1, y), T('red', 1))
+    hl.fill(im, (13, 2, 14, 4), T('red', 4))                            # the lamp's shine
+    hl.fill(im, (9, 8, 22, 8), T('steel', 2))                           # its base ring
+    hl.fill(im, (3, 14, 28, 24), T('gold', 3)); hl.bevel(im, (3, 14, 28, 24), hl.material('gold', 3))
+    hl.text(im, 16 - hl.text_size('SALE')[0] // 2, 15, 'SALE', T('red', 1))
+    hl.outline(im)
+    return hl.double(im)
+
+
 ART = {
     'don-takote-sign': sign,
     'don-takote-wall': wall,
@@ -408,10 +600,34 @@ ART = {
     'don-takote-wagon': wagon,
     'don-takote-till': till,
     'don-takote-baskets': baskets,
+    # every store's loud floor (issue #430)
+    'don-takote-goods-beauty': goods('beauty'),
+    'don-takote-goods-drinks': goods('drinks'),
+    'don-takote-goods-party': goods('party'),
+    'don-takote-goods-tower': tower,
+    'don-takote-poster-geki': poster_geki,
+    'don-takote-poster-tokka': poster_tokka,
+    'don-takote-banner-sale': banner_sale,
+    'don-takote-banner-yasui': banner_yasui,
+    'don-takote-sticker': sticker,
+    'don-takote-beacon': beacon,
 }
 # depthBias 1: these hang ON the wall panel behind them, which Y-sorts to
 # the same depth - the bias settles the tie (see shrine-top in tiled/README.md)
-ON_WALL = {'don-takote-sign', 'don-takote-pop-yen', 'don-takote-pop-sale'}
+ON_WALL = {'don-takote-sign', 'don-takote-pop-yen', 'don-takote-pop-sale', 'don-takote-poster-geki', 'don-takote-poster-tokka'}
+
+# What the store's own signs light, at every hour (the room is `neonLight`; src/utils/Glows.js): spots in
+# cells from the sprite's top left. Written to spriteMetadata[key]['glow']. No pulse faster than two a second
+PINK, CYAN, YELLOW, COOL, LAMP = 0xff5fa8, 0x4fe0e8, 0xffd24a, 0xbfd4ff, 0xff3020   # Glows.js's names; LAMP is the beacon's
+GLOW = {
+    'don-takote-sign': [{'x': x, 'y': 0.5, 'r': 1.2, 'ry': 0.6, 'color': YELLOW, 'a': 0.6, 'pulse': {'period': p, 'depth': 0.6}}
+                        for x, p in ((1.2, 900), (2.5, 1100), (3.8, 1300))],
+    'don-takote-poster-geki': [{'x': 1.0, 'y': 1.0, 'r': 1.1, 'color': PINK, 'a': 0.7, 'flicker': True}],
+    'don-takote-poster-tokka': [{'x': 1.0, 'y': 1.0, 'r': 1.1, 'color': CYAN, 'a': 0.7, 'pulse': {'period': 700, 'depth': 0.7}}],
+    'don-takote-beacon': [{'x': 0.5, 'y': 0.3, 'r': 1.2, 'color': LAMP, 'a': 0.9, 'pulse': {'period': 600, 'depth': 0.9}}],
+    'don-takote-wagon': [{'x': 1.0, 'y': 0.55, 'r': 0.9, 'ry': 0.5, 'color': YELLOW, 'a': 0.5, 'pulse': {'period': 1500, 'depth': 0.5}}],
+    'don-takote-till': [{'x': 0.4, 'y': 0.2, 'r': 0.5, 'color': COOL, 'a': 0.5}],
+}
 
 
 def main():
@@ -426,6 +642,8 @@ def main():
         cfg['spriteMetadata'][key] = {'frameCount': 1, 'anchorX': 32 / im.width, 'anchorY': 32 / im.height}
         if name in ON_WALL:
             cfg['spriteMetadata'][key]['depthBias'] = 1
+        if name in GLOW:
+            cfg['spriteMetadata'][key]['glow'] = GLOW[name]
         cfg.setdefault('tileNames', {})[key] = name
         out.append(im)
         print(f'{key}: {im.width // 64}x{im.height // 64} cells')

@@ -1,8 +1,8 @@
-// The Don Takote signage (tools/generate_discount_art.py) and the konbini drinks cooler
+// The Dan Takote signage (tools/generate_discount_art.py) and the konbini drinks cooler
 // (tools/generate_cooler_art.py) in the house look (issue #295): the same keys, sizes and anchors,
 // every colour one the GuttyKreum sheets use, and shading, not a recolour.
 module.exports = ({ test, assert, fs, path, GV2, require }) => {
-    test('the Don Takote signage and the drinks cooler keep their sizes and draw in the pack palette', () => {
+    test('the Dan Takote signage and the drinks cooler keep their sizes and draw in the pack palette', () => {
         const png = require('./png');
         const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
         const PALETTE = new Set([

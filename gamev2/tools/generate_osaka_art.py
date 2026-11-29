@@ -3697,7 +3697,7 @@ def manifest(built, out):
             'the kushikatsu mascot '
             'is a red oni with a club and a tiger skin (not the scowling chef), the idol is a gold owl painted '
             'as a daruma (neither the imp nor a beckoning cat), the dragon is blue with a pink mane (not the '
-            'gold one), the octopus wears a headband (Don Takote\'s is a small red one on a sign), the wheel is '
+            'gold one), the octopus wears a headband (Dan Takote\'s is a small red one on a sign), the wheel is '
             'an invented mall\'s, and the tower\'s band reads OSAKA.',
             'Tsutenkaku: osaka-tsutenkaku_0_0 is drawn over generate_tsutenkaku.py\'s own coordinates (512x832, '
             'anchor 0.0625 / 0.0385). To swap it in, point the tsutenkaku prefab in make_prefabs.py at the new '

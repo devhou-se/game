@@ -118,7 +118,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.deepStrictEqual(Object.keys(ds).sort(), ['dotonbori', 'shinsekai']);
         assert.deepStrictEqual([ds.dotonbori.bounds, ds.dotonbori.stand], [[2, 9, 47, 28], [31, 18]]);
         assert.deepStrictEqual([ds.shinsekai.bounds, ds.shinsekai.stand], [[2, 29, 47, 44], [20, 40]]);
-        assert.deepStrictEqual([...ds.dotonbori.spots].sort(), ['the Don Takote discount store', 'the Dotonbori arch',
+        assert.deepStrictEqual([...ds.dotonbori.spots].sort(), ['the Dan Takote discount store', 'the Dotonbori arch',
             'the Dotonbori boat pier', 'the Dotonbori ferris wheel', 'the crab sign']);
         assert.deepStrictEqual([...ds.shinsekai.spots].sort(), ['Tsutenkaku Tower', 'the Shinsekai gate']);
     });
