@@ -313,7 +313,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
             assert.ok(`${dx},${dy}` in tiles(town, 'Colliders'), 'the skipped house is not sealed');
             // (the station's, the 7-Eleven's, the shops' doors and the two seam cells into Sapporo, #444, are other
             // generators': this one leaves them where they are)
-            assert.deepStrictEqual(town.transporters.map((t) => t.targetRoom), ['AsahikawaStation', 'AsahikawaStation', 'KonbiniAsahikawa1',
+            assert.deepStrictEqual(town.transporters.map((t) => t.targetRoom), ['KonbiniAsahikawa1',
                 'HouseAsahikawa1', 'HouseAsahikawa3', 'ShopAsahikawa1', 'ShopAsahikawa2', 'ShopAsahikawa3', 'ShopAsahikawa4', 'Sapporo', 'Sapporo']);
             // the other two keep their numbers and their rooms, and nobody was moved to make way
             assert.deepStrictEqual(after.rooms.HouseAsahikawa1, orig.rooms.HouseAsahikawa1);
@@ -326,7 +326,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
             const again = JSON.parse(read());
             assert.deepStrictEqual(again.rooms.HouseAsahikawa2, orig.rooms.HouseAsahikawa2);
             assert.deepStrictEqual(new Set(again.rooms.Asahikawa.transporters.map((t) => t.targetRoom)),
-                new Set(['AsahikawaStation', 'KonbiniAsahikawa1', 'HouseAsahikawa1', 'HouseAsahikawa2', 'HouseAsahikawa3',
+                new Set(['KonbiniAsahikawa1', 'HouseAsahikawa1', 'HouseAsahikawa2', 'HouseAsahikawa3',
                     'ShopAsahikawa1', 'ShopAsahikawa2', 'ShopAsahikawa3', 'ShopAsahikawa4', 'Sapporo']));
             assert.ok(!(`${dx},${dy}` in tiles(again.rooms.Asahikawa, 'Colliders')), 'the door did not open again');
         });
@@ -421,7 +421,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         }
     });
 
-    test('what is not a house is not opened as one: the shops, the 7-Eleven and the station keep their own doors, the riverside row is the houses (#208, #219)', () => {
+    test('what is not a house is not opened as one: the shops and the 7-Eleven keep their own doors, the station is shut, the riverside row is the houses (#208, #219, #446)', () => {
         const c = cfg(), name = (t) => c.tilePalette[t], town = c.rooms.Asahikawa;
         const sprites = tiles(town, 'Collidables'), solid = tiles(town, 'Colliders');
         const at = (x, y) => town.transporters.filter((t) => t.gridX === x && t.gridY === y).map((t) => t.targetRoom);
@@ -429,18 +429,19 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         // the riverside row: three Hokkaido houses, the door at each one's (1, 3), in door order west to east
         const row = [...where('hokkaido-house-red_0_0'), ...where('hokkaido-house-blue_0_0')].sort((a, b) => a[0] - b[0]);
         assert.deepStrictEqual(row.map(([x, y]) => at(x + 1, y + 3)), [['HouseAsahikawa1'], ['HouseAsahikawa2'], ['HouseAsahikawa3']]);
-        // the buildings with a door of their own lead into a shop floor, the 7-Eleven or the station, never into a House room
+        // the buildings with a door of their own lead into a shop floor or the 7-Eleven, never into a House room
         const own = [['heiwa-shop-sake_0_0', 1, 3, 'ShopAsahikawa1'], ['heiwa-shop-bakery_0_0', 1, 3, 'ShopAsahikawa2'],
             ['heiwa-shop-woodcraft_0_0', 3, 2, 'ShopAsahikawa3'], ['ramen-shoyu-front_0_0', 3, 3, 'ShopAsahikawa4'],
-            ['seven-eleven_0_0', 1, 3, 'KonbiniAsahikawa1'], ['asahikawa-station-front_0_0', 4, 4, 'AsahikawaStation'],
-            ['asahikawa-station-front_0_0', 5, 4, 'AsahikawaStation']];
+            ['seven-eleven_0_0', 1, 3, 'KonbiniAsahikawa1']];
         for (const [key, dx, dy, target] of own) {
             const [[x, y]] = where(key);
             assert.deepStrictEqual(at(x + dx, y + dy), [target], key);
             assert.ok(!(`${x + dx},${y + dy}` in solid) && !c.rooms[target].house, `${key}: its door is a house's`);
         }
-        // the bookshop and the other two ramen shops have nothing behind them: sealed all over, no way in
-        for (const [key, w, h] of [['heiwa-shop-books_0_0', 3, 3], ['ramen-narrow-front_0_0', 2, 4], ['ramen-miso-front_0_0', 3, 4]]) {
+        // the bookshop and the other two ramen shops have nothing behind them, nor has the station hall since its
+        // train was retired (#446): sealed all over, no way in
+        for (const [key, w, h] of [['heiwa-shop-books_0_0', 3, 3], ['ramen-narrow-front_0_0', 2, 4], ['ramen-miso-front_0_0', 3, 4],
+            ['asahikawa-station-front_0_0', 10, 5]]) {
             const [[x, y]] = where(key);
             for (let cx = x; cx < x + w; cx++) {
                 assert.ok(`${cx},${y + h - 1}` in solid, `${key}: its foot at ${cx},${y + h - 1} is open`);
@@ -448,7 +449,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
             }
         }
         // and that is every door in the town, with the two hidden seam cells into Sapporo (#444)
-        assert.strictEqual(town.transporters.filter((t) => t.targetRoom !== 'Sapporo').length, 10);
-        assert.strictEqual(town.transporters.length, 12);
+        assert.strictEqual(town.transporters.filter((t) => t.targetRoom !== 'Sapporo').length, 8);
+        assert.strictEqual(town.transporters.length, 10);
     });
 };

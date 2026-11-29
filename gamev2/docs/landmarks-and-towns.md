@@ -769,8 +769,9 @@ station, walked to from its town like Shirakawa-go and Toyama: it is the **fifth
 ### Hokkaido: Sapporo and Asahikawa (issue #43)
 
 Two generated towns, side by side to the north in `devhouse.world` and stitched into one walkable city,
-`HokkaidoCity` (issue #444): you walk from one to the other, and the day-trip train between their stations
-(`SapporoStation`, `AsahikawaStation` in `tools/generate_stations.py`) still runs. They are devhouse 3's
+`HokkaidoCity` (issue #444): you walk from one to the other. Sapporo has a station (`SapporoStation` in
+`tools/generate_stations.py`); Asahikawa's day-trip train from it is retired (issue #446), so walking is the
+only way there. They are devhouse 3's
 two bases: the trip's base cast stands in Sapporo on 18-24 Feb 2027 and in Asahikawa from the 25th (see
 Trips; the generators keep a room's NPCs), and on any other date the rooms are empty unless the blog
 pipeline has placed someone there.
@@ -848,10 +849,10 @@ pipeline has placed someone there.
   Tower is solid up to its pyramid roof (only the roof tip is walk-behind) and the TV Tower up to the top
   of its lattice (only the thin mast is), so the tower's shaft closes Kita-Odori's roadway at columns
   49-50 and you pass it on the north pavement. Nobody is fully hidden behind either landmark (on the pavement at (49-50,19) the foot of the mast covers half the player).
-- **Asahikawa** (`tools/generate_asahikawa.py`, 42x32) is the small day-trip town, rebuilt from its own art
+- **Asahikawa** (`tools/generate_asahikawa.py`, 42x32) is the small river town east of Sapporo, rebuilt from its own art
   (issue #219, stage B; `tools/generate_asahikawa_art.py`): a small cold river city of timber and glass.
-  - **The station** is `asahikawa-station-front` (10x5 at (28,5)) on the old station house's door cell: its two
-    door cells (32,9) and (33,9) lead into `AsahikawaStation`, whose mats still put you on (32,10). The platform
+  - **The station** is `asahikawa-station-front` (10x5 at (28,5)) on the old station house's door cell, shut
+    (issue #446: the `AsahikawaStation` interior went with its train; `RETIRED` in `generate_stations.py`). The platform
     strip is gone; the rail corridor is fenced off (the row-6 fence runs only where no building's top row
     stands on it).
   - **Heiwa-dori** is the pedestrian street on `heiwa-paving-autotile` (rows 10-12 from the alley gate to the
@@ -1003,7 +1004,7 @@ pipeline has placed someone there.
   `generate_asahikawa.py` (then `generate_konbinis.py Asahikawa`, `generate_houses.py Asahikawa` and `--shops Asahikawa`), `generate_konbinis.py Sapporo`, `generate_discount_stores.py Sapporo`,
   `generate_stations.py` (the towns fence and seal themselves - `b.finish()`; the station's way out is
   `TOWN_DOORS` there), `generate_houses.py Sapporo` and `generate_houses.py --lobbies Sapporo`, `generate_chikagai.py Sapporo` (see Underground arcades), then
-  `config_to_tiled.py Sapporo Asahikawa SapporoStation AsahikawaStation KonbiniSapporo1 DonTakoteSapporo`
+  `config_to_tiled.py Sapporo Asahikawa SapporoStation KonbiniSapporo1 DonTakoteSapporo`
   and the House / Lobby rooms
   (it takes any number of rooms and fails, writing nothing, on a name that is not a room - #102) and
   `node tools/play.js lint <Room>` (lint reads the Tiled map).

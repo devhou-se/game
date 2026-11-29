@@ -22,8 +22,8 @@ also how they sit in ../devhouse.world relative to each other:
 
 Every seam cell carries a hidden transporter to a cell inside the neighbour,
 which is what `?stitch=0` (and `play.js --stitch=0`) plays; stitched, the
-transporters are dropped and you just walk. The AsahikawaStation train still
-runs as well.
+transporters are dropped and you just walk. Walking is the only way to
+Asahikawa: its day-trip train is retired (issue #446).
 """
 import roomgen as rg
 

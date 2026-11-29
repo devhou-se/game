@@ -10,7 +10,7 @@
  "tileheight": 64,
  "infinite": false,
  "nextlayerid": 13,
- "nextobjectid": 99,
+ "nextobjectid": 97,
  "properties": [
   {
    "name": "gv2room",
@@ -12023,8 +12023,8 @@
     28,
     28,
     28,
-    0,
-    0,
+    28,
+    28,
     28,
     28,
     28,
@@ -12990,80 +12990,6 @@
      "id": 86,
      "name": "transporter",
      "point": true,
-     "x": 2080.0,
-     "y": 608.0,
-     "width": 0,
-     "height": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "kind",
-       "type": "string",
-       "value": "transporter"
-      },
-      {
-       "name": "targetRoom",
-       "type": "string",
-       "value": "AsahikawaStation"
-      },
-      {
-       "name": "targetX",
-       "type": "int",
-       "value": 11
-      },
-      {
-       "name": "targetY",
-       "type": "int",
-       "value": 11
-      },
-      {
-       "name": "hidden",
-       "type": "bool",
-       "value": true
-      }
-     ]
-    },
-    {
-     "id": 87,
-     "name": "transporter",
-     "point": true,
-     "x": 2144.0,
-     "y": 608.0,
-     "width": 0,
-     "height": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "kind",
-       "type": "string",
-       "value": "transporter"
-      },
-      {
-       "name": "targetRoom",
-       "type": "string",
-       "value": "AsahikawaStation"
-      },
-      {
-       "name": "targetX",
-       "type": "int",
-       "value": 11
-      },
-      {
-       "name": "targetY",
-       "type": "int",
-       "value": 11
-      },
-      {
-       "name": "hidden",
-       "type": "bool",
-       "value": true
-      }
-     ]
-    },
-    {
-     "id": 88,
-     "name": "transporter",
-     "point": true,
      "x": 864.0,
      "y": 608.0,
      "width": 0,
@@ -13098,7 +13024,7 @@
      ]
     },
     {
-     "id": 89,
+     "id": 87,
      "name": "transporter",
      "point": true,
      "x": 352.0,
@@ -13135,7 +13061,7 @@
      ]
     },
     {
-     "id": 90,
+     "id": 88,
      "name": "transporter",
      "point": true,
      "x": 672.0,
@@ -13172,7 +13098,7 @@
      ]
     },
     {
-     "id": 91,
+     "id": 89,
      "name": "transporter",
      "point": true,
      "x": 992.0,
@@ -13209,7 +13135,7 @@
      ]
     },
     {
-     "id": 92,
+     "id": 90,
      "name": "transporter",
      "point": true,
      "x": 1248.0,
@@ -13246,7 +13172,7 @@
      ]
     },
     {
-     "id": 93,
+     "id": 91,
      "name": "transporter",
      "point": true,
      "x": 1440.0,
@@ -13283,7 +13209,7 @@
      ]
     },
     {
-     "id": 94,
+     "id": 92,
      "name": "transporter",
      "point": true,
      "x": 1760.0,
@@ -13320,7 +13246,7 @@
      ]
     },
     {
-     "id": 95,
+     "id": 93,
      "name": "transporter",
      "point": true,
      "x": 352.0,
@@ -13357,7 +13283,7 @@
      ]
     },
     {
-     "id": 96,
+     "id": 94,
      "name": "transporter",
      "point": true,
      "x": 32.0,
@@ -13394,7 +13320,7 @@
      ]
     },
     {
-     "id": 97,
+     "id": 95,
      "name": "transporter",
      "point": true,
      "x": 32.0,
@@ -13431,7 +13357,7 @@
      ]
     },
     {
-     "id": 98,
+     "id": 96,
      "name": "boundary",
      "x": 0,
      "y": 0,

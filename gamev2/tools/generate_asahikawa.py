@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""generate_asahikawa.py — "Asahikawa", a day trip up the line from Sapporo (issue #43),
+"""generate_asahikawa.py — "Asahikawa", the river town east of Sapporo (issue #43),
 rebuilt from its own art (issue #219, stage B).
 
-A small generated town (the roomgen recipe), reachable by train through the
-AsahikawaStation interior (built by generate_stations.py), and on foot from
-Sapporo, its neighbour in the stitched HokkaidoCity (issue #444,
-tools/hokkaido.py): the trodden path south of the river runs west over the
-seam on rows 28-29, and the rail corridor runs on across it. Snowier and
+A small generated town (the roomgen recipe), reached on foot from Sapporo,
+its neighbour in the stitched HokkaidoCity (issue #444, tools/hokkaido.py):
+the trodden path south of the river runs west over the seam on rows 28-29,
+and the rail corridor runs on across it. The day-trip train that used to be
+the way in, through an AsahikawaStation interior, is retired (issue #446). Snowier and
 quieter than Sapporo: a small cold river city of timber and glass, a ramen
 town, with a zoo.
 
-  north   the rail line; under it ASAHIKAWA STATION's glass hall (its two door
-          cells lead into the station) and HEIWA-DORI, the pedestrian shopping
+  north   the rail line; under it ASAHIKAWA STATION's glass hall (looked at:
+          its doors are shut, no train stops) and HEIWA-DORI, the pedestrian shopping
           street on its own granite setts: a 7-Eleven, a bookshop, a sake shop,
           a bakery and a woodcraft shop in one row with the station, ice
           sculptures, benches and the street's own lamps
@@ -41,9 +41,8 @@ Run from gamev2/:
     python3 tools/generate_asahikawa.py
     python3 tools/generate_houses.py Asahikawa; python3 tools/generate_houses.py --shops Asahikawa
     python3 tools/generate_konbinis.py Asahikawa
-    python3 tools/generate_stations.py            # builds AsahikawaStation + registry
-    node tools/play.js lint Asahikawa          (and AsahikawaStation)
-    python3 tools/config_to_tiled.py Asahikawa AsahikawaStation
+    node tools/play.js lint Asahikawa
+    python3 tools/config_to_tiled.py Asahikawa
 """
 import hokkaido as hk
 import roomgen as rg
@@ -101,10 +100,9 @@ b.autotile('dirt-snow-autotile', rect(0, hk.A_PATH[0], 37, hk.A_PATH[1]) + rect(
 b.put('Floor', 0, hk.A_PATH[0], 'dirt-snow-autotile_edge-n')
 b.put('Floor', 0, hk.A_PATH[1], 'dirt-snow-autotile_edge-s')
 
-# ---- Asahikawa Station: its glass hall on the old station house's door cell,
-#      so the way in and out of AsahikawaStation has not moved --------------------
+# ---- Asahikawa Station: its glass hall, doors shut (the train is retired, #446) --
 STATION = (28, 5)
-station_doors = b.stamp('asahikawa-station-front', *STATION, seal=False)   # (32,9), (33,9)
+b.stamp('asahikawa-station-front', *STATION)
 b.stamp('tree-snow', 38, 6)                           # closes the corner behind the hall's east end
 
 # ---- Heiwa-dori: one row of shopfronts west of the station, feet on row 9 ------
@@ -203,8 +201,7 @@ for x in (0, W - 1):
 for i, x in enumerate(range(1, W - 1)):
     b.fence(x, 31, i)
 
-# the ways out are the station's doors into AsahikawaStation and, on foot, the
-# seam into Sapporo (tools/hokkaido.py: stitched you just walk; its hidden
+# the way out is on foot, the seam into Sapporo (tools/hokkaido.py: stitched you just walk; its hidden
 # transporters are for ?stitch=0).
 # NPCs are placed here by the blog pipeline (tools/blog_to_npc.py) - keep them.
 prev = cfg['rooms'].get('Asahikawa', {})
@@ -223,13 +220,9 @@ if not konbini_entry:
     b.solid(*konbini_door)
 b.finish()      # picket fences + solid tracks: the room is complete without a post-pass
 b.put('Collidables', 0, 2, rg.PICKET_MID, replace=True)   # the north fence runs on over the seam: no end post
-cfg['rooms']['Asahikawa'] = b.room('Asahikawa', npcs=prev.get('npcs', []), transporters=rg.kept_order(prev, [
-    # one hidden transporter per door cell of the station front, into the station's entry
-    rg.transporter(x, y, 'AsahikawaStation',
-                   *cfg.get('stations', {}).get('AsahikawaStation', {}).get('entry', [11, 11]), hidden=True)
-    for x, y in station_doors
-] + ([konbini_entry] if konbini_entry else []) + hk.seams('Asahikawa')))
+cfg['rooms']['Asahikawa'] = b.room('Asahikawa', npcs=prev.get('npcs', []), transporters=rg.kept_order(prev,
+    ([konbini_entry] if konbini_entry else []) + hk.seams('Asahikawa')))
 
 rg.save_config(cfg)
-print(f'Asahikawa {W}x{H}; station doors at {station_doors} -> AsahikawaStation; '
+print(f'Asahikawa {W}x{H}; '
       f'bridge at {BRIDGE}, zoo gate at {ZOO_GATE}')

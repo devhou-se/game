@@ -3,7 +3,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game }) => {
         const liveryFor = game('TrainTravel.liveryFor');
         const stations = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8')).stations;
         for (const st of Object.values(stations)) assert.strictEqual(liveryFor(st, null), st.train);
-        assert.strictEqual(liveryFor(stations.AsahikawaStation, 'train-orange'), 'train-orange');
+        assert.strictEqual(liveryFor(stations.SapporoStation, 'train-green'), 'train-green');
     });
 
     test('the departures board is ordered from data, groups day trips, and starts somewhere sensible', () => {
@@ -14,22 +14,32 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game }) => {
             // Array.from: rows come from the vm realm, deepStrictEqual compares prototypes
             return Array.from(b.rows, (r, i) => (i === b.selected ? '>' : '') + '  '.repeat(r.indent) + r.label + (r.here ? ' (here)' : ''));
         };
-        // the real registry: in line order, day trips under their city, never alphabetical. Tokyo has no day
-        // trips since the made-up towns went (#68), so its own board has no "(here)" heading: Sapporo's still does
+        // the real registry: in line order, never alphabetical. No station has day trips since Asahikawa's
+        // train was retired (#446: you walk there from Sapporo, #444), so no board has a "(here)" heading
+        assert.ok(!Object.values(stations).some((st) => st.parent), 'a day trip is left');
         assert.deepStrictEqual(show('TokyoStation'),
-            ['>Haneda Airport', 'Kanazawa', 'Osaka', 'Sendai', 'Sapporo', '  Asahikawa', 'Hakata']);
+            ['>Haneda Airport', 'Kanazawa', 'Osaka', 'Sendai', 'Sapporo', 'Hakata']);
         assert.deepStrictEqual(show('OsakaStation'),
-            ['>Tokyo Station', 'Haneda Airport', 'Kanazawa', 'Sendai', 'Sapporo', '  Asahikawa', 'Hakata']);
-        // a day-trip station starts on its city; the way you came wins over that
-        assert.deepStrictEqual(show('AsahikawaStation'),
-            ['Tokyo Station', 'Haneda Airport', 'Kanazawa', 'Osaka', 'Sendai', '>Sapporo', 'Hakata']);
-        assert.deepStrictEqual(show('AsahikawaStation', 'OsakaStation'),
-            ['Tokyo Station', 'Haneda Airport', 'Kanazawa', '>Osaka', 'Sendai', 'Sapporo', 'Hakata']);
-        assert.deepStrictEqual(show('SapporoStation', 'TokyoStation'),
-            ['>Tokyo Station', 'Haneda Airport', 'Kanazawa', 'Osaka', 'Sendai', 'Sapporo (here)', '  Asahikawa', 'Hakata']);
+            ['>Tokyo Station', 'Haneda Airport', 'Kanazawa', 'Sendai', 'Sapporo', 'Hakata']);
+        // the way you came wins over the first destination
+        assert.deepStrictEqual(show('SapporoStation'),
+            ['>Tokyo Station', 'Haneda Airport', 'Kanazawa', 'Osaka', 'Sendai', 'Hakata']);
+        assert.deepStrictEqual(show('SapporoStation', 'OsakaStation'),
+            ['Tokyo Station', 'Haneda Airport', 'Kanazawa', '>Osaka', 'Sendai', 'Hakata']);
         // Kanazawa (#68) stands between Tokyo's side of the line (Haneda Airport, #218) and Osaka; from it the board starts on Tokyo
         assert.deepStrictEqual(show('KanazawaStation'),
-            ['>Tokyo Station', 'Haneda Airport', 'Osaka', 'Sendai', 'Sapporo', '  Asahikawa', 'Hakata']);
+            ['>Tokyo Station', 'Haneda Airport', 'Osaka', 'Sendai', 'Sapporo', 'Hakata']);
+        // day trips (the board still has them, from data): under their city, a heading at the city itself,
+        // and a day-trip station starts on its city
+        const trips = { ...stations, TripStation: { label: 'Trip', order: stations.SapporoStation.order + 0.5, parent: 'SapporoStation' } };
+        const showIn = (from, cameFrom) => {
+            const b = board(trips, from, cameFrom);
+            return Array.from(b.rows, (r, i) => (i === b.selected ? '>' : '') + '  '.repeat(r.indent) + r.label + (r.here ? ' (here)' : ''));
+        };
+        assert.deepStrictEqual(showIn('SapporoStation', 'TokyoStation'),
+            ['>Tokyo Station', 'Haneda Airport', 'Kanazawa', 'Osaka', 'Sendai', 'Sapporo (here)', '  Trip', 'Hakata']);
+        assert.deepStrictEqual(showIn('TripStation'),
+            ['Tokyo Station', 'Haneda Airport', 'Kanazawa', 'Osaka', 'Sendai', '>Sapporo', 'Hakata']);
         // where you came from is ignored when it is where you are, or not a station
         assert.strictEqual(board(stations, 'TokyoStation', 'TokyoStation').selected, 0);
         assert.strictEqual(board(stations, 'TokyoStation', 'Nowhere').selected, 0);

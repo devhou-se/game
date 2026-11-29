@@ -607,11 +607,11 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
             const from = Object.keys(config.rooms).filter(k => (config.rooms[k].transporters || [])
                 .some(t => t.targetRoom === to.room && t.targetX === to.x && t.targetY === to.y));
             const served = Object.values(config.stations).some(st => p.rooms.includes(st.town));
-            // a town with a station: outside its door. Without one (Shirakawa-go, Toyama, Himeji, Okayama, Nara, Karuizawa, Lake Biwa): no station cell.
+            // a town with a station: outside its door. Without one (Shirakawa-go, Toyama, Himeji, Okayama, Nara, Karuizawa, Lake Biwa, Asahikawa since #446): no station cell.
             // The overseas place has no station either: outside its airport's door (#218)
             if (served) assert.ok(from.some(k => config.stations[k]), `${p.key}: ${JSON.stringify(to)} is not outside a station door`);
             else if (p.overseas) assert.ok(from.some(k => config.airports[k] && config.airports[k].serves === to.room), `${p.key}: ${JSON.stringify(to)} is not outside its airport's door`);
-            else assert.ok(from.length && (HOKURIKU.concat('Himeji', 'Okayama', 'Nara', 'Karuizawa', 'LakeBiwa').includes(p.key)), `${p.key}: ${JSON.stringify(to)} is not inside a door into it`);
+            else assert.ok(from.length && (HOKURIKU.concat('Himeji', 'Okayama', 'Nara', 'Karuizawa', 'LakeBiwa', 'Asahikawa').includes(p.key)), `${p.key}: ${JSON.stringify(to)} is not inside a door into it`);
         }
         // a town with no station is entered as a traveller from the railhead walks in: by the door or seam
         // from the room the fewest room changes from a station. Shirakawa-go by its west road from Kanazawa
@@ -627,6 +627,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         assert.deepStrictEqual(plain(P.arrival(config, 'Nara')), { room: 'Nara', x: 3, y: 18 });
         // Lake Biwa (#381) by the towpath up from Nara's north edge, three cells in from that seam
         assert.deepStrictEqual(plain(P.arrival(config, 'LakeBiwa')), { room: 'LakeBiwa', x: 9, y: 32 });
+        // Asahikawa (#446: its train is retired) by the trodden path from Sapporo, three cells in from the seam
+        assert.deepStrictEqual(plain(P.arrival(config, 'Asahikawa')), { room: 'Asahikawa', x: 3, y: 28 });
         // ...whatever order the rooms are written in: with Toyama first in config, Shirakawa-go is still entered from Kanazawa
         const reordered = Object.assign({}, config, { rooms: Object.assign({ Toyama: config.rooms.Toyama }, config.rooms) });
         assert.deepStrictEqual(plain(P.arrival(reordered, 'Shirakawago')), { room: 'Shirakawago', x: 3, y: 10 });

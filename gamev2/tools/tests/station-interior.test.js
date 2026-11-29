@@ -51,7 +51,7 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, realConfig }) => {
         });
         const { stations } = realConfig();
         for (const key of ['TokyoStation', 'OsakaStation', 'SendaiStation', 'SapporoStation', 'FukuokaStation']) assert.strictEqual(stations[key].size, 'large', key);
-        for (const key of ['AsahikawaStation']) assert.strictEqual(stations[key].size, 'small', key);
+        for (const key of ['HanedaStation']) assert.strictEqual(stations[key].size, 'small', key);
     });
 
     test('the train contract: door cells on the track, the platform under them, the only way there through the gates (#206)', () => {
@@ -109,9 +109,9 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, realConfig }) => {
                 same(into.map((t) => t.gridX).sort(), [hall.entry[0], hall.entry[0] + 1], `${key}: the hall's mats are below its entry cell`);
                 return;
             }
-            // one door cell, or a pair side by side (Sapporo's and Asahikawa's station fronts, #219): the first is the west one
+            // one door cell, or a pair side by side (Sapporo's station front, #219): the first is the west one
             into.sort((a, b) => a.gridX - b.gridX);
-            assert.ok(into.length === 1 || (into.length === 2 && ['SapporoStation', 'AsahikawaStation'].includes(key)), `${key}: ${into.length} doors in ${st.town}`);
+            assert.ok(into.length === 1 || (into.length === 2 && key === 'SapporoStation'), `${key}: ${into.length} doors in ${st.town}`);
             if (into.length === 2) same([into[1].gridX, into[1].gridY], [into[0].gridX + 1, into[0].gridY], `${key}: the pair of doors is not side by side`);
             for (const t of into) same([t.targetX, t.targetY], st.entry, `${key}: the town door misses the entry cell`);
             // the exit: two mats under the front wall, straight below the entry cell, out to the cell in front of the door
@@ -173,7 +173,7 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, realConfig }) => {
 
     test('every station is signed: name boards drawn for it, the departures board, the exit, a clock, benches (#206)', () => {
         const art = (key) => fs.existsSync(path.join(GV2, 'assets', 'sprites', key + '.png'));
-        const ja = { TokyoStation: '東京', OsakaStation: '大阪', SapporoStation: '札幌', AsahikawaStation: '旭川', SendaiStation: '仙台', FukuokaStation: '博多' };
+        const ja = { TokyoStation: '東京', OsakaStation: '大阪', SapporoStation: '札幌', SendaiStation: '仙台', FukuokaStation: '博多' };
         each((key, st, room, m, config) => {
             const board = `station-name-${key.replace(/Station$/, '').toLowerCase()}_0_0`;
             assert.ok(art(board), `${key}: no name board art (${board}) - run tools/generate_station_art.py`);

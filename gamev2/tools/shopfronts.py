@@ -62,6 +62,7 @@ FRONTS = {
     'ramen-shoyu-front': dict(interior='ramenya'),
     'ramen-narrow-front': dict(shut='no interior yet: one ramen counter is open on the alley, the shoyu one (#458)'),
     'ramen-miso-front': dict(shut='no interior yet: one ramen counter is open on the alley, the shoyu one (#458)'),
+    'asahikawa-station-front': dict(shut='no train stops: Asahikawa is walked to from Sapporo, its day trip is retired (#446)'),
     # Sendai
     'sendai-zuihoden': dict(shut=LANDMARK),
     # Karuizawa: Kyu-Karuizawa Ginza

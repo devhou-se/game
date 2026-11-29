@@ -1,4 +1,4 @@
-// Asahikawa rebuilt from its own art (issue #219, stage B): the glass station front on the old door cell,
+// Asahikawa rebuilt from its own art (issue #219, stage B): the glass station front (shut since its train was retired, #446),
 // Heiwa-dori and its shops, ramen alley two cells wide behind its gate, Asahibashi's flat deck over the
 // frozen river, three Hokkaido houses and the Asahiyama Zoo gate. All of it is data the generators write
 // (tools/generate_asahikawa.py, generate_asahikawa_art.py, art_register.py, make_prefabs.py,
@@ -14,9 +14,10 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
     const on = (l, key) => Object.entries(layer(l)).filter(([, t]) => name(t) === key).map(([xy]) => xy.split(',').map(Number));
     const at = (key) => on('Collidables', key);
     const doorAt = (x, y) => room.transporters.find((t) => t.gridX === x && t.gridY === y);
-    // cells that can be walked to from where the station puts you, with `blocked` ('x,y' keys) stood on
+    // cells that can be walked to from in front of the station hall, where the station's mats used to put you,
+    // with `blocked` ('x,y' keys) stood on
     const walk = (blocked = new Set()) => {
-        const start = cfg.rooms.AsahikawaStation.transporters[0];
+        const start = { targetX: 32, targetY: 10 };
         const seen = new Set([`${start.targetX},${start.targetY}`]), todo = [[start.targetX, start.targetY]];
         while (todo.length) {
             const [x, y] = todo.pop();
@@ -30,22 +31,23 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
     };
     const reach = walk();
 
-    test('Asahikawa: the glass station front stands on the old door cell, and its pair of doors pairs both ways (#219)', () => {
+    test('Asahikawa: the glass station front stands on the old door cell, shut: its day-trip train is retired (#219, #446)', () => {
         assert.deepStrictEqual([W, H], [42, 32]);
         assert.deepStrictEqual(at('asahikawa-station-front_0_0'), [[28, 5]]);
         assert.deepStrictEqual(at('building-entrance-1_0_0').concat(at('building-entrance-2_0_0'), at('building-entrance-3_0_0')), [], 'the station house is gone');
-        const st = cfg.stations.AsahikawaStation;
+        // no station behind it: not on the departures board, no room, no door leads there
+        assert.ok(!('AsahikawaStation' in cfg.stations), 'Asahikawa is not a stop');
+        assert.ok(!('AsahikawaStation' in cfg.rooms), 'the station room is gone');
+        for (const [key, r] of Object.entries(cfg.rooms)) {
+            assert.ok(!(r.transporters || []).some((t) => t.targetRoom === 'AsahikawaStation'), `${key} leads into AsahikawaStation`);
+        }
         for (const x of [32, 33]) {
-            const d = doorAt(x, 9);
-            assert.ok(d && d.hidden && !solid(x, 9), `the door at ${x},9`);
-            assert.deepStrictEqual([d.targetRoom, d.targetX, d.targetY], ['AsahikawaStation', ...st.entry]);
+            assert.ok(!doorAt(x, 9), `no door at ${x},9`);
             assert.ok(reach.has(`${x},10`) && fam(x, 10) === 'heiwa-paving-autotile', `the paving in front of ${x},9`);
         }
-        // out again: the station's mats land in front of the west door, where they always did
-        for (const t of cfg.rooms.AsahikawaStation.transporters) assert.deepStrictEqual([t.targetRoom, t.targetX, t.targetY], ['Asahikawa', 32, 10]);
-        // the rest of the hall is sealed, feet and glass alike
+        // the whole hall is sealed, feet, glass and doors alike
         for (let x = 28; x <= 37; x++) {
-            for (let y = 7; y <= 9; y++) assert.ok(solid(x, y) || (y === 9 && (x === 32 || x === 33)), `${x},${y}`);
+            for (let y = 7; y <= 9; y++) assert.ok(solid(x, y), `${x},${y}`);
         }
         // a stay that starts here stands on the paving south of the doors
         assert.ok(reach.has('31,12') && fam(31, 12) === 'heiwa-paving-autotile');

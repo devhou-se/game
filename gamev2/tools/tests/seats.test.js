@@ -115,7 +115,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         assert.strictEqual(house.seatAt(9, 3), null, 'nor is other blocked furniture (the television)');
 
         // the station bench is a 2x2 sprite whose top row is its back, over floor you walk on: only the seat row counts
-        const station = worldIn('AsahikawaStation', 6, 6);
+        const station = worldIn('HanedaStation', 6, 6);
         const bench = (x, y) => { const s = station.seatAt(x, y); return s && s.key === 'station-bench_0_0' && s.x === 5 && s.y === 11 ? cell(s) : null; };
         assert.strictEqual(bench(5, 12), 'bench station-bench_0_0 5,11 row 1 solid');
         assert.strictEqual(bench(6, 12), 'bench station-bench_0_0 5,11 row 1 solid');
@@ -160,7 +160,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         }
 
         // an open seat cell is plain floor to the step: walked onto as ever, never through the seat step
-        const station = worldIn('AsahikawaStation', 6, 6);
+        const station = worldIn('HanedaStation', 6, 6);
         const back = station.seatAt(6, 7);
         assert.strictEqual(back.solid, false);
         assert.strictEqual(station.collisionSystem.checkSeatStep(station.player, back, 6, 7, 6, 6), false);

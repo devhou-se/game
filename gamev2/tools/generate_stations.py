@@ -40,7 +40,7 @@ Stations:
   OsakaStation    — inside Osaka's station house
   SendaiStation   — inside Sendai's station house
   KanazawaStation — inside Kanazawa's station house
-  SapporoStation / AsahikawaStation — inside the Hokkaido station houses
+  SapporoStation   — inside Sapporo's station house
   FukuokaStation  — "Hakata", inside Fukuoka's station house
   HanedaStation   — "Haneda Airport": its stairs lead into the HanedaAirport hall
                     (tools/generate_airports.py), not out to a town
@@ -217,11 +217,9 @@ STATIONS = {
     # Sendai (issue #66) - a main-line city stop (orange), up the line from Tokyo
     # on the way to Hokkaido.
     'SendaiStation':   {'label': 'Sendai',        'town': 'Sendai',   'train': 'train-orange', 'size': 'large'},
-    # Hokkaido (issue #43): Sapporo is a main-line city stop (orange), Asahikawa
-    # the day trip up the branch line from it (green).
+    # Hokkaido (issue #43): Sapporo is a main-line city stop (orange). Asahikawa has
+    # no station: you walk there from Sapporo, in HokkaidoCity (RETIRED).
     'SapporoStation':   {'label': 'Sapporo',   'town': 'Sapporo',   'train': 'train-orange', 'size': 'large'},
-    'AsahikawaStation': {'label': 'Asahikawa', 'town': 'Asahikawa', 'train': 'train-green',
-                         'parent': 'SapporoStation'},
     # Fukuoka (issue #67): a main-line city stop (orange). The station is Hakata.
     'FukuokaStation':   {'label': 'Hakata',    'town': 'Fukuoka',   'train': 'train-orange', 'size': 'large'},
 }
@@ -230,11 +228,16 @@ STATIONS = {
 # a row may also carry its own 'ja'.
 STATION_JA = {
     'TokyoStation': '東京',
-    'OsakaStation': '大阪', 'SapporoStation': '札幌', 'AsahikawaStation': '旭川',
+    'OsakaStation': '大阪', 'SapporoStation': '札幌',
     'SendaiStation': '仙台', 'FukuokaStation': '博多', 'KanazawaStation': '金沢',
     'HanedaStation': '羽田空港',
 }
 assert all(st.get('parent', 'TokyoStation') in STATIONS for st in STATIONS.values()), 'unknown parent station'
+# Stations that are gone: their rooms are removed from the config (and a town
+# must not lead into them). AsahikawaStation was the day trip up the branch line
+# from Sapporo until Asahikawa was stitched to it (issue #446, after #444).
+RETIRED = ('AsahikawaStation',)
+assert not set(RETIRED) & set(STATIONS), 'a station is both live and retired'
 
 
 def station_name(st):
@@ -250,11 +253,16 @@ TOWN_DOORS = {          # townRoom: (hidden door cell into the station, exit cel
     'KanazawaStation': {'door': [33, 9], 'exit': [33, 10]},
     'SendaiStation':   {'door': [35, 9], 'exit': [35, 10]},
     'SapporoStation':   {'door': [28, 10], 'exit': [28, 11]},     # the west of the station front's pair of doors
-    'AsahikawaStation': {'door': [32, 9], 'exit': [32, 10]},
     'FukuokaStation':   {'door': [30, 9], 'exit': [30, 10]},
     # the airport hall's own entry cell (generate_airports.layout()['entry']); there is no town door
     'HanedaStation':    {'door': [17, 21], 'exit': [17, 18]},
 }
+
+for key in RETIRED:
+    cfg['rooms'].pop(key, None)
+    for name, room in cfg['rooms'].items():
+        assert not any(t.get('targetRoom') == key for t in room.get('transporters', [])), \
+            f'{name} still leads into the retired {key}: re-run its town generator'
 
 layouts = {}
 for key, st in STATIONS.items():
