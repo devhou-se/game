@@ -39,7 +39,7 @@ survey's `cannot be walked up to`. The wanderers who already could when the chec
 `tools/wanderers_known.json` with their reason, and `check` passes one only while its reason is exactly that:
 take the line out when the NPC moves or the map opens up, and put a new NPC in open ground rather than adding
 it. `play.js wanderers [room]...` lists them all, `(known)` on the recorded ones; `check --no-wanderers` leaves
-them out (the blog rehearsal does, until the pipeline looks at wander cells too).
+them out. The blog pipeline holds its placements to the same rule (`wanders_in_way` in `tools/blog_to_npc.py`).
 
 `node tools/test_game.js` runs the game's own decision code in Node, with no browser: which train a
 station parks, the departures board's order and scrolling, room display names, the dialogue hint wording,

@@ -53,6 +53,13 @@ Asakusa") still lands there. An area's cell is an ordinary, free, reachable
 one inside its bounds, nearest its `stand` cell: never a road, a stair, a
 door, the cell in front of one, or a seam (area_cell).
 
+Nobody is placed in the way (walkable_near): not on a cell that walls part of
+the map off, and not where wandering (the game lets an author roam
+npcWanderRadius cells off their cell) could take them into a one-cell lane, a
+doorway or a shop's only front cell — wanders_in_way, the rule `node
+tools/play.js check` holds the world to. Only when nothing near a spot is
+clear of that is an author still placed, and the run says so.
+
 Run from gamev2/ (normally by the www-jp game-npc-pipeline workflow; the unit
 checks are `python3 tools/test_blog_to_npc.py`):
 
@@ -373,7 +380,10 @@ def find_spots(cfg, rooms=None):
     drawn across it. So a tree that stands against a building does not send
     its visitor round the back (issue #189: Market's first sakura has the
     7-Eleven where its visitor would stand, its second the roof of a
-    high-rise); with no such tile the first match stays."""
+    high-rise); with no such tile the first match stays. The stand cell is
+    judged alone (walkable_near's wander=False): where an author may wander
+    moves the author (stand_cell), never the spot, so no spot changes
+    district and no house door generate_houses seals moves (issue #480)."""
     spots, settled = {}, set()
     only = None if rooms is None else set(rooms)
     for room_key, room in overworld_rooms(cfg).items():
@@ -395,7 +405,7 @@ def find_spots(cfg, rooms=None):
                     if (dx, dy) != (0, 0) and behind is None:
                         behind = overhead_cells(cfg, room_key, standing=True)
                     # no stand cell to judge, or this one is in the open
-                    if (dx, dy) == (0, 0) or (cell not in behind and walkable_near(cfg, room_key, *cell) == cell):
+                    if (dx, dy) == (0, 0) or (cell not in behind and walkable_near(cfg, room_key, *cell, wander=False) == cell):
                         settled.add(spot_id)
                     elif spot_id in spots:
                         continue
@@ -432,18 +442,23 @@ def overhead_cells(cfg, room_key, standing=False):
 
     A sprite's size in cells comes from its spriteMetadata anchor, which is
     the centre of its top-left cell (anchorX 0.1667 = three cells wide)."""
-    meta = cfg.get('spriteMetadata', {})
     cells = set()
     for layer in cfg['rooms'][room_key].get('layers', []):
         if layer.get('z', 0) < (2 if standing else 7):
             continue
         for xy, key in decode_tiles(cfg, layer).items():
             x, y = map(int, xy.split(','))
-            m = meta.get(key, {})
-            w = max(1, round(0.5 / (m.get('anchorX') or 0.5)))
-            h = max(1, round(0.5 / (m.get('anchorY') or 0.5)))
+            w, h = sprite_cells(cfg, key)
             cells.update((x + i, y + j) for i in range(w) for j in range(h))
     return cells
+
+
+def sprite_cells(cfg, key):
+    """(w, h) in cells of a sprite, from its spriteMetadata anchor: the
+    centre of its top-left cell (anchorX 0.1667 = three cells wide)."""
+    m = cfg.get('spriteMetadata', {}).get(key, {})
+    return (max(1, round(0.5 / (m.get('anchorX') or 0.5))),
+            max(1, round(0.5 / (m.get('anchorY') or 0.5))))
 
 
 def city_districts(cfg, room_key):
@@ -570,7 +585,183 @@ def walls_in(cell, free):
     return bool(want)
 
 
-def walkable_near(cfg, room_key, gx, gy, occupied=frozenset(), allowed=None, reach=12):
+# The shop fixtures a wanderer must not stand in front of, as (kind, pattern):
+# the rules of src/utils/Interactions.js RULES with group 'shop' and no `room`
+# (the pipeline never places anybody in an interior), in RULES order. This
+# mirrors Interactions.js; test_blog_to_npc.py pins the two to each other.
+SHOP_FIXTURES = [
+    ('vending', r'vending-machine'),
+    ('counter', r'^station-kiosk'),
+    ('pub', r'^airport-bar'),
+    ('stall', r'^snowfest-stall-drinks'),
+    ('bakery', r'^chika-shop-bakery'),
+    ('kissa', r'^chika-shop-kissa'),
+    ('standbar', r'^chika-shop-bar'),
+    ('taproom', r'^pub-in-bar'),
+    ('tasting', r'^distillery-in-counter'),
+    ('ramen', r'^susukino-ramen-stall'),
+    ('yatai', r'^yatai-ramen'),
+    ('mos', r'^mos-in-(counter|table)'),
+]
+
+
+def shop_fronts(cfg, room_key, free):
+    """(x, y), in room_key's coordinates, of every cell that is the only cell
+    some shop fixture can be used from (WorldModel.shopFronts, the fixtures
+    with one cell). A fixture is a 4-connected run of the solid (not in
+    `free`) footprint cells of SHOP_FIXTURES tiles of one kind, over the
+    whole stitched city for a district of one (an overlapped cell is the
+    later district's, as CityStitcher.build has it); its fronts are the
+    `free` cells beside it."""
+    districts = city_districts(cfg, room_key) or [(room_key, 0, 0) + room_cells(cfg, room_key)[:2]]
+    ox, oy = next((d[1], d[2]) for d in districts if d[0] == room_key)
+    kinds, solid = {}, {}
+    for i, (room, dx, dy, _, _) in enumerate(districts):
+        later = districts[i + 1:]
+        for layer in cfg['rooms'][room].get('layers', []):
+            for xy, key in decode_tiles(cfg, layer).items():
+                if key not in kinds:
+                    kinds[key] = next((k for k, pattern in SHOP_FIXTURES if re.search(pattern, key)), None)
+                if kinds[key] is None:
+                    continue
+                x, y = map(int, xy.split(','))
+                cx, cy = x + dx, y + dy
+                if any(lx <= cx < lx + lw and ly <= cy < ly + lh for _, lx, ly, lw, lh in later):
+                    continue
+                w, h = sprite_cells(cfg, key)
+                cells = solid.setdefault(kinds[key], set())
+                cells.update(c for c in ((cx - ox + i, cy - oy + j) for i in range(w) for j in range(h))
+                             if c not in free)
+    only = set()
+    for cells in solid.values():
+        done = set()
+        for start in cells:
+            if start in done:
+                continue
+            done.add(start)
+            group, fronts = [start], set()
+            for x, y in group:
+                for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if c in free:
+                        fronts.add(c)
+                    elif c in cells and c not in done:
+                        done.add(c)
+                        group.append(c)
+            if len(fronts) == 1:
+                only |= fronts
+    return only
+
+
+def wander_cells(home, box, free, doorways):
+    """The cells a wanderer standing on `home` can get to, by the game's rule
+    (NPCManager.handleWander, WorldModel.wanderCells): `home` and every cell
+    reached from it by 4-neighbour steps inside `box` (x0, y0, x1, y1), in
+    `free` and not in `doorways`."""
+    x0, y0, x1, y1 = box
+    cells, todo = {home}, [home]
+    while todo:
+        x, y = todo.pop()
+        for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if (c not in cells and x0 <= c[0] <= x1 and y0 <= c[1] <= y1
+                    and c in free and c not in doorways):
+                cells.add(c)
+                todo.append(c)
+    return cells
+
+
+def wanders_in_way(cfg, room_key, region=None):
+    """A test (x, y) -> bool: could an NPC standing there get in a player's
+    way once they wander? The rule of WorldModel.wanderers in
+    tools/world-model.js, which `node tools/play.js check` holds the world
+    to, for one stand (test_blog_to_npc.py pins the two to each other):
+
+    the cell is a doorway (doorway_cells, stitched), or one of its wander
+    cells (wander_cells: the box of config game.npcWanderRadius, cut to the
+    room's bounds for a district of a city, the walk region, no doorway)
+    walls_in the walk region, or is the only cell a shop fixture is used
+    from (shop_fronts). Nobody else is taken out of the walk region: the
+    game's check does not either. A cell nobody can be walked up to is not
+    this rule's (walls_in refuses it). Never true in a room with no way in.
+
+    `region` is walk_region(cfg, room_key) when the caller has it. walls_in
+    is asked through cuts, which gives its answer faster."""
+    free = walk_region(cfg, room_key) if region is None else region
+    if free is None:
+        return lambda cell: False
+    doors = doorway_cells(cfg, room_key, stitched=True)
+    fronts = shop_fronts(cfg, room_key, free)
+    radius = cfg['game'].get('npcWanderRadius', 0)
+    cut = city_districts(cfg, room_key) is not None
+    cells_w, cells_h = room_cells(cfg, room_key)[:2]
+    shuts = {}
+
+    def in_way(cell):
+        x, y = cell
+        if not any(c in free for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))):
+            return False
+        if cell in doors:
+            return True
+        box = (x - radius, y - radius, x + radius, y + radius)
+        if cut:
+            box = (max(box[0], 0), max(box[1], 0), min(box[2], cells_w - 1), min(box[3], cells_h - 1))
+        cells = wander_cells(cell, box, free, doors)
+        if cells & fronts or any(shuts.get(c) for c in cells):
+            return True
+        for c in cells:
+            if c in free and c not in shuts:
+                shuts[c] = cuts(c, free)
+                if shuts[c]:
+                    return True
+        return False
+
+    return in_way
+
+
+def cuts(cell, free):
+    """walls_in(cell, free), for a cell with a free neighbour, found by
+    flooding from every neighbour at once, a step each in turn: two floods
+    that meet become one, and the answer is in as soon as one is left (no)
+    or one runs out before meeting the rest (yes). So a cell that does cut
+    the map costs the smaller side's flood, not the whole city's."""
+    x, y = cell
+    around = [c for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)) if c in free]
+    if len(around) < 2:
+        return not around
+    owner = {c: i for i, c in enumerate(around)}
+    owner[cell] = -1
+    parent = list(range(len(around)))
+    todo = {i: [c] for i, c in enumerate(around)}
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    while True:
+        for i in list(todo):
+            if i not in todo:
+                continue
+            if not todo[i]:
+                return True
+            cx, cy = todo[i].pop()
+            for c in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                if c not in free:
+                    continue
+                o = owner.get(c)
+                if o is None:
+                    owner[c] = i
+                    todo[i].append(c)
+                elif o >= 0 and root(o) != i:
+                    j = root(o)
+                    parent[j] = i
+                    todo[i] += todo.pop(j)
+                    if len(todo) == 1:
+                        return False
+
+
+def walkable_near(cfg, room_key, gx, gy, occupied=frozenset(), allowed=None, reach=12,
+                  wander=True):
     """Nearest cell someone can stand on and be walked up to: floored,
     uncollided, not a transporter, not an occupied cell (the test of
     GameScene.findWalkableNear) and connected to one of the room's ways in —
@@ -592,6 +783,13 @@ def walkable_near(cfg, room_key, gx, gy, occupied=frozenset(), allowed=None, rea
     nobody already there — `occupied` — is left with no cell to be walked up
     to from.
 
+    Nor, with `wander` (the default), a cell where they could get in the way
+    once they wander off it (wanders_in_way: a lane or a doorway within
+    npcWanderRadius of it, or a shop's only front cell), so `node tools/play.js
+    check` finds nothing to report about them (issue #480); None when no cell
+    in range is clear of that. wander=False judges the cell alone, as
+    find_spots does.
+
     `allowed`, when given, is a further test a cell (x, y) must pass (a
     district's bounds and ground, area_cell), and `reach` how many rings of
     cells round (gx, gy) are searched (12: eleven cells away at most)."""
@@ -602,8 +800,10 @@ def walkable_near(cfg, room_key, gx, gy, occupied=frozenset(), allowed=None, rea
     behind = overhead_cells(cfg, room_key, standing=True)
     region = walk_region(cfg, room_key)
     free = None if region is None else region - set(occupied)
+    in_way = None   # wanders_in_way, built for the first cell that passes everything else
 
     def ok(x, y):
+        nonlocal in_way
         key = f'{x},{y}'
         if not (0 <= x < cells_w and 0 <= y < cells_h and key in floored
                 and key not in blocked and key not in portals and (x, y) not in occupied
@@ -619,6 +819,11 @@ def walkable_near(cfg, room_key, gx, gy, occupied=frozenset(), allowed=None, rea
         for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
             if n in occupied and not any(c in free and c != (x, y) for c in
                                          ((n[0] + 1, n[1]), (n[0] - 1, n[1]), (n[0], n[1] + 1), (n[0], n[1] - 1))):
+                return False
+        if wander:
+            if in_way is None:
+                in_way = wanders_in_way(cfg, room_key, region)
+            if in_way((x, y)):
                 return False
         return True
 
@@ -691,13 +896,24 @@ def plain_cells(cfg, room_key):
     return floor - spoiled
 
 
-def doorway_cells(cfg, room_key):
+def doorway_cells(cfg, room_key, stitched=False):
     """(x, y) of every transporter of the room and the four cells round it:
     a door, the cell in front of it where people step out, and a seam into a
-    neighbouring district with the cell beside it."""
+    neighbouring district with the cell beside it.
+
+    With `stitched`, the doorways of the room as the game has it (the ones
+    NPCManager keeps wanderers off): for a district of a city, every
+    district's transporters in room_key's coordinates, without the seams,
+    which CityStitcher.build drops."""
+    doors = [(t['gridX'], t['gridY']) for t in cfg['rooms'][room_key].get('transporters', [])]
+    districts = city_districts(cfg, room_key) if stitched else None
+    if districts:
+        members = {d[0] for d in districts}
+        ox, oy = next((d[1], d[2]) for d in districts if d[0] == room_key)
+        doors = [(t['gridX'] + dx - ox, t['gridY'] + dy - oy) for room, dx, dy, _, _ in districts
+                 for t in cfg['rooms'][room].get('transporters', []) if t.get('targetRoom') not in members]
     cells = set()
-    for t in cfg['rooms'][room_key].get('transporters', []):
-        x, y = t['gridX'], t['gridY']
+    for x, y in doors:
         cells.update(((x, y), (x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
     return cells
 
@@ -709,9 +925,12 @@ def area_cell(cfg, room_key, district, occupied=frozenset()):
     under a sprite), not a doorway or the cell in front of one, not on the
     room's edge (the row or column a stitched district shares with its
     neighbour) — and everything walkable_near asks of any cell: reachable,
-    nobody on it, nobody walled in. Only when every such cell is taken does
-    a road cell do (never a stair, a bridge deck or the track). None when the
-    district has no cell at all."""
+    nobody on it, nobody walled in, nowhere to wander into the way. Only
+    when every such cell is taken does a road cell do (never a stair, a
+    bridge deck or the track). Only when neither is clear of the wander
+    rule are the two tried again without it, so the post is still placed
+    (and `play.js check` reports it). None when the district has no cell
+    at all."""
     x0, y0, x1, y1 = district['bounds']
     cells_w, cells_h = room_cells(cfg, room_key)[:2]
     plain, doors = plain_cells(cfg, room_key), doorway_cells(cfg, room_key)
@@ -734,8 +953,12 @@ def area_cell(cfg, room_key, district, occupied=frozenset()):
            if layer['name'] == 'Water' or 'stairs' in key or key.startswith(('train-track', 'tram-rail'))}
     ax, ay = district.get('stand') or ((x0 + x1) // 2, (y0 + y1) // 2)
     reach = max(cells_w, cells_h)
-    return (walkable_near(cfg, room_key, ax, ay, occupied, allowed=allowed, reach=reach)
-            or walkable_near(cfg, room_key, ax, ay, occupied, allowed=crowded, reach=reach))
+    for wander in (True, False):
+        for test in (allowed, crowded):
+            cell = walkable_near(cfg, room_key, ax, ay, occupied, allowed=test, reach=reach, wander=wander)
+            if cell is not None:
+                return cell
+    return None
 
 
 def all_spots(cfg):
@@ -754,13 +977,16 @@ def all_spots(cfg):
 def stand_cell(cfg, spot_id, spots, occupied=frozenset()):
     """(room, cell) for a spot id of all_spots with `occupied` cells taken —
     cell None when there is nowhere to stand. A landmark: the nearest free
-    cell to its standing cell (walkable_near). A district: area_cell."""
+    cell to its standing cell (walkable_near), and only when none near it is
+    clear of the wander rule, the nearest that is otherwise fine — a post
+    `play.js check` reports beats a post skipped. A district: area_cell."""
     room_key, ax, ay = spots[spot_id]
     if spot_id.endswith(AREA):
         found = find_areas(cfg).get(spot_id)
         if found:
             return room_key, area_cell(cfg, room_key, found[1], occupied)
-    return room_key, walkable_near(cfg, room_key, ax, ay, occupied)
+    return room_key, (walkable_near(cfg, room_key, ax, ay, occupied)
+                      or walkable_near(cfg, room_key, ax, ay, occupied, wander=False))
 
 
 def offer_lines(cfg, spot_ids):
@@ -1393,6 +1619,8 @@ def process_post(cfg, post, spots, spot_ids, mock=False, dry_run=False):
         return None, usage
 
     print(f'#{post.get("post_id")} {date} {author} -> {npc_name} @ {spot_id} {cell}')
+    if wanders_in_way(cfg, room_key)(cell):
+        print('  nowhere clear of a lane or doorway near here: node tools/play.js wanderers will name it')
     for line in dialogue:
         print(f'  » {line}')
     photo = import_post_photo(post, dry_run=dry_run)

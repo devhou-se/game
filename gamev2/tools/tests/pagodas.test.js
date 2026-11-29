@@ -230,6 +230,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, worldWith,
             for (const d of c.districts[host]) assert.ok(!cells.includes(d.stand.join(',')), `${host} · ${d.name}`);
         }
         // "the pagoda" is a place a blog post can be put: its visitor stands where they did, off the doors
+        // (Fukuoka's since #480 at 59,27: from 56,27 they could wander into the way at 56,28-29)
         const run = spawnSync('python3', ['-c', [
             'import json, blog_to_npc as b',
             "cfg = json.load(open('../config.json'))",
@@ -237,7 +238,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, worldWith,
             "print(json.dumps({k: b.stand_cell(cfg, k, spots)[1] for k in spots if k.endswith('the pagoda')}))",
         ].join('\n')], { cwd: path.join(GV2, 'tools'), encoding: 'utf8', maxBuffer: 1 << 26, env: Object.assign({}, process.env, { PYTHONDONTWRITEBYTECODE: '1' }) });
         assert.strictEqual(run.status, 0, run.stderr);
-        assert.deepStrictEqual(JSON.parse(run.stdout), { 'Fukuoka · the pagoda': [56, 27], 'Market · the pagoda': [9, 4], 'Park · the pagoda': [33, 10] });
+        assert.deepStrictEqual(JSON.parse(run.stdout), { 'Fukuoka · the pagoda': [59, 27], 'Market · the pagoda': [9, 4], 'Park · the pagoda': [33, 10] });
     });
 
     test('the pagoda\'s offering box is the temple\'s rule, and the pillar, the Buddhas, the chests, the niches and the window each say a line (#214)', () => {

@@ -67,10 +67,20 @@ python3 tools/test_blog_to_npc.py                                   # unit check
   the shop doorway beside it (9,14); before the rule a ramen post sealed off the west half of the alley,
   Sam's base spot included. The alley is two cells wide since its rebuild (#219: no prop's foot on row 14
   within two columns of a bank shrub), and every cell of its south row is accepted (`asahikawa.test.js`,
-  `test_not_in_the_way`, which keeps the one-cell case on a made-up room). The rule is on the standing cell
-  only; `play.js check` also looks at the cells an author can wander to from it (Wanderers in
-  `tools-play-test-studio.md`), so a placement can pass here and still be reported there. `walk_region` is the whole stitched city for a district, so a walk that leaves
-  the district and comes back counts.
+  `test_not_in_the_way`, which keeps the one-cell case on a made-up room). `walk_region` is the whole
+  stitched city for a district, so a walk that leaves the district and comes back counts.
+  The rule covers where the author can **wander** too (issue #480): the game lets them roam
+  `npcWanderRadius` cells off their cell, so `walkable_near` also refuses a cell for which `wanders_in_way`
+  is true — the cell is a doorway, or one of its wander cells (`wander_cells`: the box, cut to the district
+  in a stitched city, over the walk region, never a doorway of the stitched room, `doorway_cells(...,
+  stitched=True)`) is `walls_in` over the walk region or is the only cell a shop fixture is used from
+  (`shop_fronts`, with `SHOP_FIXTURES` copied from `Interactions.js`). It is `WorldModel.wanderers`, the rule
+  `play.js check` holds the world to (Wanderers in `tools-play-test-studio.md`). `find_spots` judges a
+  stand cell alone (`wander=False`), so the rule moves authors and never a spot, a district's `spots` or a
+  sealed house door. When nothing near is clear the post is still placed and the run says so: `stand_cell`
+  tries `walkable_near` and then `wander=False`; `area_cell` tries ordinary ground, then road, with the rule,
+  then both without it. Two pins keep it the game's: `test_not_in_the_way` reads `SHOP_FIXTURES` out of
+  `Interactions.js`, and `test_wander_pin` runs `play.js wanderers` over every spot seven deep.
 - **Districts** (issue #219, config `districts`, written by `tools/districts.py`; the list and the fields are
   in `landmarks-and-towns.md`, "Districts"). A post often names an area and no landmark ("we stayed in
   Asakusa"); before, the model could only choose among named spots and such a post went to whatever sounded
@@ -116,7 +126,7 @@ python3 tools/test_blog_to_npc.py                                   # unit check
   stand-ins for the photo download and the ElevenLabs call, `anthropic` un-importable, every socket connect
   refused and counted. The result is checked against the written config AND through the game's own code
   (`node tools/play.js --config=<scratch>/config.json`: every NPC resolved on every day from 19 Jan to 1 Mar
-  2027, plus `check --no-wanderers`: the pipeline does not yet hold the wander cells to the rule). Run it after touching `blog_to_npc.py`, a Hokkaido map, the trips or the cast.
+  2027, plus `check`, wanderers included). Run it after touching `blog_to_npc.py`, a Hokkaido map, the trips or the cast.
   What it needs from the tools:
   - `--mock` is steerable: a payload's `"mock": {"spot", "dialogue", "drunk"}` overrides the canned
     response (ignored without `--mock`), so a rehearsed post goes to the landmark it is "about".

@@ -995,6 +995,7 @@ class WorldModel {
      * of a player: its home is a doorway, one of the cells it can wander to (wanderCells) cuts
      * the walkable ground round it in two (inTheWay), or it can take the only cell a shop
      * fixture is used from. One who cannot be walked up to at all is the survey's to report.
+     * tools/blog_to_npc.py wanders_in_way is this rule in Python, pinned by test_blog_to_npc.py.
      * [{ room, x, y (runtime), where, key: "<room> <x>,<y> <name>" (config), name, date, why, text }]
      */
     wanderers(dates) {

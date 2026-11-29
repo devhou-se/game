@@ -25,8 +25,8 @@ Nothing real is touched and nothing leaves the machine:
 The result is checked twice: against the written config (states, photos,
 clips) and through the game's own code — `node tools/play.js --config=…`
 resolves every NPC on every day from 19 January to 1 March 2027 and runs the
-world check (`check --no-wanderers`: the pipeline does not yet look at where an
-author can wander) — so what is asserted is what a player would meet.
+world check (`check`, wanderers included) — so what is asserted is what a
+player would meet.
 
 Run from gamev2/:
 
@@ -65,6 +65,8 @@ import post_photos  # noqa: E402
 import post_voice  # noqa: E402
 
 TRIP = 'devhouse3'
+# how far from a landmark's standing cell its author may be stood (issue #480; test_spots measures it)
+FAR = 4
 MEMBERS = ['Bailey', 'Damian', 'Dylan', 'Julia', 'Khoi', 'Sam', 'Xander']
 FIRST_DAY, LAST_DAY = '2027-01-19', '2027-03-01'      # the lead-in opens … the day after the trip
 PHOTO_URL = 'https://rehearsal.invalid/photo-{}.png'   # .invalid never resolves (RFC 2606)
@@ -304,14 +306,11 @@ NPC_LINE = re.compile(r'(\S+) (\d+),(\d+) (.+?): (\d+) lines(?: "(.*)")?$')
 
 def game_view(config_path, days):
     """{day: [(room, x, y, name, lines, first line)]} as the game resolves it,
-    plus the world check's output — through tools/play.js. None without node.
-    The check leaves out the wanderers: the pipeline stands authors by
-    walls_in on the standing cell only, so a rehearsed author may wander
-    into the way."""
+    plus the world check's output — through tools/play.js. None without node."""
     node = shutil.which('node')
     if not node:
         return None, None
-    script = ''.join(f'date {d}\nnpcs\n' for d in days) + 'check --no-wanderers\n'
+    script = ''.join(f'date {d}\nnpcs\n' for d in days) + 'check\n'
     env = dict(os.environ, OPENSSL_CONF='/dev/null')
     run = subprocess.run([node, os.path.join(TOOLS, 'play.js'), f'--config={config_path}'],
                          input=script, capture_output=True, text=True, env=env)
@@ -482,8 +481,8 @@ def rehearse(scratch, verbose=False):
                   x0 <= cell[0] <= x1 and y0 <= cell[1] <= y1 and cell in b.plain_cells(cfg, room)
                   and cell not in b.doorway_cells(cfg, room), (cell, district['bounds']))
         else:
-            check(f'{label}: stands within two cells of the landmark\'s standing cell',
-                  max(abs(st['gridX'] - ax), abs(st['gridY'] - ay)) <= 2, (st['gridX'], st['gridY'], ax, ay))
+            check(f'{label}: stands within {FAR} cells of the landmark\'s standing cell',
+                  max(abs(st['gridX'] - ax), abs(st['gridY'] - ay)) <= FAR, (st['gridX'], st['gridY'], ax, ay))
         with_photo = [p for p in posts if p['photo']]
         want_photo = with_photo[-1]['id'] if with_photo else None
         check(f'{label}: photo is {want_photo}', st.get('photo') == want_photo, st.get('photo'))
@@ -522,7 +521,7 @@ def rehearse(scratch, verbose=False):
     if view is None:
         check('node is available to resolve the world the way the game does', False, 'node not found on PATH')
         return results, {'renderer': renderer, 'waiting': waiting, 'districts': offered}
-    check('the world check (node tools/play.js check --no-wanderers) finds no problems in the rehearsed config',
+    check('the world check (node tools/play.js check) finds no problems in the rehearsed config',
           world_check == ['no problems found'], '\n       '.join(world_check[:12]))
     indoors = {k for k, r in cfg['rooms'].items() if r.get('interior')}
     for day in days:

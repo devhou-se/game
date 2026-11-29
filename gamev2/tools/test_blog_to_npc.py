@@ -13,6 +13,7 @@ import datetime
 import io
 import json
 import os
+import re
 import struct
 import sys
 import tempfile
@@ -341,7 +342,10 @@ def test_shipped_whereabouts(cfg):
 
     # the Karuizawa days (#263): at the spot the post is about, with what the
     # post gave them, Tokyo Station saying absent; and --rehome to the same
-    # spot again would leave them on the same cell
+    # spot again would leave them on the same cell, unless the stand is one
+    # tools/wanderers_known.json records in the way
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wanderers_known.json')) as f:
+        known = json.load(f)['known']
     spots = b.find_spots(cfg)
     for (name, date), (spot, cell, post_id) in IN_KARUIZAWA.items():
         assert spots[spot][0] == 'Karuizawa' and rooms_on(cfg, name, date) == ['Karuizawa'], (name, date, rooms_on(cfg, name, date))
@@ -355,7 +359,13 @@ def test_shipped_whereabouts(cfg):
         again = copy.deepcopy(cfg)
         with contextlib.redirect_stdout(io.StringIO()):
             b.rehome(again, name, date, spot, spots)
-        assert b.npc_in_room(again['rooms']['Karuizawa'], name)['states'][date] == state, f'{name} {date}: a second --rehome moved it'
+        moved = b.npc_in_room(again['rooms']['Karuizawa'], name)['states'][date]
+        if f"Karuizawa {cell[0]},{cell[1]} {name}" in known:
+            # a stand recorded in the way (issue #480): a second --rehome moves it somewhere clear
+            assert (moved['gridX'], moved['gridY']) != cell and not b.wanders_in_way(cfg, 'Karuizawa')(
+                (moved['gridX'], moved['gridY'])), (name, date, moved['gridX'], moved['gridY'])
+        else:
+            assert moved == state, f'{name} {date}: a second --rehome moved it'
     # ... and the day after, each is with the others again and Karuizawa is empty
     for (name, date) in IN_KARUIZAWA:
         nxt = (datetime.date.fromisoformat(date) + datetime.timedelta(days=1)).isoformat()
@@ -376,7 +386,13 @@ def test_shipped_whereabouts(cfg):
         again = copy.deepcopy(cfg)
         with contextlib.redirect_stdout(io.StringIO()):
             b.rehome(again, name, date, spot, spots)
-        assert b.npc_in_room(again['rooms']['LakeBiwa'], name)['states'][date] == state, f'{name} {date}: a second --rehome moved it'
+        moved = b.npc_in_room(again['rooms']['LakeBiwa'], name)['states'][date]
+        if f"LakeBiwa {cell[0]},{cell[1]} {name}" in known:
+            # a stand recorded in the way (issue #480): a second --rehome moves it somewhere clear
+            assert (moved['gridX'], moved['gridY']) != cell and not b.wanders_in_way(cfg, 'LakeBiwa')(
+                (moved['gridX'], moved['gridY'])), (name, date, moved['gridX'], moved['gridY'])
+        else:
+            assert moved == state, f'{name} {date}: a second --rehome moved it'
     # the 6th has no post: Dylan stays at the tunnel; on the 8th they are in Hakata
     dylan = b.npc_in_room(cfg['rooms']['LakeBiwa'], 'Dylan')
     assert b.resolve_pos(dylan, '2025-11-06', b.trip_window(cfg, '2025-11-06')) == (True, 25, 3)
@@ -558,12 +574,21 @@ def test_spots(cfg):
     # every spot is somewhere an author can stand and the player can walk up
     # to: a free cell at the landmark's standing cell or within two of it
     # (Market's fox statues stand in a fenced garden: the visitor is put
-    # outside the fence), that is connected to one of the room's ways in
+    # outside the fence), that is connected to one of the room's ways in.
+    # Kept clear of where they can wander into the way (issue #480) the
+    # first author stands within FAR of it: measured, 4 at most (Nara's
+    # shrine and Kasuga Taisha, Sendai's pond); a spot further off goes in
+    # FAR_SPOTS by name, with its distance (none today)
+    FAR, FAR_SPOTS = 4, {}
     reach = {}
     for spot_id, (room_key, x, y) in sorted(spots.items()):
-        cell = b.walkable_near(cfg, room_key, x, y)
+        cell = b.walkable_near(cfg, room_key, x, y, wander=False)
         assert cell is not None, f'{spot_id}: nowhere to stand near ({x},{y})'
         assert max(abs(cell[0] - x), abs(cell[1] - y)) <= 2, f'{spot_id}: ({x},{y}) resolves to far-off {cell}'
+        placed = b.stand_cell(cfg, spot_id, spots)[1]
+        assert placed is not None and b.walkable_near(cfg, room_key, x, y) == placed, (spot_id, placed)
+        far = max(abs(placed[0] - x), abs(placed[1] - y))
+        assert far <= FAR_SPOTS.get(spot_id, FAR), f'{spot_id}: ({x},{y}) places its first author at far-off {placed}'
         if room_key not in reach:
             reach[room_key] = b.reachable_cells(cfg, room_key)
             # None = "no way in, so no filter": an outdoor room must never be that (issue #124)
@@ -572,7 +597,7 @@ def test_spots(cfg):
         # four authors can be at one spot on one day without anyone being walled in
         taken = set()
         for _ in b.AUTHOR_NPCS:
-            c = b.walkable_near(cfg, room_key, x, y, taken)
+            c = b.stand_cell(cfg, spot_id, spots, taken)[1]
             assert c in reach[room_key], f'{spot_id}: {c} (with {sorted(taken)} taken) cannot be walked to'
             # ... or being stood under a canopy or roof, which hides them (issue #183)
             assert c not in b.overhead_cells(cfg, room_key), f'{spot_id}: {c} is under an overhead sprite'
@@ -601,7 +626,7 @@ def test_spots(cfg):
         assert (x - 1, y - 3) in sprite_cell(room_key, 'Tops', 'sakura-large-top'), (room_key, x, y)
         stands = [(cx + 1, cy + 3) for cx, cy in sprite_cell(room_key, 'Tops', 'sakura-large-top')]
         behind = b.overhead_cells(cfg, room_key, standing=True)
-        in_open = [c for c in stands if c not in behind and b.walkable_near(cfg, room_key, *c) == c]
+        in_open = [c for c in stands if c not in behind and b.walkable_near(cfg, room_key, *c, wander=False) == c]
         assert not in_open or (x, y) in in_open, f'{room_key}: sakura spot ({x},{y}) is not in the open, {in_open} are'
     market = by_room['Market']['the sakura trees']
     assert b.walkable_near(cfg, 'Market', *market) == market
@@ -1069,6 +1094,11 @@ def test_not_in_the_way(cfg):
     assert not any(b.walls_in(c, open_ground) for c in open_ground)
     cross = {(2, y) for y in range(5)} | {(x, 2) for x in range(5)}
     assert b.walls_in((2, 2), cross), 'the middle of a crossroads'
+    # cuts, the wander rule's faster walls_in, gives the same answers (issue #480)
+    ring = {(x, y) for x in range(5) for y in range(5)} - {(1, 1), (2, 1), (3, 1), (1, 2), (3, 2), (1, 3), (2, 3), (3, 3)}
+    for free in (lane, open_ground, cross, ring, ring | {(2, 2), (2, 1)}):
+        for c in free:
+            assert b.cuts(c, free) == b.walls_in(c, free), (c, sorted(free))
 
     # walkable_near on the same lane as a room: the landmark's cell is the lane, so the alcove it is
     floor = {f'{x},{y}': 'f' for x, y in lane}
@@ -1103,6 +1133,55 @@ def test_not_in_the_way(cfg):
         assert cell is not None and not b.walls_in(cell, region - taken), (cell, sorted(taken))
         assert cell[1] != 2 or not 3 <= cell[0] <= 9, f'{cell} is in the alley'
         taken.add(cell)
+    # issue #480: a standing cell that is clear but two cells from a one-cell lane. A 20x5 room: a yard
+    # x 0-5, a lane on row 2 from x 6 to 11, a yard x 12-19, the way in at 0,0; wanderers roam 2 cells
+    yards = {(x, y) for x in list(range(6)) + list(range(12, 20)) for y in range(5)} | {(x, 2) for x in range(6, 12)}
+    lane2 = {'game': {'gridSize': 64, 'worldWidth': 20 * 64, 'worldHeight': 5 * 64, 'npcWanderRadius': 2},
+             'rooms': {'A': {'layers': [{'name': 'Floor', 'tiles': {f'{x},{y}': 'f' for x, y in yards}},
+                                        {'name': 'Walls', 'collision': True, 'tiles': {}}],
+                             'transporters': [{'gridX': 0, 'gridY': 0, 'targetRoom': 'A', 'targetX': 1, 'targetY': 1}]}}}
+    assert b.walkable_near(lane2, 'A', 4, 2, wander=False) == (4, 2), 'clear by walls_in'
+    assert b.wanders_in_way(lane2, 'A')((4, 2)), 'it can wander onto the mouth of the lane at 5,2'
+    cell = b.walkable_near(lane2, 'A', 4, 2)
+    assert cell is not None and max(abs(cell[0] - 5), abs(cell[1] - 2)) > 2, cell
+    assert not b.wanders_in_way(lane2, 'A')(cell), cell
+    still = copy.deepcopy(lane2)
+    del still['game']['npcWanderRadius']
+    assert b.walkable_near(still, 'A', 4, 2) == (4, 2), 'no wander radius: the home cell alone'
+    assert b.wanders_in_way(lane2, 'A')((0, 1)) and b.wanders_in_way(lane2, 'A')((0, 0)), 'a doorway'
+    # a vending machine at 18,0 walled in at 17,0 and 19,0 is used from 18,1 alone: nobody wanders onto it
+    machine = copy.deepcopy(lane2)
+    machine['rooms']['A']['layers'][1]['tiles'] = {'17,0': 'w', '18,0': 'vending-machine_0_0', '19,0': 'w'}
+    assert b.shop_fronts(machine, 'A', b.walk_region(machine, 'A')) == {(18, 1)}
+    assert b.walkable_near(machine, 'A', 18, 3, wander=False) == (18, 3)
+    assert b.wanders_in_way(machine, 'A')((18, 3)) and b.walkable_near(machine, 'A', 18, 3) != (18, 3)
+    del machine['rooms']['A']['layers'][1]['tiles']['17,0']
+    assert b.shop_fronts(machine, 'A', b.walk_region(machine, 'A')) == set(), 'used from 17,0 too'
+    assert b.walkable_near(machine, 'A', 18, 3) == (18, 3)
+    # wander_cells on the game's own hand-made cells (tools/tests/wanderers.test.js)
+    corridor = {(0, 0), (1, 0), (2, 0), (3, 0), (0, 1)}
+    assert b.wander_cells((1, 0), (0, 0, 2, 1), corridor, {(0, 1)}) == {(0, 0), (1, 0), (2, 0)}, \
+        'the box edge stops it at 2,0 and the doorway at 0,1'
+    assert b.wander_cells((1, 0), (0, 0, 2, 1), {(1, 0), (2, 0)}, set()) == {(1, 0), (2, 0)}, 'a wall stops it'
+    # nowhere clear of the rule: a corridor one cell wide, x 0-9 on row 1. walkable_near finds nothing, and
+    # stand_cell and area_cell still place the post, on its dead end, the one cell walls_in passes
+    one = {'game': dict(lane2['game'], worldWidth=11 * 64, worldHeight=3 * 64),
+           'rooms': {'A': {'layers': [{'name': 'Floor', 'tiles': {f'{x},1': 'f' for x in range(10)}}],
+                           'transporters': [{'gridX': 0, 'gridY': 1, 'targetRoom': 'A', 'targetX': 1, 'targetY': 1}]}},
+           'districts': {'A': [{'key': 'a', 'name': 'Lane', 'description': '', 'bounds': [0, 0, 10, 2],
+                                'stand': [5, 1], 'spots': []}]}}
+    assert b.walkable_near(one, 'A', 5, 1) is None
+    assert b.walkable_near(one, 'A', 5, 1, wander=False) == (9, 1)
+    assert b.stand_cell(one, 'A · the lane', {'A · the lane': ('A', 5, 1)}) == ('A', (9, 1))
+    assert b.area_cell(one, 'A', one['districts']['A'][0]) == (9, 1)
+
+    # SHOP_FIXTURES is Interactions.js' table of the shop rules that hold outdoors, in order
+    here = os.path.dirname(os.path.abspath(__file__))
+    rules = open(os.path.join(here, '..', 'src', 'utils', 'Interactions.js')).read()
+    found = re.findall(r"\{ kind: '([^']+)', group: 'shop', pattern: /(.+?)/, footprint: true \}", rules)
+    assert found == b.SHOP_FIXTURES, found
+    assert len(re.findall(r"group: 'shop'", rules)) == len(found) + len(re.findall(r"group: 'shop'.*room: '", rules))
+
     # the shipped alley: anybody can be stood on any cell of its south row
     region = b.walk_region(cfg, 'Asahikawa')
     for ax in range(2, 17):
@@ -1112,7 +1191,7 @@ def test_not_in_the_way(cfg):
     for spot_id, (room, x, y) in sorted(spots.items()):
         region, taken = b.walk_region(cfg, room), set()
         for _ in b.AUTHOR_NPCS:
-            cell = b.walkable_near(cfg, room, x, y, taken)
+            cell = b.stand_cell(cfg, spot_id, spots, taken)[1]
             assert cell is not None, f'{spot_id}: nowhere left to stand with {sorted(taken)} taken'
             assert not b.walls_in(cell, region - taken), (spot_id, cell)
             taken.add(cell)
@@ -1122,6 +1201,49 @@ def test_not_in_the_way(cfg):
     # Odori Park is a spot of its own, on the path down the middle of the park
     assert spots['Sapporo · Odori Park'][0] == 'Sapporo' and 26 <= spots['Sapporo · Odori Park'][2] <= 27, spots['Sapporo · Odori Park']
     assert [s for s in spots if s.endswith('· Odori Park')] == ['Sapporo · Odori Park']
+
+
+def test_wander_pin(cfg):
+    """wanders_in_way is WorldModel.wanderers (tools/world-model.js) for one
+    stand (issue #480). Pinned over everywhere a post can put somebody: the
+    cells of seven authors one after another at every spot of all_spots, and
+    each named spot's own cell judged alone, with an always-present NPC on
+    each in a scratch config that `node tools/play.js wanderers` judges."""
+    import shutil
+    import subprocess
+    node = shutil.which('node')
+    assert node, 'node is needed to pin blog_to_npc wander cells to the game (tools/play.js wanderers)'
+    spots = b.all_spots(cfg)
+    stands = set()
+    for spot_id, (room_key, x, y) in sorted(spots.items()):
+        taken = set()
+        for _ in b.AUTHOR_NPCS:
+            cell = b.stand_cell(cfg, spot_id, spots, taken)[1]
+            assert cell is not None, spot_id
+            stands.add((room_key, cell))
+            taken.add(cell)
+        if not spot_id.endswith(b.AREA):
+            stands.add((room_key, b.walkable_near(cfg, room_key, x, y, wander=False)))
+    scratch, names = copy.deepcopy(cfg), {}
+    for i, (room_key, (x, y)) in enumerate(sorted(stands)):
+        names[f'W{i}'] = (room_key, (x, y))
+        scratch['rooms'][room_key].setdefault('npcs', []).append(dict(b.hidden_base_def(f'W{i}', x, y), present=True))
+    here = os.path.dirname(os.path.abspath(__file__))
+    with tempfile.TemporaryDirectory() as tmp:
+        with open(os.path.join(tmp, 'config.json'), 'w') as f:
+            json.dump(scratch, f)
+        run = subprocess.run([node, os.path.join(here, 'play.js'), f'--config={tmp}/config.json', 'wanderers'],
+                             capture_output=True, text=True, env=dict(os.environ, OPENSSL_CONF='/dev/null'))
+    assert run.returncode in (0, 1), run.stderr
+    game = {m.group(4) for m in re.finditer(r'^(?:error: )?(\S+) (\d+),(\d+)(?: \([^)]*\))?: (W\d+) can get in the way',
+                                              run.stdout, re.M)}
+    tests = {}
+    mine = {n for n, (room_key, cell) in names.items()
+            if (tests.get(room_key) or tests.setdefault(room_key, b.wanders_in_way(cfg, room_key)))(cell)}
+    assert game == mine, (f'game only: {sorted(names[n] for n in game - mine)}, '
+                          f'blog_to_npc only: {sorted(names[n] for n in mine - game)}')
+    # the rule is doing something: Senso-ji's own cell shuts the way, as Bailey's does (wanders_known.json)
+    assert ('Market', (26, 17)) in [names[n] for n in mine], sorted(names[n] for n in mine)
 
 
 def test_shipped_dialogue(cfg):
@@ -1416,6 +1538,10 @@ def test_districts(cfg):
     assert 'districts' in check_generators.GENERATORS
     spots, areas = b.find_spots(cfg), b.find_areas(cfg)
     assert len(areas) == sum(len(v) for v in cfg['districts'].values()) >= 30
+    # the districts whose ordinary ground is all where a wanderer gets in the way, so the first to
+    # arrive is stood on the road (issue #480): Shirakawago's far bank is a 3x3 pocket at the end of
+    # the one-cell bridge, every cell of it two steps from the bridge's mouth
+    ROAD_FIRST = {'Shirakawago / Far bank and bridge'}
     for room_key, listed in cfg['districts'].items():
         w, h = b.room_cells(cfg, room_key)[:2]
         assert len({d['key'] for d in listed}) == len({d['name'] for d in listed}) == len(listed), room_key
@@ -1445,7 +1571,7 @@ def test_districts(cfg):
                 assert x0 <= cell[0] <= x1 and y0 <= cell[1] <= y1 and cell in reach and cell not in taken, (where, cell)
                 assert cell not in doors and cell not in behind and 0 < cell[0] < w - 1 and 0 < cell[1] < h - 1, (where, cell)
                 taken.append(cell)
-            assert taken[0] in plain, f'{where}: the first to arrive stands on a road or a stair at {taken[0]}'
+            assert taken[0] in plain or where in ROAD_FIRST, f'{where}: the first to arrive stands on a road or a stair at {taken[0]}'
             assert b.area_id(room_key, d) in areas
     # a station and an interior have no districts, and an area is never mistaken for a named spot
     assert not any(b.is_indoors(cfg, room) for room, _ in areas.values())
@@ -1473,7 +1599,7 @@ def test_districts(cfg):
                                   ('Market', 'the izakaya', (6, 38)), ('Tokyo', 'the Imperial Palace gate', (28, 34)),
                                   ('Tokyo', 'the palace moat', (20, 33))):
         assert spots[f'{room_key} · {label}'] == (room_key, *cell), (label, spots.get(f'{room_key} · {label}'))
-        assert b.walkable_near(cfg, room_key, *cell) == cell and label in cfg['districts'][room_key][0]['spots']
+        assert b.walkable_near(cfg, room_key, *cell, wander=False) == cell and label in cfg['districts'][room_key][0]['spots']
     izakaya = next(t for t in cfg['rooms']['Market']['transporters'] if t['targetRoom'] == 'Izakaya')
     assert (izakaya['gridX'], izakaya['gridY']) == (7, 37) and (6, 38) not in b.doorway_cells(cfg, 'Market')
 
@@ -1655,6 +1781,7 @@ if __name__ == '__main__':
     test_post_date(config)
     test_mock_steer(config)
     test_not_in_the_way(config)
+    test_wander_pin(config)
     test_shipped_dialogue(config)
     test_tiled_ids_stable()
     test_tiled_maps_in_sync()
