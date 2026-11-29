@@ -21,6 +21,12 @@ Rooms are defined in `config.json` and loaded into `GameScene.rooms`. Each room 
   `stationary: true` keeps an NPC on its cell; anyone else wanders round it and is held to `play.js check`'s
   wanderer rule (no doorway, no lane or nook it could shut, no shop's only front cell), so place a new one in
   open ground.
+  `staff: true` marks someone who works there and is not the cast, whatever sprite they wear (#492): not in
+  the intro, the Map dots, the start cell or the blog pipeline's districts and presence checks; there on every
+  date and whoever the player plays; their cell still counts as taken. Give them a name that is theirs
+  ("Receptionist"), `stationary: true` and no `states` (a dated state would count as a blog day). The rules
+  are `Trips.isCast` and `Trips.spawns` (`blog_to_npc.is_cast` in Python); a generator writes one with
+  `roomgen.make_npc(..., staff=True, stationary=True)`.
   An NPC may also carry dated state updates under `states` (`{"YYYY-MM-DD": {fields}}`): at load, every
   state dated on-or-before the game date is applied over the base definition in chronological order —
   so viewing July 27 shows the July 26 update if the next one is July 28. The game date is

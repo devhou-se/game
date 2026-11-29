@@ -937,8 +937,16 @@ def clean_dialogue(lines):
     return [trim_line(line) for line in lines if line.strip()][:MAX_DIALOGUE_LINES]
 
 
+def is_cast(npc):
+    """One of the travelling cast (Trips.isCast in the game): not a `staff` NPC (a receptionist, a
+    clerk: #492) and not the izakaya's drinking-game opponent. The pipeline never takes anyone else
+    for an author's NPC, whatever their name; their cell still counts as taken."""
+    return not (npc.get('staff') or npc.get('drinkingGameOpponent'))
+
+
 def npc_in_room(room, name):
-    return next((n for n in room.get('npcs', []) if n['name'].lower() == name.lower()), None)
+    return next((n for n in room.get('npcs', [])
+                 if is_cast(n) and n['name'].lower() == name.lower()), None)
 
 
 TRIP_LEAD = 14   # days before its start a trip opens (Trips.LEAD in the game)
@@ -1063,7 +1071,7 @@ def occupied_cells(cfg, room_key, date, exclude_name):
     window = trip_window(cfg, date)
     for room, ox, oy, _, _ in districts:
         for n in cfg['rooms'][room].get('npcs', []):
-            if n['name'].lower() == exclude_name.lower():
+            if is_cast(n) and n['name'].lower() == exclude_name.lower():
                 continue
             present, x, y = resolve_pos(n, date, window)
             if present and x is not None:

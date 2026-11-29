@@ -60,14 +60,14 @@ const bootOn = (today, search) => {
     game('setTripDates(__cfg)');
     return game('gameDate()');
 };
-// The travelling cast on a date: "Room/Name" (the izakaya's opponents are fixtures).
+// The travelling cast on a date: "Room/Name" (the izakaya's opponents and staff are fixtures).
 const castOn = (config, date) => {
-    const resolveNpc = game('resolveNpc'), trips = game('Trips.of')(config);
+    const resolveNpc = game('resolveNpc'), isCast = game('Trips.isCast'), trips = game('Trips.of')(config);
     const out = [];
     for (const [room, def] of Object.entries(config.rooms)) {
         for (const raw of def.npcs || []) {
             const npc = resolveNpc(raw, date, trips);
-            if (npc && !npc.drinkingGameOpponent && npc.name !== 'James') out.push(`${room}/${npc.name}`);
+            if (npc && isCast(npc) && npc.name !== 'James') out.push(`${room}/${npc.name}`);
         }
     }
     return out.sort();

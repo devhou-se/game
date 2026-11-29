@@ -538,13 +538,13 @@ class GameScene extends Phaser.Scene {
     /**
      * Spawn/despawn NPCs so the world cast matches the game date AND the
      * player's chosen character: playing as Bailey removes the Bailey NPC
-     * entirely — no sprite, no wandering, no collision, no map dot.
+     * entirely — no sprite, no wandering, no collision, no map dot (a
+     * `staff` NPC stays whoever is played: Trips.spawns).
      * Idempotent; runs at boot and again after a character switch.
      */
     syncNpcPresence() {
         const npcDate = gameDate();
-        const baseOf = (key) => (key || '').replace(/_(front|back|side)$/, '');
-        const played = baseOf(this.player.baseSpriteKey);
+        const played = Trips.baseOf(this.player.baseSpriteKey);
         const drinkingOpponent = DrinkingGame.opponentFor(played);
         const centerGridX = Math.floor(this.WORLD_WIDTH / this.GRID_SIZE / 2);
         const centerGridY = Math.floor(this.WORLD_HEIGHT / this.GRID_SIZE / 2);
@@ -558,8 +558,7 @@ class GameScene extends Phaser.Scene {
             const member = (this.roomManager.memberOf[roomKey] || {}).member;
             for (const raw of this.config.rooms[roomKey].npcs) {
                 const resolved = resolveNpc(raw, npcDate);
-                const shouldExist = !!resolved && baseOf(resolved.sprite) !== played &&
-                    (!resolved.drinkingGameOpponent || baseOf(resolved.sprite) === drinkingOpponent);
+                const shouldExist = Trips.spawns(resolved, played, drinkingOpponent);
                 const idx = room.npcs.findIndex(n => n.name === raw.name && n.homeRoom === roomKey);
 
                 if (shouldExist && idx === -1) {
@@ -568,6 +567,7 @@ class GameScene extends Phaser.Scene {
                     const npc = this.npcManager.spawnNPC(gx, gy, resolved.sprite, resolved.name, {
                         dialogue: resolved.dialogue,
                         stationary: resolved.stationary,
+                        staff: resolved.staff,
                         photo: resolved.photo,
                         voice: resolved.voice,
                         posts: resolved.posts,

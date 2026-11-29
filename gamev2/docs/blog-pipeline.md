@@ -103,7 +103,7 @@ python3 tools/test_blog_to_npc.py                                   # unit check
   - Everyone the game shows on a trip day, lead-in included, stands inside a district of their room or on a
     station's platform: `test_shipped_coverage` checks it with `districts.coverage` (`python3
     tools/districts.py --coverage` prints the same, stand by stand), and `districts.UNCOVERED` lists the
-    exceptions, each with the ticket that ends it (#383). If it fails after a post lands, the message says
+    exceptions, each with the ticket that ends it (#383). Staff and the izakaya's opponents are not rows. If it fails after a post lands, the message says
     who and where: grow or add a district in `districts.py`, move the placement with `--rehome`, or list the
     stand in `UNCOVERED`.
 - **The blog rehearsal** (issue #119): `python3 tools/rehearse_blog.py [--keep DIR] [-v]` (`--keep` takes a new or empty

@@ -1753,7 +1753,7 @@ async function desktop(shared) {
                 for (const d of [...contentChangeDates(s.config)].sort()) {
                     const start = Trips.startFor(s.config, d, { played });
                     const here = (s.config.rooms[start.room].npcs || []).map(n => resolveNpc(n, d))
-                        .filter(n => n && Trips.baseOf(n.sprite) !== played && (n.dialogue || []).length >= 2 && !n.drinkingGameOpponent);
+                        .filter(n => n && Trips.isCast(n) && Trips.baseOf(n.sprite) !== played && (n.dialogue || []).length >= 2);
                     if (here.length) return d;
                 }
                 return null;
@@ -1768,7 +1768,7 @@ async function desktop(shared) {
                     need(await until(page, '__t.idle() && __t.npcs().every(n => !n.isMoving)', 4000), 'not idle after 4000ms');
                     const plan = await page.evaluate(() => {
                         const { s, rm } = __t, p = s.player;
-                        const list = __t.npcs().filter(n => n.canInteract && (n.dialogue || []).length >= 2 && n.sprite.visible)
+                        const list = __t.npcs().filter(n => !n.staff && n.canInteract && (n.dialogue || []).length >= 2 && n.sprite.visible)
                             .sort((a, b) => (Math.abs(a.gridX - p.gridX) + Math.abs(a.gridY - p.gridY)) - (Math.abs(b.gridX - p.gridX) + Math.abs(b.gridY - p.gridY)));
                         for (const n of list) {
                             for (const [dx, dy] of __t.DIRS) {
@@ -2291,7 +2291,7 @@ async function trips(shared) {
                 const played = Trips.baseOf(p.baseSpriteKey);
                 const groups = Trips.membersByRoom(s.config, date, { played });
                 const here = groups.find(g => g.room === rm.currentDistrict());
-                const live = __t.npcs().filter(n => t.members.includes(Trips.baseOf(n.baseSpriteKey)));
+                const live = __t.npcs().filter(n => !n.staff && t.members.includes(Trips.baseOf(n.baseSpriteKey)));
                 const gap = live.map(n => Math.max(Math.abs(n.gridX - p.gridX), Math.abs(n.gridY - p.gridY)));
                 return { date, bare: formatGameDate(date), trip: t.id, name: t.name, during: Trips.during(t, date), base: stay.room, pos: __t.pos(), hud: __t.hud(),
                     newPlayer: s.newPlayer, overlays: __t.overlays(), members: t.members.length,

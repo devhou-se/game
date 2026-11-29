@@ -383,6 +383,31 @@ def test_shipped_whereabouts(cfg):
     assert 'LakeBiwa' not in rooms_on(cfg, 'Dylan', '2025-11-08'), rooms_on(cfg, 'Dylan', '2025-11-08')
 
 
+def test_staff(base_cfg):
+    """A `staff` NPC is not the cast (#492): the pipeline never takes a clerk
+    for the author of the same name, and the clerk's cell still counts as
+    taken, so the author's post stands them somewhere else."""
+    cfg = copy.deepcopy(base_cfg)
+    spots = b.find_spots(cfg)
+    target = [s for s, (room_key, _, _) in sorted(spots.items()) if not b.is_indoors(cfg, room_key)][0]
+    room_key = spots[target][0]
+    d = '2031-03-04'
+    cell = b.stand_cell(cfg, target, spots, b.occupied_during(cfg, room_key, d, 'Bailey'))[1]
+    assert cell, target
+    room = cfg['rooms'][room_key]
+    clerk = dict(b.hidden_base_def('Bailey', *cell), present=True, staff=True, dialogue=['Welcome.'])
+    room['npcs'].insert(0, clerk)
+
+    assert not b.is_cast(clerk) and not b.is_cast({'drinkingGameOpponent': True}) and b.is_cast({})
+    assert b.npc_in_room(room, 'Bailey') is not clerk
+    assert cell in b.occupied_cells(cfg, room_key, d, 'Bailey')
+
+    place(cfg, post(1, date=d), target, spots)
+    assert 'states' not in clerk, clerk.get('states')
+    got = whereabouts(cfg, 'Bailey', d)
+    assert len(got) == 1 and got[0][0] == room_key and got[0][1:] != cell, (got, cell)
+
+
 def test_shipped_coverage(cfg):
     """Everyone the game shows on a trip day stands inside a district of
     their room or on a station's platform (districts.coverage, #383), and
@@ -399,10 +424,12 @@ def test_shipped_coverage(cfg):
                 npc('A', 2, 2, trip='t1', states={'2025-01-12': {'gridX': 2, 'gridY': 2, 'posts': [{'id': '5'}]},
                                                   '2025-01-15': {'gridX': 2, 'gridY': 2, 'posts': [{'id': '6'}]}}),
                 npc('B', 5, 2, trip='t1'),
-                npc('C', 1, 1, trip='t2')]},
+                npc('C', 1, 1, trip='t2'),
+                npc('R', 5, 3, staff=True)]},
             'TownStation': {'npcs': [npc('S', 1, 1, trip='t1')]},
             'Shop': {'interior': True, 'npcs': [npc('I', 1, 1, trip='t1'),
-                                                npc('O', 2, 1, trip='t1', drinkingGameOpponent=True)]},
+                                                npc('O', 2, 1, trip='t1', drinkingGameOpponent=True),
+                                                npc('R', 3, 1, staff=True)]},
         },
     }
     rows = districts.coverage(made)
@@ -414,6 +441,7 @@ def test_shipped_coverage(cfg):
     assert [(r['zone'], r['room']) for r in by('S')] == [('the platform', 'TownStation')]
     assert [(r['zone'], r['room']) for r in by('I')] == [(None, 'Shop')]
     assert by('O') == []
+    assert by('R') == []   # staff are not the cast (#492)
     assert [(r['first'], r['last'], r['trip'], r['zone']) for r in by('C')] == [('2025-03-01', '2025-03-05', 't2', 'Square')]
     assert [r['first'] for r in rows] == sorted(r['first'] for r in rows)
     kept = districts.UNCOVERED
@@ -1109,12 +1137,13 @@ def test_shipped_dialogue(cfg):
 
 def whereabouts(cfg, npc_name, date):
     """[(room, x, y)] — everywhere the game shows this NPC on date (the
-    izakaya's opponent is a fixture, not the travelling NPC)."""
+    izakaya's opponent and staff are fixtures, not the travelling NPC:
+    npc_in_room never returns them)."""
     window = b.trip_window(cfg, date)
     out = []
     for room_key, room in cfg['rooms'].items():
         npc = b.npc_in_room(room, npc_name)
-        if npc is None or npc.get('drinkingGameOpponent'):
+        if npc is None:
             continue
         present, x, y = b.resolve_pos(npc, date, window)
         if present:
@@ -1611,6 +1640,7 @@ if __name__ == '__main__':
     test_merge_same_day()
     test_same_day_posts(config)
     test_rehome(config)
+    test_staff(config)
     test_shipped_whereabouts(config)
     test_shipped_coverage(config)
     test_landmark_rules()

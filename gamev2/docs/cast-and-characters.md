@@ -27,7 +27,7 @@ instead of saving a composite. It deliberately skips `CharacterCreator.save()`, 
 **The cast is data.** A cast member is a name with a full sprite set in `config.json` `spriteMetadata`
 (`<name>_front`, `_back`, `_side`; 4 + 4 + 2 frames of 64x64 in `assets/sprites/<name>_<dir>_frame_<i>.png`).
 `CharacterSelect.available(config)` derives the list, and everything playable reads it: Menu → Character,
-the creator's name Easter egg, `syncNpcPresence` (you never meet yourself) and `tools/play.js as <name>`.
+the creator's name Easter egg, `syncNpcPresence` (you never meet yourself; a `staff` NPC wearing that sprite stays: `Trips.spawns`) and `tools/play.js as <name>`.
 No code lists the names. The ONE explicit list is `config.json` top-level `members` (sprite base names;
 shown alphabetically whatever order the list is written in: bailey, damian, dylan, julia, khoi, sam, xander) — the devhouse members, read through
 `CharacterSelect.lineup(config)` by the title line-up ONLY (the intro's cast row and its sentence pass the game date's trip

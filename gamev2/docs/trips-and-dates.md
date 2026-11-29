@@ -77,7 +77,7 @@ day the trip starts. Days before the FIRST trip are not a lead-in (they show its
   trip moves them as usual (`blog_to_npc.py` needs no trip knowledge: it writes a dated state where they
   are and `present: false` everywhere else, both inside the window), and when the group moves base
   everyone is at the new base until they post from it. NPCs with no `trip` (the izakaya opponents,
-  the pipeline's hidden per-room defs) are unscoped apart from the state window.
+  staff, the pipeline's hidden per-room defs) are unscoped apart from the state window.
   Resolution of every NPC on every devhouse 2 day was compared before and after the change: identical,
   apart from the three new members being absent.
 - **The default game date** — see Default game date in `maps-and-rooms.md`.

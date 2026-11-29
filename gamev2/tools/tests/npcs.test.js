@@ -1,4 +1,4 @@
-module.exports = ({ test, assert, fs, path, GV2, ctx, game, realConfig, castOn }) => {
+module.exports = ({ test, assert, fs, path, GV2, ctx, game, realConfig, castOn, worldWith }) => {
     test('a dated state that marks an NPC absent carries no placement', () => {
         // tools/blog_to_npc.py PLACEMENT_KEYS: a leftover photo is still preloaded, leftover dialogue reads as a post
         const placementKeys = ['gridX', 'gridY', 'dialogue', 'photo', 'voice', 'drunk', 'posts'];
@@ -90,9 +90,10 @@ module.exports = ({ test, assert, fs, path, GV2, ctx, game, realConfig, castOn }
         // the 30 days before devhouse 3 are its lead-in: devhouse 2 is history and nobody stands at the base yet
         for (const d of ['2027-01-19', '2027-02-04', '2027-02-10', '2027-02-17']) assert.deepStrictEqual(castOn(config, d), [], d);
         // the base lines are neutral: nobody is still waiting for a trip they are on
-        const resolveNpc = game('resolveNpc'), trips = game('Trips.of')(config);
+        const resolveNpc = game('resolveNpc'), trips = game('Trips.of')(config), isCast = game('Trips.isCast');
         for (const room of ['Sapporo', 'Asahikawa']) {
             for (const raw of config.rooms[room].npcs) {
+                if (!isCast(raw)) continue;
                 const npc = resolveNpc(raw, room === 'Sapporo' ? '2027-02-20' : '2027-02-26', trips);
                 assert.ok(npc && npc.dialogue.length >= 2, `${room}/${raw.name} has lines`);
                 assert.ok(!/can't wait|looking forward to devhouse/i.test(npc.dialogue.join(' ')), `${room}/${raw.name}: ${npc.dialogue}`);
@@ -101,6 +102,70 @@ module.exports = ({ test, assert, fs, path, GV2, ctx, game, realConfig, castOn }
         // James is the default player sprite, never a member; the credits are left alone
         for (const t of trips) assert.ok(!t.members.includes('james'), t.id);
         assert.ok(config.credits.includes('Audio: Gloria') && config.credits.includes('Slacker: Yashuk'));
+    });
+
+    test('a staff NPC is not the cast: out of the intro, the Map dots and the start, on every date (#492)', () => {
+        const isCast = game('Trips.isCast'), spawns = game('Trips.spawns');
+        assert.deepStrictEqual([{}, { staff: true }, { drinkingGameOpponent: true }, null].map(n => isCast(n)), [true, false, false, false]);
+        const sam = { sprite: 'sam_front' }, clerk = { sprite: 'sam_front', staff: true };
+        const damian = { sprite: 'damian_front', drinkingGameOpponent: true }, bailey = { sprite: 'bailey_front', drinkingGameOpponent: true };
+        assert.deepStrictEqual([
+            spawns(null, 'james', 'damian'), spawns(sam, 'sam', 'damian'), spawns(sam, 'james', 'damian'), spawns(clerk, 'sam', 'damian'),
+            spawns(damian, 'james', 'damian'), spawns(bailey, 'james', 'damian'), spawns(damian, 'damian', 'bailey'), spawns(bailey, 'damian', 'bailey'),
+        ], [false, false, true, true, true, false, false, true]);
+
+        // the ticket's case: Sam's sprite at the desk of every tower lobby, with no trip
+        const config = realConfig();   // shared: copied, not changed
+        const lobbies = Object.keys(config.rooms).filter(k => k.startsWith('Lobby'));
+        assert.ok(lobbies.length > 0);
+        const receptionist = { name: 'Receptionist', sprite: 'sam_front', gridX: 1, gridY: 1, gridOffsetX: 0, gridOffsetY: 0,
+            dialogue: ['Welcome.', 'The lift is at the back.'], stationary: true, staff: true };
+        const withDesk = (npc) => {
+            const rooms = { ...config.rooms };
+            for (const key of lobbies) rooms[key] = { ...rooms[key], npcs: [...(rooms[key].npcs || []), npc] };
+            return { ...config, rooms };
+        };
+        const staffed = withDesk(receptionist);
+        const resolveNpc = game('resolveNpc'), trips = game('Trips.of')(config);
+        const membersByRoom = game('Trips.membersByRoom'), startFor = game('Trips.startFor');
+        for (const d of ['2025-11-11', '2027-02-10', '2027-02-20', '2027-02-26']) {
+            for (const played of [undefined, 'sam']) {
+                const same = (f) => assert.strictEqual(JSON.stringify(f(staffed)), JSON.stringify(f(config)), `${d} as ${played}`);
+                same(c => membersByRoom(c, d, { played }));
+                same(c => startFor(c, d, { played }));
+            }
+            assert.deepStrictEqual(castOn(staffed, d), castOn(config, d), d);
+            const npc = resolveNpc(receptionist, d, trips);
+            assert.ok(npc && npc.name === 'Receptionist' && npc.staff, `${d}: the receptionist is at the desk`);
+        }
+        const unflagged = withDesk({ ...receptionist, staff: false });
+        assert.notStrictEqual(JSON.stringify(membersByRoom(unflagged, '2027-02-20', {})), JSON.stringify(membersByRoom(config, '2027-02-20', {})),
+            'without the flag the receptionist is taken for Sam');
+
+        // the shipped data: staff carry no dated states
+        for (const [key, room] of Object.entries(config.rooms)) {
+            for (const npc of room.npcs || []) {
+                assert.ok(!npc.staff || !npc.states, `${key}/${npc.name}: a staff NPC's dated state would count as a blog day`);
+            }
+        }
+    });
+
+    test('play.js meets a staff NPC whoever it plays as, and still never its own cast NPC (#492)', () => {
+        let lobby = null;
+        const { world, config } = worldWith(false, (config) => {
+            lobby = Object.keys(config.rooms).find(k => k.startsWith('Lobby'));
+            assert.strictEqual((config.rooms[lobby].npcs || []).length, 0, `${lobby} has nobody of its own`);
+            const base = { sprite: 'sam_front', gridOffsetX: 0, gridOffsetY: 0, dialogue: ['Welcome.', 'The lift is at the back.'], stationary: true };
+            config.rooms[lobby].npcs = [
+                { ...base, name: 'Receptionist', gridX: 1, gridY: 1, staff: true },
+                { ...base, name: 'Sam', gridX: 2, gridY: 1 },
+            ];
+        });
+        assert.ok(config.rooms[lobby].npcs.length === 2);
+        world.as = 'sam';
+        assert.deepStrictEqual([...world.npcsIn(lobby)].map(n => n.name), ['Receptionist']);
+        world.as = 'james';
+        assert.deepStrictEqual([...world.npcsIn(lobby)].map(n => n.name), ['Receptionist', 'Sam']);
     });
 
     test('a post inside a trip still moves its author, and history from another trip or stay does not apply', () => {

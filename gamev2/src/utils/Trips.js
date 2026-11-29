@@ -257,10 +257,33 @@ class Trips {
     }
 
     /**
+     * Is this NPC one of the travelling cast? Not somebody marked `staff:
+     * true` (a receptionist, a clerk: they work where they stand, whatever
+     * sprite they wear), and not the izakaya's drinking-game opponent.
+     */
+    static isCast(npc) {
+        return !!npc && !npc.staff && !npc.drinkingGameOpponent;
+    }
+
+    /**
+     * Does a resolved NPC stand in the world for a player playing `played`
+     * (a sprite base)? Staff always do. Anyone else is gone when the player
+     * wears their sprite (you never meet yourself), and a drinking-game
+     * opponent is there only when it is `opponent`, the one this player
+     * drinks against.
+     */
+    static spawns(npc, played, opponent) {
+        if (!npc) return false;
+        if (npc.staff) return true;
+        const base = Trips.baseOf(npc.sprite);
+        return base !== played && (!npc.drinkingGameOpponent || base === opponent);
+    }
+
+    /**
      * Where the trip's members are standing on `date`: one entry per room
      * that has any, in config order — { room, name, members: [{ name, x, y }] }.
-     * Only the travelling cast counts (a fixture like the izakaya's opponent
-     * does not), and never `opts.played`, the member the player is playing as.
+     * Only the travelling cast counts (a fixture like the izakaya's opponent,
+     * or staff, does not), and never `opts.played`, the member the player is playing as.
      */
     static membersByRoom(config, date, opts) {
         const trips = Trips.of(config);
@@ -275,7 +298,7 @@ class Trips {
             const here = [];
             for (const raw of def.npcs || []) {
                 const npc = resolveNpc(raw, date, trips);
-                if (!npc || npc.drinkingGameOpponent) continue;
+                if (!Trips.isCast(npc)) continue;
                 const base = Trips.baseOf(npc.sprite);
                 if (!members.has(base) || base === played) continue;
                 here.push({

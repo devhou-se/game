@@ -142,8 +142,7 @@ class WorldModel {
         const list = [];
         for (const raw of this.config.rooms[roomKey].npcs || []) {
             const r = resolveNpc(raw, this.date, this.trips);
-            if (!r || baseOf(r.sprite) === this.as) continue;
-            if (r.drinkingGameOpponent && baseOf(r.sprite) !== opponent) continue;
+            if (!Trips.spawns(r, this.as, opponent)) continue;
             const [x, y] = this.npcCell(r);
             list.push(this.character(r.name, x, y,
                 { canInteract: true, dialogue: r.dialogue || [], photo: r.photo || null, posts: r.posts || null }));

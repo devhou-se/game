@@ -360,7 +360,7 @@ def report(cfg):
 def coverage(cfg):
     """Where everyone the game shows stands on every trip day, lead-in
     included, as the game resolves it (the izakaya's drinking-game
-    opponents left out): rows {'trip', 'name', 'room', 'cell': (x, y),
+    opponents and staff left out): rows {'trip', 'name', 'room', 'cell': (x, y),
     'first', 'last', 'days', 'zone', 'posts'} in order of first day. One row
     is a stand: consecutive days of one trip on one cell, until a dated state
     in that room. `zone` is the district's name, 'the platform' in a station,
@@ -377,7 +377,7 @@ def coverage(cfg):
                 continue
             for room_key, room in cfg['rooms'].items():
                 for npc in room.get('npcs', []):
-                    if npc.get('drinkingGameOpponent'):
+                    if not b.is_cast(npc):
                         continue
                     present, x, y = b.resolve_pos(npc, date, window)
                     if not present or x is None:
