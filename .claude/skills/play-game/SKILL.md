@@ -95,12 +95,16 @@ Everything marked is also listed under the map with its exact cell.
   `src/systems/Seating.js`, in a browser.
 - `goto [room] <x> <y>` pathfinds inside the current room and walks there
   (inside the Tokyo city name a district to cross into it: `goto Park 30 20`).
-- Stepping on a `>` changes room, exactly as in the game. `goto` treats
+- Stepping on a `>` changes room, exactly as in the game (a tower lift's
+  doors excepted: below). `goto` treats
   transporters as walls unless one is the destination, so it never teleports
   you by accident.
 - Trains: stand on a `T` cell in a station room, then `ride <station>`
   (`ride osaka`). `ride` with no match lists the destinations. In a station,
   `where` names the parked train: the station's own, or the one you rode in on.
+- Tower lifts ask which floor (as the game's do): stepping into a lift's doors
+  stays in the room and lists the floors; `floor <n>` (`floor 2`) takes the
+  lift there, from its doors or from the cell that bumps the other lift.
 - `warp <room> [x y]` teleports. Without a cell it lands where a transporter
   or train would put you. Use it to get somewhere quickly, not to prove a
   place is reachable.

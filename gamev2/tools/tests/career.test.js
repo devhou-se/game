@@ -23,6 +23,18 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         const up = (...names) => names.forEach((n) => { keys[n].isDown = false; });
         return { keys, justDown, down, up };
     };
+    // a made-up tower of two floors for the lift (#452): the lobby's doors let out on the office at 7,4, the
+    // office's on the lobby at 6,8; `rooms` are the rooms with transporters, `configRooms` carry the markers
+    const tower = () => ({
+        configRooms: { Town: {}, LobbyT: { lobby: { host: 'Town' } }, OfficeT: { office: { host: 'Town', lobby: 'LobbyT', floor: 2 } } },
+        rooms: {
+            Town: { transporters: [{ gridX: 1, gridY: 1, targetRoom: 'LobbyT', targetX: 5, targetY: 8 }] },
+            LobbyT: { transporters: [{ gridX: 5, gridY: 9, targetRoom: 'Town', targetX: 1, targetY: 2 }, { gridX: 4, gridY: 3, targetRoom: 'OfficeT', targetX: 7, targetY: 4 }] },
+            OfficeT: { transporters: [{ gridX: 4, gridY: 3, targetRoom: 'LobbyT', targetX: 6, targetY: 8 }] },
+        },
+    });
+    // the lift's rows as render() builds them afresh for the floors shown
+    const floorRowsOf = (floors, text) => floors.map(() => ({ hit: { alpha: 0, visible: false, setFillStyle(c, a) { this.alpha = a; }, setVisible(v) { this.visible = v; } }, name: text() }));
     // A Career on the ready screen with no Phaser behind it: `record` is the saved one of `job`, the job
     // held, `focus` the coffee's seconds. `tap(...keys)` is one frame with those keys pressed (and let go
     // after it); `type()` taps the arrow the row wants; `ticket()` types a row to its end, in the Designer's shift plays
@@ -40,9 +52,11 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
             buff: (k) => (k === 'focus' ? (focus || 0) : 0), toast: (m) => toasts.push(m), isVisible: () => false };
         // a lobby of two cells for check(): the desk at 5,6 and a lift at 5,3, the player at 5,5
         const cells = { '5,6': { kind: 'desk', group: 'career' }, '5,3': { kind: 'lift', group: 'career' } };
-        const scene = { shop, updateHUD() {}, touchControls: { enabled: !!touch }, player: { gridX: 5, gridY: 5 },
-            dialogueManager: { isVisible: () => false },
-            roomManager: { isTransitioning: false, interactionAt: (x, y, group) => (group === 'career' && cells[`${x},${y}`]) || null },
+        const t = tower(), switched = [];
+        const scene = { shop, updateHUD() {}, touchControls: { enabled: !!touch }, player: { gridX: 5, gridY: 5, facingX: 0, facingY: 0 },
+            dialogueManager: { isVisible: () => false }, config: { rooms: t.configRooms },
+            roomManager: { isTransitioning: false, interactionAt: (x, y, group) => (group === 'career' && cells[`${x},${y}`]) || null,
+                rooms: t.rooms, currentRoom: 'LobbyT', switchRoom: (...a) => switched.push(a) },
             time: { now: 0, addEvent: (o) => timer(o), delayedCall: (delay, callback) => timer({ delay, callback }) },
             achievementManager: game('Object.create(AchievementManager.prototype)') };
         scene.achievementManager.scene = scene;
@@ -63,7 +77,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         g.jobRows = rows();
         g.diagram = diagram();
         g.job = Career.JOBS[0]; g.pick = 0;
-        g.render = () => { g.jobRows = rows(); g.diagram = diagram(); g.paint(); };
+        g.render = () => { g.jobRows = g.state === 'lift' ? null : rows(); g.floorRows = g.state === 'lift' ? floorRowsOf(g.floors, text) : null; g.diagram = diagram(); g.paint(); };
         if (saved) g.paint();
         const tap = (...names) => { board.down(...names); g.handleInput(); board.up(...names); };
         const type = (wasd) => tap(Career.KEYS[g.seq[g.at]][wasd ? 1 : 0]);
@@ -81,7 +95,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         const wrong = () => Career.KEYS[Career.DIRS.find((d) => d !== g.seq[g.at] && d !== g.seq[g.at - 1] && d !== Career.OPPOSITE[g.seq[g.at]])][0];
         // the shift's own clock: the one delayedCall that is still pending
         const timeUp = () => timers.filter((t) => t.callback && t.delay && !t.loop).slice(-1)[0];
-        return { g, shop, board, toasts, timers, tap, type, ticket, play, playDiagram, wrong, timeUp, solve, Career, A };
+        return { g, shop, board, toasts, timers, tap, type, ticket, play, playDiagram, wrong, timeUp, solve, Career, A, switched };
     };
 
     test('the ladder is six titles by lifetime tickets merged, and every step pays more a key press (#226)', () => {
@@ -729,6 +743,10 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         const desk = (touch) => { const { g } = shiftWith(null, 0, touch); g.check(5, 6); return g.hintText.text; };
         assert.strictEqual(desk(false), '↑/↓ to choose    SPACE to take the job    ESC to leave');
         assert.strictEqual(desk(true), 'd-pad to choose    A to take the job    B to leave');
+        // the lift's line, both ways (#452)
+        const lift = (touch) => { const { g } = shiftWith({ merged: 0, shifts: 0, earned: 0 }, 0, touch); g.leave(); g.scene.player.gridY = 4; g.check(5, 3); return g.hintText.text; };
+        assert.strictEqual(lift(false), '↑/↓ to choose    SPACE to go    ESC to leave');
+        assert.strictEqual(lift(true), 'd-pad to choose    A to go    B to leave');
         assert.deepStrictEqual(keyboardLines, ['SPACE to start    ESC to leave', 'arrows to type    ESC to clock off', 'SPACE for another shift    ESC to leave']);
         assert.deepStrictEqual(lines(true), ['A to start    B to leave', 'd-pad to type    B to clock off', 'A for another shift    B to leave']);
         const Hints = game('Hints');
@@ -843,7 +861,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
             assert.strictEqual(world.describe(world.interactionAt(...kinds['career/desk'][0])),
                 'the reception desk: asks which of three jobs you want (free; each job keeps its own record)');
             assert.strictEqual(world.describe(world.interactionAt(...kinds['career/lift'][0])),
-                'the lift up to work: a shift of tickets for pay (needs the staff pass from the reception desk)');
+                'the lift: asks which floor of the tower to take, the lobby or an office floor (needs the staff pass from the reception desk)');
             assert.strictEqual(world.describe(world.interactionAt(...kinds['flavour/directory'][0])),
                 'says: "three teams are hiring, the directory says. ask at the desk"');
             const lint = world.lint(key);
@@ -855,16 +873,19 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         assert.ok(play.includes('D drinking game  J job  letters are NPCs'));
     });
 
-    test('a bump at the desk or a lift: the desk asks, a pass asked for, one answer a bump, and the overlay only with the pass (#226)', () => {
-        const Career = career(), board = keyboard();
+    test('a bump at the desk or a lift: the desk asks, a pass asked for, one answer a bump, and the floor list only with the pass (#226, #452)', () => {
+        const Career = career(), board = keyboard(), t = tower(), switched = [];
         const toasts = [], cells = { '5,6': { kind: 'desk', group: 'career' }, '5,3': { kind: 'lift', group: 'career' } };
         const shop = { money: 1000, career: null, saves: 0, save() { this.saves++; }, fmt: (n) => '¥' + n, buff: () => 0,
             toast: (m) => toasts.push(m), isVisible: () => false };
         const scene = { shop, time: { now: 1000 }, player: { gridX: 5, gridY: 4 }, dialogueManager: { isVisible: () => false },
-            roomManager: { isTransitioning: false, interactionAt: (x, y, group) => (group === 'career' && cells[`${x},${y}`]) || null } };
+            config: { rooms: t.configRooms }, touchControls: { enabled: false },
+            roomManager: { isTransitioning: false, interactionAt: (x, y, group) => (group === 'career' && cells[`${x},${y}`]) || null,
+                rooms: t.rooms, currentRoom: 'LobbyT', switchRoom: (...a) => switched.push(a) } };
         const g = game('Object.create(Career.prototype)');
+        const text = () => ({ text: '', visible: true, setText(v) { this.text = v; }, setVisible(v) { this.visible = v; }, setFill() {} });
         let rendered = 0;
-        Object.assign(g, { scene, keys: board.keys, justDown: board.justDown, objs: [], bump: null, state: 'idle', render() { rendered++; } });
+        Object.assign(g, { scene, keys: board.keys, justDown: board.justDown, objs: [], bump: null, state: 'idle', floors: [], render() { rendered++; } });
         assert.strictEqual(g.check(9, 9), false, 'floor is not the job');
         // the lift before the desk: no pass, no overlay
         assert.strictEqual(g.check(5, 3), true);
@@ -889,15 +910,42 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         board.down('enter'); g.handleInput(); board.up('enter');
         assert.deepStrictEqual(toasts.splice(0), ['Intern · 0 tickets merged · 10 more to Junior Engineer']);
         assert.strictEqual(shop.saves, 1);
-        // the lift with the pass: the ready screen, and the key held to bump it is not a press in it
-        scene.time.now += 1000; g.hold({ x: 0, y: 0 });
+        // the lift with the pass: the floor list (never the ready screen), and the key held to bump it is not a press in it
+        delete g.paint;
+        g.render = function () { rendered++; this.floorRows = this.state === 'lift' ? floorRowsOf(this.floors, text) : null; this.paint(); };
+        for (const name of ['head', 'name', 'terms', 'rules', 'coffee', 'clock', 'status', 'pay', 'bonus', 'next', 'hint', 'note']) g[name + 'Text'] = text();
+        g.row = null;
+        const open = () => { scene.time.now += 1000; g.hold({ x: 0, y: 0 }); board.down('up', 'w'); const r = g.check(5, 3); board.up('up', 'w'); return r; };
         scene.player = { gridX: 5, gridY: 4 };
-        board.down('up', 'w');
-        assert.strictEqual(g.check(5, 3), true);
-        assert.deepStrictEqual([g.state, rendered, toasts.length], ['ready', 3, 0]);
+        assert.strictEqual(open(), true);
+        assert.deepStrictEqual([g.state, rendered, toasts.length], ['lift', 3, 0]);
         assert.ok(Object.values(board.keys).every((k) => !k._justDown));
-        // open: a bump is not answered twice; nor in a room fade, a conversation or a shop
+        const names = () => plain(g.floorRows.map((r) => r.name.text));
+        assert.deepStrictEqual([g.headText.text, g.nameText.text, g.hintText.text], ['LIFT', 'which floor?', '↑/↓ to choose    SPACE to go    ESC to leave']);
+        assert.deepStrictEqual(names(), ['[ 2F  Office ]', '1F  Lobby · you are here']);
+        assert.deepStrictEqual(plain(g.floorRows.map((r) => [r.hit.visible, r.hit.alpha])), [[true, 0.08], [true, 0]]);
+        // open: a bump is not answered twice; ESC leaves and goes nowhere
         assert.strictEqual(g.check(5, 6), false);
+        board.down('esc'); g.handleInput(); board.up('esc');
+        assert.deepStrictEqual([g.state, switched.length, g.floorRows], ['idle', 0, null]);
+        // ↓ to the lobby and round to the office; SPACE on the floor you are on closes it and moves nobody
+        open();
+        const tap = (...k) => { board.down(...k); g.handleInput(); board.up(...k); };
+        tap('down');
+        assert.deepStrictEqual([g.pick, names()], [1, ['2F  Office', '[ 1F  Lobby · you are here ]']]);
+        tap('s');
+        assert.strictEqual(g.pick, 0);
+        tap('up');
+        tap('space');
+        assert.deepStrictEqual([g.state, switched.length], ['idle', 0]);
+        // SPACE on the office: the door fade to its lift stop, once
+        open();
+        tap('enter');
+        assert.deepStrictEqual([g.state, plain(switched.splice(0))], ['idle', [['OfficeT', 7, 4]]]);
+        // a tapped row does the same
+        open();
+        g.go(0);
+        assert.deepStrictEqual([g.state, plain(switched.splice(0))], ['idle', [['OfficeT', 7, 4]]]);
         g.state = 'idle';
         scene.time.now += 1000; g.hold({ x: 0, y: 0 });
         for (const block of [() => { scene.roomManager.isTransitioning = true; }, () => { scene.dialogueManager.isVisible = () => true; }, () => { shop.isVisible = () => true; }]) {
@@ -907,21 +955,96 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         }
         assert.deepStrictEqual(toasts, []);
         // leaving with the direction still held against the lift does not open it again: the arrows pressed
-        // in the overlay were the shift's, and the bump that opened it waited, however long the shift took (#251)
+        // in the overlay were the list's, and the bump that opened it waited (#251)
+        const before = rendered;
         const lift = { cell: '5,3', dx: 0, dy: -1 };
-        g.state = 'ready'; g.clockEvent = null; g.finishEvent = null;
+        g.state = 'lift'; g.clockEvent = null; g.finishEvent = null;
         g.bump = lift;
         for (const arrow of [{ x: -1, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 1 }]) { scene.time.now += 5000; g.hold(arrow); }
         assert.strictEqual(g.bump, lift);
         g.leave();
         g.hold({ x: 0, y: -1 });
         assert.strictEqual(g.check(5, 3), true);
-        assert.deepStrictEqual([g.state, rendered], ['idle', 3]);
+        assert.deepStrictEqual([g.state, rendered], ['idle', before]);
         // let go once it is closed, the bump is over: the next one opens the lift again
         g.hold({ x: 0, y: 0 });
         assert.strictEqual(g.bump, null);
         assert.strictEqual(g.check(5, 3), true);
-        assert.deepStrictEqual([g.state, rendered], ['ready', 4]);
+        assert.deepStrictEqual([g.state, rendered], ['lift', before + 1]);
+    });
+
+    test('the lift\'s list on made-up floors: the pass asked for in the lobby only, top floor first, the cursor on the first floor you are not on (#452)', () => {
+        const Career = career(), pass = { job: 'engineer', jobs: { engineer: { merged: 0, shifts: 0, earned: 0 } } };
+        const PASS = 'the lift wants a pass. the reception desk hands them out';
+        const two = (here) => [{ room: 'O', floor: 2, here: here === 2, x: 7, y: 4 }, { room: 'L', floor: 1, here: here === 1, x: 6, y: 8 }];
+        assert.deepStrictEqual([Career.floorName(1), Career.floorName(2), Career.floorName(4)], ['1F  Lobby', '2F  Office', '4F  Office']);
+        assert.deepStrictEqual(plain(Career.lift(null, two(1))), { line: PASS });
+        // upstairs the lift answers without a pass, so nobody is shut in
+        const up = plain(Career.lift(null, two(2)));
+        assert.deepStrictEqual([up.rows.map((r) => r.name), up.pick], [['2F  Office', '1F  Lobby'], 1]);
+        const down = plain(Career.lift(pass, two(1)));
+        assert.deepStrictEqual(down, { rows: [{ room: 'O', floor: 2, here: false, x: 7, y: 4, name: '2F  Office' }, { room: 'L', floor: 1, here: true, x: 6, y: 8, name: '1F  Lobby' }], pick: 0 });
+        const three = [{ room: 'T', floor: 3, here: false, x: 1, y: 1 }, { room: 'O', floor: 2, here: true, x: 7, y: 4 }, { room: 'L', floor: 1, here: false, x: 6, y: 8 }];
+        assert.strictEqual(Career.lift(pass, three).pick, 0);
+        assert.deepStrictEqual(plain(Career.lift(pass, [{ room: 'L', floor: 1, here: true, x: 6, y: 8 }])), { line: 'the lift has nowhere else to go' });
+        assert.deepStrictEqual([plain(Career.lift(null, [])), plain(Career.lift(null, null))], [{ line: PASS }, { line: PASS }]);
+    });
+
+    test('every tower\'s lift lists its office floor then its lobby, each on the cell the other floor\'s doors name (#452)', () => {
+        const { world, config } = worldWith(false), RM = game('RoomManager'), rooms = world.roomManager.rooms;
+        const lobbies = Object.keys(config.rooms).filter((k) => config.rooms[k].lobby);
+        assert.ok(lobbies.length >= 24);
+        for (const key of lobbies) {
+            const up = 'Office' + key.slice('Lobby'.length);
+            const upDoor = config.rooms[key].transporters.find((t) => t.targetRoom === up), downDoor = config.rooms[up].transporters.find((t) => t.targetRoom === key);
+            const fromLobby = plain(RM.liftFloors(rooms, config.rooms, key)), fromOffice = plain(RM.liftFloors(rooms, config.rooms, up));
+            assert.deepStrictEqual(fromLobby, [{ room: up, floor: 2, here: false, x: upDoor.targetX, y: upDoor.targetY }, { room: key, floor: 1, here: true, x: downDoor.targetX, y: downDoor.targetY }], key);
+            assert.deepStrictEqual(fromOffice, fromLobby.map((f) => ({ ...f, here: !f.here })), up);
+            // the panel holds four floors at most (the desk's height)
+            assert.ok(fromLobby.length <= 4, key);
+        }
+    });
+
+    test('stepped into the lift\'s doors: no pass is one toast, the pass opens the list, and the key held in is not a second answer (#452)', () => {
+        const { g, shop, board, toasts, switched } = shiftWith(null);
+        g.state = 'idle';
+        const walkIn = () => { g.scene.time.now += 1000; g.hold({ x: 0, y: 0 }); Object.assign(g.scene.player, { gridX: 4, gridY: 3, facingX: 0, facingY: -1 }); return g.boardLift(); };
+        assert.strictEqual(walkIn(), true);
+        assert.deepStrictEqual([toasts.splice(0), g.state], [['the lift wants a pass. the reception desk hands them out'], 'idle']);
+        // the key held on bumps the wall ahead: the same answer, not a second toast
+        g.hold({ x: 0, y: -1 });
+        g.scene.roomManager.interactionAt = (x, y, group) => (group === 'career' && x === 4 && y === 2 ? { kind: 'lift', group } : null);
+        assert.strictEqual(g.check(4, 2), true);
+        assert.deepStrictEqual(toasts, []);
+        // with the pass the list opens, and ESC with the key still held does not reopen it
+        shop.career = { job: 'engineer', jobs: { engineer: { merged: 0, shifts: 0, earned: 0 } } };
+        assert.strictEqual(walkIn(), true);
+        assert.strictEqual(g.state, 'lift');
+        board.down('esc'); g.handleInput(); board.up('esc');
+        g.hold({ x: 0, y: -1 });
+        assert.strictEqual(g.check(4, 2), true);
+        assert.deepStrictEqual([g.state, toasts, switched], ['idle', [], []]);
+        // open, a step in is nothing more
+        walkIn();
+        assert.strictEqual(g.boardLift(), false);
+        g.leave();
+        // on the office floor without a pass the list opens with the cursor on the lobby
+        shop.career = null;
+        g.scene.roomManager.currentRoom = 'OfficeT';
+        walkIn();
+        assert.deepStrictEqual([g.state, g.pick, plain(g.floorRows.map((r) => r.name.text))], ['lift', 1, ['2F  Office · you are here', '[ 1F  Lobby ]']]);
+        board.down('space'); g.handleInput(); board.up('space');
+        assert.deepStrictEqual(plain(switched), [['LobbyT', 6, 8]]);
+    });
+
+    test('clockOn opens the shift\'s ready screen, which nothing at a lift does any more (#452)', () => {
+        const { g, tap } = shiftWith({ merged: 0, shifts: 0, earned: 0 });
+        g.leave();
+        g.clockOn();
+        assert.deepStrictEqual([g.state, g.headText.text], ['ready', 'ENGINEERING']);
+        tap('space');
+        assert.strictEqual(g.state, 'playing');
+        assert.ok(!/state = 'ready'/.test(src('Career.js').slice(src('Career.js').indexOf('    callLift()'), src('Career.js').indexOf('    go(i'))));
     });
 
     // ------------------------------------------------------------------ the Software Architect's shift (#491)

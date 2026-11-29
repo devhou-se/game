@@ -6,8 +6,16 @@
  *                            more screen of this overlay. Taking a job signs you
  *                            on to it (the saved `career` in the shop's blob is
  *                            the staff pass) or goes back to it; a toast says so.
- *   bump a lift              without the pass, a line pointing at the desk; with
- *                            it, a shift in the job held opens.
+ *   bump a lift, or step     it asks which floor of the tower (issue #452): the
+ *   into its doors           `lift` screen of this overlay, top floor first, and
+ *                            the floor picked is a door fade to its lift stop
+ *                            (RoomManager.liftFloors). Without the pass the lobby's
+ *                            lifts say a line pointing at the desk instead; upstairs
+ *                            they answer anyone, so nobody is shut in. Stepping into
+ *                            the doors is RoomManager.checkTransporter calling boardLift().
+ *
+ * No shift starts at a lift: clockOn() opens the ready screen, and the office
+ * computer calls it (issue #454). Nothing in the game does until then.
  *
  * Each job keeps its own record, {merged, shifts, earned}: the saved career is
  * { job, jobs: { id: record } }, `job` the one held. Taking a job again goes
@@ -56,20 +64,21 @@
  * To take it out: delete this file, src/ArchitectDiagram.js, src/DesignerLayout.js and their lines in
  * index.html, the two 'career' rules in Interactions.js (give the lift its
  * `flavour` line back), the lines in GameScene (constructor, checkNPCInteraction, update, showCareer), the line in
- * InputHandler's overlay list, the Career row in MenuManager, careerProgress in
+ * InputHandler's overlay list, the Career branch in RoomManager.checkTransporter, the Career row in MenuManager, careerProgress in
  * AchievementManager, the `career` field in Shop.load / Shop.save, Shop.careerOf
  * and the `focus` effect kind (Canned Coffee has it).
  */
 class Career {
     constructor(scene) {
         this.scene = scene;
-        this.state = 'idle';        // idle | desk | ready | playing | result
+        this.state = 'idle';        // idle | desk | lift | ready | playing | result
         this.objs = [];
         this.bump = null;           // the last bump { cell, dx, dy }, while its key is still down: a held key bumps every frame
         this.clockEvent = null;
         this.finishEvent = null;
         this.job = Career.JOBS[0];  // the job the shift in play is in, locked in with the level
-        this.pick = 0;              // the desk's row picked
+        this.pick = 0;              // the desk's row picked, or the lift's
+        this.floors = [];           // the lift's rows, RoomManager.liftFloors with a name each
         this.level = Career.LEVELS[0];
         this.merged = 0;            // tickets merged in the shift in play
         this.names = [];            // the shift's ticket names
@@ -118,7 +127,7 @@ class Career {
         if (!this.isActive()) this.bump = ShrineVisit.held(this.bump, heading);
     }
 
-    /** The player bumped a cell: the desk's choice of jobs / take the lift up to a shift. True when there was something. */
+    /** The player bumped a cell: the desk's choice of jobs / the lift's floors. True when there was something. */
     check(gridX, gridY) {
         const scene = this.scene, shop = scene.shop;
         if (this.isActive() || scene.roomManager.isTransitioning) return false;
@@ -136,14 +145,51 @@ class Career {
             this.render();
             return true;
         }
-        if (!shop.career) {
-            shop.toast('the lift wants a pass. the reception desk hands them out');
+        return this.callLift();
+    }
+
+    /**
+     * The player has stepped onto a tower lift's doors (RoomManager.checkTransporter):
+     * the lift asks, as a bump does. The key that walked in is remembered as a bump
+     * on the cell ahead, the lift's back wall, so held on after the list is left it
+     * does not open it again. True when the lift answered.
+     */
+    boardLift() {
+        const scene = this.scene, p = scene.player || {};
+        if (this.isActive() || !scene.shop) return false;
+        const dx = p.facingX || 0, dy = p.facingY || 0;
+        this.bump = { cell: `${p.gridX + dx},${p.gridY + dy}`, dx, dy };
+        return this.callLift();
+    }
+
+    /** The lift asks which floor: the list, or a line (no pass in the lobby). */
+    callLift() {
+        const scene = this.scene, rm = scene.roomManager;
+        const out = Career.lift(scene.shop.career, RoomManager.liftFloors(rm.rooms, scene.config.rooms, rm.currentRoom));
+        if (out.line) {
+            scene.shop.toast(out.line);
             return true;
         }
-        this.read();    // the key held to bump the lift is not a press in the overlay
-        this.state = 'ready';
+        this.read();    // the key that bumped or walked in is not a press in the list
+        this.floors = out.rows;
+        this.pick = out.pick;
+        this.state = 'lift';
         this.render();
         return true;
+    }
+
+    /** Take the lift to row `i` (the one picked, or tapped): a door fade to its stop; the floor you are on does nothing. */
+    go(i = this.pick) {
+        const floor = this.floors[i];
+        this.leave();
+        if (floor && !floor.here) this.scene.roomManager.switchRoom(floor.room, floor.x, floor.y);
+    }
+
+    /** The shift's ready screen. The office computer opens it (issue #454); nothing calls it until then. */
+    clockOn() {
+        this.read();    // the key that got here is not a press in the overlay
+        this.state = 'ready';
+        this.render();
     }
 
     /** Take the desk's job `i` (the row picked, or the one tapped): signed on, or back to its record. */
@@ -237,6 +283,7 @@ class Career {
         this.objs = [];
         this.row = null;
         this.jobRows = null;
+        this.floorRows = null;
         this.tickets = null;
         this.board = null;
         this.diagram = null;
@@ -253,6 +300,16 @@ class Career {
             if (esc) return this.leave();
             if (confirm) return this.take();
             const next = Career.choose(this.pick, dirs);
+            if (next !== this.pick) {
+                this.pick = next;
+                this.paint();
+            }
+            return;
+        }
+        if (this.state === 'lift') {
+            if (esc) return this.leave();
+            if (confirm) return this.go();
+            const next = Career.choose(this.pick, dirs, this.floors.length);
             if (next !== this.pick) {
                 this.pick = next;
                 this.paint();
@@ -330,7 +387,9 @@ class Career {
     /** Build the overlay: the dimmer, the panel and every line a screen can show. `paint` fills them in. */
     render() {
         const scene = this.scene, cam = scene.cameras.main, W = cam.width, H = cam.height;
-        const pw = 760, ph = 490, px = (W - pw) / 2, py = (H - ph) / 2;
+        const lift = this.state === 'lift';
+        // the lift's list is a smaller panel: four floors are the desk's height, which fits a landscape phone
+        const pw = lift ? 560 : 760, ph = lift ? 184 + 76 * this.floors.length : 490, px = (W - pw) / 2, py = (H - ph) / 2;
         const objs = this.objs;
         // the overlay is built afresh every time it opens, and the job cannot change while it is up
         const diagram = Career.jobOf(scene.shop.career).game === 'diagram';
@@ -361,13 +420,22 @@ class Career {
         };
 
         // the desk: one strip a job, a click or tap on it takes the job (StationPicker's rows)
-        this.jobRows = Career.JOBS.map((job, i) => {
+        this.jobRows = lift ? null : Career.JOBS.map((job, i) => {
             const y = 176 + 84 * i;
             const hit = scene.add.rectangle(W / 2, py + y, pw - 48, 72, 0xffffff, 0);
             hit.setScrollFactor(0); hit.setDepth(2002); objs.push(hit);
             hit.setInteractive({ useHandCursor: true });
             hit.on('pointerdown', () => { if (this.state === 'desk') this.take(i); });
             return { hit, name: text(y - 14, '24px', true), line: text(y + 16, '18px', false, '#9aa7b0') };
+        });
+        // the lift: one strip a floor, a click or tap on it goes there
+        this.floorRows = !lift ? null : this.floors.map((floor, i) => {
+            const y = 164 + 76 * i;
+            const hit = scene.add.rectangle(W / 2, py + y, pw - 48, 64, 0xffffff, 0);
+            hit.setScrollFactor(0); hit.setDepth(2002); objs.push(hit);
+            hit.setInteractive({ useHandCursor: true });
+            hit.on('pointerdown', () => { if (this.state === 'lift') this.go(i); });
+            return { hit, name: text(y, '24px', true) };
         });
         this.noteText = text(414, '16px', false, '#9aa7b0');
         this.headText = text(44, '32px', true, '#5fd38d');
@@ -423,16 +491,16 @@ class Career {
             o.setVisible(!!value);
             if (color) o.setFill(color);
         };
-        const desk = state === 'desk', ready = state === 'ready', playing = state === 'playing', result = state === 'result';
-        // at the desk there may be no career yet: nothing there reads the record
+        const desk = state === 'desk', lift = state === 'lift', ready = state === 'ready', playing = state === 'playing', result = state === 'result';
+        // at the desk, and in the lift upstairs, there may be no career yet: nothing there reads the record
         const job = playing ? this.job : Career.jobOf(shop.career), record = Career.recordOf(shop.career);
-        const level = desk ? null : playing ? this.level : Career.levelOf(record.merged, job.levels);
+        const level = desk || lift ? null : playing ? this.level : Career.levelOf(record.merged, job.levels);
         const focus = ready ? shop.buff('focus') : 0;
         const layout = job.game === 'layout';
 
-        put(this.headText, desk ? 'RECEPTION' : ready ? job.floor.toUpperCase()
+        put(this.headText, desk ? 'RECEPTION' : lift ? 'LIFT' : ready ? job.floor.toUpperCase()
             : playing ? `TICKET ${this.merged + 1}/${Career.TICKETS}` : this.outcome.head);
-        put(this.nameText, desk ? 'which job would you like?' : ready ? level.title
+        put(this.nameText, desk ? 'which job would you like?' : lift ? 'which floor?' : ready ? level.title
             : playing ? this.names[this.merged] : `${this.outcome.merged}/${Career.TICKETS} merged`);
         const rows = Career.desk(shop.career).rows;
         (this.jobRows || []).forEach((o, i) => {
@@ -441,6 +509,13 @@ class Career {
             put(o.line, desk && row.line, row.current ? '#5fd38d' : '#9aa7b0');
             o.hit.setFillStyle(0xffffff, picked ? 0.08 : 0);
             o.hit.setVisible(desk);
+        });
+        (this.floorRows || []).forEach((o, i) => {
+            const row = this.floors[i], picked = lift && i === this.pick;
+            const name = row.name + (row.here ? ' · you are here' : '');
+            put(o.name, lift && (picked ? `[ ${name} ]` : name), picked ? '#ffd700' : row.here ? '#9aa7b0' : '#ffffff');
+            o.hit.setFillStyle(0xffffff, picked ? 0.08 : 0);
+            o.hit.setVisible(lift);
         });
         put(this.noteText, desk && 'each job keeps its own tickets, shifts and pay');
         put(this.termsText, ready && Career.terms(level, focus, n => this.money(n)));
@@ -457,6 +532,7 @@ class Career {
         put(this.nextText, result && (this.outcome.promoted ? `PROMOTED: ${this.outcome.promoted}`
             : next ? `${next.left} more to ${next.title}` : ''), result && this.outcome.promoted ? '#ffd700' : '#9aa7b0');
         put(this.hintText, Hints.text(scene, desk ? '↑/↓ to choose    SPACE to take the job    ESC to leave'
+            : lift ? '↑/↓ to choose    SPACE to go    ESC to leave'
             : ready ? 'SPACE to start    ESC to leave'
             : playing ? (diagram ? 'arrows to move    SPACE or click two boxes to link or cut    ESC to clock off' : layout ? 'arrows to move    SPACE to snap    ESC to clock off' : 'arrows to type    ESC to clock off')
             : 'SPACE for another shift    ESC to leave'));
@@ -807,6 +883,24 @@ Career.desk = (career) => {
         return { id: job.id, name: job.name, line, current };
     });
     return { rows, pick: Math.max(0, rows.findIndex(row => row.current)) };
+};
+
+/** A floor as the lift lists it: "1F  Lobby", "2F  Office". A lobby is floor 1 of its tower (RoomManager.floorOf). */
+Career.floorName = (floor) => floor + 'F  ' + (floor === 1 ? 'Lobby' : 'Office');
+
+/**
+ * What a lift says, given the saved `career` (the pass, null without one) and
+ * `floors`, RoomManager.liftFloors of the room it is called in: { line } to
+ * toast instead (no pass on the ground floor; a tower of one floor), or
+ * { rows, pick }: the floors with a `name` each, and the first row that is
+ * not the floor you are on. Upstairs the lift answers without a pass.
+ */
+Career.lift = (career, floors) => {
+    const here = (floors || []).find(f => f.here);
+    if (!career && (!here || here.floor === 1)) return { line: 'the lift wants a pass. the reception desk hands them out' };
+    if (!floors || floors.length < 2) return { line: 'the lift has nowhere else to go' };
+    const rows = floors.map(f => Object.assign({}, f, { name: Career.floorName(f.floor) }));
+    return { rows, pick: Math.max(0, rows.findIndex(row => !row.here)) };
 };
 
 /** The desk's row after one frame's directions: down alone one on, up alone one back, round; anything else stays. */

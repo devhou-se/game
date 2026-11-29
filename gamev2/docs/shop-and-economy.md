@@ -322,13 +322,25 @@ there, in every lobby, and a lobby built later has the job without an edit. One 
   zero beside any others and toasts the hire line (`Staff pass: Design Intern. The lifts go up to design
   now.`); every other time it goes back to that job's record as it was left and toasts its status
   (`Career.status`). Nothing is ever reset; taking the job you already hold saves nothing. The saved
-  `career` is the staff pass. Bump the lobby's right-hand **lift** (the left one is walked into, up to the office floor, #464) with the pass and the overlay opens on the ready screen of
-  the job held (its floor as the heading, `DESIGN`, `ARCHITECTURE`); without it a toast points at the
-  desk. The building directory says who is hiring. All three are rules in `Interactions.RULES` (the
+  `career` is the staff pass. **Every tower lift asks which floor** (#452): a bump on the lobby's
+  right-hand lift and a step into the doors of its left one or the office's (`RoomManager.checkTransporter`
+  hands the door to `Career.board`) both end in `Career.callLift`. Without the pass, on the lobby, a toast
+  points at the desk and nothing opens; upstairs the lift answers anyone, so nobody is shut in. Otherwise
+  the overlay opens on its `lift` screen, a 560-wide panel (`LIFT`, `which floor?`): one row a floor of the
+  tower (`RoomManager.liftFloors`), top floor first, named `2F  Office`, `1F  Lobby` (`Career.floorName`),
+  the floor you are on greyed and marked `· you are here`, the cursor on the first floor you are not on.
+  ↑/↓ (the d-pad) move it, SPACE/ENTER (A) or a click or tap on a row go there (`Career.go`: an ordinary
+  door fade to the floor's lift stop, `RoomManager.liftStop`), ESC (B) leaves. Leaving, or choosing the
+  floor you are on, does nothing. A step into the doors leaves you standing in the doorway with the list up.
+  **No shift starts at a lift**: the ready screen's one way in is `Career.clockOn()`, which the office
+  computer calls from #454; until then nothing in the game does, so the job pays nothing between the two
+  tickets. The building directory says who is hiring. All three are rules in `Interactions.RULES` (the
   desk and the lift in group `career`, kinds `desk` and `lift`; the directory is still `flavour`).
   One answer per bump: a key held against the desk is the same bump until it is let go
   (`ShrineVisit.fresh` / `.held`, the offering box's rule). The lift's bump waits while the overlay is
-  open (`Career.hold`): left with the lift's direction still down, it is not opened again.
+  open (`Career.hold`): left with the lift's direction still down, it is not opened again. A step into the
+  doors is remembered as a bump on the cell ahead (`Career.board`), so the key that walked in, held on
+  against the lift's back wall, does not open the list again either.
 - **A shift** is `Career.TICKETS` (5) tickets against a clock. In the row game (the Engineer's and the
   Architect's) a ticket is a commit line (`Career.TICKET_NAMES`, five different ones a shift) and a row of
   arrows (`Career.sequence`: never three the same running); press them in order with the arrows, WASD or the d-pad. A wrong press
@@ -475,8 +487,8 @@ there, in every lobby, and a lobby built later has the job without an edit. One 
 - **Phones**: the row is at most 8 arrows of `Career.CELL` (56) canvas px, 448 of the panel's 760;
   the Designer's grid is 5 x 3 cells of `DesignerLayout.CELL` (48), 240 x 144, on the row's spot, its
   lines 2 px so they survive the overlay drawn smaller; every hint goes through `Hints.text` (`d-pad to
-  choose    A to take the job    B to leave`, `A to start    B to leave`, `d-pad to type    B to clock
-  off`, and the Designer's `d-pad to move    A to snap    B to clock off`).
+  choose    A to take the job    B to leave`, `d-pad to choose    A to go    B to leave`, `A to start    B to leave`,
+  `d-pad to type    B to clock off`, and the Designer's `d-pad to move    A to snap    B to clock off`).
 - **To add a job**: a row in `Career.JOBS` (`id`, `name`, `floor`, `levels`), its ladder on the same
   thresholds and rows with a clean shift paying the same (`career.test.js` holds every job to the
   invariants). The desk lists it, `Shop.careerOf` keeps its record, and the lift, the shift and the
@@ -487,10 +499,14 @@ there, in every lobby, and a lobby built later has the job without an edit. One 
   and its records - kept apart, never reset by a re-pick - the clock, the five judging rules, the key
   reader, whole stubbed shifts - clean, a miss, clocked off, time up, promoted, a designer's - the save
   blob and the old single record read as the engineer's, the coffee, the card, the achievements, every
-  lobby's desk and lifts in the world model); the browser regression's `career-desk` (the choice with
-  real keys), `career-shift` (a whole shift with real keys in a real lobby), `menu-entries` (the Career
-  card) and `phone-landscape-touch` (the desk on the d-pad and A and B, a ticket typed on the d-pad, a
-  thumb rolled into a diagonal, B clocks off).
+  lobby's desk and lifts in the world model, the lift's list - `Career.lift` on made-up floors, every
+  tower's floors and stops, a bump and a step in with and without the pass, the held key, `clockOn`);
+  `tools/tests/office-floor.test.js` (`liftStop` / `liftFloors`, the walk up and down every tower with
+  `takeLift`, the survey's lift lines); the browser regression's `career-desk` (the choice with
+  real keys), `career-shift` (the floor list with real keys, up to the office and back by its walked-into
+  lift, and a whole shift from `clockOn` in a real lobby), `menu-entries` (the Career
+  card) and `phone-landscape-touch` (the desk on the d-pad and A and B, the list on the d-pad, B and a
+  tapped row, a ticket typed on the d-pad, a thumb rolled into a diagonal, B clocks off).
 
 #### The Software Architect's shift: a diagram to fix (issues #461, #490, #491)
 

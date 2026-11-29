@@ -193,6 +193,8 @@ module.exports = (helpers) => {
         // only a lift with a view plays the ride: an office lift fades like any door (#464)
         assert.ok(rm.includes('dir && this.scene.viewRide && RoomManager.liftView(this.scene.config.rooms, this.currentRoom, trans.targetRoom)'));
         assert.ok(rm.indexOf('this.scene.viewRide.lift(dir, trans)') > 0 && rm.indexOf('this.scene.viewRide.lift(dir, trans)') < rm.indexOf('this.switchRoom(trans.targetRoom'));
+        // ...and a tower's lift asks which floor before any door fade (Career.board, #452)
+        assert.ok(rm.indexOf('this.scene.career.boardLift()') > rm.indexOf('this.scene.viewRide.lift(dir, trans)') && rm.indexOf('this.scene.career.boardLift()') < rm.indexOf('this.switchRoom(trans.targetRoom'));
         // ...and while it plays, the ride owns the keys, as a flight does
         const input = src('systems/InputHandler.js');
         assert.ok(/if \(this\.scene\.viewRide && this\.scene\.viewRide\.riding\) \{\s+this\.scene\.viewRide\.handleInput\(\);/.test(input));

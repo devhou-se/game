@@ -739,12 +739,15 @@ class RoomManager {
         for (let trans of room.transporters) {
             if (trans.gridX === playerPos.x && trans.gridY === playerPos.y) {
                 // a door into or out of an observation deck is a lift with a view: the ride swaps the room
-                // itself; a tower's lift up to its office floor fades like any door
+                // itself; a tower's lift asks which floor (Career.board, issue #452), and the floor picked is a
+                // door fade to its lift stop (liftStop). Without a Career it fades as any door does
                 const dir = RoomManager.liftFor(this.scene.config.rooms, this.currentRoom, trans.targetRoom);
                 if (dir && this.scene.viewRide && RoomManager.liftView(this.scene.config.rooms, this.currentRoom, trans.targetRoom)) {
                     this.scene.viewRide.lift(dir, trans);
                     return true;
                 }
+                if (dir && !RoomManager.liftView(this.scene.config.rooms, this.currentRoom, trans.targetRoom) &&
+                    this.scene.career && this.scene.career.boardLift()) return true;
                 this.switchRoom(trans.targetRoom, trans.targetX, trans.targetY);
                 return true;
             }
@@ -780,6 +783,50 @@ class RoomManager {
         if (room && room.office) return { lobby: room.office.lobby, floor: room.office.floor };
         if (room && room.lobby) return { lobby: key, floor: 1 };
         return null;
+    }
+
+    /**
+     * Where the lift lets out on floor `key` of a tower, {x, y}: the target of
+     * the first door into `key` from another floor of the same tower (floorOf),
+     * those floors taken top floor first (today the generator's lift_exit,
+     * beside the doors). null when `key` is no tower's floor or no lift door
+     * leads into it. `rooms` are the rooms with their transporters (this.rooms,
+     * the world model's), `configRooms` config.rooms, which carries the markers.
+     */
+    static liftStop(rooms, configRooms, key) {
+        const here = RoomManager.floorOf(configRooms, key);
+        if (!here) return null;
+        const others = Object.keys(rooms || {})
+            .map(room => ({ room, at: RoomManager.floorOf(configRooms, room) }))
+            .filter(({ room, at }) => room !== key && at && at.lobby === here.lobby)
+            .sort((a, b) => b.at.floor - a.at.floor);
+        for (const { room } of others) {
+            const door = (rooms[room].transporters || []).find(t => t.targetRoom === key);
+            if (door) return { x: door.targetX, y: door.targetY };
+        }
+        return null;
+    }
+
+    /**
+     * Every floor of the tower `key` is a floor of, top floor first, as the
+     * lift lists them (issue #452): [{ room, floor, here, x, y }], `here` on
+     * `key` itself, `x, y` its liftStop. A floor no lift door leads into is
+     * left off, unless it is `key` (then x and y are null). [] for a room that
+     * is no tower's.
+     */
+    static liftFloors(rooms, configRooms, key) {
+        const here = RoomManager.floorOf(configRooms, key);
+        if (!here) return [];
+        const keys = new Set(Object.keys(rooms || {}).concat([key]));
+        return [...keys]
+            .map(room => ({ room, at: RoomManager.floorOf(configRooms, room) }))
+            .filter(({ at }) => at && at.lobby === here.lobby)
+            .sort((a, b) => b.at.floor - a.at.floor)
+            .map(({ room, at }) => {
+                const stop = RoomManager.liftStop(rooms, configRooms, room);
+                return { room, floor: at.floor, here: room === key, x: stop ? stop.x : null, y: stop ? stop.y : null };
+            })
+            .filter(row => row.here || row.x !== null);
     }
 
     /**

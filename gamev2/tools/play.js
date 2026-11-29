@@ -147,10 +147,17 @@ function where(world) {
         (world.onBoardCell() ? '\non a train boarding cell: ride <' +
             Object.keys(world.config.stations).filter(k => k !== world.roomManager.currentRoom).join('|') + '>' : '') +
         ((world.config.airports || {})[world.roomManager.currentRoom] ? '\nin an airport: bump the gate, or fly <' +
-            Object.keys(world.config.airports).filter(k => k !== world.roomManager.currentRoom).join('|') + '>' : '');
+            Object.keys(world.config.airports).filter(k => k !== world.roomManager.currentRoom).join('|') + '>' : '') +
+        (world.lift() ? `\nat a lift: floor <${world.lift().filter(f => !f.here).map(f => f.floor).join('|')}>` : '');
+}
+
+// the floors a tower's lift lists, as the game's list does (issue #452)
+function floors(list) {
+    return list.map(f => `  ${f.floor}F ${f.room}` + (f.here ? ' (here)' : ` -> ${f.x},${f.y}`)).join('\n');
 }
 
 function report(world, r, dir) {
+    if (r.lift) return `${dir}: the lift asks which floor (floor <n> takes it):\n` + floors(r.lift);
     if (r.transported) return `${dir}: transported ${r.transported.from} -> ${where(world)}${r.transported.lift ? ` (the lift goes ${r.transported.lift})` : ''}`;
     if (!r.moved) {
         const h = world.here();
@@ -175,6 +182,7 @@ const COMMANDS = {
             'goto [room] <x> <y>        pathfind and walk; stops if a transporter takes you. Districts of a city are one walk: goto Market 5 24',
             'warp <room> [x y]          teleport (debug)',
             'ride <station>             take the train from a boarding cell',
+            'floor <n>                  take a tower\'s lift to floor n, from its doors or the cell that bumps it (in the game: the lift asks)',
             'fly <airport>              take a flight from inside an airport (in the game: bump the gate)',
             'inspect <x> <y>            every tile, collider and interaction on a cell',
             'rooms                      all rooms with sizes and counts',
@@ -271,6 +279,12 @@ const COMMANDS = {
         if (!key) return 'destinations: ' + Object.keys(stations).filter(k => k !== w.roomManager.currentRoom).join(', ');
         w.enter(key, stations[key].arrive[0], stations[key].arrive[1]);
         return 'rode the train -> ' + where(w);
+    },
+    floor(w, [n]) {
+        const list = w.lift();
+        if (!list) return 'not at a lift (walk into its doors, or stand where you bump it)';
+        if (!w.takeLift(n)) return 'floors:\n' + floors(list);
+        return 'took the lift -> ' + where(w);
     },
     fly(w, [dest]) {
         const airports = w.config.airports || {}, here = w.roomManager.currentRoom;

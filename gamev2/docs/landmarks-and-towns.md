@@ -1604,9 +1604,12 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
   **The right lift is the job's**: it is on the street door's column, so a key held from the street still
   ends against it and never rides up past the desk. **The lobby is where the job is** (issue #226, `src/Career.js`,
   see "Career" in `shop-and-economy.md`): a bump on the reception desk asks which of three jobs you want
-  (Software Engineer, Designer, Software Architect; each keeps its own record), and a bump on the right lift, once you hold the pass, opens a shift in the job held (without it, a line pointing
-  at the desk). Until the floor picker (#452) and the shift at a desk (#454) the two lifts differ: the left
-  takes anyone up with no pass, the right still wants one. Both are rules in `Interactions.js`, group `career`; the directory is still a `flavour`
+  (Software Engineer, Designer, Software Architect; each keeps its own record). **Both lifts ask which
+  floor** (#452): the left is still walked into and the right still bumped, and either opens the floor list
+  (`Career.callLift`) once you hold the pass; without it, a line pointing at the desk. The office's lift
+  asks too, pass or not. The floor picked is a door fade to its **lift stop** (`RoomManager.liftStop`: the
+  cell the other floor's lift doors lead to, `lift_exit`). The shift moves to the office computer (#454).
+  Both are rules in `Interactions.js`, group `career`; the directory is still a `flavour`
   line and says three teams are hiring. Every lobby has the job, and one built later has it without an edit.
 - **An office floor in every tower** (issues #463, #464): `Office<Town><n>` above `Lobby<Town><n>`
   ("Office · Osaka", "Office · Fukuoka 2"), marked `office: {host, lobby, floor: 2}`, built with its lobby by
@@ -2197,7 +2200,8 @@ the mall's are; if the tower moves, run `generate_tower_deck.py` then `config_to
   `RoomManager.checkTransporter` hands such a door to `ViewRide.lift(dir, transporter)` instead of fading the
   room. Nothing names the tower: another deck needs only the marker. `liftFor` also answers for a tower's
   office lift (`RoomManager.floorOf`: a lobby is floor 1, an office floor says its own), but only a lift
-  to or from a deck has a view (`RoomManager.liftView`): an office lift fades like any door.
+  to or from a deck has a view (`RoomManager.liftView`): a tower's lift is handed to `Career.board`, which
+  asks which floor (#452), and the floor picked fades like any door.
 - **The ride** (`src/ViewRide.js`, 4.5 s): the screen fades, the room is swapped under a black curtain, and the
   picture plays - the inside of the glass lift (`view-lift`, 640x640, with a hole for its window), the player
   seen from behind, and outside the town dropping away as the counter on the lift's panel climbs to `123 m`
@@ -2258,7 +2262,8 @@ the mall's are; if the tower moves, run `generate_tower_deck.py` then `config_to
   number and order (and the lengths of what `rnd.choice` picks from), or the lit windows of `view-fukuoka-lights`
   and the pane glows in `Glows.js` move.
 - **Without a browser**: `WorldModel.step()` reports the door as `transported: { from, to, lift: 'up' | 'down' }`
-  and `play.js` prints `(the lift goes up)`; the ride itself is not modelled.
+  and `play.js` prints `(the lift goes up)`; the ride itself is not modelled. A tower's lift is not a
+  transport there: `step()` reports `lift`, its floors (#452; `play.js floor <n>` takes it).
 - **Doors and blog NPCs**: the `Fukuoka Tower` LANDMARK stands its visitor on the plaza, not on a door or the
   cell in front of one (`views.test.js` holds every dated position and stand cell off them), and nobody is
   placed on the deck: the pipeline never places into an `interior` room.

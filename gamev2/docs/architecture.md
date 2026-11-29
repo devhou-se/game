@@ -47,7 +47,7 @@ A "see X" in the text names a section; if it is not in this file, the index in [
 - `src/DesignerLayout.js` - The Designer's shift (`DesignerLayout`: pure functions, no Phaser): a ticket is a layout,
   a block moved onto guides on a 5 x 3 grid and snapped; `Career` draws it (see "The Designer's shift" in `shop-and-economy.md`)
 - `src/Career.js` - The job in the office towers: the reception desk's choice of three jobs (`Career.JOBS`, one
-  saved record each), a shift of arrow-row tickets up the lifts, each job's ladder of titles and what it pays (see "Career" in `shop-and-economy.md`)
+  saved record each), the lift's floor list (#452), a shift of arrow-row tickets, each job's ladder of titles and what it pays (see "Career" in `shop-and-economy.md`)
 - `src/ArchitectDiagram.js` - The rules of the Software Architect's diagram game (tickets from a `rand`, the board and its
   moves, judging, a frame of keys and a tap; pure functions, no Phaser); the Career overlay plays it in the Architect's shift
 - `src/MenuManager.js` - In-game menu system (ESC key toggle)

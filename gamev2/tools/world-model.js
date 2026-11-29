@@ -281,7 +281,7 @@ class WorldModel {
         if (i.kind === 'pond') return 'casts a fishing line (needs the fishing rod); a catch goes into the bag to sell';
         if (i.kind === 'clock') return 'opens the time-travel date picker';
         if (i.kind === 'desk') return 'the reception desk: asks which of three jobs you want (free; each job keeps its own record)';
-        if (i.kind === 'lift' && i.group === 'career') return 'the lift up to work: a shift of tickets for pay (needs the staff pass from the reception desk)';
+        if (i.kind === 'lift' && i.group === 'career') return 'the lift: asks which floor of the tower to take, the lobby or an office floor (needs the staff pass from the reception desk)';
         if (i.kind === 'wheel') return 'rides the wheel: one turn, the view over Dotonbori, and back on this cell';
         if (i.group === 'flavour') return `says: "${i.say}"`;
         if (i.kind === 'drinking-game') return 'starts the izakaya drinking game (free, or pick a stake)';
@@ -292,6 +292,44 @@ class WorldModel {
     onBoardCell() {
         const st = this.station();
         return !!st && st.board.some(([bx, by]) => bx === this.player.gridX && by === this.player.gridY);
+    }
+
+    /**
+     * The cells of the current room a tower's lift is used from (issue #452), a Set of "x,y":
+     * its doors (a transporter between two floors of a tower, RoomManager.liftFor without a
+     * view), and every cell beside a `career` lift that bumps it (it cannot be stepped onto).
+     */
+    liftCells() {
+        const cells = new Set(), from = this.roomManager.currentRoom, rooms = this.config.rooms;
+        for (const t of this.room.transporters) {
+            if (RoomManager.liftFor(rooms, from, t.targetRoom) && !RoomManager.liftView(rooms, from, t.targetRoom)) cells.add(t.gridX + ',' + t.gridY);
+        }
+        const lifts = this.interactions().filter(i => i.group === 'career' && i.kind === 'lift');
+        for (const i of lifts) {
+            for (let y = i.y; y < i.y + i.h; y++) {
+                for (let x = i.x; x < i.x + i.w; x++) {
+                    for (const [dx, dy] of Object.values(DIRS)) {
+                        const fx = x - dx, fy = y - dy;
+                        if (!this.canStep(fx, fy, x, y)) cells.add(fx + ',' + fy);
+                    }
+                }
+            }
+        }
+        return cells;
+    }
+
+    /** The floors the lift offers where the player stands (RoomManager.liftFloors), or null away from a lift. */
+    lift() {
+        if (!this.liftCells().has(this.player.gridX + ',' + this.player.gridY)) return null;
+        return RoomManager.liftFloors(this.roomManager.rooms, this.config.rooms, this.roomManager.currentRoom);
+    }
+
+    /** Take the lift to floor number `floor` (as the game's list does): true, or false with no lift here, no such floor, or the floor you are on. */
+    takeLift(floor) {
+        const row = (this.lift() || []).find(f => f.floor === Number(floor) && !f.here);
+        if (!row) return false;
+        this.enter(row.room, row.x, row.y);
+        return true;
     }
 
     step(dir) {
@@ -313,9 +351,11 @@ class WorldModel {
         p.gridX = tx; p.gridY = ty;
         const t = this.room.transporters.find(t => t.gridX === tx && t.gridY === ty);
         if (t) {
-            // a door into or out of an observation deck is a lift (the game plays the ride, ViewRide), and so is
-            // the one between a tower's lobby and its office floor (the game fades, as for any door)
+            // a door into or out of an observation deck is a lift (the game plays the ride, ViewRide); a tower's
+            // lift asks which floor (Career.board, issue #452) and moves nobody by itself: takeLift answers it.
+            // The model has no pass, as it has no wallet: it reports the list
             const lift = RoomManager.liftFor(this.config.rooms, from, t.targetRoom);
+            if (lift && !RoomManager.liftView(this.config.rooms, from, t.targetRoom)) return { moved: true, lift: this.lift() };
             this.enter(t.targetRoom, t.targetX, t.targetY);
             return { moved: true, transported: lift ? { from, to: t.targetRoom, lift } : { from, to: t.targetRoom } };
         }
@@ -897,6 +937,17 @@ class WorldModel {
             this.enter(k, arrivals[k][0].x, arrivals[k][0].y);
             for (const t of this.room.transporters) {
                 if (!reach[k].has(t.gridX + ',' + t.gridY)) problem(k, t.gridX, t.gridY, `transporter to ${t.targetRoom} cannot be walked to`);
+            }
+            // a tower's floor: the lift lets out here, can be walked to, and from the lobby goes somewhere (#452)
+            const floor = RoomManager.floorOf(this.config.rooms, k);
+            if (floor) {
+                if (!RoomManager.liftStop(rooms, this.config.rooms, k)) {
+                    problem(k, undefined, undefined, `the lift cannot let out here: no lift door on another floor of ${floor.lobby} leads to this room`);
+                }
+                if (![...this.liftCells()].some(c => reach[k].has(c))) problem(k, undefined, undefined, 'no lift can be walked to on this floor');
+                if (floor.floor === 1 && RoomManager.liftFloors(rooms, this.config.rooms, k).length < 2) {
+                    problem(k, undefined, undefined, 'the tower\'s lift has no other floor to go to');
+                }
             }
             // a city is one room only if its districts really join up
             for (const m of (rooms[k].city ? rooms[k].city.members : [])) {

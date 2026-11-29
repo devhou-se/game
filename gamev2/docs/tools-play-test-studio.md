@@ -20,10 +20,16 @@ Furniture you can sit on (`src/utils/Seats.js`) is `h` on `look` / `map`: blocke
 `check`, which never route over it, but `move` straight into it gets you on it as the game does
 (`w: got on the bed at 5,6`, with the line it says if it has one) and carries on with its count.
 `WorldModel.step()` reports it as `{ moved: true, seat, interaction }`; `inspect` names the seat on a cell.
-A door that is a lift (into or out of an observation deck, or between a tower's lobby and its office floor:
-`RoomManager.liftFor`) is a teleport like any other
-here: `step()` reports `transported: { from, to, lift: 'up' | 'down' }` and `move` prints
+A door that is a lift into or out of an observation deck (`RoomManager.liftFor`, `liftView`) is a teleport
+like any other here: `step()` reports `transported: { from, to, lift: 'up' | 'down' }` and `move` prints
 `transported Fukuoka -> ... (the lift goes up)`. The ride the game plays in between (`ViewRide`) is not modelled.
+A tower's lift asks which floor, as the game's does (#452): a step into its doors stays in the room and
+reports `{ moved: true, lift: [{ room, floor, here, x, y }] }` (`RoomManager.liftFloors`), `move` prints the
+floors, and `world.takeLift(n)` / `floor <n>` takes the lift to floor n from its doors or from a cell that
+bumps it (`world.liftCells()`; `where` says `at a lift: floor <2>`). The model has no pass, as it has no
+wallet. `check` reports, for each tower floor, `the lift cannot let out here: ...` (no lift door on another
+floor leads to it), `no lift can be walked to on this floor`, and on a lobby `the tower's lift has no other
+floor to go to`.
 Nor is the turn on Osaka's wheel: walking into the gondola at its foot is a bump that answers
 `rides the wheel: one turn, the view over Dotonbori, and back on this cell` (the `ride` group, `*` on the map).
 

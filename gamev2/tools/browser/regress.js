@@ -1422,9 +1422,9 @@ async function desktop(shared) {
                 await frames(page);
                 const left = await shown();
                 need(left.overlays.length === 0 && !left.menu && JSON.stringify(left.saved) === JSON.stringify(both.saved), { afterEsc: left, before: both.saved });
-                // the lift goes up to the job held
-                need(await bump(job.lift, '__t.s.career.state === "ready"'), 'the lift did not open the shift');
-                need((await shown()).texts.includes('ENGINEERING'), { liftNotTheEngineers: await shown() });
+                // the lift asks which floor (#452), and ESC leaves it
+                need(await bump(job.lift, '__t.s.career.state === "lift"'), 'the lift did not ask which floor');
+                need((await shown()).texts.includes('LIFT'), { liftNotAsking: await shown() });
                 need(await press(page, 'Escape', '!__t.s.career.isActive()'), 'ESC did not leave the lift');
             } finally {
                 await page.evaluate((k) => {
@@ -1484,9 +1484,67 @@ async function desktop(shared) {
                 need(hired.overlays.length === 0 && hired.career && hired.career.jobs.engineer.merged === 0, { deskDidNotHire: hired, want: job.hired });
                 need(hired.pos.x === job.desk.x && hired.pos.y === job.desk.y, { walkedIntoTheDesk: hired.pos, desk: job.desk });
                 need(await page.evaluate('JSON.parse(localStorage.getItem("gamev2_shop")).career.jobs.engineer.merged === 0'), 'the pass was not saved');
-                // the lift with the pass: the ready screen, and the key still held is not a press in it
-                const up = await bump(job.lift, '__t.s.career.state === "ready"');
-                need(up.ok && up.overlays.join() === 'career' && up.pos.x === job.lift.x && up.pos.y === job.lift.y, { liftDidNotOpenTheShift: up });
+                // the lift with the pass asks which floor (#452): the list on its smaller panel, top floor first, the
+                // cursor on the office, and the key still held is not a press in it
+                const listed = () => page.evaluate(() => {
+                    const c = __t.s.career, cam = __t.s.cameras.main, texts = c.objs.filter(o => o.type === 'Text' && o.visible);
+                    const pw = 560, ph = 184 + 76 * c.floors.length;
+                    return { state: c.state, pick: c.pick, floors: c.floors.map(f => ({ room: f.room, x: f.x, y: f.y, here: f.here })),
+                        texts: texts.map(o => o.text), hint: c.hintText ? c.hintText.text : null, pos: __t.pos(), overlays: __t.overlays(),
+                        inPanel: texts.every(o => { const b = o.getBounds(); return b.x >= (cam.width - pw) / 2 && b.right <= (cam.width + pw) / 2 && b.y >= (cam.height - ph) / 2 && b.bottom <= (cam.height + ph) / 2; }) };
+                });
+                const up = await bump(job.lift, '__t.s.career.state === "lift"');
+                need(up.ok && up.overlays.join() === 'career' && up.pos.x === job.lift.x && up.pos.y === job.lift.y, { liftDidNotAsk: up });
+                const list = await listed();
+                need(list.inPanel && list.pick === 0 && list.floors.length === 2 && list.floors[1].here && ['LIFT', 'which floor?', '[ 2F  Office ]', '1F  Lobby · you are here'].every(t => list.texts.includes(t))
+                    && list.hint === '↑/↓ to choose    SPACE to go    ESC to leave', { floorList: list });
+                await page.screenshot({ path: path.join(SHOTS, 'regress_career_lift.png') });
+                need(await press(page, 'ArrowDown', '__t.s.career.pick === 1'), 'ArrowDown did not move the pick');
+                need(await press(page, 'ArrowUp', '__t.s.career.pick === 0'), 'ArrowUp did not move the pick');
+                need(await press(page, 'Escape', '!__t.s.career.isActive()'), 'ESC did not leave the lift');
+                await frames(page);
+                const stayed = await listed();
+                need(stayed.overlays.length === 0 && stayed.pos.room === job.room && stayed.pos.x === job.lift.x && stayed.pos.y === job.lift.y, { escMovedSomebody: stayed });
+                // again, ENTER: the door fade to the office floor, on its lift stop
+                const office = list.floors[0];
+                need((await bump(job.lift, '__t.s.career.state === "lift"')).ok, 'the second bump on the lift did not ask');
+                need(await press(page, 'Enter', '!__t.s.career.isActive()'), 'ENTER did not take the lift');
+                need(await until(page, `__t.idle() && __t.pos().room === ${JSON.stringify(office.room)}`, 5000), { notOnTheOffice: await listed() });
+                const arrived = await listed();
+                need(arrived.pos.x === office.x && arrived.pos.y === office.y && arrived.overlays.length === 0, { notOnTheStop: arrived, office });
+                // there, ↑ held from below a lift door walks into it: the list, the cursor on the lobby; ESC with ↑ still
+                // down leaves it, and the held key does not open it again
+                const door = await page.evaluate(() => { const t = __t.room().transporters[0]; return { x: t.gridX, y: t.gridY }; });
+                await page.evaluate(c => __t.place(__t.rm.currentRoom, c.x, c.y + 1), door);
+                await idle(page);
+                await page.keyboard.down('ArrowUp');
+                try {
+                    need(await until(page, '__t.s.career.state === "lift"', 3000), { walkedInDidNotAsk: await listed() });
+                    const inside = await listed();
+                    need(inside.pick === 1 && inside.pos.x === door.x && inside.pos.y === door.y && inside.texts.includes('[ 1F  Lobby ]') && inside.texts.includes('2F  Office · you are here'), { officeList: inside });
+                    await page.keyboard.press('Escape');
+                    need(await until(page, '!__t.s.career.isActive()', 1500), 'ESC did not leave the lift upstairs');
+                    await page.waitForTimeout(600);
+                    await frames(page);
+                    const held = await listed();
+                    need(held.overlays.length === 0 && held.pos.room === office.room && held.pos.x === door.x && held.pos.y === door.y, { heldKeyReopened: held });
+                } finally {
+                    await page.keyboard.up('ArrowUp');
+                    await frames(page);
+                }
+                // step out and in again, ENTER: the lobby, on its stop
+                await page.evaluate(c => __t.place(__t.rm.currentRoom, c.x, c.y + 1), door);
+                await idle(page);
+                need(await press(page, 'ArrowUp', '__t.s.career.state === "lift"'), 'stepping into the lift again did not ask');
+                need(await press(page, 'Enter', '!__t.s.career.isActive()'), 'ENTER did not take the lift down');
+                need(await until(page, `__t.idle() && __t.pos().room === ${JSON.stringify(job.room)}`, 5000), { notBackInTheLobby: await listed() });
+                const down = await listed();
+                need(down.pos.x === list.floors[1].x && down.pos.y === list.floors[1].y, { notOnTheLobbyStop: down, lobby: list.floors[1] });
+                // no shift starts at a lift: the office computer opens the ready screen (#454); until then it is clockOn()
+                await page.evaluate(c => __t.place(__t.rm.currentRoom, c.x, c.y), job.lift);
+                await idle(page);
+                await page.evaluate('__t.s.career.clockOn()');
+                need(await until(page, '__t.s.career.state === "ready"', 1500), 'clockOn did not open the ready screen');
                 const shown = () => page.evaluate(() => {
                     const c = __t.s.career;
                     return { state: c.state, at: c.at, merged: c.merged, seq: c.seq.slice(), status: c.statusText.text, hint: c.hintText.text, clock: c.clockMs,
@@ -2767,10 +2825,40 @@ async function phones() {
             const at = (dir) => { const a = st.arrows.find(q => q.label === GLYPH[dir]); return { x: Math.round(a.x), y: Math.round(a.y) }; };
             const lifted = () => until(page, '!Object.values(__t.s.touchControls.state).some(Boolean)', 1500);
             const work = () => page.evaluate('(c => ({ state: c.state, at: c.at, merged: c.merged, seq: c.seq.slice(), status: c.statusText ? c.statusText.text : null, hint: c.hintText ? c.hintText.text : null, failed: __t.flashed["BUILD FAILED"] || 0 }))(__t.s.career)');
-            await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at(NAME[`${job.dx},${job.dy}`])] });
+            // the d-pad bump asks which floor (#452): B leaves, and a tap on the office's row takes the lift there
+            const dpadBump = async () => {
+                await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at(NAME[`${job.dx},${job.dy}`])] });
+                const asked = await until(page, '__t.s.career.state === "lift"', 2000);
+                await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+                return asked && await lifted() && await until(page, '__t.keysUp()', 5000);
+            };
+            need(await dpadBump(), { dpadBumpDidNotAsk: await work(), overlays: await page.evaluate('__t.overlays()') });
+            need((await work()).hint === 'd-pad to choose    A to go    B to leave', { liftHint: await work() });
+            await frames(page);
+            await page.screenshot({ path: path.join(SHOTS, 'regress_phone_career_lift.png') });
+            need(await tap(page, b, '!__t.s.career.isActive()'), 'a tap on B did not leave the lift');
+            const still = await page.evaluate('({ pos: __t.pos(), overlays: __t.overlays(), menu: __t.s.menuManager.isVisible() })');
+            need(still.overlays.length === 0 && !still.menu && still.pos.x === job.x && still.pos.y === job.y, { afterBInTheLift: still, job });
+            need(await dpadBump(), 'the second d-pad bump did not ask');
+            await frames(page);
+            // where the office's row is drawn, in CSS px: the overlay camera zooms about its origin (UIScale)
+            const officeRow = await page.evaluate(() => {
+                const s = __t.s, c = s.career, ui = s.uiScale && s.uiScale.camera && s.uiScale.camera.visible ? s.uiScale.camera : s.cameras.main;
+                const hit = c.floorRows[0].hit, r = window.game.canvas.getBoundingClientRect(), k = r.width / window.game.canvas.width;
+                const ox = ui.originX * ui.width, oy = ui.originY * ui.height;
+                return { x: Math.round(r.left + (ui.x + ox + (hit.x - ox) * ui.zoom) * k), y: Math.round(r.top + (ui.y + oy + (hit.y - oy) * ui.zoom) * k),
+                    office: { room: c.floors[0].room, x: c.floors[0].x, y: c.floors[0].y } };
+            });
+            need(await tap(page, officeRow, '!__t.s.career.isActive()'), { aTapOnTheRowDidNotTakeTheLift: officeRow });
+            need(await until(page, `__t.idle() && __t.pos().room === ${JSON.stringify(officeRow.office.room)}`, 5000), { notOnTheOfficeFloor: await page.evaluate('__t.pos()'), officeRow });
+            const upstairs = await page.evaluate('__t.pos()');
+            need(upstairs.x === officeRow.office.x && upstairs.y === officeRow.office.y, { notOnTheOfficeStop: upstairs, officeRow });
+            // no shift starts at a lift: until the office computer (#454) the ready screen is clockOn()
+            await page.evaluate(j => { __t.place(Career.where(__t.s.config)[0].room, j.x, j.y); }, job);
+            await idle(page);
+            await page.evaluate('__t.s.career.clockOn()');
             const opened = await until(page, '__t.s.career.state === "ready"', 2000);
-            await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-            need(opened && await lifted(), { dpadBumpDidNotOpenTheShift: await work(), overlays: await page.evaluate('__t.overlays()') });
+            need(opened, { clockOnDidNotOpenTheShift: await work(), overlays: await page.evaluate('__t.overlays()') });
             need(/^A to start {4}B to leave$/.test((await work()).hint), { readyHint: await work() });
             const tapA = { x: Math.round((st.a[0] + st.a[2]) / 2), y: Math.round((st.a[1] + st.a[3]) / 2) };
             need(await tap(page, tapA, '__t.s.career.state === "playing"'), 'a tap on A did not start the shift');
