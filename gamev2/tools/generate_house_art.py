@@ -53,6 +53,8 @@ a colour of this file's sprites in SWAP, not in the constant.
     lobby-sofa_0_0 / lobby-sofa-back_0_0   2x1  a sofa from the front, and from behind
     lobby-table_0_0             2x1  a glass coffee table with magazines
     lobby-plant_0_0             1x1  a potted palm
+    office-desk-computer_0_0    1x1  an office desk, its screen and keyboard standing on the top half-cell
+    office-chair_0_0            1x1  an office chair with its back to you, facing the desk (issue #462)
 
   the crab shop of Tanukikoji, Sapporo (issue #370), in the GuttyKreum house look (tools/house_look.py)
     crabshop-floor_0_0          1x1  pale steel tiles, laid as a chequer
@@ -786,6 +788,37 @@ def lobby_plant():
         d.line([(x0, y0 - 1), (x1, y1 - 1)], fill=GREEN_HI)
     for x, y in ((4, 6), (27, 6), (3, 14), (28, 14)):
         d.line([(x, y), (x, y + 3)], fill=GREEN_LO)
+    outline(im, NAVY)
+    return im
+
+
+def office_desk_computer():
+    im, d = canvas(1, 1)
+    box(d, 1, 14, 30, 29, rgb('eeeae2'), WOOD, WOOD_LO, 5)                   # the desk, a pale top on a timber front
+    d.line([(1, 14), (30, 14)], fill=WHITE)
+    d.rectangle([17, 21, 28, 27], fill=WOOD_LO); d.line([(17, 21), (28, 21)], fill=WOOD_DK)   # the drawers
+    d.line([(17, 24), (28, 24)], fill=WOOD_DK); d.rectangle([21, 22, 24, 22], fill=WOOD_HI)
+    d.rectangle([21, 25, 24, 25], fill=WOOD_HI)
+    d.rectangle([5, 1, 26, 13], fill=IRON); d.rectangle([7, 3, 24, 11], fill=SKY)       # the screen
+    d.rectangle([9, 5, 18, 5], fill=WHITE); d.rectangle([9, 7, 21, 7], fill=SKY_HI)
+    d.rectangle([9, 9, 15, 9], fill=SKY_HI)
+    d.rectangle([14, 13, 17, 14], fill=IRON_HI)                                         # its stand
+    d.rectangle([8, 16, 22, 17], fill=STEEL); d.line([(8, 17), (22, 17)], fill=STEEL_LO)   # the keyboard
+    d.rectangle([24, 16, 26, 17], fill=SLATE)                                           # and the mouse
+    outline(im, NAVY)
+    return im
+
+
+def office_chair():
+    im, d = canvas(1, 1)
+    d.rounded_rectangle([8, 3, 23, 17], radius=3, fill=SLATE)               # the back, seen from behind
+    d.line([(10, 4), (21, 4)], fill=SLATE_HI); d.line([(9, 6), (9, 15)], fill=SLATE_HI)
+    d.line([(22, 6), (22, 15)], fill=SLATE_LO)
+    d.rectangle([7, 17, 24, 21], fill=SLATE_LO); d.line([(8, 17), (23, 17)], fill=SLATE)   # the seat under it
+    d.rectangle([15, 22, 16, 25], fill=IRON_HI)                              # the column
+    d.rectangle([7, 26, 24, 27], fill=IRON); d.line([(15, 26), (16, 26)], fill=IRON_HI)   # the star base
+    for x in (6, 15, 24):
+        d.rectangle([x, 28, x + 1, 29], fill=IRON)                           # its castors
     outline(im, NAVY)
     return im
 
@@ -1753,6 +1786,8 @@ SPRITES = {      # key: (builder, tileNames label)
     'lobby-sofa-back_0_0': (lobby_sofa(True), 'lobby-sofa'),
     'lobby-table_0_0': (lobby_table, 'lobby-table'),
     'lobby-plant_0_0': (lobby_plant, 'lobby-plant'),
+    'office-desk-computer_0_0': (office_desk_computer, 'office-desk-computer'),
+    'office-chair_0_0': (office_chair, 'office-chair'),
     'karaoke-in-floor-a_0_0': (karaoke_floor('a'), 'karaoke-in-floor'),
     'karaoke-in-floor-b_0_0': (karaoke_floor('b'), 'karaoke-in-floor'),
     'karaoke-in-mat_0_0': (karaoke_mat, 'karaoke-in-mat'),

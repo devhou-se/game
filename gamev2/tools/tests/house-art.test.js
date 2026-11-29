@@ -32,6 +32,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         'lobby-desk_0_0': [3, 1, 'lobby-desk'], 'lobby-sofa_0_0': [2, 1, 'lobby-sofa'],
         'lobby-sofa-back_0_0': [2, 1, 'lobby-sofa'], 'lobby-table_0_0': [2, 1, 'lobby-table'],
         'lobby-plant_0_0': [1, 1, 'lobby-plant'],
+        'office-desk-computer_0_0': [1, 1, 'office-desk-computer'], 'office-chair_0_0': [1, 1, 'office-chair'],
     };
     // the flat and tiling pieces, which have no outline
     const UNEDGED = new Set(['home-tatami-green_w', 'home-tatami-green_e', 'home-tatami-gold_w', 'home-tatami-gold_e',
@@ -57,9 +58,9 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         return sheetColours;
     };
 
-    test('house art: the 45 home and lobby sprites keep their sizes, anchors and labels, pixel-doubled (#330)', () => {
+    test('house art: the 47 home, lobby and office sprites keep their sizes, anchors and labels, pixel-doubled (#330)', () => {
         const c = cfg();
-        assert.strictEqual(Object.keys(KIT).length, 45);
+        assert.strictEqual(Object.keys(KIT).length, 47);
         for (const [key, [cw, ch, label]] of Object.entries(KIT)) {
             const { width: w, height: h, data } = sprite(key);
             assert.deepStrictEqual([w, h], [cw * 64, ch * 64], key);

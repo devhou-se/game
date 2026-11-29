@@ -38,6 +38,8 @@ const Seats = {
         { kind: 'chair', pattern: /^devhouse-chair-s_/, pose: { face: 'up', dy: -12, cover: [0, 0, 64, 64] } },
         { kind: 'chair', pattern: /^(devhouse|mos-in)-chair-w_/, pose: { face: 'right', dy: -10 } },
         { kind: 'chair', pattern: /^(devhouse|mos-in)-chair-e_/, pose: { face: 'left', dy: -10 } },
+        // an office chair at a desk to its north (issue #462), its back to you and drawn over you as devhouse-chair-s
+        { kind: 'chair', pattern: /^office-chair_/, pose: { face: 'up', dy: -12, cover: [0, 0, 64, 64] } },
         { kind: 'armchair', pattern: /^devhouse-armchair_/, pose: { face: 'down', dy: -8 } },
         { kind: 'toilet', pattern: /^devhouse-toilet_/, pose: { face: 'down', dy: -8 } },
         { kind: 'sofa', pattern: /^lobby-sofa_/, pose: { face: 'down', dy: -12 } },

@@ -159641,6 +159641,11 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "office-chair_0_0": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "office-clock_0_0": {
       "anchorX": 0.5,
       "anchorY": 0.5,
@@ -159653,6 +159658,11 @@
     },
     "office-counter_0_0": {
       "anchorX": 0.1667,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "office-desk-computer_0_0": {
+      "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
     },
@@ -164612,6 +164622,8 @@
     "odori-bench_0_0": "odori-bench",
     "odori-fountain_0_0": "odori-fountain",
     "odori-lamp-post_0_0": "odori-lamp-post",
+    "office-chair_0_0": "office-chair",
+    "office-desk-computer_0_0": "office-desk-computer",
     "okayama-bank-rock_0_0": "okayama-bank-rock",
     "okayama-bizen-stall_0_0": "okayama-bizen-stall",
     "okayama-bridge_0_0": "okayama-bridge",
