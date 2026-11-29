@@ -65,6 +65,13 @@ a colour of this file's sprites in SWAP, not in the constant.
     crabshop-counter_0_0        2x1  the seafood counter (the till): scales, bento, a till, a 蟹 card
     crabshop-crates_0_0         1x1  two styrofoam boxes
 
+  the bookshop of Heiwa-dori, Asahikawa (issue #478; tools/generate_houses.py BOOKS), the house look again
+    bookshop-in-floor_0_0       1x1  a sage carpet, a small weave
+    bookshop-in-wall-a / -b_0_0 1x1  the back wall, which is the shelves: a cornice, three shelves of books (solid)
+    bookshop-in-shelf_0_0       2x1  a free-standing stack of books, a genre card
+    bookshop-in-table_0_0       2x1  the reading table: an open book, a pile of three, an unlit desk lamp
+    bookshop-in-counter_0_0     2x1  the till counter: books to be priced, a bell, an old till, a 本 card
+    bookshop-in-pile_0_0        1x1  the hundred-yen carton of paperbacks, a stack of five beside it
   the shooting gallery of Shinsekai, Osaka (issue #474; tools/generate_houses.py GALLERY), in the house look
     shateki-in-wall_0_0         1x1  a timber beam, mint boards in courses, a timber skirting (solid)
     shateki-in-targets_0_0      3x1  on the wall: three paper targets on a dark backboard, a cork in one
@@ -1805,6 +1812,232 @@ def crab_crates():
     return im
 
 
+# ---- the bookshop of Heiwa-dori, Asahikawa (issue #478) ----
+# The house look again: house_look.RAMPS tones, the Izakaya's TIMBER and the ink only, rectangles and single
+# pixels; nothing lit yellow. Every book is spines(): its colour, width and height from its place on the shelf,
+# no random numbers.
+SPINE = (RD[1], BL[2], GN[2], GD[2], CR[2], PU[3])
+CAP = {RD[1]: RD[2], BL[2]: BL[3]}           # a lighter head on some of them
+BAND = {RD[1]: GD[2], BL[2]: CR[2], GN[2]: GD[2], PU[3]: CR[2]}     # a title band on the dark ones
+
+
+def spines(im, x0, x1, foot, row, tall=(5, 8), run=1, gap=(), lean=(), wide=0):
+    """Books standing on row `foot` from x0 to x1, the shelf's back (W0) behind them: spines 2-3px wide and
+    tall[0]..tall[1] rows, colour every `run` books, a gap of 3px before the books numbered in `gap`, and a
+    book leaning on its neighbour at the ones in `lean`."""
+    lo, hi = tall
+    x, i = x0, 0
+    while x <= x1:
+        if i in gap:
+            x += 3
+            i += 1
+            continue
+        w = 2 + (i * 3 + row + wide) % 2 + (1 if wide and i % 3 == 0 else 0)
+        w = min(w, x1 - x + 1)
+        if w < 2:
+            break
+        h = lo + (i * 5 + row * 3) % (hi - lo + 1)
+        c = SPINE[((i // run) * 4 + row * 3 + i // (run * 6)) % len(SPINE)]
+        if i in lean and x + w + 2 <= x1:      # it leans to the right, its head over the gap it leaves
+            for k in range(h):
+                f(im, (x + k * 3 // h, foot - k, x + k * 3 // h + w - 1, foot - k), c)
+            x += w + 3
+            i += 1
+            continue
+        f(im, (x, foot - h + 1, x + w - 1, foot), c)
+        if c in CAP and i % 2 == 0:
+            f(im, (x, foot - h + 1, x + w - 1, foot - h + 1), CAP[c])
+        if c in BAND and h >= 6 and (i + row) % 3 == 0:
+            f(im, (x, foot - h + 3, x + w - 1, foot - h + 3), BAND[c])
+        x += w + (1 if (i + row) % 4 == 3 else 0)
+        i += 1
+
+
+def bookshop_floor():
+    """1x1: the sage carpet, a small weave of two greens, its threads' shadow, worn flecks. Tiles every way."""
+    im = hl.canvas(32, 32)
+    for y in range(32):
+        for x in range(32):
+            c = GN[3] if (x // 2 + y // 2) % 2 else GN[2]
+            if x % 4 == 1 and y % 4 == 3:
+                c = GN[1]
+            if (x * 7 + y * 13) % 41 == 0:
+                c = GN[4]
+            dot(im, x, y, c)
+    return im
+
+
+def bookshop_wall(which):
+    """1x1: the back wall, which is the shelves: a timber cornice, an upright at the left seam, three shelves of
+    books on boards, a skirting. `a` is novels, one leaning and a gap; `b` runs of one colour, a flat pile of
+    three on the middle shelf and tall wide volumes below. Tiles sideways and fills its cell."""
+    def build():
+        im = hl.canvas(32, 32)
+        W = TIMBER
+        f(im, (0, 0, 31, 3), W[2])                  # the cornice
+        f(im, (0, 0, 31, 0), W[4])
+        f(im, (0, 1, 31, 1), W[5])
+        f(im, (0, 3, 31, 3), W[0])
+        f(im, (0, 4, 31, 27), W[0])                 # the shelves' back
+        for y in (11, 20):                          # the boards
+            f(im, (0, y, 31, y), W[4])
+            f(im, (0, y + 1, 31, y + 1), W[1])
+        f(im, (0, 28, 31, 31), W[2])                # the skirting
+        f(im, (0, 28, 31, 28), W[4])
+        f(im, (0, 31, 31, 31), W[1])
+        if which == 'a':
+            spines(im, 3, 30, 10, 0, tall=(5, 7), lean=(4,))
+            spines(im, 3, 30, 19, 1, tall=(5, 7), gap=(6,))
+            spines(im, 3, 30, 27, 2, tall=(5, 6))
+        else:
+            spines(im, 3, 30, 10, 3, tall=(6, 7), run=4)
+            spines(im, 3, 18, 19, 4, tall=(6, 7), run=3)
+            for k, c in enumerate((BL[2], RD[1], GD[2])):     # a flat pile of three beside them
+                f(im, (21 - k % 2, 19 - 2 * k - 1, 30 - k % 2, 19 - 2 * k), c)
+                f(im, (21 - k % 2, 19 - 2 * k - 1, 30 - k % 2, 19 - 2 * k - 1), CR[2] if k != 1 else RD[2])
+            spines(im, 3, 30, 27, 5, tall=(6, 6), run=2, wide=1)
+        f(im, (0, 0, 1, 27), W[2])                  # the upright at the seam
+        f(im, (0, 0, 0, 27), W[4])
+        f(im, (2, 4, 2, 27), W[1])
+        return im
+    return build
+
+
+def bookshop_shelf():
+    """2x1: a free-standing stack from the front: a lit top board, sides and a centre upright, two shelves of
+    taller books, a base, a cream genre card on the top shelf's edge."""
+    im = hl.canvas(64, 32)
+    W = TIMBER
+    f(im, (2, 4, 61, 28), W[0])                 # the back
+    for x0 in (2, 30, 58):                      # the sides and the upright
+        f(im, (x0, 4, x0 + 3, 28), W[3])
+        f(im, (x0, 4, x0, 28), W[5])
+        f(im, (x0 + 3, 4, x0 + 3, 28), W[1])
+    f(im, (1, 1, 62, 3), W[4])                  # the top board
+    f(im, (1, 1, 62, 1), W[5])
+    f(im, (1, 3, 62, 3), W[2])
+    f(im, (3, 16, 60, 17), W[4])                # the middle board
+    f(im, (3, 17, 60, 17), W[2])
+    f(im, (1, 28, 62, 30), W[2])                # the base
+    f(im, (1, 28, 62, 28), W[4])
+    f(im, (1, 30, 62, 30), W[1])
+    for row, (y, x0, x1) in enumerate(((15, 6, 29), (15, 34, 57), (27, 6, 29), (27, 34, 57))):
+        spines(im, x0, x1, y, row + 6, tall=(8, 10), lean=(5,) if row == 1 else (), gap=(3,) if row == 2 else ())
+    f(im, (13, 15, 22, 19), CR[3])              # the genre card, hung on the board
+    f(im, (22, 15, 22, 19), CR[1])
+    f(im, (15, 17, 20, 17), W[1])
+    hl.outline(im)
+    return im
+
+
+def bookshop_table():
+    """2x1: the reading table: a timber top and apron on four legs; on it a pile of three books, a book lying
+    open (cream pages, lines of print) and a desk lamp with a green shade, unlit."""
+    im = hl.canvas(64, 32)
+    W = TIMBER
+    for x in (4, 57):                           # the legs
+        f(im, (x, 20, x + 2, 30), W[2])
+        f(im, (x, 20, x, 30), W[4])
+        f(im, (x + 2, 20, x + 2, 30), W[0])
+    f(im, (1, 12, 62, 17), W[4])                # the top, its grain, its edge
+    f(im, (1, 12, 62, 12), W[5])
+    for x, y, n in ((10, 14, 6), (38, 16, 8), (50, 13, 5)):
+        f(im, (x, y, x + n, y), W[3])
+    f(im, (1, 18, 62, 19), W[2])
+    f(im, (1, 19, 62, 19), W[1])
+    f(im, (3, 20, 60, 22), W[1])                # the apron
+    f(im, (3, 22, 60, 22), W[0])
+    # a book lying open: two pages, the gutter, lines of print
+    f(im, (7, 9, 15, 15), CR[3])
+    f(im, (17, 9, 25, 15), CR[2])
+    f(im, (16, 10, 16, 15), CR[1])
+    f(im, (7, 15, 25, 15), CR[1])
+    for y in (10, 12, 14):
+        f(im, (8, y, 14, y), CR[1] if y != 14 else CR[2])
+        f(im, (18, y, 24 - (y == 14) * 3, y), CR[1])
+    # three books, piled
+    for k, (c, hi) in enumerate(((BL[2], BL[3]), (RD[1], RD[2]), (GN[2], GN[3]))):
+        y = 14 - 3 * k
+        f(im, (31 + k, y - 2, 43 - k, y), c)
+        f(im, (31 + k, y - 2, 43 - k, y - 2), hi)
+        f(im, (43 - k, y - 1, 43 - k, y), CR[2])
+    # the desk lamp: its foot, stem and green shade
+    f(im, (49, 14, 56, 15), ST[2])
+    f(im, (49, 14, 56, 14), ST[3])
+    f(im, (52, 6, 53, 13), ST[1])
+    f(im, (48, 2, 57, 6), GN[2])
+    f(im, (49, 1, 56, 1), GN[3])
+    f(im, (48, 2, 52, 2), GN[3])
+    f(im, (48, 6, 57, 6), GN[1])
+    hl.outline(im)
+    return im
+
+
+def bookshop_counter():
+    """2x1: the till counter: a timber top over a panelled front with a cream 本 card; on it books waiting to
+    be priced, a brass bell and the old till of the souvenir shop on the right."""
+    im = hl.canvas(64, 32)
+    W = TIMBER
+    f(im, (1, 12, 62, 17), W[4])                # the top
+    f(im, (1, 12, 62, 12), W[5])
+    f(im, (1, 17, 62, 17), W[3])
+    f(im, (1, 18, 62, 30), W[2])                # the front, in panels
+    f(im, (1, 18, 62, 18), W[1])
+    for x0 in (4, 44):
+        f(im, (x0, 20, x0 + 15, 27), W[3])
+        f(im, (x0, 20, x0 + 15, 20), W[1])
+        f(im, (x0, 20, x0, 27), W[1])
+        f(im, (x0 + 15, 21, x0 + 15, 27), W[4])
+        f(im, (x0 + 1, 27, x0 + 15, 27), W[4])
+    f(im, (1, 29, 62, 30), W[0])
+    f(im, (62, 18, 62, 30), W[0])
+    f(im, (24, 17, 38, 30), CR[3])              # the card on the front
+    f(im, (38, 17, 38, 30), CR[2])
+    f(im, (24, 30, 38, 30), CR[2])
+    hl.text(im, 26, 18, '本', RD[0])
+    spines(im, 3, 16, 14, 11, tall=(8, 10))     # books waiting for a price, a slip in one
+    f(im, (9, 3, 10, 6), CR[3])
+    f(im, (24, 11, 29, 13), GD[1])              # the brass bell
+    f(im, (25, 8, 28, 10), GD[2])
+    f(im, (25, 8, 26, 8), GD[3])
+    f(im, (26, 6, 27, 7), GD[1])
+    lit(im, 38, 3, 59, 13, ST[2], ST[3], ST[1])  # the old till: a dark window, the keys
+    f(im, (41, 4, 51, 7), NT[3])
+    for i in range(3):
+        dot(im, 44 + i, 7 - i, ST[3])
+    for kx in range(41, 57, 3):
+        for ky in (9, 11):
+            dot(im, kx, ky, CR[2])
+    f(im, (53, 4, 57, 7), ST[4])
+    dot(im, 53, 4, ST[5])
+    hl.outline(im)
+    return im
+
+
+def bookshop_pile():
+    """1x1: a carton of paperbacks, spines up, a price card on its front, beside a stack of five lying flat."""
+    im = hl.canvas(32, 32)
+    W = TIMBER
+    spines(im, 4, 18, 14, 13, tall=(7, 9))      # the paperbacks, over the carton's lip
+    lit(im, 2, 12, 20, 29, W[4], W[5], W[2])    # the carton
+    f(im, (3, 13, 19, 14), W[1])
+    f(im, (3, 15, 19, 15), W[5])
+    f(im, (5, 18, 17, 26), CR[3])               # its card: 100
+    f(im, (17, 18, 17, 26), CR[1])
+    f(im, (7, 20, 7, 24), RD[0])
+    for x in (9, 13):
+        f(im, (x, 20, x + 2, 24), RD[0])
+        f(im, (x + 1, 21, x + 1, 23), CR[3])
+    for k, (c, hi) in enumerate(((RD[1], RD[2]), (GD[2], CR[3]), (BL[2], BL[3]), (CR[2], CR[3]), (PU[3], CR[2]))):
+        y = 29 - 3 * k                          # five books lying flat, a little askew
+        x0 = 22 + (k % 2)
+        f(im, (x0, y - 2, x0 + 7, y), c)
+        f(im, (x0, y - 2, x0 + 7, y - 2), hi)
+        f(im, (x0 + 7, y - 1, x0 + 7, y), CR[3] if c != CR[2] else CR[1])
+    hl.outline(im)
+    return im
+
+
 # ---- the shooting gallery of Shinsekai, Osaka (issue #474; tools/generate_houses.py GALLERY) ----
 # As the souvenir shop's: rectangles and single pixels, tones of house_look.RAMPS and TIMBER, lit from the upper
 # left, every piece but the wall edged in ink. The front's colours: mint boards, red and cream, timber, steel.
@@ -3410,6 +3643,13 @@ SPRITES = {      # key: (builder, tileNames label)
     'crabshop-ice_0_0': (crab_ice, 'crabshop-ice'),
     'crabshop-counter_0_0': (crab_counter, 'crabshop-counter'),
     'crabshop-crates_0_0': (crab_crates, 'crabshop-crates'),
+    'bookshop-in-floor_0_0': (bookshop_floor, 'bookshop-in-floor'),
+    'bookshop-in-wall-a_0_0': (bookshop_wall('a'), 'bookshop-in-wall'),
+    'bookshop-in-wall-b_0_0': (bookshop_wall('b'), 'bookshop-in-wall'),
+    'bookshop-in-shelf_0_0': (bookshop_shelf, 'bookshop-in-shelf'),
+    'bookshop-in-table_0_0': (bookshop_table, 'bookshop-in-table'),
+    'bookshop-in-counter_0_0': (bookshop_counter, 'bookshop-in-counter'),
+    'bookshop-in-pile_0_0': (bookshop_pile, 'bookshop-in-pile'),
     'shateki-in-wall_0_0': (shateki_wall, 'shateki-in-wall'),
     'shateki-in-targets_0_0': (shateki_targets, 'shateki-in-targets'),
     'shateki-in-prizes_0_0': (shateki_prizes, 'shateki-in-prizes'),

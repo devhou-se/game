@@ -929,12 +929,13 @@ pipeline has placed someone there.
     stands on it).
   - **Heiwa-dori** is the pedestrian street on `heiwa-paving-autotile` (rows 10-12 from the alley gate to the
     station's far end, with a leg down to the bridgehead). One row of fronts, feet on row 9: the town's
-    **7-Eleven** ((12,6), door (13,9), `KonbiniAsahikawa1`), a bookshop (sealed: nothing in the catalogue is a
-    book), a sake shop, a bakery and a woodcraft shop (`ShopAsahikawa1..3`, see Shop floors). Two ice
+    **7-Eleven** ((12,6), door (13,9), `KonbiniAsahikawa1`), a second-hand bookshop (door (17,9),
+    `ShopAsahikawa1`, the BOOKS floor, list `books`, issue #478), a sake shop, a bakery and a woodcraft shop
+    (`ShopAsahikawa2..4`, see Shop floors). Two ice
     sculptures, benches and the street's own lamps (`heiwa-lamp-post`) stand on the setts; a door front and a
     stand cell are never under one.
   - **Ramen alley** is two cells wide on `ramen-alley-autotile` (rows 14-15): `ramen-shoyu-front` (a shop
-    floor, `ShopAsahikawa4`, list `ramenya`: a ramen bar, a kitchen behind a bar with six stools, and Shoyu Ramen, issues #367 and #441), `ramen-narrow-front` and `ramen-miso-front` (sealed), feet on row
+    floor, `ShopAsahikawa5`, list `ramenya`: a ramen bar, a kitchen behind a bar with six stools, and Shoyu Ramen, issues #367 and #441), `ramen-narrow-front` and `ramen-miso-front` (sealed), feet on row
     13, behind `asahikawa-ramen-gate` (11,11) - through its middle cell (12,13) off Heiwa-dori, or round the
     alley's open east end. Its asphalt runs from the seam: the west end is open too, and runs on into Sapporo's
     Clock Tower block (#513). Somebody stood on row 15 is walked round along row 14 or along the bank (row 16), so
@@ -1317,9 +1318,11 @@ A third row of the same generator's `KINDS` table: `tools/generate_houses.py --s
 every shopfront in `roomgen.SHOP_DOORS` a `Shop<Town><n>` room, found, numbered (door order), skipped, sealed,
 re-run and kept through a town rebuild exactly as a house or a lobby is. **Applied to Sapporo**: Tanukikoji's
 souvenir shop, crab shop and drugstore are `ShopSapporo1..3`, and Susukino's karaoke bar is `ShopSapporo4`.
-**And to Asahikawa** (stage B): Heiwa-dori's sake shop (`Sake bar · Asahikawa`, list `standbar`), bakery
-(`bakery`) and woodcraft shop (`Woodcraft · Asahikawa`, list `souvenirs`) are `ShopAsahikawa1..3`, and ramen
-alley's shoyu counter (`Ramen · Asahikawa`, list `ramenya`) is `ShopAsahikawa4`.
+**And to Asahikawa** (stage B): Heiwa-dori's second-hand bookshop (`Bookshop · Asahikawa`, list `books`, the
+BOOKS floor, issue #478) is `ShopAsahikawa1`, its sake shop (`Sake bar · Asahikawa`, list `standbar`), bakery
+(`bakery`) and woodcraft shop (`Woodcraft · Asahikawa`, list `souvenirs`) are `ShopAsahikawa2..4`, and ramen
+alley's shoyu counter (`Ramen · Asahikawa`, list `ramenya`) is `ShopAsahikawa5`. (Rooms are numbered in door
+order, so opening the bookshop, the westernmost door on row 9, moved the other four up one.)
 **And to Karuizawa** (issue #261): Kyu-Karuizawa Ginza's bakery (`Bakery · Karuizawa`, list `bakery`), jam
 shop (`Souvenirs · Karuizawa`, list `souvenirs`) and cocktail lounge (`Lounge · Karuizawa`, list `lounge`)
 are `ShopKaruizawa1..3` (see Karuizawa).
@@ -1347,7 +1350,7 @@ their own, CHAYA) are `ShopKanazawa1..4` (see Kanazawa). The whisky bar downtown
   and the lobby's mat. The bar is only reached from a stool (`check_interior` and `play.js lint` allow that). All of
   it is sprites the game already had; #443 draws the bar's own art. A `SHOP_LAYOUTS` row may
   also bring its own floor, wall and furniture (issue #371): `ground` (`key_of(c, r)`, the floor and the doorway's
-  cell), `back` (the wall tile: the wall is as many rows deep as the tile is tall, and a wall of two rows or more is
+  cell), `back` (the wall tile, or `key_of(c)` for a wall that changes along its length, issue #478: the wall is as many rows deep as the tile is tall, and a wall of two rows or more is
   inside the boundary, as the karaoke bar's, so a phone shows it whole) and `kit` (a layout character -> (sprite,
   cells wide[, rows tall]): on `wall` hung on the wall, on `floor` a prop, or with rows a tall piece standing on
   this, its foot cell, drawn over the rows above; a lower-case letter only shows the cells a wide piece covers);
@@ -1393,7 +1396,12 @@ their own, CHAYA) are `ShopKanazawa1..4` (see Kanazawa). The whisky bar downtown
   (`whisky-in-cask`, says a line) at the bar's end and in each front corner; two `whisky-in-lamp`s `hung` over the
   bar (the layout key `hung`: pieces on `Tops`, nothing solid). Its `flags` (a second layout key: room flags on top
   of `shopEnabled` / `shopMenu`) make the room `lanternLight`, so at night it dims and the lamps and the back-bar
-  glow (`Glows.SPRITES`). Its six `whisky-in-*` sprites are in the house look. The twelve sprites (`omiyage-in-*`, `drugstore-in-*`) are
+  glow (`Glows.SPRITES`). Its six `whisky-in-*` sprites are in the house look. `BOOKS`, Heiwa-dori's second-hand bookshop in Asahikawa (issue #478): a sage `bookshop-in-floor` carpet,
+  a back wall that is itself the bookshelves (`bookshop-in-wall-a` / `-b`, alternating: `back` as a function of the
+  column), two free-standing stacks (`bookshop-in-shelf`), the reading table (`bookshop-in-table`) with the
+  Izakaya's stool at it, the till counter (`bookshop-in-counter`: the `venue` rule) and a box of hundred-yen
+  paperbacks (`bookshop-in-pile`); the wall, a stack, the table and the box each say a line. Its seven
+  `bookshop-in-*` sprites are in the house look. The twelve sprites (`omiyage-in-*`, `drugstore-in-*`) are
   `tools/generate_house_art.py`'s, in the house look; their counters open the list, and the sign, racks, boxes,
   shelves and baskets say a line (`Interactions.js`).
 - **A room of its own** (`SHOP_BUILDERS`: layout key -> builder, used instead of `build_shop`; the karaoke bar's

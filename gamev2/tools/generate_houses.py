@@ -67,7 +67,7 @@ lift on the back wall that is the only way in and out (OFFICE).
 
 A THIRD KIND, THE SHOP (issue #219, `--shops`): a shopfront in
 roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukino's
-karaoke bar, four in Asahikawa, Kyu-Karuizawa Ginza's three, Osaka's crab
+karaoke bar, five in Asahikawa, Kyu-Karuizawa Ginza's three, Osaka's crab
 house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house, shogi parlour, gyoza izakaya, retro arcade,
 Kanazawa's four Higashi Chaya teahouses and its whisky bar) gets a
 door into a `Shop<Town><n>` room, by the same rules. THE SHOP FLOOR is
@@ -99,7 +99,10 @@ izakaya (issue #471), on the Izakaya's boards, a counter the width of the room
 with five stools at it and a grill, a shelf and a 餃子 noren behind it; WHISKY, Kanazawa's whisky bar (issue #477), on the
 Izakaya's boards under a dark green panelled wall, a back-bar of bottles against it, the counter (the till) in
 front of it open at its east end, five stools that are seats, three casks that say a line, two brass lamps
-`hung` over the bar, and the room `lanternLight` (`flags`): at night it dims and the lamps glow. The room is
+`hung` over the bar, and the room `lanternLight` (`flags`): at night it dims and the lamps glow; BOOKS,
+Heiwa-dori's bookshop in Asahikawa (issue #478), on a sage carpet under a back wall that is itself the
+bookshelves, with two free-standing stacks, a reading table and its stool, the till counter and a box of
+paperbacks (the shelves, the table and the box say a line). The room is
 named by what the front sells (SHOP_TYPES: 'Souvenirs · Sapporo'), its shelves
 are that type's, and a bump on the counter opens the shop list of that type
 (`shopMenu`, a row of Shop.VENUES: a short list of things it sells, or the crab
@@ -248,12 +251,29 @@ OFFICE = dict(wall='ppppppppppp',
 OFFICE_FURNITURE = {'D': ('office-desk-computer_0_0', 1), 'c': ('office-chair_0_0', 1), 'P': ('lobby-plant_0_0', 1)}
 OFFICE_WALL = {'p': ('lobby-wall_0_0', 1)}
 
+# An office floor up a tower (issue #463), reached by its lift only: the lobby's size and kit, read the same way:
+#   wall:  p panelling (the lift is put on it at the column build_office is given)
+#   floor: . free   D a desk with its computer   c an office chair (a seat, src/utils/Seats.js) in front of the
+#          desk above it, facing it   P a palm
+# Every desk has its chair on the row below, and every chair a free cell beside or below it to get on from.
+OFFICE = dict(wall='ppppppppppp',
+              floor=['P.........P',
+                     '.DDD...DDD.',
+                     '.ccc...ccc.',
+                     '...........',
+                     '.DD.D.D.DD.',
+                     '.cc.c.c.cc.'],
+              lift=4)
+OFFICE_FURNITURE = {'D': ('office-desk-computer_0_0', 1), 'c': ('office-chair_0_0', 1), 'P': ('lobby-plant_0_0', 1)}
+OFFICE_WALL = {'p': ('lobby-wall_0_0', 1)}
+
 # The shop floor behind a shopfront (issue #219): a layout, on a floor SW x SH cells:
 #   wall:  w white wall   p a poster on it
 #   floor: . free   S a shelf (the type's own, against the wall)   Cc the counter (2x1, the till on its
 #          right half)   Bb a length of counter (2x1, no till)   T a stool (a seat: src/utils/Seats.js)   P a plant
 #          _ closed floor (a collider, nothing placed)
-# A layout may also bring (issue #371) `ground`, key_of(c, r) for the floor; `back`, the wall tile (the wall is
+# A layout may also bring (issue #371) `ground`, key_of(c, r) for the floor; `back`, the wall tile, or key_of(c)
+# for one that changes along the wall (issue #478) (the wall is
 # as many rows deep as it is tall, and a wall of two rows or more is inside the boundary, issue #441); and `kit`,
 # a character -> (sprite, cells wide[, rows tall]) of its own pieces: on `wall` hung on the wall, on `floor` a
 # prop, or with rows a tall piece standing on this, its foot cell, its top over the rows above; and `flat`
@@ -313,6 +333,18 @@ CRAB = dict(wall='wwNnnww',
             door=3, ground=lambda c, r: 'crabshop-floor_0_0', back='crabshop-wall_0_0',
             kit={'N': ('crabshop-noren_0_0', 3), 'V': ('crabshop-tank_0_0', 2), 'K': ('crabshop-counter_0_0', 2),
                  'I': ('crabshop-ice_0_0', 2), 'X': ('crabshop-crates_0_0', 1)})
+# Heiwa-dori's second-hand bookshop in Asahikawa (issue #478): the back wall is the shelves, cornice to skirting,
+# two bays alternating; two free-standing stacks, the reading table with a stool at it, the till counter and a
+# box of 100-yen paperbacks, on a carpet
+BOOKS = dict(wall='wwwwwww',
+             floor=['.......',
+                    'Aa..Rr.',
+                    '....T..',
+                    '.Kk..Aa',
+                    'X......'],
+             door=3, ground=lambda c, r: 'bookshop-in-floor_0_0', back=lambda c: f"bookshop-in-wall-{'ab'[c % 2]}_0_0",
+             kit={'A': ('bookshop-in-shelf_0_0', 2), 'R': ('bookshop-in-table_0_0', 2), 'K': ('bookshop-in-counter_0_0', 2),
+                  'X': ('bookshop-in-pile_0_0', 1), 'T': ('izakaya-stool_0_0', 1)})
 # Shinsekai's gyoza izakaya (issue #471): the cook's side shut behind a counter the width of the room - the
 # gyoza grill, the back shelf under the menu strips, the way to the kitchen under the 餃子 noren - five stools
 # at the counter, and the customer's side open
@@ -385,7 +417,7 @@ WHISKY = dict(wall='wwwwwww',          # two rows of panelled wall
 # today's eight fronts on the plain SHOP floor only, never a new front (#448)
 SHOP_LAYOUTS = {'generic': SHOP, 'ramenya': RAMEN, 'omiyage': OMIYAGE, 'drugstore': DRUGSTORE, 'crab': CRAB,
                 'okonomiyaki': OKONOMIYAKI, 'shateki': GALLERY, 'shogi': SHOGI,
-                'izakaya': IZAKAYA, 'whisky': WHISKY}
+                'izakaya': IZAKAYA, 'whisky': WHISKY, 'books': BOOKS}
 # what a shopfront sells: the sprite family -> (room label, Shop.VENUES id, its shelves)
 SHOP_TYPES = {
     'tanukikoji-shop-souvenir': ('Souvenirs', 'omiyage', 'office-shelf-snacks_0_0'),    # its layout has no S
@@ -397,6 +429,7 @@ SHOP_TYPES = {
     'heiwa-shop-bakery': ('Bakery', 'bakery', 'office-shelf-snacks_0_0'),
     'heiwa-shop-woodcraft': ('Woodcraft', 'souvenirs', 'office-shelf-glass_0_0'),
     'ramen-shoyu-front': ('Ramen', 'ramenya', 'office-shelf-drinks_0_0'),
+    'heiwa-shop-books': ('Bookshop', 'books', 'office-shelf-snacks_0_0'),    # its layout has no S
     # Karuizawa (issue #261): Kyu-Karuizawa Ginza's bakery, jam and souvenir shop and cocktail lounge
     'karuizawa-shop-bakery': ('Bakery', 'bakery', 'office-shelf-snacks_0_0'),
     'karuizawa-shop-jam': ('Souvenirs', 'souvenirs', 'office-shelf-glass_0_0'),
@@ -420,7 +453,8 @@ SHOP_TYPES = {
 }
 SHOP_FLAVOUR = ('office-counter2', 'izakaya-in-bar', 'omiyage-in-counter', 'drugstore-in-counter', 'crabshop-counter', 'crabshop-tank', 'crabshop-ice',
                 'okonomiyaki-in-counter', 'shateki-in-counter', 'shogi-in-desk', 'shogi-in-board', 'shogi-in-shelf',
-                'gyoza-in-counter', 'whisky-in-counter')   # every till is reached from below
+                'gyoza-in-counter', 'whisky-in-counter',
+                'bookshop-in-counter', 'bookshop-in-table', 'bookshop-in-shelf')   # every till is reached from below
 # Susukino's karaoke bar (issue #372): a room of its own on the shop's floor (SW x SH, the same door column):
 #   wall:  Bbb the wall of bottles (3x2)   Ss the karaoke screen (2x2)   w padded wall
 #   floor: . free   Ccc the bar (3x1: tap, glasses, the till)   T a stool (a seat)   M the microphone stand   K a speaker
@@ -636,8 +670,8 @@ def build_shop(name, host, front, family):
     assert len(layout['wall']) == SW and len(layout['floor']) == SH, 'the shop does not fit its floor'
     posters = ['office-poster-menu_0_0', 'office-poster-photo_0_0']
     back = layout.get('back', 'office-wall-white_0_0')
-    depth = rg.sprite_cells(back)[1]                  # one row of it, as a konbini's, unless its tile is taller
-    it.back_wall([(c, back, 1) for c in range(SW)], depth, view=depth > 1)
+    depth = 1 if callable(back) else rg.sprite_cells(back)[1]    # one row of it, as a konbini's, unless its tile is taller
+    it.back_wall([(c, back(c) if callable(back) else back, 1) for c in range(SW)], depth, view=depth > 1)
     for c, ch in enumerate(layout['wall']):
         if ch == 'p':
             it.put('Other', c, -1, posters.pop(0))

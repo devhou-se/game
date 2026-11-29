@@ -65,7 +65,7 @@ SHRINE_PREFIX = 'Shrine'    # rooms.Shrine<Town><n>, the worship halls generate_
 # The shopfronts the same generator gives a small shop floor (issue #219, stage 3,
 # `generate_houses.py --shops`): the sprite -> its door cells. Tanukikoji's three,
 # Susukino's karaoke bar (stage 4), Asahikawa's (stage B): three of Heiwa-dori's
-# shops and one ramen front, and Kyu-Karuizawa Ginza's bakery, jam shop and lounge
+# shops and one ramen front, and Heiwa-dori's bookshop (issue #478), and Kyu-Karuizawa Ginza's bakery, jam shop and lounge
 # (issue #261), and Osaka's crab house, kushikatsu counter, stand bar and dragon
 # ramen shop (issue #398), Shinsekai's shooting gallery (issue #474), its
 # okonomiyaki house (issue #472), its shogi parlour (issue #473), its gyoza izakaya (issue #471), the retro arcade (#470), Kanazawa's Higashi Chaya teahouses (issue #475) and its whisky bar (issue #477). A front with no row here keeps a solid door cell,
@@ -74,6 +74,7 @@ SHOP_DOORS = {'tanukikoji-shop-souvenir_0_0': [(1, 3)], 'tanukikoji-shop-crab_0_
               'tanukikoji-shop-drug_0_0': [(1, 3)], 'susukino-karaoke_0_0': [(1, 4)],
               'heiwa-shop-sake_0_0': [(1, 3)], 'heiwa-shop-bakery_0_0': [(1, 3)],
               'heiwa-shop-woodcraft_0_0': [(3, 2)], 'ramen-shoyu-front_0_0': [(3, 3)],
+              'heiwa-shop-books_0_0': [(2, 2)],
               'karuizawa-shop-bakery_0_0': [(1, 3)], 'karuizawa-shop-jam_0_0': [(1, 3)],
               'karuizawa-shop-lounge_0_0': [(1, 3)],
               'osaka-crab-restaurant_0_0': [(1, 4)], 'osaka-oni-kushikatsu_0_0': [(2, 4)],

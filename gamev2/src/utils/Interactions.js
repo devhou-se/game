@@ -28,7 +28,7 @@ const Interactions = {
         { kind: 'drinks', group: 'shop', pattern: /^(office-(shelf-drinks|shelf-glass|fridge|freezer)|konbini-coffee)/, footprint: true, room: 'konbini' },
         { kind: 'snacks', group: 'shop', pattern: /^(office-shelf-snacks|konbini-(chiller|gondola-(snacks|noodles|bread)))/, footprint: true, room: 'konbini' },
         { kind: 'venue', group: 'shop', pattern: /^(office-counter2|izakaya-in-bar|karaoke-in-bar|crabshop-counter|don-takote-till|shateki-in-counter)/, footprint: true, room: 'venue' },
-        { kind: 'venue', group: 'shop', pattern: /^(omiyage|drugstore)-in-counter/, footprint: true, room: 'venue' },
+        { kind: 'venue', group: 'shop', pattern: /^(omiyage|drugstore|bookshop)-in-counter/, footprint: true, room: 'venue' },
         // CoCo Ichibanya's counter in Osaka (tools/generate_coco.py, issue #376): bumped from its stools
         { kind: 'venue', group: 'shop', pattern: /^coco-in-counter/, footprint: true, room: 'venue' },
         // the Higashi Chaya teahouses of Kanazawa (issue #475, tools/generate_houses.py CHAYA): the low table
@@ -122,6 +122,11 @@ const Interactions = {
         // the crab shop of Tanukikoji in Sapporo (issue #370): the crab tanks and the ice display say a line
         { kind: 'crab-tank', group: 'flavour', pattern: /^crabshop-tank/, footprint: true, say: 'hairy crabs, stacked three deep. one of them has seen you' },
         { kind: 'ice-display', group: 'flavour', pattern: /^crabshop-ice/, footprint: true, say: 'crab, squid and silver fish on crushed ice. the prices are by the hundred grams' },
+        // Heiwa-dori's bookshop in Asahikawa (issue #478): the wall of shelves, a stack, the reading table and the box
+        { kind: 'book-wall', group: 'flavour', pattern: /^bookshop-in-wall/, footprint: true, say: 'paperbacks to the ceiling, two rows deep. the one you want is in the back row' },
+        { kind: 'book-stack', group: 'flavour', pattern: /^bookshop-in-shelf/, footprint: true, say: 'travel, cooking, railway timetables from 1987. filed by a system only the owner knows' },
+        { kind: 'reading-table', group: 'flavour', pattern: /^bookshop-in-table/, footprint: true, say: 'somebody left a novel open at the last page. you do not look. you look' },
+        { kind: 'book-box', group: 'flavour', pattern: /^bookshop-in-pile/, footprint: true, say: "the hundred-yen box. every book in it was somebody's favourite once" },
         // Shinsekai's shooting gallery (issue #474): the pieces on its wall and floor say a line
         { kind: 'shateki-targets', group: 'flavour', pattern: /^shateki-in-targets/, footprint: true, say: 'paper targets, peppered round the edges. every bullseye is as good as new' },
         { kind: 'shateki-prizes', group: 'flavour', pattern: /^shateki-in-prizes/, footprint: true, say: 'the big prizes stand at the back and a cork has never moved one. the caramels fall easily' },

@@ -33,9 +33,9 @@ The river is laid by hand (ice edge-n / center / edge-s rows) because
 Builder.pond is two rows tall and rock-rimmed at both ends; the deck is a
 flat sprite over the ice whose cells are left open (see 'asahibashi-deck' in
 tools/make_prefabs.py). The art is generate_asahikawa_art.py's.
-Doors: the houses, the shops (sake, bakery, woodcraft, the shoyu counter) and
-the 7-Eleven are opened by generate_houses.py and generate_konbinis.py, which
-run after this; the bookshop and the other two ramen shops stay sealed.
+Doors: the houses, the shops (the bookshop, sake, bakery, woodcraft, the shoyu
+counter) and the 7-Eleven are opened by generate_houses.py and
+generate_konbinis.py, which run after this; the other two ramen shops stay sealed.
 Deterministic and idempotent: rebuilds rooms.Asahikawa from scratch each run,
 keeping any NPCs the blog pipeline has placed there.
 
@@ -119,7 +119,7 @@ b.stamp('tree-snow', 38, 6)                           # closes the corner behind
 # ---- Heiwa-dori: one row of shopfronts west of the station, feet on row 9 ------
 KONBINI = (12, 6)
 konbini_door = b.stamp('seven-eleven', *KONBINI, seal=False)[0]   # wired by generate_konbinis.py; kept below
-b.stamp('heiwa-shop-books', 15, 7)                    # sealed: nothing in the catalogue is a book
+b.stamp('heiwa-shop-books', 15, 7)                    # its door is opened by generate_houses.py --shops (#478)
 b.stamp('heiwa-shop-sake', 18, 6)
 b.stamp('heiwa-shop-bakery', 21, 6)
 b.stamp('heiwa-shop-woodcraft', 24, 7)

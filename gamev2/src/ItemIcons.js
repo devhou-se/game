@@ -413,6 +413,25 @@ ItemIcons.SHAPES = {
         '.....occcco.....',
         '.....oooooo.....',
     ],
+    // a book (issue #478): its cover with a title band, the pages' edge on the right, the spine's shade below
+    book: [
+        '................',
+        '................',
+        '...ooooooooo....',
+        '..oaaaaaaaaao...',
+        '..oaaaaaaaaaoo..',
+        '..oaaddddaaaoco.',
+        '..oaaddddaaaoco.',
+        '..oaaaaaaaaaoco.',
+        '..oaaaaaaaaaoco.',
+        '..oaaaaaaaaaoco.',
+        '..oaabbbbaaaoco.',
+        '..oaaaaaaaaaoco.',
+        '..obbbbbbbbboco.',
+        '..oooooooooooo..',
+        '................',
+        '................',
+    ],
     // fishing rod: reel near the grip, line and float hanging from the tip
     rod: [
         '................',

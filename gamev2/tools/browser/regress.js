@@ -2074,7 +2074,7 @@ async function desktop(shared) {
                 await page.screenshot({ path: path.join(SHOTS, 'regress_ramen_stool.png') });
 
                 // Asahikawa's ramen shop: from the floor up onto a stool, then up to the bar (#441)
-                await page.evaluate('__t.place("ShopAsahikawa4", 9, 9)');
+                await page.evaluate('__t.place("ShopAsahikawa5", 9, 9)');
                 await idle(page);
                 await step(page, 0, -1);
                 need(await until(page, '__t.idle() && __t.s.player.lift !== 0', 1500), { notOnTheShopStool: await page.evaluate('__t.seated()') });

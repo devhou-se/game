@@ -1013,6 +1013,9 @@ Shop.VENUES = {
     omiyage:   { title: 'SAPPORO OMIYAGE', sells: i => i.where === 'omiyage' },
     // the crab shop's own seafood (issue #370), sold too in Osaka's crab house (ShopOsaka2, issue #398)
     crab:      { title: 'CRAB SHOP',  sells: i => i.where === 'crab' },
+    // Heiwa-dori's bookshop in Asahikawa (issue #478; ShopAsahikawa1's `shopMenu`): three books, each bought once
+    // and kept, not eaten (`permanent`, as the rod); no stamp, no fish bought
+    books:     { title: 'USED BOOKS', sells: i => i.where === 'books' },
     drugstore: { title: 'DRUGSTORE',  sells: i => i.where === 'drugstore' || ['zone-energy', 'canned-coffee', 'green-tea'].includes(i.id) },
     // an underground arcade's three counters (tools/generate_chikagai.py): short lists off the catalogue; no stamp, no fish bought
     bakery:   { title: 'BAKERY',    sells: i => ['melon-pan', 'nikuman', 'canned-coffee'].includes(i.id) },
@@ -1205,6 +1208,16 @@ Shop.DEFAULT_ITEMS = [
     { id: 'melon-jelly',   name: 'Melon Jelly',   price: 420, where: 'omiyage', category: 'food', energy: 30,
       icon: { shape: 'jelly', colors: { a: '#f2a24a', b: '#cf7a2a', c: '#f3f7e6', d: '#5f9a35' } },
       desc: 'yubari melon: no old boots, triple the rare fish. 90s.', effect: { fishLuck: 3, secs: 90 } },
+    // --- books: Heiwa-dori's bookshop in Asahikawa (issue #478), kept for good and read from Items ---
+    { id: 'used-paperback', name: 'Used Paperback', price: 300, where: 'books', category: 'gear', permanent: true,
+      icon: { shape: 'book', colors: { a: '#c8503c', b: '#8f3526', c: '#f3e9c8', d: '#f1dfb0' } },
+      desc: 'a detective novel. a train ticket marks page 112.' },
+    { id: 'road-atlas',    name: 'Road Atlas',    price: 650, where: 'books', category: 'gear', permanent: true,
+      icon: { shape: 'book', colors: { a: '#3f6f9c', b: '#2a4a70', c: '#f3e9c8', d: '#e2b23a' } },
+      desc: 'every road in hokkaido. half of them are shut until april.' },
+    { id: 'manga-volume',  name: 'Manga Vol. 1',  price: 420, where: 'books', category: 'gear', permanent: true,
+      icon: { shape: 'book', colors: { a: '#e9b44c', b: '#b5802c', c: '#f3e9c8', d: '#c8323c' } },
+      desc: 'volume one of forty-two. the shop has no volume two.' },
     // --- gear ---
     { id: 'fishing-rod',   name: 'Fishing Rod',   price: 1200, where: 'counter', category: 'gear',
       icon: { shape: 'rod', colors: { a: '#c98f4a', b: '#7a4a22', d: '#e23a3a' } },

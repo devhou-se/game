@@ -55,7 +55,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         for (let x = 0; x < W; x++) assert.ok(!reach.has(`${x},4`) && !reach.has(`${x},5`), `the track side at ${x}`);
     });
 
-    test('Asahikawa: Heiwa-dori is one row of fronts on its own setts - a 7-Eleven and three shops you can enter, a bookshop you cannot (#219)', () => {
+    test('Asahikawa: Heiwa-dori is one row of fronts on its own setts - a 7-Eleven and four shops you can enter, the bookshop among them (#219, #478)', () => {
         for (let x = 11; x <= 38; x++) for (let y = 10; y <= 12; y++) assert.strictEqual(fam(x, y), 'heiwa-paving-autotile', `${x},${y}`);
         for (let x = 19; x <= 22; x++) for (let y = 13; y <= 15; y++) assert.strictEqual(fam(x, y), 'heiwa-paving-autotile', `the leg at ${x},${y}`);
         const fronts = [['seven-eleven_0_0', 12, 6], ['heiwa-shop-books_0_0', 15, 7], ['heiwa-shop-sake_0_0', 18, 6],
@@ -64,8 +64,10 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         const ctx = require('vm').createContext({ window: {} });
         require('vm').runInContext(fs.readFileSync(path.join(GV2, 'src', 'utils', 'Interactions.js'), 'utf8') + '\nthis.Interactions = Interactions;', ctx);
         const src = fs.readFileSync(path.join(GV2, 'src', 'Shop.js'), 'utf8');
-        const shops = { ShopAsahikawa1: [19, 9, 'Sake bar · Asahikawa', 'standbar'], ShopAsahikawa2: [22, 9, 'Bakery · Asahikawa', 'bakery'],
-            ShopAsahikawa3: [27, 9, 'Woodcraft · Asahikawa', 'souvenirs'], ShopAsahikawa4: [5, 13, 'Ramen · Asahikawa', 'ramenya'] };
+        // (the shop rooms are numbered in door order: the bookshop's door is the westernmost on row 9, #478)
+        const shops = { ShopAsahikawa1: [17, 9, 'Bookshop · Asahikawa', 'books'], ShopAsahikawa2: [19, 9, 'Sake bar · Asahikawa', 'standbar'],
+            ShopAsahikawa3: [22, 9, 'Bakery · Asahikawa', 'bakery'], ShopAsahikawa4: [27, 9, 'Woodcraft · Asahikawa', 'souvenirs'],
+            ShopAsahikawa5: [5, 13, 'Ramen · Asahikawa', 'ramenya'] };
         assert.deepStrictEqual(Object.keys(cfg.rooms).filter((k) => /^ShopAsahikawa/.test(k)).sort(), Object.keys(shops));
         for (const [key, [x, y, title, menu]] of Object.entries(shops)) {
             const r = cfg.rooms[key], d = doorAt(x, y);
@@ -77,7 +79,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
             assert.ok(r.interior === true && r.shopEnabled === false && r.shopMenu === menu, key);
             assert.deepStrictEqual(r.shop, { host: 'Asahikawa', door: [x, y], type: menu });
             assert.ok(new RegExp(`${menu}:\\s*\\{ title: '[A-Z ]+'`).test(src), `Shop.VENUES.${menu}`);
-            const hit = ctx.Interactions.match('office-counter2_0_0', r, { [menu]: {} });
+            const hit = ctx.Interactions.match(menu === 'books' ? 'bookshop-in-counter_0_0' : 'office-counter2_0_0', r, { [menu]: {} });
             assert.deepStrictEqual({ ...hit }, { kind: menu, group: 'shop', footprint: true }, `${key}: a bump on the counter opens its list`);
         }
         // the 7-Eleven: its door pairs both ways, and it is the town's one store
@@ -86,8 +88,8 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         assert.strictEqual(k.name, '7-Eleven · Asahikawa');
         for (const t of k.transporters) assert.deepStrictEqual([t.targetRoom, t.targetX, t.targetY], ['Asahikawa', 13, 10]);
         assert.ok(/ALL_HOSTS \+= \['Asahikawa'\]/.test(fs.readFileSync(path.join(GV2, 'tools', 'generate_konbinis.py'), 'utf8')));
-        // the bookshop has no door: its whole foot is sealed
-        for (let x = 15; x <= 17; x++) assert.ok(solid(x, 9) && !doorAt(x, 9), `the bookshop at ${x},9`);
+        // the bookshop's door is the right cell of its foot (#478): the rest of its foot is sealed
+        for (let x = 15; x <= 16; x++) assert.ok(solid(x, 9) && !doorAt(x, 9), `the bookshop at ${x},9`);
         // on the setts: two ice sculptures, benches and the street's own lamps, and nothing on a door front
         assert.deepStrictEqual(at('ice-sculpture-crane_0_0'), [[15, 10]]);
         assert.deepStrictEqual(at('ice-sculpture-owl_0_0'), [[25, 10]]);

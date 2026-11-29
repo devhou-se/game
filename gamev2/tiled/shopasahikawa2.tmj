@@ -86,12 +86,6 @@
      "imageheight": 64
     },
     {
-     "id": 7,
-     "image": "../assets/sprites/office-shelf-snacks_0_0.png",
-     "imagewidth": 64,
-     "imageheight": 64
-    },
-    {
      "id": 8,
      "image": "../assets/sprites/office-void-autotile_center.png",
      "imagewidth": 64,
@@ -106,6 +100,12 @@
     {
      "id": 10,
      "image": "../assets/sprites/office-warm-autotile_center.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 11,
+     "image": "../assets/sprites/office-shelf-drinks_0_0.png",
      "imagewidth": 64,
      "imageheight": 64
     }
@@ -948,13 +948,13 @@
     0,
     0,
     0,
-    8,
-    8,
+    12,
+    12,
     0,
     0,
     0,
-    8,
-    8,
+    12,
+    12,
     0,
     0,
     0,
@@ -2223,7 +2223,7 @@
       {
        "name": "targetX",
        "type": "int",
-       "value": 22
+       "value": 19
       },
       {
        "name": "targetY",
