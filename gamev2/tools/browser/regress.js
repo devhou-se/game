@@ -1186,6 +1186,69 @@ async function desktop(shared) {
             need(closed && after.overlays.length === 0, { afterEsc: after });
         });
 
+        // 5a --------------------------------------------------------------- a shop clerk (issue #466)
+        // into Asahikawa's bakery, walked with the keys to beside its clerk, talked to, and the counter still sells
+        await cleanly('shop-clerk', async () => {
+            const plan = await page.evaluate(() => {
+                const { s } = __t;
+                const key = Object.keys(s.config.rooms).find(k => s.config.rooms[k].shop && s.config.rooms[k].name === 'Bakery · Asahikawa');
+                if (!key) return null;
+                const mat = s.config.rooms[key].transporters[0];
+                __t.place(key, mat.gridX, mat.gridY - 1);
+                const staff = __t.npcs().filter(n => n.staff);
+                if (staff.length !== 1) return { key, staff: staff.length };
+                const n = staff[0], till = __t.rm.interactionAt(n.gridX, n.gridY + 1, 'shop');
+                // the shortest walk, a step at a time on open floor, to each of two cells
+                const walk = (from, to) => {
+                    const prev = new Map([[`${from.x},${from.y}`, null]]), todo = [from];
+                    while (todo.length) {
+                        const c = todo.shift();
+                        if (c.x === to.x && c.y === to.y) break;
+                        for (const [dx, dy] of __t.DIRS) {
+                            const nx = c.x + dx, ny = c.y + dy, id = `${nx},${ny}`;
+                            if (prev.has(id) || !__t.open(nx, ny) || (nx === n.gridX && ny === n.gridY)) continue;
+                            prev.set(id, { c, dx, dy }); todo.push({ x: nx, y: ny });
+                        }
+                    }
+                    const steps = [];
+                    for (let id = `${to.x},${to.y}`; prev.get(id); ) { const p = prev.get(id); steps.unshift([p.dx, p.dy]); id = `${p.c.x},${p.c.y}`; }
+                    return prev.has(`${to.x},${to.y}`) ? steps : null;
+                };
+                const side = { x: n.gridX - 1, y: n.gridY }, front = { x: n.gridX, y: n.gridY + 2 };
+                return { key, staff: 1, clerk: { name: n.name, x: n.gridX, y: n.gridY, still: !!n.stationary, line: n.dialogue[0] },
+                    till: till && till.kind, side, front, there: walk(__t.pos(), side), back: walk(side, front) };
+            });
+            need(plan && plan.staff === 1, { noClerkInTheBakery: plan });
+            need(plan.clerk.still && plan.till === 'bakery', { clerkNotAtTheTill: plan });
+            need(plan.there && plan.back, { noWalkToTheClerkOrTheCounter: plan });
+            await idle(page);
+            for (const [dx, dy] of plan.there) await step(page, dx, dy);
+            need(await page.evaluate(c => __t.at(c.x, c.y), plan.side), { notBesideTheClerk: await page.evaluate('__t.pos()'), plan });
+            await page.evaluate('__t.arm()');
+            const opened = await press(page, keyFor(1, 0), '__t.s.dialogueManager.isVisible()');
+            const d = await page.evaluate(() => {
+                const m = __t.s.dialogueManager;
+                return { who: m.currentNPC && m.currentNPC.name, name: m.npcNameText.text, text: m.dialogueText.text, lag: __t.lagFrames(), pos: __t.pos() };
+            });
+            need(opened && d.who === plan.clerk.name && d.name.includes(plan.clerk.name), { clerkDidNotTalk: d, plan });
+            need(d.text.trim().length > 0 && plan.clerk.line.startsWith(d.text.trim().slice(0, 12)), { notTheGreeting: d.text, plan });
+            need(d.lag !== null && d.lag <= 2, { dialogueOpenedFramesAfterTheBump: d.lag });
+            await page.screenshot({ path: path.join(SHOTS, 'regress_shop_clerk.png') });
+            need(await press(page, 'Escape', '!__t.s.dialogueManager.isVisible()'), 'ESC did not close the clerk\'s dialogue');
+            await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
+            const still = await page.evaluate(c => __t.npcs().some(n => n.staff && n.gridX === c.x && n.gridY === c.y && !n.isMoving), plan.clerk);
+            need(still, { clerkMoved: await page.evaluate('__t.npcs().map(n => [n.name, n.gridX, n.gridY])') });
+            // round to the front of the counter, and the till opens the bakery's list
+            for (const [dx, dy] of plan.back) await step(page, dx, dy);
+            need(await page.evaluate(c => __t.at(c.x, c.y), plan.front), { notInFrontOfTheCounter: await page.evaluate('__t.pos()'), plan });
+            const sold = await press(page, keyFor(0, -1), '__t.s.shop.visible');
+            const shop = await page.evaluate('({ kind: __t.s.shop.kind, rows: __t.s.shop.rowCount() })');
+            need(sold && shop.kind === 'bakery' && shop.rows > 0, { counterDidNotSell: shop });
+            need(await press(page, 'Escape', '!__t.s.shop.isVisible()'), 'ESC did not close the bakery\'s list');
+            await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
+            need((await page.evaluate('__t.overlays()')).length === 0, { afterEsc: await page.evaluate('__t.overlays()') });
+        });
+
         await cleanly('konbini-exit', async () => {
             need(shopDoor, 'needs konbini-enter');
             const exit = await page.evaluate((door) => {

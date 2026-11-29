@@ -104,7 +104,7 @@ standing in the world, open or shut and why, then the rows that stand nowhere, t
 1. A front that opens into a shop floor: its `roomgen.SHOP_DOORS` and `SHOP_TYPES` rows, a layout in
    `SHOP_LAYOUTS` (or a builder in `SHOP_BUILDERS`) under a new key, and `FRONTS[family] = dict(interior='<key>')`.
    Never `generic`: that is the plain `SHOP` floor of the eight fronts that have it today, and the test holds the
-   list (#448).
+   list (#448). If its layout has a `clerk` cell, also a `SHOP_CLERKS` row in `generate_houses.py` (#466).
 2. A front that stays shut: `dict(shut='<reason>')`. A lasting reason says what the building is (a sign
    tower, no door drawn); one waiting for its interior starts `no interior yet` and names the issue. `LANDMARK`
    is the waiting reason for a landmark (#436).

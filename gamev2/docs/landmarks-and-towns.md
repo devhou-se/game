@@ -1441,6 +1441,22 @@ their own, CHAYA) are `ShopKanazawa1..4` (see Kanazawa). The whisky bar downtown
   `bookshop-in-*` sprites are in the house look. The twelve sprites (`omiyage-in-*`, `drugstore-in-*`) are
   `tools/generate_house_art.py`'s, in the house look; their counters open the list, and the sign, racks, boxes,
   shelves and baskets say a line (`Interactions.js`).
+- **A clerk at the counter** (issue #466). Twelve shop floors have one: the eight on the plain `SHOP` floor, the
+  souvenir shop (`OMIYAGE`), the two crab shops (`CRAB`) and the drugstore (`DRUGSTORE`). Where they stand is the
+  layout's `clerk=(column, row, the counter's letters)`: the free cell behind the till half of the counter, floor
+  (2, 1), room (8, 6); in the drugstore, whose counter stands against the dispensary cabinet, its till end on its own
+  row, floor (5, 1). Who they are is the front's row in `SHOP_CLERKS` (sprite family -> the name over their head, a
+  trade such as "Baker", one of the interim sets `khoi` / `sam` / `xander`, neighbouring shops different, and two
+  lines of greeting). `build_shop` writes them as staff NPCs (`staff`, `stationary`, see `maps-and-rooms.md`):
+  a bump on the clerk is the greeting, and the counter is still the till. The pharmacist's cell is the only front of
+  the drugstore's first-aid shelf at floor (5, 0), which goes quiet; its twin at (6, 0) says the same line. The
+  generator refuses a clerk cell that is not free floor, not behind or at the end of the counter, in the door's
+  column, or that shuts any floor off from the door, and `check_interior` runs with the cell taken;
+  `tools/tests/shop-clerks.test.js` holds that no kind of bump is lost. Nobody works the karaoke bar (no cell behind
+  its bar; the only one at its end heads the door's column), the ramen bars (the cook's side is closed floor) or
+  the floors opened by #470-#478. To give a layout one: a `clerk=` entry on a free cell with a free neighbour, off
+  the door's column; a `SHOP_CLERKS` row for every front on it (a missing row is an error); regenerate with
+  `generate_houses.py --shops <Town>`.
 - **A room of its own** (`SHOP_BUILDERS`: layout key -> builder, used instead of `build_shop`; the karaoke bar's
   key is `bar`). Susukino's
   karaoke bar (`susukino-karaoke`, issue #372) is `BAR`, built by `build_bar`: a dark bar with a two-row back wall

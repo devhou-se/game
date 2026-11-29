@@ -136409,7 +136409,32 @@
         }
       ],
       "name": "Sake bar \u00b7 Asahikawa",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome in. Cold out there, isn't it?",
+            "Order at the counter. The karaage is hot."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 8,
+          "gridY": 6,
+          "name": "Bartender",
+          "sprite": "khoi_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -136860,7 +136885,32 @@
         }
       ],
       "name": "Bakery \u00b7 Asahikawa",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome! The melon pan is still warm.",
+            "Take your pick at the counter."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 8,
+          "gridY": 6,
+          "name": "Baker",
+          "sprite": "xander_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -137311,7 +137361,32 @@
         }
       ],
       "name": "Woodcraft \u00b7 Asahikawa",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome. Everything is carved here in Asahikawa.",
+            "Have a look. Snacks for the road are at the counter."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 8,
+          "gridY": 6,
+          "name": "Shopkeeper",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -140536,7 +140611,32 @@
         }
       ],
       "name": "Bakery \u00b7 Karuizawa",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome! Bread for a walk in the woods?",
+            "Order at the counter."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 8,
+          "gridY": 6,
+          "name": "Baker",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -140987,7 +141087,32 @@
         }
       ],
       "name": "Souvenirs \u00b7 Karuizawa",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome. The jam is made just up the road.",
+            "Snacks and drinks are at the counter."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 8,
+          "gridY": 6,
+          "name": "Shopkeeper",
+          "sprite": "khoi_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -141438,7 +141563,32 @@
         }
       ],
       "name": "Lounge \u00b7 Karuizawa",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome. Take your time.",
+            "The list is at the counter."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 8,
+          "gridY": 6,
+          "name": "Bartender",
+          "sprite": "xander_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -142350,7 +142500,32 @@
         }
       ],
       "name": "Crab house \u00b7 Osaka",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Maido! Crab is what we do.",
+            "Order at the counter."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 8,
+          "gridY": 6,
+          "name": "Chef",
+          "sprite": "xander_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -142801,7 +142976,32 @@
         }
       ],
       "name": "Kushikatsu \u00b7 Osaka",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Irasshai! One rule: no double dipping.",
+            "Order at the counter."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 8,
+          "gridY": 6,
+          "name": "Cook",
+          "sprite": "khoi_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -145068,7 +145268,32 @@
         }
       ],
       "name": "Stand bar \u00b7 Osaka",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Maido! Standing room only.",
+            "Drinks are at the counter."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 8,
+          "gridY": 6,
+          "name": "Bartender",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -145992,7 +146217,32 @@
         }
       ],
       "name": "Souvenirs \u00b7 Sapporo",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Irasshaimase! Sweets to take home?",
+            "Everybody asks for the Butter Sand. Pay at the counter."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 8,
+          "gridY": 6,
+          "name": "Shopkeeper",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -146441,7 +146691,32 @@
         }
       ],
       "name": "Crab shop \u00b7 Sapporo",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Irasshai! The crab came in this morning.",
+            "Look in the tanks, then order at the counter."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 8,
+          "gridY": 6,
+          "name": "Fishmonger",
+          "sprite": "khoi_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -146894,7 +147169,32 @@
         }
       ],
       "name": "Drugstore \u00b7 Sapporo",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome. Long night in Susukino?",
+            "The tonic is at the counter. It helps."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 11,
+          "gridY": 6,
+          "name": "Pharmacist",
+          "sprite": "xander_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
