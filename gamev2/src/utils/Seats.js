@@ -52,6 +52,9 @@ const Seats = {
         { kind: 'bench', pattern: /^station-bench_/, pose: { face: 'down', dy: -20 } },
         // the bench with its back to you is drawn on the cells you walk on
         { kind: 'bench', pattern: /^station-bench-back_/, open: true, pose: { face: 'up', dy: 6 } },
+        // a floor cushion (issue #488): flat on the floor you walk on, so sat on where you stop, cross-legged and low,
+        // still facing the way you came (onto it from the table's far side is facing the table)
+        { kind: 'cushion', pattern: /^home-zabuton-/, open: true, pose: { dy: 6 } },
         { kind: 'bench', pattern: /^odori-bench_/, pose: { face: 'down', dy: -16 } },
         { kind: 'bench', pattern: /^temple-in-bench_/, pose: { dy: -22 } },
         { kind: 'seats', pattern: /^airport-seats_/, pose: { face: 'down', dy: -12 } },

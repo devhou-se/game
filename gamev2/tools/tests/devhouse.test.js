@@ -228,7 +228,8 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
             DevhouseTokyo3F: { 'home-kitchen': 2, 'home-fridge': 1, 'devhouse-table-wide': 1, 'devhouse-chair-n': 4, 'devhouse-chair-s': 4, 'devhouse-sofa': 1,
                 'devhouse-counter': 2, 'devhouse-stool': 4, 'devhouse-basin': 1, 'devhouse-toilet': 1 },
             DevhouseTokyo4F: { 'home-bed': 3, 'devhouse-bunk': 1, 'home-tansu': 1, 'lobby-sofa': 1, 'devhouse-basin': 1, 'devhouse-toilet': 1 },
-            DevhouseTokyo5F: { 'home-futon-blue': 2, 'home-futon-rose': 1, 'home-zabuton-indigo': 1, 'home-zabuton-red': 1, 'home-tansu': 1, 'home-andon': 1,
+            DevhouseTokyo5F: { 'home-futon-blue': 0, 'home-futon-rose': 0, 'devhouse-table-wide': 1, 'home-zabuton-indigo': 2, 'home-zabuton-red': 2,
+                'home-zabuton-green': 2, 'home-tansu': 1, 'home-andon': 1,
                 'devhouse-bath': 1, 'devhouse-basin': 1, 'devhouse-toilet': 1, 'devhouse-door': 1, 'home-wall-fusuma': 4 },
             DevhouseTokyo6F: { 'home-bed': 2, 'devhouse-table-small': 1, 'devhouse-chair-w': 2, 'devhouse-chair-e': 2, 'devhouse-counter': 3,
                 'devhouse-basin': 1, 'devhouse-washer': 1 },
@@ -257,10 +258,14 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
         assert.deepStrictEqual(things('DevhouseTokyo2F'), { 'devhouse-stairs-down': 1, 'devhouse-stairs-up': 1, 'devhouse-door': 1, 'devhouse-stairwell': 1 });
         const stood = (k) => Object.keys(tiles(c.rooms[k], 'Floor')).filter((cell) => free(c, k, ...cell.split(',').map(Number))).length;
         assert.deepStrictEqual([stood('DevhouseTokyo1F'), stood('DevhouseTokyo2F')], [9, 8], 'a stair hall two cells wide, the mat and the stairs');
-        // what lies on what: futons and Osaka's beds on tatami, Tokyo's top-floor beds end to end down the west wall
+        // what lies on what: Tokyo's long table and its cushions and Osaka's beds on tatami, Tokyo's top-floor beds end to end down the west wall
         const floorAt = (k, [x, y]) => c.tilePalette[tiles(c.rooms[k], 'Floor')[`${x},${y}`]];
-        for (const sprite of ['home-futon-blue', 'home-futon-rose']) {
-            for (const cell of at(c.rooms.DevhouseTokyo5F, c, sprite)) assert.ok(/^home-tatami-green_/.test(floorAt('DevhouseTokyo5F', cell)), `futon ${cell}`);
+        const [[tx, ty]] = at(c.rooms.DevhouseTokyo5F, c, 'devhouse-table-wide');
+        const cushions = ['indigo', 'red', 'green'].flatMap((colour) => at(c.rooms.DevhouseTokyo5F, c, `home-zabuton-${colour}`));
+        for (const cell of [[tx, ty], ...cushions]) assert.ok(/^home-tatami-green_/.test(floorAt('DevhouseTokyo5F', cell)), `table or cushion ${cell}`);
+        // six cushions round the table, three along each long side of its four cells (#488)
+        for (const y of [ty - 1, ty + 1]) {
+            assert.strictEqual(cushions.filter(([x, cy]) => cy === y && x >= tx && x < tx + 4).length, 3, `cushions on row ${y}`);
         }
         for (const k of ['DevhouseOsaka2F', 'DevhouseOsaka4F']) {
             for (const cell of at(c.rooms[k], c, 'home-bed')) assert.ok(/^home-tatami-green_/.test(floorAt(k, cell)), `${k} bed ${cell}`);

@@ -66,9 +66,15 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         // the sofa seen from the front and from behind are two rows, whichever comes first in the table
         assert.notStrictEqual(S.match('lobby-sofa_0_0'), S.match('lobby-sofa-back_0_0'));
         assert.ok(!S.match('station-bench_0_0').open && S.match('station-bench-back_0_0').open, 'only the bench with its back to you is on open floor');
-        // not seats: you sit AT a kotatsu, a table is a table, a zabuton is flat on the floor already
+        // a home's floor cushions are open floor you sit on where you stop, with no facing of their own (#488)
+        for (const key of ['home-zabuton-red_0_0', 'home-zabuton-indigo_0_0', 'home-zabuton-green_0_0']) {
+            const rule = S.match(key);
+            assert.ok(rule && rule.kind === 'cushion' && rule.open, key);
+            assert.ok(rule.pose.dy > 0 && !rule.pose.face && !rule.pose.cover, key + ': low, the way you came, nothing over you');
+        }
+        // not seats: you sit AT a kotatsu, a table is a table, a shrine's or the palace's zabuton is kneeling room only
         for (const key of ['home-kotatsu-indigo_0_0', 'home-kotatsu-red_0_0', 'home-table_0_0', 'lobby-table_0_0', 'devhouse-table-small_0_0',
-            'devhouse-table-wide_0_0', 'devhouse-side-table_0_0', 'palace-in-table_0_0', 'home-zabuton-red_0_0', 'shrine-in-zabuton_0_0',
+            'devhouse-table-wide_0_0', 'devhouse-side-table_0_0', 'palace-in-table_0_0', 'shrine-in-zabuton_0_0',
             'palace-in-zabuton_0_0', 'gk_blank', 'home-tv_0_0', 'office-desk-computer_0_0', '', null, undefined, 7]) {
             assert.strictEqual(S.match(key), null, String(key));
         }
@@ -166,6 +172,19 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         assert.strictEqual(station.collisionSystem.checkSeatStep(station.player, back, 6, 7, 6, 6), false);
         assert.strictEqual(station.canStep(6, 6, 6, 7), true);
         assert.strictEqual(station.canSit(6, 6, 6, 7), false);
+    });
+
+    test('seats: the tatami room\'s cushions round its long table are sat on where you stop, as floor (#488)', () => {
+        const room = worldIn('DevhouseTokyo5F', 6, 4);
+        for (const [x, y] of [[6, 5], [7, 5], [8, 5], [6, 7], [7, 7], [8, 7]]) {
+            assert.match(cell(room.seatAt(x, y)), /^cushion home-zabuton-\w+_0_0 \d+,\d+ row 0 open$/, `${x},${y}`);
+            assert.strictEqual(room.blocked.has(x + ',' + y), false, `${x},${y} is still floor`);
+        }
+        assert.strictEqual(room.seatAt(6, 6), null, 'the table is not a seat');
+        assert.ok(room.step('s').moved, 'onto the cushion north of the table, a plain step');
+        assert.deepStrictEqual([room.player.gridX, room.player.gridY], [6, 5]);
+        assert.strictEqual(room.seatAt(6, 5).kind, 'cushion');
+        assert.ok(!room.step('s').moved, 'and the table stops you');
     });
 
     test('seats: the model steps onto a seat and off it, and its paths go round (#227)', () => {
