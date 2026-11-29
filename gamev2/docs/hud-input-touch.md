@@ -43,7 +43,9 @@ synthesize the same keys (d-pad → WASD, A → SPACE, B → ESC, sprint pill �
   d-pad) choose a job, SPACE/ENTER takes it (a click or tap on a row takes that one) and ESC leaves; SPACE/ENTER starts a shift and, on the
   result, offers another; arrows / WASD (the d-pad) type the row; ESC clocks off mid-shift and leaves from the
   ready and result screens. Presses are judged as directions, so ↑ and W are the same press, and a d-pad
-  diagonal (two keys at once) counts when one of the two is the arrow wanted
+  diagonal (two keys at once) counts when one of the two is the arrow wanted. In the Designer's shift the
+  arrows (the d-pad) move the block one cell a press and SPACE/ENTER (A) snaps it onto the lit guide; a d-pad
+  diagonal moves it one cell, the useful way, and a thumb rolled into a diagonal moves nothing (#460)
 - **A ride with a view** (the lift up Fukuoka Tower and a turn on Osaka's wheel, `ViewRide`, see "Fukuoka
   Tower's deck" and "A turn on the Dotonbori wheel" in `landmarks-and-towns.md`): input is locked as on a
   flight; SPACE/ENTER/ESC or a tap skips it, from 0.7 s after the picture comes up. The wheel is boarded by

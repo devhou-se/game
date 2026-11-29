@@ -327,9 +327,9 @@ there, in every lobby, and a lobby built later has the job without an edit. One 
   One answer per bump: a key held against the desk is the same bump until it is let go
   (`ShrineVisit.fresh` / `.held`, the offering box's rule). The lift's bump waits while the overlay is
   open (`Career.hold`): left with the lift's direction still down, it is not opened again.
-- **A shift** is `Career.TICKETS` (5) tickets against a clock. A ticket is a commit line
-  (`Career.TICKET_NAMES`, five different ones a shift) and a row of arrows (`Career.sequence`: never
-  three the same running); press them in order with the arrows, WASD or the d-pad. A wrong press
+- **A shift** is `Career.TICKETS` (5) tickets against a clock. In the row game (the Engineer's and the
+  Architect's) a ticket is a commit line (`Career.TICKET_NAMES`, five different ones a shift) and a row of
+  arrows (`Career.sequence`: never three the same running); press them in order with the arrows, WASD or the d-pad. A wrong press
   flashes BUILD FAILED and the row starts again, which costs time and nothing else. Every ticket
   merged pays the level's `pay`; all five before the clock runs out is a **clean shift**, which ends
   there and pays the level's `bonus` on top. ESC clocks off and keeps what was merged; so does the
@@ -339,8 +339,9 @@ there, in every lobby, and a lobby built later has the job without an edit. One 
 - **The jobs** (`Career.JOBS`, in the desk's order): **Software Engineer** (floor `engineering`, the
   ladder `Career.LEVELS` below), **Designer** (`design`: Design Intern, Junior Designer, Designer, Senior
   Designer, Lead Designer, Art Director) and **Software Architect** (`architecture`: Trainee Architect,
-  Junior Architect, Architect, Senior Architect, Principal Architect, Chief Architect). All three play
-  the arrow game for now (#460 and #461 give the Designer and the Architect their own). Each job's
+  Junior Architect, Architect, Senior Architect, Principal Architect, Chief Architect). The Engineer and
+  the Architect type arrow rows (the Architect until #491); the Designer lines up layouts (below). A
+  job's `game` says which: none is the row, `'layout'` the Designer's grid. Each job's
   record is its own: a shift pays into the record of the job held, locked in as it starts with the
   level (`Career.recordOf`, `Career.booked`).
 - **The ladder** (a job's `levels`; `Career.levelOf(merged, levels)` is the row, `Career.next` the
@@ -390,6 +391,54 @@ there, in every lobby, and a lobby built later has the job without an edit. One 
   All the overlay's keys are read in one place, every frame it is up (`Career.read`, the only
   `JustDown` in the file), so no press outlives its screen (#220): an arrow tapped on the ready
   screen is not the first press of the shift, and the SPACE that starts one is not read again.
+- **The Designer's shift** (#460) is the same shift, clock and pay with a game of its own: a ticket is
+  a layout, a 5 x 3 grid (`DesignerLayout.COLS`, `ROWS`) with a yellow block and one to three guides.
+  The guide wanted is lit white (the arrow row's "wanted" box), the ones after it are grey and the ones
+  snapped green; they are not numbered, as only the lit one matters. The arrows, WASD or the d-pad move
+  the block a cell a press (the edge stops it); SPACE / ENTER (A) snaps it. On the lit guide that
+  snaps it, and the last one merges the ticket (MERGED, as in the row); anywhere else, a guide already
+  snapped or a later one included, it flashes **MISALIGNED**, the block goes back to its start and
+  every guide comes off: time lost, nothing else. Only a snap can miss, so the game is "get there, then
+  commit", and any shortest way does. ESC (B) clocks off.
+
+  A layout costs exactly the presses of the level's row: `targets` guides and `steps` moves along
+  the shortest way through them (`DesignerLayout.SHAPES`), with `targets + steps = len`, so the clock,
+  the pay and the balance below hold press for press:
+
+  | row (`len`) | guides | steps |
+  |---|---|---|
+  | 3 | 1 | 2 |
+  | 4 | 1 | 3 |
+  | 5 | 2 | 3 |
+  | 6 | 2 | 4 |
+  | 7 | 3 | 4 |
+  | 8 | 3 | 5 |
+
+  Generation (`DesignerLayout.shift` / `layout`) has no retries: each leg (steps between guides) is
+  one, the steps left over each added to a leg at random, the start is any cell, and each guide is a
+  cell exactly its leg on from the one before that is not a guide already (every cell of the grid has
+  two or more at each distance 1 to 3). A frame's directions go through `DesignerLayout.step(layout,
+  dirs, held)`, which moves the block one cell at most, so the d-pad never costs a step it did not mean:
+  1. no direction: nothing;
+  2. more than two, or two opposite ones: nothing (slapping every key moves nothing);
+  3. one of them brings the block nearer the lit guide: the first that does (a touch on a diagonal
+     moves one cell, the useful way);
+  4. two, and neither helps: nothing;
+  5. one that does not help, with a direction across it held: nothing (a thumb rolling round the pad);
+  6. anything else: that one (the block may wander).
+
+  A snap and a step in one frame count in the order in which the snap scores: on the lit guide the
+  snap first, then the step toward the next; off it the step first, then the snap
+  (`DesignerLayout.frame`). The rules are pure functions in `src/DesignerLayout.js` (with
+  `DesignerLayout.solve`, the inputs that finish a layout, for the tests and the browser run); the
+  overlay is `Career.actLayout` and `Career.paintLayout`, branched from `act` and `paintRow` when the
+  shift has a `layout`. To tune it, change `SHAPES` (a pin in the tests holds `targets + steps === len`:
+  lower `steps` with a reason there) or `TICKET_NAMES`; leave the clock, which the Engineer shares.
+  Tests: `tools/tests/career-designer.test.js` (generation under any rand, the worked examples, the
+  six rules, snap and frame, every layout solved in `len` presses), the Designer's overlay cases in
+  `career.test.js` (a clean shift, MISALIGNED, ESC, the clock, no press outliving its screen, the
+  hints), and the browser regression's `career-designer` (a whole shift with real keys, a wrong snap)
+  and `phone-landscape-designer` (a ticket on the d-pad with a thumb rolled into a diagonal, A, B).
 - **Balance**, by the model the ladder was priced from: a clean shift is `5 x len` presses, at 3 a
   second on a keyboard or 1.5 a second with a thumb on the d-pad, plus 2 s for the result and ready
   screens.
@@ -410,7 +459,8 @@ there, in every lobby, and a lobby built later has the job without an edit. One 
   half of fishing, and only a Principal on a keyboard passes it. Pay per key press rises with
   every step, with and without the bonus, so a promotion is never a pay cut; `career.test.js` holds
   the table to that and pins its two ends and the ¥11,160. A clean shift pays the same in every job, so
-  the table holds for all three; only the split differs.
+  the table holds for all three; only the split differs. A Designer's layout is `len` presses too, so
+  the table holds for it press for press.
 - **Where it shows**: the menu's **Career** row (`GameScene.showCareer`, the achievements
   overlay's panel, as the Stamp Card is) - before you are hired, the towns with a tower that is
   hiring (`Career.where(config)`: every room with a `lobby`, named by its town); after, the job held,
@@ -420,8 +470,10 @@ there, in every lobby, and a lobby built later has the job without an edit. One 
   (reach the top of the engineer's ladder, whatever job is held), toasted once from the shift that
   earns them.
 - **Phones**: the row is at most 8 arrows of `Career.CELL` (56) canvas px, 448 of the panel's 760;
-  every hint goes through `Hints.text` (`d-pad to choose    A to take the job    B to leave`, `A to
-  start    B to leave`, `d-pad to type    B to clock off`).
+  the Designer's grid is 5 x 3 cells of `DesignerLayout.CELL` (48), 240 x 144, on the row's spot, its
+  lines 2 px so they survive the overlay drawn smaller; every hint goes through `Hints.text` (`d-pad to
+  choose    A to take the job    B to leave`, `A to start    B to leave`, `d-pad to type    B to clock
+  off`, and the Designer's `d-pad to move    A to snap    B to clock off`).
 - **To add a job**: a row in `Career.JOBS` (`id`, `name`, `floor`, `levels`), its ladder on the same
   thresholds and rows with a clean shift paying the same (`career.test.js` holds every job to the
   invariants). The desk lists it, `Shop.careerOf` keeps its record, and the lift, the shift and the

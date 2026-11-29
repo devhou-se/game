@@ -27,6 +27,13 @@
  * harder is how much a miss throws away. The level is locked in as a shift
  * starts, as are the seconds a coffee adds (the `focus` effect kind).
  *
+ * The Designer's shift (issue #460) is the same shift of other tickets: each
+ * is a layout (src/DesignerLayout.js), a small grid where the arrows move a
+ * block a cell a press and SPACE / ENTER snaps it onto the guide that is lit.
+ * The last guide snapped merges the ticket; a snap anywhere else is
+ * MISALIGNED and the layout starts again. A job row's `game` says which game
+ * its shift plays.
+ *
  * One go is a "shift", never a sprint: SHIFT sprints.
  *
  * Presses are judged as directions, not keys, by Career.press. All the keys
@@ -38,9 +45,9 @@
  * One answer per bump: a key held against the desk is the same bump until it
  * is let go, by the rule the offering box uses (ShrineVisit.fresh / .held).
  *
- * To take it out: delete this file and its line in index.html, the two 'career'
- * rules in Interactions.js (give the lift its `flavour` line back), the lines in
- * GameScene (constructor, checkNPCInteraction, update, showCareer), the line in
+ * To take it out: delete this file, src/DesignerLayout.js and their lines in
+ * index.html, the two 'career' rules in Interactions.js (give the lift its
+ * `flavour` line back), the lines in GameScene (constructor, checkNPCInteraction, update, showCareer), the line in
  * InputHandler's overlay list, the Career row in MenuManager, careerProgress in
  * AchievementManager, the `career` field in Shop.load / Shop.save, Shop.careerOf
  * and the `focus` effect kind (Canned Coffee has it).
@@ -59,6 +66,8 @@ class Career {
         this.merged = 0;            // tickets merged in the shift in play
         this.names = [];            // the shift's ticket names
         this.seq = [];              // the row being typed
+        this.layouts = null;        // the Designer's shift: its five layouts
+        this.layout = null;         // the one in play; null in a job that types rows
         this.at = 0;                // how far along it
         this.flashUntil = 0;        // when BUILD FAILED / MERGED comes down
         this.outcome = null;        // the result screen's lines
@@ -145,8 +154,10 @@ class Career {
         this.level = Career.levelOf(Career.recordOf(shop.career).merged, this.job.levels);
         this.clockMs = Career.clockMs(this.level.len, shop.buff('focus'));
         this.merged = 0;
-        this.names = Career.names(Math.random);
-        this.seq = Career.sequence(this.level.len, Math.random);
+        this.layouts = this.job.game === 'layout' ? DesignerLayout.shift(this.level.len, Math.random) : null;
+        this.layout = this.layouts ? this.layouts[0] : null;
+        this.names = this.layouts ? this.layouts.map(l => l.name) : Career.names(Math.random);
+        this.seq = this.layouts ? [] : Career.sequence(this.level.len, Math.random);
         this.at = 0;
         this.state = 'playing';
         this.deadline = this.scene.time.now + this.clockMs;
@@ -212,6 +223,8 @@ class Career {
         this.objs = [];
         this.row = null;
         this.jobRows = null;
+        this.layout = null;
+        this.layouts = null;
         this.read();    // the key that closed it is not a press in the world
     }
 
@@ -244,6 +257,7 @@ class Career {
         }
         if (this.state !== 'playing') return;
         if (esc) return this.finish(false, true);
+        if (this.layout) return this.actLayout({ dirs, held, confirm });
         const out = Career.press(this.seq, this.at, dirs, held);
         if (!out) return;
         if (out === 'step') {
@@ -259,6 +273,20 @@ class Career {
         if (this.merged >= Career.TICKETS) return this.finish(true);
         this.seq = Career.sequence(this.level.len, Math.random);
         this.at = 0;
+        this.paint();
+        this.flash('MERGED', '#5fd38d');
+    }
+
+    /** One frame of the Designer's shift: the block moved, a guide snapped, MISALIGNED, or the layout merged. */
+    actLayout(input) {
+        const { layout, out } = DesignerLayout.frame(this.layout, input);
+        if (!out) return;
+        this.layout = layout;
+        if (out === 'miss') this.flash('MISALIGNED', '#ff6b6b');
+        if (out !== 'done') return this.paintRow();
+        this.merged++;
+        if (this.merged >= Career.TICKETS) return this.finish(true);
+        this.layout = this.layouts[this.merged];
         this.paint();
         this.flash('MERGED', '#5fd38d');
     }
@@ -337,6 +365,7 @@ class Career {
         const job = playing ? this.job : Career.jobOf(shop.career), record = Career.recordOf(shop.career);
         const level = desk ? null : playing ? this.level : Career.levelOf(record.merged, job.levels);
         const focus = ready ? shop.buff('focus') : 0;
+        const layout = job.game === 'layout';
 
         put(this.headText, desk ? 'RECEPTION' : ready ? job.floor.toUpperCase()
             : playing ? `TICKET ${this.merged + 1}/${Career.TICKETS}` : this.outcome.head);
@@ -352,7 +381,7 @@ class Career {
         });
         put(this.noteText, desk && 'each job keeps its own tickets, shifts and pay');
         put(this.termsText, ready && Career.terms(level, focus, n => this.money(n)));
-        put(this.rulesText, ready && 'press the arrows in order. a wrong one fails the build and the ticket starts again');
+        put(this.rulesText, ready && (layout ? DesignerLayout.RULES : 'press the arrows in order. a wrong one fails the build and the ticket starts again'));
         put(this.coffeeText, ready && focus > 0 && `coffee: +${focus}s on the clock`);
         put(this.clockText, playing && `${(this.clockMs / 1000).toFixed(1)}s`);
         this.flashUntil = 0;
@@ -365,7 +394,8 @@ class Career {
             : next ? `${next.left} more to ${next.title}` : ''), result && this.outcome.promoted ? '#ffd700' : '#9aa7b0');
         put(this.hintText, Hints.text(scene, desk ? '↑/↓ to choose    SPACE to take the job    ESC to leave'
             : ready ? 'SPACE to start    ESC to leave'
-            : playing ? 'arrows to type    ESC to clock off' : 'SPACE for another shift    ESC to leave'));
+            : playing ? (layout ? 'arrows to move    SPACE to snap    ESC to clock off' : 'arrows to type    ESC to clock off')
+            : 'SPACE for another shift    ESC to leave'));
         this.paintRow();
         if (playing) this.updateClock();
     }
@@ -376,6 +406,7 @@ class Career {
         if (!g) return;
         g.clear();
         if (this.state !== 'playing') return;
+        if (this.layout) return this.paintLayout(g);
         const cell = Career.CELL, n = this.seq.length, left = this.rowGeometry.x - (n * cell) / 2, top = this.rowGeometry.y - cell / 2;
         this.seq.forEach((dir, i) => {
             const cx = left + i * cell + cell / 2, cy = top + cell / 2;
@@ -388,6 +419,28 @@ class Career {
                 g.strokeRect(left + i * cell + 3, top + 3, cell - 6, cell - 6);
             }
         });
+    }
+
+    /** The Designer's grid: guides snapped green, the lit one in white, the rest grey, and the block on top. */
+    paintLayout(g) {
+        const L = this.layout, cell = DesignerLayout.CELL;
+        const left = this.rowGeometry.x - (L.cols * cell) / 2, top = this.rowGeometry.y - (L.rows * cell) / 2;
+        const at = (c, inset) => [left + c.x * cell + inset, top + c.y * cell + inset, cell - 2 * inset, cell - 2 * inset];
+        g.lineStyle(2, 0x2a333c, 1);    // 2 px: a 1 px line is lost where the overlay is drawn smaller, on a phone
+        for (const c of DesignerLayout.cells(L.cols, L.rows)) g.strokeRect(...at(c, 0));
+        for (const m of DesignerLayout.marks(L)) {
+            if (m.mark === 'done') {
+                g.fillStyle(0x5fd38d, 1); g.fillRect(...at(m, 4));
+            } else if (m.mark === 'later') {
+                g.lineStyle(2, 0x4a5560, 1); g.strokeRect(...at(m, 4));
+            } else if (m.mark === 'next') {
+                g.lineStyle(3, 0xffffff, 1); g.strokeRect(...at(m, 4));
+            } else {
+                // the dark ring keeps the block apart from a green guide, where it sits after every snap
+                g.fillStyle(0x10161c, 1); g.fillRect(...at(m, 8));
+                g.fillStyle(0xffd700, 1); g.fillRect(...at(m, 12));
+            }
+        }
     }
 }
 
@@ -415,10 +468,14 @@ Career.LEVELS = [
  * well; what differs is the split: the Designer is paid mostly for the clean
  * shift, the Architect mostly by the ticket. In each ladder pay, pay a press
  * and a clean shift's pay a press rise at every step (career.test.js).
+ *
+ * `game` says what a shift plays: none is the row of arrows; 'layout' is the
+ * Designer's grid (src/DesignerLayout.js), a layout costing the presses of a
+ * row, so the clock and the pay hold.
  */
 Career.JOBS = [
     { id: 'engineer', name: 'Software Engineer', floor: 'engineering', levels: Career.LEVELS },
-    { id: 'designer', name: 'Designer', floor: 'design', levels: [
+    { id: 'designer', name: 'Designer', floor: 'design', game: 'layout', levels: [
         { title: 'Design Intern',       at: 0,   len: 3, pay: 8,   bonus: 40 },
         { title: 'Junior Designer',     at: 10,  len: 4, pay: 16,  bonus: 70 },
         { title: 'Designer',            at: 25,  len: 5, pay: 30,  bonus: 100 },
