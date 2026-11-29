@@ -287,16 +287,19 @@ module.exports = ({ test, assert, fs, path, GV2, game, rerun, worldWith }) => {
     });
 
     test('office: the survey says where a tower\'s lift cannot let out or has nowhere to go (#452)', () => {
+        // Osaka's tower by its old key, carried to today's through roomRenames (#487)
+        const renames = cfg().roomRenames || {};
+        const lobby = renames.LobbyOsaka1 || 'LobbyOsaka1', office = renames.OfficeOsaka1 || 'OfficeOsaka1';
         const lines = (edit) => {
             const { world } = worldWith(false, edit);
             return plain(world.survey().problems).filter((p) => /lift/.test(p.text)).map((p) => `${p.room}: ${p.text}`);
         };
         assert.deepStrictEqual(lines(), []);
-        assert.deepStrictEqual(lines((c) => { c.rooms.OfficeOsaka1.transporters = []; }),
-            ['LobbyOsaka1: the lift cannot let out here: no lift door on another floor of LobbyOsaka1 leads to this room']);
+        assert.deepStrictEqual(lines((c) => { c.rooms[office].transporters = []; }),
+            [`${lobby}: the lift cannot let out here: no lift door on another floor of ${lobby} leads to this room`]);
         // an office floor that is no longer marked: the lobby is a tower of one floor, and no other floor's door leads in
-        assert.deepStrictEqual(lines((c) => { delete c.rooms.OfficeOsaka1.office; }),
-            ['LobbyOsaka1: the lift cannot let out here: no lift door on another floor of LobbyOsaka1 leads to this room',
-                'LobbyOsaka1: the tower\'s lift has no other floor to go to']);
+        assert.deepStrictEqual(lines((c) => { delete c.rooms[office].office; }),
+            [`${lobby}: the lift cannot let out here: no lift door on another floor of ${lobby} leads to this room`,
+                `${lobby}: the tower's lift has no other floor to go to`]);
     });
 };
