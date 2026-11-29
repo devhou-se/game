@@ -24,7 +24,7 @@ All sprites are `palace-in-<piece>`:
   dais                    12x3 the raised jodan: the empty seat, arm rest, sword,
                           candle stands and braziers (bump it: src/PalaceVisit.js)
   pillar                  1x3 vermilion over black lacquer: only its foot is solid
-  fusuma-tiger            6x2 the corridor's west screens: a tiger in bamboo
+  fusuma-tiger            6x2 the corridor's west screens: a Kano-school tiger in bamboo
   fusuma-waves            6x2 the corridor's east screens: waves, plovers, a moon
   armour                  2x3 a suit of armour on its chest (bump it)
   swords                  2x2 a rack of three swords
@@ -791,39 +791,68 @@ def _bamboo(d, x, y0, y1, lean=0):
                 d.line([xa + 1 + s * 3, yb, xa + 1 + s * 8, yb + 2], fill=BAMBOO)
 
 
+# The tiger of the Kano school's tiger-in-bamboo screens (Nanzen-ji, Nijo Castle's
+# Tozamurai): painted by men who had never seen one, from skins and older
+# pictures - prowling low out of the bamboo, shoulders hunched, the round head
+# turned full on to glare out of the screen, the tail raised in an S. Placed
+# pixel by pixel, not drawn with shapes: T body, h lit back, d the far legs and
+# shade, s ink stripes, w white fur, p its shade, y the gold eyes, k ink, r the
+# open mouth, W fangs. Ink outlines it (outline_alpha).
+TIGER_MAP = [
+    '.......................................................ss',
+    '.....................................................sTTTs',
+    '.....................................................s..TTs',
+    '.........................................................TT',
+    '.........................................................sTT',
+    '..........................................................TT',
+    '.....................hhhh................................sTT',
+    '...................hhTTTThh.............................TTs',
+    '..................hTTsTTTTThh.................hhhhhh...sTT',
+    '.................hTTTsTTTsTTThhhhhhhhhhhhhhhhhTTTTTTh.TTs',
+    '................hTTsTTTTsTTTTssTTTTTsTTTTTTsTTTssTTTTTTTT',
+    '.................TssTTTTssTTTssTTTTssTTTTTssTTTsTTTTsTTTd',
+    '..dd.........dd..TsTTTTTsTTTTsTTTTTsTTTTTssTTTsTTTTTssTTd',
+    '.dhTd.......dTTd.sTTTTTssTTTsTTTTTssTTTTTsTTTTsTTTTTsTTTd',
+    '.dwTThhhhhhhhTTwdTTTTTTsTTTTsTTTTTsTTTTTTsTTTTsTTTTsTTTdd',
+    '.TTTTsssTTsssTTTTTTTTTsTTTTsTTTTTTsTTTTTTsTTTsTTTTTsTTTdd',
+    '.TTwwTTTTsTTTTwwTTTTTsTTTTTTTTTTTTTTTTTTTTTTTTTTTTsTTTTdd',
+    '.TwyykTTTsTTTkyywTTTTTTTTTwwwwwwwwwwwwwwwwwwwTTTTTsTTTTd',
+    '.TTwwTTTTTTTTTwwTTTTTTTTwwwwppppppppppppppppwwwwTTTTsTTd',
+    '.sTTTTwTddTwTTTTsTTTTTTwwwp.................pwwwTTTsTTTd',
+    '.TsTTwwTddTwwTTsTTTTTTwwwp...................pwwTTsTTTTd',
+    '.wTTwwwkkkkwwwTTTTTTTTwwp.....................wTTTTsTTTTd',
+    '.wwwwwwwkkwwwwwwTTTTTTwp......................TTTTsTTTTd',
+    '..wwwwrWrrWrwwwwTTsTTTw.......................TTTsTTTTd',
+    '...wwwwrrrrwwwwTTTsTTTp.......................TTsTTdddd',
+    '....wwwwwwwwwwwTTTTsTT........................TTTTd.dddd',
+    '.....ppppppppp.TTsTTTT........................TsTTd..dsdd',
+    '....TTTsT......TTTsTTT........................TTsTd...dddd',
+    '...TTTsTT......TTTTsTT........................TTTsd....dsdd',
+    '..TTTsTT.......TTsTTTT.......................TTTTTd....dddd',
+    '.TTTsTT........TTTTTTT.......................TTTTTd....dsdd',
+    'TTTTTT........wTwTwTwT.......................wTwTwT...wdwdw',
+    'wTwTw.........wwwwwwww.......................wwwwww...wwwww',
+]
+TIGER_INKS = {'T': TIGER, 'h': TIGER_HI, 'd': TIGER_DK, 's': LQ, 'w': PAPER, 'p': PAPER_SH,
+              'y': GOLD_HI, 'k': LQ_DK, 'r': RED_DK, 'W': WHITE}
+
+
 def fusuma_tiger():
     im, d = _screen_run(2151)
-    gold_cloud(d, 4, 12, 70)
-    gold_cloud(d, 120, 16, 188)
-    for x, lean in ((10, 2), (22, -1), (58, 3), (142, -2), (156, 2), (178, -1), (120, 1)):
+    gold_cloud(d, 4, 12, 82)
+    gold_cloud(d, 108, 20, 188)
+    # the grove it comes out of, thick to the east; one stem to the west
+    for x, lean in ((10, 2), (134, -1), (147, 2), (161, -2), (176, 1), (187, -1)):
         _bamboo(d, x, 10, 56, lean)
-    d.polygon([(0, 56), (0, 50), (40, 47), (96, 50), (150, 46), (191, 50), (191, 56)], fill=EARTH)
-    # the tiger: crouched, looking back over its shoulder
-    x, y = 74, 49
-    d.line([x - 22, y - 8, x - 30, y - 14, x - 28, y - 22], fill=TIGER_DK, width=3, joint='curve')   # tail
-    d.line([x - 22, y - 9, x - 29, y - 14, x - 28, y - 21], fill=TIGER)
-    d.ellipse([x - 24, y - 16, x + 12, y - 2], fill=TIGER, outline=TIGER_DK)                         # body
-    d.ellipse([x - 20, y - 8, x + 6, y - 1], fill=PAPER)                                             # belly
-    for lx in (-20, -12, 2, 10):                                                                     # legs
-        d.rectangle([x + lx, y - 5, x + lx + 4, y + 1], fill=TIGER, outline=TIGER_DK)
-        d.line([x + lx + 1, y + 1, x + lx + 3, y + 1], fill=PAPER)
-    d.ellipse([x + 6, y - 24, x + 22, y - 9], fill=TIGER, outline=TIGER_DK)                          # head
-    d.polygon([(x + 7, y - 21), (x + 8, y - 26), (x + 12, y - 23)], fill=TIGER_DK)
-    d.polygon([(x + 17, y - 23), (x + 21, y - 26), (x + 21, y - 20)], fill=TIGER_DK)
-    d.ellipse([x + 10, y - 16, x + 19, y - 10], fill=PAPER)                                          # muzzle
-    d.point((x + 11, y - 18), fill=LQ)
-    d.point((x + 17, y - 18), fill=LQ)
-    d.point((x + 11, y - 19), fill=GOLD_HI)
-    d.point((x + 17, y - 19), fill=GOLD_HI)
-    d.line([x + 13, y - 14, x + 15, y - 14], fill=LQ)
-    d.point((x + 14, y - 13), fill=RED_DK)
-    for sx in (-18, -13, -8, -3, 2):                                                                 # stripes
-        d.line([x + sx, y - 15, x + sx + 2, y - 9], fill=LQ)
-    for sx in (9, 13, 17):
-        d.line([x + sx, y - 23, x + sx, y - 21], fill=LQ)
-    d.line([x - 29, y - 17, x - 27, y - 17], fill=LQ)
-    d.line([x - 30, y - 13, x - 28, y - 13], fill=LQ)
-    return _screen_finish(im, d)
+    d.polygon([(0, 56), (0, 51), (40, 48), (96, 51), (150, 47), (191, 50), (191, 56)], fill=EARTH)
+    tiger = Image.new('RGBA', (len(max(TIGER_MAP, key=len)) + 2, len(TIGER_MAP) + 2), (0, 0, 0, 0))
+    for y, row in enumerate(TIGER_MAP):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                tiger.putpixel((x + 1, y + 1), TIGER_INKS[ch] + (255,))
+    outline_alpha(tiger)
+    im.alpha_composite(tiger, (64, 18))
+    return _screen_finish(im, ImageDraw.Draw(im))
 
 
 def fusuma_waves():
