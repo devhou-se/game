@@ -30,9 +30,12 @@ keeps those doors when this generator rebuilds the room.
 There is no new art: the towers are the prefabs of tools/make_prefabs.py, the
 road, the pavement and the wood are what the rest of the city is made of.
 Deterministic and idempotent: rebuilds rooms.Shinjuku from scratch each run,
-keeping any NPCs the blog pipeline has placed there. It also pins Tokyo's
-side of the avenue's seam (its two gate cells' hidden transporters, for
-`?stitch=0`; nothing else of Tokyo's ported map is touched) and adds the
+keeping any NPCs the blog pipeline has placed there. It also pins the seams
+of the ported districts that tools/tokyo.py lists, for `?stitch=0`: Tokyo's
+side of the avenue (its two gate cells' hidden transporters), Park's six
+(the palace crossing into Tokyo, Marunouchi's south street into Palace) and
+Palace's three (the south street into Park); nothing else of those ported
+maps is touched (#506). It also adds the
 district to cities.TokyoCity.rooms when it is not there; where it sits is
 ../devhouse.world's to say (tools/sync_cities.py). Do not run
 tools/fix_fences.py on it: the barrier is put on after Builder.finish(),
@@ -45,7 +48,7 @@ Build order for a first build, or after moving a tower:
     python3 tools/sync_cities.py                    # before generate_houses: it judges the doors in the city
     python3 tools/generate_houses.py --lobbies Shinjuku
     python3 tools/districts.py
-    python3 tools/config_to_tiled.py Shinjuku Tokyo Karuizawa LobbyShinjuku_9_20 ... LobbyShinjuku_29_38
+    python3 tools/config_to_tiled.py Shinjuku Tokyo Park Palace Karuizawa LobbyShinjuku_9_20 ... LobbyShinjuku_29_38
     python3 tools/make_worldmap.py --pil            (needs Pillow)
 """
 import random
@@ -137,8 +140,9 @@ for (x, y), key in fence:
 
 seams = tk.seams('Shinjuku')
 cfg['rooms']['Shinjuku'] = b.room('Shinjuku', npcs=prev.get('npcs', []), transporters=rg.kept_order(prev, seams))
-for t in tk.seams('Tokyo'):       # Tokyo is a ported map: its side of the seam is pinned, nothing else touched
-    rg.pin(cfg['rooms']['Tokyo']['transporters'], t)
+for district in ('Tokyo', 'Park', 'Palace'):     # ported maps: their seams are pinned, nothing else touched
+    for t in tk.seams(district):
+        rg.pin(cfg['rooms'][district]['transporters'], t)
 if not any(m['room'] == 'Shinjuku' for m in cfg['cities'][tk.CITY]['rooms']):
     x, y = tk.AT['Shinjuku']
     cfg['cities'][tk.CITY]['rooms'].append({'room': 'Shinjuku', 'x': x + tk.ORIGIN[0], 'y': y + tk.ORIGIN[1]})

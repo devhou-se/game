@@ -599,7 +599,8 @@ async function streetcar(page, input, { hint, menu, shot }) {
 
 /**
  * The district of a stitched city with the most towers that open into lobbies (Shinjuku), walked onto from the
- * district beside it: over the seam with no fade, along the street to the nearest tower door, into the lobby and
+ * district beside it (Shinjuku's avenue, from Shiba Park's cells of the crossroads in front of the palace since
+ * #506; the cells are found from the data): over the seam with no fade, along the street to the nearest tower door, into the lobby and
  * out again onto the pavement. Every cell is the game's own: the seam is where a hidden transporter of the
  * district to a sibling stands, a door is a transporter of the district into a room whose `lobby.host` it is, the
  * way out is the lobby's mat.
@@ -1106,7 +1107,8 @@ async function desktop(shared) {
         });
 
         // 4a --------------------------------------------------------------- the street of high-rises (issue #94)
-        // off Tokyo's south road onto Shinjuku's avenue (#505), to a tower, into its lobby and out again
+        // off the avenue in front of the palace (Shiba Park's cells of the crossroads since #506) onto Shinjuku's
+        // avenue (#505), to a tower, into its lobby and out again
         await cleanly('shinjuku-avenue', async () => {
             let key = null;
             const keys = { down: (dx, dy) => { key = keyFor(dx, dy); return page.keyboard.down(key); }, up: () => page.keyboard.up(key) };
@@ -3338,7 +3340,8 @@ async function phones() {
             need(errors.length === 0, { errors });
         });
 
-        // the street of high-rises on the phone (issue #94): onto the avenue, to a tower and into its lobby on the d-pad
+        // the street of high-rises on the phone (issue #94): onto the avenue from Shiba Park's cells of the crossroads
+        // (#506), to a tower and into its lobby on the d-pad
         await cleanly('phone-landscape-avenue', async () => {
             const arrows = await page.evaluate(() => [...document.querySelectorAll('#touch-controls .tc-padzone .tc-pad')].map(b => { const q = b.getBoundingClientRect(); return { label: b.textContent, x: Math.round(q.left + q.width / 2), y: Math.round(q.top + q.height / 2) }; }));
             const GLYPH = { '1,0': '▶', '-1,0': '◀', '0,1': '▼', '0,-1': '▲' };

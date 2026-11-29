@@ -82,8 +82,9 @@ All art comes from `tools/extract_street.py` (run it before `make_prefabs.py`); 
 - **Crossings match the road** because they are cut from the same sheet as the `road-edge-*` / `road-div-*` tiles
   (Temples & Shrines `GK_TS_A5`). The top / left kerb tiles are the bottom / right ones flipped: the sheet's own
   have a heavily worn second stripe that reads as a glitch in game. The Japanese City `GK_JC_A5_2` crossings are on a much darker asphalt - not those.
-- **Where**: signalled crossings in Tokyo (south road at the palace path, west road), Market (north road on the
-  temple axis, east road, south road at the torii), Palace (east road), Park (south road, east road), Shinjuku
+- **Where**: signalled crossings in Tokyo (west road; its south road at the palace path is drawn by Park in the
+  city), Market (north road on the temple axis, east road, south road at the torii), Palace (east road), Park
+  (north road at the palace path, #506; south road, east road), Shinjuku
   (the avenue, columns 22-23, issues #94 and #505) and Osaka (where the main street meets Canal-side Avenue, columns 23-26); props
   scattered through those.
 - **Osaka's roads** (issues #106 / #151 / #396, `generate_osaka.py`): **Canal-side Avenue** is the room's

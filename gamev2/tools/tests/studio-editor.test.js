@@ -20,7 +20,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
             assert.ok(a in rank && b in rank, `${a} and ${b} overlap on the map but are not districts of one city`);
             assert.strictEqual(order.indexOf(a) < order.indexOf(b), rank[a] < rank[b], `${a} / ${b}`);
         }
-        assert.ok(overlaps >= 3, 'Tokyo/Market, Market/Palace and Palace/Park overlap');
+        assert.ok(overlaps >= 3, 'Tokyo/Market, Market/Palace and Park over Tokyo, Market and Palace overlap');
     });
 
     test('studio lays rooms out by where their towns are in Japan', () => {
@@ -92,7 +92,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
     test('studio: a second click on the selected cell picks the district underneath', () => {
         const stackPick = game('WorldModel.stackPick');
         const palace = { room: 'Palace', x: 38, y: 21 }, park = { room: 'Park', x: 38, y: 3 };
-        const cells = [palace, park]; // bottom first: Park is drawn over Palace
+        // bottom first: Park is drawn over Palace (made-up cells: the covered seams are Palace's (0, 18..20) under Park, #506)
+        const cells = [palace, park];
         assert.strictEqual(stackPick(cells, null), park, 'the top district takes the first click');
         assert.strictEqual(stackPick(cells, { room: 'Park', x: 37, y: 3 }), park, 'a different cell selected: still the top');
         assert.strictEqual(stackPick(cells, { ...park }), palace, 'clicking the selected cell again reaches the covered seam transporter');

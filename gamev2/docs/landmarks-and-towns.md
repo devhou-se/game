@@ -11,8 +11,8 @@ solid at the base, walk-behind above), each wrapped in a prefab so generators ca
 
 | Landmark | Room | Sprite key | Art |
 |---|---|---|---|
-| Tokyo Tower | Park (Shiba Park), 8x15 at (8,17), prefab `tokyo-tower` | `tokyo-tower_0_0` (one sprite; Park's copy of the feet, `tokyo-tower-feet`, is retired since #504) | the team's line drawing (`art-source/line-art/`) painted in the GuttyKreum house look by `tools/generate_tokyo_art.py` (#308); the team's art is still wanted (#70) |
-| Tokyo Station | Palace (Marunouchi), 41x8 at (7,2), door (27,9) | `tokyo-station_0_0` | the team's line drawing (`art-source/line-art/`) painted in the GuttyKreum house look by `tools/generate_tokyo_art.py` (#308); the team's art is still wanted (#70) |
+| Tokyo Tower | Park (Shiba Park, south of the palace across the avenue), 8x15 at (8,17), prefab `tokyo-tower` | `tokyo-tower_0_0` (one sprite; Park's copy of the feet, `tokyo-tower-feet`, is retired since #504) | the team's line drawing (`art-source/line-art/`) painted in the GuttyKreum house look by `tools/generate_tokyo_art.py` (#308); the team's art is still wanted (#70) |
+| Tokyo Station | Palace (Marunouchi, south-east of the palace, across the avenue from Shiba Park), 41x8 at (7,2), door (27,9); the line ends under its west wing (#506) | `tokyo-station_0_0` | the team's line drawing (`art-source/line-art/`) painted in the GuttyKreum house look by `tools/generate_tokyo_art.py` (#308); the team's art is still wanted (#70) |
 | Tsutenkaku Tower | Osaka | `osaka-tsutenkaku_0_0` (prefab `tsutenkaku`) | shaded pixel art on the placeholder's silhouette and cells, by `tools/generate_osaka_art.py` (#397); the old placeholder `tsutenkaku_0_0` (the line drawing painted by `tools/generate_tsutenkaku.py`) is still drawn but no longer placed |
 | The Shinsekai gate | Osaka | `osaka-shinsekai-arch_0_0` | `tools/generate_osaka_art.py` (#397); label `the Shinsekai gate` |
 | The Dotonbori boat pier | Osaka | `osaka-boat-pier_0_0` | `tools/generate_osaka_art.py` (#397); label `the Dotonbori boat pier` |
@@ -257,8 +257,8 @@ Every town is made of named areas, and the data says so: config `districts`, key
 |---|---|
 | Tokyo | Imperial Palace |
 | Market | Asakusa |
-| Palace | Marunouchi |
-| Park | Shiba Park |
+| Palace | Marunouchi (south-east of the palace, across the avenue from Shiba Park; bounds from column 4 since #506) |
+| Park | Shiba Park (directly south of the palace, across the avenue, since #506) |
 | Shinjuku | Shinjuku |
 | Karuizawa | Larch road |
 | Sapporo | Sapporo Station front, Akarenga block, Clock Tower block, Odori Park, Tanukikoji, Susukino |
@@ -312,8 +312,6 @@ Shinjuku`. No art of its own and no palette entry: every sprite is the city kit'
   one `(27,13)`. Five stand on row 38 facing the avenue: the lower flats `(5,33)`, the blue block `(11,28)`,
   the glass tower `(17,29)`, flats `(22,31)`, the ochre block `(28,31)`. Two vending machines (`(10,37)`,
   `(16,37)`) and a utility pole stand between the avenue's towers; the rest is wood. No rubbish bins.
-- **Until #506** the two kerb cells `(36,44..45)` south of the avenue read as a one-cell stub between
-  Shinjuku's and Tokyo's south pavements: Park's west road runs there once #506 moves Park.
 - **The district** (`districts.py`) is "Shinjuku", bounds `(2,21)-(33,40)` (the promenade, the west walk, the
   block and the avenue's north pavement), standing cell `(16,23)`; its one named spot is "the vending machines".
   The blog pipeline may place a Tokyo post there like in any district.
@@ -324,6 +322,50 @@ Shinjuku`. No art of its own and no palette entry: every sprite is the city kit'
   kerb line, the avenue and its crossing, the gate and its dressing, the seams both ways, every tower's door
   and lobby, the walk from Karuizawa to Tokyo and from Tokyo's zebra round the block, stitched and
   `--stitch=0`); `shinjuku-avenue` and `phone-landscape-avenue` in the browser regression.
+
+### Shiba Park and Marunouchi, south and south-east of the palace (#506)
+
+Part 4 of the Tokyo redesign (`tokyo-redesign.md`). `Park` (Shiba Park, 59x44) moved by offset alone to world
+`(37,42)`, directly south of `Tokyo`; not one of its cells changed coordinates. `Palace` (Marunouchi) stays at
+`(92,47)`, now 59x23. The city is 199x86. Both are ported maps (no generator): they were edited once, as below.
+
+- **What Park overlaps.** Park is fourth in `cities.TokyoCity.rooms`, after Tokyo, Market and Palace, so it owns
+  what it covers: its rows 0-4 are Tokyo's rows 41-45 (its column n Tokyo's n + 3), its columns 55-58 Market's
+  and Palace's columns 0-3 (its row 5 Palace's row 0). Its north road is the avenue in front of the palace, its
+  west road Tokyo's west road carried south, its east road the avenue beside Marunouchi. Tokyo's fence, zebra
+  and signal there drop out of the city, with a lantern each of Market `(2,45..46)` and Palace `(2,0..1)`.
+- **The palace crossing** is Park's: the zebra on `(26..28, 0..2)` and the signal at `(29,1)` (foot `(29,3)`),
+  on the city cells Tokyo's stood on, leading into the park between the 7-Eleven and the pagoda.
+- **Park's ways in**: the crossing, its east zebra `(54..56,20..21)` to Tokyo Station's forecourt, the torii on
+  the avenue `(36..38, 0..3)`, and the two crossroads of its north road, with Shinjuku's west road and Market's
+  south road, opened in the city by `cities.TokyoCity.patch` (Park `Floor` (0,0), (1,0), (54..56, 0..2), the
+  avenue's road rows on (57..58, 0..2) and the pavement corner (57,3), (58,3), (58,4)).
+- **The T-junction**: Marunouchi's south street (Palace rows 18-20, Park's 23-25) ends on Park's east road in
+  the box `(54..56, 23..25)`, closed on the west, with the street's two cells `(57..58, 23..25)` as road to
+  Park's east edge and the pavement turning into it. It is in Park's own map (`square_junctions.py`).
+- **Marunouchi**: the line is cut back to columns 7-58 of row 3, so it ends under Tokyo Station's west wing
+  (the ambient train fades there) and only the east road crosses it; the cone at (2,4) went with it. Its south
+  pavement is two rows, with `fence-barriers_1_2` on `(4..58, 22)`; the south-east box is a bend; the lanterns
+  at `(37,20..21)` and `(40,20..21)`, which faced Park's old torii, are gone.
+- **Seams** (`tools/tokyo.py`, pinned by `generate_shinjuku.py`): Palace `(0,18..20)` -> Park `(54,23..25)`,
+  Park `(58,23..25)` -> Palace `(4,18..20)`, Park `(26..28,0)` -> Tokyo `(29..31,40)`. The old torii pair
+  (Palace `(38..39,21)`, Park `(38..39,0)`) is gone. Tokyo's side of the palace crossing is #507's, so
+  `?stitch=0` walks Park -> Tokyo there and Tokyo -> Park by way of Market and Marunouchi until then.
+- **Districts**: Tokyo's bounds end at row 40 and Marunouchi's start at column 4 (Park owns the rest). The four
+  devhouse 2 homes on Tokyo's row 42 stand on Park's cells in the city and are listed in
+  `districts.UNCOVERED` until #507 moves them.
+- **No fence down Park's east pavement** where it faces the wood south of Marunouchi (`(58, 28..42)`): the
+  barrier set has no piece for an east edge.
+- **How it was built**, from `gamev2/`, once: `devhouse.world` by hand (Park's `x`/`y`, Palace's `height`); a
+  throwaway script for Palace's track cut, row 22, the fence, the torii seams and the patch; then
+  `square_junctions.py`; `stamp_prefab.py Palace --remove traffic-cone 2 4 --remove lantern-red 37 20 --remove
+  lantern-red 40 20`; `stamp_prefab.py Park --add crossing-h 26 0 --add crossing-h 27 0 --add crossing-h 28 0
+  --add traffic-light 29 1`; `sync_cities.py`; `generate_shinjuku.py` (pins the seams, after the zebra);
+  `districts.py`; `config_to_tiled.py Palace Park`; `make_worldmap.py --pil`.
+- **Checks**: `tools/tests/park-marunouchi.test.js` (where they sit, the crossing, the T, Marunouchi's line and
+  south edge, Park's insides unmoved, the seams, the patch and the line's end, walking from Tokyo to every door
+  and district, what the overlaps drop, the districts' bounds), with the junction tests in
+  `roads-waterways.test.js`.
 
 ### Sendai, the samurai town (issue #66)
 
@@ -854,8 +896,7 @@ station, walked to from its town like Shirakawa-go and Toyama: it is the **fifth
   bread, corn and brass are the pack's dim gold, and the jam shop's roof is the pack's tile in green.
   `tools/tests/karuizawa-art.test.js` holds it.
 - **No track.** The room has no `train-track*` tile and must not get one: the city's ambient train runs on
-  the topmost track row of the whole stitched room, and the Palace line's cutting passes under Karuizawa
-  three rows south of its last row.
+  the topmost track row of the whole stitched room.
 - **The Map**: `places.Karuizawa` (`geo [138.63, 36.35]`, `"minor": true`) is the first small place: a dot of
   its own north-west of Tokyo's, its label laid out after the towns' (`Places.layout`). A room that is its
   own place wins over the city it is stitched into, so the gold ring moves from Tokyo's dot to Karuizawa's

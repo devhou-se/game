@@ -1,6 +1,7 @@
 module.exports = ({ test, assert, fs, path, GV2, load, game, worldWith }) => {
     test('a road over a train track is an open level crossing, in every room', () => {
-        // tools/seal_tracks.py leaves a track cell with a road under it unsealed; Palace has two (#138)
+        // tools/seal_tracks.py leaves a track cell with a road under it unsealed; Palace has one, its east
+        // road (#138): the line ends under Tokyo Station's west wing, short of the west road (#506)
         const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
         const name = (t) => (typeof t === 'number' ? cfg.tilePalette[t] : t) || '';
         const sealed = [], crossings = {};
@@ -16,7 +17,7 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, worldWith }) => {
             }
         }
         assert.deepStrictEqual(sealed, []);
-        assert.deepStrictEqual(crossings.Palace.sort(), ['0,3', '1,3', '54,3', '55,3', '56,3'], 'west and east roads cross the track');
+        assert.deepStrictEqual(crossings.Palace.sort(), ['54,3', '55,3', '56,3'], 'only the east road crosses the track');
     });
 
     test('Osaka: both pavements pass the signal posts at the crossing without the road (#396)', () => {
@@ -373,19 +374,23 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, worldWith }) => {
         assert.strictEqual(at(sw.x - 1, sw.y), 'road-corner-sw');
         assert.strictEqual(at(sw.x - 1, sw.y - 1), 'road-edge-left');
         // on its own (?stitch=0) Park's top row is the far kerb of a T-junction, a bend at its east end
-        // (#240); stitched, Palace's roads run into it and the patch opens it, up to the east road's kerb
+        // (#240); stitched, Tokyo's, Shinjuku's and Market's roads run into it and the patch opens it: both
+        // crossroads are plain, and Market's south road runs on into the east one over Park's pavement (#506)
         const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
         const park = cfg.rooms.Park.layers.find((l) => l.name === 'Floor').tiles;
-        for (const [x, own, stitched] of [[0, 'road-edge-top', 'road-plain'], [1, 'road-edge-top', 'road-plain'],
-            [54, 'road-edge-top', 'road-plain'], [55, 'road-edge-top', 'road-plain'], [56, 'road-corner-ne', 'road-edge-right']]) {
-            assert.strictEqual(cfg.tilePalette[park[`${x},0`]], own + '_0_0', `Park ${x},0`);
-            const c = rm.resolve('Park', x, 0);
-            assert.strictEqual(at(c.x, c.y), stitched, `stitched Park ${x},0`);
+        const arm = ['road-edge-top', 'road-div-horizontal', 'road-edge-bottom'];
+        for (const [x, y, own, stitched] of [[0, 0, 'road-edge-top', 'road-plain'], [1, 0, 'road-edge-top', 'road-plain'],
+            [54, 0, 'road-edge-top', 'road-plain'], [55, 0, 'road-edge-top', 'road-plain'], [56, 0, 'road-corner-ne', 'road-plain'],
+            [56, 1, 'road-edge-right', 'road-plain'], [56, 2, 'road-edge-right', 'road-plain'],
+            ...[57, 58].flatMap((x) => arm.map((r, y) => [x, y, 'flat-grey-brick-autotile', r]))]) {
+            assert.ok(cfg.tilePalette[park[`${x},${y}`]].startsWith(own), `Park ${x},${y}`);
+            const c = rm.resolve('Park', x, y);
+            assert.strictEqual(at(c.x, c.y), stitched, `stitched Park ${x},${y}`);
         }
     });
 
-    test('each district on its own (?stitch=0) has plain junction boxes too: Palace keeps a copy of both of Park\'s top ones (#247)', () => {
-        // the stitched city draws Park's rows there, so the test above never reads Palace's rows 18..20
+    test('each district on its own (?stitch=0) has plain junction boxes too: Palace keeps its half of Park\'s T with the south street (#247, #506)', () => {
+        // the stitched city draws Park's columns there, so the test above never reads Palace's columns 0..3
         const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
         const bad = [];
         const roads = {};
@@ -413,16 +418,22 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, worldWith }) => {
             }
         }
         assert.deepStrictEqual(bad, []);
-        // Palace's west road runs into the box from the north and out of it to the south: no kerb on either
-        // side of it, where Park's own top row is one, and the Palace/Park road opens into it from the east
+        // Palace's west road (Park's east road, in the city) runs into the box from the north and out of it to
+        // the south: no kerb on either side of it, and Marunouchi's south street opens into it from the east
         const palace = (x, y) => roads.Palace[`${x},${y}`] || '';
         for (const y of [18, 19, 20]) {
             assert.deepStrictEqual([palace(0, y), palace(1, y)], ['road-plain', 'road-plain'], `Palace 0..1,${y}`);
         }
-        for (const y of [17, 21]) {
+        for (const y of [17, 21, 22]) {
             assert.deepStrictEqual([palace(0, y), palace(1, y)], ['road-div-vertical', 'road-edge-right'], `Palace 0..1,${y}`);
         }
         assert.deepStrictEqual([18, 19, 20].map((y) => palace(2, y)), ['road-edge-top', 'road-div-horizontal', 'road-edge-bottom']);
+        // Park's own map has the whole T: closed on the west, the street's last two cells to its east edge
+        const park = (x, y) => roads.Park[`${x},${y}`] || '';
+        for (const [i, y] of [23, 24, 25].entries()) {
+            assert.deepStrictEqual([54, 55, 56, 57, 58].map((x) => park(x, y)),
+                ['road-edge-left', 'road-plain', 'road-plain', ...Array(2).fill(['road-edge-top', 'road-div-horizontal', 'road-edge-bottom'][i])], `Park 54..58,${y}`);
+        }
     });
 
     test("the east road is the city's edge: no road leaves it for the edge of the map (#240)", () => {
@@ -436,20 +447,25 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, worldWith }) => {
         const rows = (room) => cfg.rooms[room].worldHeight / 64;
         const brick = 'flat-grey-brick-autotile_';
         // each district on its own (?stitch=0): the kerb runs down column 56 from the bend at the top
-        // of Market to the bend at the bottom of Park, with nothing but pavement east of it
-        const kerb = { Market: [3, rows('Market') - 1], Palace: [0, rows('Palace') - 1], Park: [0, 41] };
-        const corner = { 'Market 56,3': 'road-corner-ne', 'Park 56,0': 'road-corner-ne', 'Park 56,41': 'road-corner-se' };
+        // of Market to the bend at Marunouchi's south-east corner, with nothing but pavement east of it,
+        // and Park's (the avenue beside Marunouchi, since #506) from its top bend to its bottom one, open
+        // only where Marunouchi's south street ends on it in a T
+        const kerb = { Market: [3, rows('Market') - 1], Palace: [0, 20], Park: [0, 41] };
+        const corner = { 'Market 56,3': 'road-corner-ne', 'Palace 56,20': 'road-corner-se', 'Park 56,0': 'road-corner-ne', 'Park 56,41': 'road-corner-se' };
         const lanes = ['Market 15', 'Market 24', 'Market 32'];       // three side lanes cross the pavement; the kerb passes them
+        const street = ['Park 23', 'Park 24', 'Park 25'];            // Marunouchi's south street, in Park's map
         for (const [room, [y0, y1]] of Object.entries(kerb)) {
             for (let y = y0; y <= y1; y++) {
-                assert.strictEqual(own(room, 56, y), corner[`${room} 56,${y}`] || 'road-edge-right', `${room} 56,${y}`);
-                if (lanes.includes(`${room} ${y}`)) continue;
+                const open = street.includes(`${room} ${y}`);
+                assert.strictEqual(own(room, 56, y), corner[`${room} 56,${y}`] || (open ? 'road-plain' : 'road-edge-right'), `${room} 56,${y}`);
+                if (lanes.includes(`${room} ${y}`) || open) continue;
                 assert.ok(own(room, 57, y).startsWith(brick) && own(room, 58, y).startsWith(brick), `${room} 57..58,${y} is pavement`);
             }
         }
+        for (const y of [21, 22]) assert.ok(own('Palace', 56, y).startsWith(brick), `Palace 56,${y}: pavement below the bend`);
         // where a road ran through it the pavement is the straight run it is everywhere else: no corner
         // pieces left turning into a road that is gone
-        for (const [room, y0, y1] of [['Market', 3, 7], ['Market', 40, 46], ['Palace', 16, 21], ['Park', 0, 4], ['Park', 37, 41]]) {
+        for (const [room, y0, y1] of [['Market', 3, 7], ['Market', 40, 46], ['Palace', 16, 20], ['Park', 0, 4], ['Park', 37, 41]]) {
             for (let y = y0; y <= y1; y++) {
                 assert.deepStrictEqual([own(room, 57, y), own(room, 58, y)], [brick + 'edge-w', brick + 'edge-e'], `${room} 57..58,${y}`);
             }
@@ -458,6 +474,8 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, worldWith }) => {
         assert.deepStrictEqual([own('Market', 57, 1), own('Market', 58, 1), own('Market', 57, 2), own('Market', 58, 2)],
             ['edge-n', 'corner-ne', 'center', 'edge-e'].map((r) => brick + r));
         assert.deepStrictEqual([own('Park', 57, 42), own('Park', 58, 42), own('Park', 57, 43), own('Park', 58, 43)],
+            ['center', 'edge-e', 'edge-s', 'corner-se'].map((r) => brick + r));
+        assert.deepStrictEqual([own('Palace', 57, 21), own('Palace', 58, 21), own('Palace', 57, 22), own('Palace', 58, 22)],
             ['center', 'edge-e', 'edge-s', 'corner-se'].map((r) => brick + r));
         // the boxes are still boxes: plain inside, up to that kerb
         for (const [room, y] of [['Market', 3], ['Market', 42], ['Palace', 18], ['Park', 0], ['Park', 39]]) {
@@ -477,7 +495,9 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, worldWith }) => {
             }
         }
         assert.deepStrictEqual(roads, []);
-        for (const [room, y] of [['Market', 3], ['Market', 42], ['Park', 0], ['Park', 39]]) {
+        // Park is south of the palace now: its east edge is inside the city (#506)
+        assert.strictEqual(rm.resolve('Park', 58, 0).x, 143);
+        for (const [room, y] of [['Market', 3], ['Market', 42], ['Palace', 18]]) {
             for (let dy = 0; dy < 3; dy++) {
                 const a = rm.resolve(room, 57, y + dy), b = rm.resolve(room, 58, y + dy);
                 assert.ok(b.x === east && world.canStep(a.x, a.y, b.x, b.y) && world.canStep(b.x, b.y, a.x, a.y), `${room} 57..58,${y + dy} is open pavement`);

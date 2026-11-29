@@ -117,7 +117,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
             if (stitch) {
                 assert.strictEqual(world.here().city, 'TokyoCity');
                 const city = rm.rooms.TokyoCity;
-                assert.deepStrictEqual([city.worldWidth / 64, city.worldHeight / 64], [199, 109], 'the city is 48 columns wider than its districts east of the gate and no taller');
+                assert.deepStrictEqual([city.worldWidth / 64, city.worldHeight / 64], [199, 86], 'the city is 48 columns wider than its districts east of the gate, and as tall as Shiba Park\'s south edge');
                 assert.strictEqual(rm.resolve(GATE_HOST, 0, 0).x, W, 'Shinjuku starts where Karuizawa ends');
                 assert.strictEqual(rm.resolve(KEY, 0, 0).x, 0, 'Karuizawa is the west edge of the city');
                 walk(KEY, 14, 12);

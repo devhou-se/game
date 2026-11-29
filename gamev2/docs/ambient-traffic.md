@@ -23,18 +23,17 @@ their route in the room's map data rather than in coordinates, have no collision
     them, passing behind the domes. It used to be row 5, which is half way up the building: the train was
     a strip of roof sliding along above the station with no rails under it. It is a map change; the
     only code change is the depth rule above (44 on row 3, so the player on the crossing is not drawn
-    under the train). Both roads cross it: the west road's two cells, `(0,3)` and `(1,3)`, and the
-    east road's three, `(54,3)`-`(56,3)` (issue #138; left unsealed, as `seal_tracks.py` does for any
-    track cell over a road, with cones on `(53,4)` and `(57,4)` beside the east one - a unit test
-    fails a sealed road-over-track cell in any room). **`(2,2)` must stay open**: with the lantern on
-    `(2,1)` and the track sealed from column 2 to the east road, it is the only way from the west
-    road into the strip behind the station (rows 0-2) without going round by the east crossing, the
-    strip's other entrance - do not put a cone or prop there. From the forecourt the camera cannot reach row 3 - the train is seen from
-    the west road, the yards beside the station (rows 4-7) or the strip behind it.
-  - In the stitched city the Palace track runs on west through the woods to the city's edge (it ended in
-    the wood, short of Machi, until that town was deleted - issue #68), so the train runs off-screen there
-    as it does to the east. An end of track that is not at the room's edge is still "closed", and a train
-    fades in / out standing on the rails there. The depth rule uses the district's own row and is then moved down by the district's
+    under the train). Since #506 the track is columns 7-58 only: it ends under the station's west wing
+    (the sprite is columns 7-47), and only the east road crosses it, `(54,3)`-`(56,3)` (issue #138; left
+    unsealed, as `seal_tracks.py` does for any track cell over a road, with cones on `(53,4)` and `(57,4)`
+    beside it - a unit test fails a sealed road-over-track cell in any room). West of the end of the line,
+    `(0..6, 3)` is open ground, so the strip behind the station (rows 0-2) opens onto the west yard and the
+    west road. From the forecourt the camera cannot reach row 3 - the train is seen from the west road, the
+    yards beside the station (rows 4-7) or the strip behind it.
+  - The west end of the track is inside the room, stitched or not (it used to run on west through the woods
+    to the city's edge until #506 moved Shiba Park west of Marunouchi), so it is "closed": a train fades in /
+    out standing on the rails there, at column 7, over the station's west roof, where its top rows are open
+    and the train is seen fading, not hidden. The depth rule uses the district's own row and is then moved down by the district's
     offset (`span.lift`), so the Palace train sits at the same place in the draw order as it does unstitched.
   - In `KansaiCity` Osaka's track is carried on west over the wood above Himeji and Okayama to the city's
     edge and, since Nara (issue #268), east across the bare strip the backdrop keeps clear of trees above

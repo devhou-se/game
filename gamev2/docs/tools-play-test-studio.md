@@ -86,10 +86,11 @@ what sits next to what, and SanFranbourne sits where the in-game Map draws it, o
 Tokyo is drawn as the one stitched city the game plays (woodland included, the five districts outlined and
 named inside it; the inspector gives the district's own cell and the city cell, the owning district where two
 overlap); the **Stitched** button, or `/studio/?stitch=0`, shows the five rooms joined by seam teleports instead.
-In that separate-rooms view, where a city's districts overlap on the map (Palace / Park share four rows) the later
+In that separate-rooms view, where a city's districts overlap on the map (Park lies over Tokyo's last five rows and
+Market's and Palace's first four columns) the later
 district in the city's `rooms` list is drawn on top and takes the click, as in the stitched city
 (`WorldModel.stackOrder`). Click the selected cell again for the room underneath (`WorldModel.stackPick`):
-that is how the covered seam transporters (Palace 38..39,21, Market 54..56,47) are inspected - and, in the
+that is how the covered seam transporters (Palace 0,18..20 under Park, Market 54..56,47) are inspected - and, in the
 stitched view, the city's woodland under a town that sits inside its box (none does since issue #174).
 
 A room's streetcars (`tramways`, see "Streetcars" in `ambient-traffic.md`) are not tiles, so the model adds them

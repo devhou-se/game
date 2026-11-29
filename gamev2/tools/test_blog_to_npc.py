@@ -717,11 +717,16 @@ def test_city_reach(cfg):
 
     # the stitch decides ownership: a cell two districts share is walkable or
     # not by the LATER one's map. Block Palace's copy of a shared cell and the
-    # same cell, seen from Market, is no longer somewhere to stand.
+    # same cell, seen from Market, is no longer somewhere to stand. The cell is
+    # one Palace owns: Park, listed after both, owns their first four columns (#506).
     at = {d[0]: d for d in districts}
+    later = names[names.index('Palace') + 1:]
+    covered = lambda cx, cy: any(at[n][1] <= cx < at[n][1] + at[n][3] and at[n][2] <= cy < at[n][2] + at[n][4] for n in later)
     shared = None
     for x, y in sorted(reach['Palace']):
         mx, my = x + at['Palace'][1] - at['Market'][1], y + at['Palace'][2] - at['Market'][2]
+        if covered(x + at['Palace'][1], y + at['Palace'][2]):
+            continue
         if 0 <= mx < at['Market'][3] and 0 <= my < at['Market'][4]:
             shared = (x, y, mx, my)
             break

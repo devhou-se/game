@@ -238,9 +238,9 @@ const CityStitcher = {
         out.push({ name: 'Backdrop', z: 0, collision: false, tiles: floor });
 
         // finish ground art a district leaves half-drawn at its edge: a void
-        // cell at (dx, dy) from a tile matching `beside` gets `tile` (the
-        // road down Palace's west side has no kerb of its own — its western
-        // lane used to be off-camera)
+        // cell at (dx, dy) from a tile matching `beside` gets `tile` (Shiba
+        // Park's west road has no kerb of its own — its western lane used to
+        // be off-camera)
         const clear = new Set();
         const edge = {};
         for (const rule of (spec.edges || [])) {

@@ -141,20 +141,25 @@ y  0                                                   +-----------------+
   Park's.
 - **`Market`** (Asakusa) - keep, no edit expected. #507 confirms its south-west corner reads right against
   Park.
-- **`Palace`** (Marunouchi, #506) - the track is cut back so no rail shows west of the station (target:
-  track and its colliders removed from columns 0-6, the cone at (2,4) with them; the east end still runs off
-  the city's edge); one row added (22) so the south street has a two-row pavement with the edge fence like
-  every outer edge; the south-east box becomes a bend (`square_junctions.py` `(54,18,'SE')`, `PAVEMENT`
-  round it); the lanterns at (37,21) and (40,21) that flanked Park's torii go. The station, forecourt, two
-  office blocks, their lobbies and the NPC home (21,13) do not move.
+- **`Palace`** (Marunouchi, #506, built) - 59x23. The track and its colliders are removed from columns 0-6,
+  the cone at (2,4) with them, so the line (columns 7-58 of row 3) ends under the station's west wing and the
+  east end still runs off the city's edge; only the east road crosses it. Row 22 is added: the south street
+  has a two-row pavement with `fence-barriers_1_2` and colliders on (4..58, 22), like every outer edge, and
+  the west road runs on down (0..1, 22). The south-east box is a bend (`square_junctions.py`
+  `(54,18,'SE')`, `PAVEMENT` round it); the lanterns at (37,20..21) and (40,20..21) that flanked Park's torii
+  are gone. The station, forecourt, two office blocks, their lobbies and the NPC home (21,13) did not move.
 - **`Park`** (Shiba Park, #506) - moves; nothing inside the ring road changes but the tower (#504). Its north
   road is now the avenue in front of the palace and takes over what Tokyo's hidden rows drew: the zebra on
   Park columns 26-28, rows 0-2 (Tokyo columns 29-31) and the signal south of it. Its east road is the avenue
   beside Marunouchi and needs the T-junction with Marunouchi's south street at `(54..56, 23..25)`, closed on
   the west. Its torii at (36..38, 0..3) stays, now a gate on the avenue. Where a neighbour's road runs into
   Park's edge, Park's own map keeps reading right on its own and `cities.TokyoCity.patch` opens it in the
-  city, as today (target: Park `Floor` (0,0), (1,0), (54..56,0), (56,1), (56,2) `road-plain`, and
-  (57..58, 0..2) the avenue's three road rows).
+  city, as today. Built (#506): Park at world (37,42) by offset alone; the zebra on (26..28, 0..2) and the
+  signal at (29,1); the T-junction at (54..56, 23..25) with the street's two cells (57..58, 23..25) as road to
+  Park's east edge and the pavement turning into it; the patch is Park `Floor` (0,0), (1,0), (54..56,0),
+  (56,1), (56,2) `road-plain`, (57..58, 0..2) the avenue's three road rows, and the pavement corner
+  (57,3), (58,3), (58,4). The overlaps drop Tokyo's zebra, signal and fence there, and two lanterns, Market's
+  at (2,45..46) and Palace's at (2,0..1).
 - **`Shinjuku`** (#505) - a new 37x46 room on Tokyo's rows (its row n is Tokyo's row n). Fixed:
   - column 36 is Tokyo's column 2, the west road's west kerb: rows 0-1 pavement, row 2 `road-corner-nw`,
     rows 3-40 `road-edge-left` (with `crossing-v-left` on 22-23), rows 41-43 `road-plain`, rows 44-45
@@ -173,26 +178,26 @@ y  0                                                   +-----------------+
   (columns 2-3) joining the promenade to the avenue, so the avenue's towers stand in a ringed block; the
   turning box on columns 2-4 with the bus bay at (4,40); the zebra on columns 22-23 and two signals on the
   avenue; Tokyo's lantern pair at the gate and its barrier down column 0 and along row 45; wood elsewhere.
-  Until #506 the kerb cells (36,44..45) are a one-cell stub between the two south pavements. The layout and
-  seams are `tools/tokyo.py`; `generate_shinjuku.py` pins Tokyo's two gate seams.
+  The layout and seams are `tools/tokyo.py`; `generate_shinjuku.py` pins Tokyo's two gate seams, and Park's
+  and Palace's (#506).
 - **`Karuizawa`** - the map is kept. `generate_karuizawa.py` stopped writing Tokyo's two gate cells and points
   its own gate at Shinjuku (#505, built); the fingerpost, the gate's dressing, `karuizawa.test.js` and the docs
   follow in #508. World y stays 8, so its rows 34-35 are Shinjuku's rows 41-42.
 - **`TokyoCity`** - key kept, `rooms` order kept. `drop` removed (#504); `patch` rewritten for Park's new
-  neighbours (#506); `backdrop.edges` kept (Park's west kerb south of city row 46 is still drawn by it);
+  neighbours (#506, built: 16 cells, above); `backdrop.edges` kept (Park's west kerb south of city row 46 is still drawn by it);
   `backdrop.extend*` unused once the line ends at the station, removed in #508.
 
 ### Links
 
 What the player walks, and the hidden seam transporters `?stitch=0` needs (targets until their ticket is
-built; both sides of a seam change in the same ticket). The #505 rows are built as listed:
+built; both sides of a seam change in the same ticket). The #505 and #506 rows are built as listed:
 
 | Between | Stitched | Seam, each way | Ticket |
 |---|---|---|---|
 | Karuizawa - Shinjuku | the two-cell gate | Karuizawa `(47,34..35)` -> Shinjuku `(3,41..42)`; Shinjuku `(0,41..42)` -> Karuizawa `(44,34..35)` | #505 |
 | Shinjuku - Tokyo | the avenue, three cells; and the whole west road, with Tokyo's zebra `(2..4,22..23)` landing on Shinjuku's pavement | Shinjuku `(36,41..43)` -> Tokyo `(3,41..43)`; Tokyo `(0,41..42)` -> Shinjuku `(33,41..42)` | #505 |
 | Tokyo - Park | the avenue along Tokyo's whole south side; the palace crossing | Tokyo `(29..31,45)` -> Park `(26..28,3)`; Park `(26..28,0)` -> Tokyo `(29..31,40)` | Park's side #506, Tokyo's #507 |
-| Park - Palace | the avenue between them; Park's east zebra `(54..56,20..21)` to the station forecourt; Marunouchi's south street | Palace `(0,18..20)` -> Park `(52,23..25)`; Park `(58,23..25)` -> Palace `(4,18..20)` | #506 |
+| Park - Palace | the avenue between them; Park's east zebra `(54..56,20..21)` to the station forecourt; Marunouchi's south street | Palace `(0,18..20)` -> Park `(54,23..25)` (the road beside the seam, not the far pavement: the step is one cell); Park `(58,23..25)` -> Palace `(4,18..20)` | #506 |
 | Tokyo - Market | unchanged | unchanged (`Tokyo (58,22..23)`, `Market (0,23..24)`) | - |
 | Market - Palace | unchanged | unchanged | - |
 | Market - Park | they touch at the crossroads, city (139..141, 42..44) | none | - |
@@ -217,8 +222,9 @@ What every ticket in the series holds to:
 - Tokyo's four homes on row 42 stand on the avenue's centre line, which becomes the through road. If
   `wanderers` reports them, #507 moves them to free cells of Tokyo row 40 (the pavement by the palace lawn).
 - Wander boxes are cut to the NPC's district rectangle, which still includes its overlapped rows: no change.
-- `districts.py` bounds are trimmed to cells the district still owns: Tokyo `(6,5,54,40)`, Palace from
-  column 4, Shinjuku new; Park's `(4,3,52,37)` stands. `LANDMARKS` moved the tower's standing cell (#504).
+- `districts.py` bounds are trimmed to cells the district still owns: Tokyo `(6,5,54,40)` and Palace from
+  column 4 (both trimmed in #506; the four Tokyo homes on row 42 are in `districts.UNCOVERED` until #507
+  moves them), Shinjuku new; Park's `(4,3,52,37)` stands. `LANDMARKS` moved the tower's standing cell (#504).
 - Saves hold district and cell: only Shinjuku's cells change meaning, so #505 checks that a save inside the
   old Shinjuku lands on a walkable cell. Achievement paint on Tokyo rows 41-45 and columns 0-2 counts for
   Park and Shinjuku afterwards.
@@ -254,6 +260,6 @@ One at a time, each leaving a playable world:
 |---|---|
 | #504 | built |
 | #505 | built |
-| #506 | not built |
+| #506 | built |
 | #507 | not built |
 | #508 | not built |

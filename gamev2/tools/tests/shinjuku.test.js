@@ -42,7 +42,7 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
         assert.deepStrictEqual([W, H], [37, 46]);
         const members = cfg.cities.TokyoCity.rooms;
         assert.deepStrictEqual(members, [{ room: 'Tokyo', x: 34, y: 1 }, { room: 'Market', x: 92, y: 0 }, { room: 'Palace', x: 92, y: 47 },
-            { room: 'Park', x: 92, y: 65 }, { room: 'Karuizawa', x: -48, y: 8 }, { room: 'Shinjuku', x: 0, y: 1 }], 'Shinjuku listed last: it owns its own cells');
+            { room: 'Park', x: 37, y: 42 }, { room: 'Karuizawa', x: -48, y: 8 }, { room: 'Shinjuku', x: 0, y: 1 }], 'Shinjuku listed last: it owns its own cells');
         // tokyo.py's table: its cells less ORIGIN are the config's offsets, and its sizes the rooms'
         assert.deepStrictEqual(Object.keys(AT).sort(), members.map((m) => m.room).sort());
         for (const m of members) {
@@ -67,7 +67,7 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
         assert.deepStrictEqual(over, ['Tokyo']);
         const { world: model } = worldWith(true);
         const city = model.roomManager.cities.TokyoCity;
-        assert.deepStrictEqual([city.width, city.height], [199, 109]);
+        assert.deepStrictEqual([city.width, city.height], [199, 86]);
         assert.deepStrictEqual(city.members.map((m) => m.key), ['Tokyo', 'Market', 'Palace', 'Park', 'Karuizawa', 'Shinjuku']);
     });
 
@@ -133,7 +133,7 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
             if (x === 24) continue;                       // the signal's foot
             assert.ok(fence(x, 45) === 'fence-barriers_1_2' && solid(x, 45), `${x},45`);
         }
-        assert.ok(open(KERB, 45), 'the kerb cell is left open for Park\'s west road (#506)');
+        assert.ok(open(KERB, 45), 'the kerb cell is left open: Park\'s west road runs on south from it, its kerb drawn by the woods (#506)');
     });
 
     test('Shinjuku\'s seams: the avenue into Tokyo, the gate into Karuizawa, and back, with no way between Tokyo and Karuizawa or Palace (#505)', () => {
@@ -206,7 +206,10 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
         };
         world.enter('Karuizawa', 44, 34);
         assert.strictEqual(rm.currentRoom, 'TokyoCity');
-        assert.deepStrictEqual(walk('Tokyo', 6, 42), ['Karuizawa>Shinjuku', 'Shinjuku>Tokyo']);
+        // the avenue runs on east as Shiba Park's north road, in front of the palace (#506), and the palace
+        // crossing leads up to Tokyo's pavement
+        assert.deepStrictEqual(walk('Park', 3, 1), ['Karuizawa>Shinjuku', 'Shinjuku>Park']);
+        assert.deepStrictEqual(walk('Tokyo', 6, 40), ['Park>Tokyo']);
         world.enter('Tokyo', 5, 23);
         assert.deepStrictEqual(walk('Shinjuku', 16, 23), ['Tokyo>Shinjuku'], 'over the west zebra onto the promenade');
         walk('Shinjuku', 3, 40);                          // down the west walk to the avenue

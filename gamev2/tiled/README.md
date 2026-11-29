@@ -198,9 +198,11 @@ committed one differs.
     district's own everywhere (`where` -> `Market 5,24 (TokyoCity 111,24)`);
     `--stitch=0` / `/studio/?stitch=0` give the five separate rooms;
   - where two maps overlap (Tokyo/Market 1 column, Market/Palace 1 row,
-    Palace/Park 4 rows) only the LATER map in `cities.<City>.rooms` is drawn
-    and collides; the other map's tiles on those cells are dropped. Edit the
-    owner's copy (Market's column 0, Palace's row 0, Park's rows 0-3);
+    Park over Tokyo's last 5 rows and Market's and Palace's first 4 columns,
+    Shinjuku over Tokyo's first 3 columns) only the LATER map in
+    `cities.<City>.rooms` is drawn and collides; the other map's tiles on
+    those cells are dropped. Edit the owner's copy (Market's column 0,
+    Palace's row 0, Park's rows 0-4 and columns 55-58, Shinjuku's 34-36);
   - a tile that only reads wrong with the neighbour in view (a road corner
     where the road now carries straight on) can be fixed for the stitched
     game alone with `cities.<City>.patch` in config.json
@@ -222,7 +224,8 @@ committed one differs.
   the `train-track` Over Floor sprite). A road crossing the tracks needs its
   two cells unsealed — that's a level crossing, precedent exists.
 - **Pass `seal_tracks.py` the rooms you mean**: `seal_tracks.py Osaka`. (It leaves a track cell with a
-  road under it open, which is what keeps Palace's level crossing - cells 0,3 and 1,3 - walkable.)
+  road under it open, which is what keeps Palace's level crossing - cells 54..56,3 - walkable; the
+  line ends under Tokyo Station's west wing since #506, so the west road no longer crosses it.)
 - **Palace's track is row 3, not row 5** (issue #63): behind Tokyo Station's roof line, where the
   station sprite's two empty top rows let the rails and the whole ambient train show, passing behind
   the domes. On row 5 the track ran into the building's side half way up and the train was a strip of
@@ -249,7 +252,8 @@ committed one differs.
   the mouth of a joining road or a centre line into the box. A road leaves a box only if it leads
   somewhere: beside the edge of a map that side is closed and paved, not a two-cell stub (issue
   #240). The ported districts' boxes are listed in `tools/square_junctions.py` (idempotent: add the
-  junction there and re-run it); generators lay theirs by hand (Osaka's avenue, Sapporo).
+  junction there and re-run it): since #506 these include Park's T with Marunouchi's south street and
+  Palace's south-east bend. Generators lay theirs by hand (Osaka's avenue, Sapporo).
 - **A bridge deck over water gets a parapet and a shadow** (issue #180): `bridge-parapet-w|e` on the
   deck's two edge cells and `bridge-shade-w|e` on the water cells beside them, all on
   `Non-Collidables` (flat sprites with a negative `depthBias`, from `tools/make_bridge_tiles.py`). No

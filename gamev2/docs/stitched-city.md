@@ -19,20 +19,23 @@ block and no reload, and the next district is on screen before you reach it. (Fo
   runs the check first, even when the map art is `custom`, and at boot `CityStitcher.plan` re-checks the offsets against `assets/map/world-map.json`
   — a city that fails is reported with `console.error` and its districts stay separate rooms). The list
   ORDER matters: a later room owns the cells it overlaps with an earlier one (Tokyo/Market share a column,
-  Market/Palace a row, Palace/Park four rows, Shinjuku/Tokyo three columns), and the loser's tiles and
+  Market/Palace a row, Park/Tokyo five rows and Park/Market and Park/Palace four columns since #506,
+  Shinjuku/Tokyo three columns), and the loser's tiles and
   colliders there are left out. Shinjuku/Tokyo is the first overlap where the two maps disagree on what is
   walkable (Tokyo's column 0 is a fence, Shinjuku's column 34 pavement): the city plays the owner's, and the
   loser's own map there is only what `?stitch=0` plays.
   `drop` removes art a neighbour already draws; no city uses it since #504 (it hid Park's `tokyo-tower-feet`, the
   copy of the old Palace tower's base).
   `patch` = `{district: {layer name: {"x,y": tile | null}}}` (district cells) touches up single tiles in
-  the stitched room only, without editing the map: Park's top-left road corner becomes the straight road
-  Palace's west road now carries through it. Anything that changes where you can STAND belongs in the
+  the stitched room only, without editing the map: both crossroads on Park's north road (the avenue in front
+  of the palace) are opened, Park `Floor` (0,0), (1,0), (54..56,0), (56,1), (56,2) `road-plain`, Market's
+  south road runs on into the east one over (57..58, 0..2), and the pavement south-east of it turns the
+  corner on (57,3), (58,3), (58,4) (#506). Anything that changes where you can STAND belongs in the
   district's own map instead: `findWalkableNear`, `?stitch=0`,
   `tools/play.js` and `tools/blog_to_npc.py` read the district data and never see a patch.
 - **Merge** — `src/systems/CityStitcher.js` (`build`): layers, objects, signage and door transporters are
-  translated into merged cells (the union's top-left is 0,0 — Karuizawa is at 0,8, Tokyo at 48,1, Market at
-  106,0); the 25 hidden seam transporters (target = a sibling district) are dropped; `RoomManager.rooms`
+  translated into merged cells (the union's top-left is 0,0 — Karuizawa is at 0,8, Shinjuku at 48,1, Tokyo at
+  82,1, Market at 140,0, Palace at 140,47, Park at 85,42); the 32 hidden seam transporters (target = a sibling district) are dropped; `RoomManager.rooms`
   gets the city next to its districts, which stay as data and are never entered. **`config.rooms` is not
   touched** — it still has exactly the authored rooms, so `tools/blog_to_npc.py`, the world map, the
   generators and the seam transporters themselves are unchanged.
@@ -48,13 +51,14 @@ block and no reload, and the next district is on screen before you reach it. (Fo
   traffic, clocks) just works: the city's layers are the merged ones.
 - **The woods** — the union is not a rectangle and the camera is clamped to its bounding box, so every cell no
   district covers is filled by `CityStitcher.buildBackdrop` from config `backdrop`: grass, unevenly spaced
-  trees, shrubs, the missing kerb of the road down Palace's west side (`edges`), and the Palace railway
-  carried on west through a cutting (`extend`: it runs off the city's west edge, under Karuizawa, whose
-  last row is world row 47, three north of the track at row 50; a line that would run into another district
-  stops `extendStop` cells short of it, so the wood closes over its end). It is scenery: `RoomManager.checkBoundary` only admits
+  trees, shrubs, and the missing kerb of Shiba Park's west road (`edges`: city column 84, rows 47-82, and
+  the `road-corner-sw` at row 83). Since #506 no line is carried into the wood: Marunouchi's railway ends
+  under Tokyo Station's west wing, inside its own map, so `extend` (a railway that reaches a district's edge
+  carried on through a cutting, stopping `extendStop` cells short of another district) has nothing to carry
+  in Tokyo and is removed in #508. It is scenery: `RoomManager.checkBoundary` only admits
   district cells. Backdrop layers are named `Backdrop ...`, never `Floor`.
-- **Depth** — Y-sorted depth is 10 per row, and 109 rows would climb past the name labels (900) and the HUD
-  (1000), so a city has a `depthScale` (0.77). Anything Y-sorted must go through **`roomManager.yDepth()`**
+- **Depth** — Y-sorted depth is 10 per row, and 86 rows would climb past the name labels (900) and the HUD
+  (1000), so a city has a `depthScale` (0.97). Anything Y-sorted must go through **`roomManager.yDepth()`**
   (tiles, signage, characters and the ambient train do).
 - **Performance** — `RoomManager.loadFloorTiles` indexes every tile as a record (`tileRecords`: cell, key,
   depth, pixel bounds) and collision as a set (`blockedCells`; `CollisionSystem` does one lookup per cell
@@ -106,7 +110,7 @@ block and no reload, and the next district is on screen before you reach it. (Fo
   colliders lost to an overlap, a `patch` gone wrong; `Backdrop ...` layers are scenery and are not linted
   as objects), `lint <District>` is unchanged, `render TokyoCity out.png` draws the city with its woods,
   and `reach` prints the walkable cells of every room as JSON. `--stitch=0` (play.js) / `?stitch=0`
-  (studio) give the six rooms joined by the 27 seam transporters, i.e. what the game's `?stitch=0` plays.
+  (studio) give the six rooms joined by the 32 seam transporters, i.e. what the game's `?stitch=0` plays.
   `tools/blog_to_npc.py` has no node at hand, so it carries a ten-line port of "who sits where, later room
   owns the overlap" (`city_districts` / `city_reachable`); `tools/test_blog_to_npc.py` pins it to
   `play.js reach` for every cell of every room.
@@ -121,48 +125,50 @@ block and no reload, and the next district is on screen before you reach it. (Fo
   gate as it was (plain brick at `(0, 41..42)`, the fence at `(0,40)` and `(0,43)`, the junction box with
   `road-corner-sw` at `(2,43)`); its two transporters now lead onto Shinjuku's avenue, `(33, 41..42)`, and
   are pinned by `generate_shinjuku.py`; nothing else of Tokyo's ported map is written, and
-  `generate_karuizawa.py` writes nothing outside Karuizawa. The city is 199x109: Karuizawa's column 0 is the
+  `generate_karuizawa.py` writes nothing outside Karuizawa. The city is 199x86 (to Shiba Park's south edge): Karuizawa's column 0 is the
   west edge, Shinjuku's column 0 is merged column 48, Tokyo's column 0 is 82. Karuizawa has no `train-track*`
   tile and must not get one above world row 50: the ambient train runs on the topmost track row of the whole
   city room. It is a place of its own on the Map (`places.Karuizawa`, `minor`; see Karuizawa in
   `landmarks-and-towns.md`).
 - **Road junctions are plain boxes** (issue #179): the port drew every three-cell road straight through
   each junction, so a joining road's mouth was closed by the other road's kerb and its centre line ran
-  on into the junction. **`python3 tools/square_junctions.py`** lays each of the fourteen 3x3 boxes in
+  on into the junction. **`python3 tools/square_junctions.py`** lays each of the fifteen 3x3 boxes in
   Tokyo, Market, Palace and Park the way #147 laid the west gate: `road-plain` throughout, the kerb along a
   CLOSED side (the far side of a T, the outside of a bend), a two-kerb `road-corner-*` where two closed
   sides meet. `JUNCTIONS` lists them per district (top-left cell + closed sides); a box may hang over
   the map edge - the Tokyo/Market road is half in each map - and the neighbour's entry lays the rest.
   Sides are as the district reads on its own (`?stitch=0`): Park's top row is a kerb there, and
-  `cities.TokyoCity.patch` opens it (`Park` cells `0,0 1,0 54,0 55,0`) where Palace's roads run
-  in. Park's west road is half in the woods, so `cities.TokyoCity.backdrop.edges` gives it its kerb
+  `cities.TokyoCity.patch` opens it (the patch cells above) where Tokyo's, Shinjuku's and Market's roads
+  run in. Park's own map has the T where Marunouchi's south street ends on its east road (`(54,23,'W')`,
+  with the street's last two cells as an `ARMS` entry, #506), and Palace's the bend at its south-east
+  corner (`(54,18,'SE')`). Park's west road is half in the woods, so `cities.TokyoCity.backdrop.edges` gives it its kerb
   beside `road-plain` as well and a `road-corner-sw` beside the bottom kerb. Idempotent; a new junction
   is one more entry (then `config_to_tiled.py` for the districts and `make_worldmap.py`).
   `ARMS` in the same tool lays a stretch of an east-west road the port paved over as road (issue #194:
   two cells of brick across the avenue either side of the Tokyo/Market crossroads).
-- **The east road is the edge of the city** (issue #240): the port ran every east-west road of Market,
+- **The east road is the edge of the city** in Market and Palace (issue #240; since #506 Park's east road is
+  the avenue beside Marunouchi, and the city's east edge south of Market is Palace's): the port ran every east-west road of Market,
   Palace and Park on across the pavement east of the east road, two cells to the edge of the map and
   nothing, so that road read as four crossroads. A road leaves a junction only if it leads somewhere:
   those four boxes are closed on the east (`Market` `(54,3,'NE')` and `Park` `(54,39,'SE')` are bends
   with a `road-corner-*`, `Market` `(54,42,'E')` and `Park` `(54,0,'NE')` carry the kerb straight
   down), and `PAVEMENT` in the same tool lays the stubs as the two-cell pavement they cut through
   (`edge-w` by the kerb, `edge-e` on the map's edge; round a bend the outer corner is a `corner-*` and
-  the inner one `center`, as at Tokyo's western bends). Palace's own map has Park's top-right box
-  too (`(54,18,'E')`: Park owns those rows when stitched), and the patch gives stitched `Park` `56,0`
-  the kerb (`road-edge-right`), not `road-plain`. It has Park's top-left box as well (`(-1,18,'')`,
-  issue #247), with no closed side: the west road comes into it from the north there, where Park's
-  own map ends in a kerb. The three one-row side lanes across that pavement
+  the inner one `center`, as at Tokyo's western bends). Since #506 Palace's south-east box is a bend,
+  `(54,18,'SE')`, with a two-row fenced pavement round it on rows 21-22, and Palace keeps its half of
+  Park's T with the south street (`(-1,18,'W')`, issue #247): its west road comes into it from the north
+  and runs on out of the bottom of the map. The three one-row side lanes across that pavement
   (`road-2-tile-vertical`, Market rows 15, 24 and 32) are not junctions: the kerb passes them.
 - **Shinjuku is a district** (issues #94, #505): Market and Palace had no free street front for a street of
   high-rises, so the towers have a district of their own. #94 put it in the wood south-west of the palace, a
   dead end off the Palace/Park road; #505 rebuilt it to the redesign's plan (`tokyo-redesign.md`) directly
   west of `Tokyo`: `Shinjuku`, 37x46, at config offset `(0,1)` (`devhouse.world` `0,64`), last in
   `cities.TokyoCity.rooms`, with `Tokyo`, `Market`, `Palace` and `Park` slid 34 cells east to make room
-  (offsets `(34,1)`, `(92,0)`, `(92,47)`, `(92,65)`; in `tools/tokyo.py`'s city cells, whose `(0,0)` is
-  Karuizawa's corner: Karuizawa `(0,8)`, Shinjuku `(48,1)`, Tokyo `(82,1)`, Market `(140,0)`). It is
+  (offsets `(34,1)`, `(92,0)`, `(92,47)`; Park then `(92,65)`, moved to `(37,42)` by #506; in
+  `tools/tokyo.py`'s city cells, whose `(0,0)` is Karuizawa's corner: Karuizawa `(0,8)`, Shinjuku `(48,1)`,
+  Tokyo `(82,1)`, Market `(140,0)`, Park `(85,42)`). It is
   generated (`tools/generate_shinjuku.py`, in `check_generators.py`; "Shinjuku" under Tokyo in
-  `landmarks-and-towns.md` has what stands there). The old site is wood again, and the Palace/Park road ends
-  there in a T whose kerb the backdrop draws.
+  `landmarks-and-towns.md` has what stands there). The old site is Shiba Park's since #506.
   - **How it joins.** Its last three columns (34-36) lie over Tokyo's first three (0-2) and it owns them:
     Tokyo's west pavement and the west road's kerb, drawn again by Shinjuku (with Tokyo's west-crossing
     signal; Tokyo's fence and gate lanterns there drop out). Tokyo's south road (rows 41-43) runs on west
@@ -174,8 +180,10 @@ block and no reload, and the next district is on screen before you reach it. (Fo
     the generator (`roomgen.pin`). With `?stitch=0` Shinjuku is a room of its own; the avenue's three
     cells at its east edge are the way to Tokyo, the gate the way to Karuizawa. Tokyo's west zebra has no
     seam: unstitched, Tokyo's fence is there.
-  - **Until #506** the kerb cells `(36,44..45)` south of the avenue are a one-cell stub between the two
-    south pavements, where Park's west road will run.
+  - **Shiba Park** (#506) sits directly south of Tokyo, its north road the avenue, its west road Tokyo's west
+    road carried south past Shinjuku's kerb cells `(36,44..45)`. Its seams with Tokyo and Palace are in
+    `tools/tokyo.py` too and pinned by `generate_shinjuku.py` ("Shiba Park and Marunouchi" in
+    `landmarks-and-towns.md`).
 - **`?stitch=0`** is the safety valve: no cities, the districts are separate rooms joined by the fade
   transporters exactly as before. `?cull=0` keeps stitching but creates every sprite (for measuring).
 - **The second city** (issue #68): `HokurikuCity` stitches Kanazawa, Shirakawa-go and Toyama (see

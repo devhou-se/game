@@ -12,8 +12,8 @@
  *
  * A track normally runs off both edges of its room and the train comes in
  * from, and leaves to, off-screen. In a stitched city (issues #40/#41) the
- * Palace track ends inside the map, in the woods south of Tokyo: at an end
- * like that the train fades in / out standing on the last of the track.
+ * Palace track ends inside the map, under Tokyo Station's west wing (#506): at
+ * an end like that the train fades in / out standing on the last of the track.
  */
 class AmbientTrains {
     constructor(scene) {

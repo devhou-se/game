@@ -92,11 +92,14 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
 
     test('a cell two districts share is walkable by the later district\'s map', () => {
         // the same case tools/test_blog_to_npc.py makes for the python port: Palace is listed
-        // after Market, so a collider on Palace's copy of their shared row closes that cell
+        // after Market, so a collider on Palace's copy of their shared row closes that cell. The cell is
+        // one Palace owns: Park, listed after both, owns their first four columns (#506)
         const base = worldWith(true).world;
         const palace = base.roomManager.memberOf.Palace.member, market = base.roomManager.memberOf.Market.member;
         const open = new Set(base.reachByRoom(base.survey(null, { npcs: false }).reach).Market);
+        const owner = (x, y) => (base.roomManager.districtsAt(x + palace.x, y + palace.y, 'TokyoCity')[0] || {}).room;
         const shared = base.reachByRoom(base.survey(null, { npcs: false }).reach).Palace.map(c => c.split(',').map(Number))
+            .filter(([x, y]) => owner(x, y) === 'Palace')
             .map(([x, y]) => [x, y, x + palace.x - market.x, y + palace.y - market.y])
             .find(([, , mx, my]) => open.has(mx + ',' + my));
         assert.ok(shared, 'Market and Palace share a walkable cell');

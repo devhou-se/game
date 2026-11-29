@@ -13,8 +13,8 @@ Then config_to_tiled, then play.js lint, for the printed rooms.
 
 Pass room names to seal only those rooms (e.g. a freshly generated town);
 with no arguments every room is sealed. A track cell whose Floor tile is a
-road (`road-*`) is a level crossing and stays open, like Palace's road over
-the tracks at 0,5 / 1,5.
+road (`road-*`) is a level crossing and stays open, like Palace's east road
+over the tracks at 54..56,3.
 """
 import sys
 import roomgen as rg

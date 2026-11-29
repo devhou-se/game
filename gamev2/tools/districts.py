@@ -66,7 +66,14 @@ UNLABELLED = ()
 # day stands inside a district of their room or on a station's platform
 # (coverage below); tools/test_blog_to_npc.py fails on an uncovered stand that
 # is not listed here, and on a line here that matches no uncovered stand.
-UNCOVERED = {}
+UNCOVERED = {
+    # devhouse 2's homes on Tokyo's row 42: Shiba Park's cells in the city since #506 (the avenue in front of
+    # the palace), so out of Tokyo's trimmed bounds; #507 moves them to Tokyo's row 40
+    ('Dylan', '2025-09-18'): '#507 moves the home off the avenue',
+    ('Bailey', '2025-09-18'): '#507 moves the home off the avenue',
+    ('Damian', '2025-09-18'): '#507 moves the home off the avenue',
+    ('Julia', '2025-09-18'): '#507 moves the home off the avenue',
+}
 
 
 def d(key, name, description, bounds, stand=None):
@@ -81,7 +88,7 @@ DISTRICTS = {
     'Tokyo': [
         d('imperial-palace', 'Imperial Palace',
           'the moat, stone walls and blue-tiled gate of the palace, its gardens, pond and cherry trees',
-          (6, 5, 54, 44), stand=(27, 35)),
+          (6, 5, 54, 40), stand=(27, 35)),
     ],
     'Market': [
         d('asakusa', 'Asakusa',
@@ -92,7 +99,7 @@ DISTRICTS = {
     'Palace': [
         d('marunouchi', 'Marunouchi',
           "Tokyo Station's red-brick front and forecourt, the shinkansen, office blocks",
-          (2, 5, 52, 20), stand=(20, 12)),
+          (4, 5, 52, 20), stand=(20, 12)),
     ],
     'Shinjuku': [
         d('shinjuku', 'Shinjuku',

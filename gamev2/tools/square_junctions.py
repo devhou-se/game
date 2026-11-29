@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""square_junctions.py — road junctions in the ported districts are plain boxes (issues #147, #179, #240, #247).
+"""square_junctions.py — road junctions in the ported districts are plain boxes (issues #147, #179, #240, #247, #506).
 
 The Godot port drew a three-cell road (kerb / centre line / kerb) straight
 through every junction, so wherever a road joined another its mouth was closed
@@ -21,7 +21,8 @@ box's top-left cell and its closed sides. A box may hang over the map edge
 woods): cells outside the room are skipped, and the neighbour's entry lays
 them. Sides are as the district reads ON ITS OWN (`?stitch=0`); where the
 stitched city opens a side that the lone map closes (Park's top row, which
-Palace's roads run into), config `cities.TokyoCity.patch` opens it.
+Tokyo's, Shinjuku's and Market's roads run into), config
+`cities.TokyoCity.patch` opens it.
 
 ARMS lists stretches of an east-west road that the port paved over (issue
 #194: two cells of brick across the avenue on either side of the Tokyo/Market
@@ -33,16 +34,20 @@ east-west road of Market, Palace and Park on across the pavement beyond the
 east road and off the edge of the city, two cells on, so the east road read as
 four crossroads on the edge of the map (issue #240). Those boxes are closed on
 the east (the kerb runs straight down the east road; the avenue at the top and
-the south road at the bottom end in a bend), and PAVEMENT lays the two-cell
-stubs as the pavement they cut through. The same junction is in Palace's own
-map (its rows 18..20 are Park's top three, and Park owns them in the stitched
-city), so Palace has that one box and stub too. It has Park's top-left box as
-well (issue #247), open on every side: in Palace's map the west road runs into
-it from the north and on out of the bottom of the map.
+Marunouchi's south-east corner end in a bend), and PAVEMENT lays the two-cell
+stubs as the pavement they cut through. The east road is the city's edge in
+Market and Palace only: since #506 Park sits south of the palace and its east
+road is the avenue beside Marunouchi, whose south street (Palace rows 18..20,
+Park's 23..25) ends on it in a T. That T is in Park's own map, with the
+street's last two cells as road to Park's east edge; Palace's own map has its
+half of it (its west road runs on into Park's box) and turns its east road
+west into the south street. Park's lone map closes its top-left and top-right
+boxes on the north and north-east, and `patch` opens them in the city, where
+Tokyo's, Shinjuku's and Market's roads run into Park's top row.
 
 Idempotent. Edits config.json only: follow with
     python3 tools/config_to_tiled.py Tokyo Market Palace Park
-    /Library/Developer/CommandLineTools/usr/bin/python3 tools/make_worldmap.py
+    python3 tools/make_worldmap.py --pil
 
 Run from gamev2/:  python3 tools/square_junctions.py [--dry-run]
 """
@@ -63,12 +68,13 @@ JUNCTIONS = {
         (54, 42, 'E'),      # the east road; the road from the Tokyo/Market crossroads ends on it (#240)
     ],
     'Palace': [
-        (-1, 18, ''),       # Park's top-left box, in Palace's own map (#247), where the west road runs on through it
-        (54, 18, 'E'),      # Park's top-right box, in Palace's own map (#240); the stitched city draws Park's
+        (-1, 18, 'W'),      # Park's T with the south street, the half in Palace's own map (#247, #506)
+        (54, 18, 'SE'),     # south-east bend: the east road turns west into the south street (#506)
     ],
     'Park': [
-        (-1, 0, 'N'),       # top-left: the west road leaves the Palace/Park road
-        (54, 0, 'NE'),      # top-right: the Palace/Park road ends on the east road (#240)
+        (-1, 0, 'N'),       # top-left: the west road leaves the avenue (patch opens it to Shinjuku's west road)
+        (54, 0, 'NE'),      # top-right: the avenue turns south (patch opens it: the Tokyo/Market crossroads)
+        (54, 23, 'W'),      # Marunouchi's south street ends on the east road (#506)
         (-1, 39, 'S'),      # bottom-left bend (its west kerb is in the woods: cities.backdrop.edges)
         (54, 39, 'SE'),     # bottom-right bend: the east road turns west into the south road (#240)
     ],
@@ -78,6 +84,7 @@ JUNCTIONS = {
 ARMS = {
     'Tokyo': [(55, 41, 2)],     # west of the Tokyo/Market crossroads
     'Market': [(2, 42, 2)],     # east of it
+    'Park': [(57, 23, 2)],      # Marunouchi's south street, its last two cells, to Park's east edge (#506)
 }
 ARM = ['road-edge-top_0_0', 'road-div-horizontal_0_0', 'road-edge-bottom_0_0']
 
@@ -93,9 +100,15 @@ PAVEMENT = {
         (57, 1, ['edge-n corner-ne', 'center edge-e'] + [RUN] * 5),         # round the north-east bend
         (57, 40, [RUN] * 7),                                                # past the east crossroads' stub
     ],
-    'Palace': [(57, 16, [RUN] * 6)],                                        # to the bottom of the map
+    'Palace': [
+        (57, 16, [RUN] * 5),                                                # down to the south-east bend
+        (2, 21, [' '.join(['corner-nw'] + ['edge-n'] * 54 + ['center', 'edge-e']),     # the two-row south
+                 ' '.join(['edge-w', 'center'] + ['edge-s'] * 54 + ['corner-se'])]),   # pavement (#506)
+    ],
     'Park': [
         (57, 0, [RUN] * 5),                                                 # from the top of the map
+        (57, 21, ['edge-w center', 'corner-sw edge-s']),                    # the pavement turns into the
+        (57, 26, ['corner-nw edge-n', 'edge-w center']),                    # south street (#506)
         (57, 37, [RUN] * 5 + ['center edge-e', 'edge-s corner-se']),        # round the south-east bend
     ],
 }
