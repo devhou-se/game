@@ -39,6 +39,38 @@ module.exports = ({ test, assert, fs, path, GV2, ctx, game, realConfig, castOn }
         }
     });
 
+    test('NPCManager.wanderBox and doorway: the two rules the game and play.js check share (#465)', () => {
+        const NPCManager = game('NPCManager');
+        const wanderBox = (...args) => ({ ...NPCManager.wanderBox(...args) });   // an object of this realm, for deepStrictEqual
+        const plain = { minGridX: 8, maxGridX: 12, minGridY: 3, maxGridY: 7 };
+        assert.deepStrictEqual(wanderBox(10, 5, 2), plain);
+        assert.deepStrictEqual(wanderBox(10, 5, 2, { x: 0, y: 0, w: 100, h: 100 }), plain, 'a district round it all cuts nothing');
+        assert.deepStrictEqual(wanderBox(10, 5, 2, { x: 9, y: 0, w: 100, h: 100 }), { ...plain, minGridX: 9 }, 'west edge');
+        assert.deepStrictEqual(wanderBox(10, 5, 2, { x: 0, y: 0, w: 12, h: 100 }), { ...plain, maxGridX: 11 }, 'east edge');
+        assert.deepStrictEqual(wanderBox(10, 5, 2, { x: 0, y: 4, w: 100, h: 100 }), { ...plain, minGridY: 4 }, 'north edge');
+        assert.deepStrictEqual(wanderBox(10, 5, 2, { x: 0, y: 0, w: 100, h: 6 }), { ...plain, maxGridY: 5 }, 'south edge');
+        const doors = [{ gridX: 5, gridY: 5 }];
+        assert.deepStrictEqual([[5, 5], [5, 6], [4, 5], [6, 6], [5, 7]].map(c => NPCManager.doorway(doors, ...c)), [true, true, true, false, false]);
+        assert.strictEqual(NPCManager.doorway(undefined, 5, 5), false, 'a room without transporters has no doorway');
+    });
+
+    test('spawnNPC gives the Character its wander box, cut down to a district when `within` is given (#465)', () => {
+        const made = [];
+        ctx.Character = class { constructor(scene, x, y, key, config) { made.push(config); } };
+        const mgr = game(`new NPCManager({ config: { game: { npcWanderRadius: 2 } }, GRID_SIZE: 64, WORLD_WIDTH: 1024, MOVE_DURATION: 200,
+            add: { text: () => ({ setOrigin() {}, setDepth() {}, setResolution() {} }) } })`);
+        try {
+            mgr.spawnNPC(10, 5, 'bailey_front', 'Bailey');
+            mgr.spawnNPC(10, 5, 'bailey_front', 'Bailey', { within: { x: 9, y: 4, w: 3, h: 100 } });
+            const box = (c) => [c.minGridX, c.maxGridX, c.minGridY, c.maxGridY];
+            assert.deepStrictEqual(box(made[0]), [8, 12, 3, 7]);
+            assert.deepStrictEqual(box(made[1]), [9, 11, 4, 7]);
+            assert.strictEqual(made[1].name, 'Bailey');
+        } finally {
+            delete ctx.Character;
+        }
+    });
+
     test('base NPCs are trip-scoped: devhouse 3 stands in Sapporo then Asahikawa, and nowhere in 2025 (#131)', () => {
         const config = realConfig();
         const seven = ['Bailey', 'Damian', 'Dylan', 'Julia', 'Khoi', 'Sam', 'Xander'];

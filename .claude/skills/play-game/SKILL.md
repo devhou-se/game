@@ -119,6 +119,7 @@ the izakaya table to learn what would open.
 | Which days have blog content? | `dates` |
 | What exactly is on this cell? | `inspect <x> <y>` |
 | Is the world still playable? | `check` |
+| Who can wander into the way? | `wanderers [room]...` |
 | Is this room's map well formed? | `lint [room]...` |
 | What does this room look like? | `render <room> <out.png> [--scale 0.5] [--colliders]` |
 | Which cells of a room can be walked to? | `reach [room]...` (JSON, the room's own cells) |
@@ -144,10 +145,13 @@ node tools/play.js check
 
 It reports transporters that target a missing room, arrivals that land on a
 blocked cell, transporters nobody can walk to, rooms nothing leads to,
-NPCs standing on a collider or boxed in, and every room's `lint` errors (as
-`Room: lint <kind>: ...`, e.g. a store cut off from its door). NPCs are checked for the current
-date only, so set `date` first when the change is about a particular day. Any
+NPCs standing on a collider or boxed in, wanderers who can get in the way (a
+doorway, a lane or nook they can shut, a shop's only front cell; the ones
+recorded in `tools/wanderers_known.json` pass), and every room's `lint` errors (as
+`Room: lint <kind>: ...`, e.g. a store cut off from its door). NPCs are checked on
+every content and trip day (and the current date), whoever you play as. Any
 problem makes the exit code non-zero (the list is printed after `error: `).
+`check --no-wanderers` leaves the wanderers out; `wanderers` lists them all.
 
 `lint` is the map QA gate (it replaced `qa_port.py`): floor holes, solid objects
 with no collider, colliders under nothing, overlapping tree canopies, and tall
@@ -185,14 +189,15 @@ A class file loads in Node as long as it only touches `Phaser` inside methods.
 - **No mini-games or shop.** Fishing, the drinking game, a shift at the job,
   buying items and the wallet are reported as "would open", not simulated.
 - **NPCs do not wander.** They stand on their placed cell; in the game they
-  drift up to two cells from it.
+  drift up to two cells from it (`wanderers` says where they could get in the way).
 - **No diagonal steps**, and no overlays, menus, title screen or intro.
 
 ## How it stays honest
 
 It loads `src/utils/ConfigCodec.js`, `src/utils/NpcStates.js`,
 `src/utils/Interactions.js`, `src/systems/TiledAdapter.js`,
-`src/systems/RoomManager.js`, `src/systems/CollisionSystem.js`, `src/Shop.js` and
+`src/systems/RoomManager.js`, `src/systems/CollisionSystem.js`,
+`src/systems/NPCManager.js` (its static `wanderBox` and `doorway`), `src/Shop.js` and
 `src/TrainTravel.js` unmodified, so maps, boundaries, collision, dated NPC states, interaction
 triggers and shop catalogues follow the game's real code. Keep those files
 free of Phaser calls at load time and in the parts the tool uses

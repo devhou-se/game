@@ -67,7 +67,9 @@ python3 tools/test_blog_to_npc.py                                   # unit check
   the shop doorway beside it (9,14); before the rule a ramen post sealed off the west half of the alley,
   Sam's base spot included. The alley is two cells wide since its rebuild (#219: no prop's foot on row 14
   within two columns of a bank shrub), and every cell of its south row is accepted (`asahikawa.test.js`,
-  `test_not_in_the_way`, which keeps the one-cell case on a made-up room). `walk_region` is the whole stitched city for a district, so a walk that leaves
+  `test_not_in_the_way`, which keeps the one-cell case on a made-up room). The rule is on the standing cell
+  only; `play.js check` also looks at the cells an author can wander to from it (Wanderers in
+  `tools-play-test-studio.md`), so a placement can pass here and still be reported there. `walk_region` is the whole stitched city for a district, so a walk that leaves
   the district and comes back counts.
 - **Districts** (issue #219, config `districts`, written by `tools/districts.py`; the list and the fields are
   in `landmarks-and-towns.md`, "Districts"). A post often names an area and no landmark ("we stayed in
@@ -114,7 +116,7 @@ python3 tools/test_blog_to_npc.py                                   # unit check
   stand-ins for the photo download and the ElevenLabs call, `anthropic` un-importable, every socket connect
   refused and counted. The result is checked against the written config AND through the game's own code
   (`node tools/play.js --config=<scratch>/config.json`: every NPC resolved on every day from 19 Jan to 1 Mar
-  2027, plus `check`). Run it after touching `blog_to_npc.py`, a Hokkaido map, the trips or the cast.
+  2027, plus `check --no-wanderers`: the pipeline does not yet hold the wander cells to the rule). Run it after touching `blog_to_npc.py`, a Hokkaido map, the trips or the cast.
   What it needs from the tools:
   - `--mock` is steerable: a payload's `"mock": {"spot", "dialogue", "drunk"}` overrides the canned
     response (ignored without `--mock`), so a rehearsed post goes to the landmark it is "about".

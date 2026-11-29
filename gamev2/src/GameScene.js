@@ -570,16 +570,11 @@ class GameScene extends Phaser.Scene {
                         photo: resolved.photo,
                         voice: resolved.voice,
                         posts: resolved.posts,
-                    });
-                    npc.homeRoom = roomKey;
-                    if (member) {
                         // wandering stops at the district's edge, as it did
                         // when the district was a room of its own
-                        npc.minGridX = Math.max(npc.minGridX, member.x);
-                        npc.minGridY = Math.max(npc.minGridY, member.y);
-                        npc.maxGridX = Math.min(npc.maxGridX, member.x + member.w - 1);
-                        npc.maxGridY = Math.min(npc.maxGridY, member.y + member.h - 1);
-                    }
+                        within: member,
+                    });
+                    npc.homeRoom = roomKey;
                     const here = home.room === this.roomManager.currentRoom;
                     npc.sprite.setVisible(here);
                     if (npc.nameLabel) npc.nameLabel.setVisible(here);

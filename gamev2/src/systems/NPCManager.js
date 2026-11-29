@@ -11,12 +11,36 @@ class NPCManager {
     }
 
     /**
+     * The box a wanderer keeps to: `radius` cells either way of where it was
+     * put, cut down to `within` ({ x, y, w, h }, a stitched district's
+     * rectangle) when given. tools/play.js check holds wanderers to it too.
+     */
+    static wanderBox(gridX, gridY, radius, within) {
+        const box = { minGridX: gridX - radius, maxGridX: gridX + radius, minGridY: gridY - radius, maxGridY: gridY + radius };
+        if (within) {
+            box.minGridX = Math.max(box.minGridX, within.x);
+            box.minGridY = Math.max(box.minGridY, within.y);
+            box.maxGridX = Math.min(box.maxGridX, within.x + within.w - 1);
+            box.maxGridY = Math.min(box.maxGridY, within.y + within.h - 1);
+        }
+        return box;
+    }
+
+    /** True when a cell is a transporter of the list, or the cell beside one (see atDoorway). */
+    static doorway(transporters, gridX, gridY) {
+        return (transporters || []).some(t =>
+            Math.abs(t.gridX - gridX) + Math.abs(t.gridY - gridY) <= 1);
+    }
+
+    /**
      * Spawn an NPC at the specified grid position
      * @param {number} gridX - Grid X position
      * @param {number} gridY - Grid Y position
      * @param {string} spriteKey - Sprite key for the NPC
      * @param {string} name - NPC name
-     * @param {Object} options - Additional options (dialogue, etc.)
+     * @param {Object} options - Additional options (dialogue, etc.); `within`
+     *   ({ x, y, w, h }) keeps the wander box inside a stitched district, so
+     *   wandering stops at its edge, as it did when it was a room of its own
      * @returns {Character} The spawned NPC character
      */
     spawnNPC(gridX, gridY, spriteKey, name, options = {}) {
@@ -27,10 +51,7 @@ class NPCManager {
             moveDuration: this.scene.MOVE_DURATION,
             isPlayer: false,
             name: name,
-            minGridX: gridX - wanderRadius,
-            maxGridX: gridX + wanderRadius,
-            minGridY: gridY - wanderRadius,
-            maxGridY: gridY + wanderRadius
+            ...NPCManager.wanderBox(gridX, gridY, wanderRadius, options.within)
         });
         npc.stationary = !!options.stationary;
         npc.photo = options.photo || null;   // blog-post photo id (assets/photos/<id>.png)
@@ -102,8 +123,7 @@ class NPCManager {
      */
     atDoorway(gridX, gridY) {
         const room = this.scene.roomManager.rooms[this.scene.roomManager.currentRoom];
-        return (room.transporters || []).some(t =>
-            Math.abs(t.gridX - gridX) + Math.abs(t.gridY - gridY) <= 1);
+        return NPCManager.doorway(room.transporters, gridX, gridY);
     }
 
     /**

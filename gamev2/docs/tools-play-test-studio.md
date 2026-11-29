@@ -26,6 +26,21 @@ here: `step()` reports `transported: { from, to, lift: 'up' | 'down' }` and `mov
 Nor is the turn on Osaka's wheel: walking into the gondola at its foot is a bump that answers
 `rides the wheel: one turn, the view over Dotonbori, and back on this cell` (the `ride` group, `*` on the map).
 
+**Wanderers** (#465). An NPC without `stationary` drifts round where it was put, so `check` asks of every stand
+a wandering NPC has on any surveyed day where it could get to: its *wander cells*, its home cell and every cell
+reached from it by steps inside its box (`NPCManager.wanderBox`: `npcWanderRadius` either way, cut to its
+district) onto ground the player can walk to that is not a doorway (`NPCManager.doorway`, the game's own two
+rules). It is in the way, and `check` prints `<name> can get in the way (<date>): <why>`, when its home is a
+doorway (`stands in the doorway at X,Y`), when a wander cell cuts the walkable ground round it in two (the blog
+pipeline's `walls_in`, `WorldModel.inTheWay`: a one-cell lane, the mouth of a nook or dead end, the cell before
+a door's front cell; `shuts the way through X,Y ...`), or when it can take the only cell a shop fixture is used
+from (`takes X,Y, the only cell the <kind> at X,Y is used from`). One that cannot be walked up to at all is the
+survey's `cannot be walked up to`. The wanderers who already could when the check came in are in
+`tools/wanderers_known.json` with their reason, and `check` passes one only while its reason is exactly that:
+take the line out when the NPC moves or the map opens up, and put a new NPC in open ground rather than adding
+it. `play.js wanderers [room]...` lists them all, `(known)` on the recorded ones; `check --no-wanderers` leaves
+them out (the blog rehearsal does, until the pipeline looks at wander cells too).
+
 `node tools/test_game.js` runs the game's own decision code in Node, with no browser: which train a
 station parks, the departures board's order and scrolling, room display names, the dialogue hint wording,
 touch buttons cancelling their touch, which post a dialogue line is captioned with, the default game date,

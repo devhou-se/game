@@ -125,6 +125,12 @@ class WorldModel {
 
     cells(key) { return this.env.sizeOf(key); }
 
+    /** A resolved NPC's cell in its config room: its own, or one set from the room's centre. */
+    npcCell(r) {
+        return [r.gridX !== null ? r.gridX : this.cx + r.gridOffsetX,
+                r.gridY !== null ? r.gridY : this.cy + r.gridOffsetY];
+    }
+
     npcsIn(roomKey) {
         const city = this.roomManager.cities[roomKey];
         if (city) {
@@ -138,9 +144,8 @@ class WorldModel {
             const r = resolveNpc(raw, this.date, this.trips);
             if (!r || baseOf(r.sprite) === this.as) continue;
             if (r.drinkingGameOpponent && baseOf(r.sprite) !== opponent) continue;
-            list.push(this.character(r.name,
-                r.gridX !== null ? r.gridX : this.cx + r.gridOffsetX,
-                r.gridY !== null ? r.gridY : this.cy + r.gridOffsetY,
+            const [x, y] = this.npcCell(r);
+            list.push(this.character(r.name, x, y,
                 { canInteract: true, dialogue: r.dialogue || [], photo: r.photo || null, posts: r.posts || null }));
         }
         return list;
@@ -901,6 +906,154 @@ class WorldModel {
         this.date = saved.date;
         this.enter(saved.room, saved.x, saved.y);
         return { problems, reach };
+    }
+
+    /**
+     * The cells a wanderer can stand on, by the game's own rule (NPCManager.handleWander):
+     * `home` ([x, y]) and every cell reached from it by steps to a 4-neighbour that is inside
+     * `box` (NPCManager.wanderBox), in `free` (a Set of "x,y") and not a `doorway(x, y)`.
+     */
+    static wanderCells(home, box, free, doorway) {
+        const cells = new Set([home[0] + ',' + home[1]]);
+        const todo = [home];
+        while (todo.length) {
+            const [x, y] = todo.pop();
+            for (const [dx, dy] of Object.values(DIRS)) {
+                const nx = x + dx, ny = y + dy, id = nx + ',' + ny;
+                if (cells.has(id) || nx < box.minGridX || nx > box.maxGridX || ny < box.minGridY || ny > box.maxGridY) continue;
+                if (!free.has(id) || doorway(nx, ny)) continue;
+                cells.add(id);
+                todo.push([nx, ny]);
+            }
+        }
+        return cells;
+    }
+
+    /**
+     * Would somebody standing on x,y be in the way? `free` (a Set of "x,y") holds the cell.
+     * True when none of its 4-neighbours is free, or when they stop being one walk without
+     * it: a one-cell lane, the mouth of a dead end, the cell in front of a door. This is the
+     * blog pipeline's walls_in (tools/blog_to_npc.py), so the two judge a cell alike.
+     */
+    static inTheWay(x, y, free) {
+        const around = Object.values(DIRS).map(([dx, dy]) => (x + dx) + ',' + (y + dy)).filter(c => free.has(c));
+        if (!around.length) return true;
+        const want = new Set(around.slice(1));
+        const seen = new Set([x + ',' + y, around[0]]);
+        const todo = [around[0]];
+        while (todo.length && want.size) {
+            const [cx, cy] = todo.pop().split(',').map(Number);
+            for (const [dx, dy] of Object.values(DIRS)) {
+                const c = (cx + dx) + ',' + (cy + dy);
+                if (!free.has(c) || seen.has(c)) continue;
+                seen.add(c);
+                want.delete(c);
+                todo.push(c);
+            }
+        }
+        return want.size > 0;
+    }
+
+    /**
+     * The shop fixtures of a room and the cells each is used from. A fixture is a 4-connected
+     * run of the solid (not in `free`) footprint cells of `shop`-group interactions of one kind:
+     * a machine's two tiles, a row of machines, a counter of several tiles. Each is
+     * { kind, x, y, cells }: x, y its first cell in row order, cells the Set of `free` cells beside it.
+     */
+    static shopFronts(interactions, free) {
+        const byKind = {};
+        for (const i of interactions) {
+            if (i.group !== 'shop') continue;
+            const solid = byKind[i.kind] = byKind[i.kind] || new Set();
+            for (let y = i.y; y < i.y + i.h; y++) {
+                for (let x = i.x; x < i.x + i.w; x++) if (!free.has(x + ',' + y)) solid.add(x + ',' + y);
+            }
+        }
+        const fixtures = [];
+        for (const kind of Object.keys(byKind).sort()) {
+            const solid = byKind[kind], done = new Set();
+            for (const start of solid) {
+                if (done.has(start)) continue;
+                done.add(start);
+                const group = [start], cells = new Set();
+                for (let n = 0; n < group.length; n++) {
+                    const [x, y] = group[n].split(',').map(Number);
+                    for (const [dx, dy] of Object.values(DIRS)) {
+                        const c = (x + dx) + ',' + (y + dy);
+                        if (free.has(c)) cells.add(c);
+                        else if (solid.has(c) && !done.has(c)) { done.add(c); group.push(c); }
+                    }
+                }
+                const [x, y] = group.map(c => c.split(',').map(Number)).sort((a, b) => a[1] - b[1] || a[0] - b[0])[0];
+                fixtures.push({ kind, x, y, cells });
+            }
+        }
+        return fixtures;
+    }
+
+    /**
+     * Every wanderer (an NPC without `stationary`, on any of `dates`) that can get in the way
+     * of a player: its home is a doorway, one of the cells it can wander to (wanderCells) cuts
+     * the walkable ground round it in two (inTheWay), or it can take the only cell a shop
+     * fixture is used from. One who cannot be walked up to at all is the survey's to report.
+     * [{ room, x, y (runtime), where, key: "<room> <x>,<y> <name>" (config), name, date, why, text }]
+     */
+    wanderers(dates) {
+        dates = dates || [this.date];
+        const reach = this.survey(dates, { npcs: false }).reach;
+        const rm = this.roomManager, rooms = rm.rooms;
+        const stands = new Map();
+        for (const date of dates) {
+            for (const room of Object.keys(this.config.rooms)) {
+                for (const raw of this.config.rooms[room].npcs || []) {
+                    const r = resolveNpc(raw, date, this.trips);
+                    if (!r || r.stationary) continue;
+                    const [x, y] = this.npcCell(r);
+                    const key = `${room} ${x},${y} ${r.name}`;
+                    if (!stands.has(key)) stands.set(key, { room, x, y, name: r.name, date, key });
+                }
+            }
+        }
+        const fronts = {};
+        const findings = [];
+        for (const s of stands.values()) {
+            const at = rm.resolve(s.room, s.x, s.y);
+            const free = reach[at.room];
+            if (!free) continue;
+            const near = (x, y) => Object.values(DIRS).some(([dx, dy]) => free.has((x + dx) + ',' + (y + dy)));
+            if (!near(at.x, at.y)) continue;
+            const member = at.room !== s.room ? rm.memberOf[s.room].member : null;
+            const box = NPCManager.wanderBox(at.x, at.y, this.config.game.npcWanderRadius, member);
+            const transporters = rooms[at.room].transporters || [];
+            const doorway = (x, y) => NPCManager.doorway(transporters, x, y);
+            // cells said in the home room's own coordinates
+            const own = (x, y) => `${x - at.x + s.x},${y - at.y + s.y}`;
+            const list = (cells) => cells.map(c => c.split(',').map(Number))
+                .sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([x, y]) => own(x, y)).join(' ');
+            const why = [];
+            if (doorway(at.x, at.y)) {
+                const t = transporters.find(t => Math.abs(t.gridX - at.x) + Math.abs(t.gridY - at.y) <= 1);
+                why.push(`stands in the doorway at ${own(t.gridX, t.gridY)}`);
+            }
+            const cells = [...WorldModel.wanderCells([at.x, at.y], box, free, doorway)];
+            const shuts = cells.filter(c => free.has(c) && WorldModel.inTheWay(...c.split(',').map(Number), free));
+            if (shuts.length) why.push(`shuts the way through ${list(shuts)}`);
+            if (!fronts[at.room]) {
+                const all = Interactions.all(rooms[at.room], this.config.rooms[at.room] || {},
+                    { sizeOf: (key) => this.cells(key), venues: Shop.VENUES, group: 'shop' });
+                fronts[at.room] = WorldModel.shopFronts(all, free);
+            }
+            for (const f of fronts[at.room]) {
+                if (f.cells.size !== 1) continue;
+                const [only] = f.cells;
+                if (cells.includes(only)) why.push(`takes ${list([only])}, the only cell the ${f.kind} at ${own(f.x, f.y)} is used from`);
+            }
+            if (!why.length) continue;
+            const text = `${s.name} can get in the way (${s.date}): ${why.join('; ')}`;
+            findings.push({ room: at.room, x: at.x, y: at.y, where: `${s.room} ${s.x},${s.y}`, key: s.key,
+                name: s.name, date: s.date, why: why.join('; '), text });
+        }
+        return findings.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
     }
 
     /**

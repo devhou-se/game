@@ -15,7 +15,7 @@ const sessionFile = () => path.join(os.tmpdir(), 'gamev2-play-' +
 
 const ctx = vm.createContext({ console, URLSearchParams, location: { search: '' } });
 for (const f of ['utils/ConfigCodec.js', 'utils/Trips.js', 'utils/NpcStates.js', 'utils/Interactions.js', 'utils/Seats.js', 'systems/TiledAdapter.js',
-    'systems/RoomManager.js', 'systems/CollisionSystem.js', 'systems/CityStitcher.js', 'Shop.js', 'TrainTravel.js', 'AmbientTrams.js',
+    'systems/RoomManager.js', 'systems/CollisionSystem.js', 'systems/CityStitcher.js', 'systems/NPCManager.js', 'Shop.js', 'TrainTravel.js', 'AmbientTrams.js',
     '../tools/world-model.js']) {
     vm.runInContext(fs.readFileSync(path.join(GV2, 'src', f), 'utf8'), ctx, { filename: f });
 }
@@ -42,6 +42,19 @@ const env = {
         return (sizes[key] = [w, h]);
     },
 };
+
+// a problem or wanderer finding as check prints it: the district's own cell, then the city's
+const line = (q) => (q.where ? q.where + (q.where.startsWith(q.room + ' ') ? '' : ` (${q.room} ${q.x},${q.y})`) : q.room) + `: ${q.text}`;
+
+// The wanderers who could already get in the way when the check came in (#465), by key: their reason
+const knownWanderers = () => JSON.parse(fs.readFileSync(path.join(__dirname, 'wanderers_known.json'), 'utf8')).known;
+
+// check's days: every content and trip day, and the one being played
+function checkDates(w) {
+    const dates = WorldModel.surveyDates(w.config);
+    if (!dates.includes(w.date)) dates.push(w.date);
+    return dates.sort();
+}
 
 const sprites = {};
 function sprite(key) {
@@ -172,7 +185,8 @@ const COMMANDS = {
             'trips                      the trips, and where a player starts on the current date',
             'start                      go where the game starts a player on the current date (beside the cast)',
             'as <name>                  play as a cast member (their NPC leaves the world)',
-            'check                      transporter targets and unreachable rooms, NPC placement and player starts on every content and trip day, and every room\'s lint errors (stitched, then ?stitch=0); exits 1 when it finds a problem',
+            'check [--no-wanderers]     transporter targets and unreachable rooms, NPC placement and player starts on every content and trip day, wanderers who can get in the way (not on tools/wanderers_known.json), and every room\'s lint errors (stitched, then ?stitch=0); exits 1 when it finds a problem',
+            'wanderers [room]...        every NPC who wanders and can get in the way (a doorway, a lane it shuts, a shop\'s only front cell), "(known)" when recorded; exits 1 on one that is not',
             'lint [room]...             map QA: floor holes, missing or stray colliders, tree and overhang layering (a district, or a whole city)',
             'render <room> <out.png>    draw a room - or a stitched city, woods and all - to a PNG [--scale 0.5] [--colliders]',
             'reach [room]...            JSON: the cells of each room that can be walked to, in its own coordinates',
@@ -401,13 +415,15 @@ const COMMANDS = {
         fs.writeFileSync(file, png.encode(img));
         return `${k}: ${img.width}x${img.height}px -> ${file}`;
     },
-    check(w) {
-        const dates = WorldModel.surveyDates(w.config);
-        if (!dates.includes(w.date)) dates.push(w.date);
-        dates.sort();
-        const line = (q) => (q.where ? q.where + (q.where.startsWith(q.room + ' ') ? '' : ` (${q.room} ${q.x},${q.y})`) : q.room) + `: ${q.text}`;
+    check(w, args = []) {
+        const dates = checkDates(w);
         // ...and the map lint's errors for every room: a store cut off from its door passes the survey
         const lines = w.survey(dates).problems.concat(w.lintProblems()).map(line);
+        // ...and every wanderer who can get in the way, unless it is on the known list with that reason
+        if (!args.includes('--no-wanderers')) {
+            const known = knownWanderers();
+            for (const q of w.wanderers(dates)) if (known[q.key] !== q.why) lines.push(line(q));
+        }
         // the world as the game plays it, then - when that is stitched - the separate rooms
         // ?stitch=0 falls back to (their seam teleports exist nowhere else)
         if (w.stitched && Object.keys(w.roomManager.cities).length) {
@@ -417,6 +433,18 @@ const COMMANDS = {
         if (!lines.length) return 'no problems found';
         // like lint: a problem is a failure, so the exit code gates a script or CI step
         throw new Error(lines.join('\n') + `\n${lines.length} problems`);
+    },
+    wanderers(w, rooms) {
+        const keys = rooms.map(r => roomKey(w, r));
+        const known = knownWanderers();
+        const found = w.wanderers(checkDates(w)).filter(q => !keys.length ||
+            keys.some(k => q.key.startsWith(k + ' ') || q.room === k));
+        if (!found.length) return 'nobody who wanders can get in the way';
+        const ok = found.filter(q => known[q.key] === q.why).length;
+        const lines = found.map(q => line(q) + (known[q.key] === q.why ? ' (known)' : ''));
+        lines.push(`${found.length} in the way, ${ok} known (tools/wanderers_known.json)`);
+        if (ok < found.length) throw new Error(lines.join('\n'));
+        return lines.join('\n');
     },
     reach(w, rooms) {
         const all = w.reachByRoom(w.survey(null, { npcs: false }).reach);

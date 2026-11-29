@@ -130,7 +130,7 @@ const sizeOf = (key) => {
 const worldWith = (stitch, edit) => {
     const w = vm.createContext({ console, URLSearchParams, location: { search: '' } });
     for (const f of ['utils/ConfigCodec.js', 'utils/Trips.js', 'utils/NpcStates.js', 'utils/Interactions.js', 'utils/Seats.js', 'systems/TiledAdapter.js',
-        'systems/RoomManager.js', 'systems/CollisionSystem.js', 'systems/CityStitcher.js', 'systems/Occlusion.js', 'Shop.js', 'TrainTravel.js',
+        'systems/RoomManager.js', 'systems/CollisionSystem.js', 'systems/CityStitcher.js', 'systems/Occlusion.js', 'systems/NPCManager.js', 'Shop.js', 'TrainTravel.js',
         '../tools/world-model.js']) {
         vm.runInContext(fs.readFileSync(path.join(GV2, 'src', f), 'utf8'), w, { filename: f });
     }

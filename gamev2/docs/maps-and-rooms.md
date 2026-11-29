@@ -18,6 +18,9 @@ Rooms are defined in `config.json` and loaded into `GameScene.rooms`. Each room 
   (`Tokyo`: "the Imperial Palace" - "Today Sam is here in the Imperial Palace."; `Trips.placeName`).
 - `boundary`: Array of [x, y] points defining a polygon boundary (optional, defaults to rectangular world bounds)
 - `npcs`: Array of NPC definitions with position (absolute or offset from center), sprite, name, and dialogue.
+  `stationary: true` keeps an NPC on its cell; anyone else wanders round it and is held to `play.js check`'s
+  wanderer rule (no doorway, no lane or nook it could shut, no shop's only front cell), so place a new one in
+  open ground.
   An NPC may also carry dated state updates under `states` (`{"YYYY-MM-DD": {fields}}`): at load, every
   state dated on-or-before the game date is applied over the base definition in chronological order —
   so viewing July 27 shows the July 26 update if the next one is July 28. The game date is

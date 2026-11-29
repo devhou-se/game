@@ -1,0 +1,11 @@
+{
+  "about": "Wanderers who could already get in the way when the check was added (#465). `node tools/play.js wanderers` prints each with its reason; `check` passes one only while its reason is exactly the one here. Take a line out when its NPC is moved or the map opened up. A new NPC is moved to open ground, not added.",
+  "known": {
+    "LakeBiwa 34,12 Dylan": "shuts the way through 35,12 36,12",
+    "Market 26,17 Bailey": "shuts the way through 24,18 26,16",
+    "Osaka 21,18 Damian": "shuts the way through 19,18",
+    "Sendai 49,14 Damian": "shuts the way through 48,13",
+    "Tokyo 32,21 Bailey": "shuts the way through 33,22 34,22",
+    "Toyama 35,8 Julia": "shuts the way through 35,9 36,9 37,9"
+  }
+}
