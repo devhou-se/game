@@ -191,6 +191,42 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         assert.deepStrictEqual(out.committed, []);
     });
 
+    test('shopfronts: the doorless buildings of the survey are declared, and their reasons hold (#479)', () => {
+        const out = python([
+            'import blog_to_npc as bn',
+            'cfg = json.load(open("config.json"))',
+            'pal = cfg["tilePalette"]',
+            'doors = sf.door_sprites()',
+            'def placed(room, family):',
+            '    return sorted([int(v) for v in xy.split(",")] for layer in cfg["rooms"][room]["layers"]',
+            '                  for xy, i in layer.get("tiles", {}).items() if pal[i] == family + "_0_0")',
+            'families = ["tanukikoji-south-row-a", "tanukikoji-south-row-b"]',
+            'out["shut"] = {f: sf.FRONTS.get(f, {}).get("shut", "") for f in families}',
+            'out["doors"] = [f for f in families if f + "_0_0" in doors]',
+            'rows = sorted(c for f in families for c in placed("Sapporo", f))',
+            'out["rows"] = rows',
+            'reach = bn.reachable_cells(cfg, "Sapporo")',
+            'out["faceReached"] = [[x + d, 43] for x, y in rows for d in range(3) if (x + d, 43) in reach]',
+            'out["roofReached"] = [(x + 1, 40) in reach for x, y in rows]',
+            'out["booth"] = sf.FRONTS.get("zoo-ticket-booth", {}).get("shut", "")',
+            'out["boothDoor"] = "zoo-ticket-booth_0_0" in doors',
+            'out["boothAt"] = placed("Asahikawa", "zoo-ticket-booth")',
+            'out["boothIn"] = [t["targetRoom"] for t in cfg["rooms"]["Asahikawa"].get("transporters", [])',
+            '                  if 34 <= t["gridX"] <= 35 and 23 <= t["gridY"] <= 25]',
+        ].join('\n'));
+        for (const [family, reason] of Object.entries(out.shut)) {
+            assert.ok(reason.startsWith('no door drawn:'), `${family}: ${reason}`);
+        }
+        assert.deepStrictEqual(out.doors, [], 'a door point or SHOP_DOORS row was added: open it instead');
+        assert.deepStrictEqual(out.rows, [[17, 40], [20, 40], [23, 40], [26, 40], [34, 40], [37, 40], [40, 40]]);
+        assert.deepStrictEqual(out.faceReached, [], "the south row's face can be walked to: it is no longer a back wall");
+        assert.ok(out.roofReached.every(Boolean), 'the roof row is walked under from the arcade');
+        assert.ok(out.booth.startsWith('no door drawn:'), out.booth);
+        assert.ok(!out.boothDoor, 'the ticket booth carries a door now: open it instead');
+        assert.deepStrictEqual(out.boothAt, [[34, 23]]);
+        assert.deepStrictEqual(out.boothIn, [], 'a transporter stands in the ticket booth');
+    });
+
     test('landmarks: the survey table and FRONTS list the same sealed landmarks, and the rule says they open (#498)', () => {
         const doc = fs.readFileSync(path.join(GV2, 'docs', 'landmarks-and-towns.md'), 'utf8').split('\n');
         const start = doc.findIndex(l => l.startsWith('### Sealed landmarks'));

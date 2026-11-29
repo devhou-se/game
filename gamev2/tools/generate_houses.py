@@ -69,7 +69,7 @@ A THIRD KIND, THE SHOP (issue #219, `--shops`): a shopfront in
 roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukino's
 karaoke bar, five in Asahikawa, Kyu-Karuizawa Ginza's three, Osaka's crab
 house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house, shogi parlour, gyoza izakaya, retro arcade,
-Kanazawa's four Higashi Chaya teahouses and its whisky bar) gets a
+Kanazawa's four Higashi Chaya teahouses and its whisky bar, Asakusa's two Nakamise stall halls) gets a
 door into a `Shop<Town><n>` room, by the same rules. THE SHOP FLOOR is
 one of a few layouts. SHOP, for most: a white back wall with posters, shelves
 against it, seven by five cells of floor, a counter with a till, a plant in
@@ -87,7 +87,10 @@ Tanukikoji's drugstore, on pale tile, a dispensary cabinet under its sign,
 drinks and first-aid shelves, a pharmacy counter and sale baskets; CRAB,
 Tanukikoji's crab shop (issue #370), on pale steel tile under a tiled wall and a
 かに noren, with crab tanks, an ice display, a seafood counter that is the till,
-and crates (the tanks and the ice say a line); OKONOMIYAKI, Osaka's okonomiyaki house
+and crates (the tanks and the ice say a line); NAKAMISE, Asakusa's two Nakamise stall halls (issue #479), the
+same floor plan on stone flags under a vermilion-and-plaster wall and a 仲見世 sign, a stall of fans and masks
+and one of lucky cats, a counter with a cake mould that is the till, and jars of rice crackers (the stalls and
+the jars say a line); OKONOMIYAKI, Osaka's okonomiyaki house
 (issue #472), on boards, the cook's side shut behind a counter the width of the room with an iron teppan
 in it and three stools at the teppan, the customer's side open; GALLERY, Shinsekai's shooting
 gallery (issue #474), on boards under a mint-boarded wall hung with paper
@@ -425,11 +428,23 @@ WHISKY = dict(wall='wwwwwww',          # two rows of panelled wall
                    'H': ('whisky-in-stool_0_0', 1), 'Q': ('whisky-in-cask_0_0', 1)},
               hung=[('whisky-in-lamp_0_0', 1, -1), ('whisky-in-lamp_0_0', 4, -1)],
               flags=dict(lanternLight=True))        # at night it dims and its lamps glow (DayNight, Glows)
+# the Nakamise stall halls of Asakusa (issue #479): a stall of fans and masks and one of lucky cats against the
+# back wall under the 仲見世 sign, the counter (the till) with its cake mould in the middle row, jars of rice crackers
+NAKAMISE = dict(wall='wwNnnww',
+                floor=['Ff...Mm',
+                       '.......',
+                       '.Kk..J.',
+                       '.......',
+                       'J.....J'],
+                door=3, ground=lambda c, r: 'nakamise-in-floor_0_0', back='nakamise-in-wall_0_0',
+                kit={'N': ('nakamise-in-sign_0_0', 3), 'F': ('nakamise-in-stall-fans_0_0', 2),
+                     'M': ('nakamise-in-stall-cats_0_0', 2), 'K': ('nakamise-in-counter_0_0', 2),
+                     'J': ('nakamise-in-senbei_0_0', 1)})
 # a layout key (the `interior` of the front's row in tools/shopfronts.py FRONTS) -> its layout. `generic` is
 # today's eight fronts on the plain SHOP floor only, never a new front (#448)
 SHOP_LAYOUTS = {'generic': SHOP, 'ramenya': RAMEN, 'omiyage': OMIYAGE, 'drugstore': DRUGSTORE, 'crab': CRAB,
                 'okonomiyaki': OKONOMIYAKI, 'shateki': GALLERY, 'shogi': SHOGI,
-                'izakaya': IZAKAYA, 'whisky': WHISKY, 'books': BOOKS}
+                'izakaya': IZAKAYA, 'whisky': WHISKY, 'books': BOOKS, 'nakamise': NAKAMISE}
 # what a shopfront sells: the sprite family -> (room label, Shop.VENUES id, its shelves)
 SHOP_TYPES = {
     'tanukikoji-shop-souvenir': ('Souvenirs', 'omiyage', 'office-shelf-snacks_0_0'),    # its layout has no S
@@ -462,6 +477,8 @@ SHOP_TYPES = {
     # Kanazawa (issue #475): the Higashi Chaya teahouses, a room of their own (CHAYA); the low table sells
     'kanazawa-chaya-a': ('Teahouse', 'teahouse', 'office-shelf-drinks_0_0'),
     'kanazawa-chaya-b': ('Teahouse', 'teahouse', 'office-shelf-drinks_0_0'),
+    # Asakusa (issue #479): the two stall halls of Nakamise
+    'nakamise-door': ('Nakamise', 'souvenirs', 'office-shelf-snacks_0_0'),    # its layout has no S
 }
 # who works a shop floor (issue #466): the front's sprite family -> (the name over their head, a sprite
 # set, what they say). Staff, not the cast (#492); they stand on the layout's `clerk` cell, facing the customer
@@ -493,7 +510,7 @@ SHOP_CLERKS = {
 }
 SHOP_FLAVOUR = ('office-counter2', 'ramenya-in-counter', 'omiyage-in-counter', 'drugstore-in-counter', 'crabshop-counter', 'crabshop-tank', 'crabshop-ice',
                 'okonomiyaki-in-counter', 'shateki-in-counter', 'shogi-in-desk', 'shogi-in-board', 'shogi-in-shelf',
-                'gyoza-in-counter', 'whisky-in-counter',
+                'gyoza-in-counter', 'whisky-in-counter', 'nakamise-in-counter', 'nakamise-in-stall',
                 'bookshop-in-counter', 'bookshop-in-table', 'bookshop-in-shelf')   # every till is reached from below
 # Susukino's karaoke bar (issue #372): a room of its own on the shop's floor (SW x SH, the same door column):
 #   wall:  Bbb the wall of bottles (3x2)   Ss the karaoke screen (2x2)   w padded wall

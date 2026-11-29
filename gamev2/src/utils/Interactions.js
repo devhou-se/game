@@ -47,6 +47,8 @@ const Interactions = {
         { kind: 'venue', group: 'shop', pattern: /^shogi-in-desk/, footprint: true, room: 'venue' },
         // Kanazawa's whisky bar (tools/generate_houses.py WHISKY, issue #477): the counter is the till, bumped from a stool
         { kind: 'venue', group: 'shop', pattern: /^whisky-in-counter/, footprint: true, room: 'venue' },
+        // the Nakamise stall halls of Asakusa (issue #479; tools/generate_houses.py NAKAMISE): the counter is the till
+        { kind: 'venue', group: 'shop', pattern: /^nakamise-in-counter/, footprint: true, room: 'venue' },
         { kind: 'water', group: 'water', pattern: /^(office-watercooler|konbini-water)/, footprint: true, room: 'konbini' },
         // inside a shrine's worship hall (tools/generate_shrines.py; src/ShrineVisit.js)
         { kind: 'offering', group: 'shrine', pattern: /^shrine-in-saisen/, footprint: true },
@@ -139,6 +141,10 @@ const Interactions = {
         { kind: 'shogi-shelf', group: 'flavour', pattern: /^shogi-in-shelf/, footprint: true, say: 'folding boards, pieces worn smooth, and a clock that ticks louder than anyone talks' },
         // Kanazawa's whisky bar (issue #477)
         { kind: 'whisky-cask', group: 'flavour', pattern: /^whisky-in-cask/, footprint: true, say: 'a sherry cask, long since emptied. lean in close and it still smells of raisins' },
+        // the Nakamise stall halls of Asakusa (issue #479): the two stalls and the jars say a line
+        { kind: 'nakamise-fans', group: 'flavour', pattern: /^nakamise-in-stall-fans/, footprint: true, say: 'folding fans, fox masks and pinwheels. every one of them says asakusa on the back' },
+        { kind: 'nakamise-cats', group: 'flavour', pattern: /^nakamise-in-stall-cats/, footprint: true, say: 'a hundred lucky cats wave at you at once. the daruma just stare, one eye still blank' },
+        { kind: 'nakamise-senbei', group: 'flavour', pattern: /^nakamise-in-senbei/, footprint: true, say: 'rice crackers in glass jars, brushed with soy sauce. the smell follows you down the street' },
         // the station with the clocks in San Franbourne (issue #246, tools/generate_flinders.py): the clocks on the
         // gate line are a clock (Time Travel), the departures board and the ticket machines say a line
         { kind: 'clock', group: 'clock', pattern: /^flinders-in-clocks/, footprint: true },

@@ -51,6 +51,7 @@ import prefab as _prefab
 import roomgen as rg
 
 LANDMARK = 'no interior yet: a landmark, interior due in #436'
+BACK_WALL = "no door drawn: the back wall of the next street's shops, which open on Susukino; the strip it faces cannot be walked to"
 
 FRONTS = {
     # Sapporo: Tanukikoji's three, Susukino's karaoke bar, the two landmarks
@@ -62,6 +63,9 @@ FRONTS = {
     'sapporo-clock-tower': dict(shut=LANDMARK),
     # no door point in its prefab, so the audit cannot see it
     'sapporo-tv-tower': dict(shut=LANDMARK),
+    # no door drawn: the back of the next street's shops, whose fronts are Susukino's (issue #479)
+    'tanukikoji-south-row-a': dict(shut=BACK_WALL),
+    'tanukikoji-south-row-b': dict(shut=BACK_WALL),
     # Asahikawa: Heiwa-dori and the ramen alley
     'heiwa-shop-sake': dict(interior='generic'),
     'heiwa-shop-bakery': dict(interior='generic'),
@@ -71,6 +75,8 @@ FRONTS = {
     'ramen-narrow-front': dict(shut='no interior yet: one ramen counter is open on the alley, the shoyu one (#458)'),
     'ramen-miso-front': dict(shut='no interior yet: one ramen counter is open on the alley, the shoyu one (#458)'),
     'asahikawa-station-front': dict(shut='no train stops: Asahikawa is walked to from Sapporo, its day trip is retired (#446)'),
+    # no door drawn: the zoo's ticket booth beside its gate (issue #479)
+    'zoo-ticket-booth': dict(shut='no door drawn: a ticket window, served through the glass'),
     # Sendai
     'sendai-zuihoden': dict(shut=LANDMARK),
     # Karuizawa: Kyu-Karuizawa Ginza
@@ -89,6 +95,8 @@ FRONTS = {
     'shirakawa-gassho': dict(shut=LANDMARK),
     # no door point in its prefab, so the audit cannot see it
     'shirakawa-gassho-small': dict(shut=LANDMARK),
+    # Tokyo: Asakusa's two Nakamise stall halls (the door is the sprite; issue #479)
+    'nakamise-door': dict(interior='nakamise'),
     # Osaka
     'osaka-crab-restaurant': dict(interior='crab'),
     'osaka-dragon-ramen': dict(interior='ramenya'),

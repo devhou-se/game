@@ -1008,7 +1008,7 @@ Shop.VENUES = {
     // Tanukikoji's three shops (issue #219; a Shop<Town><n> room's `shopMenu`, tools/generate_houses.py
     // --shops): a short list each, over the counter; no stamp, no fish bought. The souvenir shop and the
     // drugstore have stock of their own (issue #371): `omiyage` is Hokkaido's sweets, and the drugstore adds
-    // a tonic. `souvenirs` is the other towns' souvenir shops' (Asahikawa's woodcraft, Karuizawa's jam).
+    // a tonic. `souvenirs` is the other towns' souvenir shops' (Asahikawa's woodcraft, Karuizawa's jam, Asakusa's Nakamise).
     souvenirs: { title: 'OMIYAGE',    sells: i => ['melon-pan', 'ramune', 'green-tea'].includes(i.id) },
     omiyage:   { title: 'SAPPORO OMIYAGE', sells: i => i.where === 'omiyage' },
     // the crab shop's own seafood (issue #370), sold too in Osaka's crab house (ShopOsaka2, issue #398)

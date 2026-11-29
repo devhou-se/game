@@ -99,6 +99,30 @@ An open front with no row passes (a konbini, a station front). `python3 tools/sh
 standing in the world, open or shut and why, then the rows that stand nowhere, then the same problems. Tests:
 `tools/tests/shopfronts.test.js`.
 
+**Buildings with no door (the #479 survey).** The audit cannot see a building with no door sprite, so the
+towns outside Shinsekai (Sapporo, Asahikawa, Sendai, Karuizawa, Kanazawa, Toyama, Shirakawa-go and the Tokyo
+districts) were swept for them by hand: every sprite two cells or more each way on a layer above the floor,
+every building laid from single tiles (the ported Tokyo maps), whether a transporter stands in its footprint,
+and whether the cell under its face can be walked to (`node tools/play.js render <room>`, `inspect <room> x y`,
+`reach <room>`). Houses and towers, ramen shops and Toyama's houses were left out; the landmarks are in
+`landmarks-and-towns.md` "Sealed landmarks".
+
+| Town | Building | Decision |
+|---|---|---|
+| Sapporo | the arcade's south row, `tanukikoji-south-row-a` / `-b` (seven, on row 40) | shut, `BACK_WALL`: the backs of the next street's shops, whose fronts are Susukino's and open; the strip under them (row 43) cannot be walked to |
+| Asahikawa | `zoo-ticket-booth` (34,23), beside the Asahiyama Zoo gate | shut: a ticket window with the clerk drawn in it, no door |
+| Market (Asakusa) | the two Nakamise stall halls either side of the temple approach, laid from `shrine-walls` tiles | opened: `nakamise-door` at (22,37) and (33,37), `interior='nakamise'`, into `ShopMarket1` / `2` (`landmarks-and-towns.md` "Shop floors") |
+| Sendai, Karuizawa, Kanazawa, Toyama, Tokyo, Park, Palace, Shinjuku | none beyond landmarks | nothing to do |
+
+Left out as not buildings: gateways walked through (Market's temple gate and its two wings, the Tanukikoji,
+ramen-alley and Nagamachi gates, Kanazawa's Ishikawa gate, the Asahiyama Zoo gate); stalls and counters that
+answer a bump (Sapporo's festival tents and ramen counters, Karuizawa's corn stall); shrine furniture two cells
+wide (Tokyo's wayside shrine behind the blue torii, Park's bell house); Toyama's tram shelter (walked under) and
+Asahikawa's fishing tent (on the ice); statues, sculptures, the ferry, the rice racks, the lookout. The rule for
+the next one: a building gets a door sprite and an `interior` row; something that is not one gets
+`shut='no door drawn: ...'` only if a player could mistake it for one, and a test holds the reason to the
+world (`shopfronts.test.js`, #479).
+
 **Adding a building:**
 
 1. A front that opens into a shop floor: its `roomgen.SHOP_DOORS` and `SHOP_TYPES` rows, a layout in

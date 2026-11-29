@@ -136,6 +136,18 @@ a colour of this file's sprites in SWAP, not in the constant.
     arcade-in-table_0_0                  1x1  a table cabinet, a game under its glass
     arcade-in-stool-w / -e_0_0           1x1  a red stool, west or east of a table
 
+  the Nakamise stall halls of Asakusa (issue #479; tools/generate_houses.py NAKAMISE), in the crab shop's look
+  (house_look.RAMPS tones and the ink); the sign's 仲見世 is PixelMplus12
+    nakamise-door_0_0           1x1  the doorway in a hall's street wall of shrine-walls tiles: their beam and sill,
+                                     timber jambs, three indigo noren panels over the dark, a stone threshold
+    nakamise-in-floor_0_0       1x1  stone flags in two courses, the lower half a slab along
+    nakamise-in-wall_0_0        1x1  a vermilion beam and post, cream plaster, a timber wainscot (solid, tiles sideways)
+    nakamise-in-sign_0_0        3x1  on the wall: 仲見世 on a cream board in a red frame, a red lantern each end
+    nakamise-in-stall-fans_0_0  2x1  a stall under a striped valance: folding fans, a fox mask, pinwheels
+    nakamise-in-stall-cats_0_0  2x1  three steps under a red cloth: lucky cats, a paw up, and daruma
+    nakamise-in-counter_0_0     2x1  the counter (the till): a ningyo-yaki mould of little cakes, a paper bag, a till
+    nakamise-in-senbei_0_0      1x1  two glass jars of rice crackers on a low stand, a price card
+
 
 Deterministic and idempotent (no source image): rewrites the PNGs in
   the karaoke bar (issue #372): house_look.py's helpers and ink outline, sheet
@@ -3564,6 +3576,240 @@ def arcade_stool():
     return im
 
 
+# ---- the Nakamise stalls of Asakusa (issue #479; tools/generate_houses.py NAKAMISE) ----
+# The crab shop's look: house_look.RAMPS tones and the ink only, rectangles and single pixels, lit from the upper
+# left, the ink outline on every piece that stands. The street's vermilion and cream, timber in the gold ramp. The
+# door alone is the street's: it stands in a wall of shrine-walls tiles, so its beam and sill are shrine-walls_6_1's.
+SW_BEAM = [hl.rgb(c) for c in '080d16 3c3f79 86624f 1f1f3b 4b6396'.split()]    # shrine-walls_6_1's rows 0-4
+SW_SILL = [hl.rgb(c) for c in '86624f 86624f 080d16'.split()]                  # and its rows 29-31
+SW_TIMBER, SW_LINE = hl.rgb('86624f'), hl.rgb('1f1f3b')
+LUCKY_CAT = ['w.....w.',
+             'ww...ww.',
+             'wwwwwwwp',
+             'wkwwwkwp',
+             'wwwnwwwp',
+             'rrgrrrr.',
+             'wwwwwww.',
+             'sssssss.']
+DARUMA = ['.rrrr.',
+          'rccccr',
+          'rkcccr',          # one eye painted in, the other still blank
+          'rccccr',
+          'rrrrrr',
+          'rgrrgr',
+          '.rrrr.']
+FOLDING_FAN = ['...###...',
+               '.#######.',
+               '#########',
+               '.#######.',
+               '...#h#...',
+               '....h....']
+FOX_MASK = ['r.....r',
+            'rr...rr',
+            'ccccccc',
+            'ckcccck',
+            '.ccrcc.',
+            '..ccc..']
+PINWHEEL = ['aa..b',
+            '.a.bb',
+            '..y..',
+            'dd.c.',
+            'd..cc']
+
+
+def nakamise_door():
+    """1x1: the doorway in a hall's street wall, between shrine-walls_4_1 and _7_1: their beam and sill run
+    through it, a timber jamb each side, the opening dark behind three indigo noren panels, a stone threshold.
+    Fills its cell (no outline: it is a piece of the wall)."""
+    im = hl.canvas(32, 32)
+    for y, c in enumerate(SW_BEAM):
+        f(im, (0, y, 31, y), c)
+    for y, c in zip((29, 30, 31), SW_SILL):
+        f(im, (0, y, 31, y), c)
+    hl.scanlines(im, (3, 5, 28, 26), NT[0], NT[2])     # the opening
+    f(im, (3, 27, 28, 27), ST[3])                       # the threshold
+    f(im, (3, 28, 28, 28), ST[2])
+    for x0, x1, line in ((0, 2, 2), (29, 31, 29)):      # the jambs
+        f(im, (x0, 5, x1, 28), SW_TIMBER)
+        f(im, (line, 5, line, 28), SW_LINE)
+    for x in (3, 12, 21):                               # the noren: three panels, a pixel apart
+        f(im, (x, 5, x + 7, 16), BL[1])
+        f(im, (x + 7, 5, x + 7, 16), BL[0])
+        f(im, (x, 5, x + 7, 5), BL[2])
+    hl.stamp(im, hl.pixmap(['.##.', '####', '####', '.##.'], {'#': CR[3]}), 14, 9)    # a roundel on the middle one
+    return im
+
+
+def nakamise_floor():
+    """1x1: stone flags, two courses of 16px slabs, the lower half a slab along. Tiles both ways."""
+    im = hl.canvas(32, 32)
+    px = im.load()
+    for y in range(32):
+        off = 8 if y >= 16 else 0
+        for x in range(32):
+            lx, ly = (x - off) % 16, y % 16
+            px[x, y] = ST[3] if lx == 15 or ly == 15 else ST[5] if lx == 0 or ly == 0 else ST[4]
+    return im
+
+
+def nakamise_wall():
+    """1x1, solid: a vermilion beam, cream plaster, a vermilion post at the seam, a timber wainscot. Tiles sideways."""
+    im = hl.canvas(32, 32)
+    for y, c in enumerate((RD[2], RD[1], RD[1], RD[0])):
+        f(im, (0, y, 31, y), c)
+    f(im, (0, 4, 31, 23), CR[3])
+    f(im, (0, 4, 31, 4), CR[2])                         # in the beam's shadow
+    f(im, (0, 24, 31, 24), GD[2])                       # the rail, the wainscot
+    hl.scanlines(im, (0, 25, 31, 31), GD[1], GD[0])
+    f(im, (0, 0, 0, 31), RD[2])                         # the post
+    f(im, (1, 0, 1, 31), RD[1])
+    f(im, (2, 0, 2, 31), RD[0])
+    return im
+
+
+def nakamise_lantern(im, x):
+    """A round red paper lantern, unlit, 8 wide, with black bands top and bottom, hung from the frame."""
+    f(im, (x + 3, 2, x + 4, 4), hl.INK)
+    f(im, (x + 1, 5, x + 6, 6), hl.INK)
+    f(im, (x + 1, 7, x + 6, 20), RD[2])
+    f(im, (x, 9, x + 7, 18), RD[2])
+    f(im, (x + 1, 8, x + 2, 18), RD[3])
+    f(im, (x + 6, 8, x + 7, 18), RD[1])
+    for y in (11, 15):
+        f(im, (x, y, x + 7, y), RD[1])
+    f(im, (x + 1, 21, x + 6, 22), hl.INK)
+
+
+def nakamise_sign():
+    """3x1, on the wall: 仲見世 in ink on a cream board in a red frame, a red paper lantern at each end."""
+    im = hl.canvas(96, 32)
+    f(im, (10, 5, 85, 24), RD[1])                       # the frame
+    f(im, (10, 5, 85, 5), RD[2])
+    f(im, (10, 5, 10, 24), RD[2])
+    f(im, (85, 5, 85, 24), RD[0])
+    f(im, (10, 24, 85, 24), RD[0])
+    f(im, (12, 7, 83, 22), CR[3])                       # the board
+    f(im, (12, 7, 83, 7), CR[2])
+    f(im, (83, 8, 83, 22), CR[2])
+    w, h = hl.text_size('仲見世')
+    hl.text(im, 48 - w // 2, 15 - h // 2, '仲見世', hl.INK)
+    nakamise_lantern(im, 1)
+    nakamise_lantern(im, 87)
+    hl.outline(im)
+    return im
+
+
+def nakamise_stall(im):
+    """The timber stall the two stalls share: uprights, a red-and-white striped valance, a dark back."""
+    f(im, (3, 7, 60, 29), GD[0])                        # the back
+    for x0 in (1, 59):                                  # the uprights
+        f(im, (x0, 1, x0 + 3, 30), GD[1])
+        f(im, (x0, 1, x0, 30), GD[2])
+        f(im, (x0 + 3, 1, x0 + 3, 30), GD[0])
+    for x in range(1, 63):                              # the valance, scalloped at its foot
+        c = RD[2] if (x // 6) % 2 == 0 else CR[3]
+        f(im, (x, 1, x, 5 + (1 if x % 6 in (2, 3) else 0)), c)
+    f(im, (1, 1, 62, 1), RD[3])
+
+
+def nakamise_stall_fans():
+    """2x1: a stepped timber stall: open folding fans and a fox mask above, pinwheels on sticks below."""
+    im = hl.canvas(64, 32)
+    nakamise_stall(im)
+    for y in (18, 28):                                  # two shelves
+        f(im, (4, y, 58, y + 1), GD[2])
+        f(im, (4, y, 58, y), GD[3])
+    for x, c in ((6, GD[2]), (17, BL[3]), (28, RD[2])):
+        hl.stamp(im, hl.pixmap(FOLDING_FAN, {'#': c, 'h': GD[0]}), x, 11)
+        f(im, (x + 3, 11, x + 5, 11), CR[3])            # the paper lit along its top
+    hl.stamp(im, hl.pixmap(FOX_MASK, {'r': RD[2], 'c': CR[3], 'k': hl.INK}), 44, 10)
+    colours = ((RD[2], CR[3]), (BL[3], GD[3]), (GN[4], PK[2]), (GD[2], RD[2]), (PK[2], BL[4]))
+    for i, (a, b) in enumerate(colours):
+        x = 6 + i * 10
+        f(im, (x + 2, 25, x + 2, 27), GD[1])            # the stick
+        hl.stamp(im, hl.pixmap(PINWHEEL, {'a': a, 'b': b, 'c': a, 'd': b, 'y': GD[3]}), x, 20)
+    hl.outline(im)
+    return im
+
+
+def nakamise_stall_cats():
+    """2x1: three steps under a red cloth: lucky cats with a paw up on the upper two, daruma on the lowest."""
+    im = hl.canvas(64, 32)
+    cat = hl.pixmap(LUCKY_CAT, {'w': CR[3], 'k': hl.INK, 'n': PK[2], 'r': RD[2], 'g': GD[3], 'p': CR[3], 's': CR[1]})
+    daruma = hl.pixmap(DARUMA, {'r': RD[2], 'c': CR[3], 'k': hl.INK, 'g': GD[2]})
+    steps = ((12, 10, 53, (13, 28, 43)), (20, 5, 58, (8, 20, 32, 44)), (28, 2, 61, ()))
+    for i, (y, x0, x1, cats) in enumerate(steps):
+        f(im, (x0, y, x1, y + 3 - (i == 2)), RD[1])     # the step, under its cloth
+        f(im, (x0, y, x1, y), RD[3])
+        f(im, (x0, y + 1, x0, y + 3 - (i == 2)), RD[2])
+        f(im, (x1, y + 1, x1, y + 3 - (i == 2)), RD[0])
+        for x in cats:
+            hl.stamp(im, cat, x, y - 8)
+    edge = hl.pixmap(DARUMA, {'r': hl.INK, 'c': hl.INK, 'k': hl.INK, 'g': hl.INK})
+    for x in (8, 21, 34, 47):                           # the daruma stand on the lowest, edged in ink
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            hl.stamp(im, edge, x + dx, 21 + dy)
+        hl.stamp(im, daruma, x, 21)
+    hl.outline(im)
+    return im
+
+
+def nakamise_counter():
+    """2x1, the till: a timber counter; on it an iron ningyo-yaki mould with a row of little cakes, a paper
+    bag, an old till."""
+    im = hl.canvas(64, 32)
+    f(im, (1, 8, 62, 13), GD[2])                        # the counter, as the crab shop's
+    f(im, (1, 8, 62, 8), GD[3])
+    f(im, (1, 13, 62, 13), GD[1])
+    hl.scanlines(im, (2, 14, 61, 30), GD[1], GD[0])
+    f(im, (2, 14, 61, 14), GD[0])
+    for x in range(9, 61, 10):
+        f(im, (x, 15, x, 30), GD[0])
+    lit(im, 3, 3, 25, 10, ST[1], ST[2], ST[0])          # the mould, and the cakes in it
+    for x in (5, 10, 15, 20):
+        f(im, (x, 5, x + 3, 7), GD[1])
+        f(im, (x, 5, x + 2, 5), GD[2])
+    f(im, (28, 1, 35, 10), CR[2])                       # a paper bag, folded over
+    f(im, (28, 1, 35, 2), CR[3])
+    f(im, (28, 1, 28, 10), CR[3])
+    f(im, (30, 5, 33, 5), RD[1])
+    lit(im, 41, 1, 58, 10, ST[2], ST[3], ST[1])         # the old till
+    f(im, (43, 3, 49, 5), NT[3])
+    dot(im, 44, 4, CR[3])
+    dot(im, 46, 4, CR[3])
+    for x in (52, 55):
+        for y in (3, 5, 7):
+            dot(im, x, y, ST[5])
+    f(im, (43, 7, 49, 8), ST[3])
+    hl.outline(im)
+    return im
+
+
+def nakamise_senbei():
+    """1x1: two glass jars of round rice crackers on a low timber stand, a price card on its front."""
+    im = hl.canvas(32, 32)
+    for x0 in (3, 17):
+        f(im, (x0 + 1, 4, x0 + 10, 5), RD[1])          # the lid
+        f(im, (x0 + 1, 4, x0 + 10, 4), RD[2])
+        f(im, (x0 + 2, 6, x0 + 9, 6), ST[4])            # the neck
+        f(im, (x0, 7, x0 + 11, 20), ST[5])              # the glass
+        for y in range(9, 20, 3):                       # the crackers, stacked
+            f(im, (x0 + 2, y, x0 + 9, y + 1), GD[2])
+            f(im, (x0 + 2, y + 1, x0 + 9, y + 1), GD[1])
+            dot(im, x0 + 4 + y % 4, y, GD[0])
+        f(im, (x0 + 1, 8, x0 + 1, 18), BL[5])           # the glare
+        f(im, (x0 + 11, 7, x0 + 11, 20), ST[3])
+    f(im, (1, 21, 30, 22), GD[3])                       # the stand
+    f(im, (1, 23, 30, 26), GD[1])
+    f(im, (2, 27, 4, 29), GD[0])
+    f(im, (27, 27, 29, 29), GD[0])
+    f(im, (12, 22, 19, 27), CR[3])                      # the price card
+    f(im, (19, 22, 19, 27), CR[1])
+    f(im, (13, 24, 17, 24), RD[0])
+    hl.outline(im)
+    return im
+
+
 SPRITES = {      # key: (builder, tileNames label)
     'home-tatami-green_w': (tatami('green', 'w'), 'home-tatami'),
     'home-tatami-green_e': (tatami('green', 'e'), 'home-tatami'),
@@ -3707,6 +3953,14 @@ SPRITES = {      # key: (builder, tileNames label)
     'arcade-in-table_0_0': (arcade_table, 'arcade-in-table'),
     'arcade-in-stool-w_0_0': (arcade_stool, 'arcade-in-stool'),
     'arcade-in-stool-e_0_0': (arcade_stool, 'arcade-in-stool'),
+    'nakamise-door_0_0': (nakamise_door, 'nakamise-door'),
+    'nakamise-in-floor_0_0': (nakamise_floor, 'nakamise-in-floor'),
+    'nakamise-in-wall_0_0': (nakamise_wall, 'nakamise-in-wall'),
+    'nakamise-in-sign_0_0': (nakamise_sign, 'nakamise-in-sign'),
+    'nakamise-in-stall-fans_0_0': (nakamise_stall_fans, 'nakamise-in-stall-fans'),
+    'nakamise-in-stall-cats_0_0': (nakamise_stall_cats, 'nakamise-in-stall-cats'),
+    'nakamise-in-counter_0_0': (nakamise_counter, 'nakamise-in-counter'),
+    'nakamise-in-senbei_0_0': (nakamise_senbei, 'nakamise-in-senbei'),
 }
 
 

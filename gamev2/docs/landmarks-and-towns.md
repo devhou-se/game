@@ -1375,6 +1375,17 @@ sits you at its bar (as Asahikawa's).
 their own, CHAYA) are `ShopKanazawa1..4` (see Kanazawa). The whisky bar downtown (#477, `Whisky bar · Kanazawa`, list
 `whisky`, the WHISKY floor) is `ShopKanazawa5` (tests find it by its `shop` marker, not its key).
 
+**And to Asakusa** (#479): the two Nakamise stall halls either side of the temple approach in `Market`, laid from
+`shrine-walls` tiles, had no door drawn. Each now has `nakamise-door_0_0`, a door sprite of its own in place of the
+middle tile of its street wall, at (22,37) and (33,37) (a `SHOP_DOORS` row `[(0, 0)]`, `FRONTS['nakamise-door'] =
+dict(interior='nakamise')`), into `ShopMarket1` / `ShopMarket2` (`Nakamise · Asakusa 1` / `2`, list `souvenirs`:
+OMIYAGE), built by `generate_houses.py --shops Market`. Both get the `NAKAMISE` floor, `build_shop` with eight
+sprites of `generate_house_art.py`: stone flags under a vermilion-and-plaster wall and a 仲見世 sign, a stall of
+fans, masks and pinwheels and one of lucky cats and daruma, a counter with a ningyo-yaki mould that is the till,
+and jars of rice crackers; the two stalls and the jars say a line. Market is a ported map, so the door tile (and
+the lattice taken off it) is a hand edit of `config.json` that no generator restores; `generate_houses.py` finds
+the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests/nakamise.test.js`.
+
 - **A few layouts**. `SHOP`, for most: a white back wall with two posters, two shelves either side against it, seven
   by five cells of floor, a counter with a till, a plant in each front corner, the mat below the middle. `RAMEN`,
   for a front whose `tools/shopfronts.py` `FRONTS` row says `ramenya` (issues #367, #441 and #443), is a ramen bar, back to front: two rows of the
@@ -1779,6 +1790,8 @@ keeps its own door and worship hall (`ShrineMarket1`, "Shrine · Asakusa", see "
 temple hall was sealed; its two door leaves (`shrine-walls_2_2` at `Market` 27,15 and 28,15) each carry a
 hidden transporter into ONE interior, `TempleMarket1` (HUD: `Senso-ji`, the Map footer `Senso-ji (in Tokyo)`).
 You arrive inside the leaf you walked through and leave onto the step below it (27,16 / 28,16).
+The two stall halls on the stall street below it are entered too, into a Nakamise stall room each (see "Shop
+floors", "And to Asakusa", #479).
 
 **Senso-ji only, for now.** Zuihoden in Sendai (a mausoleum: black lacquer and gold) and any other temple get
 their interior when their city is rebuilt (#219): the rebuild moves those buildings, so a door wired today would
