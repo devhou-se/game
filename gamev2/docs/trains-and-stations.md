@@ -12,8 +12,9 @@ Config `stations` is the rail registry, written by `tools/generate_stations.py` 
 - **`order`** - position on the departures board. It is the station's position in `STATIONS` (the
   registry itself is saved with sorted keys, so key order means nothing - that is how Asahikawa came to
   be pre-selected everywhere).
-- **`parent`** - the station key of the city this one is a day trip from (Asahikawa -> `SapporoStation`; Tokyo has none
-  since its two made-up day trips, Inaka and Yukimura, were deleted - issue #68). One level only.
+- **`parent`** - the station key of the city this one is a day trip from. One level only. No station has one
+  today: Tokyo's two made-up day trips, Inaka and Yukimura, were deleted (issue #68), and Asahikawa's train
+  from Sapporo was retired when the two towns became one walkable city (issues #444, #446).
 
 A station's `label` need not be its town's name: `FukuokaStation` is labelled `Hakata` (the board says Hakata,
 the room's HUD name is `Hakata Station`, the town room is `Fukuoka`).
@@ -23,9 +24,12 @@ city (issue #68) - Shirakawa-go and Toyama are walked to from Kanazawa and are n
 the board - you ride to Osaka and walk west along Canal-side Avenue. Okayama (issue #267) has none either:
 it is the far end of the same avenue, through Himeji. Nor has Nara (issue #268): you walk east along the
 avenue out of Osaka's other end.
+`SapporoStation` is the same for the stitched Hokkaido city (issues #444, #446): Asahikawa has no station and
+is not on the board - you ride to Sapporo and walk east along Asahikawa's trodden path off the end of
+Minami-Odori.
 
 `src/StationPicker.js` builds the board with the static `StationPicker.board(stations, fromKey, cameFrom)`:
-cities in `order`, each followed by its day trips, tagged `day trip` (not indented). The station you are at
+cities in `order`, each followed by its day trips, tagged `day trip` (not indented; none today, see `parent`). The station you are at
 is not a destination; it is left out unless it has day trips, in which case it stays as their grey,
 unselectable `you are here` heading. ESC (or a tap outside the panel) closes the board and walks you back off the train (`StationPicker.cancel` / `.stepBack`). A station with no `order` sorts last by label, and a `parent` that is
 unknown, itself or itself a day trip is ignored, so bad data never hides a station. **Starting row**: the

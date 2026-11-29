@@ -1,4 +1,4 @@
-# Landmarks and the train-only towns (Osaka, Sendai, Sapporo, Asahikawa)
+# Landmarks and the generated towns (Osaka, Sendai, Sapporo, Asahikawa)
 
 Named landmark sprites, adding one, the generated towns of Osaka and Hokkaido (snow, konbini per host, build order), and house interiors.
 
@@ -870,7 +870,7 @@ station, walked to from its town like Shirakawa-go and Toyama: it is the **fifth
   ShopKaruizawa3`. Both tools are in `check_generators.py`, and so is `generate_houses.py`, which rebuilds
   the three shop floors.
 
-### Hokkaido: Sapporo and Asahikawa (issue #43)
+### Hokkaido: Sapporo, with Asahikawa on foot (issues #43, #444, #446)
 
 Two generated towns, side by side to the north in `devhouse.world` and stitched into one walkable city,
 `HokkaidoCity` (issue #444): you walk from one to the other. Sapporo has a station (`SapporoStation` in
@@ -880,7 +880,7 @@ two bases: the trip's base cast stands in Sapporo on 18-24 Feb 2027 and in Asahi
 Trips; the generators keep a room's NPCs), and on any other date the rooms are empty unless the blog
 pipeline has placed someone there.
 
-- **Sapporo** (`tools/generate_sapporo.py`, 56x43) is the one town on a street GRID: two east-west streets
+- **Sapporo** (`tools/generate_sapporo.py`, 56x51) is the one town on a street GRID: two east-west streets
   (rows 20-22, 31-33) and three north-south (columns 14-16, 30-32 the station avenue, 44-46), `road-plain`
   asphalt where they cross (roads are ordinary walkable Floor tiles). It is being rebuilt district by
   district (issue #219); **stages 1 to 3, the north, Odori Park and Tanukikoji, are done**: four districts, each on
@@ -1002,7 +1002,8 @@ pipeline has placed someone there.
     (and the world map) when `snow-autotile` changes. `tools/tests/asahikawa-art.test.js` holds it.
 - **Layout and seam** (issue #444, `tools/hokkaido.py`): `HokkaidoCity`, name `Hokkaido`, 98x51 cells.
   Sapporo is its top-left (a city cell is a Sapporo cell); Asahikawa touches Sapporo's east edge with their
-  tops level (`asahikawa.tmj` at x 3840, y -3776). The rail corridor is the same rows in both (fence 2,
+  tops level: in `devhouse.world` cells Sapporo is at (4,-59) and Asahikawa at (60,-59) (`asahikawa.tmj` at x
+  3840, y -3776; `config cities.HokkaidoCity.rooms`, written by `sync_cities.py`). The rail corridor is the same rows in both (fence 2,
   gravel 3-5, track 4, fence 6), so it is one line across the top of the city and the passing train crosses
   both towns, and both its fences run straight through the seam. There are two crossings. The first is a street (#494): Minami-Odori
   (rows 31-33) ends in a junction box two cells wide (Sapporo 54..55, 28..33) that turns north beside the TV
@@ -1020,8 +1021,8 @@ pipeline has placed someone there.
   17-22) and either side of the street's north kerb (Sapporo (54,26), Asahikawa (0,26)). The backdrop is a snow wood south of Asahikawa, and its
   `extend` carries Susukino's tram street (rows 47-49) through it to the city's east edge, so the streetcar
   still comes in from and leaves off the map. A redesign of either town keeps rows 3-5, 14-15 and 28-30 at the
-  shared edge, and the two tops level. `tools/tests/hokkaido.test.js` walks it stitched and with
-  `--stitch=0`. After a change to either generator: `config_to_tiled.py Sapporo Asahikawa`, `play.js lint
+  shared edge, and the two tops level. `tools/tests/hokkaido.test.js` pins the two offsets and walks it
+  stitched and with `--stitch=0`, from Sapporo Station to Asahikawa's west edge and on to its station. After a change to either generator: `config_to_tiled.py Sapporo Asahikawa`, `play.js lint
   Sapporo Asahikawa HokkaidoCity`, `make_worldmap.py --pil`, `check_distinct.py`.
 - **Art**: `tools/generate_hokkaido.py` (needs Pillow) draws the Clock Tower, TV Tower, bridge, banner and
   `road-plain` - at half size, pixel-doubled, in the house look ("House look: GuttyKreum" in

@@ -50,8 +50,8 @@ Rooms are defined in `config.json` and loaded into `GameScene.rooms`. Each room 
     the date is the lead-in countdown (`devhouse 3 in 8 days | February 10 2027`, issue #164, see Trips
     and Dates), and only when the line still ends two `HUD_PADDING`s short of the `menu` button with
     it: `GameScene.layoutHUD()` measures title | room | date | wallet with the HUD's own text objects and
-    shortens, then drops, the countdown where it does not fit (the konbini, the Dan Takotes,
-    Asahikawa Station: long room names), so the wallet is never pushed under the button. On a small
+    shortens, then drops, the countdown where it does not fit (the konbini, the Dan Takotes: long room
+    names), so the wallet is never pushed under the button. On a small
     screen the same routine goes on to drop the game's title and then to wrap the date and wallet to a
     second row, where the countdown comes back if the row has room (see Small Viewports and Touch). Anything
     that lengthens the HUD line must keep going through that check. `?date=` and Time Travel always win; `setGameDate()` drops the param
@@ -64,7 +64,8 @@ Rooms are defined in `config.json` and loaded into `GameScene.rooms`. Each room 
 Position system supports both absolute grid coordinates (`gridX`/`gridY`) or center-relative offsets (`gridOffsetX`/`gridOffsetY`).
 
 Room transitions use camera fade effects (250ms fade out, 250ms hold, 250ms fade in; on the last camera drawn, see Small Viewports and Touch) and block input during transition via `isTransitioning` flag.
-Walking between the districts of a stitched city (`stitched-city.md`) is NOT a room transition.
+Walking between the districts of a stitched city (`stitched-city.md`: Tokyo, Hokuriku, Kansai and Hokkaido,
+where Sapporo's Minami-Odori end and Asahikawa's trodden path meet at rows 28-29) is NOT a room transition.
 
 **Boundary System:**
 - Each room can define a custom polygon boundary to restrict player movement

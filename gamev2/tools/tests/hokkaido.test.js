@@ -245,6 +245,24 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
         }
     });
 
+    test('Hokkaido: the city is Sapporo at world cell (4,-59) and Asahikawa at (60,-59), and Sapporo Station walks to Asahikawa\'s west edge (#447)', () => {
+        // pinned as literals, so a change to hokkaido.py or sync_cities.py that moves either town shows here
+        assert.deepStrictEqual(cfg.cities.HokkaidoCity.rooms, [{ room: 'Sapporo', x: 4, y: -59 }, { room: 'Asahikawa', x: 60, y: -59 }]);
+        assert.deepStrictEqual(DISTRICTS.map(size), [[56, 51], [42, 32]]);
+        const { world } = worldWith(true);
+        const rm = world.roomManager;
+        world.enter('Sapporo', 28, 11);
+        for (const y of [28, 29]) {
+            const to = rm.resolve('Asahikawa', 0, y);
+            assert.deepStrictEqual([to.room, to.x, to.y], ['HokkaidoCity', 56, y], `Asahikawa 0,${y} is not city cell 56,${y}`);
+            const route = world.path(to.x, to.y);
+            assert.ok(route, `no way on foot from Sapporo Station to Asahikawa 0,${y}`);
+            for (const dir of route) assert.ok(world.step(dir).moved, `blocked on the way to Asahikawa 0,${y}`);
+            assert.deepStrictEqual([world.here().room, world.here().x, world.here().y, world.here().city], ['Asahikawa', 0, y, 'HokkaidoCity']);
+            world.enter('Sapporo', 28, 11);
+        }
+    });
+
     test('Hokkaido: Susukino\'s streetcar runs through the wood to the city\'s east edge, open at both ends (#444)', () => {
         const { world, run } = worldWith(true);
         if (run('typeof AmbientTrams') === 'undefined') run(fs.readFileSync(path.join(GV2, 'src', 'AmbientTrams.js'), 'utf8'));
