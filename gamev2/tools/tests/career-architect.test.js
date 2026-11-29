@@ -1,5 +1,6 @@
-// The Software Architect's diagram game, the rules only (issue #490): src/ArchitectDiagram.js. Nothing
-// plays it yet (#491 puts it in the Career overlay).
+// The Software Architect's diagram game, the rules (issue #490): src/ArchitectDiagram.js, and the rules
+// the Career overlay plays it through (#491: plan, steps, frame, tap, progress, RULES). The overlay itself
+// is in career.test.js.
 module.exports = ({ test, assert, game }) => {
     const plain = (v) => JSON.parse(JSON.stringify(v === undefined ? null : v));   // out of the vm's realm
     // a rand that walks a list of numbers in 0..1, round and round
@@ -260,5 +261,88 @@ module.exports = ({ test, assert, game }) => {
         // held, and far apart: still solved
         const far = boardOf(['web@0,0', 'api@3,2'], ['api|web'], { held: 'api' });
         assert.deepStrictEqual(plain(D.solve(spec, far)), ['right', 'right', 'down', 'act']);
+    });
+
+    test('architect: a ticket\'s plan is every spec box in the cell it was grown in (#491)', () => {
+        const D = A();
+        for (const { t } of generated()) {
+            assert.deepStrictEqual(t.plan.map((p) => p.kind), t.spec.boxes);
+            for (const p of t.plan) assert.ok(p.x >= 0 && p.y >= 0 && p.x < D.COLS && p.y < D.ROWS, JSON.stringify(p));
+            assert.strictEqual(new Set(t.plan.map((p) => `${p.x},${p.y}`)).size, t.plan.length);
+            for (const b of t.board.boxes) assert.deepStrictEqual(t.plan.find((p) => p.kind === b.kind), b);
+            const cell = (k) => t.plan.find((p) => p.kind === k);
+            for (const key of t.spec.links) {
+                const [p, q] = D.ends(key).map(cell);
+                assert.strictEqual(Math.abs(p.x - q.x) + Math.abs(p.y - q.y), 1, key);
+            }
+        }
+        assert.deepStrictEqual(plain(D.shift(3, () => 0)[0].plan),
+            [{ kind: 'api', x: 0, y: 1 }, { kind: 'db', x: 1, y: 0 }, { kind: 'web', x: 0, y: 0 }]);
+    });
+
+    test('architect: steps turns a frame\'s directions into cursor steps, the touch pad\'s rolling thumb dropped (#491)', () => {
+        const D = A(), steps = (dirs, held, pad) => plain(D.steps(dirs, held, pad));
+        assert.deepStrictEqual(steps([], [], true), []);
+        assert.deepStrictEqual(steps(undefined, [], false), []);
+        assert.deepStrictEqual(steps(['up'], [], false), ['up']);
+        assert.deepStrictEqual(steps(['up', 'right'], [], false), ['up', 'right']);
+        assert.deepStrictEqual(steps(['up', 'right'], [], true), ['up', 'right']);
+        assert.deepStrictEqual(steps(['up', 'down'], [], false), []);
+        assert.deepStrictEqual(steps(['left', 'right'], [], true), []);
+        assert.deepStrictEqual(steps(['up', 'left', 'right'], [], false), []);
+        assert.deepStrictEqual(steps(['right'], ['up'], true), []);
+        assert.deepStrictEqual(steps(['right'], ['up'], false), ['right']);
+        assert.deepStrictEqual(steps(['up'], ['down'], true), ['up']);
+        assert.deepStrictEqual(steps(['up'], [], true), ['up']);
+    });
+
+    test('architect: frame moves first and acts after; nothing changed is the very board; nothing mutated (#491)', () => {
+        const D = A();
+        const board = boardOf(['web@0,0', 'api@2,1'], [], { cursor: { x: 1, y: 1 } });
+        const kept = JSON.stringify(board);
+        const out = D.frame(board, { dirs: ['right'], held: [], confirm: true }, false);
+        assert.deepStrictEqual(plain(out.cursor), { x: 2, y: 1 });
+        assert.strictEqual(out.held, 'api');
+        const diag = D.frame(board, { dirs: ['up', 'left'], held: [], confirm: true }, false);
+        assert.deepStrictEqual([plain(diag.cursor), diag.held], [{ x: 0, y: 0 }, 'web']);
+        assert.strictEqual(D.frame(board, { dirs: [], held: [], confirm: false }, false), board);
+        // an empty cell with nothing to place, and a step off the grid: nothing changes
+        const corner = boardOf(['web@3,2'], [], { cursor: { x: 0, y: 0 } });
+        assert.strictEqual(D.frame(corner, { dirs: ['up'], held: [], confirm: true }, false), corner);
+        assert.strictEqual(JSON.stringify(board), kept);
+    });
+
+    test('architect: tap is the cursor there and act; outside the grid nothing; solve\'s acts as taps fix every ticket (#491)', () => {
+        const D = A();
+        const board = boardOf(['web@0,0', 'api@2,1'], []);
+        assert.deepStrictEqual(plain(D.tap(board, 2, 1)), plain(D.act(Object.assign({}, board, { cursor: { x: 2, y: 1 } }))));
+        for (const [x, y] of [[-1, 0], [0, -1], [4, 0], [0, 3]]) assert.strictEqual(D.tap(board, x, y), board);
+        const there = boardOf(['web@1,1'], []);
+        assert.strictEqual(D.tap(there, 1, 1).held, 'web');
+        for (const { t } of generated()) {
+            // the cells solve acts on, in order, as taps
+            let b = t.board, played = t.board;
+            const cells = [];
+            for (const input of D.solve(t.spec, t.board)) {
+                played = input === 'act' ? D.act(played) : D.move(played, input);
+                if (input === 'act') cells.push(plain(played.cursor));
+            }
+            for (const c of cells) b = D.tap(b, c.x, c.y);
+            assert.ok(D.judge(t.spec, b).match, JSON.stringify(t.spec));
+            const defects = D.judge(t.spec, t.board);
+            if (defects.missing.links.length + defects.extra.links.length === 1 && !t.board.tray.length) assert.strictEqual(cells.length, 2);
+        }
+    });
+
+    test('architect: the progress line, and the ready screen\'s rules line names no key (#491)', () => {
+        const D = A(), t = plain(D.shift(3, () => 0)[0]);
+        assert.strictEqual(D.progress(t.spec, t.board), '4 of 5 drawn');
+        const extra = Object.assign({}, t.board, { links: t.board.links.concat(['api|db']).sort() });
+        assert.strictEqual(D.progress(t.spec, extra), '4 of 5 drawn · 1 too many');
+        const done = Object.assign({}, t.board, { links: t.spec.links });
+        assert.strictEqual(D.progress(t.spec, done), '5 of 5 drawn');
+        assert.ok(D.RULES.length <= 82, String(D.RULES.length));
+        assert.ok(!/SPACE|ENTER|ESC|arrow|click|tap/i.test(D.RULES), D.RULES);
+        assert.ok(!game('Hints').isHint(D.RULES));
     });
 };

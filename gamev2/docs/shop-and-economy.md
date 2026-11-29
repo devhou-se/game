@@ -341,9 +341,10 @@ there, in every lobby, and a lobby built later has the job without an edit. One 
 - **The jobs** (`Career.JOBS`, in the desk's order): **Software Engineer** (floor `engineering`, the
   ladder `Career.LEVELS` below), **Designer** (`design`: Design Intern, Junior Designer, Designer, Senior
   Designer, Lead Designer, Art Director) and **Software Architect** (`architecture`: Trainee Architect,
-  Junior Architect, Architect, Senior Architect, Principal Architect, Chief Architect). The Engineer and
-  the Architect type arrow rows (the Architect until #491); the Designer lines up layouts (below). A
-  job's `game` says which: none is the row, `'layout'` the Designer's grid. Each job's
+  Junior Architect, Architect, Senior Architect, Principal Architect, Chief Architect). The Engineer
+  types arrow rows; the Designer lines up layouts (below) and the Architect fixes diagrams (see "The
+  Software Architect's shift" below). A `Career.JOBS` row's `game` says which: none is the row,
+  `'layout'` the Designer's grid, `'diagram'` the Architect's board. Each job's
   record is its own: a shift pays into the record of the job held, locked in as it starts with the
   level (`Career.recordOf`, `Career.booked`).
 - **The ladder** (a job's `levels`; `Career.levelOf(merged, levels)` is the row, `Career.next` the
@@ -479,9 +480,9 @@ there, in every lobby, and a lobby built later has the job without an edit. One 
 - **To add a job**: a row in `Career.JOBS` (`id`, `name`, `floor`, `levels`), its ladder on the same
   thresholds and rows with a clean shift paying the same (`career.test.js` holds every job to the
   invariants). The desk lists it, `Shop.careerOf` keeps its record, and the lift, the shift and the
-  Career card read it from the job held. A job's own game instead of the arrows is #460 and #461. The
-  architect's rules are in `src/ArchitectDiagram.js` (tests: `career-architect.test.js`) and no shift
-  plays them until #491. To take the job out again, the list is at the top of `src/Career.js`.
+  Career card read it from the job held. A job's own game instead of the arrows is a `game` on its
+  row and a branch in `Career`'s `begin`, `act`, `paint` and `paintRow`; the Architect's is described
+  below. To take the job out again, the list is at the top of `src/Career.js`.
 - Tests: `tools/tests/career.test.js` (the three ladders and the balance model, the desk's choice
   and its records - kept apart, never reset by a re-pick - the clock, the five judging rules, the key
   reader, whole stubbed shifts - clean, a miss, clocked off, time up, promoted, a designer's - the save
@@ -490,6 +491,75 @@ there, in every lobby, and a lobby built later has the job without an edit. One 
   real keys), `career-shift` (a whole shift with real keys in a real lobby), `menu-entries` (the Career
   card) and `phone-landscape-touch` (the desk on the d-pad and A and B, a ticket typed on the d-pad, a
   thumb rolled into a diagonal, B clocks off).
+
+#### The Software Architect's shift: a diagram to fix (issues #461, #490, #491)
+
+The Architect's job plays its own game, `src/ArchitectDiagram.js` (pure rules, no Phaser), in the same
+Career overlay: the same ready screen, clock, ticket counter, pay, bonus, result and single save.
+
+- **A ticket** is a **spec** (boxes, each a kind like `api` or `db`, and the links between them) and a
+  **board** that draws it nearly right. The overlay draws the spec small and grey on the left and the
+  board on the right in the same cells (the ticket's `plan`, where each box was grown), so a defect is a
+  difference you can see. The board is a 4 x 3 grid with a cursor, and under it a **tray** of boxes
+  still to place. A defect is one of three: a link of the spec not drawn, a link drawn that the spec
+  does not have, or a box still in the tray (its one link not drawn). How big a ticket is follows the
+  level's row length (`ArchitectDiagram.SHAPES`): 3 boxes and 1 defect (a missing link) for a Trainee,
+  up to 7 boxes and 2 defects of any kind for a Chief Architect. A shift's five tickets are all
+  different, and generation never retries.
+- **The moves**: the arrows move the cursor; the action key (`ArchitectDiagram.act`) depends on what is
+  under the cursor and what is held:
+
+  | held | under the cursor | the action key |
+  |---|---|---|
+  | nothing | a box | holds it (drawn gold) |
+  | nothing | an empty cell | places the tray's next box there and holds it (nothing with the tray empty) |
+  | a box | the same box | lets it go |
+  | a box | another box | draws the link between them, or cuts it if it is drawn |
+  | a box | an empty cell | moves the box there |
+
+  The ticket is **judged** after every change (`ArchitectDiagram.judge`): the same boxes and the same
+  links as the spec, wherever the boxes stand. A match merges the ticket, flashes MERGED and brings the
+  next one.
+- **Nothing is a miss.** A wrong link costs the presses it takes to cut it again and nothing else. The
+  line under the board (`ArchitectDiagram.progress`) says how far it has got: `4 of 5 drawn`, and
+  `· 1 too many` while a link the spec does not have is drawn.
+- **The clock, pay and bonus** are the shift's own: `Career.clockMs` for the level's `len` (20 s to
+  40 s, a coffee's seconds on top), the Architect's ladder above (¥12 a ticket and ¥20 for a clean
+  shift as a Trainee). Five merges before the clock is a clean shift and pays the bonus; the clock
+  running out or ESC pays the tickets merged and no bonus. The wallet is written once, as the shift
+  ends.
+- **Keys and touch**: arrows / WASD (the d-pad) move the cursor, SPACE / ENTER (A) acts, ESC (B) clocks
+  off; still read only in `Career.read`. A click or tap on a board cell moves the cursor there and acts
+  (`ArchitectDiagram.tap`), so a link is two taps; one invisible rectangle a cell takes it, as the
+  desk's rows do. One frame of keys goes through `ArchitectDiagram.frame`: the cursor steps from
+  `ArchitectDiagram.steps(dirs, held, pad)`, then the action key, so a step and SPACE on one frame act
+  on the new cell. `steps`:
+  1. no direction: none;
+  2. more than two, or two opposite ones: none;
+  3. on the touch pad (`Hints.touch`), a direction pressed while one across it is still held is
+     dropped: a thumb rolling round the pad. On a keyboard it counts (fast typing overlaps keys);
+  4. what is left: one step, or two for a perpendicular pair (a diagonal on the d-pad moves the
+     cursor diagonally).
+
+  The hint is `arrows to move    SPACE or click two boxes to link or cut    ESC to clock off`
+  (`d-pad to move    A or tap two boxes to link or cut    B to clock off` on the touch pad); the ready
+  screen's rules line is `ArchitectDiagram.RULES`, which names no key.
+- **Pace**: a one-defect ticket takes at most 6 inputs with the keys (`ArchitectDiagram.solve`, the
+  reference player) and two taps for a missing link; a two-defect one at most 18. `career-architect.test.js`
+  holds a shift to at most 2 inputs a second of its clock. The Balance table above is the arrow
+  game's times; a clean shift pays the same here.
+- **Layout**: in the 760 x 490 panel, the spec at `Career.SPEC` (68 x 44 a cell, 272 x 132) with the
+  clock and MERGED under it, the board at `Career.BOARD` (88 x 64 a cell, 352 x 192: about 59 x 43 CSS
+  px on an 844 x 390 phone, 43 x 31 in portrait), the tray under the board and the progress line under
+  both.
+- **To tune it**: `ArchitectDiagram.SHAPES` (boxes, defects and the kinds of defect for each row
+  length). Leave the clock and the ladder, which every job shares.
+- Tests: `tools/tests/career-architect.test.js` (the rules: generation, the plan, the moves, `steps`,
+  `frame`, `tap`, `progress`, the pace), the architect's cases in `tools/tests/career.test.js` (a
+  clean shift, a wrong link, the touch pad, taps on cells, ESC and the clock, no press outliving its
+  screen), and the browser regression's `career-architect` (a whole shift with real keys and a mouse
+  click, then the clock running out) and `phone-landscape-architect` (taps on the board, the d-pad and
+  A, a thumb rolled into a diagonal, B clocks off).
 
 ### Energy and the stamp card (issue #209)
 

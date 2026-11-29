@@ -27,6 +27,14 @@
  * harder is how much a miss throws away. The level is locked in as a shift
  * starts, as are the seconds a coffee adds (the `focus` effect kind).
  *
+ * The Software Architect's shift (#491) is a diagram to fix instead of a row
+ * (src/ArchitectDiagram.js, its JOBS row's `game: 'diagram'`): each ticket is
+ * the spec drawn small and grey beside a board that draws it nearly right.
+ * The arrows move a cursor, SPACE / ENTER picks up, places and links, and a
+ * click or tap on a cell moves there and acts. Nothing is a miss; a progress
+ * line says what is still off. The clock, the pay, the bonus, the result and
+ * the one save are the shift's as above.
+ *
  * The Designer's shift (issue #460) is the same shift of other tickets: each
  * is a layout (src/DesignerLayout.js), a small grid where the arrows move a
  * block a cell a press and SPACE / ENTER snaps it onto the guide that is lit.
@@ -45,7 +53,7 @@
  * One answer per bump: a key held against the desk is the same bump until it
  * is let go, by the rule the offering box uses (ShrineVisit.fresh / .held).
  *
- * To take it out: delete this file, src/DesignerLayout.js and their lines in
+ * To take it out: delete this file, src/ArchitectDiagram.js, src/DesignerLayout.js and their lines in
  * index.html, the two 'career' rules in Interactions.js (give the lift its
  * `flavour` line back), the lines in GameScene (constructor, checkNPCInteraction, update, showCareer), the line in
  * InputHandler's overlay list, the Career row in MenuManager, careerProgress in
@@ -69,6 +77,9 @@ class Career {
         this.layouts = null;        // the Designer's shift: its five layouts
         this.layout = null;         // the one in play; null in a job that types rows
         this.at = 0;                // how far along it
+        this.tickets = null;        // an architect's shift: its five tickets (ArchitectDiagram.shift)
+        this.board = null;          // the board in play; null in a job that types rows
+        this.diagram = null;        // what render built for the board: labels and cell rectangles
         this.flashUntil = 0;        // when BUILD FAILED / MERGED comes down
         this.outcome = null;        // the result screen's lines
 
@@ -154,10 +165,13 @@ class Career {
         this.level = Career.levelOf(Career.recordOf(shop.career).merged, this.job.levels);
         this.clockMs = Career.clockMs(this.level.len, shop.buff('focus'));
         this.merged = 0;
+        this.tickets = this.job.game === 'diagram' ? ArchitectDiagram.shift(this.level.len, Math.random) : null;
+        this.board = this.tickets ? this.tickets[0].board : null;
         this.layouts = this.job.game === 'layout' ? DesignerLayout.shift(this.level.len, Math.random) : null;
         this.layout = this.layouts ? this.layouts[0] : null;
-        this.names = this.layouts ? this.layouts.map(l => l.name) : Career.names(Math.random);
-        this.seq = this.layouts ? [] : Career.sequence(this.level.len, Math.random);
+        const sheet = this.tickets || this.layouts;
+        this.names = this.tickets ? this.tickets.map(t => t.spec.name) : this.layouts ? this.layouts.map(l => l.name) : Career.names(Math.random);
+        this.seq = sheet ? [] : Career.sequence(this.level.len, Math.random);
         this.at = 0;
         this.state = 'playing';
         this.deadline = this.scene.time.now + this.clockMs;
@@ -223,6 +237,9 @@ class Career {
         this.objs = [];
         this.row = null;
         this.jobRows = null;
+        this.tickets = null;
+        this.board = null;
+        this.diagram = null;
         this.layout = null;
         this.layouts = null;
         this.read();    // the key that closed it is not a press in the world
@@ -257,6 +274,7 @@ class Career {
         }
         if (this.state !== 'playing') return;
         if (esc) return this.finish(false, true);
+        if (this.board) return this.setBoard(ArchitectDiagram.frame(this.board, { dirs, held, confirm }, Hints.touch(this.scene)));
         if (this.layout) return this.actLayout({ dirs, held, confirm });
         const out = Career.press(this.seq, this.at, dirs, held);
         if (!out) return;
@@ -273,6 +291,24 @@ class Career {
         if (this.merged >= Career.TICKETS) return this.finish(true);
         this.seq = Career.sequence(this.level.len, Math.random);
         this.at = 0;
+        this.paint();
+        this.flash('MERGED', '#5fd38d');
+    }
+
+    /** A click or tap on board cell (x, y) in an architect's shift: the cursor goes there and acts. */
+    tapCell(x, y) {
+        if (this.state !== 'playing' || !this.board) return;
+        this.setBoard(ArchitectDiagram.tap(this.board, x, y));
+    }
+
+    /** The board after a frame or a tap: drawn again, or the ticket merged when it matches its spec. */
+    setBoard(next) {
+        if (next === this.board) return;
+        this.board = next;
+        if (!ArchitectDiagram.judge(this.tickets[this.merged].spec, next).match) return this.paintRow();
+        this.merged++;
+        if (this.merged >= Career.TICKETS) return this.finish(true);
+        this.board = this.tickets[this.merged].board;
         this.paint();
         this.flash('MERGED', '#5fd38d');
     }
@@ -296,6 +332,9 @@ class Career {
         const scene = this.scene, cam = scene.cameras.main, W = cam.width, H = cam.height;
         const pw = 760, ph = 490, px = (W - pw) / 2, py = (H - ph) / 2;
         const objs = this.objs;
+        // the overlay is built afresh every time it opens, and the job cannot change while it is up
+        const diagram = Career.jobOf(scene.shop.career).game === 'diagram';
+        this.origin = { x: px, y: py };
 
         const overlay = scene.add.graphics();
         overlay.fillStyle(0x000000, 0.82); overlay.fillRect(0, 0, W, H);
@@ -310,8 +349,8 @@ class Career {
         panel.setInteractive(new Phaser.Geom.Rectangle(px, py, pw, ph), Phaser.Geom.Rectangle.Contains);
         objs.push(panel);
 
-        const text = (y, size, bold, color) => {
-            const o = scene.add.text(W / 2, py + y, '', {
+        const text = (y, size, bold, color, x) => {
+            const o = scene.add.text(x === undefined ? W / 2 : px + x, py + y, '', {
                 fontSize: size,
                 fill: color || '#ffffff',
                 fontFamily: bold ? 'PixelOperatorMonoBold' : 'PixelOperatorMono',
@@ -341,8 +380,32 @@ class Career {
         this.row = scene.add.graphics();
         this.row.setScrollFactor(0); this.row.setDepth(2002); objs.push(this.row);
         this.rowGeometry = { x: W / 2, y: py + 196 };
-        this.clockText = text(296, '30px', true);
-        this.statusText = text(356, '26px', true);
+        this.clockText = diagram ? text(336, '30px', true, undefined, 172) : text(296, '30px', true);
+        this.statusText = diagram ? text(382, '26px', true, undefined, 172) : text(356, '26px', true);
+        // an architect's shift: the spec's and the board's labels over the row's Graphics, and a rectangle a
+        // board cell that a click or tap acts on (the desk's rows' way)
+        this.diagram = null;
+        if (diagram) {
+            const A = ArchitectDiagram, B = Career.BOARD;
+            const most = (k) => Math.max(...A.SHAPES.map(s => s[k]));
+            const many = (n, make) => Array.from({ length: n }, make);
+            this.diagram = {
+                spec: many(most('boxes'), () => text(0, '16px', false, '#9aa7b0')),
+                boxes: many(most('boxes'), () => text(0, '18px', true)),
+                tray: many(most('defects'), () => text(0, '18px', true, '#9aa7b0')),
+                specTitle: text(144, '16px', false, '#9aa7b0', 172),
+                trayTitle: text(351, '16px', false, '#9aa7b0', 416),
+                cells: A.cells(A.COLS, A.ROWS).map(({ x, y }) => {
+                    const hit = scene.add.rectangle(px + B.x + (x + 0.5) * B.w, py + B.y + (y + 0.5) * B.h, B.w, B.h, 0xffffff, 0);
+                    hit.setScrollFactor(0); hit.setDepth(2002); objs.push(hit);
+                    hit.setInteractive({ useHandCursor: true });
+                    hit.on('pointerdown', () => this.tapCell(x, y));
+                    return hit;
+                }),
+            };
+            this.diagram.specTitle.setText('spec');
+            this.diagram.trayTitle.setText('to place');
+        }
         // the result
         this.payText = text(180, '34px', true, '#ffd700');
         this.bonusText = text(232, '22px', true, '#5fd38d');
@@ -381,7 +444,8 @@ class Career {
         });
         put(this.noteText, desk && 'each job keeps its own tickets, shifts and pay');
         put(this.termsText, ready && Career.terms(level, focus, n => this.money(n)));
-        put(this.rulesText, ready && (layout ? DesignerLayout.RULES : 'press the arrows in order. a wrong one fails the build and the ticket starts again'));
+        const diagram = job.game === 'diagram';
+        put(this.rulesText, ready && (diagram ? ArchitectDiagram.RULES : layout ? DesignerLayout.RULES : 'press the arrows in order. a wrong one fails the build and the ticket starts again'));
         put(this.coffeeText, ready && focus > 0 && `coffee: +${focus}s on the clock`);
         put(this.clockText, playing && `${(this.clockMs / 1000).toFixed(1)}s`);
         this.flashUntil = 0;
@@ -394,7 +458,7 @@ class Career {
             : next ? `${next.left} more to ${next.title}` : ''), result && this.outcome.promoted ? '#ffd700' : '#9aa7b0');
         put(this.hintText, Hints.text(scene, desk ? '↑/↓ to choose    SPACE to take the job    ESC to leave'
             : ready ? 'SPACE to start    ESC to leave'
-            : playing ? (layout ? 'arrows to move    SPACE to snap    ESC to clock off' : 'arrows to type    ESC to clock off')
+            : playing ? (diagram ? 'arrows to move    SPACE or click two boxes to link or cut    ESC to clock off' : layout ? 'arrows to move    SPACE to snap    ESC to clock off' : 'arrows to type    ESC to clock off')
             : 'SPACE for another shift    ESC to leave'));
         this.paintRow();
         if (playing) this.updateClock();
@@ -405,8 +469,10 @@ class Career {
         const g = this.row;
         if (!g) return;
         g.clear();
+        this.paintDiagram(g);
         if (this.state !== 'playing') return;
         if (this.layout) return this.paintLayout(g);
+        if (this.board) return;
         const cell = Career.CELL, n = this.seq.length, left = this.rowGeometry.x - (n * cell) / 2, top = this.rowGeometry.y - cell / 2;
         this.seq.forEach((dir, i) => {
             const cx = left + i * cell + cell / 2, cy = top + cell / 2;
@@ -419,6 +485,69 @@ class Career {
                 g.strokeRect(left + i * cell + 3, top + 3, cell - 6, cell - 6);
             }
         });
+    }
+
+    /**
+     * An architect's ticket on `g`: the spec small and grey on the left, the
+     * board on the right in the same cells (so a defect is a difference you can
+     * see), the tray under it and the progress line. Hidden off shift.
+     */
+    paintDiagram(g) {
+        const d = this.diagram;
+        if (!d) return;
+        const on = this.state === 'playing' && !!this.board;
+        const labels = d.spec.concat(d.boxes, d.tray);
+        for (const o of labels.concat([d.specTitle, d.trayTitle])) o.setVisible(false);
+        d.cells.forEach(c => c.setVisible(on));
+        if (!on) return;
+        const t = this.tickets[this.merged], b = this.board, S = Career.SPEC, B = Career.BOARD;
+        const sx = this.origin.x + S.x, sy = this.origin.y + S.y, bx = this.origin.x + B.x, by = this.origin.y + B.y;
+        const sc = (c) => [sx + (c.x + 0.5) * S.w, sy + (c.y + 0.5) * S.h];
+        const bc = (c) => [bx + (c.x + 0.5) * B.w, by + (c.y + 0.5) * B.h];
+        const label = (o, value, [x, y], color) => { o.setText(value); o.setPosition(x, y); if (color) o.setFill(color); o.setVisible(true); };
+        // 1. the spec: its links first, so the boxes cover their ends
+        d.specTitle.setVisible(true);
+        g.lineStyle(1, 0x2a333c, 1);
+        g.strokeRect(sx, sy, b.cols * S.w, b.rows * S.h);
+        const planOf = (kind) => t.plan.find(p => p.kind === kind);
+        g.lineStyle(2, 0x9aa7b0, 1);
+        for (const key of t.spec.links) {
+            const [p, q] = ArchitectDiagram.ends(key).map(planOf);
+            g.lineBetween(...sc(p), ...sc(q));
+        }
+        t.plan.forEach((p, i) => {
+            const [cx, cy] = sc(p);
+            g.fillStyle(0x10161c, 1); g.fillRect(cx - S.bw / 2, cy - S.bh / 2, S.bw, S.bh);
+            g.lineStyle(2, 0x9aa7b0, 1); g.strokeRect(cx - S.bw / 2, cy - S.bh / 2, S.bw, S.bh);
+            label(d.spec[i], p.kind, [cx, cy]);
+        });
+        // 2. the board: the grid, the links, the boxes (the held one gold), then the cursor
+        g.lineStyle(1, 0x2a333c, 1);
+        for (const c of ArchitectDiagram.cells(b.cols, b.rows)) g.strokeRect(bx + c.x * B.w, by + c.y * B.h, B.w, B.h);
+        const boxOf = (kind) => b.boxes.find(o => o.kind === kind);
+        g.lineStyle(4, 0x5fd38d, 1);
+        for (const key of b.links) {
+            const [p, q] = ArchitectDiagram.ends(key).map(boxOf);
+            if (p && q) g.lineBetween(...bc(p), ...bc(q));
+        }
+        b.boxes.forEach((o, i) => {
+            const [cx, cy] = bc(o), held = o.kind === b.held;
+            g.fillStyle(0x1c2630, 1); g.fillRect(cx - B.bw / 2, cy - B.bh / 2, B.bw, B.bh);
+            g.lineStyle(held ? 3 : 2, held ? 0xffd700 : 0x9aa7b0, 1); g.strokeRect(cx - B.bw / 2, cy - B.bh / 2, B.bw, B.bh);
+            label(d.boxes[i], o.kind, [cx, cy], held ? '#ffd700' : '#ffffff');
+        });
+        g.lineStyle(3, 0xffffff, 1);
+        g.strokeRect(bx + b.cursor.x * B.w + 2, by + b.cursor.y * B.h + 2, B.w - 4, B.h - 4);
+        // 3. the tray: what is still to place, beside its title
+        d.trayTitle.setVisible(b.tray.length > 0);
+        b.tray.forEach((kind, i) => {
+            const x = bx + B.w * (1 + i) + 6, y = this.origin.y + 335;
+            g.lineStyle(2, 0x4a5560, 1); g.strokeRect(x, y, 76, 32);
+            label(d.tray[i], kind, [x + 38, y + 16]);
+        });
+        // 4. how far it has got
+        this.noteText.setText(ArchitectDiagram.progress(t.spec, b));
+        this.noteText.setVisible(true);
     }
 
     /** The Designer's grid: guides snapped green, the lit one in white, the rest grey, and the block on top. */
@@ -462,8 +591,10 @@ Career.LEVELS = [
 
 /**
  * The jobs the desk offers, in its order (issue #459): the name, the floor the
- * lift goes up to and the job's own ladder. Every ladder has the engineer's
- * thresholds and row lengths, because the game is the same; a clean shift pays
+ * lift goes up to, the job's own ladder and, when it has one, its own `game`
+ * ('layout': the Designer's, 'diagram': the Architect's; none is the arrow row).
+ * Every ladder has the engineer's thresholds and `len`, because `len` sets the
+ * clock in every game (and the diagram's size, ArchitectDiagram.SHAPES); a clean shift pays
  * the same in every job (5 x pay + bonus), so no job out-earns another played
  * well; what differs is the split: the Designer is paid mostly for the clean
  * shift, the Architect mostly by the ticket. In each ladder pay, pay a press
@@ -471,7 +602,8 @@ Career.LEVELS = [
  *
  * `game` says what a shift plays: none is the row of arrows; 'layout' is the
  * Designer's grid (src/DesignerLayout.js), a layout costing the presses of a
- * row, so the clock and the pay hold.
+ * row, so the clock and the pay hold; 'diagram' is the Architect's board
+ * (src/ArchitectDiagram.js), a ticket costing the same.
  */
 Career.JOBS = [
     { id: 'engineer', name: 'Software Engineer', floor: 'engineering', levels: Career.LEVELS },
@@ -483,7 +615,7 @@ Career.JOBS = [
         { title: 'Lead Designer',       at: 90,  len: 7, pay: 65,  bonus: 200 },
         { title: 'Art Director',        at: 150, len: 8, pay: 90,  bonus: 300 },
     ] },
-    { id: 'architect', name: 'Software Architect', floor: 'architecture', levels: [
+    { id: 'architect', name: 'Software Architect', floor: 'architecture', game: 'diagram', levels: [
         { title: 'Trainee Architect',   at: 0,   len: 3, pay: 12,  bonus: 20 },
         { title: 'Junior Architect',    at: 10,  len: 4, pay: 24,  bonus: 30 },
         { title: 'Architect',           at: 25,  len: 5, pay: 40,  bonus: 50 },
@@ -503,6 +635,9 @@ Career.MIN_CLOCK_MS = 20000;
 Career.FLASH_MS = 600;
 /** The side of one arrow's cell in the row, canvas px (8 arrows = 448 of the panel's 760). */
 Career.CELL = 56;
+/** An architect's shift, panel px (the panel is 760 x 490): the spec's and the board's origin, cell and box. */
+Career.SPEC = { x: 36, y: 160, w: 68, h: 44, bw: 60, bh: 30 };
+Career.BOARD = { x: 372, y: 132, w: 88, h: 64, bw: 76, bh: 44 };
 
 Career.DIRS = ['up', 'down', 'left', 'right'];
 Career.OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };

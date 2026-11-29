@@ -46,6 +46,8 @@ synthesize the same keys (d-pad → WASD, A → SPACE, B → ESC, sprint pill �
   diagonal (two keys at once) counts when one of the two is the arrow wanted. In the Designer's shift the
   arrows (the d-pad) move the block one cell a press and SPACE/ENTER (A) snaps it onto the lit guide; a d-pad
   diagonal moves it one cell, the useful way, and a thumb rolled into a diagonal moves nothing (#460)
+  In the Architect's shift the arrows move a cursor on the board, SPACE/ENTER (A) picks up, places and links, and a click or tap on a board cell does
+  both (moves there and acts)
 - **A ride with a view** (the lift up Fukuoka Tower and a turn on Osaka's wheel, `ViewRide`, see "Fukuoka
   Tower's deck" and "A turn on the Dotonbori wheel" in `landmarks-and-towns.md`): input is locked as on a
   flight; SPACE/ENTER/ESC or a tap skips it, from 0.7 s after the picture comes up. The wheel is boarded by

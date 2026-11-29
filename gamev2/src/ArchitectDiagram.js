@@ -1,6 +1,7 @@
 /**
  * The Software Architect's shift game (issue #490, the rules of #461) — pure
- * functions, no Phaser. Not played yet: the Career overlay is #491.
+ * functions, no Phaser. The Career overlay plays it in the architect's shift
+ * (#491): the spec drawn small beside the board, in the cells of `plan`.
  *
  * A ticket is a SPEC (boxes, each a kind, and the links between them) and a
  * BOARD that draws it nearly right: the spec's diagram with `shape.defects`
@@ -19,6 +20,10 @@
  * counts how far it has got. `solve` is a reference player for the tests and
  * the browser run: the inputs that bring a board to a match.
  *
+ * The overlay's input goes through `frame` (one frame of keys: `steps`, the
+ * cursor moves, then the action key) and `tap` (a click or tap on a cell: the
+ * cursor goes there and acts). `progress` is the line that says what is off.
+ *
  * Generation never retries, so it ends and has no duplicates under any
  * `rand`, a constant one included: names and kinds are dealt by splice, the
  * shift's tickets take different windows of one shuffle of KINDS, and every
@@ -30,7 +35,7 @@
  *   link key  'api|db'  the two kinds, smaller first
  *   spec      { name, boxes: [kind], links: [key] }   both sorted
  *   board     { cols, rows, cursor: {x, y}, boxes: [{kind, x, y}], links: [key], tray: [kind], held }
- *   ticket    { spec, board }
+ *   ticket    { spec, board, plan }   plan: [{kind, x, y}], every spec box in the cell it was grown in
  */
 const ArchitectDiagram = {
     COLS: 4,
@@ -54,6 +59,8 @@ const ArchitectDiagram = {
         { len: 7, boxes: 6, defects: 2, kinds: ['link', 'cut', 'box'] },
         { len: 8, boxes: 7, defects: 2, kinds: ['link', 'cut', 'box'] },
     ],
+    /** The ready screen's line: what to do, no key named (it is not a hint). */
+    RULES: 'make the diagram match the spec: link two boxes, cut a link, place a missing box',
     /** What the tickets are called, in the style of Career.TICKET_NAMES. */
     TICKET_NAMES: [
         'design: the checkout flow',
@@ -130,7 +137,7 @@ const ArchitectDiagram = {
         return out;
     },
 
-    /** One ticket, { spec, board }: `kinds` grown on the grid, then `shape.defects` defects. */
+    /** One ticket, { spec, board, plan }: `kinds` grown on the grid, then `shape.defects` defects. */
     ticket(name, kinds, shape, rand) {
         const A = ArchitectDiagram, steps = ['up', 'down', 'left', 'right'];
         const inside = (x, y) => x >= 0 && y >= 0 && x < A.COLS && y < A.ROWS;
@@ -200,7 +207,8 @@ const ArchitectDiagram = {
             boxes: on.map(k => ({ kind: k, x: at[k].x, y: at[k].y })),
             links: drawn.slice().sort(), tray, held: null,
         };
-        return { spec, board };
+        const plan = spec.boxes.map(k => ({ kind: k, x: at[k].x, y: at[k].y }));
+        return { spec, board, plan };
     },
 
     /** The cursor one cell along `dir`; the same board at an edge or for an unknown `dir`. */
@@ -231,6 +239,47 @@ const ArchitectDiagram = {
         }
         const boxes = board.boxes.map(b => (b.kind === board.held ? { kind: b.kind, x, y } : b));
         return Object.assign({}, board, { boxes, held: null });
+    },
+
+    /**
+     * The directions the cursor moves on one frame: `dirs` went down this
+     * frame, `held` were down already (as Career.read gives them), `pad` is
+     * "the touch pad is in use".
+     *   1. no direction: none.
+     *   2. more than two, or two opposite ones (Career.OPPOSITE): none.
+     *   3. on the pad, each direction with one across it still held is dropped:
+     *      a thumb rolling round the pad from the arrow it pressed. On a
+     *      keyboard that press counts: fast typing overlaps keys.
+     *   4. what is left, in `dirs` order: one step, or two for a perpendicular
+     *      pair (a touch on a diagonal moves the cursor diagonally).
+     */
+    steps(dirs, held, pad) {
+        const OPP = Career.OPPOSITE;
+        if (!dirs || !dirs.length) return [];
+        if (dirs.length > 2 || (dirs.length === 2 && OPP[dirs[0]] === dirs[1])) return [];
+        if (!pad || !held) return dirs.slice();
+        return dirs.filter(d => !held.some(h => h !== d && h !== OPP[d]));
+    },
+
+    /** The board after one frame of keys, { dirs, held, confirm }: the steps through `move`, then `act` on confirm. The same board when nothing changed. */
+    frame(board, { dirs, held, confirm }, pad) {
+        const A = ArchitectDiagram;
+        let b = A.steps(dirs, held, pad).reduce((out, dir) => A.move(out, dir), board);
+        if (confirm) b = A.act(b);
+        return b;
+    },
+
+    /** A click or tap on cell (x, y): the cursor there, then `act`. Outside the grid, the same board. */
+    tap(board, x, y) {
+        if (x < 0 || y < 0 || x >= board.cols || y >= board.rows) return board;
+        const there = board.cursor.x === x && board.cursor.y === y ? board : Object.assign({}, board, { cursor: { x, y } });
+        return ArchitectDiagram.act(there);
+    },
+
+    /** How far a board has got, in words: "4 of 5 drawn", and " · 1 too many" for links that are not in the spec. */
+    progress(spec, board) {
+        const j = ArchitectDiagram.judge(spec, board), n = j.extra.links.length;
+        return `${j.have} of ${j.of} drawn` + (n > 0 ? ` · ${n} too many` : '');
     },
 
     /**

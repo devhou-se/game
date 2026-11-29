@@ -25,13 +25,15 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
     };
     // A Career on the ready screen with no Phaser behind it: `record` is the saved one of `job`, the job
     // held, `focus` the coffee's seconds. `tap(...keys)` is one frame with those keys pressed (and let go
-    // after it); `type()` taps the arrow the row wants; `ticket()` types a row to its end, or in the Designer's
-    // shift plays the layout from DesignerLayout.solve (arrow and WASD keys in turn, SPACE and ENTER in turn).
+    // after it); `type()` taps the arrow the row wants; `ticket()` types a row to its end, in the Designer's shift plays
+    // the layout from DesignerLayout.solve, and in an architect's shift plays ArchitectDiagram.solve with the keys
+    // (arrows and WASD, SPACE and ENTER, in turn).
     const shiftWith = (record, focus, touch, job = 'engineer') => {
         const saved = record ? { job, jobs: { [job]: record } } : null;
         const Career = career();
-        const text = () => ({ text: '', visible: true, setText(v) { this.text = v; }, setVisible(v) { this.visible = v; }, setFill() {} });
-        const row = { clear() {}, fillStyle() {}, fillTriangle() {}, fillRect() {}, lineStyle() {}, strokeRect() {} };
+        const text = () => ({ text: '', visible: true, x: 0, y: 0, setText(v) { this.text = v; }, setVisible(v) { this.visible = v; }, setFill() {},
+            setPosition(x, y) { this.x = x; this.y = y; } });
+        const row = { clear() {}, fillStyle() {}, fillTriangle() {}, fillRect() {}, lineStyle() {}, strokeRect() {}, lineBetween() {} };
         const board = keyboard(), toasts = [], timers = [];
         const timer = (extra) => { const t = Object.assign({ removed: false, remove() { this.removed = true; } }, extra); timers.push(t); return t; };
         const shop = { money: 1000, career: saved, saves: 0, save() { this.saves++; }, fmt: (n) => '¥' + n,
@@ -47,27 +49,39 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         const g = game('Object.create(Career.prototype)');
         Object.assign(g, { scene, keys: board.keys, justDown: board.justDown, objs: [], bump: null, state: saved ? 'ready' : 'idle',
             level: Career.LEVELS[0], merged: 0, names: [], seq: [], at: 0, flashUntil: 0, outcome: null, layout: null, layouts: null,
-            row, rowGeometry: { x: 640, y: 400 } });
+            row, rowGeometry: { x: 640, y: 400 }, tickets: null, board: null, origin: { x: 260, y: 235 } });
         for (const name of ['head', 'name', 'terms', 'rules', 'coffee', 'clock', 'status', 'pay', 'bonus', 'next', 'hint', 'note']) g[name + 'Text'] = text();
         // render() builds the desk's three rows afresh each time the overlay opens; leave() drops them
         const rows = () => Career.JOBS.map(() => ({ hit: { alpha: 0, visible: false, setFillStyle(c, a) { this.alpha = a; }, setVisible(v) { this.visible = v; } },
             name: text(), line: text() }));
+        // ...and, for the architect, the diagram's labels and a cell rectangle a board cell
+        const A = game('ArchitectDiagram'), most = (k) => Math.max(...A.SHAPES.map((x) => x[k]));
+        const diagram = () => (Career.jobOf(shop.career).game !== 'diagram' ? null : {
+            spec: Array.from({ length: most('boxes') }, text), boxes: Array.from({ length: most('boxes') }, text),
+            tray: Array.from({ length: most('defects') }, text), specTitle: text(), trayTitle: text(),
+            cells: A.cells(A.COLS, A.ROWS).map(() => ({ visible: false, setVisible(v) { this.visible = v; } })) });
         g.jobRows = rows();
+        g.diagram = diagram();
         g.job = Career.JOBS[0]; g.pick = 0;
-        g.render = () => { g.jobRows = rows(); g.paint(); };
+        g.render = () => { g.jobRows = rows(); g.diagram = diagram(); g.paint(); };
         if (saved) g.paint();
         const tap = (...names) => { board.down(...names); g.handleInput(); board.up(...names); };
         const type = (wasd) => tap(Career.KEYS[g.seq[g.at]][wasd ? 1 : 0]);
         const solve = () => plain(game('DesignerLayout').solve(g.layout));
         const play = (input, i) => tap(input === 'snap' ? (i % 2 ? 'enter' : 'space') : Career.KEYS[input][i % 2]);
+        const playDiagram = (inputs) => {
+            let dir = 0, act = 0;
+            for (const input of inputs) tap(input === 'act' ? ['space', 'enter'][act++ % 2] : Career.KEYS[input][dir++ % 2]);
+        };
         const ticket = () => {
             if (g.layout) return solve().forEach(play);
+            if (g.board) return playDiagram(A.solve(g.tickets[g.merged].spec, g.board));
             const n = g.seq.length - g.at; for (let i = 0; i < n; i++) type(i % 2);
         };
         const wrong = () => Career.KEYS[Career.DIRS.find((d) => d !== g.seq[g.at] && d !== g.seq[g.at - 1] && d !== Career.OPPOSITE[g.seq[g.at]])][0];
         // the shift's own clock: the one delayedCall that is still pending
         const timeUp = () => timers.filter((t) => t.callback && t.delay && !t.loop).slice(-1)[0];
-        return { g, shop, board, toasts, timers, tap, type, ticket, wrong, timeUp, solve, play, Career };
+        return { g, shop, board, toasts, timers, tap, type, ticket, play, playDiagram, wrong, timeUp, solve, Career, A };
     };
 
     test('the ladder is six titles by lifetime tickets merged, and every step pays more a key press (#226)', () => {
@@ -725,6 +739,11 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         }
         // the rules line is not a hint: "the arrows" in it are the ones on the screen
         assert.ok(src('Career.js').includes("'press the arrows in order. a wrong one fails the build and the ticket starts again'"));
+        // the architect's shift (#491) has its own playing line, both ways
+        const architect = (touch) => { const { g, tap } = shiftWith({ merged: 0, shifts: 0, earned: 0 }, 0, touch, 'architect'); tap('space'); return g.hintText.text; };
+        assert.strictEqual(architect(false), 'arrows to move    SPACE or click two boxes to link or cut    ESC to clock off');
+        assert.strictEqual(architect(true), 'd-pad to move    A or tap two boxes to link or cut    B to clock off');
+        assert.ok(Hints.isHint(architect(false)) && Hints.isHint(architect(true)));
         // the Designer's three lines, both ways, and each job's rules on its ready screen (#460)
         const designer = (touch) => {
             const { g, tap, Career } = shiftWith({ merged: 0, shifts: 0, earned: 0 }, 0, touch, 'designer');
@@ -738,7 +757,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         assert.deepStrictEqual(designer(false), ['SPACE to start    ESC to leave', RULES, 'arrows to move    SPACE to snap    ESC to clock off', 'SPACE for another shift    ESC to leave']);
         assert.deepStrictEqual(designer(true), ['A to start    B to leave', RULES, 'd-pad to move    A to snap    B to clock off', 'A for another shift    B to leave']);
         assert.ok(!Hints.isHint(RULES));
-        for (const job of ['engineer', 'architect']) {
+        for (const job of ['engineer']) {
             const { g } = shiftWith({ merged: 0, shifts: 0, earned: 0 }, 0, false, job);
             assert.strictEqual(g.rulesText.text, 'press the arrows in order. a wrong one fails the build and the ticket starts again', job);
         }
@@ -905,6 +924,184 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         assert.deepStrictEqual([g.state, rendered], ['ready', 4]);
     });
 
+    // ------------------------------------------------------------------ the Software Architect's shift (#491)
+    const architect = (record = { merged: 0, shifts: 0, earned: 0 }, touch) => shiftWith(record, 0, touch, 'architect');
+    const cellOf = (g, kind) => g.board.boxes.find((b) => b.kind === kind);
+    const tapLink = (g, A, key) => { for (const kind of A.ends(key)) { const c = cellOf(g, kind); g.tapCell(c.x, c.y); } };
+
+    test('the architect plays the diagram game and the engineer the arrow row: a JOBS row says which (#491)', () => {
+        const Career = career();
+        assert.strictEqual(Career.job('architect').game, 'diagram');
+        assert.strictEqual(Career.job('engineer').game, undefined);
+        assert.strictEqual(Career.job('designer').game, 'layout');
+        const { g, tap } = shiftWith({ merged: 0, shifts: 0, earned: 0 });
+        assert.strictEqual(g.rulesText.text, 'press the arrows in order. a wrong one fails the build and the ticket starts again');
+        assert.strictEqual(g.diagram, null);
+        tap('space');
+        assert.deepStrictEqual([g.board, g.tickets, g.seq.length], [null, null, 3]);
+        assert.strictEqual(g.hintText.text, 'arrows to type    ESC to clock off');
+    });
+
+    test('a Trainee Architect\'s clean shift: five diagrams fixed, paid once at the end with the bonus (#491)', () => {
+        const { g, shop, tap, ticket, timers, toasts, A } = architect();
+        assert.deepStrictEqual([g.headText.text, g.nameText.text, g.rulesText.text], ['ARCHITECTURE', 'Trainee Architect', A.RULES]);
+        assert.strictEqual(g.termsText.text, '5 tickets · 20s · ¥12 a ticket · +¥20 for a clean shift');
+        assert.ok(g.diagram.cells.every((c) => !c.visible), 'the board takes taps on the ready screen');
+        tap('space');
+        assert.strictEqual(g.state, 'playing');
+        assert.deepStrictEqual([g.tickets.length, g.seq.length, g.clockMs], [5, 0, 20000]);
+        assert.strictEqual(g.board, g.tickets[0].board);
+        assert.ok(g.diagram.cells.every((c) => c.visible));
+        for (let n = 0; n < 5; n++) {
+            const t = g.tickets[n];
+            assert.deepStrictEqual([g.headText.text, g.nameText.text], [`TICKET ${n + 1}/5`, t.spec.name]);
+            assert.strictEqual(g.noteText.text, A.progress(t.spec, t.board));
+            assert.ok(/^\d+ of \d+ drawn$/.test(g.noteText.text), g.noteText.text);
+            // the spec's boxes are labelled in their plan cells, the board's on theirs
+            assert.deepStrictEqual(g.diagram.spec.filter((o) => o.visible).map((o) => o.text), plain(t.plan).map((p) => p.kind));
+            assert.deepStrictEqual(g.diagram.boxes.filter((o) => o.visible).map((o) => o.text), plain(t.board.boxes).map((b) => b.kind));
+            ticket();
+            if (n < 4) {
+                assert.deepStrictEqual([g.merged, g.statusText.text], [n + 1, 'MERGED']);
+                assert.strictEqual(g.board, g.tickets[n + 1].board);
+                assert.strictEqual(shop.money, 1000, 'paid before the shift ended');
+            }
+        }
+        assert.strictEqual(g.state, 'result');
+        assert.strictEqual(shop.money, 1080);
+        assert.deepStrictEqual([g.headText.text, g.nameText.text, g.payText.text, g.bonusText.text],
+            ['SHIFT COMPLETE', '5/5 merged', '+¥60', 'clean shift +¥20']);
+        assert.deepStrictEqual(plain(shop.career.jobs.architect), { merged: 5, shifts: 1, earned: 80 });
+        assert.strictEqual(shop.saves, 1, 'saved once, as the shift ended');
+        assert.deepStrictEqual(toasts, ['★ achievement: First Paycheck']);
+        assert.ok(timers.every((t) => t.removed), 'a timer outlived the shift');
+        const d = g.diagram, labels = d.spec.concat(d.boxes, d.tray, [d.specTitle, d.trayTitle]);
+        assert.ok(labels.every((o) => !o.visible) && d.cells.every((c) => !c.visible), 'the diagram is still up on the result');
+        // another shift from the result: a new board, and ESC leaves
+        tap('space'); tap('space');
+        assert.deepStrictEqual([g.state, g.merged], ['playing', 0]);
+        assert.strictEqual(g.board, g.tickets[0].board);
+        tap('esc'); tap('esc');
+        assert.deepStrictEqual([g.state, g.board, g.tickets, g.diagram], ['idle', null, null, null]);
+    });
+
+    test('a link that is not in the spec is no miss: the progress line says so, and undone the ticket merges (#491)', () => {
+        const { g, shop, tap, ticket, A } = architect();
+        tap('space');
+        const t = g.tickets[0], kinds = plain(t.board.boxes).map((b) => b.kind);
+        const pairs = [];
+        for (let i = 0; i < kinds.length; i++) for (let j = i + 1; j < kinds.length; j++) pairs.push(A.link(kinds[i], kinds[j]));
+        const wrong = pairs.find((k) => !t.spec.links.includes(k) && !t.board.links.includes(k));
+        assert.ok(wrong, 'no pair to draw a wrong link between');
+        const before = g.noteText.text;
+        tapLink(g, A, wrong);
+        assert.ok(g.board.links.includes(wrong));
+        assert.deepStrictEqual([g.merged, g.statusText.text, shop.money], [0, '', 1000]);
+        assert.strictEqual(g.noteText.text, before + ' · 1 too many');
+        tapLink(g, A, wrong);
+        assert.ok(!g.board.links.includes(wrong));
+        assert.strictEqual(g.noteText.text, before);
+        // every arrow at once moves nothing
+        const at = plain(g.board.cursor);
+        tap('up', 'down', 'left', 'right');
+        assert.deepStrictEqual(plain(g.board.cursor), at);
+        ticket();
+        assert.strictEqual(g.merged, 1);
+    });
+
+    test('the touch pad: a direction pressed while one across it is held is dropped; a diagonal moves diagonally (#491)', () => {
+        for (const touch of [true, false]) {
+            const { g, board, tap, A } = architect(undefined, touch);
+            tap('space');
+            const home = plain(A.HOME);
+            assert.deepStrictEqual(plain(g.board.cursor), home);
+            board.down('w'); g.handleInput();
+            assert.deepStrictEqual(plain(g.board.cursor), { x: home.x, y: home.y - 1 });
+            board.down('d'); g.handleInput();
+            assert.deepStrictEqual(plain(g.board.cursor), touch ? { x: home.x, y: home.y - 1 } : { x: home.x + 1, y: home.y - 1 }, `touch ${touch}`);
+            board.up('w', 'd'); g.handleInput();
+            const diag = architect(undefined, touch);
+            diag.tap('space');
+            diag.tap('w', 'd');
+            assert.deepStrictEqual(plain(diag.g.board.cursor), { x: home.x + 1, y: home.y - 1 }, `touch ${touch}`);
+        }
+    });
+
+    test('a click or tap on a board cell moves there and acts: two taps draw a link; nothing off shift (#491)', () => {
+        const { g, tap, A } = architect();
+        g.tapCell(0, 0);
+        assert.deepStrictEqual([g.state, g.board], ['ready', null]);
+        tap('space');
+        const t = g.tickets[0];
+        const missing = t.spec.links.filter((l) => !t.board.links.includes(l));
+        assert.strictEqual(missing.length, 1, 'a Trainee\'s ticket is one link not drawn');
+        const [p] = A.ends(missing[0]).map((k) => cellOf(g, k));
+        g.tapCell(p.x, p.y);
+        assert.deepStrictEqual(plain(g.board.cursor), { x: p.x, y: p.y });
+        assert.strictEqual(g.board.held, cellOf(g, A.ends(missing[0])[0]).kind);
+        const q = cellOf(g, A.ends(missing[0])[1]);
+        g.tapCell(q.x, q.y);
+        assert.deepStrictEqual([g.merged, g.statusText.text], [1, 'MERGED']);
+        assert.strictEqual(g.board, g.tickets[1].board);
+        // outside the grid is nothing
+        g.tapCell(-1, 0); g.tapCell(9, 9);
+        assert.strictEqual(g.board, g.tickets[1].board);
+        tap('esc');
+        assert.strictEqual(g.state, 'result');
+        const left = g.board;
+        g.tapCell(0, 0); g.tapCell(1, 1);
+        assert.deepStrictEqual([g.state, g.board === left, g.merged], ['result', true, 1]);
+    });
+
+    test('an architect\'s shift ends by ESC or the clock with the merged tickets paid and no bonus (#491)', () => {
+        const quit = architect();
+        quit.tap('space');
+        quit.ticket(); quit.ticket(); quit.tap('up');
+        quit.tap('esc');
+        assert.deepStrictEqual([quit.g.state, quit.shop.money], ['result', 1024]);
+        assert.deepStrictEqual([quit.g.headText.text, quit.g.nameText.text, quit.g.payText.text, quit.g.bonusText.visible],
+            ['CLOCKED OFF', '2/5 merged', '+¥24', false]);
+        assert.deepStrictEqual(plain(quit.shop.career.jobs.architect), { merged: 2, shifts: 1, earned: 24 });
+        // ESC and SPACE on one frame: the ESC
+        const both = architect();
+        both.tap('space');
+        const A = both.A, t = both.g.tickets[0], key = t.spec.links.find((l) => !t.board.links.includes(l));
+        const [p, q] = A.ends(key).map((k) => cellOf(both.g, k));
+        both.g.tapCell(p.x, p.y);
+        both.g.board = Object.assign({}, both.g.board, { cursor: { x: q.x, y: q.y } });
+        both.tap('space', 'esc');
+        assert.deepStrictEqual([both.g.state, both.g.merged, both.g.headText.text], ['result', 0, 'CLOCKED OFF']);
+        // the clock running out after two merges
+        const slow = architect();
+        slow.tap('space');
+        slow.ticket(); slow.ticket();
+        slow.g.scene.time.now += 20000;
+        slow.timeUp().callback();
+        assert.deepStrictEqual([slow.g.headText.text, slow.g.nameText.text, slow.g.payText.text, slow.g.bonusText.visible],
+            ['TIME\'S UP', '2/5 merged', '+¥24', false]);
+        assert.deepStrictEqual([slow.shop.money, slow.shop.saves], [1024, 1]);
+        assert.deepStrictEqual(plain(slow.shop.career.jobs.architect), { merged: 2, shifts: 1, earned: 24 });
+    });
+
+    test('no press outlives its screen in an architect\'s shift: the ready screen\'s keys and the last SPACE (#491)', () => {
+        const { g, tap, ticket } = architect();
+        tap('up'); tap('left'); tap('s'); tap('d'); tap('enter', 'esc');
+        assert.strictEqual(g.state, 'idle');
+        g.state = 'ready'; g.render();
+        tap('up'); tap('a');
+        tap('space');
+        assert.strictEqual(g.board, g.tickets[0].board);
+        g.finish(false); tap('space');
+        assert.strictEqual(g.state, 'ready');
+        tap('space', 'up', 'left');
+        g.handleInput();
+        assert.deepStrictEqual([g.state, g.board === g.tickets[0].board], ['playing', true]);
+        for (let n = 0; n < 5; n++) ticket();
+        assert.strictEqual(g.state, 'result');
+        g.handleInput();
+        assert.strictEqual(g.state, 'result', 'the SPACE that drew the last link skipped the result');
+    });
+
     test('a Design Intern\'s clean shift: three presses a ticket, MERGED after each, paid once at the end (#460)', () => {
         const { g, shop, tap, ticket, solve, play, timers, toasts } = shiftWith({ merged: 0, shifts: 0, earned: 0 }, 0, false, 'designer');
         assert.deepStrictEqual([g.headText.text, g.nameText.text], ['DESIGN', 'Design Intern']);
@@ -1011,12 +1208,11 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         assert.deepStrictEqual([g.state, g.layout === g.layouts[0], g.statusText.text], ['playing', true, '']);
     });
 
-    test('the engineer\'s and the architect\'s shifts still type rows: no layout, a row of len, the arrows\' hint (#460)', () => {
+    test('the engineer\'s shift still types rows: no layout, a row of len, the arrows\' hint (#460)', () => {
         const Career = career();
         assert.strictEqual(Career.job('designer').game, 'layout');
         assert.strictEqual(Career.job('engineer').game, undefined);
-        assert.strictEqual(Career.job('architect').game, undefined);
-        for (const job of ['engineer', 'architect']) {
+        for (const job of ['engineer']) {
             const { g, tap } = shiftWith({ merged: 0, shifts: 0, earned: 0 }, 0, false, job);
             tap('space');
             assert.deepStrictEqual([g.layout, g.layouts, g.seq.length, g.hintText.text], [null, null, 3, 'arrows to type    ESC to clock off'], job);

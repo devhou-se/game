@@ -1702,6 +1702,114 @@ async function desktop(shared) {
             await page.evaluate('__t.home()');
         });
 
+        // 5e --------------------------------------------------------------- the Software Architect's shift: a diagram to fix (#491)
+        await cleanly('career-architect', async () => {
+            // the job is saved: an architect's pass whatever ran before, and leave the save as it was found
+            const kept = await page.evaluate(() => {
+                const { s } = __t, kept = { career: s.shop.career, money: s.shop.money, min: Career.MIN_CLOCK_MS, arrow: Career.ARROW_MS };
+                s.shop.career = Career.signOn(null, 'architect').career; s.shop.save();
+                return kept;
+            });
+            try {
+                const job = await page.evaluate((scale) => {
+                    // the clock is a time limit: REGRESS_TIME_SCALE stretches it, as in career-shift
+                    Career.MIN_CLOCK_MS *= scale; Career.ARROW_MS *= scale;
+                    const { s, rm } = __t, lobby = Career.where(s.config)[0];
+                    if (!lobby) return null;
+                    const mat = s.config.rooms[lobby.room].transporters[0];
+                    __t.place(lobby.room, mat.gridX, mat.gridY - 1);
+                    const { w, h } = __t.size();
+                    let lift = null;
+                    for (let y = 0; y < h && !lift; y++) for (let x = 0; x < w && !lift; x++) {
+                        if (!__t.open(x, y) || !__t.quiet(x, y, 0)) continue;
+                        for (const [dx, dy] of __t.DIRS) {
+                            const hit = rm.interactionAt(x + dx, y + dy, 'career');
+                            if (hit && hit.kind === 'lift' && !__t.free(x + dx, y + dy)) { lift = { x, y, dx, dy }; break; }
+                        }
+                    }
+                    const level = Career.job('architect').levels[0];
+                    return { room: lobby.room, lift, title: level.title, tickets: Career.TICKETS, clean: Career.TICKETS * level.pay + level.bonus, rules: ArchitectDiagram.RULES };
+                }, SCALE);
+                need(job && job.lift, { noLiftToBump: job });
+                await page.evaluate(c => __t.place(__t.rm.currentRoom, c.x, c.y), job.lift);
+                await idle(page);
+                need(await press(page, keyFor(job.lift.dx, job.lift.dy), '__t.s.career.state === "ready"'), 'the lift did not open the architect\'s shift');
+                const shown = () => page.evaluate(() => {
+                    const c = __t.s.career, cam = __t.s.cameras.main, texts = c.objs.filter(o => o.type === 'Text' && o.visible);
+                    return { state: c.state, merged: c.merged, board: c.board, hint: c.hintText.text, texts: texts.map(o => o.text), money: __t.s.shop.money,
+                        menu: __t.s.menuManager.isVisible(), overlays: __t.overlays(), left: c.objs.length,
+                        bonus: c.bonusText.visible, saved: (JSON.parse(localStorage.getItem('gamev2_shop')).career || { jobs: {} }).jobs.architect || null,
+                        inPanel: texts.every(o => { const b = o.getBounds(); return b.x >= (cam.width - 760) / 2 && b.right <= (cam.width + 760) / 2 && b.y >= (cam.height - 490) / 2 && b.bottom <= (cam.height + 490) / 2; }) };
+                });
+                const ready = await shown();
+                need(ready.inPanel && ready.texts.includes('ARCHITECTURE') && ready.texts.includes(job.title) && ready.texts.includes(job.rules), { readyScreen: ready });
+                await page.screenshot({ path: path.join(SHOTS, 'regress_architect_ready.png') });
+                need(await press(page, ' ', '__t.s.career.state === "playing"'), 'SPACE did not start the shift');
+                const first = await shown();
+                need(first.board && /SPACE or click two boxes/.test(first.hint) && first.inPanel, { shiftStarted: first });
+                // every ticket by ArchitectDiagram.solve with real keys, each press waited on the board it makes;
+                // the first act of the second ticket is a real mouse click on the cell instead
+                const VEC = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+                let acts = 0, clicked = false;
+                for (let n = 0; n < job.tickets; n++) {
+                    const plan = await page.evaluate(() => {
+                        const c = __t.s.career, A = ArchitectDiagram;
+                        let b = c.board;
+                        return A.solve(c.tickets[c.merged].spec, b).map(input => {
+                            b = input === 'act' ? A.act(b) : A.move(b, input);
+                            return { input, cell: b.cursor, after: JSON.stringify(b) };
+                        });
+                    });
+                    need(plan && plan.length, { noSolution: await shown() });
+                    for (let i = 0; i < plan.length; i++) {
+                        const { input, cell, after } = plan[i], last = i === plan.length - 1;
+                        const done = last ? `__t.s.career.merged === ${n + 1} || __t.s.career.state === "result"` : `JSON.stringify(__t.s.career.board) === ${JSON.stringify(after)}`;
+                        if (input === 'act' && n === 1 && !clicked) {
+                            clicked = true;
+                            const at = await page.evaluate((c) => {
+                                const s = __t.s, hit = s.career.diagram.cells[c.y * ArchitectDiagram.COLS + c.x], p = s.uiScale.project(hit.x, hit.y);
+                                const r = s.game.canvas.getBoundingClientRect();
+                                return { x: r.left + p.x * r.width / s.game.canvas.width, y: r.top + p.y * r.height / s.game.canvas.height };
+                            }, cell);
+                            await page.mouse.click(at.x, at.y);
+                            need(await until(page, done, 1500), { clickDidNotAct: cell, at, now: await shown() });
+                            await page.screenshot({ path: path.join(SHOTS, 'regress_architect_shift.png') });
+                            continue;
+                        }
+                        const key = input === 'act' ? [' ', 'Enter'][acts++ % 2] : keyFor(...VEC[input]);
+                        need(await press(page, key, done), { pressNotTaken: input, key, at: i, ticket: n, now: await shown() });
+                    }
+                }
+                need(clicked, 'the second ticket had no act to click');
+                const end = await shown();
+                need(end.state === 'result' && end.inPanel && end.texts.includes('SHIFT COMPLETE') && end.texts.includes(`${job.tickets}/${job.tickets} merged`) && end.bonus, { result: end });
+                need(end.money === first.money + job.clean, { paid: end.money - first.money, want: job.clean });
+                need(end.saved && end.saved.merged === job.tickets && end.saved.shifts === 1 && end.saved.earned === job.clean, { saved: end.saved });
+                await page.screenshot({ path: path.join(SHOTS, 'regress_architect_result.png') });
+                // another shift, left to run out: nothing merged, nothing paid, no bonus, one more shift saved
+                need(await press(page, ' ', '__t.s.career.state === "ready"'), 'SPACE did not go back to the ready screen');
+                await page.evaluate('Career.MIN_CLOCK_MS = 1500; Career.ARROW_MS = 100;');
+                need(await press(page, ' ', '__t.s.career.state === "playing"'), 'SPACE did not start the second shift');
+                need(await until(page, '__t.s.career.state === "result"', 5000), { clockDidNotRunOut: await shown() });
+                const out = await shown();
+                need(out.texts.includes('TIME\'S UP') && out.texts.includes(`0/${job.tickets} merged`) && out.texts.includes('+¥0') && !out.bonus && out.money === end.money
+                    && out.saved && out.saved.shifts === 2 && out.saved.merged === job.tickets, { timeUp: out });
+                // ESC leaves: nothing left up, and that ESC does not open the menu
+                need(await press(page, 'Escape', '!__t.s.career.isActive()'), 'ESC did not leave the result');
+                await frames(page);
+                const after = await shown();
+                need(after.overlays.length === 0 && after.left === 0 && !after.menu, { afterLeaving: after });
+            } finally {
+                await page.evaluate((k) => {
+                    Career.MIN_CLOCK_MS = k.min; Career.ARROW_MS = k.arrow;
+                    const { s } = __t;
+                    if (s.career.isActive()) s.career.leave();
+                    s.shop.career = k.career; s.shop.money = k.money; s.shop.save(); s.updateHUD();
+                    __t.home();
+                }, kept).catch(() => {});
+            }
+        });
+
         // 12 --------------------------------------------------------------- scenery that hides the player fades
         await cleanly('occlusion-fade', async () => {
             const spot = await page.evaluate(() => {
@@ -2823,6 +2931,122 @@ async function phones() {
                     close: () => tap(page, b, '!__t.s.shop.isVisible()'),
                 }, 'regress_phone_family_mart.png');
             } finally { await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }).catch(() => {}); }
+            need(errors.length === 0, { errors });
+        });
+
+        // the Software Architect's shift on the touch pad (#491): taps on the board, then the d-pad and A; B clocks off
+        await cleanly('phone-landscape-architect', async () => {
+            const st = await page.evaluate(() => {
+                const mid = (q) => ({ x: Math.round(q.left + q.width / 2), y: Math.round(q.top + q.height / 2) });
+                return { arrows: [...document.querySelectorAll('#touch-controls .tc-padzone .tc-pad')].map(b => Object.assign({ label: b.textContent }, mid(b.getBoundingClientRect()))),
+                    pad: (q => [q.left, q.top, q.right, q.bottom])(document.querySelector('#touch-controls .tc-padzone').getBoundingClientRect()),
+                    a: mid(document.querySelector('#touch-controls .tc-a').getBoundingClientRect()), b: mid(document.querySelector('#touch-controls .tc-b').getBoundingClientRect()) };
+            });
+            const GLYPH = { right: '▶', left: '◀', down: '▼', up: '▲' }, NAME = { '1,0': 'right', '-1,0': 'left', '0,1': 'down', '0,-1': 'up' };
+            const VEC = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+            const arrow = (dir) => { const a = st.arrows.find(q => q.label === GLYPH[dir]); need(a, { noArrow: dir, st }); return { x: a.x, y: a.y }; };
+            const cdp = await context.newCDPSession(page);
+            const lifted = () => until(page, '!Object.values(__t.s.touchControls.state).some(Boolean) && __t.keysUp()', 1500);
+            const kept = await page.evaluate((scale) => {
+                const { s } = __t, kept = { career: s.shop.career, money: s.shop.money, min: Career.MIN_CLOCK_MS, arrow: Career.ARROW_MS };
+                s.shop.career = Career.signOn(null, 'architect').career; s.shop.save();
+                Career.MIN_CLOCK_MS *= scale; Career.ARROW_MS *= scale;
+                return kept;
+            }, SCALE);
+            try {
+                const job = await page.evaluate(() => {
+                    const { s, rm } = __t, lobby = Career.where(s.config)[0];
+                    if (!lobby) return null;
+                    const mat = s.config.rooms[lobby.room].transporters[0];
+                    __t.place(lobby.room, mat.gridX, mat.gridY - 1);
+                    const { w, h } = __t.size();
+                    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+                        if (!__t.open(x, y) || !__t.quiet(x, y, 0)) continue;
+                        for (const [dx, dy] of __t.DIRS) {
+                            const hit = rm.interactionAt(x + dx, y + dy, 'career');
+                            if (hit && hit.kind === 'lift' && !__t.free(x + dx, y + dy)) return __t.place(lobby.room, x, y) && { x, y, dx, dy, money: s.shop.money, pay: Career.job('architect').levels[0].pay };
+                        }
+                    }
+                    return null;
+                });
+                need(job, 'no lift with a free cell in front of it in the first tower lobby');
+                await idle(page);
+                const work = () => page.evaluate('(c => ({ state: c.state, merged: c.merged, board: c.board, hint: c.hintText ? c.hintText.text : null, money: __t.s.shop.money, overlays: __t.overlays(), menu: __t.s.menuManager.isVisible(), texts: c.objs.filter(o => o.type === "Text" && o.visible).map(o => o.text) }))(__t.s.career)');
+                await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [arrow(NAME[`${job.dx},${job.dy}`])] });
+                const opened = await until(page, '__t.s.career.state === "ready"', 2000);
+                await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+                need(opened && await lifted(), { dpadBumpDidNotOpenTheShift: await work() });
+                need(await tap(page, st.a, '__t.s.career.state === "playing"'), 'a tap on A did not start the shift');
+                const start = await work();
+                need(start.hint === 'd-pad to move    A or tap two boxes to link or cut    B to clock off', { playingHint: start });
+                // the inputs solve plays, with the board each one leaves and, for an act, the cell's centre in CSS px
+                const solve = () => page.evaluate(() => {
+                    const s = __t.s, c = s.career, A = ArchitectDiagram, r = s.game.canvas.getBoundingClientRect();
+                    let b = c.board;
+                    return A.solve(c.tickets[c.merged].spec, b).map(input => {
+                        b = input === 'act' ? A.act(b) : A.move(b, input);
+                        const hit = c.diagram.cells[b.cursor.y * A.COLS + b.cursor.x], p = s.uiScale.project(hit.x, hit.y);
+                        return { input, after: JSON.stringify(b), cursor: b.cursor,
+                            at: { x: Math.round(r.left + p.x * r.width / s.game.canvas.width), y: Math.round(r.top + p.y * r.height / s.game.canvas.height) } };
+                    });
+                });
+                const boardIs = (after) => `JSON.stringify(__t.s.career.board) === ${JSON.stringify(after)}`;
+                // ticket 1: a tap on each cell solve acts on
+                const taps = (await solve()).filter(q => q.input === 'act');
+                for (let i = 0; i < taps.length; i++) {
+                    const last = i === taps.length - 1;
+                    need(await tap(page, taps[i].at, last ? '__t.s.career.merged === 1' : boardIs(taps[i].after)), { tapNotTaken: taps[i], at: i, now: await work() });
+                }
+                // ticket 2 on the pad: each step a held touch on its arrow, A for an act. The first touch rolls into the
+                // diagonal beside it before it lifts: that is not a step
+                const plan = await solve();
+                const centre = { x: (st.pad[0] + st.pad[2]) / 2, y: (st.pad[1] + st.pad[3]) / 2 };
+                let rolled = false;
+                for (let i = 0; i < plan.length; i++) {
+                    const { input, after } = plan[i], last = i === plan.length - 1;
+                    const done = last ? '__t.s.career.merged === 2' : boardIs(after);
+                    if (input === 'act') {
+                        need(await tap(page, st.a, done), { aNotTaken: i, now: await work() });
+                        continue;
+                    }
+                    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [arrow(input)] });
+                    need(await until(page, done, 1500), { dpadStepNotTaken: input, at: i, now: await work() });
+                    if (!rolled) {
+                        rolled = true;
+                        const c = plan[i].cursor, inside = (d) => { const x = c.x + VEC[d][0], y = c.y + VEC[d][1]; return x >= 0 && y >= 0 && x < 4 && y < 3; };
+                        const across = ['up', 'down', 'left', 'right'].filter(d => VEC[d][0] * VEC[input][0] + VEC[d][1] * VEC[input][1] === 0);
+                        const side = across.find(inside) || across[0];
+                        const reach = Math.hypot(arrow(input).x - centre.x, arrow(input).y - centre.y) * Math.SQRT1_2;
+                        const corner = { x: Math.round(centre.x + (VEC[input][0] + VEC[side][0]) * reach), y: Math.round(centre.y + (VEC[input][1] + VEC[side][1]) * reach) };
+                        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [corner] });
+                        const both = await until(page, `__t.s.touchControls.state.${input} && __t.s.touchControls.state.${side}`, 1500);
+                        await frames(page, 3);
+                        const now = await work();
+                        need(both && JSON.stringify(now.board) === after, { rollingRoundThePadMovedTheCursor: now.board.cursor, want: plan[i].cursor, input, side, both });
+                    }
+                    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+                    need(await lifted(), 'the d-pad stayed held after the touch ended');
+                    await frames(page);
+                }
+                need(rolled, 'the second ticket had no step on the pad');
+                await page.screenshot({ path: path.join(SHOTS, 'regress_phone_architect.png') });
+                // B clocks off with the two tickets paid, and B again leaves; the menu does not open on it
+                need(await tap(page, st.b, '__t.s.career.state === "result"'), 'a tap on B did not clock off');
+                const off = await work();
+                need(off.money === job.money + 2 * job.pay && off.texts.includes('CLOCKED OFF') && off.texts.includes(`2/${5} merged`), { clockedOff: off, job });
+                need(await tap(page, st.b, '!__t.s.career.isActive()'), 'a second tap on B did not leave the shift');
+                const out = await work();
+                need(out.overlays.length === 0 && !out.menu, { afterTheShift: out });
+            } finally {
+                await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }).catch(() => {});
+                await page.evaluate((k) => {
+                    Career.MIN_CLOCK_MS = k.min; Career.ARROW_MS = k.arrow;
+                    const { s } = __t;
+                    if (s.career.isActive()) s.career.leave();
+                    s.shop.career = k.career; s.shop.money = k.money; s.shop.save(); s.updateHUD();
+                    __t.home();
+                }, kept).catch(() => {});
+            }
             need(errors.length === 0, { errors });
         });
 

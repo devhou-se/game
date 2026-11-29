@@ -49,7 +49,7 @@ A "see X" in the text names a section; if it is not in this file, the index in [
 - `src/Career.js` - The job in the office towers: the reception desk's choice of three jobs (`Career.JOBS`, one
   saved record each), a shift of arrow-row tickets up the lifts, each job's ladder of titles and what it pays (see "Career" in `shop-and-economy.md`)
 - `src/ArchitectDiagram.js` - The rules of the Software Architect's diagram game (tickets from a `rand`, the board and its
-  moves, judging; pure functions, no Phaser); not played yet, the overlay is #491
+  moves, judging, a frame of keys and a tap; pure functions, no Phaser); the Career overlay plays it in the Architect's shift
 - `src/MenuManager.js` - In-game menu system (ESC key toggle)
 - `src/Energy.js` - The rules of the energy meter and the konbini stamp card (`Energy`, `Stamps`: pure functions, no Phaser);
   `Shop` holds the state and draws the meter (see "Energy and the stamp card" in `shop-and-economy.md`)
