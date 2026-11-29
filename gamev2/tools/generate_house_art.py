@@ -96,6 +96,16 @@ a colour of this file's sprites in SWAP, not in the constant.
     shogi-in-desk_0_0           1x1  the keeper's desk (the till): a cash tin, a teapot, two cups, the ledger
     shogi-in-shelf_0_0          1x1  a low cabinet of folding boards and piece boxes, a chess clock on top
     (the two boards are one drawing, shogi_board, with a different game on each)
+  the Higashi Chaya teahouses of Kanazawa (issue #475; tools/generate_houses.py CHAYA), drawn with
+  tools/house_look.py in sheet colours (the walls' beam, rail and skirting are wall_frame's, through SWAP)
+    chaya-in-wall-bengara_0_0   1x2  red earthen wall under the home kit's beam and rail (solid)
+    chaya-in-wall-gunjo_0_0     1x2  the same wall in ultramarine
+    chaya-in-byobu_0_0          2x2  a four-panel gold folding screen: a pine bough, a red sun
+    chaya-in-shelf_0_0          1x2  the tea shelf: lacquer caddies, tea bowls, whisk and ladle, the water jar
+    chaya-in-ro_0_0             1x1  the hearth cut into the tatami, the iron kettle on its coals
+    chaya-in-table_0_0          2x1  a low black lacquer table: two bowls of matcha, a plate of sweets
+    chaya-in-shamisen_0_0       1x2  a shamisen upright on its stand
+
 
   Shinsekai's gyoza izakaya, Osaka (issue #471), the same look; the kanji are PixelMplus12
     gyoza-in-wall_0_0           1x1  a beam, pink-cream plaster, a rail and dark boards (solid)
@@ -2421,6 +2431,134 @@ def shogi_shelf():
     return im
 
 
+# ---- the Higashi Chaya teahouses of Kanazawa (issue #475): the house look, tools/house_look.py ----
+# The earthen walls take the home kit's wall_frame (its beam colours go through SWAP), so they join the
+# tokonoma and the shoji; everything else is ramp tones and TIMBER, none a SWAP key. Rectangles and pixels.
+EARTH = {'bengara': (RD[1], OR[0], RD[0]),      # the face, its neighbouring tone, the shadow under beam and rail
+         'gunjo': (BL[1], BL[2], BL[0])}
+LACQUER = (ST[0], ST[1])                       # black lacquer, and its sheen
+
+
+def chaya_wall(colour):
+    def draw():
+        im, d = canvas(1, 2)
+        face, grain, lo = EARTH[colour]
+        hl.scanlines(im, (0, 6, 31, 57), face, grain)
+        px = im.load()
+        for y in range(6, 58):                    # the trowel's marks, a few to a row
+            for x in range(32):
+                if (x * 5 + y * 3) % 23 == 0:
+                    px[x, y] = grain if px[x, y] == face else face
+        f(im, (0, 6, 31, 6), lo)
+        f(im, (0, 19, 31, 19), lo)
+        wall_frame(d)
+        return im
+    return draw
+
+
+def chaya_byobu():
+    """A four-panel gold screen standing in a zigzag: the panels' near edges come forward (lower),
+    the far ones go back, the lit panels face the light."""
+    im = hl.canvas(64, 64)
+    joints = [(2, 10, 57), (17, 13, 54), (32, 10, 57), (47, 13, 54), (61, 10, 57)]   # x, top, bottom
+    px = im.load()
+    for p in range(4):
+        (xa, ta, ba), (xb, tb, bb) = joints[p], joints[p + 1]
+        face, leaf = (GD[2], GD[1]) if p % 2 == 0 else (GD[1], GD[0])
+        for x in range(xa, xb + 1):
+            t = round(ta + (tb - ta) * (x - xa) / (xb - xa))
+            b = round(ba + (bb - ba) * (x - xa) / (xb - xa))
+            f(im, (x, t, x, b), LACQUER[0])
+            f(im, (x, t + 2, x, b - 2), face)
+            for y in range(t + 2, b - 1):         # the squares of gold leaf
+                if (y - t) % 7 == 1 or (x - xa) % 7 == 4:
+                    if (x + y) % 2:
+                        px[x, y] = leaf
+            px[x, t] = LACQUER[1] if p % 2 == 0 else LACQUER[0]
+        f(im, (xa, ta, xa, ba), LACQUER[1] if p % 2 == 0 else LACQUER[0])
+    f(im, (61, 10, 61, 57), LACQUER[0])
+    gold = lambda x, y: px[x, y] in (GD[2], GD[1], GD[0])
+    paint = lambda x, y, c: gold(x, y) and px.__setitem__((x, y), c)
+    # the red sun, high on the third panel
+    for y in range(-4, 5):
+        for x in range(-4, 5):
+            if x * x + y * y <= 18:
+                paint(40 + x, 21 + y, RD[2] if x + y > 2 else RD[3])
+    # a pine bough across the first two panels: the branch, then the needles in clumps
+    for x in range(5, 30):
+        y = 44 - (x - 5) // 3 + (1 if x > 20 else 0)
+        paint(x, y, TIMBER[2]); paint(x, y + 1, TIMBER[1])
+    for cx, cy in ((9, 39), (17, 35), (25, 34), (14, 44), (28, 39)):
+        for y in range(-2, 3):
+            for x in range(-4, 5):
+                if abs(x) + abs(y) * 2 <= 5:
+                    paint(cx + x, cy + y, GN[3] if y < 0 else GN[2])
+        paint(cx - 1, cy - 2, GN[4])
+    for x in (4, 59):                             # its feet
+        f(im, (x, 58, x + 1, 59), LACQUER[0])
+    hl.outline(im)
+    return im
+
+
+def chaya_shelf():
+    """The tea shelf (tana): lacquer caddies on top, tea bowls, the whisk and ladle, the water jar."""
+    im = hl.canvas(32, 64)
+    f(im, (4, 14, 27, 57), TIMBER[1])             # the back, in shadow
+    for x in (3, 27):                             # the posts
+        f(im, (x, 10, x + 1, 59), TIMBER[3]); f(im, (x, 10, x, 59), TIMBER[4])
+    for y in (12, 30, 45, 57):                    # the boards
+        f(im, (2, y, 29, y + 1), TIMBER[3]); f(im, (2, y, 29, y), TIMBER[5])
+    # on top: two caddies, black lacquer with a gold line
+    for x in (7, 17):
+        f(im, (x, 6, x + 6, 11), LACQUER[0]); f(im, (x + 1, 6, x + 5, 6), LACQUER[1])
+        f(im, (x, 8, x + 6, 8), GD[2])
+    # the upper shelf: two tea bowls
+    for x in (6, 16):
+        f(im, (x, 24, x + 7, 29), CR[1]); f(im, (x, 24, x + 7, 24), CR[2]); f(im, (x + 7, 25, x + 7, 29), CR[0])
+        f(im, (x + 1, 26, x + 5, 27), GN[3])
+    f(im, (25, 22, 25, 29), GD[1])                # a chashaku leaning on the post
+    # the middle shelf: the whisk, and the ladle on its rest
+    f(im, (7, 39, 11, 44), GD[2]); f(im, (8, 36, 10, 38), GD[1]); f(im, (7, 44, 11, 44), GD[1])
+    for x in (7, 9, 11):
+        dot(im, x, 40, GD[1])
+    f(im, (14, 41, 25, 41), GD[2]); f(im, (14, 42, 25, 42), GD[1])
+    f(im, (14, 38, 17, 41), GD[1]); f(im, (14, 38, 17, 38), GD[2])
+    # at its foot: the water jar, glazed blue
+    f(im, (9, 48, 22, 56), BL[2]); f(im, (9, 48, 22, 48), BL[3]); f(im, (9, 49, 9, 56), BL[3])
+    f(im, (22, 49, 22, 56), BL[1]); f(im, (8, 47, 23, 47), LACQUER[0])
+    f(im, (12, 51, 13, 54), BL[3])
+    hl.outline(im)
+    return im
+
+
+def chaya_ro():
+    """The hearth cut into the tatami: a lacquer frame, ash, glowing charcoal, the iron kettle on it."""
+    im = hl.canvas(32, 32)
+    f(im, (2, 14, 29, 29), LACQUER[0])
+    f(im, (2, 14, 29, 14), LACQUER[1]); f(im, (2, 14, 2, 29), LACQUER[1])
+    f(im, (5, 17, 26, 27), ST[4])                 # the ash, raked
+    f(im, (5, 17, 26, 17), ST[3])
+    for y in (20, 23, 26):
+        for x in range(6, 26, 2):
+            dot(im, x, y, ST[3])
+    for x0, y0 in ((6, 23), (21, 23)):            # charcoal, glowing
+        f(im, (x0, y0, x0 + 3, y0 + 2), ST[0]); f(im, (x0 + 1, y0, x0 + 2, y0), RD[2]); dot(im, x0 + 3, y0 + 1, OR[2])
+    # the iron kettle, round-bellied, sitting in the coals
+    rows = ((12, 19), (10, 21), (9, 22), (8, 23), (8, 23), (8, 23), (8, 23), (9, 22), (10, 21), (11, 20), (12, 19))
+    for i, (x0, x1) in enumerate(rows):
+        f(im, (x0, 9 + i, x1, 9 + i), ST[1] if i > 6 else ST[2])
+    f(im, (10, 11, 12, 13), ST[3]); dot(im, 13, 11, ST[3])   # light on its shoulder
+    for x in range(9, 23, 3):                     # the cast pattern round its belly
+        dot(im, x, 15, ST[1])
+    f(im, (13, 7, 18, 8), ST[1]); f(im, (15, 5, 16, 6), ST[2])   # the lid and its knob
+    f(im, (6, 11, 7, 13), ST[2]); f(im, (24, 11, 25, 13), ST[2])   # the lugs
+    f(im, (11, 20, 20, 20), RD[1])                # the glow under it
+    for x, y in ((21, 4), (22, 2), (21, 1)):      # a wisp of steam
+        dot(im, x, y, ST[5])
+    hl.outline(im)
+    return im
+
+
 # ---- Shinsekai's gyoza izakaya (issue #471) ----
 # The house look again, as the crab shop's: ramp tones, the Izakaya's timber and the ink, rectangles, pixel
 # access and 1-bit PixelMplus12 (the strips' 餃子 炒飯 麦酒 枝豆, the noren's 餃子). Both counter lengths start
@@ -2480,6 +2618,26 @@ def gyoza_menu():
     return im
 
 
+def chaya_table():
+    """A low lacquer table, black with a vermilion edge: two bowls of matcha, a plate of sweets."""
+    im = hl.canvas(64, 32)
+    f(im, (3, 8, 60, 18), LACQUER[0])
+    f(im, (3, 8, 60, 8), LACQUER[1]); f(im, (3, 9, 3, 18), LACQUER[1])
+    for x in range(8, 56, 9):                     # the sheen across the top
+        dot(im, x, 10, LACQUER[1]); dot(im, x + 1, 10, LACQUER[1])
+    f(im, (3, 19, 60, 20), RD[2]); f(im, (3, 21, 60, 21), RD[1])
+    for x in (6, 54):                             # the legs
+        f(im, (x, 22, x + 3, 27), LACQUER[0]); f(im, (x, 22, x, 27), LACQUER[1])
+    for x in (9, 45):                             # the tea bowls, matcha in them
+        f(im, (x, 9, x + 8, 15), CR[1]); f(im, (x + 8, 10, x + 8, 15), CR[0]); f(im, (x, 15, x + 8, 15), CR[0])
+        f(im, (x + 1, 10, x + 7, 11), GN[4]); f(im, (x + 2, 12, x + 6, 12), GN[3])
+    f(im, (25, 11, 38, 15), CR[3]); f(im, (25, 15, 38, 15), CR[2])   # the plate of sweets
+    for x, c in ((27, PK[2]), (31, CR[2]), (35, GN[4])):
+        f(im, (x, 10, x + 2, 13), c); dot(im, x, 10, PK[3] if c == PK[2] else CR[3])
+    hl.outline(im)
+    return im
+
+
 def gyoza_noren():
     """2x1, hung on the wall: the way to the kitchen under a blue 餃子 noren."""
     im = hl.canvas(64, 32)
@@ -2498,6 +2656,31 @@ def gyoza_noren():
     hl.text(im, 34, 9, '子', _T('cream', 3), _T('blue', 0))
     hl.stamp(im, _gyoza(), 6, 13)
     hl.stamp(im, _gyoza(), 48, 13)
+    hl.outline(im)
+    return im
+
+
+def chaya_shamisen():
+    """A shamisen upright on its stand: pegs and neck above, the skin-covered body and the plectrum below."""
+    im = hl.canvas(32, 64)
+    f(im, (15, 4, 16, 44), TIMBER[2]); f(im, (15, 4, 15, 44), TIMBER[4])   # the neck
+    f(im, (14, 3, 17, 13), TIMBER[1]); f(im, (14, 3, 17, 3), TIMBER[3])    # the head (tenjin)
+    for y, side in ((5, -1), (8, 1), (11, -1)):   # the three pegs, ivory
+        x = 11 if side < 0 else 18
+        f(im, (x, y, x + 2, y), CR[3]); f(im, (x, y + 1, x + 2, y + 1), CR[1])
+    f(im, (16, 14, 16, 41), CR[2])                # the strings catch the light
+    # the body: a rounded square of wood, cat-skin drum on its face
+    f(im, (8, 38, 23, 53), TIMBER[2])
+    f(im, (9, 39, 22, 52), CR[3]); f(im, (9, 47, 22, 52), CR[2]); f(im, (22, 39, 22, 52), CR[2])
+    f(im, (8, 38, 23, 38), TIMBER[4])
+    f(im, (14, 49, 17, 50), TIMBER[1])            # the bridge
+    # the plectrum, leaning against the body
+    f(im, (21, 46, 25, 47), CR[2]); f(im, (23, 48, 24, 54), CR[1])
+    f(im, (21, 46, 25, 46), CR[3])
+    # the stand
+    f(im, (6, 54, 25, 55), TIMBER[3]); f(im, (6, 54, 25, 54), TIMBER[5])
+    f(im, (7, 56, 9, 59), TIMBER[2]); f(im, (22, 56, 24, 59), TIMBER[2])
+    f(im, (15, 54, 16, 56), TIMBER[1])
     hl.outline(im)
     return im
 
@@ -2749,6 +2932,13 @@ SPRITES = {      # key: (builder, tileNames label)
     'shogi-in-board-b_0_0': (shogi_board('b'), 'shogi-in-board-b'),
     'shogi-in-desk_0_0': (shogi_desk, 'shogi-in-desk'),
     'shogi-in-shelf_0_0': (shogi_shelf, 'shogi-in-shelf'),
+    'chaya-in-wall-bengara_0_0': (chaya_wall('bengara'), 'chaya-in-wall'),
+    'chaya-in-wall-gunjo_0_0': (chaya_wall('gunjo'), 'chaya-in-wall'),
+    'chaya-in-byobu_0_0': (chaya_byobu, 'chaya-in-byobu'),
+    'chaya-in-shelf_0_0': (chaya_shelf, 'chaya-in-shelf'),
+    'chaya-in-ro_0_0': (chaya_ro, 'chaya-in-ro'),
+    'chaya-in-table_0_0': (chaya_table, 'chaya-in-table'),
+    'chaya-in-shamisen_0_0': (chaya_shamisen, 'chaya-in-shamisen'),
     'gyoza-in-wall_0_0': (gyoza_wall, 'gyoza-in-wall'),
     'gyoza-in-menu_0_0': (gyoza_menu, 'gyoza-in-menu'),
     'gyoza-in-noren_0_0': (gyoza_noren, 'gyoza-in-noren'),

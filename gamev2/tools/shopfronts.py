@@ -78,8 +78,8 @@ FRONTS = {
     'karuizawa-shop-jam': dict(interior='generic'),
     'karuizawa-shop-lounge': dict(interior='generic'),
     # Kanazawa
-    'kanazawa-chaya-a': dict(shut='no interior yet (#458)'),
-    'kanazawa-chaya-b': dict(shut='no interior yet (#458)'),
+    'kanazawa-chaya-a': dict(interior='chaya-gunjo'),
+    'kanazawa-chaya-b': dict(interior='chaya-bengara'),
     'kanazawa-whisky-bar': dict(shut='no interior yet (#458)'),
     # Toyama
     'toyama-ramen': dict(shut='no interior yet (#458)'),

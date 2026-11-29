@@ -68,7 +68,7 @@ SHRINE_PREFIX = 'Shrine'    # rooms.Shrine<Town><n>, the worship halls generate_
 # shops and one ramen front, and Kyu-Karuizawa Ginza's bakery, jam shop and lounge
 # (issue #261), and Osaka's crab house, kushikatsu counter, stand bar and dragon
 # ramen shop (issue #398), Shinsekai's shooting gallery (issue #474), its
-# okonomiyaki house (issue #472) and its shogi parlour (issue #473) and Shinsekai's gyoza izakaya (issue #471). A front with no row here keeps a solid door cell,
+# okonomiyaki house (issue #472), its shogi parlour (issue #473), its gyoza izakaya (issue #471) and Kanazawa's Higashi Chaya teahouses (issue #475). A front with no row here keeps a solid door cell,
 # and tools/shopfronts.py (FRONTS) says why; every row here has an `interior` row there.
 SHOP_DOORS = {'tanukikoji-shop-souvenir_0_0': [(1, 3)], 'tanukikoji-shop-crab_0_0': [(1, 3)],
               'tanukikoji-shop-drug_0_0': [(1, 3)], 'susukino-karaoke_0_0': [(1, 4)],
@@ -78,6 +78,7 @@ SHOP_DOORS = {'tanukikoji-shop-souvenir_0_0': [(1, 3)], 'tanukikoji-shop-crab_0_
               'karuizawa-shop-lounge_0_0': [(1, 3)],
               'osaka-crab-restaurant_0_0': [(1, 4)], 'osaka-oni-kushikatsu_0_0': [(2, 4)],
               'osaka-tachinomi_0_0': [(1, 3)], 'osaka-dragon-ramen_0_0': [(1, 4)],
+              'kanazawa-chaya-a_0_0': [(1, 3)], 'kanazawa-chaya-b_0_0': [(1, 3)],
               'osaka-shooting-gallery_0_0': [(2, 3)],
               'osaka-okonomiyaki-front_0_0': [(1, 3)],
               'osaka-shogi-parlour_0_0': [(1, 3)],

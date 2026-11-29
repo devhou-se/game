@@ -355,7 +355,11 @@ station: the owner's rule is that small places are walked to from their town, no
   gate and a house in its court. South-east, a shrine in a cedar wood, the Teramachi district (post 707). Four of its
   houses can be walked into (`HouseKanazawa1..4`, `generate_houses.py Kanazawa`, see House interiors): the
   two machiya on Higashi Chaya's lane, the machiya downtown and the samurai's house; the town generator
-  knows nothing of them (`roomgen.save_config` keeps their doors through a rebuild).
+  knows nothing of them (`roomgen.save_config` keeps their doors through a rebuild). The four teahouses of
+  Higashi Chaya can be walked into too (issue #475, `generate_houses.py --shops Kanazawa`, see Shop floors):
+  doors (5,18), (9,18), (13,18), (17,18) into `ShopKanazawa1..4`, "Teahouse · Kanazawa 1..4"; behind the indigo
+  noren (`kanazawa-chaya-a`, 1 and 3) the blue room on gold tatami (`chaya-gunjo`), behind the cream ones
+  (`kanazawa-chaya-b`, 2 and 4) the red room on green tatami (`chaya-bengara`).
 - **Shirakawa-go** (`tools/generate_shirakawago.py`): the road in ends at a bus bay under a bear warning; the
   **suspension footbridge** (`shirakawa-bridge`, 8x2: the lower row is the deck, flat with `depthBias: -200`,
   the upper row its far cable) is the only way over the river - the deck row's six water cells are the only
@@ -382,9 +386,11 @@ station: the owner's rule is that small places are walked to from their town, no
   with no station is entered from the side nearest a station).
 - **Build order**: `generate_hokuriku_art.py`, `make_prefabs.py`, `generate_kanazawa.py`,
   `generate_shirakawago.py`, `generate_toyama.py`, `generate_konbinis.py Kanazawa`, `generate_houses.py Kanazawa Toyama`,
+  `generate_house_art.py`, `generate_houses.py --shops Kanazawa`,
   `generate_stations.py`,
   the three maps in `../devhouse.world` (as `hokuriku.AT` places them), `config cities.HokurikuCity`,
-  `sync_cities.py`, `config_to_tiled.py Kanazawa Shirakawago Toyama KanazawaStation KonbiniKanazawa1 HouseKanazawa1..4 HouseToyama1..3`,
+  `sync_cities.py`, `config_to_tiled.py Kanazawa Shirakawago Toyama KanazawaStation KonbiniKanazawa1 HouseKanazawa1..4 HouseToyama1..3
+  ShopKanazawa1..4`,
   `play.js lint` for those and `HokurikuCity`, `make_worldmap.py`. In `devhouse.world` the region stands
   north-west of Tokyo and west of Sapporo (its box is x -112..-2, y -100..-34 in world
   cells), east of Fukuoka's east edge - Fukuoka stays the westernmost map - and across Sendai's band of latitude.
@@ -1313,6 +1319,8 @@ and dragon ramen shop (`Ramen · Osaka`, list `ramenya`, the RAMEN floor) are `S
 in door order, so opening the okonomiyaki front, whose door sorts first, moved the others up one, and opening the
 shogi parlour moved the three after it up one.) The ramen shop sells `ramenya`, not `ramen`: that is Susukino's stall list, and a ramen room
 sits you at its bar (as Asahikawa's).
+**And to Kanazawa** (#475): Higashi Chaya's four teahouses (`Teahouse · Kanazawa 1..4`, list `teahouse`, a room of
+their own, CHAYA) are `ShopKanazawa1..4` (see Kanazawa).
 
 - **A few layouts**. `SHOP`, for most: a white back wall with two posters, two shelves either side against it, seven
   by five cells of floor, a counter with a till, a plant in each front corner, the mat below the middle. `RAMEN`,
@@ -1372,14 +1380,23 @@ sits you at its bar (as Asahikawa's).
   floor's size, origin and door column, so the host's door and the arrival cell do not change. Its
   `karaoke-in-*` art is drawn by `generate_house_art.py` in the house look (sheet colours, ink outline, no lit
   yellow). The bar is the till (the `venue` rule of `Interactions.js`); the screen and the microphone each say a
-  line; the stool and the sofa are seats (`Seats.js`), and up from the stool opens the list. A further shopfront
+  line; the stool and the sofa are seats (`Seats.js`), and up from the stool opens the list. Kanazawa's Higashi
+  Chaya teahouses (issue #475) are `CHAYA`, built by `build_chaya`, in two dresses of the same room mirrored:
+  `chaya-gunjo` (`kanazawa-chaya-a`: ultramarine walls, gold tatami) and `chaya-bengara` (`kanazawa-chaya-b`: red
+  walls, green tatami). A two-row back wall of earth with the tokonoma and a shoji, the tea shelf and a gold folding
+  screen against it, the sunken hearth with its kettle, a low lacquer table with six cushions round it, a paper
+  lamp and a shamisen on its stand; the step board above the genkan you arrive on, the doormat below it. The
+  tatami, cushions, tokonoma, shoji, lamp, genkan, step and doormat are the home kit (`home-*`); seven
+  `chaya-in-*` sprites are drawn by `generate_house_art.py` in the house look (the two walls take the home walls'
+  `wall_frame`, so they join the tokonoma and shoji). The table is the till (TEAHOUSE: Green Tea); the hearth,
+  the screen and the shamisen each say a line; the cushions are seats (#488). A further shopfront
   gets a room of its own the same way: a layout, a builder, a row in `SHOP_BUILDERS` and the
   front's `FRONTS` row naming its key.
 - **Named by what the front sells** (`SHOP_TYPES`: sprite family -> label, list, shelves): `Souvenirs · Sapporo`,
   `Crab shop · Sapporo`, `Drugstore · Sapporo`, `Karaoke bar · Sapporo` (numbered only where a town has several
   of one type).
 - **It sells**: the room is `interior`, `shopEnabled: false` (not a store: no stamp, no Konbini Pilgrim, the
-  shelves are only to look at) and `shopMenu: souvenirs | omiyage | crab | drugstore | bar | standbar | bakery | ramenya | lounge | kushikatsu | shateki | shogi | gyoza`, so a bump on the counter opens that
+  shelves are only to look at) and `shopMenu: souvenirs | omiyage | crab | drugstore | bar | standbar | bakery | ramenya | lounge | kushikatsu | shateki | shogi | gyoza | teahouse`, so a bump on the counter opens that
   row of `Shop.VENUES` - a short list, mostly off the existing catalogue; `crab` sells four seafood foods of its own (issue #370); `omiyage` (Tanukikoji's souvenir
   shop, issue #371) sells three Hokkaido sweets of its own and the drugstore adds Ukon Tonic (see Shop). The room's `shop` marker is
   `{host, door, type}`.

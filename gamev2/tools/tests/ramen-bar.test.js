@@ -92,7 +92,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
     test('ramen bar: every ramen counter in the world has a stool you can sit on - the stalls, the yatai, the two bars (#497)', () => {
         const { world } = worldWith(false);
         const COUNTERS = { Sapporo: /^susukino-ramen-stall-[ab]_/, Fukuoka: /^yatai-ramen_/,
-            ShopAsahikawa4: /^izakaya-stool_/, ShopOsaka6: /^izakaya-stool_/ };
+            ShopAsahikawa4: /^izakaya-stool_/, ShopOsaka8: /^izakaya-stool_/ };
         for (const [room, pattern] of Object.entries(COUNTERS)) {
             world.enter(room, 0, 0);
             world.seats = null;

@@ -31,6 +31,12 @@ const Interactions = {
         { kind: 'venue', group: 'shop', pattern: /^(omiyage|drugstore)-in-counter/, footprint: true, room: 'venue' },
         // CoCo Ichibanya's counter in Osaka (tools/generate_coco.py, issue #376): bumped from its stools
         { kind: 'venue', group: 'shop', pattern: /^coco-in-counter/, footprint: true, room: 'venue' },
+        // the Higashi Chaya teahouses of Kanazawa (issue #475, tools/generate_houses.py CHAYA): the low table
+        // is the till; the hearth, the gold screen and the shamisen say a line
+        { kind: 'venue', group: 'shop', pattern: /^chaya-in-table/, footprint: true, room: 'venue' },
+        { kind: 'tea-hearth', group: 'flavour', pattern: /^chaya-in-ro/, footprint: true, say: 'the iron kettle murmurs over the charcoal. the old name for that sound is wind in the pines' },
+        { kind: 'gold-screen', group: 'flavour', pattern: /^chaya-in-byobu/, footprint: true, say: 'a folding screen in kanazawa gold leaf, beaten so thin a breath would carry it off' },
+        { kind: 'shamisen', group: 'flavour', pattern: /^chaya-in-shamisen/, footprint: true, say: 'a shamisen on its stand, tuned and waiting. the geiko is out. you leave it be' },
         // Shinsekai's gyoza izakaya (tools/generate_houses.py IZAKAYA, issue #471): the whole counter, bumped from
         // its stools or from the floor at either end
         { kind: 'venue', group: 'shop', pattern: /^gyoza-in-counter/, footprint: true, room: 'venue' },

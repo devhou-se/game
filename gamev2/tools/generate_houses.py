@@ -68,7 +68,8 @@ lift on the back wall that is the only way in and out (OFFICE).
 A THIRD KIND, THE SHOP (issue #219, `--shops`): a shopfront in
 roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukino's
 karaoke bar, four in Asahikawa, Kyu-Karuizawa Ginza's three, Osaka's crab
-house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house and shogi parlour and gyoza izakaya) gets a
+house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house, shogi parlour, gyoza izakaya and Kanazawa's four Higashi
+Chaya teahouses) gets a
 door into a `Shop<Town><n>` room, by the same rules. THE SHOP FLOOR is
 one of a few layouts. SHOP, for most: a white back wall with posters, shelves
 against it, seven by five cells of floor, a counter with a till, a plant in
@@ -103,6 +104,8 @@ shop's own seafood). It is not
 a store: `shopEnabled: false`, so no stamp, and the shelves are only to look at.
 One shopfront has a room of its own instead (SHOP_BUILDERS): Susukino's karaoke bar is BAR (issue #372), a dark
 bar on the same floor and door, its `karaoke-in-*` art drawn by generate_house_art.py.
+Kanazawa's teahouses are CHAYA (issue #475): a tatami room with a low table, cushions, a hearth and a gold
+screen, in two dresses (`chaya-gunjo`, `chaya-bengara`), the home kit with seven `chaya-in-*` pieces of its own.
 Which layout a front gets is its row in tools/shopfronts.py (FRONTS, issue #453), which also says why
 every other front stays shut; SHOP_LAYOUTS and SHOP_BUILDERS are keyed by that row's layout key.
 
@@ -382,6 +385,9 @@ SHOP_TYPES = {
     # Osaka (issue #474): Shinsekai's shooting gallery
     'osaka-shooting-gallery': ('Shooting gallery', 'shateki', 'office-shelf-snacks_0_0'),    # its layout has no S
     'osaka-shogi-parlour': ('Shogi parlour', 'shogi', 'office-shelf-drinks_0_0'),    # its layout has no S (#473)
+    # Kanazawa (issue #475): the Higashi Chaya teahouses, a room of their own (CHAYA); the low table sells
+    'kanazawa-chaya-a': ('Teahouse', 'teahouse', 'office-shelf-drinks_0_0'),
+    'kanazawa-chaya-b': ('Teahouse', 'teahouse', 'office-shelf-drinks_0_0'),
 }
 SHOP_FLAVOUR = ('office-counter2', 'izakaya-in-bar', 'omiyage-in-counter', 'drugstore-in-counter', 'crabshop-counter', 'crabshop-tank', 'crabshop-ice',
                 'okonomiyaki-in-counter', 'shateki-in-counter', 'shogi-in-desk', 'shogi-in-board', 'shogi-in-shelf',
@@ -403,6 +409,27 @@ BAR_FURNITURE = {'C': ('karaoke-in-bar_0_0', 3), 'T': ('karaoke-in-stool_0_0', 1
 BAR_STANDS = {'K': 'karaoke-in-speaker_0_0', 'M': 'karaoke-in-mic_0_0'}
 # the microphone answers a bump too, but it stands on the floor: play.js lint (flavour-no-front) holds its front
 BAR_FLAVOUR = ('karaoke-in-bar', 'karaoke-in-wall-screen')
+# The Higashi Chaya teahouses of Kanazawa (issue #475): a room of its own on the shop's floor, in two dresses,
+# the same room mirrored - `chaya-gunjo` (the ultramarine room on gold tatami) behind the indigo noren,
+# `chaya-bengara` (the red room on green tatami) behind the cream ones, so the row reads as its noren do.
+#   wall:  w the earthen wall (the layout's `earth`)   Aa the tokonoma (2 wide)   s a shoji
+#   floor: . free   z a cushion (flat, walked over)   Tt the low table (2x1, the till)   R the hearth   L a paper lamp
+#          against the wall, on the first row (the top over the wall's lower half): S the tea shelf   Bb the gold screen (2 wide)
+#          M the shamisen (1x2: it stands on this cell, its top over the row above)
+CHAYA = {
+    'chaya-bengara': dict(wall='wAawwsw', floor=['S..Bb.L', 'R.zz...', '.zTtz.M', '..zz...', '.......'], door=3,
+                          earth='chaya-in-wall-bengara_0_0', tatami='home-tatami-green',
+                          cushions=('home-zabuton-indigo_0_0', 'home-zabuton-green_0_0')),
+    'chaya-gunjo': dict(wall='wswwAaw', floor=['L.Bb..S', '...zz.R', 'M.zTtz.', '...zz..', '.......'], door=3,
+                        earth='chaya-in-wall-gunjo_0_0', tatami='home-tatami-gold',
+                        cushions=('home-zabuton-red_0_0', 'home-zabuton-green_0_0')),
+}
+CHAYA_WALL = {'A': ('home-tokonoma_0_0', 2), 's': ('home-wall-shoji_0_0', 1)}
+CHAYA_FURNITURE = {'T': ('chaya-in-table_0_0', 2), 'R': ('chaya-in-ro_0_0', 1), 'L': ('home-andon_0_0', 1)}
+CHAYA_AT_WALL = {'S': ('chaya-in-shelf_0_0', 1), 'B': ('chaya-in-byobu_0_0', 2)}
+CHAYA_STANDS = {'M': 'chaya-in-shamisen_0_0'}
+# the shamisen answers a bump too, but it stands on the floor: play.js lint (flavour-no-front) holds its front
+CHAYA_FLAVOUR = ('chaya-in-table', 'chaya-in-ro', 'chaya-in-byobu')
 
 # The kinds of building this generator opens: the room-key prefix, the key
 # on the interior that marks it (and holds its host and door), the sprites that
@@ -621,8 +648,45 @@ def build_bar(name, host, front, family):
     return room, arrive
 
 
+def build_chaya(name, host, front, family):
+    """(room, arrival cell) for a Higashi Chaya teahouse: its layout in CHAYA, on the shop's floor."""
+    _, menu, _ = SHOP_TYPES[family]
+    spec = CHAYA[shopfronts.interior(family)]
+    it = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
+    assert len(spec['wall']) == SW and len(spec['floor']) == SH, 'the teahouse does not fit its floor'
+    it.floor(lambda c, r: f"{spec['tatami']}_{'w' if (c + r) % 2 == 0 else 'e'}")
+    it.put('Floor', spec['door'], SH - 1, 'home-agari_0_0')      # the step board you come up over
+    pieces, c = [], 0
+    while c < SW:
+        key, w = CHAYA_WALL.get(spec['wall'][c], (spec['earth'], 1))
+        pieces.append((c, key, w))
+        c += w
+    it.back_wall(pieces, 2, view=True)
+    cushions = 0
+    for r, row in enumerate(spec['floor']):
+        assert len(row) == SW, row
+        for c, ch in enumerate(row):
+            if ch == 'z':
+                it.put('Over Floor', c, r, spec['cushions'][cushions % 2])
+                cushions += 1
+            elif ch in CHAYA_FURNITURE:
+                key, w = CHAYA_FURNITURE[ch]
+                it.prop(key, c, r, w)
+            elif ch in CHAYA_AT_WALL:
+                assert r == 0, f'{ch} must stand against the wall'
+                key, w = CHAYA_AT_WALL[ch]
+                it.stand(key, c, 0, w)
+            elif ch in CHAYA_STANDS:
+                it.stand(CHAYA_STANDS[ch], c, r)
+    (arrive,) = it.doorway(spec['door'], host, front, n=1, mat='home-genkan_0_0')
+    it.put('Over Floor', spec['door'], SH, 'home-doormat_0_0')      # the houses' sign for the way out
+    room = it.room(name, shopEnabled=False, shopMenu=menu)
+    check_interior(name, it, flavour=CHAYA_FLAVOUR, wide=())
+    return room, arrive
+
+
 # a layout key with a room of its own (tools/shopfronts.py FRONTS) -> what builds it instead of build_shop
-SHOP_BUILDERS = {'bar': build_bar}
+SHOP_BUILDERS = {'bar': build_bar, 'chaya-bengara': build_chaya, 'chaya-gunjo': build_chaya}
 
 
 def check_interior(name, it, flavour=FLAVOUR, wide=('home-kotatsu', 'home-irori')):
