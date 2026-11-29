@@ -42,7 +42,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
             assert.deepStrictEqual(r.shop, { host, door: [dx, dy], type: 'ramenya' });
             assert.deepStrictEqual(r.transporters, [{ gridX: 9, gridY: 10, hidden: true, targetRoom: host, targetX: dx, targetY: dy + 1 }]);
         }
-        assert.deepStrictEqual(cfg.rooms.ShopAsahikawa4.layers, cfg.rooms.ShopOsaka8.layers, 'the two bars are the same room');
+        const [asahikawa, osaka] = Object.keys(ROOMS);
+        assert.deepStrictEqual(cfg.rooms[asahikawa].layers, cfg.rooms[osaka].layers, 'the two bars are the same room');
     });
 
     test('ramen bar: the bar is the till, and reached only from a stool (#441)', () => {
@@ -92,7 +93,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
     test('ramen bar: every ramen counter in the world has a stool you can sit on - the stalls, the yatai, the two bars (#497)', () => {
         const { world } = worldWith(false);
         const COUNTERS = { Sapporo: /^susukino-ramen-stall-[ab]_/, Fukuoka: /^yatai-ramen_/,
-            ShopAsahikawa4: /^izakaya-stool_/, ShopOsaka8: /^izakaya-stool_/ };
+            ...Object.fromEntries(Object.keys(ROOMS).map((room) => [room, /^izakaya-stool_/])) };
         for (const [room, pattern] of Object.entries(COUNTERS)) {
             world.enter(room, 0, 0);
             world.seats = null;
