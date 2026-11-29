@@ -191,7 +191,7 @@ block and no reload, and the next district is on screen before you reach it. (Fo
 - **The fourth city** (issue #444): `HokkaidoCity` stitches Sapporo and Asahikawa (see "Hokkaido" in
   `landmarks-and-towns.md`, layout in `tools/hokkaido.py`), with no code change. Asahikawa was moved to touch
   Sapporo's east edge with the tops level, so the two rail corridors are one line and the passing train
-  (which runs the topmost track row) crosses both; the seam is a two-cell path. Its backdrop is snow, and
+  (which runs the topmost track row) crosses both; the seam is a three-cell street (#494). Its backdrop is snow, and
   carries Sapporo's tram street on to the city's edge. `tools/tests/hokkaido.test.js` walks it stitched and
   with `--stitch=0`; neither Sapporo nor Asahikawa is "a town that is not stitched" any more.
 - **Adding a district / a second city**: place the map in `devhouse.world` so the shared road lines up,

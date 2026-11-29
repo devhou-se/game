@@ -879,7 +879,9 @@ pipeline has placed someone there.
     the colliders), a rib each side (`-arch-w` / `-arch-e`, solid) and `-brace` on `Tops` over the deck's middle
     row. A fishing tent, holes and cracks are on the ice (`Non-Collidables`, over the Water layer).
   - **The south bank**: three Hokkaido houses (`hokkaido-house-red` / `-blue`, doors (5,26), (10,26), (15,26):
-    `HouseAsahikawa1..3`) behind a snow fence, and the **Asahiyama Zoo gate** (`zoo-gate` at (29,22)) with its
+    `HouseAsahikawa1..3`) behind a snow fence, with the **street** from Sapporo in front of them (rows 28-30,
+    asphalt from the seam to its cap at column 22, the foot of the path up to Asahibashi; the trodden path
+    carries on east, #494), and the **Asahiyama Zoo gate** (`zoo-gate` at (29,22)) with its
     ticket booth, fence, penguins and seal. The drawn gate has no back: its prefab seals the row behind the
     arch, so the arch is a porch one cell deep, and the wood behind it is closed (a hedge on column 26, the
     fence, the booth). The shrine, its foxes and the torii that stood there are gone, and `ShrineAsahikawa1`
@@ -898,12 +900,17 @@ pipeline has placed someone there.
   Sapporo is its top-left (a city cell is a Sapporo cell); Asahikawa touches Sapporo's east edge with their
   tops level (`asahikawa.tmj` at x 3840, y -3776). The rail corridor is the same rows in both (fence 2,
   gravel 3-5, track 4, fence 6), so it is one line across the top of the city and the passing train crosses
-  both towns. The crossing is Asahikawa's trodden path, rows 28-29, carried west through both hedges to the
-  end of Minami-Odori, which runs on to Sapporo's east edge and is capped there; each of the two seam cells
-  either side carries a hidden transporter for `?stitch=0` (into Asahikawa (3,28|29), back into Sapporo
-  (53,28|29): column 52 is the TV Tower's base). The backdrop is a snow wood south of Asahikawa, and its
+  both towns, and both its fences run straight through the seam. The crossing is a street (#494): Minami-Odori
+  (rows 31-33) ends in a junction box two cells wide (Sapporo 54..55, 28..33) that turns north beside the TV
+  Tower's plaza and leaves east on rows 28-30, which run on into Asahikawa as a three-row road to the foot of
+  the path up to Asahibashi. Each of the three seam cells either side carries a hidden transporter for
+  `?stitch=0` (into Asahikawa (3,28|29|30), back into Sapporo (53,28|29|30): column 52 is the TV Tower's
+  base). The rest of the seam is closed by each district on its own edge column with a ploughed bank
+  (`snowbank-v`, open snow inside it; a `snowbank-pile` on Asahikawa (1,13) keeps the yard behind the ramen
+  shops closed); hedges are kept only where the frozen river and Kita-Odori end against it (Sapporo rows
+  17-22) and either side of the street's north kerb (Sapporo (54,26), Asahikawa (0,26)). The backdrop is a snow wood south of Asahikawa, and its
   `extend` carries Susukino's tram street (rows 47-49) through it to the city's east edge, so the streetcar
-  still comes in from and leaves off the map. A redesign of either town keeps rows 3-5 and 28-29 at the
+  still comes in from and leaves off the map. A redesign of either town keeps rows 3-5 and 28-30 at the
   shared edge, and the two tops level. `tools/tests/hokkaido.test.js` walks it stitched and with
   `--stitch=0`. After a change to either generator: `config_to_tiled.py Sapporo Asahikawa`, `play.js lint
   Sapporo Asahikawa HokkaidoCity`, `make_worldmap.py --pil`, `check_distinct.py`.

@@ -1,6 +1,7 @@
 // Hokkaido (issue #444; part 1 of #439): Sapporo and Asahikawa, stitched into a fourth city, HokkaidoCity
 // (tools/hokkaido.py). Asahikawa touches Sapporo's east edge with their tops level: one railway runs across both,
-// and Asahikawa's trodden path crosses the seam to the end of Minami-Odori. The train to Asahikawa still runs.
+// and Minami-Odori turns north at its end and runs over the seam (rows 28-30) into Asahikawa as a street (#494);
+// the rest of the seam is a ploughed snowbank. The train to Asahikawa still runs.
 module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
     const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
     const name = (t) => (typeof t === 'number' ? cfg.tilePalette[t] : t) || '';
@@ -17,6 +18,18 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
     const AT = table('AT'), SIZE = table('SIZE');
     const ORIGIN = [4, -59];                              // the city's own (0,0) in devhouse.world cells: Sapporo's
     const seams = (room) => cfg.rooms[room].transporters.filter((t) => DISTRICTS.includes(t.targetRoom));
+    const reach = (room) => {                         // the cells that can be walked to from the district's ways in
+        const [w, h] = size(room), todo = cfg.rooms[room].transporters.map((t) => [t.gridX, t.gridY]);
+        const seen = new Set(todo.map((c) => c.join()));
+        while (todo.length) {
+            const [x, y] = todo.pop();
+            for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+                if (nx < 0 || ny < 0 || nx >= w || ny >= h || solid(room, nx, ny) || seen.has(`${nx},${ny}`)) continue;
+                seen.add(`${nx},${ny}`); todo.push([nx, ny]);
+            }
+        }
+        return [...seen].map((xy) => xy.split(',').map(Number));
+    };
 
     test('Hokkaido is a fourth stitched city: Sapporo and Asahikawa side by side, tops level, as tools/hokkaido.py lays them out (#444)', () => {
         const city = cfg.cities.HokkaidoCity;
@@ -49,10 +62,10 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
         assert.strictEqual(rm.rooms.HokkaidoCity.depthScale, 1, 'the city is short enough that Y-sorted depths need no squeeze');
     });
 
-    test('Hokkaido: the path and the railway carry straight across the seam, and each seam cell has its ?stitch=0 transporter both ways (#444)', () => {
+    test('Hokkaido: the street and the railway carry straight across the seam, and each seam cell has its ?stitch=0 transporter both ways (#444, #494)', () => {
         const plain = (room) => seams(room).map((t) => [t.gridX, t.gridY, t.targetRoom, t.targetX, t.targetY]);
-        assert.deepStrictEqual(plain('Sapporo'), [[55, 28, 'Asahikawa', 3, 28], [55, 29, 'Asahikawa', 3, 29]]);
-        assert.deepStrictEqual(plain('Asahikawa'), [[0, 28, 'Sapporo', 53, 28], [0, 29, 'Sapporo', 53, 29]]);
+        assert.deepStrictEqual(plain('Sapporo'), [28, 29, 30].map((y) => [55, y, 'Asahikawa', 3, y]));
+        assert.deepStrictEqual(plain('Asahikawa'), [28, 29, 30].map((y) => [0, y, 'Sapporo', 53, y]));
         for (const room of DISTRICTS) for (const t of seams(room)) {
             assert.ok(t.hidden, `${room} ${t.gridX},${t.gridY}: a seam is hidden`);
             assert.ok(!solid(room, t.gridX, t.gridY) && !solid(t.targetRoom, t.targetX, t.targetY), `${room} ${t.gridX},${t.gridY}: the seam or its target is solid`);
@@ -66,7 +79,15 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
             assert.strictEqual(floorAt('Sapporo', sw - 1, y), want, `Sapporo ${sw - 1},${y}`);
             assert.strictEqual(floorAt('Asahikawa', 0, y), want, `Asahikawa 0,${y}`);
         };
-        across(28, 'dirt-snow-autotile_edge-n'); across(29, 'dirt-snow-autotile_edge-s');
+        // Minami-Odori (rows 31-33) ends in a box two cells wide that turns north and leaves on rows 28-30
+        const BOX = [['corner-nw', 'edge-top'], ['edge-left', 'plain'], ['edge-left', 'plain'],
+            ['plain', 'edge-right'], ['plain', 'edge-right'], ['edge-bottom', 'corner-se']];
+        BOX.forEach((row, i) => row.forEach((piece, j) => assert.strictEqual(floorAt('Sapporo', sw - 2 + j, 28 + i), `road-${piece}_0_0`, `Sapporo ${sw - 2 + j},${28 + i}`)));
+        // ...and runs on into Asahikawa as a three-row road to the foot of the bridge path, capped at column 22
+        assert.deepStrictEqual([28, 29, 30].map((y) => floorAt('Asahikawa', 0, y)), ['road-edge-top_0_0', 'road-div-horizontal_0_0', 'road-edge-bottom_0_0']);
+        assert.deepStrictEqual([28, 29, 30].map((y) => floorAt('Asahikawa', 22, y)), ['road-corner-ne_0_0', 'road-edge-right_0_0', 'road-corner-se_0_0']);
+        for (let x = 0; x <= 22; x++) for (const y of [28, 29, 30]) assert.ok(floorAt('Asahikawa', x, y).startsWith('road-'), `Asahikawa ${x},${y} is not road`);
+        for (const y of [28, 29]) assert.ok(floorAt('Asahikawa', 23, y).startsWith('dirt-snow-autotile'), `the trodden path does not carry on at Asahikawa 23,${y}`);
         across(3, 'gravel-snow-autotile_edge-n'); across(4, 'gravel-snow-autotile_center'); across(5, 'gravel-snow-autotile_edge-s');
         // one railway: the track on the same city row both sides, nothing standing on the corridor at the seam
         assert.strictEqual(name(layer('Sapporo', 'Over Floor')[`${sw - 1},4`]), 'train-track_0_0');
@@ -76,31 +97,20 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
             assert.ok(!name(layer('Sapporo', 'Collidables')[`${sw - 1},${y}`]).startsWith('shrub'), `a shrub on Sapporo's line at ${sw - 1},${y}`);
             assert.ok(!name(layer('Asahikawa', 'Collidables')[`0,${y}`]).startsWith('shrub'), `a shrub on Asahikawa's line at 0,${y}`);
         }
-        // the north fence runs on over the seam: no end post either side
-        assert.strictEqual(name(layer('Sapporo', 'Collidables')[`${sw - 1},2`]), name(layer('Asahikawa', 'Collidables')['0,2']));
-        // Minami-Odori runs on to Sapporo's edge, capped there
-        assert.deepStrictEqual([31, 32, 33].map((y) => floorAt('Sapporo', sw - 1, y)), ['road-corner-ne_0_0', 'road-edge-right_0_0', 'road-corner-se_0_0']);
+        // both fences run on over the seam: no end post either side
+        for (const y of [2, 6]) {
+            assert.strictEqual(name(layer('Sapporo', 'Collidables')[`${sw - 1},${y}`]), name(layer('Asahikawa', 'Collidables')[`0,${y}`]), `the fence on row ${y}`);
+        }
+        assert.strictEqual(name(layer('Sapporo', 'Collidables')[`${sw - 1},6`]), 'fence-garden-outside_3_5');
     });
 
     test('Hokkaido: each district is closed but for the seam - the edge cells walked to from its doors are the seam cells and Minami-Odori\'s end (#444)', () => {
-        const reach = (room) => {                     // the cells that can be walked to from the district's ways in
-            const [w, h] = size(room), todo = cfg.rooms[room].transporters.map((t) => [t.gridX, t.gridY]);
-            const seen = new Set(todo.map((c) => c.join()));
-            while (todo.length) {
-                const [x, y] = todo.pop();
-                for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
-                    if (nx < 0 || ny < 0 || nx >= w || ny >= h || solid(room, nx, ny) || seen.has(`${nx},${ny}`)) continue;
-                    seen.add(`${nx},${ny}`); todo.push([nx, ny]);
-                }
-            }
-            return [...seen].map((xy) => xy.split(',').map(Number));
-        };
         const edge = (room) => {
             const [w, h] = size(room);
             return reach(room).filter(([x, y]) => x === 0 || y === 0 || x === w - 1 || y === h - 1).map((c) => c.join()).sort();
         };
         assert.deepStrictEqual(edge('Sapporo'), ['55,28', '55,29', '55,30', '55,31', '55,32', '55,33']);
-        assert.deepStrictEqual(edge('Asahikawa'), ['0,28', '0,29']);
+        assert.deepStrictEqual(edge('Asahikawa'), ['0,28', '0,29', '0,30']);
         for (const room of DISTRICTS) assert.ok(reach(room).every(([, y]) => y > 5), `${room}: the rail corridor can be walked to`);
     });
 
@@ -140,10 +150,27 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
             }
             assert.deepStrictEqual([fades, crossings], stitch ? [0, 2] : [2, 0], `${tag}: fades, crossings`);
             if (!stitch) {
-                assert.ok(landed[0][0] === 'Asahikawa' && landed[0][1] === 3 && [28, 29].includes(landed[0][2]), `landed at ${landed[0]}`);
-                assert.ok(landed[1][0] === 'Sapporo' && landed[1][1] === 53 && [28, 29].includes(landed[1][2]), `landed at ${landed[1]}`);
+                assert.ok(landed[0][0] === 'Asahikawa' && landed[0][1] === 3 && [28, 29, 30].includes(landed[0][2]), `landed at ${landed[0]}`);
+                assert.ok(landed[1][0] === 'Sapporo' && landed[1][1] === 53 && [28, 29, 30].includes(landed[1][2]), `landed at ${landed[1]}`);
             }
         }
+    });
+
+    test('Hokkaido: the seam is a ploughed bank, hedges only at the river\'s head and the street\'s mouth (#494)', () => {
+        const at = (room, key, cells) => cells.filter(([x, y]) => name(layer(room, 'Collidables')[`${x},${y}`]) === key).map((c) => c.join()).sort();
+        const cells = (xs, y0, y1) => xs.flatMap((x) => Array.from({ length: y1 - y0 + 1 }, (_, i) => [x, y0 + i]));
+        const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+        const S = cells([54, 55], 7, 34), A = cells([0, 1], 7, 30);
+        const bush = 'shrub-large-circle-snow_0_0', bank = 'snowbank-v_0_0';
+        assert.deepStrictEqual(at('Sapporo', bush, S), ['54,17', '54,19', '54,21', '54,26']);
+        assert.deepStrictEqual(at('Asahikawa', bush, A), ['0,26']);
+        assert.deepStrictEqual(at('Sapporo', bank, S), [...range(7, 16), ...range(23, 25)].map((y) => `55,${y}`).sort());
+        assert.deepStrictEqual(at('Asahikawa', bank, A), [...range(7, 16), ...range(20, 25)].map((y) => `0,${y}`).sort());
+        // open snow inside each bank, walked to; the yard behind the ramen shops stays closed
+        const s = new Set(reach('Sapporo').map((c) => c.join())), a = new Set(reach('Asahikawa').map((c) => c.join()));
+        for (const y of [...range(7, 16), ...range(23, 25)]) assert.ok(s.has(`54,${y}`), `Sapporo 54,${y} cannot be walked to`);
+        for (const y of [...range(14, 16), ...range(20, 25)]) assert.ok(a.has(`1,${y}`), `Asahikawa 1,${y} cannot be walked to`);
+        for (const [x, y] of [...cells([1], 7, 12), ...cells(range(2, 10), 7, 9)]) assert.ok(!a.has(`${x},${y}`), `Asahikawa ${x},${y}, in the yard, can be walked to`);
     });
 
     test('Hokkaido: Susukino\'s streetcar runs through the wood to the city\'s east edge, open at both ends (#444)', () => {
