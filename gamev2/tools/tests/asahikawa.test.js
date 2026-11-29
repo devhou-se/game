@@ -64,10 +64,10 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         const ctx = require('vm').createContext({ window: {} });
         require('vm').runInContext(fs.readFileSync(path.join(GV2, 'src', 'utils', 'Interactions.js'), 'utf8') + '\nthis.Interactions = Interactions;', ctx);
         const src = fs.readFileSync(path.join(GV2, 'src', 'Shop.js'), 'utf8');
-        // (the shop rooms are numbered in door order: the bookshop's door is the westernmost on row 9, #478)
-        const shops = { ShopAsahikawa1: [17, 9, 'Bookshop · Asahikawa', 'books'], ShopAsahikawa2: [19, 9, 'Sake bar · Asahikawa', 'standbar'],
-            ShopAsahikawa3: [22, 9, 'Bakery · Asahikawa', 'bakery'], ShopAsahikawa4: [27, 9, 'Woodcraft · Asahikawa', 'souvenirs'],
-            ShopAsahikawa5: [5, 13, 'Ramen · Asahikawa', 'ramenya'] };
+        // (each keyed by its door cell, #487)
+        const shops = { ShopAsahikawa_17_9: [17, 9, 'Bookshop · Asahikawa', 'books'], ShopAsahikawa_19_9: [19, 9, 'Sake bar · Asahikawa', 'standbar'],
+            ShopAsahikawa_22_9: [22, 9, 'Bakery · Asahikawa', 'bakery'], ShopAsahikawa_27_9: [27, 9, 'Woodcraft · Asahikawa', 'souvenirs'],
+            ShopAsahikawa_5_13: [5, 13, 'Ramen · Asahikawa', 'ramenya'] };
         assert.deepStrictEqual(Object.keys(cfg.rooms).filter((k) => /^ShopAsahikawa/.test(k)).sort(), Object.keys(shops));
         for (const [key, [x, y, title, menu]] of Object.entries(shops)) {
             const r = cfg.rooms[key], d = doorAt(x, y);
@@ -161,8 +161,8 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
     test('Asahikawa: three Hokkaido houses you can reach on the south bank, and nothing to walk to behind the zoo gate (#219)', () => {
         const row = [...at('hokkaido-house-red_0_0'), ...at('hokkaido-house-blue_0_0')].sort((a, b) => a[0] - b[0]);
         assert.deepStrictEqual(row, [[4, 23], [9, 23], [14, 23]]);
-        row.forEach(([x, y], i) => {
-            const key = `HouseAsahikawa${i + 1}`, d = doorAt(x + 1, y + 3);
+        row.forEach(([x, y]) => {
+            const key = `HouseAsahikawa_${x + 1}_${y + 3}`, d = doorAt(x + 1, y + 3);
             assert.ok(d && d.targetRoom === key && !solid(x + 1, y + 3), key);
             assert.deepStrictEqual(cfg.rooms[key].house.door, [x + 1, y + 3]);
             assert.ok(reach.has(`${x + 1},${y + 4}`), `${key}: the cell in front of its door`);

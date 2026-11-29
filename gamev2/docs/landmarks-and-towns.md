@@ -112,14 +112,14 @@ them over the player, see `occlusion.md`.)
   gacha, gyoza on columns 4-18; arcade, gacha, shooting gallery, standing bar, ramen on 32-47) over the
   lantern-lit plaza (rows 38-43). The fronts' doors are sealed but for eight that open into shop floors
   (#398, #470, #471, #472, #473, #474, `generate_houses.py --shops Osaka`, see Shop floors): the okonomiyaki front (19,16) into
-  `ShopOsaka1`, the crab house (30,16) into `ShopOsaka2`, and in Shinsekai the kushikatsu counter (6,37), the
+  `ShopOsaka_19_16`, the crab house (30,16) into `ShopOsaka_30_16`, and in Shinsekai the kushikatsu counter (6,37), the
   shogi parlour (10,37), the gyoza izakaya (15,37), the retro arcade (34,37) into `Arcade · Osaka` (a room of its own: cabinets, crane
   machines and a prize counter, nothing sold), the shooting gallery (39,37), the tachinomi (41,37) and the dragon
-  ramen shop (45,37) into `ShopOsaka3..9`; sign tower A and the gacha fronts stay shut (see "Osaka's shopfronts" below). No takoyaki stand (the wheel's box can spare no cell), and the
+  ramen shop (45,37) into `ShopOsaka_6_37, ShopOsaka_10_37, ShopOsaka_15_37, ShopOsaka_34_37, ShopOsaka_39_37, ShopOsaka_41_37, ShopOsaka_45_37`; sign tower A and the gacha fronts stay shut (see "Osaka's shopfronts" below). No takoyaki stand (the wheel's box can spare no cell), and the
   sprinter billboard, sign tower B and the wheel mall are drawn but not placed. Two districts, split at rows
   28/29 where the paving changes: `dotonbori` (2,9)-(47,28), its label stand (31,18), and `shinsekai`
   (2,29)-(47,44), stand (20,40); the boat pier's label stands at (14,18) and the gate's at (20,29), in
-  Shinsekai. One lobby, `LobbyOsaka1` "Lobby · Osaka", and no house room (#396). The discount store by the
+  Shinsekai. One lobby, `LobbyOsaka_5_17` "Lobby · Osaka", and no house room (#396). The discount store by the
   arch opens into `DonTakoteOsaka_15_16` (issue #91, see Shop). A **Family Mart**
   (issue #374), the world's one store of the second konbini chain, stands at the top of Shinsekai with its
   back to the avenue: building (11,29), door (12,32), its `FM` pole sign at (14,30), solid at its foot
@@ -135,16 +135,16 @@ them over the player, see `occlusion.md`.)
 - **Osaka's shopfronts, entered or shut** (issue #476): the record is `tools/shopfronts.py` `FRONTS`, and
   `python3 tools/shopfronts.py` (or `check_generators.py shopfronts`) lists every front as the world has it;
   keep this list in step with it. Entered through an interior:
-  - the okonomiyaki front (`osaka-okonomiyaki-front`, 19,16), on the Dotonbori bank, into `ShopOsaka1`
-    (`okonomiyaki`, #472); the crab house (`osaka-crab-restaurant`, 30,16) into `ShopOsaka2` (`crab`); the
+  - the okonomiyaki front (`osaka-okonomiyaki-front`, 19,16), on the Dotonbori bank, into `ShopOsaka_19_16`
+    (`okonomiyaki`, #472); the crab house (`osaka-crab-restaurant`, 30,16) into `ShopOsaka_30_16` (`crab`); the
     discount store (15,16) into `DonTakoteOsaka_15_16`;
   - in Shinsekai: the Family Mart (12,32) into `KonbiniOsaka_12_32`, the kushikatsu counter (`osaka-oni-kushikatsu`,
-    6,37) into `ShopOsaka3` (`generic`), the shogi parlour (`osaka-shogi-parlour`, 10,37) into `ShopOsaka4`
-    (`shogi`, #470), the gyoza izakaya (`osaka-gyoza-izakaya`, 15,37) into `ShopOsaka5` (`izakaya`, #471), the
-    retro arcade (`osaka-retro-arcade`, 34,37) into `ShopOsaka6` (`arcade`, #473), the shooting gallery
-    (`osaka-shooting-gallery`, 39,37) into `ShopOsaka7` (`shateki`, #474), the tachinomi (`osaka-tachinomi`,
-    41,37) into `ShopOsaka8` (`generic`) and the dragon ramen shop (`osaka-dragon-ramen`, 45,37) into
-    `ShopOsaka9` (`ramenya`).
+    6,37) into `ShopOsaka_6_37` (`generic`), the shogi parlour (`osaka-shogi-parlour`, 10,37) into `ShopOsaka_10_37`
+    (`shogi`, #470), the gyoza izakaya (`osaka-gyoza-izakaya`, 15,37) into `ShopOsaka_15_37` (`izakaya`, #471), the
+    retro arcade (`osaka-retro-arcade`, 34,37) into `ShopOsaka_34_37` (`arcade`, #473), the shooting gallery
+    (`osaka-shooting-gallery`, 39,37) into `ShopOsaka_39_37` (`shateki`, #474), the tachinomi (`osaka-tachinomi`,
+    41,37) into `ShopOsaka_41_37` (`generic`) and the dragon ramen shop (`osaka-dragon-ramen`, 45,37) into
+    `ShopOsaka_45_37` (`ramenya`).
 
   Shut, and why:
   - the two gacha fronts, `osaka-gacha-row` (12,36) and `osaka-gacha-single` (36,36): capsule machines standing
@@ -404,14 +404,14 @@ station: the owner's rule is that small places are walked to from their town, no
   its bank. South-west, **Nagamachi**: an earth lane between earthen walls (Sendai's wall, gate and pine
   sprites), the canal along it, a flat stone bridge (`kanazawa-canal-bridge`, `depthBias: -200`) to a samurai
   gate and a house in its court. South-east, a shrine in a cedar wood, the Teramachi district (post 707). Four of its
-  houses can be walked into (`HouseKanazawa1..4`, `generate_houses.py Kanazawa`, see House interiors): the
+  houses can be walked into (`HouseKanazawa_23_18, HouseKanazawa_28_18, HouseKanazawa_5_28, HouseKanazawa_25_49`, `generate_houses.py Kanazawa`, see House interiors): the
   two machiya on Higashi Chaya's lane, the machiya downtown and the samurai's house; the town generator
   knows nothing of them (`roomgen.save_config` keeps their doors through a rebuild). The four teahouses of
   Higashi Chaya can be walked into too (issue #475, `generate_houses.py --shops Kanazawa`, see Shop floors):
-  doors (5,18), (9,18), (13,18), (17,18) into `ShopKanazawa1..4`, "Teahouse · Kanazawa 1..4"; behind the indigo
+  doors (5,18), (9,18), (13,18), (17,18) into `ShopKanazawa_5_18, ShopKanazawa_9_18, ShopKanazawa_13_18, ShopKanazawa_17_18`, "Teahouse · Kanazawa 1..4"; behind the indigo
   noren (`kanazawa-chaya-a`, 1 and 3) the blue room on gold tatami (`chaya-gunjo`), behind the cream ones
   (`kanazawa-chaya-b`, 2 and 4) the red room on green tatami (`chaya-bengara`). The **whisky bar** can be
-  walked into too (issue #477): its door (10,28) opens into `Whisky bar · Kanazawa` (`ShopKanazawa5`, the WHISKY
+  walked into too (issue #477): its door (10,28) opens into `Whisky bar · Kanazawa` (`ShopKanazawa_10_28`, the WHISKY
   floor, see Shop floors).
 - **Shirakawa-go** (`tools/generate_shirakawago.py`): the road in ends at a bus bay under a bear warning; the
   **suspension footbridge** (`shirakawa-bridge`, 8x2: the lower row is the deck, flat with `depthBias: -200`,
@@ -426,7 +426,7 @@ station: the owner's rule is that small places are walked to from their town, no
   the **Glass Art Museum**, the **tram stop** and `toyama-tram-rail` (plain Floor tiles, not `train-track`: no
   ambient train). The **tram** is not a tile: it runs the rails end to end, stops under the shelter and can be
   ridden (the room's `tramways` entry, issue #245; see "Shuttles" in `ambient-traffic.md`).
-  Its three machiya on the old street can be walked into (`HouseToyama1..3`, `generate_houses.py Toyama`,
+  Its three machiya on the old street can be walked into (`HouseToyama_14_14, HouseToyama_19_14, HouseToyama_24_14`, `generate_houses.py Toyama`,
   #469); the old house in the south woods stays sealed, as nobody can reach its door (see House interiors).
 - **No invisible walls**: every generator ends with `Kit.dress()` (`hokuriku.py`), which gives any bare
   collider a walker can touch a shrub (what `play.js lint` reports as `stray-collision`).
@@ -442,8 +442,8 @@ station: the owner's rule is that small places are walked to from their town, no
   `generate_house_art.py`, `generate_houses.py --shops Kanazawa`,
   `generate_stations.py`,
   the three maps in `../devhouse.world` (as `hokuriku.AT` places them), `config cities.HokurikuCity`,
-  `sync_cities.py`, `config_to_tiled.py Kanazawa Shirakawago Toyama KanazawaStation KonbiniKanazawa_20_28 HouseKanazawa1..4 HouseToyama1..3
-  ShopKanazawa1..5`,
+  `sync_cities.py`, `config_to_tiled.py Kanazawa Shirakawago Toyama KanazawaStation KonbiniKanazawa_20_28 HouseKanazawa_23_18..4 HouseToyama_14_14..3
+  ShopKanazawa_5_18..5`,
   `play.js lint` for those and `HokurikuCity`, `make_worldmap.py`. In `devhouse.world` the region stands
   north-west of Tokyo and west of Sapporo (its box is x -112..-2, y -100..-34 in world
   cells), east of Fukuoka's east edge - Fukuoka stays the westernmost map - and across Sendai's band of latitude.
@@ -774,11 +774,11 @@ design may shift it by blockout, but not change what it is or which side of what
   3. **#277 Osaka** (#396, #397, #398) - room `Osaka` and its interiors. **Built**: see the Osaka bullet
      in "Featured locations" above. #396 the ground, the road and the seams, and the pruned lobbies and
      houses; #397 the fronts, the gate, Tsutenkaku, the labels, the districts and the two re-homed posts;
-     #398 the shop floors `ShopOsaka1..4` behind four of the fronts; #474 the shooting gallery's door and its
-     range; #472 the okonomiyaki house's (rooms numbered in door order, so it is `ShopOsaka1` and the rest moved up:
-     `ShopOsaka1..6`); #473 the shogi parlour's (`ShopOsaka4`, the three after it moved up: `ShopOsaka1..7`). #471 the gyoza izakaya's (`ShopOsaka5`, the three after it moved up: `ShopOsaka1..8`); #470 the
-     retro arcade's room, `ShopOsaka6` by door order, which moved the shooting gallery, the tachinomi and the ramen
-     shop up one (`ShopOsaka1..9`).
+     #398 the shop floors behind four of the fronts; #474 the shooting gallery's door and its range; #472 the
+     okonomiyaki house's (`ShopOsaka_19_16`); #473 the shogi parlour's (`ShopOsaka_10_37`); #471 the gyoza
+     izakaya's (`ShopOsaka_15_37`); #470 the retro arcade's room (`ShopOsaka_34_37`). (The rooms were numbered in
+     door order then, so each of these moved the ones after it up one; since #487 a room is keyed by its door
+     cell and opening a front renames no other.)
 
   Each ticket: its generator, `config.json` (`rooms.<Room>`, its `districts`), its `LANDMARKS` rows,
   `tiled/<Room>.tmj`, its tests in `kansai.test.js` (for Osaka, the files Stage E lists),
@@ -817,9 +817,9 @@ station, walked to from its town like Shirakawa-go and Toyama: it is the **fifth
 
   | front (`karuizawa-shop-*_0_0`) | at | door | room | name | `shopMenu` |
   |---|---|---|---|---|---|
-  | `bakery`: a half-timbered boulangerie under a steep red-brown gable | `(17, 29)` | `(18, 32)` | `ShopKaruizawa1` | `Bakery · Karuizawa` | `bakery` |
-  | `jam`: the jam and souvenir shop, white clapboard under a green roof | `(21, 29)` | `(22, 32)` | `ShopKaruizawa2` | `Souvenirs · Karuizawa` | `souvenirs` |
-  | `lounge`: the cocktail lounge, dark boards over a stone dado | `(25, 29)` | `(26, 32)` | `ShopKaruizawa3` | `Lounge · Karuizawa` | `lounge` |
+  | `bakery`: a half-timbered boulangerie under a steep red-brown gable | `(17, 29)` | `(18, 32)` | `ShopKaruizawa_18_32` | `Bakery · Karuizawa` | `bakery` |
+  | `jam`: the jam and souvenir shop, white clapboard under a green roof | `(21, 29)` | `(22, 32)` | `ShopKaruizawa_22_32` | `Souvenirs · Karuizawa` | `souvenirs` |
+  | `lounge`: the cocktail lounge, dark boards over a stone dado | `(25, 29)` | `(26, 32)` | `ShopKaruizawa_26_32` | `Lounge · Karuizawa` | `lounge` |
 
   The lounge's list is its own row of `Shop.VENUES` (LOUNGE: Highball, Vodka Redbull, Nama Beer; see Shop).
   Each front's window and door are dark glass by day and glow spots in its `spriteMetadata` (`GLOW` in the
@@ -881,9 +881,9 @@ station, walked to from its town like Shirakawa-go and Toyama: it is the **fifth
 - **Build order**: `generate_karuizawa_art.py`, `make_prefabs.py` (the larches, the falls and the stall are
   stamped), `generate_karuizawa.py`,
   `generate_houses.py --shops Karuizawa`, `districts.py`,
-  `config_to_tiled.py Karuizawa Tokyo ShopKaruizawa1 ShopKaruizawa2 ShopKaruizawa3`, `sync_cities.py`,
-  `make_worldmap.py`, then `play.js lint Karuizawa Tokyo TokyoCity ShopKaruizawa1 ShopKaruizawa2
-  ShopKaruizawa3`. Both tools are in `check_generators.py`, and so is `generate_houses.py`, which rebuilds
+  `config_to_tiled.py Karuizawa Tokyo ShopKaruizawa_18_32 ShopKaruizawa_22_32 ShopKaruizawa_26_32`, `sync_cities.py`,
+  `make_worldmap.py`, then `play.js lint Karuizawa Tokyo TokyoCity ShopKaruizawa_18_32 ShopKaruizawa_22_32
+  ShopKaruizawa_26_32`. Both tools are in `check_generators.py`, and so is `generate_houses.py`, which rebuilds
   the three shop floors.
 
 ### Hokkaido: Sapporo, with Asahikawa on foot (issues #43, #444, #446)
@@ -910,7 +910,7 @@ pipeline has placed someone there.
   stood, and a lane of the same setts (rows 14-15) running east out of the square over the seam into
   Asahikawa's ramen alley (#513), with the red-brick office block (`sapporo-office-brick` at (49,7), door
   (51,13)) on its north side, fronting it; the konbini moved to the arcade with stage 3. The two
-  office blocks open into lobbies (`LobbySapporo1`, `LobbySapporo2`, see Tower lobbies); no generic
+  office blocks open into lobbies (`LobbySapporo_51_13`, `LobbySapporo_12_16`, see Tower lobbies); no generic
   townhouse and no Osaka high-rise stands north of Kita-Odori. **Odori Park** (rows 23-30 between the two
   streets, a path of packed snow - `snow-path-autotile` - on snow, rows 26-27 from block to block) is the
   snow festival, and the three blocks the streets cut it into are not alike: west the **sculpture court**
@@ -938,10 +938,10 @@ pipeline has placed someone there.
   sign and the 7-Eleven's own. Its south row (rows 40-42, `tanukikoji-south-row-a` / `-b` alternating) is the
   backs of the next street's shops: the top row is roof only and overhangs the street's southern row (walked
   under; Occlusion fades the module), the two rows below are solid and stand where the south fence did. The
-  three shops open into shop floors (`ShopSapporo1..3`, see Shop floors) - no building of the arcade is sealed.
+  three shops open into shop floors (`ShopSapporo_19_37, ShopSapporo_26_37, ShopSapporo_36_37`, see Shop floors) - no building of the arcade is sealed.
   The souvenir shop and the drugstore have floors and lists of their own (issue #371: `OMIYAGE`, list
   `omiyage`, SAPPORO OMIYAGE; `DRUGSTORE`, list `drugstore`).
-  The six townhouses that stood here are gone and so are `HouseSapporo1..6`: Sapporo has no House interior.
+  The six townhouses that stood here are gone and so are their six House rooms: Sapporo has no House interior.
   The gate and the shops' windows glow at night (`Glows.SPRITES`). **Susukino** (stage 4, the neon crossing,
   south of the arcade's back row; the room grew eight rows south for it, 56x43 to 56x51, and its
   `devhouse.world` slot grew northward) stands on dark wet asphalt with the neon lying in it
@@ -949,8 +949,8 @@ pipeline has placed someone there.
   down its middle (`tram-rail-h` on row 48, `tram-rail-cross` where the three north-south streets, which now run
   down to it, meet it). Everything stands with its feet on row 46 and faces the tram street; the strip behind
   (row 43 up to the arcade's back wall) is closed. East of the station avenue, on its corner, the **neon
-  building** with the fox board (`susukino-neon-corner` at (33,40), door (35,46): a lobby, `LobbySapporo3`) and
-  the **karaoke bar** (`susukino-karaoke` at (39,42), door (40,46): its own bar interior, `ShopSapporo4`, see
+  building** with the fox board (`susukino-neon-corner` at (33,40), door (35,46): a lobby, `LobbySapporo_35_46`) and
+  the **karaoke bar** (`susukino-karaoke` at (39,42), door (40,46): its own bar interior, `ShopSapporo_40_46`, see
   Shop floors), a pole of neon signs (`susukino-neon-lanterns`) after each. West of it the **ramen alley**: three
   counters under noren (`susukino-ramen-stall-a` / `-b` at columns 18, 21 and 24, feet on row 44) against the
   arcade's back wall, the alley itself one row (45) behind a ploughed bank with lantern posts
@@ -980,12 +980,12 @@ pipeline has placed someone there.
   - **Heiwa-dori** is the pedestrian street on `heiwa-paving-autotile` (rows 10-12 from the alley gate to the
     station's far end, with a leg down to the bridgehead). One row of fronts, feet on row 9: the town's
     **7-Eleven** ((12,6), door (13,9), `KonbiniAsahikawa_13_9`), a second-hand bookshop (door (17,9),
-    `ShopAsahikawa1`, the BOOKS floor, list `books`, issue #478), a sake shop, a bakery and a woodcraft shop
-    (`ShopAsahikawa2..4`, see Shop floors). Two ice
+    `ShopAsahikawa_17_9`, the BOOKS floor, list `books`, issue #478), a sake shop, a bakery and a woodcraft shop
+    (`ShopAsahikawa_19_9..4`, see Shop floors). Two ice
     sculptures, benches and the street's own lamps (`heiwa-lamp-post`) stand on the setts; a door front and a
     stand cell are never under one.
   - **Ramen alley** is two cells wide on `ramen-alley-autotile` (rows 14-15): `ramen-shoyu-front` (a shop
-    floor, `ShopAsahikawa5`, list `ramenya`: a ramen bar, a kitchen behind a bar with six stools, and Shoyu Ramen, issues #367 and #441), `ramen-narrow-front` and `ramen-miso-front` (sealed), feet on row
+    floor, `ShopAsahikawa_5_13`, list `ramenya`: a ramen bar, a kitchen behind a bar with six stools, and Shoyu Ramen, issues #367 and #441), `ramen-narrow-front` and `ramen-miso-front` (sealed), feet on row
     13, behind `asahikawa-ramen-gate` (11,11) - through its middle cell (12,13) off Heiwa-dori, or round the
     alley's open east end. Its asphalt runs from the seam: the west end is open too, and runs on into Sapporo's
     Clock Tower block (#513). Somebody stood on row 15 is walked round along row 14 or along the bank (row 16), so
@@ -999,7 +999,7 @@ pipeline has placed someone there.
     the colliders), a rib each side (`-arch-w` / `-arch-e`, solid) and `-brace` on `Tops` over the deck's middle
     row. A fishing tent, holes and cracks are on the ice (`Non-Collidables`, over the Water layer).
   - **The south bank**: three Hokkaido houses (`hokkaido-house-red` / `-blue`, doors (5,26), (10,26), (15,26):
-    `HouseAsahikawa1..3`) behind a snow fence, with the **street** from Sapporo in front of them (rows 28-30,
+    `HouseAsahikawa_5_26, HouseAsahikawa_10_26, HouseAsahikawa_15_26`) behind a snow fence, with the **street** from Sapporo in front of them (rows 28-30,
     asphalt from the seam to its cap at column 22, the foot of the path up to Asahibashi; the trodden path
     carries on east, #494), and the **Asahiyama Zoo gate** (`zoo-gate` at (29,22)) with its
     ticket booth, fence, penguins and seal. The drawn gate has no back: its prefab seals the row behind the
@@ -1153,7 +1153,7 @@ pipeline has placed someone there.
   spots. `the frozen pond` is no longer a row: Sapporo's pond went with stage 2 of its rebuild and the only other
   one was in Yukimura, a made-up town that is deleted (issue #68). A town that gets a frozen pond adds a row
   scoped to it.
-- Asahikawa's three cottages were the first houses you could walk into (`HouseAsahikawa1..3`, see House
+- Asahikawa's three cottages were the first houses you could walk into (`HouseAsahikawa_5_26, HouseAsahikawa_10_26, HouseAsahikawa_15_26`, see House
   interiors below); the keys are the three Hokkaido houses of the riverside row now (#219, stage B).
 - A room missing from `assets/map/world-map.json` is fine: `TrainTravel.dirTo` treats it as x=0. Re-run
   `tools/make_worldmap.py` to add new rooms (the studio lays the world out from it).
@@ -1255,8 +1255,8 @@ and the blog pipeline never offers it (`"blog": false` on the room, see `blog-pi
   the oval, pier, rail and fog are drawn flat on purpose. The airport kit and the two flight pictures are in
   the house look (#332: a `172459` silhouette, `pane` glass, screens off, unlit gold; the wall and the carpet
   flat on purpose; `plane-sky` six flat hours).
-- **The two townhouses on the south row** (4,45) and (8,45) open into `HouseSanFranbourne1..2` (see House
-  interiors; `generate_houses.py SanFranbourne`, #469), and there are no rubbish bins. The glass tower's pair of doors (47,27) and (48,27) open into `LobbySanFranbourne1` (see Tower
+- **The two townhouses on the south row** (4,45) and (8,45) open into `HouseSanFranbourne_4_45, HouseSanFranbourne_8_45` (see House
+  interiors; `generate_houses.py SanFranbourne`, #469), and there are no rubbish bins. The glass tower's pair of doors (47,27) and (48,27) open into `LobbySanFranbourne_47_27` (see Tower
   lobbies; `generate_houses.py --lobbies SanFranbourne`, kept through a rebuild of the town).
 - **Built by** `generate_sanfranbourne_art.py` -> `generate_airports.py` -> `generate_sanfranbourne.py` ->
   `generate_konbinis.py SanFranbourne` -> `generate_stations.py` (the Haneda stop) ->
@@ -1272,8 +1272,9 @@ and the blog pipeline never offers it (`"blog": false` on the room, see `blog-pi
 ### House interiors: a generic home for every house (issue #208)
 
 `tools/generate_houses.py <Town> [<Town> ...]` is the konbini recipe for homes: it finds a town's houses in
-the town's map data, builds one `House<Town><n>` room per house (display name `House · Asahikawa 2`, formed
-like a konbini's; the HUD writes the dot as a pipe, and where the bar is short it reads `Asahikawa house`,
+the town's map data, builds one `House<Town>_<x>_<y>` room per house (display name `House · Asahikawa 2`, formed
+like a konbini's; the key is the kind, the town and the front's first door cell, `generate_houses.key_of`, #487,
+so opening or removing another house renames no room, and only the number in the display name follows door order; the HUD writes the dot as a pipe, and where the bar is short it reads `Asahikawa house`,
 `hudBrief`), opens the house's door (collider off, a hidden
 transporter on the door cell, replaced in place) and puts the way out on the cell in front of it. With no
 arguments it rebuilds every town that already has houses, and a re-run on an unchanged world is a no-op.
@@ -1284,15 +1285,15 @@ the generator, `config_to_tiled` and lint for the rooms touched, then the five c
 
 | Town | Houses | Stay sealed |
 |---|---|---|
-| Asahikawa | `HouseAsahikawa1..3` (the riverside row of Hokkaido houses, `hokkaido-house-red` / `-blue`, door at the sprite's (1, 3)) | - (the ramen fronts and Heiwa-dori's shops are shop floors or sealed, not houses) |
-| Fukuoka | `HouseFukuoka1..4` (two townhouses by the avenue, two machiya) | - |
-| Kanazawa (a district of Hokuriku) | `HouseKanazawa1..4`: the two machiya at the east end of Higashi Chaya's lane, the machiya downtown beside the whisky bar, the samurai's house in its court behind the Nagamachi gate | 5..7: the three roofs seen over Nagamachi's walls stand in compounds that are solid throughout - nobody can stand at their doors, so the numbers are kept and unused |
-| Market (a Tokyo district) | `HouseMarket1..3` (the shopfront townhouses on the south street) | the Izakaya's house keeps its own door |
+| Asahikawa | `HouseAsahikawa_5_26, HouseAsahikawa_10_26, HouseAsahikawa_15_26` (the riverside row of Hokkaido houses, `hokkaido-house-red` / `-blue`, door at the sprite's (1, 3)) | - (the ramen fronts and Heiwa-dori's shops are shop floors or sealed, not houses) |
+| Fukuoka | `HouseFukuoka_44_18, HouseFukuoka_56_18, HouseFukuoka_48_31, HouseFukuoka_53_31` (two townhouses by the avenue, two machiya) | - |
+| Kanazawa (a district of Hokuriku) | `HouseKanazawa_23_18, HouseKanazawa_28_18, HouseKanazawa_5_28, HouseKanazawa_25_49`: the two machiya at the east end of Higashi Chaya's lane, the machiya downtown beside the whisky bar, the samurai's house in its court behind the Nagamachi gate | 5..7: the three roofs seen over Nagamachi's walls stand in compounds that are solid throughout - nobody can stand at their doors, so the numbers are kept and unused |
+| Market (a Tokyo district) | `HouseMarket_12_37, HouseMarket_38_37, HouseMarket_43_37` (the shopfront townhouses on the south street) | the Izakaya's house keeps its own door |
 | Osaka | none: Shinsekai's two townhouses went when its ground was rebuilt (#396) | - (the black townhouse's lot on Dotonbori is the Devhouse now, see "The Devhouses") |
 | Sapporo | none: its last six townhouses went when Tanukikoji was built (#219, stage 3) | - |
-| San Franbourne | `HouseSanFranbourne1..2` (the two townhouses on the south row, #469) | - |
-| Sendai | `HouseSendai2..5` (the machiya row, one townhouse on the south lane) | 1: the courtyard house behind its earthen wall; 6..10: the row behind the south wall - nobody can stand at their doors, so the numbers are kept and unused |
-| Toyama (a district of Hokuriku) | `HouseToyama1..3`: the three machiya on Iwase's old street (#469) | 4: the old house (the Airbnb) in the south woods, which are solid throughout - nobody can stand at its door (25,30), so the number is kept and unused |
+| San Franbourne | `HouseSanFranbourne_4_45, HouseSanFranbourne_8_45` (the two townhouses on the south row, #469) | - |
+| Sendai | `HouseSendai_17_33, HouseSendai_22_33, HouseSendai_27_33, HouseSendai_26_44` (the machiya row, one townhouse on the south lane) | 1: the courtyard house behind its earthen wall; 6..10: the row behind the south wall - nobody can stand at their doors, so the numbers are kept and unused |
+| Toyama (a district of Hokuriku) | `HouseToyama_14_14, HouseToyama_19_14, HouseToyama_24_14`: the three machiya on Iwase's old street (#469) | 4: the old house (the Airbnb) in the south woods, which are solid throughout - nobody can stand at its door (25,30), so the number is kept and unused |
 
 Palace, Park, Tokyo and Shirakawa-go have no
 houses. A door in a district of a stitched city (Market
@@ -1311,7 +1312,8 @@ A machiya's doorway is the one cell of its footprint you can step onto (`sendai.
 - **A house is skipped, and stays sealed, rather than anything being moved**: when the cell in front of its
   door cannot be stood on or walked to, when an NPC's base or dated position (any content date) is on the
   door or on that cell, or when a blog landmark's stand cell (`blog_to_npc.find_spots`) is. The run prints
-  each one and why. A skipped house keeps its number, so the others are not renumbered, and it is opened
+  each one and why. A skipped house keeps its number in the town's door order (the number in the others'
+  display names), and it is opened
   again by the next run once the reason is gone.
 - **The interior** is one lit room in the void, like a konbini's (20x15, `interior: true`,
   `shopEnabled: false`, `house: {host, door, layout}`): a two-row back wall (plaster, shoji, fusuma, a
@@ -1368,35 +1370,32 @@ A machiya's doorway is the one cell of its footprint you can step onto (`sendai.
 ### Shop floors: a door into a shopfront (issue #219)
 
 A third row of the same generator's `KINDS` table: `tools/generate_houses.py --shops <Town> [<Town> ...]` gives
-every shopfront in `roomgen.SHOP_DOORS` a `Shop<Town><n>` room, found, numbered (door order), skipped, sealed,
+every shopfront in `roomgen.SHOP_DOORS` a `Shop<Town>_<x>_<y>` room, found, skipped, sealed,
 re-run and kept through a town rebuild exactly as a house or a lobby is. **Applied to Sapporo**: Tanukikoji's
-souvenir shop, crab shop and drugstore are `ShopSapporo1..3`, and Susukino's karaoke bar is `ShopSapporo4`.
+souvenir shop, crab shop and drugstore are `ShopSapporo_19_37, ShopSapporo_26_37, ShopSapporo_36_37`, and Susukino's karaoke bar is `ShopSapporo_40_46`.
 **And to Asahikawa** (stage B): Heiwa-dori's second-hand bookshop (`Bookshop · Asahikawa`, list `books`, the
-BOOKS floor, issue #478) is `ShopAsahikawa1`, its sake shop (`Sake bar · Asahikawa`, list `standbar`), bakery
-(`bakery`) and woodcraft shop (`Woodcraft · Asahikawa`, list `souvenirs`) are `ShopAsahikawa2..4`, and ramen
-alley's shoyu counter (`Ramen · Asahikawa`, list `ramenya`) is `ShopAsahikawa5`. (Rooms are numbered in door
-order, so opening the bookshop, the westernmost door on row 9, moved the other four up one.)
+BOOKS floor, issue #478) is `ShopAsahikawa_17_9`, its sake shop (`Sake bar · Asahikawa`, list `standbar`), bakery
+(`bakery`) and woodcraft shop (`Woodcraft · Asahikawa`, list `souvenirs`) are `ShopAsahikawa_19_9, ShopAsahikawa_22_9, ShopAsahikawa_27_9`, and ramen
+alley's shoyu counter (`Ramen · Asahikawa`, list `ramenya`) is `ShopAsahikawa_5_13`.
 **And to Karuizawa** (issue #261): Kyu-Karuizawa Ginza's bakery (`Bakery · Karuizawa`, list `bakery`), jam
 shop (`Souvenirs · Karuizawa`, list `souvenirs`) and cocktail lounge (`Lounge · Karuizawa`, list `lounge`)
-are `ShopKaruizawa1..3` (see Karuizawa).
+are `ShopKaruizawa_18_32, ShopKaruizawa_22_32, ShopKaruizawa_26_32` (see Karuizawa).
 **And to Osaka** (#398, #471, #472, #473, #474): the okonomiyaki front on the north bank (`Okonomiyaki · Osaka`, list
-`okonomiyaki`, the OKONOMIYAKI floor) is `ShopOsaka1`, the crab house on the boardwalk (`Crab house · Osaka`, list
-`crab`, the CRAB floor) is `ShopOsaka2`, and Shinsekai's kushikatsu counter (`Kushikatsu · Osaka`, list
+`okonomiyaki`, the OKONOMIYAKI floor) is `ShopOsaka_19_16`, the crab house on the boardwalk (`Crab house · Osaka`, list
+`crab`, the CRAB floor) is `ShopOsaka_30_16`, and Shinsekai's kushikatsu counter (`Kushikatsu · Osaka`, list
 `kushikatsu`), shogi parlour (`Shogi parlour · Osaka`, list `shogi`, the SHOGI floor), gyoza izakaya (`Gyoza izakaya · Osaka`, list `gyoza`, the IZAKAYA floor), shooting gallery
 (`Shooting gallery · Osaka`, list `shateki`, the GALLERY floor), tachinomi (`Stand bar · Osaka`, list `standbar`)
-and dragon ramen shop (`Ramen · Osaka`, list `ramenya`, the RAMEN floor) are `ShopOsaka3..5` and `ShopOsaka7..9` around
-the retro arcade (`Arcade · Osaka`, #470, the ARCADE room, no list), `ShopOsaka6`. (Rooms are numbered
-in door order, so opening the okonomiyaki front, whose door sorts first, moved the others up one, and opening the
-shogi parlour and the arcade moved the ones after them up one each.) The ramen shop sells `ramenya`, not `ramen`: that is Susukino's stall list, and a ramen room
+and dragon ramen shop (`Ramen · Osaka`, list `ramenya`, the RAMEN floor) are `ShopOsaka_6_37, ShopOsaka_10_37, ShopOsaka_15_37` and `ShopOsaka_39_37, ShopOsaka_41_37, ShopOsaka_45_37` around
+the retro arcade (`Arcade · Osaka`, #470, the ARCADE room, no list), `ShopOsaka_34_37`. The ramen shop sells `ramenya`, not `ramen`: that is Susukino's stall list, and a ramen room
 sits you at its bar (as Asahikawa's).
 **And to Kanazawa** (#475): Higashi Chaya's four teahouses (`Teahouse · Kanazawa 1..4`, list `teahouse`, a room of
-their own, CHAYA) are `ShopKanazawa1..4` (see Kanazawa). The whisky bar downtown (#477, `Whisky bar · Kanazawa`, list
-`whisky`, the WHISKY floor) is `ShopKanazawa5` (tests find it by its `shop` marker, not its key).
+their own, CHAYA) are `ShopKanazawa_5_18, ShopKanazawa_9_18, ShopKanazawa_13_18, ShopKanazawa_17_18` (see Kanazawa). The whisky bar downtown (#477, `Whisky bar · Kanazawa`, list
+`whisky`, the WHISKY floor) is `ShopKanazawa_10_28` (tests find it by its `shop` marker, not its key).
 
 **And to Asakusa** (#479): the two Nakamise stall halls either side of the temple approach in `Market`, laid from
 `shrine-walls` tiles, had no door drawn. Each now has `nakamise-door_0_0`, a door sprite of its own in place of the
 middle tile of its street wall, at (22,37) and (33,37) (a `SHOP_DOORS` row `[(0, 0)]`, `FRONTS['nakamise-door'] =
-dict(interior='nakamise')`), into `ShopMarket1` / `ShopMarket2` (`Nakamise · Asakusa 1` / `2`, list `souvenirs`:
+dict(interior='nakamise')`), into `ShopMarket_22_37` / `ShopMarket_33_37` (`Nakamise · Asakusa 1` / `2`, list `souvenirs`:
 OMIYAGE), built by `generate_houses.py --shops Market`. Both get the `NAKAMISE` floor, `build_shop` with eight
 sprites of `generate_house_art.py`: stone flags under a vermilion-and-plaster wall and a 仲見世 sign, a stall of
 fans, masks and pinwheels and one of lucky cats and daruma, a counter with a ningyo-yaki mould that is the till,
@@ -1539,23 +1538,23 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
 ### Tower lobbies: a door into every high-rise (issue #216)
 
 The same generator opens a second kind of building: `tools/generate_houses.py --lobbies <Town> [<Town> ...]`
-gives every high-rise, office tower and block of flats a `Lobby<Town><n>` room (`Lobby · Sapporo 2`). It is
+gives every high-rise, office tower and block of flats a `Lobby<Town>_<x>_<y>` room (`Lobby · Sapporo 2`). It is
 the house code with another row in its `KINDS` table, so everything above holds - found in the town's map
-data, numbered in door order, skipped and sealed by the same rules, a no-op on a re-run, kept through a
+data, keyed by its door cell, skipped and sealed by the same rules, a no-op on a re-run, kept through a
 town rebuild by `roomgen.save_config`. **Applied to every town that has a tower**: twenty-four lobbies in nine
 towns, no tower skipped. Asahikawa, Tokyo, Park, Shirakawa-go and Toyama have no towers.
 
 | Town (display name) | Rooms | Tower and its door cell(s) in the town |
 |---|---|---|
-| Osaka | `LobbyOsaka1` "Lobby · Osaka" | the blue office block (5,17) |
-| Sapporo | `LobbySapporo1..3` "Lobby · Sapporo 1..3" | its own office blocks (#219): the brick one in the Clock Tower block (51,13), onto the lane (#513); the glass one west of the station plaza (12,16); Susukino's neon corner building (35,46) |
-| Market (Asakusa) | `LobbyMarket1` "Lobby · Asakusa" | highrise-yellow (16,29) |
-| Palace (Marunouchi) | `LobbyPalace1..2` "Lobby · Marunouchi 1..2" | highrise-yellow (49,13); midrise-apartment (42,15) |
-| Shinjuku | `LobbyShinjuku1..9` "Lobby · Shinjuku 1..9" | the street of high-rises (#94, rebuilt by #505). On the promenade: highrise-apartment (9,20); -glass (15,20)+(16,20); -blue (22,20); -yellow (28,20). On the avenue: midrise-apartment (7,38); highrise-blue (13,38); -glass (18,38)+(19,38); -apartment (24,38); -yellow (29,38) |
-| Fukuoka | `LobbyFukuoka1..4` "Lobby · Fukuoka 1..4" | highrise-glass (17,18)+(18,18); -blue (22,18); -yellow (26,18); midrise-apartment (38,18) |
-| Sendai | `LobbySendai1` "Lobby · Sendai" | highrise-yellow (23,20) |
-| Kanazawa | `LobbyKanazawa1..2` "Lobby · Kanazawa 1..2" | highrise-yellow (15,28); midrise-apartment (28,28) |
-| SanFranbourne | `LobbySanFranbourne1` "Lobby · San Franbourne" | highrise-glass (47,27)+(48,27) |
+| Osaka | `LobbyOsaka_5_17` "Lobby · Osaka" | the blue office block (5,17) |
+| Sapporo | `LobbySapporo_51_13..3` "Lobby · Sapporo 1..3" | its own office blocks (#219): the brick one in the Clock Tower block (51,13), onto the lane (#513); the glass one west of the station plaza (12,16); Susukino's neon corner building (35,46) |
+| Market (Asakusa) | `LobbyMarket_16_29` "Lobby · Asakusa" | highrise-yellow (16,29) |
+| Palace (Marunouchi) | `LobbyPalace_49_13..2` "Lobby · Marunouchi 1..2" | highrise-yellow (49,13); midrise-apartment (42,15) |
+| Shinjuku | `LobbyShinjuku_9_20..9` "Lobby · Shinjuku 1..9" | the street of high-rises (#94, rebuilt by #505). On the promenade: highrise-apartment (9,20); -glass (15,20)+(16,20); -blue (22,20); -yellow (28,20). On the avenue: midrise-apartment (7,38); highrise-blue (13,38); -glass (18,38)+(19,38); -apartment (24,38); -yellow (29,38) |
+| Fukuoka | `LobbyFukuoka_17_18..4` "Lobby · Fukuoka 1..4" | highrise-glass (17,18)+(18,18); -blue (22,18); -yellow (26,18); midrise-apartment (38,18) |
+| Sendai | `LobbySendai_23_20` "Lobby · Sendai" | highrise-yellow (23,20) |
+| Kanazawa | `LobbyKanazawa_15_28..2` "Lobby · Kanazawa 1..2" | highrise-yellow (15,28); midrise-apartment (28,28) |
+| SanFranbourne | `LobbySanFranbourne_47_27` "Lobby · San Franbourne" | highrise-glass (47,27)+(48,27) |
 
 A town's only lobby has no number. The way out of each is the cell below its (first) door.
 
@@ -1611,7 +1610,7 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
   cell the other floor's lift doors lead to, `lift_exit`). The shift moves to the office computer (#454).
   Both are rules in `Interactions.js`, group `career`; the directory is still a `flavour`
   line and says three teams are hiring. Every lobby has the job, and one built later has it without an edit.
-- **An office floor in every tower** (issues #463, #464): `Office<Town><n>` above `Lobby<Town><n>`
+- **An office floor in every tower** (issues #463, #464): `Office<Town>_<x>_<y>` above `Lobby<Town>_<x>_<y>`
   ("Office · Osaka", "Office · Fukuoka 2"), marked `office: {host, lobby, floor: 2}`, built with its lobby by
   every `--lobbies` run (and pruned with it: a tower that is skipped or gone loses both rooms and both maps).
   It has no town door and no world cell: the lift is the only way to it. Its lift is the same shaft as the
@@ -1626,7 +1625,7 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
   the desk is still walked up to from the row below: a staff NPC (`staff: true`, `stationary: true`, #492,
   see `maps-and-rooms.md`) in Sam's sprite with a two-line greeting, never counted as the cast. Talking to
   them is only the greeting; the job is the desk's.
-- **An office floor in every tower** (issues #463, #464): `Office<Town><n>` above `Lobby<Town><n>`
+- **An office floor in every tower** (issues #463, #464): `Office<Town>_<x>_<y>` above `Lobby<Town>_<x>_<y>`
   ("Office · Osaka", "Office · Fukuoka 2"), marked `office: {host, lobby, floor: 2}`, built with its lobby by
   every `--lobbies` run (and pruned with it: a tower that is skipped or gone loses both rooms and both maps).
   It has no town door and no world cell: the lift is the only way to it. Its lift is the same shaft as the
@@ -1648,7 +1647,7 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
   Tests: `tools/tests/lobbies.test.js`, and `tools/tests/career.test.js` for the job.
 - **A town redesign** that keeps a tower keeps its lobby door (`roomgen.save_config`); one that removes a
   tower leaves a `Lobby` room behind until `generate_houses.py --lobbies <Town>` is run again, which drops it
-  and its `tiled/` map and renumbers the rest.
+  and its `tiled/` map; the other lobbies keep their keys.
 
 ### Shrine worship halls (issue #212)
 
@@ -2332,9 +2331,9 @@ prefab). There are five, and three can be walked into:
 
 | Town | What stands there | Door cells -> where you come back out | Interior |
 |---|---|---|---|
-| `Market` (Asakusa) | the five-roofed pagoda west of Senso-ji (`pagoda-floor` at 10,10) | 11,12 -> 11,13 | `PagodaMarket1`, "Pagoda · Asakusa", five storeys |
-| `Park` | three small red pagodas in one column (34,7 / 34,11 / 34,15), drawn overlapping so they read as one tall tower | the two behind (doors 34,9+35,9 and 34,13+35,13) have the next one's roof across their doors: sealed, and they keep the numbers 1 and 2. The front one: 34,17 and 35,17 -> 34,18 | `PagodaPark3`, "Pagoda · Shiba Park", five storeys |
-| `Fukuoka` | the small red pagoda of old Hakata (57,29) | 57,31 and 58,31 -> 57,32 | `PagodaFukuoka1`, "Pagoda · Fukuoka", three storeys |
+| `Market` (Asakusa) | the five-roofed pagoda west of Senso-ji (`pagoda-floor` at 10,10) | 11,12 -> 11,13 | `PagodaMarket_11_12`, "Pagoda · Asakusa", five storeys |
+| `Park` | three small red pagodas in one column (34,7 / 34,11 / 34,15), drawn overlapping so they read as one tall tower | the two behind (doors 34,9+35,9 and 34,13+35,13) have the next one's roof across their doors: sealed, and they keep the numbers 1 and 2 in door order. The front one: 34,17 and 35,17 -> 34,18 | `PagodaPark_34_17`, "Pagoda · Shiba Park", five storeys |
+| `Fukuoka` | the small red pagoda of old Hakata (57,29) | 57,31 and 58,31 -> 57,32 | `PagodaFukuoka_57_31`, "Pagoda · Fukuoka", three storeys |
 
 The two `pagoda-floor` in `Tokyo` are not pagodas: they are the palace's end towers, laid flat on `Over Floor`,
 and their doors are the audience hall's (see above). Fukuoka's pagoda is due to be replaced when that town is
@@ -2377,8 +2376,8 @@ and a `generate_pagodas.py` run deletes the room; whoever rebuilds runs it again
   the storey below. One sprite as wide as the roof, so the view does not slide sideways as you cross the floor.
   On a phone the view is too short to hold you and the spire at once: it shows as much of the roof as fits.
 - **`tools/generate_pagodas.py [Host ...] [--dry-run]`** owns the rooms and their doors, in the shrine
-  generator's pattern: `rooms.Pagoda<Host><n>` is rebuilt from scratch (`n` counts the town's pagodas by door,
-  sealed ones too), each open door cell of the host loses its collider and carries a hidden transporter,
+  generator's pattern: `rooms.Pagoda<Host>_<x>_<y>` (its first door cell, #487) is rebuilt from scratch (the
+  number in its name counts the town's pagodas by door, sealed ones too), each open door cell of the host loses its collider and carries a hidden transporter,
   replaced in place, and both doors of a pair arrive on the same cell inside; the mat puts you back in front of
   the first door. Finding pagodas and the stay-sealed rules are the houses' (`generate_houses.find_houses` with
   a kind of its own: front cell solid or unreachable, somebody standing there on any date, a blog stand cell).

@@ -91,8 +91,8 @@ Run from gamev2/:
     python3 tools/generate_discount_stores.py Sapporo   # DonTakoteSapporo_18_18 (door wired here)
     python3 tools/generate_stations.py            # builds SapporoStation + registry
     python3 tools/generate_houses.py Sapporo            # removes the House interiors of townhouses that are gone
-    python3 tools/generate_houses.py --shops Sapporo    # ShopSapporo<n> (Tanukikoji's three shops, the karaoke bar)
-    python3 tools/generate_houses.py --lobbies Sapporo  # LobbySapporo<n> (the two office blocks, the neon corner)
+    python3 tools/generate_houses.py --shops Sapporo    # ShopSapporo_<x>_<y> (Tanukikoji's three shops, the karaoke bar)
+    python3 tools/generate_houses.py --lobbies Sapporo  # LobbySapporo_<x>_<y> (the two office blocks, the neon corner)
     python3 tools/generate_chikagai.py Sapporo          # ChikagaiSapporo (the underground arcade) + its four entrances
     node tools/play.js lint Sapporo            (and SapporoStation, KonbiniSapporo_39_37)
     python3 tools/config_to_tiled.py Sapporo SapporoStation KonbiniSapporo_39_37 DonTakoteSapporo_18_18

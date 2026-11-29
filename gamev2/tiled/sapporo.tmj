@@ -20691,7 +20691,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbySapporo2"
+       "value": "LobbySapporo_12_16"
       },
       {
        "name": "targetX",
@@ -20765,7 +20765,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopSapporo1"
+       "value": "ShopSapporo_19_37"
       },
       {
        "name": "targetX",
@@ -20802,7 +20802,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopSapporo2"
+       "value": "ShopSapporo_26_37"
       },
       {
        "name": "targetX",
@@ -20839,7 +20839,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopSapporo3"
+       "value": "ShopSapporo_36_37"
       },
       {
        "name": "targetX",
@@ -21172,7 +21172,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopSapporo4"
+       "value": "ShopSapporo_40_46"
       },
       {
        "name": "targetX",
@@ -21209,7 +21209,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbySapporo3"
+       "value": "LobbySapporo_35_46"
       },
       {
        "name": "targetX",
@@ -21431,7 +21431,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbySapporo1"
+       "value": "LobbySapporo_51_13"
       },
       {
        "name": "targetX",

@@ -112,30 +112,36 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
     };
     const start = (s) => ({ c: s.read(), maps: s.maps() });
 
-    // a town with three or more houses numbered 1..n: [host, [door, ...] in house order]
+    // a town with three or more houses: [host, [door, ...] in door order]
     const houseTown = (c) => {
         for (const host of hostsOf(c, 'house')) {
-            const rooms = marked(c, 'house', host);
-            if (rooms.length >= 3 && rooms.every(([k], i) => k === `House${host}${i + 1}`)) return [host, rooms.map(([, r]) => r.house.door)];
+            const doors = marked(c, 'house', host).map(([, r]) => r.house.door).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+            if (doors.length >= 3) return [host, doors];
         }
-        throw new Error('no town has three houses numbered from 1');
+        throw new Error('no town has three houses');
     };
-    // the town's first house is gone: the last house's room and map go, and every door leads to the room that is its own
+    // a house's room key: its kind, its town and its door cell (#487)
+    const houseKey = (host, [x, y]) => `House${host}_${x}_${y}`;
+    // the town's first house is gone: its own room and map go, every other door leads into the room it led into,
+    // and those rooms differ only in the number in their name
     const houseGone = (s, unwire) => {
         const before = start(s), c = s.read();
-        const [host, doors] = houseTown(c), n = doors.length;
+        const [host, doors] = houseTown(c), gone = houseKey(host, doors[0]);
         demolish(c, host, doors[0], HOUSES, unwire);
         s.write(c);
         const out = s.run('tools/generate_houses.py', host);
-        const after = pruned(s, before, out, [`House${host}${n}`], 'tools/generate_houses.py', host);
+        const after = pruned(s, before, out, [gone], 'tools/generate_houses.py', host);
         const old = cell(...doors[0]);
         assert.ok(!(old in tiles(after.rooms[host], 'Colliders')), 'a collider was left on the old door cell');
         assert.ok(!after.rooms[host].transporters.some((t) => cell(t.gridX, t.gridY) === old), 'a door was left on the old door cell');
         const want = {};
-        doors.slice(1).forEach((d, i) => { want[cell(...d)] = `House${host}${i + 1}`; });
-        assert.deepStrictEqual(doorsInto(after, host, 'House'), want, 'the houses that still stand, renumbered');
-        for (const [xy, key] of Object.entries(want)) assert.strictEqual(cell(...after.rooms[key].house.door), xy, `${key} is the house on ${xy}`);
-        return { out, host, old };
+        doors.slice(1).forEach((d) => { want[cell(...d)] = houseKey(host, d); });
+        assert.deepStrictEqual(doorsInto(after, host, 'House'), want, 'the houses that still stand keep their keys');
+        for (const [xy, key] of Object.entries(want)) {
+            assert.strictEqual(cell(...after.rooms[key].house.door), xy, `${key} is the house on ${xy}`);
+            assert.deepStrictEqual({ ...after.rooms[key], name: '' }, { ...before.c.rooms[key], name: '' }, `${key} changed beyond its name`);
+        }
+        return { out, host, old, gone };
     };
 
     test('a house taken out of a town by its generator: the next generate_houses.py run drops its room and its map (#243)', () => {
@@ -147,8 +153,8 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
 
     test('a house taken out of a ported town by hand: its old door is dropped too, and the cell is not sealed (#243)', () => {
         scratch((s) => {
-            const { out, host, old } = houseGone(s, false);
-            assert.ok(out.includes(`shut     ${host} door (${old.replace(',', ', ')}) - it led into House${host}1; no House door is there now`), out);
+            const { out, host, old, gone } = houseGone(s, false);
+            assert.ok(out.includes(`shut     ${host} door (${old.replace(',', ', ')}) - it led into ${gone}; no House door is there now`), out);
         });
     });
 
@@ -159,7 +165,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
             s.write(c);
             const text = s.text(), maps = s.maps();
             const out = s.run('tools/generate_houses.py', host, '--dry-run');
-            assert.ok(out.includes(`removed  House${host}${doors.length} - nothing in ${host} claims it any more`), out);
+            assert.ok(out.includes(`removed  ${houseKey(host, doors[0])} - nothing in ${host} claims it any more`), out);
             assert.ok(!out.includes('deleted  '), out);
             assert.ok(s.text() === text, 'a dry run wrote config.json');
             assert.deepStrictEqual(s.maps(), maps, 'a dry run deleted a map');
@@ -169,7 +175,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
     test('a tower with a pair of doors taken out of a town: both doors are dropped with its lobby, and its office floor goes too (#243, #464)', () => {
         scratch((s) => {
             const before = start(s), c = s.read();
-            // the last tower of a town whose lobby has two doors: nothing is renumbered
+            // a tower of a town whose lobby has two doors
             const [key, room] = Object.entries(c.rooms).filter(([, r]) => r.lobby && r.lobby.doors.length === 2)
                 .filter(([k, r]) => marked(c, 'lobby', r.lobby.host).pop()[0] === k)[0];
             const host = room.lobby.host;
@@ -296,7 +302,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
     test('a pagoda taken out of a town: generate_pagodas.py drops its room, its map and its doors (#243)', () => {
         scratch((s) => {
             const before = start(s), c = s.read();
-            // the last (or only) pagoda of a town: nothing is renumbered
+            // the last (or only) pagoda of a town
             const host = hostsOf(c, 'pagoda')[0];
             const [key, room] = marked(c, 'pagoda', host).pop();
             demolish(c, host, room.pagoda.door, PAGODAS, false);
@@ -314,7 +320,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
             demolish(c, host, doors[0], HOUSES, true);
             s.write(c);
             const out = s.run('tools/generate_houses.py', host);
-            const key = `House${host}${doors.length}`, map = `${key.toLowerCase()}.tmj`;
+            const key = houseKey(host, doors[0]), map = `${key.toLowerCase()}.tmj`;
             assert.ok(!(key in s.read().rooms), `${key} was pruned`);
             assert.deepStrictEqual(s.maps(), maps, 'a map was deleted through the link');
             assert.ok(out.includes(`kept     tiled/${map} (tiled is a symlink)`), out);

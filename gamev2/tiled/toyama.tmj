@@ -12470,7 +12470,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "HouseToyama1"
+       "value": "HouseToyama_14_14"
       },
       {
        "name": "targetX",
@@ -12507,7 +12507,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "HouseToyama2"
+       "value": "HouseToyama_19_14"
       },
       {
        "name": "targetX",
@@ -12544,7 +12544,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "HouseToyama3"
+       "value": "HouseToyama_24_14"
       },
       {
        "name": "targetX",

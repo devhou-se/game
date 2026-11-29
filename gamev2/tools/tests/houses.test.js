@@ -58,7 +58,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         assert.ok(houses(c).length >= 3, 'Asahikawa has three houses');
         for (const [key, room] of houses(c)) {
             const host = c.rooms[room.house.host], [dx, dy] = room.house.door;
-            assert.ok(/^House[A-Z][A-Za-z]+\d+$/.test(key) && key.startsWith('House' + room.house.host), key);
+            assert.ok(/^House[A-Z][A-Za-z]+_\d+_\d+$/.test(key) && key.startsWith('House' + room.house.host), key);
             const doors = host.transporters.filter((t) => t.targetRoom === key);
             assert.strictEqual(doors.length, 1, `${key}: exactly one way in`);
             const door = doors[0];
@@ -303,33 +303,33 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
     test('a house is skipped, and sealed again, when someone stands at its door - and opened again when they leave (#208)', () => {
         scratch((tmp, read) => {
             const before = read(), orig = JSON.parse(before), c = JSON.parse(before);
-            const [dx, dy] = c.rooms.HouseAsahikawa2.house.door;
+            const [dx, dy] = c.rooms.HouseAsahikawa_10_26.house.door;
             const samOf = (config) => config.rooms.Asahikawa.npcs.find((n) => n.name === 'Sam');
             samOf(c).states = Object.assign({}, samOf(c).states, { '2027-02-26': { gridX: dx, gridY: dy + 1 } });   // one dated visit is enough
             fs.writeFileSync(path.join(tmp, 'config.json'), JSON.stringify(c, null, 2));
             const run = python(['tools/generate_houses.py', 'Asahikawa'], tmp);
             assert.strictEqual(run.status, 0, run.stderr);
-            assert.ok(new RegExp(`skipped  HouseAsahikawa2 .*Sam \\(2027-02-26\\) stands in front of its door \\(${dx}, ${dy + 1}\\)`).test(run.stdout), run.stdout);
+            assert.ok(new RegExp(`skipped  HouseAsahikawa_10_26 .*Sam \\(2027-02-26\\) stands in front of its door \\(${dx}, ${dy + 1}\\)`).test(run.stdout), run.stdout);
             const after = JSON.parse(read()), town = after.rooms.Asahikawa;
-            assert.ok(!('HouseAsahikawa2' in after.rooms), 'the skipped house kept its room');
+            assert.ok(!('HouseAsahikawa_10_26' in after.rooms), 'the skipped house kept its room');
             assert.ok(`${dx},${dy}` in tiles(town, 'Colliders'), 'the skipped house is not sealed');
             // (the station's, the 7-Eleven's, the shops' doors and the five seam cells into Sapporo, #444, #494, #513, are other
             // generators': this one leaves them where they are)
             assert.deepStrictEqual(town.transporters.map((t) => t.targetRoom), ['KonbiniAsahikawa_13_9',
-                'HouseAsahikawa1', 'HouseAsahikawa3', 'ShopAsahikawa2', 'ShopAsahikawa3', 'ShopAsahikawa4', 'ShopAsahikawa5', 'Sapporo', 'Sapporo', 'Sapporo', 'Sapporo', 'Sapporo', 'ShopAsahikawa1']);
+                'HouseAsahikawa_5_26', 'HouseAsahikawa_15_26', 'ShopAsahikawa_19_9', 'ShopAsahikawa_22_9', 'ShopAsahikawa_27_9', 'ShopAsahikawa_5_13', 'Sapporo', 'Sapporo', 'Sapporo', 'Sapporo', 'Sapporo', 'ShopAsahikawa_17_9']);
             // the other two keep their numbers and their rooms, and nobody was moved to make way
-            assert.deepStrictEqual(after.rooms.HouseAsahikawa1, orig.rooms.HouseAsahikawa1);
-            assert.deepStrictEqual(after.rooms.HouseAsahikawa3, orig.rooms.HouseAsahikawa3);
+            assert.deepStrictEqual(after.rooms.HouseAsahikawa_5_26, orig.rooms.HouseAsahikawa_5_26);
+            assert.deepStrictEqual(after.rooms.HouseAsahikawa_15_26, orig.rooms.HouseAsahikawa_15_26);
             assert.deepStrictEqual(town.npcs, c.rooms.Asahikawa.npcs);
             // Sam leaves: the same house comes back exactly as it was
             after.rooms.Asahikawa.npcs = orig.rooms.Asahikawa.npcs;
             fs.writeFileSync(path.join(tmp, 'config.json'), JSON.stringify(after, null, 2));
             assert.strictEqual(python(['tools/generate_houses.py', 'Asahikawa'], tmp).status, 0);
             const again = JSON.parse(read());
-            assert.deepStrictEqual(again.rooms.HouseAsahikawa2, orig.rooms.HouseAsahikawa2);
+            assert.deepStrictEqual(again.rooms.HouseAsahikawa_10_26, orig.rooms.HouseAsahikawa_10_26);
             assert.deepStrictEqual(new Set(again.rooms.Asahikawa.transporters.map((t) => t.targetRoom)),
-                new Set(['KonbiniAsahikawa_13_9', 'HouseAsahikawa1', 'HouseAsahikawa2', 'HouseAsahikawa3',
-                    'ShopAsahikawa1', 'ShopAsahikawa2', 'ShopAsahikawa3', 'ShopAsahikawa4', 'ShopAsahikawa5', 'Sapporo']));
+                new Set(['KonbiniAsahikawa_13_9', 'HouseAsahikawa_5_26', 'HouseAsahikawa_10_26', 'HouseAsahikawa_15_26',
+                    'ShopAsahikawa_17_9', 'ShopAsahikawa_19_9', 'ShopAsahikawa_22_9', 'ShopAsahikawa_27_9', 'ShopAsahikawa_5_13', 'Sapporo']));
             assert.ok(!(`${dx},${dy}` in tiles(again.rooms.Asahikawa, 'Colliders')), 'the door did not open again');
         });
     });
@@ -337,12 +337,12 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
     test('the roll-out: houses in Asahikawa, Fukuoka, Kanazawa, Market, San Franbourne, Sendai and Toyama, and nowhere else (#208, #469)', () => {
         const c = cfg(), name = (t) => c.tilePalette[t];
         const byTown = {};
-        for (const [key, room] of houses(c)) (byTown[room.house.host] = byTown[room.house.host] || []).push(Number(key.match(/\d+$/)[0]));
+        for (const [key, room] of houses(c)) (byTown[room.house.host] = byTown[room.house.host] || []).push(Number(room.name.match(/\d+$/)[0]));
         for (const list of Object.values(byTown)) list.sort((a, b) => a - b);
-        // a skipped house keeps its number: Sendai 1 stands inside a walled compound (and 6..10 along the
+        // (the number in each name, which follows door order: a skipped house keeps its number: Sendai 1 stands inside a walled compound (and 6..10 along the
         // south wall have no cell to stand on at their doors), so Sendai's start at 2
         // (and 5..7 of Kanazawa are the roofs seen over Nagamachi's walls, in compounds nobody can walk into;
-        // Toyama 4 is the old house in the south woods, which are solid throughout)
+        // Toyama 4 is the old house in the south woods, which are solid throughout))
         assert.deepStrictEqual(byTown, {
             Asahikawa: [1, 2, 3], Fukuoka: [1, 2, 3, 4], Kanazawa: [1, 2, 3, 4], Market: [1, 2, 3],
             SanFranbourne: [1, 2], Sendai: [2, 3, 4, 5], Toyama: [1, 2, 3],     // Sapporo has none: its last six townhouses went when Tanukikoji was built (#219, stage 3)
@@ -369,8 +369,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         }
         // the walled house in Sendai: its door is shut and the wall is in front of it
         const sendai = c.rooms.Sendai, shut = tiles(sendai, 'Colliders');
-        assert.ok('40,31' in shut && '40,32' in shut && !sendai.transporters.some((d) => d.gridX === 40 && d.gridY === 31), 'HouseSendai1 stays sealed');
-        assert.ok(!c.rooms.HouseSendai1);
+        assert.ok('40,31' in shut && '40,32' in shut && !sendai.transporters.some((d) => d.gridX === 40 && d.gridY === 31), 'HouseSendai_40_31 stays sealed');
+        assert.ok(!c.rooms.HouseSendai_40_31);
         // the three houses behind Nagamachi's walls in Kanazawa: each door is shut, and so is the ground in front of it
         const kanazawa = c.rooms.Kanazawa, walled = tiles(kanazawa, 'Colliders');
         for (const [n, x, y] of [[5, 5, 50], [6, 11, 50], [7, 31, 50]]) {
@@ -384,11 +384,11 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
     test('Kanazawa\'s four houses open inside the stitched Hokuriku city and with ?stitch=0, and show all four layouts (#208)', () => {
         const c = cfg(), name = (t) => c.tilePalette[t];
         const town = c.rooms.Kanazawa, sprites = tiles(town, 'Collidables');
-        const mine = houses(c).filter(([, r]) => r.house.host === 'Kanazawa').sort(([a], [b]) => (a < b ? -1 : 1));
+        const mine = houses(c).filter(([, r]) => r.house.host === 'Kanazawa').sort(([, a], [, b]) => a.house.door[1] - b.house.door[1] || a.house.door[0] - b.house.door[0]);   // door order
         // the two machiya on Higashi Chaya's lane, the machiya downtown, the samurai's house in its court behind the gate
         assert.deepStrictEqual(mine.map(([key, r]) => [key, ...r.house.door, r.house.layout]), [
-            ['HouseKanazawa1', 23, 18, 'kotatsu'], ['HouseKanazawa2', 28, 18, 'futon'],
-            ['HouseKanazawa3', 5, 28, 'flat'], ['HouseKanazawa4', 25, 49, 'hearth'],
+            ['HouseKanazawa_23_18', 23, 18, 'kotatsu'], ['HouseKanazawa_28_18', 28, 18, 'futon'],
+            ['HouseKanazawa_5_28', 5, 28, 'flat'], ['HouseKanazawa_25_49', 25, 49, 'hearth'],
         ]);
         assert.deepStrictEqual(mine.map(([, r]) => { const [x, y] = r.house.door; return name(sprites[`${x - 2},${y - 4}`]) || name(sprites[`${x - 1},${y}`]); }),
             ['machiya-red_0_0', 'machiya-blue_0_0', 'machiya-black_0_0', 'building-entrance-2_0_0']);
@@ -397,8 +397,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         const others = town.transporters.filter((t) => !/^House/.test(t.targetRoom)).map((t) => t.targetRoom);
         const whisky = Object.keys(c.rooms).filter((k) => c.rooms[k].shop && c.rooms[k].shop.host === 'Kanazawa' && c.rooms[k].shop.type === 'whisky');
         assert.strictEqual(whisky.length, 1, 'the whisky bar');
-        assert.deepStrictEqual([...new Set(others)].sort(), ['KanazawaStation', 'KonbiniKanazawa_20_28', 'LobbyKanazawa1', 'LobbyKanazawa2', 'Shirakawago',
-            'ShopKanazawa1', 'ShopKanazawa2', 'ShopKanazawa3', 'ShopKanazawa4', 'ShrineKanazawa_45_42', ...whisky].sort());
+        assert.deepStrictEqual([...new Set(others)].sort(), ['KanazawaStation', 'KonbiniKanazawa_20_28', 'LobbyKanazawa_15_28', 'LobbyKanazawa_28_28', 'Shirakawago',
+            'ShopKanazawa_5_18', 'ShopKanazawa_9_18', 'ShopKanazawa_13_18', 'ShopKanazawa_17_18', 'ShrineKanazawa_45_42', ...whisky].sort());
         assert.strictEqual(town.transporters.length, others.length + 4);
         const station = town.transporters.find((t) => t.targetRoom === 'KanazawaStation');
         for (const stitch of [true, false]) {
@@ -434,11 +434,11 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         const where = (key) => Object.keys(sprites).filter((cell) => name(sprites[cell]) === key).map((cell) => cell.split(',').map(Number));
         // the riverside row: three Hokkaido houses, the door at each one's (1, 3), in door order west to east
         const row = [...where('hokkaido-house-red_0_0'), ...where('hokkaido-house-blue_0_0')].sort((a, b) => a[0] - b[0]);
-        assert.deepStrictEqual(row.map(([x, y]) => at(x + 1, y + 3)), [['HouseAsahikawa1'], ['HouseAsahikawa2'], ['HouseAsahikawa3']]);
+        assert.deepStrictEqual(row.map(([x, y]) => at(x + 1, y + 3)), [['HouseAsahikawa_5_26'], ['HouseAsahikawa_10_26'], ['HouseAsahikawa_15_26']]);
         // the buildings with a door of their own lead into a shop floor or the 7-Eleven, never into a House room
-        const own = [['heiwa-shop-books_0_0', 2, 2, 'ShopAsahikawa1'], ['heiwa-shop-sake_0_0', 1, 3, 'ShopAsahikawa2'],
-            ['heiwa-shop-bakery_0_0', 1, 3, 'ShopAsahikawa3'], ['heiwa-shop-woodcraft_0_0', 3, 2, 'ShopAsahikawa4'],
-            ['ramen-shoyu-front_0_0', 3, 3, 'ShopAsahikawa5'],
+        const own = [['heiwa-shop-books_0_0', 2, 2, 'ShopAsahikawa_17_9'], ['heiwa-shop-sake_0_0', 1, 3, 'ShopAsahikawa_19_9'],
+            ['heiwa-shop-bakery_0_0', 1, 3, 'ShopAsahikawa_22_9'], ['heiwa-shop-woodcraft_0_0', 3, 2, 'ShopAsahikawa_27_9'],
+            ['ramen-shoyu-front_0_0', 3, 3, 'ShopAsahikawa_5_13'],
             ['seven-eleven_0_0', 1, 3, 'KonbiniAsahikawa_13_9']];
         for (const [key, dx, dy, target] of own) {
             const [[x, y]] = where(key);

@@ -1,4 +1,4 @@
-// Susukino's karaoke bar (issue #372): ShopSapporo4 is a room of its own (tools/generate_houses.py BAR, built by
+// Susukino's karaoke bar (issue #372): ShopSapporo_40_46 is a room of its own (tools/generate_houses.py BAR, built by
 // build_bar), not the shared shop floor: a wall of bottles and a karaoke screen, a bar that is the till, a stool,
 // a microphone stand, a speaker, a low table and a sofa, all `karaoke-in-*` art from tools/generate_house_art.py
 // in the house look. Its list is still the room's shopMenu, Shop.VENUES.bar.
@@ -7,7 +7,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, realConfig, shopWith 
     const name = (t) => (typeof t === 'number' ? cfg.tilePalette[t] : t) || '';
     const layer = (r, n) => ((r.layers.find((l) => l.name === n) || {}).tiles) || {};
     const named = (r, n) => Object.fromEntries(Object.entries(layer(r, n)).map(([xy, t]) => [xy, name(t)]));
-    const bar = cfg.rooms.ShopSapporo4;
+    const bar = cfg.rooms.ShopSapporo_40_46;
     const solid = (x, y) => `${x},${y}` in layer(bar, 'Colliders');
     const VOID = 'office-void-autotile_center';
     const SPRITES = ['floor-a', 'floor-b', 'mat', 'wall', 'wall-bottles', 'wall-screen', 'bar', 'stool', 'mic', 'speaker', 'sofa', 'table']
@@ -18,7 +18,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, realConfig, shopWith 
         return c.Interactions;
     };
 
-    test('karaoke bar: ShopSapporo4 is its own bar on the shop floor, door and marker unchanged (#372)', () => {
+    test('karaoke bar: ShopSapporo_40_46 is its own bar on the shop floor, door and marker unchanged (#372)', () => {
         assert.deepStrictEqual(named(bar, 'Collidables'), {
             '6,3': 'karaoke-in-wall-bottles_0_0', '9,3': 'karaoke-in-wall_0_0', '10,3': 'karaoke-in-wall-screen_0_0',
             '12,3': 'karaoke-in-wall_0_0', '6,5': 'karaoke-in-bar_0_0', '7,6': 'karaoke-in-stool_0_0',
@@ -50,7 +50,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, realConfig, shopWith 
         assert.deepStrictEqual(bar.shop, { host: 'Sapporo', door: [40, 46], type: 'bar' });
         assert.ok(bar.interior === true && bar.shopEnabled === false && bar.shopMenu === 'bar');
         assert.deepStrictEqual(bar.transporters, [{ gridX: 9, gridY: 10, hidden: true, targetRoom: 'Sapporo', targetX: 40, targetY: 47 }]);
-        for (const key of ['ShopSapporo1', 'ShopSapporo2', 'ShopSapporo3']) {
+        for (const key of ['ShopSapporo_19_37', 'ShopSapporo_26_37', 'ShopSapporo_36_37']) {
             const keys = cfg.rooms[key].layers.flatMap((l) => Object.values(l.tiles).map(name));
             assert.ok(!keys.some((k) => k.startsWith('karaoke-in-')), key);
         }
@@ -83,7 +83,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, realConfig, shopWith 
     test('karaoke bar: a highball bought at the bar is paid for and saved, with no stamp (#372)', () => {
         const s = shopWith({ v: 4, money: 2000, items: {}, energy: 50 });
         s.shop.scene.config = realConfig();
-        s.shop.scene.roomManager = { currentRoom: 'ShopSapporo4', currentDistrict: () => 'Sapporo' };
+        s.shop.scene.roomManager = { currentRoom: 'ShopSapporo_40_46', currentDistrict: () => 'Sapporo' };
         Object.assign(s.shop, { visible: true, mode: 'buy', kind: 'bar', selected: 0, qty: 1 });
         s.shop.refreshStock();
         assert.deepStrictEqual(s.shop.stock.map((i) => i.id), ['highball', 'nama-beer', 'edamame']);

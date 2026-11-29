@@ -64,11 +64,11 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         const isHouse = (t) => ((cfg.rooms[t.targetRoom] || {}).house || {}).host === 'Fukuoka';
         const isLobby = (t) => ((cfg.rooms[t.targetRoom] || {}).lobby || {}).host === 'Fukuoka';
         assert.deepStrictEqual(room.transporters.filter((t) => !isHouse(t) && !isLobby(t)).map((t) => t.targetRoom).sort(),
-            ['DeckFukuoka1', 'DeckFukuoka1', 'FukuokaStation', 'KonbiniFukuoka_50_18', 'MallFukuoka1', 'MallFukuoka1', 'PagodaFukuoka1', 'PagodaFukuoka1', 'ShrineFukuoka_38_30', 'ShrineFukuoka_47_48']);
+            ['DeckFukuoka1', 'DeckFukuoka1', 'FukuokaStation', 'KonbiniFukuoka_50_18', 'MallFukuoka1', 'MallFukuoka1', 'PagodaFukuoka_57_31', 'PagodaFukuoka_57_31', 'ShrineFukuoka_38_30', 'ShrineFukuoka_47_48']);
         const towers = { 'highrise-glass_0_0': [[1, 9], [2, 9]], 'highrise-blue_0_0': [[2, 10]], 'highrise-yellow_0_0': [[1, 7]], 'midrise-apartment_0_0': [[2, 5]] };
         const lobbyDoors = room.transporters.filter(isLobby);
         assert.deepStrictEqual(lobbyDoors.map((t) => [t.gridX, t.gridY, t.targetRoom]).sort(),
-            [[17, 18, 'LobbyFukuoka1'], [18, 18, 'LobbyFukuoka1'], [22, 18, 'LobbyFukuoka2'], [26, 18, 'LobbyFukuoka3'], [38, 18, 'LobbyFukuoka4']]);
+            [[17, 18, 'LobbyFukuoka_17_18'], [18, 18, 'LobbyFukuoka_17_18'], [22, 18, 'LobbyFukuoka_22_18'], [26, 18, 'LobbyFukuoka_26_18'], [38, 18, 'LobbyFukuoka_38_18']]);
         for (const t of lobbyDoors) {
             assert.ok(t.hidden, `${t.targetRoom}: a hidden door`);
             assert.ok(Object.entries(towers).some(([key, doors]) => where(new RegExp(`^${key}$`)).some(([x, y]) =>
@@ -78,9 +78,9 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         // no lamp stands in front of a tower's door: the two that did stand a cell aside (19,19 and 37,19)
         assert.deepStrictEqual(where(/^blue-lamp-post_/).filter(([, y]) => y === 19).map(([x]) => x).sort((a, b) => a - b), [19, 23, 37, 42, 47, 54, 58]);
         const homes = room.transporters.filter(isHouse);
-        assert.deepStrictEqual(homes.map((t) => t.targetRoom).sort(), ['HouseFukuoka1', 'HouseFukuoka2', 'HouseFukuoka3', 'HouseFukuoka4']);
+        assert.deepStrictEqual(homes.map((t) => t.targetRoom).sort(), ['HouseFukuoka_44_18', 'HouseFukuoka_48_31', 'HouseFukuoka_53_31', 'HouseFukuoka_56_18']);
         for (const t of homes) {
-            assert.ok(t.hidden && /^HouseFukuoka\d+$/.test(t.targetRoom), `${t.targetRoom}: a hidden door`);
+            assert.ok(t.hidden && /^HouseFukuoka_\d+_\d+$/.test(t.targetRoom), `${t.targetRoom}: a hidden door`);
             assert.ok(where(/^building-entrance-[123]_/).some(([x, y]) => x + 1 === t.gridX && y === t.gridY) ||
                 where(/^machiya-/).some(([x, y]) => x + 2 === t.gridX && y + 4 === t.gridY), `${t.targetRoom}: on a house's doorway`);
             assert.ok(reachable(t.gridX, t.gridY + 1), `${t.targetRoom}: the cell in front of its door can be walked to`);

@@ -82,7 +82,7 @@ Run from gamev2/:
     python3 tools/generate_osaka.py
     python3 tools/generate_houses.py Osaka
     python3 tools/generate_houses.py --lobbies Osaka   # prints the interiors to re-seed and lint below
-    python3 tools/generate_houses.py --shops Osaka     # ShopOsaka1..9 (issues #398, #474, #472, #473, #471, #470), likewise
+    python3 tools/generate_houses.py --shops Osaka     # ShopOsaka_19_16, ShopOsaka_30_16, ShopOsaka_6_37, ShopOsaka_10_37, ShopOsaka_15_37, ShopOsaka_34_37, ShopOsaka_39_37, ShopOsaka_41_37, ShopOsaka_45_37 (issues #398, #474, #472, #473, #471, #470), likewise
     python3 tools/districts.py
     python3 tools/generate_discount_stores.py Osaka   # DonTakoteOsaka_15_16 (the door is wired here)
     python3 tools/generate_konbinis.py Osaka      # KonbiniOsaka_12_32, the Family Mart (then this tool again)
@@ -188,8 +188,8 @@ store_door = b.stamp('discount-store', 13, 9, seal=False)[0]
 # signs either side of the Devhouse, the okonomiyaki front between the store and the
 # arch. Every front's door is sealed here; nine are opened, and kept through a
 # rebuild, by `generate_houses.py --shops Osaka` (issues #398, #470, #471, #472, #473, #474): the okonomiyaki
-# house (ShopOsaka1), the crab house (ShopOsaka2), the kushikatsu counter, the shogi parlour, the gyoza izakaya, the retro arcade, the
-# shooting gallery, the stand bar and the dragon ramen shop (ShopOsaka3..9, in Shinsekai). The others stay shut.
+# house (ShopOsaka_19_16), the crab house (ShopOsaka_30_16), the kushikatsu counter, the shogi parlour, the gyoza izakaya, the retro arcade, the
+# shooting gallery, the stand bar and the dragon ramen shop (ShopOsaka_6_37, ShopOsaka_10_37, ShopOsaka_15_37, ShopOsaka_34_37, ShopOsaka_39_37, ShopOsaka_41_37, ShopOsaka_45_37, in Shinsekai). The others stay shut.
 for x in (8, 12):
     b.stamp('osaka-neon-lanterns', x, 14)          # feet on row 16
 b.stamp('osaka-okonomiyaki-front', 18, 13)         # door (19, 16)
@@ -277,7 +277,7 @@ b.stamp('osaka-shinsekai-arch', *GATE)
 #      18-21 and 28-31): the west block on columns 4-18, the east block on 32-47.
 #      Doors sealed here; the kushikatsu counter's, the gyoza izakaya's, the shogi parlour's, the shooting
 #      gallery's, the tachinomi's and the dragon ramen shop's are opened by `generate_houses.py
-#      --shops Osaka` (ShopOsaka3..9, issues #398, #470, #471, #473 and #474), the rest stay shut. The plaza (rows 38-43) is open, lit
+#      --shops Osaka` (ShopOsaka_6_37, ShopOsaka_10_37, ShopOsaka_15_37, ShopOsaka_34_37, ShopOsaka_39_37, ShopOsaka_41_37, ShopOsaka_45_37, issues #398, #470, #471, #473 and #474), the rest stay shut. The plaza (rows 38-43) is open, lit
 #      by paper lanterns, with the lucky idol and the pufferfish in it. -------------
 FEET = 37
 def front(name, x, h):

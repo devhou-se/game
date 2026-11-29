@@ -12910,7 +12910,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyShinjuku1"
+       "value": "LobbyShinjuku_9_20"
       },
       {
        "name": "targetX",
@@ -12947,7 +12947,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyShinjuku2"
+       "value": "LobbyShinjuku_15_20"
       },
       {
        "name": "targetX",
@@ -12984,7 +12984,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyShinjuku2"
+       "value": "LobbyShinjuku_15_20"
       },
       {
        "name": "targetX",
@@ -13021,7 +13021,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyShinjuku3"
+       "value": "LobbyShinjuku_22_20"
       },
       {
        "name": "targetX",
@@ -13058,7 +13058,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyShinjuku4"
+       "value": "LobbyShinjuku_28_20"
       },
       {
        "name": "targetX",
@@ -13095,7 +13095,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyShinjuku5"
+       "value": "LobbyShinjuku_7_38"
       },
       {
        "name": "targetX",
@@ -13132,7 +13132,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyShinjuku6"
+       "value": "LobbyShinjuku_13_38"
       },
       {
        "name": "targetX",
@@ -13169,7 +13169,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyShinjuku7"
+       "value": "LobbyShinjuku_18_38"
       },
       {
        "name": "targetX",
@@ -13206,7 +13206,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyShinjuku7"
+       "value": "LobbyShinjuku_18_38"
       },
       {
        "name": "targetX",
@@ -13243,7 +13243,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyShinjuku8"
+       "value": "LobbyShinjuku_24_38"
       },
       {
        "name": "targetX",
@@ -13280,7 +13280,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyShinjuku9"
+       "value": "LobbyShinjuku_29_38"
       },
       {
        "name": "targetX",

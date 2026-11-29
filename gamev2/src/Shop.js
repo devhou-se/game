@@ -1006,43 +1006,43 @@ Shop.VENUES = {
     izakaya: { title: 'IZAKAYA',         sells: i => i.where === 'izakaya', buys: true, grills: true },
     // Odori Park's hot-drinks tent (issue #219): the two warm ones off the machine's list
     stall:   { title: 'HOT DRINKS',      sells: i => i.id === 'canned-coffee' || i.id === 'green-tea' },
-    // Tanukikoji's three shops (issue #219; a Shop<Town><n> room's `shopMenu`, tools/generate_houses.py
+    // Tanukikoji's three shops (issue #219; a Shop<Town>_<x>_<y> room's `shopMenu`, tools/generate_houses.py
     // --shops): a short list each, over the counter; no stamp, no fish bought. The souvenir shop and the
     // drugstore have stock of their own (issue #371): `omiyage` is Hokkaido's sweets, and the drugstore adds
     // a tonic. `souvenirs` is the other towns' souvenir shops' (Asahikawa's woodcraft, Karuizawa's jam, Asakusa's Nakamise).
     souvenirs: { title: 'OMIYAGE',    sells: i => ['melon-pan', 'ramune', 'green-tea'].includes(i.id) },
     omiyage:   { title: 'SAPPORO OMIYAGE', sells: i => i.where === 'omiyage' },
-    // the crab shop's own seafood (issue #370), sold too in Osaka's crab house (ShopOsaka2, issue #398)
+    // the crab shop's own seafood (issue #370), sold too in Osaka's crab house (ShopOsaka_30_16, issue #398)
     crab:      { title: 'CRAB SHOP',  sells: i => i.where === 'crab' },
-    // Heiwa-dori's bookshop in Asahikawa (issue #478; ShopAsahikawa1's `shopMenu`): three books, each bought once
+    // Heiwa-dori's bookshop in Asahikawa (issue #478; ShopAsahikawa_17_9's `shopMenu`): three books, each bought once
     // and kept, not eaten (`permanent`, as the rod); no stamp, no fish bought
     books:     { title: 'USED BOOKS', sells: i => i.where === 'books' },
     drugstore: { title: 'DRUGSTORE',  sells: i => i.where === 'drugstore' || ['zone-energy', 'canned-coffee', 'green-tea'].includes(i.id) },
     // an underground arcade's three counters (tools/generate_chikagai.py): short lists off the catalogue; no stamp, no fish bought
     bakery:   { title: 'BAKERY',    sells: i => ['melon-pan', 'nikuman', 'canned-coffee'].includes(i.id) },
     kissa:    { title: 'KISSATEN',  sells: i => ['canned-coffee', 'green-tea', 'melon-pan'].includes(i.id) },
-    // the stand bar: Asahikawa's sake bar and Osaka's tachinomi (ShopOsaka8, issues #398 and #474) too
+    // the stand bar: Asahikawa's sake bar and Osaka's tachinomi (ShopOsaka_41_37, issues #398 and #474) too
     standbar: { title: 'STAND BAR', sells: i => ['highball', 'nama-beer', 'edamame', 'karaage'].includes(i.id) },
-    // Susukino (issue #219, stage 4): the karaoke bar's counter (a Shop<Town><n> room, as the three above)
+    // Susukino (issue #219, stage 4): the karaoke bar's counter (a Shop<Town>_<x>_<y> room, as the three above)
     // and the ramen alley's counters (a bump on a `susukino-ramen-stall*`, as the hot-drinks tent) - no stamp
     bar:       { title: 'KARAOKE BAR', sells: i => ['highball', 'nama-beer', 'edamame'].includes(i.id) },
     ramen:     { title: 'RAMEN ALLEY', sells: i => i.where === 'ramen' || ['karaage', 'edamame', 'nama-beer'].includes(i.id) },
-    // the ramen shops in Asahikawa and Osaka (ShopOsaka9, #398; a Shop<Town><n> room's `shopMenu`) and Fukuoka's ramen yatai (a bump on a
+    // the ramen shops in Asahikawa and Osaka (ShopOsaka_45_37, #398; a Shop<Town>_<x>_<y> room's `shopMenu`) and Fukuoka's ramen yatai (a bump on a
     // `yatai-ramen`): each its own bowl, eaten at the counter (issue #367) - no stamp
     ramenya:   { title: 'RAMEN SHOP',  sells: i => i.where === 'ramenya' || ['karaage', 'nama-beer'].includes(i.id) },
     yatai:     { title: 'YATAI',       sells: i => i.where === 'yatai' || ['edamame', 'nama-beer'].includes(i.id) },
-    // Shinsekai's kushikatsu counter (ShopOsaka3, a Shop<Town><n> room's `shopMenu`, issue #398): no stamp, no fish bought
+    // Shinsekai's kushikatsu counter (ShopOsaka_6_37, a Shop<Town>_<x>_<y> room's `shopMenu`, issue #398): no stamp, no fish bought
     kushikatsu: { title: 'KUSHIKATSU', sells: i => ['karaage', 'edamame', 'nama-beer', 'highball'].includes(i.id) },
-    // Osaka's okonomiyaki house (ShopOsaka1, a Shop<Town><n> room's `shopMenu`, issue #472): what is drunk at the
+    // Osaka's okonomiyaki house (ShopOsaka_19_16, a Shop<Town>_<x>_<y> room's `shopMenu`, issue #472): what is drunk at the
     // teppan, off the catalogue - no stamp, no fish bought
     okonomiyaki: { title: 'OKONOMIYAKI', sells: i => ['nama-beer', 'highball', 'ramune', 'edamame'].includes(i.id) },
-    // Shinsekai's shooting gallery (ShopOsaka7, a Shop<Town><n> room's `shopMenu`, issue #474): the prizes off its
+    // Shinsekai's shooting gallery (ShopOsaka_39_37, a Shop<Town>_<x>_<y> room's `shopMenu`, issue #474): the prizes off its
     // shelves; no stamp, no fish bought
     shateki: { title: 'SHATEKI', sells: i => ['ramune', 'melon-pan', 'zone-energy'].includes(i.id) },
-    // Shinsekai's shogi parlour (ShopOsaka4, a Shop<Town><n> room's `shopMenu`, issue #473): tea over a long
+    // Shinsekai's shogi parlour (ShopOsaka_10_37, a Shop<Town>_<x>_<y> room's `shopMenu`, issue #473): tea over a long
     // game, off the catalogue, at the keeper's desk - no stamp, no fish bought
     shogi: { title: 'SHOGI PARLOUR', sells: i => ['green-tea', 'canned-coffee', 'onigiri'].includes(i.id) },
-    // Shinsekai's gyoza izakaya (a Shop<Town><n> room's `shopMenu`, issue #471): the izakaya's drinks and food
+    // Shinsekai's gyoza izakaya (a Shop<Town>_<x>_<y> room's `shopMenu`, issue #471): the izakaya's drinks and food
     // over its counter - no stamp, no fish bought, nothing grilled
     gyoza:     { title: 'GYOZA IZAKAYA', sells: i => i.where === 'izakaya' },
     // CoCo Ichibanya in Osaka (issue #376; tools/generate_coco.py, the room's `shopMenu`): its three curries,
@@ -1059,13 +1059,13 @@ Shop.VENUES = {
     // (`pub` above is the airport's bar; this one is `taproom` so each keeps its own title.)
     taproom: { title: 'THE PUB',         sells: i => i.where === 'izakaya' },
     tasting: { title: 'TASTING BAR',     sells: i => i.id === 'highball' },
-    // the cocktail lounge of Kyu-Karuizawa Ginza (issue #261; a Shop<Town><n> room's `shopMenu`): three
+    // the cocktail lounge of Kyu-Karuizawa Ginza (issue #261; a Shop<Town>_<x>_<y> room's `shopMenu`): three
     // drinks off the catalogue, over the counter; no stamp, no fish bought
     lounge:  { title: 'LOUNGE',          sells: i => ['highball', 'vodka-redbull', 'nama-beer'].includes(i.id) },
-    // Kanazawa's whisky bar (issue #477; a Shop<Town><n> room's `shopMenu`): the one whisky in the catalogue,
+    // Kanazawa's whisky bar (issue #477; a Shop<Town>_<x>_<y> room's `shopMenu`): the one whisky in the catalogue,
     // over the counter; no stamp, no fish bought
     whisky:  { title: 'WHISKY BAR',      sells: i => i.id === 'highball' },
-    // the Higashi Chaya teahouses of Kanazawa (issue #475; a Shop<Town><n> room's `shopMenu`): green tea over the
+    // the Higashi Chaya teahouses of Kanazawa (issue #475; a Shop<Town>_<x>_<y> room's `shopMenu`): green tea over the
     // low table; no stamp, no fish bought
     teahouse: { title: 'TEAHOUSE',       sells: i => i.id === 'green-tea' },
 };

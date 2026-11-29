@@ -12971,7 +12971,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "HouseAsahikawa1"
+       "value": "HouseAsahikawa_5_26"
       },
       {
        "name": "targetX",
@@ -13008,7 +13008,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "HouseAsahikawa2"
+       "value": "HouseAsahikawa_10_26"
       },
       {
        "name": "targetX",
@@ -13045,7 +13045,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "HouseAsahikawa3"
+       "value": "HouseAsahikawa_15_26"
       },
       {
        "name": "targetX",
@@ -13082,7 +13082,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopAsahikawa2"
+       "value": "ShopAsahikawa_19_9"
       },
       {
        "name": "targetX",
@@ -13119,7 +13119,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopAsahikawa3"
+       "value": "ShopAsahikawa_22_9"
       },
       {
        "name": "targetX",
@@ -13156,7 +13156,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopAsahikawa4"
+       "value": "ShopAsahikawa_27_9"
       },
       {
        "name": "targetX",
@@ -13193,7 +13193,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopAsahikawa5"
+       "value": "ShopAsahikawa_5_13"
       },
       {
        "name": "targetX",
@@ -13415,7 +13415,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopAsahikawa1"
+       "value": "ShopAsahikawa_17_9"
       },
       {
        "name": "targetX",

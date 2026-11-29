@@ -2,7 +2,7 @@
 // ARCADE, built by build_arcade) on the shop floor: shelves of prizes over a prize counter, three upright cabinets
 // under a GAME marquee, two crane machines and two table cabinets with a stool each, all `arcade-in-*` art from
 // tools/generate_house_art.py in the house look. Nothing is sold: each piece says a line. The room is found by its
-// `shop` marker, not its key (shop rooms are numbered in door order).
+// `shop` marker.
 module.exports = ({ test, assert, fs, path, vm, GV2, game, worldWith }) => {
     const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
     const name = (t) => (typeof t === 'number' ? cfg.tilePalette[t] : t) || '';

@@ -3,7 +3,7 @@
 module.exports = ({ test, assert, fs, path, vm, GV2, game, realConfig, shopWith, require }) => {
     const SEAFOOD = ['kani-bento', 'sushi', 'ika-yaki', 'kaisen-don'];
     const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
-    const room = cfg.rooms.ShopSapporo2;
+    const room = cfg.rooms.ShopSapporo_26_37;
     const name = (t) => (typeof t === 'number' ? cfg.tilePalette[t] : t) || '';
     const layer = (n) => ((room.layers.find((l) => l.name === n) || {}).tiles) || {};
     const named = (n) => Object.entries(layer(n)).map(([xy, t]) => [xy, name(t)]);
@@ -29,7 +29,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, realConfig, shopWith,
     test("bought over the crab shop's counter, seafood is in the bag, saved, and eaten for its effect (#370)", () => {
         const s = shopWith({ v: 4, money: 2000, items: {}, energy: 50 });
         s.shop.scene.config = realConfig();
-        s.shop.scene.roomManager = { currentRoom: 'ShopSapporo2', currentDistrict: () => 'ShopSapporo2' };
+        s.shop.scene.roomManager = { currentRoom: 'ShopSapporo_26_37', currentDistrict: () => 'ShopSapporo_26_37' };
         const buy = (id) => {
             Object.assign(s.shop, { visible: true, mode: 'buy', kind: 'crab', selected: 0, qty: 1 });
             s.shop.refreshStock();
@@ -60,7 +60,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, realConfig, shopWith,
         assert.strictEqual(s.shop.used['kani-bento'], 1);
     });
 
-    test('ShopSapporo2 is a crab shop: tanks, ice, a seafood counter that sells, a noren, the same door (#370)', () => {
+    test('ShopSapporo_26_37 is a crab shop: tanks, ice, a seafood counter that sells, a noren, the same door (#370)', () => {
         assert.strictEqual(room.name, 'Crab shop · Sapporo');
         assert.ok(room.interior === true && room.shopEnabled === false && room.shopMenu === 'crab');
         assert.deepStrictEqual(room.shop, { host: 'Sapporo', door: [26, 37], type: 'crab' });

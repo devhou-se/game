@@ -7,8 +7,11 @@ layout rule, opens the house's front door (collider off, a hidden transporter
 on the door cell, replaced in place) and wires the way back out to the
 pavement cell in front of it. A re-run on an unchanged world is a no-op.
 A house that is no longer on the town's map loses its room, the room's
-tiled/*.tmj and its old door on the next run (roomgen.drop_stale, issue #243;
-houses are numbered per town, so it is the highest number that goes).
+tiled/*.tmj and its old door on the next run (roomgen.drop_stale, issue #243).
+A room is keyed by its kind, its town and its front's first door cell
+(`House<Town>_<x>_<y>`, key_of, issue #487), so the room that goes is the gone
+house's own and no other room is renamed; only the number in a display name
+follows the town's door order.
 
 WHAT COUNTS AS A HOUSE (roomgen.HOUSE_DOORS):
   * the three townhouse prefabs house-blue / house-red / house-black, found by
@@ -45,7 +48,7 @@ hearth, the stove, the television or the bookshelf (src/utils/Interactions.js).
 A SECOND KIND OF BUILDING, THE TOWER (issue #216, `--lobbies`): every
 high-rise, office tower and block of flats (roomgen.TOWER_DOORS: the
 highrise-yellow / -blue / -glass / -apartment and midrise-apartment sprites)
-gets a door into a `Lobby<Town><n>` room, found, numbered, skipped, sealed
+gets a door into a `Lobby<Town>_<x>_<y>` room, found, skipped, sealed
 and re-run by the same code as a house (KINDS). A tower with a pair of doors
 (the glass tower) opens each door that passes the rules, and is skipped only
 when none does. Landmark towers (Tokyo Tower, the TV tower, Fukuoka Tower,
@@ -61,7 +64,7 @@ and the entrance mat below the middle of the floor. A bump on the directory
 or on a lift says one line. A receptionist stands behind the desk (RECEPTIONIST, issue #468).
 
 AN OFFICE FLOOR (issues #463 and #464, build_office) is up every tower, built
-with its lobby: `Office<Town><n>` above `Lobby<Town><n>`, marked
+with its lobby: `Office<Town>_<x>_<y>` above `Lobby<Town>_<x>_<y>`, marked
 `office: {host, lobby, floor: 2}`. The lobby's floor and panelling, rows of
 desks with a computer on each and an office chair in front of every desk (a
 seat), two palms, and a lift on the back wall that is the only way in and out
@@ -76,7 +79,7 @@ roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukin
 karaoke bar, five in Asahikawa, Kyu-Karuizawa Ginza's three, Osaka's crab
 house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house, shogi parlour, gyoza izakaya, retro arcade,
 Kanazawa's four Higashi Chaya teahouses and its whisky bar, Asakusa's two Nakamise stall halls) gets a
-door into a `Shop<Town><n>` room, by the same rules. THE SHOP FLOOR is
+door into a `Shop<Town>_<x>_<y>` room, by the same rules. THE SHOP FLOOR is
 one of a few layouts. SHOP, for most: a white back wall with posters, shelves
 against it, seven by five cells of floor, a counter with a till, a plant in
 each front corner and the mat below the middle. RAMEN, for a ramen shop
@@ -617,6 +620,12 @@ def seed_of(host, door):
     return interiors.seed_of(f'{host}:{door[0]},{door[1]}')
 
 
+def key_of(prefix, host, door):
+    """The room key of the interior behind the front whose first door cell is `door`: its kind, its town
+    and that cell, nothing else, so opening or removing another front renames no room (issue #487)."""
+    return f'{prefix}{host}_{door[0]}_{door[1]}'
+
+
 def parse(layout, mirror):
     """A layout's pieces in floor coordinates: walls [(key or None, col, w)],
     at-wall and floor furniture [(char, col, row, w, h)], cushions, boards,
@@ -957,13 +966,16 @@ def check_interior(name, it, flavour=FLAVOUR, wide=('home-kotatsu', 'home-irori'
 # ---- finding the houses ---------------------------------------------------------
 def find_houses(cfg, host, kind='house'):
     """Every house front in `host` (or, for kind 'lobby', every tower), in
-    (y, x) order of its door, as dicts: key / name / door / doors / front /
+    (y, x) order of its door, as dicts: key / n / name / door / doors / front /
     family / origin, plus `excluded` (not one: 'in use', 'shop') or `skipped`
     (one that must stay sealed, and why). `doors` are the door cells to open -
     one for a house; for a tower with a pair of doors, each that passes the
     rules - and `door` / `front` the first of them and the cell outside it.
     `kind` is a name in KINDS, or another generator's own row of the same
-    shape (generate_pagodas.py finds its pagodas by these rules)."""
+    shape (generate_pagodas.py finds its pagodas by these rules). The key is
+    the kind, the town and the front's first door cell (key_of), so it does not
+    change when another front opens or goes; `n`, the front's place in door
+    order among those given a key, is only for the display name (issue #487)."""
     import blog_to_npc as bn
     K = KINDS[kind] if isinstance(kind, str) else kind
     room = cfg['rooms'][host]
@@ -1024,7 +1036,8 @@ def find_houses(cfg, host, kind='house'):
             h['excluded'] = 'in use: the 7-Eleven standing across its door is its ground floor'
         else:
             n += 1
-            h['key'] = f"{K['prefix']}{host}{n}"
+            h['n'] = n
+            h['key'] = key_of(K['prefix'], host, h['all_doors'][0])
             why = {d: sealed_because(d) for d in h['all_doors']}
             h['doors'] = [d for d in h['all_doors'] if not why[d]]
             if h['doors']:
@@ -1042,8 +1055,8 @@ def find_houses(cfg, host, kind='house'):
             ordinal[label] = ordinal.get(label, 0) + 1
             several = sum(1 for o in houses if 'key' in o and labels[o['family']] == label) > 1
             h['name'] = interiors.named(cfg, label, host, ordinal[label] if several else None)
-        else:                       # by its kind, with the number in its key where the town has several
-            h['name'] = interiors.named(cfg, K['label'], host, h['key'][len(K['prefix'] + host):] if n > 1 else None)
+        else:                       # by its kind, with its number in door order where the town has several
+            h['name'] = interiors.named(cfg, K['label'], host, h['n'] if n > 1 else None)
     return houses
 
 

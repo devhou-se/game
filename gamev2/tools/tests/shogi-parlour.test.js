@@ -1,6 +1,6 @@
 // The shogi parlour of Shinsekai in Osaka (issue #473): its door opened, and a tatami room of boards behind it
 // (tools/generate_houses.py SHOGI, on the shop floor), drawn in the house look (tools/generate_house_art.py).
-// The room is found by its door, not by its number: Osaka's shop rooms are numbered in door order.
+// The room is found by its door.
 module.exports = ({ test, assert, fs, path, vm, GV2, game, require, worldWith }) => {
     const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
     const [key, room] = Object.entries(cfg.rooms)

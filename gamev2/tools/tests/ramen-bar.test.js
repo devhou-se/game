@@ -1,4 +1,4 @@
-// The two ramen bars (issues #367, #441 and #443): ShopAsahikawa5 and ShopOsaka9 are tools/generate_houses.py's RAMEN
+// The two ramen bars (issues #367, #441 and #443): ShopAsahikawa_5_13 and ShopOsaka_45_37 are tools/generate_houses.py's RAMEN
 // layout, built by build_shop. The kit is tools/generate_ramen_bar_art.py's (#443): the range, the prep table, the
 // kitchen pass under its noren (a length of the Izakaya's wall), the counter and the stools; with them a home's
 // fridge, the Izakaya's wall and casks and the crab shop's tile. The counter is the till (Interactions.js' venue
@@ -10,7 +10,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
     const named = (r, n) => Object.fromEntries(Object.entries(layer(r, n)).map(([xy, t]) => [xy, name(t)]));
     const plain = (v) => JSON.parse(JSON.stringify(v));
     const VOID = 'office-void-autotile_center';
-    const ROOMS = { ShopAsahikawa5: ['Ramen · Asahikawa', 'Asahikawa', [5, 13]], ShopOsaka9: ['Ramen · Osaka', 'Osaka', [45, 37]] };
+    const ROOMS = { ShopAsahikawa_5_13: ['Ramen · Asahikawa', 'Asahikawa', [5, 13]], ShopOsaka_45_37: ['Ramen · Osaka', 'Osaka', [45, 37]] };
 
     test('ramen bar: the two ramen shops are one bar - a kitchen behind the bar, six stools, one open row (#441)', () => {
         const coll = {};
@@ -73,7 +73,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
         world.enter('Asahikawa', 5, 15);
         assert.ok(!world.step('n').transported, 'up to the door');
         const inn = world.step('n');
-        assert.strictEqual(inn.transported && inn.transported.to, 'ShopAsahikawa5');
+        assert.strictEqual(inn.transported && inn.transported.to, 'ShopAsahikawa_5_13');
         assert.deepStrictEqual([world.here().x, world.here().y], [9, 9]);
         assert.deepStrictEqual(plain(world.interactions().map((i) => i.kind)), ['ramenya'], 'the bar is the one thing to bump');
         const sit = world.step('n');

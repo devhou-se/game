@@ -109,10 +109,10 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
 
     test('Sapporo: the office blocks have lobbies, and nobody can walk behind a building of the north (#219)', () => {
         const lobby = (k) => cfg.rooms[k].lobby;
-        assert.deepStrictEqual(Object.keys(cfg.rooms).filter((k) => /^LobbySapporo/.test(k)), ['LobbySapporo1', 'LobbySapporo2', 'LobbySapporo3']);    // 3: Susukino's (stage 4)
-        assert.deepStrictEqual(lobby('LobbySapporo1'), { host: 'Sapporo', door: [51, 13], doors: [[51, 13]] });   // the brick block, onto the lane (#513)
-        assert.deepStrictEqual(lobby('LobbySapporo2'), { host: 'Sapporo', door: [12, 16], doors: [[12, 16]] });   // the glass block
-        for (const k of ['LobbySapporo1', 'LobbySapporo2']) {
+        assert.deepStrictEqual(Object.keys(cfg.rooms).filter((k) => /^LobbySapporo/.test(k)).sort(), ['LobbySapporo_12_16', 'LobbySapporo_35_46', 'LobbySapporo_51_13']);    // 3: Susukino's (stage 4)
+        assert.deepStrictEqual(lobby('LobbySapporo_51_13'), { host: 'Sapporo', door: [51, 13], doors: [[51, 13]] });   // the brick block, onto the lane (#513)
+        assert.deepStrictEqual(lobby('LobbySapporo_12_16'), { host: 'Sapporo', door: [12, 16], doors: [[12, 16]] });   // the glass block
+        for (const k of ['LobbySapporo_51_13', 'LobbySapporo_12_16']) {
             const [dx, dy] = lobby(k).door, t = doorAt(dx, dy);
             assert.ok(t && t.targetRoom === k && t.hidden && !solid(dx, dy), `${k}: its door is open`);
             assert.ok(reach.has(`${dx},${dy + 1}`), `${k}: the cell in front of its door can be walked to`);
@@ -392,16 +392,16 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
     });
 
     test('Tanukikoji: no sealed building - each shop opens into a shop floor that sells, the konbini is on the arcade (#219)', () => {
-        const shops = { ShopSapporo1: [19, 37, 'Souvenirs · Sapporo', 'omiyage'], ShopSapporo2: [26, 37, 'Crab shop · Sapporo', 'crab'],
-            ShopSapporo3: [36, 37, 'Drugstore · Sapporo', 'drugstore'] };
-        // (ShopSapporo4 is Susukino's karaoke bar, stage 4: tested with Susukino below)
-        assert.deepStrictEqual(Object.keys(cfg.rooms).filter((k) => /^ShopSapporo/.test(k)).sort(), [...Object.keys(shops), 'ShopSapporo4']);
+        const shops = { ShopSapporo_19_37: [19, 37, 'Souvenirs · Sapporo', 'omiyage'], ShopSapporo_26_37: [26, 37, 'Crab shop · Sapporo', 'crab'],
+            ShopSapporo_36_37: [36, 37, 'Drugstore · Sapporo', 'drugstore'] };
+        // (ShopSapporo_40_46 is Susukino's karaoke bar, stage 4: tested with Susukino below)
+        assert.deepStrictEqual(Object.keys(cfg.rooms).filter((k) => /^ShopSapporo/.test(k)).sort(), [...Object.keys(shops), 'ShopSapporo_40_46']);
         const ctx = require('vm').createContext({ window: {} });
         require('vm').runInContext(fs.readFileSync(path.join(GV2, 'src', 'utils', 'Interactions.js'), 'utf8') + '\nthis.Interactions = Interactions;', ctx);
         const src = fs.readFileSync(path.join(GV2, 'src', 'Shop.js'), 'utf8');
         const catalogue = new Set([...src.matchAll(/\{ id: '([a-z-]+)',\s+name:/g)].map((m) => m[1]));
         // the souvenir shop and the drugstore have a floor and stock of their own (#371): their own counter sprite
-        const tills = { ShopSapporo1: 'omiyage-in-counter_0_0', ShopSapporo2: 'crabshop-counter_0_0', ShopSapporo3: 'drugstore-in-counter_0_0' };
+        const tills = { ShopSapporo_19_37: 'omiyage-in-counter_0_0', ShopSapporo_26_37: 'crabshop-counter_0_0', ShopSapporo_36_37: 'drugstore-in-counter_0_0' };
         for (const [key, [x, y, title, menu]] of Object.entries(shops)) {
             const r = cfg.rooms[key];
             // the door pairs both ways: in to the cell above the mat, out to the street cell in front of the door
@@ -616,17 +616,17 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
             return own.concat(ids);
         };
         // the neon corner: a tower's lobby, by the rules every lobby keeps
-        const lobby = cfg.rooms.LobbySapporo3;
+        const lobby = cfg.rooms.LobbySapporo_35_46;
         assert.deepStrictEqual(lobby.lobby, { host: 'Sapporo', door: [35, 46], doors: [[35, 46]] });
         assert.ok(lobby.interior === true && lobby.shopEnabled === false);
         // the karaoke bar: its own bar (#372)
-        const bar = cfg.rooms.ShopSapporo4;
+        const bar = cfg.rooms.ShopSapporo_40_46;
         assert.strictEqual(bar.name, 'Karaoke bar · Sapporo');
         assert.deepStrictEqual(bar.shop, { host: 'Sapporo', door: [40, 46], type: 'bar' });
         assert.ok(bar.interior === true && bar.shopEnabled === false && bar.shopMenu === 'bar');
         assert.deepStrictEqual({ ...I.match('karaoke-in-bar_0_0', bar, { bar: {} }) }, { kind: 'bar', group: 'shop', footprint: true });
         assert.ok(list('bar').includes('highball') && list('bar').includes('nama-beer'));
-        for (const [key, r, x, y] of [['LobbySapporo3', lobby, 35, 46], ['ShopSapporo4', bar, 40, 46]]) {
+        for (const [key, r, x, y] of [['LobbySapporo_35_46', lobby, 35, 46], ['ShopSapporo_40_46', bar, 40, 46]]) {
             const d = doorAt(x, y);
             assert.ok(d && d.targetRoom === key && d.hidden && !solid(x, y), `${key}: its door at ${x},${y}`);
             // the way out is the mat; a lobby's other two are its lift up to the office floor (#464)

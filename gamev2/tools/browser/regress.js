@@ -2405,7 +2405,7 @@ async function desktop(shared) {
                 await page.screenshot({ path: path.join(SHOTS, 'regress_ramen_stool.png') });
 
                 // Asahikawa's ramen shop: from the floor up onto a stool, then up to the bar (#441)
-                await page.evaluate('__t.place("ShopAsahikawa5", 9, 9)');
+                await page.evaluate('__t.place("ShopAsahikawa_5_13", 9, 9)');
                 await idle(page);
                 await step(page, 0, -1);
                 need(await until(page, '__t.idle() && __t.s.player.lift !== 0', 1500), { notOnTheShopStool: await page.evaluate('__t.seated()') });
@@ -3237,11 +3237,11 @@ async function phones() {
                 return { top: v.y, bottom: v.bottom, bar: s.hudCover(), pos: __t.pos(), screen: __t.onScreen() };
             });
             const spot = await page.evaluate(() => {
-                const { s, rm } = __t, room = rm.rooms.ShopSapporo4;
+                const { s, rm } = __t, room = rm.rooms.ShopSapporo_40_46;
                 if (!room) return null;
                 const mat = room.transporters[0];
-                __t.place('ShopSapporo4', mat.gridX, mat.gridY - 1);
-                return { x: mat.gridX, y: mat.gridY - 1, rows: rm.contentRows('ShopSapporo4'), G: s.GRID_SIZE };
+                __t.place('ShopSapporo_40_46', mat.gridX, mat.gridY - 1);
+                return { x: mat.gridX, y: mat.gridY - 1, rows: rm.contentRows('ShopSapporo_40_46'), G: s.GRID_SIZE };
             });
             need(spot && spot.rows, { noKaraokeBar: spot });
             await idle(page);
@@ -3268,13 +3268,13 @@ async function phones() {
             need(seen && wall.top + wall.bar < spot.rows.y0 + spot.G && wall.screen.inView && wall.screen.visible, { wallNotAllInView: wall, spot });
             // a house: its outline ends at its genkan, and so does the view
             const house = await page.evaluate(() => {
-                const { rm } = __t, room = rm.rooms.HouseAsahikawa1;
+                const { rm } = __t, room = rm.rooms.HouseAsahikawa_5_26;
                 if (!room) return null;
                 const mat = room.transporters[0];
-                __t.place('HouseAsahikawa1', mat.gridX, mat.gridY - 1);
-                return rm.contentRows('HouseAsahikawa1');
+                __t.place('HouseAsahikawa_5_26', mat.gridX, mat.gridY - 1);
+                return rm.contentRows('HouseAsahikawa_5_26');
             });
-            need(house, 'no HouseAsahikawa1');
+            need(house, 'no HouseAsahikawa_5_26');
             await idle(page);
             await frames(page);
             const genkan = await look();

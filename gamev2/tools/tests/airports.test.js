@@ -91,7 +91,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         assert.ok(config.rooms[HANEDA].transporters.every((t) => t.targetRoom === 'HanedaStation'), 'Haneda leads nowhere but its station');
         // the only doors into the city are its own airport's, its own konbini's, its glass tower's lobby's (#216),
         // the station with the clocks' (#246) and its two houses' (#469)
-        const own = [HOME, 'KonbiniSanFranbourne_53_27', 'LobbySanFranbourne1', 'FlindersSanFranbourne1', 'HouseSanFranbourne1', 'HouseSanFranbourne2'];
+        const own = [HOME, 'KonbiniSanFranbourne_53_27', 'LobbySanFranbourne_47_27', 'FlindersSanFranbourne1', 'HouseSanFranbourne_4_45', 'HouseSanFranbourne_8_45'];
         for (const [key, room] of Object.entries(config.rooms)) {
             for (const t of room.transporters || []) {
                 if (t.targetRoom === CITY) assert.ok(own.includes(key), `${key} has a door into the home city`);
@@ -380,15 +380,15 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         // no bins, and the konbini is the usual interior; the two townhouses open into houses (#469), the glass
         // tower's pair of doors into its lobby (#216) and the station's into its concourse (#246), the only other
         // ways off the street
-        assert.deepStrictEqual(Object.keys(config.rooms).filter((k) => k.startsWith('House' + CITY)).sort(), ['HouseSanFranbourne1', 'HouseSanFranbourne2']);
-        assert.ok(room.transporters.every((t) => [HOME, 'KonbiniSanFranbourne_53_27', 'LobbySanFranbourne1', 'FlindersSanFranbourne1',
-            'HouseSanFranbourne1', 'HouseSanFranbourne2'].includes(t.targetRoom)));
+        assert.deepStrictEqual(Object.keys(config.rooms).filter((k) => k.startsWith('House' + CITY)).sort(), ['HouseSanFranbourne_4_45', 'HouseSanFranbourne_8_45']);
+        assert.ok(room.transporters.every((t) => [HOME, 'KonbiniSanFranbourne_53_27', 'LobbySanFranbourne_47_27', 'FlindersSanFranbourne1',
+            'HouseSanFranbourne_4_45', 'HouseSanFranbourne_8_45'].includes(t.targetRoom)));
         const [glass] = where(room, /^highrise-glass_/);
-        assert.deepStrictEqual(plain(room.transporters.filter((t) => t.targetRoom === 'LobbySanFranbourne1').map((t) => [t.gridX, t.gridY, t.hidden])),
+        assert.deepStrictEqual(plain(room.transporters.filter((t) => t.targetRoom === 'LobbySanFranbourne_47_27').map((t) => [t.gridX, t.gridY, t.hidden])),
             [[glass[0] + 1, glass[1] + 9, true], [glass[0] + 2, glass[1] + 9, true]]);
         // the mat out, and the lift's two doors up to the office floor (#464)
-        assert.deepStrictEqual(plain(config.rooms.LobbySanFranbourne1.transporters.map((t) => [t.targetRoom, t.targetX, t.targetY])),
-            [[CITY, glass[0] + 1, glass[1] + 10], ['OfficeSanFranbourne1', 7, 4], ['OfficeSanFranbourne1', 7, 4]]);
+        assert.deepStrictEqual(plain(config.rooms.LobbySanFranbourne_47_27.transporters.map((t) => [t.targetRoom, t.targetX, t.targetY])),
+            [[CITY, glass[0] + 1, glass[1] + 10], ['OfficeSanFranbourne_47_27', 7, 4], ['OfficeSanFranbourne_47_27', 7, 4]]);
         assert.ok(!where(room, /bin/).length);
         assert.ok(config.rooms.KonbiniSanFranbourne_53_27.interior && game('Stamps').isStore(config.rooms.KonbiniSanFranbourne_53_27));
     });

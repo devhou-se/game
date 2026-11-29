@@ -31,17 +31,16 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         ['osaka-shooting-gallery', 37, 34, 3, 4, 39],
     ];
     // the eight fronts you can walk into: the room, its front, its door, its name, what its till sells and the till
-    // (rooms are numbered in door order, so the okonomiyaki house, #472, is the first and the shogi parlour, #473,
-    // the fourth, the gyoza izakaya, #471, the fifth)
+    // (each room is keyed by its front's door cell, #487, so opening another front renames none of them)
     const SHOPS = {
-        ShopOsaka1: ['osaka-okonomiyaki-front', 19, 16, 'Okonomiyaki · Osaka', 'okonomiyaki', 'okonomiyaki-in-counter-till_0_0'],
-        ShopOsaka2: ['osaka-crab-restaurant', 30, 16, 'Crab house · Osaka', 'crab', 'crabshop-counter_0_0'],
-        ShopOsaka3: ['osaka-oni-kushikatsu', 6, 37, 'Kushikatsu · Osaka', 'kushikatsu', 'office-counter2_0_0'],
-        ShopOsaka4: ['osaka-shogi-parlour', 10, 37, 'Shogi parlour · Osaka', 'shogi', 'shogi-in-desk_0_0'],
-        ShopOsaka5: ['osaka-gyoza-izakaya', 15, 37, 'Gyoza izakaya · Osaka', 'gyoza', 'gyoza-in-counter-b_0_0'],
-        ShopOsaka7: ['osaka-shooting-gallery', 39, 37, 'Shooting gallery · Osaka', 'shateki', 'shateki-in-counter_0_0'],
-        ShopOsaka8: ['osaka-tachinomi', 41, 37, 'Stand bar · Osaka', 'standbar', 'office-counter2_0_0'],
-        ShopOsaka9: ['osaka-dragon-ramen', 45, 37, 'Ramen · Osaka', 'ramenya', 'ramenya-in-counter_0_0'],
+        ShopOsaka_19_16: ['osaka-okonomiyaki-front', 19, 16, 'Okonomiyaki · Osaka', 'okonomiyaki', 'okonomiyaki-in-counter-till_0_0'],
+        ShopOsaka_30_16: ['osaka-crab-restaurant', 30, 16, 'Crab house · Osaka', 'crab', 'crabshop-counter_0_0'],
+        ShopOsaka_6_37: ['osaka-oni-kushikatsu', 6, 37, 'Kushikatsu · Osaka', 'kushikatsu', 'office-counter2_0_0'],
+        ShopOsaka_10_37: ['osaka-shogi-parlour', 10, 37, 'Shogi parlour · Osaka', 'shogi', 'shogi-in-desk_0_0'],
+        ShopOsaka_15_37: ['osaka-gyoza-izakaya', 15, 37, 'Gyoza izakaya · Osaka', 'gyoza', 'gyoza-in-counter-b_0_0'],
+        ShopOsaka_39_37: ['osaka-shooting-gallery', 39, 37, 'Shooting gallery · Osaka', 'shateki', 'shateki-in-counter_0_0'],
+        ShopOsaka_41_37: ['osaka-tachinomi', 41, 37, 'Stand bar · Osaka', 'standbar', 'office-counter2_0_0'],
+        ShopOsaka_45_37: ['osaka-dragon-ramen', 45, 37, 'Ramen · Osaka', 'ramenya', 'ramenya-in-counter_0_0'],
     };
     // and the fifth you walk into, Shinsekai's retro arcade (#470), which sells nothing: its room found by its marker
     const ARCADE = ['osaka-retro-arcade', 34, 37];
@@ -145,7 +144,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         const arcade = arcadeKey(cfg);
         assert.ok(arcade, 'the arcade has a room');
         assert.deepStrictEqual(keys(/^ShopOsaka/), [...Object.keys(SHOPS), arcade].sort());
-        assert.deepStrictEqual(keys(/^(House|Lobby|Konbini|Shrine)Osaka/), ['KonbiniOsaka_12_32', 'LobbyOsaka1'], 'one lobby, no house (#396), and the Family Mart (#374)');
+        assert.deepStrictEqual(keys(/^(House|Lobby|Konbini|Shrine)Osaka/), ['KonbiniOsaka_12_32', 'LobbyOsaka_5_17'], 'one lobby, no house (#396), and the Family Mart (#374)');
         const stood = new Set(cfg.rooms.Osaka.npcs.flatMap((n) => [n, ...Object.values(n.states || {})].map((st) => `${st.gridX},${st.gridY}`)));
         for (const [key, [, x, y, title, menu, till]] of Object.entries(SHOPS)) {
             const r = cfg.rooms[key], d = cfg.rooms.Osaka.transporters.find((t) => t.gridX === x && t.gridY === y);
@@ -161,10 +160,10 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         // the kushikatsu counter is the one new list: fried things and what is drunk with them, all in the catalogue already
         const sells = (kind) => items.filter((i) => venues[kind].sells(i)).map((i) => i.id).sort();
         assert.deepStrictEqual(sells('kushikatsu'), ['edamame', 'highball', 'karaage', 'nama-beer']);
-        assert.strictEqual(game('Shop.titleFor')('kushikatsu', cfg.rooms.ShopOsaka3), 'KUSHIKATSU');
+        assert.strictEqual(game('Shop.titleFor')('kushikatsu', cfg.rooms.ShopOsaka_6_37), 'KUSHIKATSU');
         assert.ok(!venues.kushikatsu.buys && !venues.kushikatsu.grills, 'it buys no fish and grills none');
         // the ramen shop is the bar you sit at (#367, #441): six stools under it
-        const r6 = cfg.rooms.ShopOsaka9, coll = (r6.layers.find((l) => l.name === 'Collidables') || {}).tiles || {};
+        const r6 = cfg.rooms.ShopOsaka_45_37, coll = (r6.layers.find((l) => l.name === 'Collidables') || {}).tiles || {};
         const stools = Object.keys(coll).filter((xy) => name(coll[xy]) === 'ramenya-in-stool_0_0').sort();
         assert.deepStrictEqual(stools, ['10,8', '11,8', '6,8', '7,8', '8,8', '9,8']);
         // walking it: from the station's door front through the gate to each door, in and out, stitched and not
@@ -204,7 +203,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         const name = (t) => (typeof t === 'number' ? cfg.tilePalette[t] : t) || '';
         const layer = (r, n) => ((r.layers.find((l) => l.name === n) || {}).tiles) || {};
         const named = (r, n) => Object.fromEntries(Object.entries(layer(r, n)).map(([xy, t]) => [xy, name(t)]));
-        const r = cfg.rooms.ShopOsaka1, K = (s) => `okonomiyaki-in-${s}_0_0`;
+        const r = cfg.rooms.ShopOsaka_19_16, K = (s) => `okonomiyaki-in-${s}_0_0`;
         const cells = (x0, x1, y) => Array.from({ length: x1 - x0 + 1 }, (_, i) => `${x0 + i},${y}`);
         const sorted = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
         const want = Object.fromEntries(cells(6, 12, 4).map((xy) => [xy, K('wall')]));
@@ -225,7 +224,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.deepStrictEqual(r.transporters, [{ gridX: 9, gridY: 10, hidden: true, targetRoom: 'Osaka', targetX: 19, targetY: 17 }]);
         const placed = (room) => room.layers.flatMap((l) => Object.values(l.tiles || {}).map(name));
         assert.deepStrictEqual(placed(r).filter((k) => /^(office-|crabshop-|karaoke-in-|omiyage-in-|drugstore-in-)/.test(k) && k !== 'office-void-autotile_center'), [], 'no other shop\'s kit');
-        for (const n of [2, 3, 4, 5, 6, 7, 8]) assert.ok(!placed(cfg.rooms[`ShopOsaka${n}`]).some((k) => k.startsWith('okonomiyaki-in-')), `ShopOsaka${n}`);
+        for (const k of Object.keys(SHOPS).filter((k) => k !== 'ShopOsaka_19_16')) assert.ok(!placed(cfg.rooms[k]).some((p) => p.startsWith('okonomiyaki-in-')), k);
         // the whole counter is the till; nothing else in the room opens anything
         if (game('typeof Interactions') === 'undefined') load('utils/Interactions.js');
         const Interactions = game('Interactions'), venues = game('Shop.VENUES'), items = Array.from(game('Shop.DEFAULT_ITEMS'));
@@ -241,7 +240,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.ok(!venues.okonomiyaki.buys && !venues.okonomiyaki.grills, 'it buys no fish and grills none');
         // played: up onto the middle stool and order; at either end of the counter on foot
         const { world } = worldWith(false);
-        world.enter('ShopOsaka1', 9, 9);
+        world.enter('ShopOsaka_19_16', 9, 9);
         let s = world.step('n');
         assert.ok(s.moved && world.here().y === 8);
         s = world.step('n');
@@ -250,7 +249,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.strictEqual(s.moved, false);
         assert.ok(/^opens the OKONOMIYAKI shop: /.test(world.describe(s.interaction)), world.describe(s.interaction));
         for (const x of [6, 12]) {
-            world.enter('ShopOsaka1', x, 7);
+            world.enter('ShopOsaka_19_16', x, 7);
             const b = world.step('n');
             assert.ok(!b.moved && /^opens the OKONOMIYAKI shop: /.test(world.describe(b.interaction)), `on foot at ${x},7`);
         }

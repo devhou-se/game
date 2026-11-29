@@ -34543,7 +34543,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "HouseFukuoka1"
+       "value": "HouseFukuoka_44_18"
       },
       {
        "name": "targetX",
@@ -34580,7 +34580,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "HouseFukuoka2"
+       "value": "HouseFukuoka_56_18"
       },
       {
        "name": "targetX",
@@ -34617,7 +34617,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "HouseFukuoka3"
+       "value": "HouseFukuoka_48_31"
       },
       {
        "name": "targetX",
@@ -34654,7 +34654,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "HouseFukuoka4"
+       "value": "HouseFukuoka_53_31"
       },
       {
        "name": "targetX",
@@ -34765,7 +34765,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyFukuoka1"
+       "value": "LobbyFukuoka_17_18"
       },
       {
        "name": "targetX",
@@ -34802,7 +34802,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyFukuoka1"
+       "value": "LobbyFukuoka_17_18"
       },
       {
        "name": "targetX",
@@ -34839,7 +34839,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyFukuoka2"
+       "value": "LobbyFukuoka_22_18"
       },
       {
        "name": "targetX",
@@ -34876,7 +34876,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyFukuoka3"
+       "value": "LobbyFukuoka_26_18"
       },
       {
        "name": "targetX",
@@ -34913,7 +34913,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyFukuoka4"
+       "value": "LobbyFukuoka_38_18"
       },
       {
        "name": "targetX",
@@ -34950,7 +34950,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "PagodaFukuoka1"
+       "value": "PagodaFukuoka_57_31"
       },
       {
        "name": "targetX",
@@ -34987,7 +34987,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "PagodaFukuoka1"
+       "value": "PagodaFukuoka_57_31"
       },
       {
        "name": "targetX",

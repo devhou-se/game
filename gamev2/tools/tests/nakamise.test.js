@@ -7,7 +7,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, realConfig, shopWith, requi
     const name = (t) => (typeof t === 'number' ? cfg.tilePalette[t] : t) || '';
     const tiles = (room, n) => ((room.layers.find((l) => l.name === n) || {}).tiles) || {};
     const named = (room, n) => Object.entries(tiles(room, n)).map(([xy, t]) => [xy, name(t)]);
-    const DOORS = { ShopMarket1: 22, ShopMarket2: 33 };
+    const DOORS = { ShopMarket_22_37: 22, ShopMarket_33_37: 33 };
     const interactions = () => {
         const ctx = vm.createContext({ window: {} });
         vm.runInContext(fs.readFileSync(path.join(GV2, 'src', 'utils', 'Interactions.js'), 'utf8') + '\nthis.Interactions = Interactions;', ctx);
@@ -16,10 +16,10 @@ module.exports = ({ test, assert, fs, path, vm, GV2, realConfig, shopWith, requi
 
     test('Nakamise: the two halls open into a stall room each, the same room (#479)', () => {
         const shops = Object.keys(cfg.rooms).filter((k) => (cfg.rooms[k].shop || {}).host === 'Market').sort();
-        assert.deepStrictEqual(shops, ['ShopMarket1', 'ShopMarket2']);
+        assert.deepStrictEqual(shops, ['ShopMarket_22_37', 'ShopMarket_33_37']);
         for (const [key, x] of Object.entries(DOORS)) {
             const room = cfg.rooms[key];
-            assert.strictEqual(room.name, `Nakamise · Asakusa ${key.slice(-1)}`);
+            assert.strictEqual(room.name, `Nakamise · Asakusa ${x === 22 ? 1 : 2}`);
             assert.ok(room.interior === true && room.shopEnabled === false && room.shopMenu === 'souvenirs', key);
             assert.deepStrictEqual(room.shop, { host: 'Market', door: [x, 37], type: 'souvenirs' });
             assert.deepStrictEqual(room.boundary, [[6, 5], [13, 5], [13, 10], [10, 10], [10, 11], [9, 11], [9, 10], [6, 10]]);
@@ -36,7 +36,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, realConfig, shopWith, requi
             for (let c = 6; c <= 12; c++) for (let r = 5; r <= 9; r++) walk.push(`${c},${r}`);
             assert.deepStrictEqual(named(room, 'Floor').filter(([, k]) => k === 'nakamise-in-floor_0_0').map(([xy]) => xy).sort(), walk.sort());
         }
-        assert.deepStrictEqual(cfg.rooms.ShopMarket1.layers, cfg.rooms.ShopMarket2.layers, 'both halls get the same room');
+        assert.deepStrictEqual(cfg.rooms.ShopMarket_22_37.layers, cfg.rooms.ShopMarket_33_37.layers, 'both halls get the same room');
     });
 
     test('Nakamise: the street wall carries the door sprite, open into its room; the temple keeps its doors (#479)', () => {
@@ -53,7 +53,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, realConfig, shopWith, requi
             assert.strictEqual(colliders[`${x},37`], undefined, 'no collider on the door');
             const t = m.transporters.filter((t) => t.gridX === x && t.gridY === 37);
             assert.deepStrictEqual(t.map((t) => [t.targetRoom, t.targetX, t.targetY, !!t.hidden]),
-                [[x === 22 ? 'ShopMarket1' : 'ShopMarket2', 9, 9, true]]);
+                [[x === 22 ? 'ShopMarket_22_37' : 'ShopMarket_33_37', 9, 9, true]]);
         }
         const leaves = m.transporters.filter((t) => name(coll[`${t.gridX},${t.gridY}`]) === 'shrine-walls_2_2');
         assert.ok(leaves.length >= 2 && leaves.every((t) => t.targetRoom === 'TempleMarket1'), JSON.stringify(leaves));
@@ -61,7 +61,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, realConfig, shopWith, requi
 
     test('Nakamise: the counter sells the souvenirs list, the stalls and jars say a line (#479)', () => {
         const I = interactions();
-        const room = cfg.rooms.ShopMarket1;
+        const room = cfg.rooms.ShopMarket_22_37;
         assert.deepStrictEqual({ ...I.match('nakamise-in-counter_0_0', room, { souvenirs: {} }) }, { kind: 'souvenirs', group: 'shop', footprint: true });
         assert.strictEqual(I.match('nakamise-in-counter_0_0', cfg.rooms.Market, { souvenirs: {} }), null);
         for (const [key, kind] of [['nakamise-in-stall-fans_0_0', 'nakamise-fans'], ['nakamise-in-stall-cats_0_0', 'nakamise-cats'],
@@ -75,7 +75,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, realConfig, shopWith, requi
         }
         const s = shopWith({ v: 4, money: 2000, items: {}, energy: 50 });
         s.shop.scene.config = realConfig();
-        s.shop.scene.roomManager = { currentRoom: 'ShopMarket1', currentDistrict: () => 'ShopMarket1' };
+        s.shop.scene.roomManager = { currentRoom: 'ShopMarket_22_37', currentDistrict: () => 'ShopMarket_22_37' };
         Object.assign(s.shop, { visible: true, mode: 'buy', kind: 'souvenirs', selected: 0, qty: 1 });
         s.shop.refreshStock();
         s.shop.selected = s.shop.stock.findIndex((i) => i.id === 'ramune');

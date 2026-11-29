@@ -23,10 +23,9 @@ the plan). Shinjuku is last in cities.TokyoCity.rooms, so it owns them.
             the west side (columns 2-3) joins the promenade to the avenue, so
             the block is ringed by pavement
 
-Every tower opens into a lobby (LobbyShinjuku1-9, numbered in (y, x) order of
-their doors, so the promenade's are 1-4): tools/generate_houses.py --lobbies
-Shinjuku finds them and wires their doors, and roomgen.save_config keeps those
-doors when this generator rebuilds the room.
+Every tower opens into a lobby (the nine LobbyShinjuku_<x>_<y> rooms): tools/generate_houses.py
+--lobbies Shinjuku finds them and wires their doors, and roomgen.save_config
+keeps those doors when this generator rebuilds the room.
 
 There is no new art: the towers are the prefabs of tools/make_prefabs.py, the
 road, the pavement and the wood are what the rest of the city is made of.
@@ -46,7 +45,7 @@ Build order for a first build, or after moving a tower:
     python3 tools/sync_cities.py                    # before generate_houses: it judges the doors in the city
     python3 tools/generate_houses.py --lobbies Shinjuku
     python3 tools/districts.py
-    python3 tools/config_to_tiled.py Shinjuku Tokyo Karuizawa LobbyShinjuku1 ... LobbyShinjuku9
+    python3 tools/config_to_tiled.py Shinjuku Tokyo Karuizawa LobbyShinjuku_9_20 ... LobbyShinjuku_29_38
     python3 tools/make_worldmap.py --pil            (needs Pillow)
 """
 import random

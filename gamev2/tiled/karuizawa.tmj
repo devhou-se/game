@@ -12493,7 +12493,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopKaruizawa1"
+       "value": "ShopKaruizawa_18_32"
       },
       {
        "name": "targetX",
@@ -12530,7 +12530,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopKaruizawa2"
+       "value": "ShopKaruizawa_22_32"
       },
       {
        "name": "targetX",
@@ -12567,7 +12567,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopKaruizawa3"
+       "value": "ShopKaruizawa_26_32"
       },
       {
        "name": "targetX",

@@ -42,7 +42,7 @@ HOUSE_DOORS = {
     'machiya-black_0_0': (2, 4), 'machiya-red_0_0': (2, 4), 'machiya-blue_0_0': (2, 4),
     'hokkaido-house-red_0_0': (1, 3), 'hokkaido-house-blue_0_0': (1, 3),
 }
-HOUSE_PREFIX = 'House'      # rooms.House<Town><n>, the interiors generate_houses.py owns
+HOUSE_PREFIX = 'House'      # rooms.House<Town>_<x>_<y>, the interiors generate_houses.py owns
 # The towers the same generator gives a lobby (issue #216): the one sprite a
 # high-rise, an office tower or a block of flats is -> its door cells, relative
 # to the sprite's top-left cell (the bottom row, as building() in
@@ -56,8 +56,8 @@ TOWER_DOORS = {
     'sapporo-office-brick_0_0': [(2, 6)], 'sapporo-office-glass_0_0': [(2, 5)],
     'susukino-neon-corner_0_0': [(2, 6)],       # Susukino's tenant building (issue #219, stage 4)
 }
-LOBBY_PREFIX = 'Lobby'      # rooms.Lobby<Town><n>
-# rooms.Office<Town><n>, the floor up the tower of Lobby<Town><n> (issue #464): reached by the lift only, so
+LOBBY_PREFIX = 'Lobby'      # rooms.Lobby<Town>_<x>_<y>
+# rooms.Office<Town>_<x>_<y>, the floor up the tower of Lobby<Town>_<x>_<y> (issue #464): reached by the lift only, so
 # no town door and no OWNED_DOORS row.
 OFFICE_PREFIX = 'Office'
 # The shrine halls tools/generate_shrines.py can open (issue #212): the hall's
@@ -90,7 +90,7 @@ SHOP_DOORS = {'tanukikoji-shop-souvenir_0_0': [(1, 3)], 'tanukikoji-shop-crab_0_
               'osaka-gyoza-izakaya_0_0': [(1, 4)],
               'osaka-retro-arcade_0_0': [(2, 4)],
               'nakamise-door_0_0': [(0, 0)]}
-SHOP_PREFIX = 'Shop'        # rooms.Shop<Town><n>
+SHOP_PREFIX = 'Shop'        # rooms.Shop<Town>_<x>_<y>
 # The palace's audience hall (issue #215, tools/generate_palace.py): the foot of
 # each end tower of the palace building (`pagoda-floor`, under its `pagoda-roof`)
 # -> its door cell. A pagoda elsewhere is the same sprite and is not a palace:
@@ -142,7 +142,7 @@ MOS_PREFIX = 'Mos'                    # rooms.Mos<Host><n>
 # its door is two cells wide. The palace's end towers are `pagoda-floor` too
 # (PALACE_DOORS): which of the two a door is, is said by the room it leads into.
 PAGODA_DOORS = {'pagoda-floor_0_0': [(1, 2)], 'red-pagoda-small-base_0_0': [(0, 2), (1, 2)]}
-PAGODA_PREFIX = 'Pagoda'        # rooms.Pagoda<Host><n>
+PAGODA_PREFIX = 'Pagoda'        # rooms.Pagoda<Host>_<x>_<y>
 # The trips' own two houses (issue #69, tools/generate_devhouses.py): each is one
 # sprite -> its street door, on the sprite's bottom row. Only the ground floor's
 # room carries a `door` in its marker: the stairs between floors lead into rooms
@@ -692,11 +692,12 @@ def shut_door(host_room, cell, prefix):
 
 
 def drop_stale(cfg, host, prefix, opened, stale):
-    """What a generator that keys its rooms per town (`prefix`<host>...) runs
-    once it has built `host`'s rooms, to clean up after a building that is gone
-    (issue #243). A room keyed by its door cell (konbinis, discount stores,
-    worship halls, issue #531) that goes is the removed building's own; rooms
-    numbered in door order (find_houses' kinds) renumber. Every door of `host`
+    """What a generator that keys its rooms per town (`prefix`<host>_<x>_<y>,
+    from the door cell: konbinis, discount stores, worship halls, issue #531;
+    find_houses' houses, lobbies, shops and pagodas, issue #487) runs once it has
+    built `host`'s rooms, to clean up after a building that is gone
+    (issue #243). A room that goes is the removed building's own: no other room
+    renumbers. Every door of `host`
     that leads into a `prefix`... room from a cell that is not in `opened` (the
     door cells this run opened) is shut (shut_door): the old door of a removed
     building, also when renumbering has left it pointing into a room that is

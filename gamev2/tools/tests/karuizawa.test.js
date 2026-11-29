@@ -47,7 +47,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.deepStrictEqual(plain(P.arrival(config, KEY)), { room: KEY, x: 44, y: 34 });
         // no track tile: the city's ambient train runs on the topmost track row of the whole city room
         assert.deepStrictEqual(tilesOf(KEY).filter(([k]) => k.startsWith('train-track')), []);
-        assert.deepStrictEqual(room.transporters.map((t) => t.targetRoom), [GATE_HOST, GATE_HOST, 'ShopKaruizawa1', 'ShopKaruizawa2', 'ShopKaruizawa3'],
+        assert.deepStrictEqual(room.transporters.map((t) => t.targetRoom), [GATE_HOST, GATE_HOST, 'ShopKaruizawa_18_32', 'ShopKaruizawa_22_32', 'ShopKaruizawa_26_32'],
             'the gate and the three shop doors are the only ways in or out');
         // one generator builds the room (and writes nothing outside it: Shinjuku's side of the gate is generate_shinjuku.py's)
         const py = fs.readFileSync(path.join(GV2, 'tools', 'check_generators.py'), 'utf8');
@@ -388,8 +388,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         }
         if (game('typeof Interactions') === 'undefined') load('utils/Interactions.js');
         const Interactions = game('Interactions'), venues = game('Shop.VENUES'), items = Array.from(game('Shop.DEFAULT_ITEMS'));
-        const shops = { ShopKaruizawa1: [18, 'Bakery · Karuizawa', 'bakery'], ShopKaruizawa2: [22, 'Souvenirs · Karuizawa', 'souvenirs'],
-            ShopKaruizawa3: [26, 'Lounge · Karuizawa', 'lounge'] };
+        const shops = { ShopKaruizawa_18_32: [18, 'Bakery · Karuizawa', 'bakery'], ShopKaruizawa_22_32: [22, 'Souvenirs · Karuizawa', 'souvenirs'],
+            ShopKaruizawa_26_32: [26, 'Lounge · Karuizawa', 'lounge'] };
         assert.deepStrictEqual(Object.keys(cfg.rooms).filter((k) => /^ShopKaruizawa/.test(k)).sort(), Object.keys(shops));
         // (everywhere anybody is put: the def's own cell and each dated state's)
         const stood = new Set(cfg.rooms[KEY].npcs.flatMap((n) => [n, ...Object.values(n.states || {})].map((st) => `${st.gridX},${st.gridY}`)));
@@ -418,7 +418,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.deepStrictEqual(sells('bakery'), ['canned-coffee', 'melon-pan', 'nikuman']);
         assert.deepStrictEqual(sells('souvenirs'), ['green-tea', 'melon-pan', 'ramune']);
         assert.deepStrictEqual(sells('lounge'), ['highball', 'nama-beer', 'vodka-redbull']);
-        assert.strictEqual(game('Shop.titleFor')('lounge', cfg.rooms.ShopKaruizawa3), 'LOUNGE');
+        assert.strictEqual(game('Shop.titleFor')('lounge', cfg.rooms.ShopKaruizawa_26_32), 'LOUNGE');
         assert.ok(!venues.lounge.buys && !venues.lounge.grills, 'the lounge buys no fish and grills none');
         // walking it: in from Shinjuku, into each shop through its door and out again onto the street
         for (const stitch of [true, false]) {

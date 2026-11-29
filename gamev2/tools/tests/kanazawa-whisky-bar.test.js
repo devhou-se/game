@@ -2,7 +2,7 @@
 // (tools/generate_houses.py WHISKY, built by build_shop): a back-bar of bottles against a panelled wall, the counter
 // (the till) in front of it, five stools that are seats, three casks, two lamps hung over the bar, the room
 // lanternLight; all `whisky-in-*` art from tools/generate_house_art.py in the house look. The room is found by its
-// marker, never by key: it is renumbered when another Kanazawa shop door sorts before it.
+// marker.
 module.exports = (helpers) => {
     const { test, assert, fs, path, vm, GV2, game, load, realConfig, shopWith, require } = helpers;
     const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));

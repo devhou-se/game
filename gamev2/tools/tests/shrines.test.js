@@ -437,7 +437,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
             };
             const doors = (text) => JSON.parse(text).rooms.Kanazawa.transporters.map((t) => t.targetRoom);
             const wired = read(), hall = JSON.parse(wired).rooms.ShrineKanazawa_45_42.shrine;
-            assert.ok(doors(wired).includes('ShrineKanazawa_45_42') && doors(wired).includes('HouseKanazawa1'));
+            assert.ok(doors(wired).includes('ShrineKanazawa_45_42') && doors(wired).includes('HouseKanazawa_23_18'));
             for (const args of [['tools/generate_fukuoka.py'], ['tools/generate_kanazawa.py'],
                 ['tools/generate_shrines.py'], ['tools/generate_houses.py']]) {
                 // each on the committed world, shared with the other tests that run it

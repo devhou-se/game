@@ -112,9 +112,9 @@ All art comes from `tools/extract_street.py` (run it before `make_prefabs.py`); 
   `osaka-beer-crates` (8,37) and (43,37), a menu board (18,37); the plaza's `osaka-shinsekai-lanterns` 1x2
   (rows 30 and 41), `osaka-lucky-idol` 2x3 (10,39) and `osaka-fugu-lantern` 2x3 (38,39). Every front is a
   `building()` (two-row roof, the sign tower and arcade too) with its door sealed, but for nine that open into shop floors
-  (issues #398, #470, #471, #472, #473, #474, `generate_houses.py --shops Osaka`): the okonomiyaki front (19,16) into `ShopOsaka1`, the
-  crab house (30,16) into `ShopOsaka2`, the kushikatsu counter (6,37), the shogi parlour (10,37), the gyoza izakaya
-  (15,37), the retro arcade (34,37), the shooting gallery (39,37), the tachinomi (41,37) and the dragon ramen shop (45,37) into `ShopOsaka3..9`. The street vending
+  (issues #398, #470, #471, #472, #473, #474, `generate_houses.py --shops Osaka`): the okonomiyaki front (19,16) into `ShopOsaka_19_16`, the
+  crab house (30,16) into `ShopOsaka_30_16`, the kushikatsu counter (6,37), the shogi parlour (10,37), the gyoza izakaya
+  (15,37), the retro arcade (34,37), the shooting gallery (39,37), the tachinomi (41,37) and the dragon ramen shop (45,37) into `ShopOsaka_6_37, ShopOsaka_10_37, ShopOsaka_15_37, ShopOsaka_34_37, ShopOsaka_39_37, ShopOsaka_41_37, ShopOsaka_45_37`. The street vending
   machines, the bicycles, the utility pole, the red lanterns by the Devhouse and in the plaza, and most blue lamps went with them (the platform's
   vending machines stay); the takoyaki stand, sprinter billboard, sign tower B and wheel mall are drawn but
   unplaced. The fronts carry their glow spots in `spriteMetadata` (below); the two `-lanterns` keys are lit by

@@ -21303,7 +21303,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyOsaka1"
+       "value": "LobbyOsaka_5_17"
       },
       {
        "name": "targetX",
@@ -21821,7 +21821,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopOsaka2"
+       "value": "ShopOsaka_30_16"
       },
       {
        "name": "targetX",
@@ -21858,7 +21858,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopOsaka3"
+       "value": "ShopOsaka_6_37"
       },
       {
        "name": "targetX",
@@ -21895,7 +21895,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopOsaka8"
+       "value": "ShopOsaka_41_37"
       },
       {
        "name": "targetX",
@@ -21932,7 +21932,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopOsaka9"
+       "value": "ShopOsaka_45_37"
       },
       {
        "name": "targetX",
@@ -22006,7 +22006,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopOsaka7"
+       "value": "ShopOsaka_39_37"
       },
       {
        "name": "targetX",
@@ -22043,7 +22043,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopOsaka1"
+       "value": "ShopOsaka_19_16"
       },
       {
        "name": "targetX",
@@ -22080,7 +22080,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopOsaka4"
+       "value": "ShopOsaka_10_37"
       },
       {
        "name": "targetX",
@@ -22117,7 +22117,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopOsaka5"
+       "value": "ShopOsaka_15_37"
       },
       {
        "name": "targetX",
@@ -22154,7 +22154,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopOsaka6"
+       "value": "ShopOsaka_34_37"
       },
       {
        "name": "targetX",

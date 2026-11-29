@@ -15,7 +15,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, realConfig, shopWith 
     const teahouses = Object.keys(cfg.rooms).filter((k) => {
         const s = cfg.rooms[k].shop;
         return s && s.host === 'Kanazawa' && s.type === 'teahouse';
-    }).sort();
+    }).sort((a, b) => cfg.rooms[a].shop.door[0] - cfg.rooms[b].shop.door[0]);     // along the row, west to east
     const SPRITES = ['wall-bengara', 'wall-gunjo', 'byobu', 'shelf', 'ro', 'table', 'shamisen'].map((s) => `chaya-in-${s}_0_0`);
     const interactions = () => {
         const c = vm.createContext({ window: {} });
@@ -58,7 +58,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, realConfig, shopWith 
     const dressOf = (i) => (i % 2 === 0 ? 'gunjo' : 'bengara');
 
     test('kanazawa teahouses: four rooms behind the four doors of the teahouse row, gunjo and bengara in turn (#475)', () => {
-        assert.deepStrictEqual(teahouses, ['ShopKanazawa1', 'ShopKanazawa2', 'ShopKanazawa3', 'ShopKanazawa4']);
+        assert.deepStrictEqual(teahouses, ['ShopKanazawa_5_18', 'ShopKanazawa_9_18', 'ShopKanazawa_13_18', 'ShopKanazawa_17_18']);
         const town = cfg.rooms.Kanazawa;
         teahouses.forEach((key, i) => {
             const room = cfg.rooms[key], [dx, dy] = DOORS[i], dress = DRESS[dressOf(i)];
@@ -96,7 +96,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, realConfig, shopWith 
     test('kanazawa teahouses: the low table opens the list, the hearth, screen and shamisen say a line, nothing is a seat (#475)', () => {
         const I = interactions();
         const venues = game('Shop.VENUES');
-        const room = cfg.rooms.ShopKanazawa1;
+        const room = cfg.rooms.ShopKanazawa_5_18;
         assert.deepStrictEqual({ ...I.match('chaya-in-table_0_0', room, venues) }, { kind: 'teahouse', group: 'shop', footprint: true });
         assert.strictEqual(I.match('chaya-in-table_0_0', cfg.rooms.Kanazawa, venues), null, 'only where there is a list');
         for (const key of ['chaya-in-ro_0_0', 'chaya-in-byobu_0_0', 'chaya-in-shamisen_0_0']) {
@@ -116,7 +116,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, realConfig, shopWith 
         assert.strictEqual(game('Shop.VENUES').teahouse.title, 'TEAHOUSE');
         const s = shopWith({ v: 4, money: 2000, items: {}, energy: 50 });
         s.shop.scene.config = realConfig();
-        s.shop.scene.roomManager = { currentRoom: 'ShopKanazawa1', currentDistrict: () => 'Kanazawa' };
+        s.shop.scene.roomManager = { currentRoom: 'ShopKanazawa_5_18', currentDistrict: () => 'Kanazawa' };
         Object.assign(s.shop, { visible: true, mode: 'buy', kind: 'teahouse', selected: 0, qty: 1 });
         s.shop.refreshStock();
         assert.deepStrictEqual(s.shop.stock.map((i) => i.id), ['green-tea']);

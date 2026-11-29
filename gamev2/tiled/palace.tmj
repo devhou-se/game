@@ -10532,7 +10532,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyPalace1"
+       "value": "LobbyPalace_49_13"
       },
       {
        "name": "targetX",
@@ -10569,7 +10569,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyPalace2"
+       "value": "LobbyPalace_42_15"
       },
       {
        "name": "targetX",

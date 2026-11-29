@@ -111,7 +111,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
     });
 
     test('seats: the index gives the blocked cells of a seat, or the open ones of a bench seen from behind (#227)', () => {
-        const house = worldIn('HouseFukuoka1', 6, 6);
+        const house = worldIn('HouseFukuoka_44_18', 6, 6);
         const pillow = house.seatAt(5, 6), foot = house.seatAt(5, 7);
         assert.strictEqual(cell(pillow), 'bed home-bed_0_0 5,6 row 0 solid');
         assert.strictEqual(cell(foot), 'bed home-bed_0_0 5,6 row 1 solid');
@@ -143,7 +143,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
     });
 
     test('seats: only the player\'s own straight step is let onto a seat, and collision is as it was (#227)', () => {
-        const world = worldIn('HouseFukuoka1', 6, 6);
+        const world = worldIn('HouseFukuoka_44_18', 6, 6);
         const cs = world.collisionSystem, bed = world.seatAt(5, 6);
         assert.strictEqual(cs.checkSeatStep(world.player, bed, 5, 6, 6, 6), true, 'the player, straight onto the bed');
         assert.strictEqual(cs.checkSeatStep(world.player, bed, 5, 6, 6, 5), false, 'not diagonally');
@@ -189,7 +189,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
     });
 
     test('seats: the model steps onto a seat and off it, and its paths go round (#227)', () => {
-        const world = worldIn('HouseFukuoka1', 6, 6);
+        const world = worldIn('HouseFukuoka_44_18', 6, 6);
         const on = world.step('w');
         assert.strictEqual(on.moved, true);
         assert.strictEqual(on.seat.kind, 'bed');
@@ -222,7 +222,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
     });
 
     test('seats: every seat in the shipped world can be got onto, and they open no floor but one cell in Sapporo (#227)', () => {
-        const world = worldIn('HouseFukuoka1', 6, 6);
+        const world = worldIn('HouseFukuoka_44_18', 6, 6);
         const { reach } = world.survey(null, { npcs: false });
         world.unpeopled = true;
         let seats = 0;

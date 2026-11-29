@@ -4,7 +4,7 @@
 module.exports = ({ test, assert, fs, path, vm, GV2, game, realConfig, shopWith, require }) => {
     const BOOKS = ['used-paperback', 'road-atlas', 'manga-volume'];
     const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
-    const room = cfg.rooms.ShopAsahikawa1;
+    const room = cfg.rooms.ShopAsahikawa_17_9;
     const name = (t) => (typeof t === 'number' ? cfg.tilePalette[t] : t) || '';
     const layer = (r, n) => ((r.layers.find((l) => l.name === n) || {}).tiles) || {};
     const named = (n) => Object.entries(layer(room, n)).map(([xy, t]) => [xy, name(t)]);
@@ -34,7 +34,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, realConfig, shopWith,
     test("bought over the bookshop's counter, a book is kept: once only, no stamp, and reading it leaves it in the bag (#478)", () => {
         const s = shopWith({ v: 4, money: 2000, items: {}, energy: 50 });
         s.shop.scene.config = realConfig();
-        s.shop.scene.roomManager = { currentRoom: 'ShopAsahikawa1', currentDistrict: () => 'ShopAsahikawa1' };
+        s.shop.scene.roomManager = { currentRoom: 'ShopAsahikawa_17_9', currentDistrict: () => 'ShopAsahikawa_17_9' };
         const buy = (id) => {
             Object.assign(s.shop, { visible: true, mode: 'buy', kind: 'books', selected: 0, qty: 1 });
             s.shop.refreshStock();
@@ -61,7 +61,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, realConfig, shopWith,
         assert.strictEqual(s.shop.energy, 50, 'a book is not eaten');
     });
 
-    test("ShopAsahikawa1 is the bookshop: a wall of shelves, two stacks, the reading table, the till, the box, the door on Heiwa-dori (#478)", () => {
+    test("ShopAsahikawa_17_9 is the bookshop: a wall of shelves, two stacks, the reading table, the till, the box, the door on Heiwa-dori (#478)", () => {
         assert.strictEqual(room.name, 'Bookshop · Asahikawa');
         assert.ok(room.interior === true && room.shopEnabled === false && room.shopMenu === 'books');
         assert.deepStrictEqual(room.shop, { host: 'Asahikawa', door: [17, 9], type: 'books' });
@@ -98,7 +98,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, realConfig, shopWith,
         // and in Asahikawa: the door at the right of the bookshop's foot opens
         const town = cfg.rooms.Asahikawa;
         assert.deepStrictEqual(town.transporters.filter((t) => t.gridX === 17 && t.gridY === 9).map((t) => [t.targetRoom, t.targetX, t.targetY]),
-            [['ShopAsahikawa1', 9, 9]]);
+            [['ShopAsahikawa_17_9', 9, 9]]);
         assert.ok(!('17,9' in layer(town, 'Colliders')), 'no collider on the door');
     });
 

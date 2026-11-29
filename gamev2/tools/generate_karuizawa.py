@@ -22,7 +22,7 @@ Shinjuku's west gate, at the end of the avenue out of Tokyo.
           in the game has its door in its bottom row, so the fronts face south
           onto the road in, not onto the leg north. They are placed sealed;
           tools/generate_houses.py --shops Karuizawa opens the door of each
-          (roomgen.SHOP_DOORS) into a ShopKaruizawa<n> shop floor, and
+          (roomgen.SHOP_DOORS) into a ShopKaruizawa_<x>_<y> shop floor, and
           save_config keeps those doors through a rebuild here
   head    what Damian and Julia came for, at the head of the road:
           falls  Shiraito Falls, one 8x3 sprite set into the north wood at
@@ -64,7 +64,7 @@ Build order:
     python3 tools/generate_karuizawa.py
     python3 tools/generate_houses.py --shops Karuizawa
     python3 tools/districts.py
-    python3 tools/config_to_tiled.py Karuizawa ShopKaruizawa1 ShopKaruizawa2 ShopKaruizawa3
+    python3 tools/config_to_tiled.py Karuizawa ShopKaruizawa_18_32 ShopKaruizawa_22_32 ShopKaruizawa_26_32
     python3 tools/sync_cities.py           # config `cities` from ../devhouse.world
     python3 tools/make_worldmap.py
 """

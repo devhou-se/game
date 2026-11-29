@@ -50,10 +50,10 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
 
     test('every lobby is behind the doors of a tower, with a free cell outside and nobody standing there (#216)', () => {
         const c = cfg();
-        assert.deepStrictEqual(lobbies(c).map(([k]) => k).filter((k) => /Osaka/.test(k)), ['LobbyOsaka1']);
+        assert.deepStrictEqual(lobbies(c).map(([k]) => k).filter((k) => /Osaka/.test(k)), ['LobbyOsaka_5_17']);
         for (const [key, room] of lobbies(c)) {
             const host = c.rooms[room.lobby.host], doors = room.lobby.doors;
-            assert.ok(/^Lobby[A-Z][A-Za-z]+\d+$/.test(key) && key.startsWith('Lobby' + room.lobby.host), key);
+            assert.ok(/^Lobby[A-Z][A-Za-z]+_\d+_\d+$/.test(key) && key.startsWith('Lobby' + room.lobby.host), key);
             assert.deepStrictEqual(room.lobby.door, doors[0], key);
             const ways = host.transporters.filter((t) => t.targetRoom === key);
             assert.deepStrictEqual(ways.map((t) => [t.gridX, t.gridY]).sort(), doors.map((d) => [...d]).sort(), `${key}: one way in per door`);
@@ -90,33 +90,34 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         // every town's towers (#216): the room, its name (a town's only lobby has no number), the tower and its
         // door cells - a glass tower's pair lead into the one lobby
         const table = {
-            Market: [['LobbyMarket1', 'Lobby · Asakusa', 'highrise-yellow_0_0', [[16, 29]]]],
-            Palace: [['LobbyPalace1', 'Lobby · Marunouchi 1', 'highrise-yellow_0_0', [[49, 13]]],
-                ['LobbyPalace2', 'Lobby · Marunouchi 2', 'midrise-apartment_0_0', [[42, 15]]]],
-            Fukuoka: [['LobbyFukuoka1', 'Lobby · Fukuoka 1', 'highrise-glass_0_0', [[17, 18], [18, 18]]],
-                ['LobbyFukuoka2', 'Lobby · Fukuoka 2', 'highrise-blue_0_0', [[22, 18]]],
-                ['LobbyFukuoka3', 'Lobby · Fukuoka 3', 'highrise-yellow_0_0', [[26, 18]]],
-                ['LobbyFukuoka4', 'Lobby · Fukuoka 4', 'midrise-apartment_0_0', [[38, 18]]]],
-            Sendai: [['LobbySendai1', 'Lobby · Sendai', 'highrise-yellow_0_0', [[23, 20]]]],
-            Kanazawa: [['LobbyKanazawa1', 'Lobby · Kanazawa 1', 'highrise-yellow_0_0', [[15, 28]]],
-                ['LobbyKanazawa2', 'Lobby · Kanazawa 2', 'midrise-apartment_0_0', [[28, 28]]]],
-            SanFranbourne: [['LobbySanFranbourne1', 'Lobby · San Franbourne', 'highrise-glass_0_0', [[47, 27], [48, 27]]]],
+            Market: [['LobbyMarket_16_29', 'Lobby · Asakusa', 'highrise-yellow_0_0', [[16, 29]]]],
+            Palace: [['LobbyPalace_49_13', 'Lobby · Marunouchi 1', 'highrise-yellow_0_0', [[49, 13]]],
+                ['LobbyPalace_42_15', 'Lobby · Marunouchi 2', 'midrise-apartment_0_0', [[42, 15]]]],
+            Fukuoka: [['LobbyFukuoka_17_18', 'Lobby · Fukuoka 1', 'highrise-glass_0_0', [[17, 18], [18, 18]]],
+                ['LobbyFukuoka_22_18', 'Lobby · Fukuoka 2', 'highrise-blue_0_0', [[22, 18]]],
+                ['LobbyFukuoka_26_18', 'Lobby · Fukuoka 3', 'highrise-yellow_0_0', [[26, 18]]],
+                ['LobbyFukuoka_38_18', 'Lobby · Fukuoka 4', 'midrise-apartment_0_0', [[38, 18]]]],
+            Sendai: [['LobbySendai_23_20', 'Lobby · Sendai', 'highrise-yellow_0_0', [[23, 20]]]],
+            Kanazawa: [['LobbyKanazawa_15_28', 'Lobby · Kanazawa 1', 'highrise-yellow_0_0', [[15, 28]]],
+                ['LobbyKanazawa_28_28', 'Lobby · Kanazawa 2', 'midrise-apartment_0_0', [[28, 28]]]],
+            SanFranbourne: [['LobbySanFranbourne_47_27', 'Lobby · San Franbourne', 'highrise-glass_0_0', [[47, 27], [48, 27]]]],
             // the skyscraper district (#94, rebuilt by #505): four towers on the promenade, five on the avenue
-            Shinjuku: [['LobbyShinjuku1', 'Lobby · Shinjuku 1', 'highrise-apartment_0_0', [[9, 20]]],
-                ['LobbyShinjuku2', 'Lobby · Shinjuku 2', 'highrise-glass_0_0', [[15, 20], [16, 20]]],
-                ['LobbyShinjuku3', 'Lobby · Shinjuku 3', 'highrise-blue_0_0', [[22, 20]]],
-                ['LobbyShinjuku4', 'Lobby · Shinjuku 4', 'highrise-yellow_0_0', [[28, 20]]],
-                ['LobbyShinjuku5', 'Lobby · Shinjuku 5', 'midrise-apartment_0_0', [[7, 38]]],
-                ['LobbyShinjuku6', 'Lobby · Shinjuku 6', 'highrise-blue_0_0', [[13, 38]]],
-                ['LobbyShinjuku7', 'Lobby · Shinjuku 7', 'highrise-glass_0_0', [[18, 38], [19, 38]]],
-                ['LobbyShinjuku8', 'Lobby · Shinjuku 8', 'highrise-apartment_0_0', [[24, 38]]],
-                ['LobbyShinjuku9', 'Lobby · Shinjuku 9', 'highrise-yellow_0_0', [[29, 38]]]],
+            Shinjuku: [['LobbyShinjuku_9_20', 'Lobby · Shinjuku 1', 'highrise-apartment_0_0', [[9, 20]]],
+                ['LobbyShinjuku_15_20', 'Lobby · Shinjuku 2', 'highrise-glass_0_0', [[15, 20], [16, 20]]],
+                ['LobbyShinjuku_22_20', 'Lobby · Shinjuku 3', 'highrise-blue_0_0', [[22, 20]]],
+                ['LobbyShinjuku_28_20', 'Lobby · Shinjuku 4', 'highrise-yellow_0_0', [[28, 20]]],
+                ['LobbyShinjuku_7_38', 'Lobby · Shinjuku 5', 'midrise-apartment_0_0', [[7, 38]]],
+                ['LobbyShinjuku_13_38', 'Lobby · Shinjuku 6', 'highrise-blue_0_0', [[13, 38]]],
+                ['LobbyShinjuku_18_38', 'Lobby · Shinjuku 7', 'highrise-glass_0_0', [[18, 38], [19, 38]]],
+                ['LobbyShinjuku_24_38', 'Lobby · Shinjuku 8', 'highrise-apartment_0_0', [[24, 38]]],
+                ['LobbyShinjuku_29_38', 'Lobby · Shinjuku 9', 'highrise-yellow_0_0', [[29, 38]]]],
         };
         // Sendai's block of flats is the 7-Eleven's: the store stands across its door, so it has no lobby of its own
         const inUse = { Sendai: 1 };
         const days = [...game('contentChangeDates')(c)].sort().concat('2026-11-27', '2027-02-10', '2027-02-20');
         for (const [town, rows] of Object.entries(table)) {
-            const host = c.rooms[town], mine = lobbies(c).filter(([, r]) => r.lobby.host === town);
+            const host = c.rooms[town], mine = lobbies(c).filter(([, r]) => r.lobby.host === town)
+                .sort(([, a], [, b]) => a.lobby.door[1] - b.lobby.door[1] || a.lobby.door[0] - b.lobby.door[0]);   // door order
             assert.deepStrictEqual(mine.map(([k, r]) => [k, r.name, towerAt(c, host, ...r.lobby.door), r.lobby.doors]), rows, town);
             assert.deepStrictEqual(host.transporters.filter((t) => /^Lobby/.test(t.targetRoom)).map((t) => [t.gridX, t.gridY, t.targetRoom, t.hidden]).sort(),
                 rows.flatMap(([key, , , doors]) => doors.map(([x, y]) => [x, y, key, true])).sort(), town);
@@ -153,12 +154,12 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         assert.strictEqual(name(tiles(sendai, 'Collidables')['38,17']), 'seven-eleven_0_0');
         assert.ok('40,16' in tiles(sendai, 'Colliders'), 'the flats\' door is open');
         assert.ok(!sendai.transporters.some((t) => t.gridX === 40 && t.gridY === 16), 'the flats\' door leads somewhere');
-        assert.deepStrictEqual(lobbies(c).filter(([, r]) => r.lobby.host === 'Sendai').map(([k]) => k), ['LobbySendai1']);
+        assert.deepStrictEqual(lobbies(c).filter(([, r]) => r.lobby.host === 'Sendai').map(([k]) => k), ['LobbySendai_23_20']);
         // the generator says so, as "not a tower" rather than "skipped", and the other tower is the town's only lobby
         const dry = python(['tools/generate_houses.py', '--dry-run', '--lobbies', 'Sendai']);
         assert.strictEqual(dry.status, 0, dry.stderr);
         assert.ok(/not a tower {2}Sendai highrise-apartment at \(38, 9\) - in use: the 7-Eleven standing across its door is its ground floor/.test(dry.stdout), dry.stdout);
-        assert.ok(/built {4}LobbySendai1 "Lobby · Sendai" - highrise-yellow, door \(23, 20\)/.test(dry.stdout), dry.stdout);
+        assert.ok(/built {4}LobbySendai_23_20 "Lobby · Sendai" - highrise-yellow, door \(23, 20\)/.test(dry.stdout), dry.stdout);
         assert.ok(!/skipped/.test(dry.stdout), dry.stdout);
         // no other town's roll-out skips or excludes a tower
         const rest = python(['tools/generate_houses.py', '--dry-run', '--lobbies', 'Fukuoka', 'Kanazawa', 'Market', 'Osaka', 'Palace', 'SanFranbourne', 'Sapporo', 'Shinjuku']);
@@ -174,8 +175,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
             fs.writeFileSync(path.join(tmp, 'config.json'), JSON.stringify(moved, null, 2));
             const run = python(['tools/generate_houses.py', '--dry-run', '--lobbies', 'Sendai'], tmp);
             assert.strictEqual(run.status, 0, run.stderr);
-            assert.ok(!/not a tower/.test(run.stdout) && /skipped {2}LobbySendai1 \(highrise-apartment, door \(40, 16\)\)/.test(run.stdout), run.stdout);
-            assert.ok(/built {4}LobbySendai2 "Lobby · Sendai 2" - highrise-yellow/.test(run.stdout), run.stdout);
+            assert.ok(!/not a tower/.test(run.stdout) && /skipped {2}LobbySendai_40_16 \(highrise-apartment, door \(40, 16\)\)/.test(run.stdout), run.stdout);
+            assert.ok(/built {4}LobbySendai_23_20 "Lobby · Sendai 2" - highrise-yellow/.test(run.stdout), run.stdout);
         });
     });
 
@@ -266,7 +267,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         for (const key of ['lobby-sofa_0_0', 'lobby-sofa-back_0_0', 'lobby-table_0_0', 'lobby-plant_0_0', 'lobby-wall_0_0']) {
             assert.strictEqual(Interactions.match(key, lobby, venues), null, key);
         }
-        const key = 'LobbyOsaka1';
+        const key = 'LobbyOsaka_5_17';
         const walled = worldWith(false, (config) => {
             const room = config.rooms[key], mat = room.transporters[0];
             // a wall across the lobby two rows above the mat: the directory, the lifts and the desk are behind it;
@@ -322,25 +323,25 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
                 assert.strictEqual(run.status, 0, run.stderr);
                 return { out: run.stdout, after: JSON.parse(read()), npcs: c.rooms.Fukuoka.npcs };
             };
-            const [[ax, ay], [bx, by]] = orig.rooms.LobbyFukuoka1.lobby.doors;
-            const [ox, oy] = orig.rooms.LobbyFukuoka2.lobby.door;
+            const [[ax, ay], [bx, by]] = orig.rooms.LobbyFukuoka_17_18.lobby.doors;
+            const [ox, oy] = orig.rooms.LobbyFukuoka_22_18.lobby.door;
             // one of the glass tower's two doors: the other still opens, and is where you come out
             let { after, npcs } = stand([[ax, ay + 1]]);
-            assert.deepStrictEqual(after.rooms.LobbyFukuoka1.lobby.doors, [[bx, by]]);
+            assert.deepStrictEqual(after.rooms.LobbyFukuoka_17_18.lobby.doors, [[bx, by]]);
             assert.ok(`${ax},${ay}` in tiles(after.rooms.Fukuoka, 'Colliders') && !(`${bx},${by}` in tiles(after.rooms.Fukuoka, 'Colliders')));
-            assert.deepStrictEqual(after.rooms.Fukuoka.transporters.filter((t) => t.targetRoom === 'LobbyFukuoka1').map((t) => [t.gridX, t.gridY]), [[bx, by]]);
-            assert.deepStrictEqual([after.rooms.LobbyFukuoka1.transporters[0].targetX, after.rooms.LobbyFukuoka1.transporters[0].targetY], [bx, by + 1]);
+            assert.deepStrictEqual(after.rooms.Fukuoka.transporters.filter((t) => t.targetRoom === 'LobbyFukuoka_17_18').map((t) => [t.gridX, t.gridY]), [[bx, by]]);
+            assert.deepStrictEqual([after.rooms.LobbyFukuoka_17_18.transporters[0].targetX, after.rooms.LobbyFukuoka_17_18.transporters[0].targetY], [bx, by + 1]);
             assert.deepStrictEqual(after.rooms.Fukuoka.npcs, npcs, 'someone was moved to make way');
             // both of them, and the blue tower's one door: both towers are sealed and lose their rooms
             let out;
             ({ out, after } = stand([[ax, ay + 1], [bx, by + 1], [ox, oy + 1]]));
-            assert.ok(/skipped {2}LobbyFukuoka1 .* stands in front of its door/.test(out) && /skipped {2}LobbyFukuoka2 /.test(out), out);
-            assert.ok(!('LobbyFukuoka1' in after.rooms) && !('LobbyFukuoka2' in after.rooms));
-            assert.ok(!('OfficeFukuoka1' in after.rooms) && !('OfficeFukuoka2' in after.rooms), 'an office floor outlived its lobby');
+            assert.ok(/skipped {2}LobbyFukuoka_17_18 .* stands in front of its door/.test(out) && /skipped {2}LobbyFukuoka_22_18 /.test(out), out);
+            assert.ok(!('LobbyFukuoka_17_18' in after.rooms) && !('LobbyFukuoka_22_18' in after.rooms));
+            assert.ok(!('OfficeFukuoka_17_18' in after.rooms) && !('OfficeFukuoka_22_18' in after.rooms), 'an office floor outlived its lobby');
             for (const cell of [`${ax},${ay}`, `${bx},${by}`, `${ox},${oy}`]) assert.ok(cell in tiles(after.rooms.Fukuoka, 'Colliders'), `${cell} is not sealed`);
-            const rest = ['LobbyFukuoka3', 'LobbyFukuoka4'];
+            const rest = ['LobbyFukuoka_26_18', 'LobbyFukuoka_38_18'];
             assert.deepStrictEqual([...new Set(after.rooms.Fukuoka.transporters.filter((t) => /^Lobby/.test(t.targetRoom)).map((t) => t.targetRoom))].sort(), rest);
-            for (const key of [...rest, 'OfficeFukuoka3', 'OfficeFukuoka4']) assert.deepStrictEqual(after.rooms[key], orig.rooms[key], `${key} was renumbered or rebuilt`);
+            for (const key of [...rest, 'OfficeFukuoka_26_18', 'OfficeFukuoka_38_18']) assert.deepStrictEqual(after.rooms[key], orig.rooms[key], `${key} was renumbered or rebuilt`);
             // they leave: the same lobbies come back
             after.rooms.Fukuoka.npcs = orig.rooms.Fukuoka.npcs;
             fs.writeFileSync(path.join(tmp, 'config.json'), JSON.stringify(after, null, 2));

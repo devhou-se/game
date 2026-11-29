@@ -1594,7 +1594,7 @@ def test_districts(cfg):
     # an interior names its host by the host's display name
     assert cfg['rooms']['KonbiniMarket_38_23']['name'] == '7-Eleven · Asakusa 1'
     assert cfg['rooms']['DonTakoteMarket_48_29']['name'] == 'Don Quijote · Asakusa'
-    assert cfg['rooms']['HouseMarket1']['name'] == 'House · Asakusa 1'
+    assert cfg['rooms']['HouseMarket_12_37']['name'] == 'House · Asakusa 1'
     assert cfg['rooms']['ShrineMarket_44_15']['name'] == 'Shrine · Asakusa'
     assert cfg['rooms']['ShrineTokyo_30_20']['name'] == 'Palace Shrine'      # its own name: the host's is too long for a phone's bar
     assert cfg['rooms']['KonbiniPark_25_7']['name'] == '7-Eleven · Shiba Park 1'

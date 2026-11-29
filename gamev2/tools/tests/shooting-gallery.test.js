@@ -2,7 +2,7 @@
 // it (tools/generate_houses.py GALLERY, on the shop floor), drawn in the house look (tools/generate_house_art.py).
 module.exports = ({ test, assert, fs, path, vm, GV2, game, require }) => {
     const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
-    const room = cfg.rooms.ShopOsaka7;
+    const room = cfg.rooms.ShopOsaka_39_37;
     const name = (t) => (typeof t === 'number' ? cfg.tilePalette[t] : t) || '';
     const layer = (r, n) => ((r.layers.find((l) => l.name === n) || {}).tiles) || {};
     const named = (n) => Object.entries(layer(room, n)).map(([xy, t]) => [xy, name(t)]);
@@ -21,11 +21,11 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, require }) => {
         const osaka = cfg.rooms.Osaka, solid = layer(osaka, 'Colliders');
         assert.ok(!('39,37' in solid), 'the door cell is open');
         const door = osaka.transporters.find((t) => t.gridX === 39 && t.gridY === 37);
-        assert.ok(door && door.hidden && door.targetRoom === 'ShopOsaka7', 'its door leads into ShopOsaka7');
+        assert.ok(door && door.hidden && door.targetRoom === 'ShopOsaka_39_37', 'its door leads into ShopOsaka_39_37');
         for (const xy of ['37,37', '38,37', '37,36', '38,36', '39,36']) assert.ok(xy in solid, `${xy} is solid`);
     });
 
-    test('ShopOsaka7 is the range: targets, prizes and rifles on the wall, a lane, the counter open at its east end, the keeper behind it (#474, #528)', () => {
+    test('ShopOsaka_39_37 is the range: targets, prizes and rifles on the wall, a lane, the counter open at its east end, the keeper behind it (#474, #528)', () => {
         assert.strictEqual(room.name, 'Shooting gallery · Osaka');
         assert.ok(room.interior === true && room.shopEnabled === false && room.shopMenu === 'shateki');
         assert.deepStrictEqual(room.shop, { host: 'Osaka', door: [39, 37], type: 'shateki' });

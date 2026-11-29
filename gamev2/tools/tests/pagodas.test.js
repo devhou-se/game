@@ -9,9 +9,9 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, worldWith,
     const tool = (f) => fs.readFileSync(path.join(GV2, 'tools', f), 'utf8');
     // the three that open: room -> [host, storeys, name, its host doors, the cell you come back out on]
     const OPEN = {
-        PagodaMarket1: ['Market', 5, 'Pagoda · Asakusa', [[11, 12]], [11, 13]],
-        PagodaPark3: ['Park', 5, 'Pagoda · Shiba Park', [[34, 17], [35, 17]], [34, 18]],
-        PagodaFukuoka1: ['Fukuoka', 3, 'Pagoda · Fukuoka', [[57, 31], [58, 31]], [57, 32]],
+        PagodaMarket_11_12: ['Market', 5, 'Pagoda · Asakusa', [[11, 12]], [11, 13]],
+        PagodaPark_34_17: ['Park', 5, 'Pagoda · Shiba Park', [[34, 17], [35, 17]], [34, 18]],
+        PagodaFukuoka_57_31: ['Fukuoka', 3, 'Pagoda · Fukuoka', [[57, 31], [58, 31]], [57, 32]],
     };
     // the generator's geometry (generate_pagodas.py): the room is 21 wide round column 10, a storey is eight rows
     const W = 21, CX = 10, WIDTHS = { 5: [9, 9, 7, 7, 5], 3: [9, 7, 5] };
@@ -139,7 +139,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, worldWith,
         }
         // the two smaller pagodas are told apart by what is on their walls
         const order = (key) => at(c.rooms[key], c, 'kyozo').map(([x, y]) => `kyozo ${x},${y}`).concat(at(c.rooms[key], c, 'senbutsu').map(([x, y]) => `senbutsu ${x},${y}`)).sort();
-        assert.notDeepStrictEqual(order('PagodaMarket1'), order('PagodaPark3'));
+        assert.notDeepStrictEqual(order('PagodaMarket_11_12'), order('PagodaPark_34_17'));
         // every light has its spots in the Glows table, in numbers
         if (!game('typeof Glows !== "undefined"')) vm.runInContext(src('utils/Glows.js'), ctx, { filename: 'Glows.js' });
         for (const piece of ['toro-hang', 'shokudai']) {
@@ -264,13 +264,13 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, worldWith,
 
     test('the bar says whose pagoda it is, and from the top storey the camera looks up at the roof and its spire (#214)', () => {
         const c = cfg(), hudName = game('hudName'), hudBrief = game('hudBrief');
-        assert.strictEqual(hudName(c.rooms.PagodaMarket1.name), 'Pagoda | Asakusa');
+        assert.strictEqual(hudName(c.rooms.PagodaMarket_11_12.name), 'Pagoda | Asakusa');
         assert.deepStrictEqual(Object.keys(OPEN).map((k) => hudBrief(hudName(c.rooms[k].name))), ['Asakusa pagoda', 'Pagoda', 'Fukuoka pagoda']);
         // hud-phone-layout.test.js's rule: 16 px a character on the one-row bar at 667x375 (715 wide)
         for (const k of Object.keys(OPEN)) assert.ok(10 + 16 * `${hudBrief(hudName(c.rooms[k].name))} | Nov 11 2025 | ¥5,000`.length + 10 + 64 + 10 <= 715, k);
         if (!game('typeof Places !== "undefined"')) vm.runInContext(src('utils/Places.js'), ctx, { filename: 'Places.js' });
         const where = (k) => game('Places').whereText(game('decodeConfig')(c), k);
-        assert.deepStrictEqual([where('PagodaMarket1'), where('PagodaFukuoka1')], ['Pagoda · Asakusa (in Tokyo)', 'Pagoda · Fukuoka']);
+        assert.deepStrictEqual([where('PagodaMarket_11_12'), where('PagodaFukuoka_57_31')], ['Pagoda · Asakusa (in Tokyo)', 'Pagoda · Fukuoka']);
 
         if (!game('typeof LandmarkView !== "undefined"')) load('systems/LandmarkView.js');
         const LandmarkView = game('LandmarkView'), look = c.game.lookUp, G = 64;
@@ -364,7 +364,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, worldWith,
             fs.writeFileSync(path.join(tmp, 'config.json'), shut);
             const dry = python('tools/generate_pagodas.py', 'Market', 'Park', 'Fukuoka', 'Tokyo', '--dry-run');
             assert.ok(read() === shut, '--dry-run wrote config.json');
-            assert.ok(/skipped  PagodaPark1 /.test(dry) && /skipped  PagodaPark2 /.test(dry) && /built    PagodaPark3 /.test(dry) && /no pagoda in Tokyo/.test(dry), dry);
+            assert.ok(/skipped  PagodaPark_34_9 /.test(dry) && /skipped  PagodaPark_34_13 /.test(dry) && /built    PagodaPark_34_17 /.test(dry) && /no pagoda in Tokyo/.test(dry), dry);
             python('tools/generate_pagodas.py', 'Market', 'Park', 'Fukuoka', 'Tokyo');
             // (a door wired afresh goes to the end of its host's list, after any door opened since)
             const unordered = (text) => {
@@ -375,11 +375,11 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, worldWith,
             assert.deepStrictEqual(unordered(read()), unordered(before));
             // a town whose pagoda has no room is rebuilt with it sealed: the door is the room's, not the town's
             const gone = JSON.parse(before);
-            delete gone.rooms.PagodaFukuoka1.pagoda;
+            delete gone.rooms.PagodaFukuoka_57_31.pagoda;
             fs.writeFileSync(path.join(tmp, 'config.json'), JSON.stringify(gone, null, 2));
             python('tools/generate_fukuoka.py');
             const after = JSON.parse(read());
-            assert.ok(!after.rooms.Fukuoka.transporters.some((t) => t.targetRoom === 'PagodaFukuoka1'), 'an unowned door was kept');
+            assert.ok(!after.rooms.Fukuoka.transporters.some((t) => t.targetRoom === 'PagodaFukuoka_57_31'), 'an unowned door was kept');
             assert.ok('57,31' in tiles(after.rooms.Fukuoka, 'Colliders') && '58,31' in tiles(after.rooms.Fukuoka, 'Colliders'), 'an unowned door stayed open');
         } finally {
             fs.rmSync(tmp, { recursive: true, force: true });

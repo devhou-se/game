@@ -84,7 +84,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         const rm = { scene: { GRID_SIZE: 64 }, rooms: config.rooms };
         const rowsOf = (key) => RM.prototype.contentRows.call(rm, key);
         // the karaoke bar, its two rows of back wall inside the outline: 8 rows against a landscape phone's 7.5
-        const rows = rowsOf('ShopSapporo4');
+        const rows = rowsOf('ShopSapporo_40_46');
         assert.strictEqual(JSON.stringify(rows), '{"y0":192,"y1":704}');
         let held = RM.heldRows(rows, 480, BAR);
         assert.deepStrictEqual([held.y, held.height], [0, 704]);
@@ -143,7 +143,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         const held = RM.heldRows(RM.prototype.contentRows.call(rm, 'Hung'), 480, 34.4);
         assert.ok(Math.abs(held.y + 34.4 - 256) < 1e-9 && Math.abs(held.y + held.height - 704) < 1e-9, JSON.stringify(held));
         // the rooms the ticket names hang their signage there
-        for (const key of ['ShopOsaka1', 'ShopOsaka3']) {
+        for (const key of ['ShopOsaka_19_16', 'ShopOsaka_6_37']) {
             const def = config.rooms[key];
             assert.strictEqual(RM.prototype.contentRows.call({ scene: rm.scene, rooms: { [key]: def } }, key).y0,
                 (Math.min(...def.boundary.map(([, y]) => y)) - 1) * 64, key);
@@ -262,12 +262,12 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         assert.deepStrictEqual(kinds(bare[744], 'Lobby'), ['Lobby · Kanazawa 1', 'Lobby · Kanazawa 2', ...SHINJUKU], 'one character too long: the date');
         // Marunouchi's two are among those that do: "Marunouchi lobby" (16) is past hudBrief's limit, so they
         // read "Lobby 1" and "Lobby 2" and count down on both phones, in the longest form each has room for
-        assert.deepStrictEqual(['LobbyPalace1', 'LobbyPalace2'].map((k) => config.rooms[k].name), ['Lobby · Marunouchi 1', 'Lobby · Marunouchi 2']);
+        assert.deepStrictEqual(['LobbyPalace_49_13', 'LobbyPalace_42_15'].map((k) => config.rooms[k].name), ['Lobby · Marunouchi 1', 'Lobby · Marunouchi 2']);
         assert.strictEqual(bar(744, hudName('Lobby · Marunouchi 1'), '¥5,000', '2027-02-10'), 'Lobby 1 | devhouse 3 in 8 days | ¥5,000');
         assert.strictEqual(bar(715, hudName('Lobby · Marunouchi 2'), '¥5,000', '2027-02-10'), 'Lobby 2 | devhouse 3 in 8d | ¥5,000');
         assert.strictEqual(bar(715, hudName('Lobby · Marunouchi 2'), '¥999,999', '2027-01-19'), 'Lobby 2 | devhouse 3 in 30d | ¥999,999');
         // San Franbourne's one lobby has no number to keep: the kind alone ("San Franbourne lobby" is 20)
-        assert.strictEqual(config.rooms.LobbySanFranbourne1.name, 'Lobby · San Franbourne');
+        assert.strictEqual(config.rooms.LobbySanFranbourne_47_27.name, 'Lobby · San Franbourne');
         assert.strictEqual(bar(744, hudName('Lobby · San Franbourne'), '¥5,000', '2027-02-10'), 'Lobby | devhouse 3 in 8 days | ¥5,000');
         assert.strictEqual(bar(715, hudName('Lobby · San Franbourne'), '¥5,000', '2027-02-10'), 'Lobby | devhouse 3 in 8 days | ¥5,000');
         // and so would a house or a shrine of a long-named town (none stands yet): never the date for want of room

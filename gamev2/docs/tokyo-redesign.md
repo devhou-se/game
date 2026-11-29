@@ -85,8 +85,8 @@ y  0                                                   +-----------------+
 | `Park` (Park -> Shiba Park) | 59x44 | (58, 65) | (37, 42) | (85, 42) | move; insides kept cell for cell; gets the tower |
 | `TokyoCity` | 165x109 -> 199x86 | | | | key kept; `rooms` order kept |
 
-- **No room key is renamed**, and no interior key either (`LobbyShinjuku1..9`, `LobbyPalace1..2`,
-  `KonbiniPark_25_7`, `KonbiniPark_34_24`, `ShrinePark_41_13`, `PagodaPark3`, `DevhouseTokyo*`, `TokyoStation`, `ShopKaruizawa1..3`;
+- **No room key is renamed**, and no interior key either (`LobbyShinjuku_9_20..9`, `LobbyPalace_49_13..2`,
+  `KonbiniPark_25_7`, `KonbiniPark_34_24`, `ShrinePark_41_13`, `PagodaPark_34_17`, `DevhouseTokyo*`, `TokyoStation`, `ShopKaruizawa_18_32..3`;
   the konbini and the hall are keyed by their door cell, issue #531, which stays district-local, so they keep their keys).
   The only name change is Park's display name, `Park` -> `Shiba Park`.
 - Every Tokyo map but Karuizawa slides 34 cells east in `devhouse.world`, so the city grows into its own

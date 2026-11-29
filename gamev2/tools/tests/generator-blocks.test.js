@@ -74,17 +74,17 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
             "out['others'] = state()",
             "rg.shut_door(host, (4, 4), 'TeaRoom')",                           // a prefix with no OWNED_DOORS row: its door dropped, nothing sealed
             "out['unknown'] = state()",
-            "rg.open_door(host, (4, 4), 'HouseMarket1', (9, 8))",
+            "rg.open_door(host, (4, 4), 'HouseMarket_12_37', (9, 8))",
             "rg.shut_door(host, (4, 4), 'House')",                             // a house that stands: its door dropped, the doorway sealed
             "out['shut'] = state() + [sorted(host['layers'][0]['tiles'])]",
             "out['blank'] = rg._pal[host['layers'][1]['tiles']['4,4']]",
             "rg.shut_door(host, (4, 4), 'House')",
             "out['shutTwice'] = state()",
-            "rg.open_door(host, (4, 4), 'HouseMarket1', (9, 8))",
+            "rg.open_door(host, (4, 4), 'HouseMarket_12_37', (9, 8))",
             "del host['layers'][2]['tiles']['3,4']",                           // the house is gone: its door dropped, the cell left open
             "rg.shut_door(host, (4, 4), 'House')",
             "out['gone'] = state()",
-            "host['transporters'].append(T(40, -3, 'HouseMarket2'))",          // a cell outside the room: its door dropped, nothing written
+            "host['transporters'].append(T(40, -3, 'HouseMarket_38_37'))",          // a cell outside the room: its door dropped, nothing written
             "rg.shut_door(host, (40, -3), 'House')",
             "out['outside'] = state()",
         ].join('\n'));

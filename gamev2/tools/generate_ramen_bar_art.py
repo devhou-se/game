@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """generate_ramen_bar_art.py — the ramen bars' own kit (issue #443): the
 ramenya-in-* pieces tools/generate_houses.py's RAMEN layout furnishes
-ShopAsahikawa5 and ShopOsaka9 with.
+ShopAsahikawa_5_13 and ShopOsaka_45_37 with.
 
 Drawn in the house look (docs/generators-and-checks.md, "House look:
 GuttyKreum"; the helpers are tools/house_look.py): every colour one of the

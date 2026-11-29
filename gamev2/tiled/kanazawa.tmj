@@ -26818,7 +26818,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "HouseKanazawa1"
+       "value": "HouseKanazawa_23_18"
       },
       {
        "name": "targetX",
@@ -26855,7 +26855,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "HouseKanazawa2"
+       "value": "HouseKanazawa_28_18"
       },
       {
        "name": "targetX",
@@ -26892,7 +26892,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "HouseKanazawa3"
+       "value": "HouseKanazawa_5_28"
       },
       {
        "name": "targetX",
@@ -26929,7 +26929,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "HouseKanazawa4"
+       "value": "HouseKanazawa_25_49"
       },
       {
        "name": "targetX",
@@ -27003,7 +27003,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyKanazawa1"
+       "value": "LobbyKanazawa_15_28"
       },
       {
        "name": "targetX",
@@ -27040,7 +27040,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbyKanazawa2"
+       "value": "LobbyKanazawa_28_28"
       },
       {
        "name": "targetX",
@@ -27077,7 +27077,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopKanazawa1"
+       "value": "ShopKanazawa_5_18"
       },
       {
        "name": "targetX",
@@ -27114,7 +27114,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopKanazawa2"
+       "value": "ShopKanazawa_9_18"
       },
       {
        "name": "targetX",
@@ -27151,7 +27151,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopKanazawa3"
+       "value": "ShopKanazawa_13_18"
       },
       {
        "name": "targetX",
@@ -27188,7 +27188,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopKanazawa4"
+       "value": "ShopKanazawa_17_18"
       },
       {
        "name": "targetX",
@@ -27225,7 +27225,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "ShopKanazawa5"
+       "value": "ShopKanazawa_10_28"
       },
       {
        "name": "targetX",

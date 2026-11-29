@@ -111,7 +111,7 @@ and whether the cell under its face can be walked to (`node tools/play.js render
 |---|---|---|
 | Sapporo | the arcade's south row, `tanukikoji-south-row-a` / `-b` (seven, on row 40) | shut, `BACK_WALL`: the backs of the next street's shops, whose fronts are Susukino's and open; the strip under them (row 43) cannot be walked to |
 | Asahikawa | `zoo-ticket-booth` (34,23), beside the Asahiyama Zoo gate | shut: a ticket window with the clerk drawn in it, no door |
-| Market (Asakusa) | the two Nakamise stall halls either side of the temple approach, laid from `shrine-walls` tiles | opened: `nakamise-door` at (22,37) and (33,37), `interior='nakamise'`, into `ShopMarket1` / `2` (`landmarks-and-towns.md` "Shop floors") |
+| Market (Asakusa) | the two Nakamise stall halls either side of the temple approach, laid from `shrine-walls` tiles | opened: `nakamise-door` at (22,37) and (33,37), `interior='nakamise'`, into `ShopMarket_22_37` / `ShopMarket_33_37` (`landmarks-and-towns.md` "Shop floors") |
 | Sendai, Karuizawa, Kanazawa, Toyama, Tokyo, Park, Palace, Shinjuku | none beyond landmarks | nothing to do |
 
 Left out as not buildings: gateways walked through (Market's temple gate and its two wings, the Tanukikoji,
@@ -655,7 +655,7 @@ kitchen pass, the counter, the table). Rectangles and points only, sheet colours
 them), gold only as the dim lamp `c6a663` / `e3c587`; it registers the eight sprites. Needs Pillow.
 
 `tools/generate_ramen_bar_art.py [--sheet out.png]` draws the ramen bars' own kit (issue #443), the five
-`ramenya-in-*` pieces `generate_houses.py`'s `RAMEN` layout furnishes `ShopAsahikawa5` and `ShopOsaka9` with, in
+`ramenya-in-*` pieces `generate_houses.py`'s `RAMEN` layout furnishes `ShopAsahikawa_5_13` and `ShopOsaka_45_37` with, in
 the house look with the Izakaya's timber: `ramenya-in-range` (4x2: a fryer, the noodle boiler, two stock pots and
 their steam, which alone is not inked), `ramenya-in-prep` (2x2, the prep table), `ramenya-in-wall-noren` (3x2, a
 length of the Izakaya's wall with the kitchen pass under a red ラーメン noren), `ramenya-in-counter` (6x1, bowls of

@@ -28509,7 +28509,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "HouseSendai2"
+       "value": "HouseSendai_17_33"
       },
       {
        "name": "targetX",
@@ -28546,7 +28546,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "HouseSendai3"
+       "value": "HouseSendai_22_33"
       },
       {
        "name": "targetX",
@@ -28583,7 +28583,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "HouseSendai4"
+       "value": "HouseSendai_27_33"
       },
       {
        "name": "targetX",
@@ -28620,7 +28620,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "HouseSendai5"
+       "value": "HouseSendai_26_44"
       },
       {
        "name": "targetX",
@@ -28657,7 +28657,7 @@
       {
        "name": "targetRoom",
        "type": "string",
-       "value": "LobbySendai1"
+       "value": "LobbySendai_23_20"
       },
       {
        "name": "targetX",

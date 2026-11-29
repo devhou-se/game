@@ -1,4 +1,4 @@
-// Issue #371: Tanukikoji's souvenir shop (ShopSapporo1) and drugstore (ShopSapporo3) have floors of their own
+// Issue #371: Tanukikoji's souvenir shop (ShopSapporo_19_37) and drugstore (ShopSapporo_36_37) have floors of their own
 // (tools/generate_houses.py OMIYAGE and DRUGSTORE, sprites from tools/generate_house_art.py) and lists of their
 // own: SAPPORO OMIYAGE, three Hokkaido sweets, and the drugstore's three with Ukon Tonic.
 module.exports = ({ test, assert, fs, path, GV2, game, shopWith }) => {
@@ -11,7 +11,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, shopWith }) => {
     require('vm').runInContext(fs.readFileSync(path.join(GV2, 'src', 'utils', 'Interactions.js'), 'utf8') + '\nthis.Interactions = Interactions;', ctx);
 
     test('Tanukikoji shop floors: the souvenir shop and the drugstore are laid out as their own (#371)', () => {
-        const s1 = cfg.rooms.ShopSapporo1, s3 = cfg.rooms.ShopSapporo3;
+        const s1 = cfg.rooms.ShopSapporo_19_37, s3 = cfg.rooms.ShopSapporo_36_37;
         // what stays: name, not a store, the marker and the way out
         for (const [r, title, menu, door] of [[s1, 'Souvenirs · Sapporo', 'omiyage', [19, 37]], [s3, 'Drugstore · Sapporo', 'drugstore', [36, 37]]]) {
             assert.strictEqual(r.name, title);
@@ -82,12 +82,12 @@ module.exports = ({ test, assert, fs, path, GV2, game, shopWith }) => {
     });
 
     test('Tanukikoji shop bumps: the counters open their lists, six pieces say a line, the sign and cabinet nothing (#371)', () => {
-        for (const [key, room] of [['omiyage-in-counter_0_0', 'ShopSapporo1'], ['drugstore-in-counter_0_0', 'ShopSapporo3']]) {
+        for (const [key, room] of [['omiyage-in-counter_0_0', 'ShopSapporo_19_37'], ['drugstore-in-counter_0_0', 'ShopSapporo_36_37']]) {
             const r = cfg.rooms[room];
             const hit = ctx.Interactions.match(key, r, { [r.shopMenu]: {} });
             assert.deepStrictEqual({ ...hit }, { kind: r.shopMenu, group: 'shop', footprint: true }, key);
         }
-        const r = cfg.rooms.ShopSapporo1;
+        const r = cfg.rooms.ShopSapporo_19_37;
         for (const [key, kind] of [['omiyage-in-sign_0_0', 'omiyage-sign'], ['omiyage-in-rack_0_0', 'omiyage-rack'],
             ['omiyage-in-crates_0_0', 'omiyage-boxes'], ['omiyage-in-boxes_0_0', 'omiyage-boxes'], ['drugstore-in-shelf-drinks_0_0', 'tonics'],
             ['drugstore-in-shelf-aid_0_0', 'first-aid'], ['drugstore-in-basket_0_0', 'sale-basket']]) {

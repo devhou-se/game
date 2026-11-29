@@ -1,6 +1,6 @@
 // Shop clerks (issue #466): one staff NPC standing still at the counter of the shop floors whose layout has a
 // `clerk` cell (tools/generate_houses.py: the layout's `clerk`, the front's row in SHOP_CLERKS). Rooms are found
-// by their `shop` marker and display name, never by key: shop keys renumber when a front is opened.
+// by their `shop` marker and display name.
 module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
     const { spawnSync } = require('child_process');
     const tiles = (room, layer) => (room.layers.find((l) => l.name === layer) || { tiles: {} }).tiles;

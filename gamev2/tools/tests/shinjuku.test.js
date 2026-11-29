@@ -28,11 +28,14 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
     const AT = table('AT'), SIZE = table('SIZE');
     const ORIGIN = py.match(/^ORIGIN = \((-?\d+), (-?\d+)\)/m).slice(1).map(Number);
     const KERB = 36, AVE = [41, 42, 43], GATE = [41, 42];
-    // the towers: the prefab and its top-left cell, in the order their lobbies are numbered (the promenade's, then the avenue's)
+    // the towers: the prefab and its top-left cell, in the order of their doors (the promenade's, then the avenue's)
     const TOWERS = [['highrise-apartment', 7, 13], ['highrise-glass', 14, 11], ['highrise-blue', 20, 10], ['highrise-yellow', 27, 13],
         ['midrise-apartment', 5, 33], ['highrise-blue', 11, 28], ['highrise-glass', 17, 29], ['highrise-apartment', 22, 31],
         ['highrise-yellow', 28, 31]];
-    const lobbyDoors = () => TOWERS.map(([key, x, y], i) => ({ lobby: `LobbyShinjuku${i + 1}`, key, x, y, doors: prefab(key).doors.map(([dx, dy]) => [x + dx, y + dy]) }));
+    const lobbyDoors = () => TOWERS.map(([key, x, y]) => {
+        const doors = prefab(key).doors.map(([dx, dy]) => [x + dx, y + dy]);
+        return { lobby: `LobbyShinjuku_${doors[0][0]}_${doors[0][1]}`, key, x, y, doors };     // keyed by its first door (#487)
+    });
 
     test('Shinjuku is 37x46 directly west of Tokyo on Tokyo\'s rows, east of Karuizawa, as tools/tokyo.py lays it out (#505)', () => {
         assert.strictEqual(room.name, 'Shinjuku');
@@ -134,7 +137,7 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
     });
 
     test('Shinjuku\'s seams: the avenue into Tokyo, the gate into Karuizawa, and back, with no way between Tokyo and Karuizawa or Palace (#505)', () => {
-        const seams = room.transporters.filter((t) => !/^LobbyShinjuku\d$/.test(t.targetRoom));
+        const seams = room.transporters.filter((t) => !/^LobbyShinjuku_\d+_\d+$/.test(t.targetRoom));
         assert.deepStrictEqual(seams, [...AVE.map((y) => seam(KERB, y, 'Tokyo', 3, y)), ...GATE.map((y) => seam(0, y, 'Karuizawa', 44, y - 7))]);
         assert.deepStrictEqual(cfg.rooms.Tokyo.transporters.filter((t) => t.targetRoom === 'Shinjuku'), GATE.map((y) => seam(0, y, 'Shinjuku', 33, y)));
         assert.deepStrictEqual(cfg.rooms.Karuizawa.transporters.filter((t) => t.targetRoom === 'Shinjuku'), GATE.map((y) => seam(47, y - 7, 'Shinjuku', 3, y)));
@@ -184,7 +187,7 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
             assert.deepStrictEqual([mat.targetRoom, mat.targetX, mat.targetY], ['Shinjuku', doors[0][0], doors[0][1] + 1], lobby);
         }
         assert.strictEqual(room.transporters.filter((t) => /^Lobby/.test(t.targetRoom)).length, towers.reduce((n, t) => n + t.doors.length, 0));
-        assert.deepStrictEqual(Object.keys(cfg.rooms).filter((k) => /^LobbyShinjuku/.test(k)), towers.map((t) => t.lobby));
+        assert.deepStrictEqual(Object.keys(cfg.rooms).filter((k) => /^LobbyShinjuku/.test(k)).sort(), towers.map((t) => t.lobby).sort());
     });
 
     test('in the stitched city you walk Karuizawa to Tokyo along the avenue, Tokyo onto the promenade, and into every tower (#505)', () => {

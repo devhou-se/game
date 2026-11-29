@@ -5,8 +5,8 @@ A pagoda in a town is `pagoda-floor` (the five-storey one's foot) or
 `red-pagoda-small-base` (a small red one's) on the Collidables layer: until
 this ran it was sealed. This builds one interior room per pagoda and opens the
 pagoda's door onto it, the way generate_shrines.py does for a shrine's hall:
-  * rooms.Pagoda<Host><n> is rebuilt from scratch (any NPCs it holds are kept);
-    n counts the town's pagodas in (y, x) order of their doors, sealed ones too;
+  * rooms.Pagoda<Host>_<x>_<y> is rebuilt from scratch (any NPCs it holds are kept);
+    n, the town's pagodas counted in (y, x) order of their doors (sealed ones too), is only for the display name;
   * the host's door cells are unsealed and a hidden transporter wired onto each,
     replaced in place so a re-run leaves config.json byte-identical;
   * the room's mat leads back to the cell in front of the (first) door.
@@ -210,7 +210,7 @@ def apply(host):
         p['host'] = host
         p['storeys'] = TALLER.get((host, p['all_doors'][0]), STOREYS[p['family']])
         # numbered only where the town opens more than one
-        p['name'] = interiors.named(cfg, KIND['label'], host, p['key'][len(PREFIX + host):] if len(opened) > 1 else None)
+        p['name'] = interiors.named(cfg, KIND['label'], host, p['n'] if len(opened) > 1 else None)
         interior, arrive = build(p)
         cfg['rooms'][p['key']] = interior
         for cell in p['all_doors']:                              # a door of a pair that may not open stays shut
