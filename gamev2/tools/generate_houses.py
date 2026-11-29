@@ -128,7 +128,9 @@ issue #466), and of the bookshop and the shooting gallery (issue #528): a staff 
 Two shopfronts have a room of their own instead (SHOP_BUILDERS), and Kanazawa's teahouses a third kind: Susukino's karaoke bar is BAR (issue #372), a dark
 bar on the same floor and door, its `karaoke-in-*` art drawn by generate_house_art.py; Shinsekai's retro arcade is
 ARCADE (issue #470), cabinets, crane machines and a prize counter that sell nothing, its `arcade-in-*` art drawn
-there too.
+there too; Sendai's Zuihoden is ZUIHODEN (issue #515), a mausoleum's worship room of black lacquer and gold (the
+seated statue, the offering box, candles, a case of relics, the armour) that sells nothing, its `zuihoden-in-*` art
+drawn there as well.
 Kanazawa's teahouses are CHAYA (issue #475): a tatami room with a low table, cushions, a hearth and a gold
 screen, in two dresses (`chaya-gunjo`, `chaya-bengara`), the home kit with seven `chaya-in-*` pieces of its own.
 Which layout a front gets is its row in tools/shopfronts.py (FRONTS, issue #453), which also says why
@@ -491,6 +493,8 @@ SHOP_TYPES = {
     'kanazawa-chaya-b': ('Teahouse', 'teahouse', 'office-shelf-drinks_0_0'),
     # Asakusa (issue #479): the two stall halls of Nakamise
     'nakamise-door': ('Nakamise', 'souvenirs', 'office-shelf-snacks_0_0'),    # its layout has no S
+    # Sendai (issue #515): Zuihoden, Date Masamune's mausoleum
+    'sendai-zuihoden': ('Zuihoden', 'zuihoden', None),   # a room of its own (ZUIHODEN); sells nothing
 }
 # who works a shop floor (issue #466): the front's sprite family -> (the name over their head, a sprite
 # set, what they say). Staff, not the cast (#492); they stand on the layout's `clerk` cell, facing the customer
@@ -586,6 +590,26 @@ CHAYA_AT_WALL = {'S': ('chaya-in-shelf_0_0', 1), 'B': ('chaya-in-byobu_0_0', 2)}
 CHAYA_STANDS = {'M': 'chaya-in-shamisen_0_0'}
 # the shamisen answers a bump too, but it stands on the floor: play.js lint (flavour-no-front) holds its front
 CHAYA_FLAVOUR = ('chaya-in-table', 'chaya-in-ro', 'chaya-in-byobu')
+# Zuihoden, Date Masamune's mausoleum in Sendai (issue #515): a room of its own on the shop's floor (SW x SH,
+# the same door column). Nothing is sold: the offering box takes a coin (the temple's rule), the statue, the
+# relics and the armour say a line. At night it dims and the candles and the altar glow (lanternLight).
+#   wall:  w black lacquer under gilt beams and painted brackets   C the same with the Date crest
+#          Zzz the altar (3x2): the seated statue behind its open gilt doors
+#   floor: . free   S the offering box   L a candle stand (1x2: it stands on this cell, its top over the wall)
+#          Rr the case of relics (2x1)   K the armour on its chest (1x2: its helmet over the row above)
+ZUIHODEN = dict(wall='wCZzzCw',
+                floor=['L..S..L',
+                       '.......',
+                       'Rr....K',
+                       '.......',
+                       '.......'],
+                door=3)
+ZUIHODEN_WALL = {'w': ('zuihoden-in-wall_0_0', 1), 'C': ('zuihoden-in-wall-crest_0_0', 1),
+                 'Z': ('zuihoden-in-shrine_0_0', 3)}
+ZUIHODEN_FURNITURE = {'S': ('zuihoden-in-saisen_0_0', 1), 'R': ('zuihoden-in-case_0_0', 2)}
+ZUIHODEN_STANDS = {'L': 'zuihoden-in-shokudai_0_0', 'K': 'zuihoden-in-armour_0_0'}
+# the armour answers a bump too, but it stands on the floor: play.js lint (flavour-no-front) holds its front
+ZUIHODEN_FLAVOUR = ('zuihoden-in-shrine', 'zuihoden-in-saisen', 'zuihoden-in-case')
 
 # The kinds of building this generator opens: the room-key prefix, the key
 # on the interior that marks it (and holds its host and door), the sprites that
@@ -893,8 +917,31 @@ def build_chaya(name, host, front, family):
     return room, arrive
 
 
+def build_zuihoden(name, host, front, family):
+    """(room, arrival cell) for Zuihoden's worship room: the layout ZUIHODEN, on the shop's floor. Nothing is sold."""
+    it = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
+    ground = lambda c, r: f"izakaya-in-floor-{'ab'[(c + r) % 2]}_0_0"
+    it.floor(ground)
+    assert len(ZUIHODEN['wall']) == SW and len(ZUIHODEN['floor']) == SH, 'Zuihoden does not fit its floor'
+    it.back_wall([(c, *ZUIHODEN_WALL[ch]) for c, ch in enumerate(ZUIHODEN['wall']) if ch in ZUIHODEN_WALL], 2, view=True)
+    for r, row in enumerate(ZUIHODEN['floor']):
+        assert len(row) == SW, row
+        for c, ch in enumerate(row):
+            if ch in ZUIHODEN_FURNITURE:
+                key, w = ZUIHODEN_FURNITURE[ch]
+                it.prop(key, c, r, w)
+            elif ch in ZUIHODEN_STANDS:
+                it.stand(ZUIHODEN_STANDS[ch], c, r)
+    (arrive,) = it.doorway(ZUIHODEN['door'], host, front, n=1, mat=ground)
+    it.put('Over Floor', ZUIHODEN['door'], SH, 'lobby-mat_0_0')
+    room = it.room(name, shopEnabled=False, lanternLight=True)
+    check_interior(name, it, flavour=ZUIHODEN_FLAVOUR, wide=())
+    return room, arrive
+
+
 # a layout key with a room of its own (tools/shopfronts.py FRONTS) -> what builds it instead of build_shop
-SHOP_BUILDERS = {'bar': build_bar, 'arcade': build_arcade, 'chaya-bengara': build_chaya, 'chaya-gunjo': build_chaya}
+SHOP_BUILDERS = {'bar': build_bar, 'arcade': build_arcade, 'chaya-bengara': build_chaya, 'chaya-gunjo': build_chaya,
+                 'zuihoden': build_zuihoden}
 
 
 # the stools a till is ordered from (src/utils/Seats.js): a counter behind one is bumped from it

@@ -564,6 +564,10 @@ different game on each, the keeper's desk and the shelf); `tools/tests/shogi-par
 Shinsekai's gyoza izakaya's seven `gyoza-in-*` sprites (issue #471: wall, menu strips, noren, grill, shelf and the
 counter's two lengths, both drawn from one `gyoza_counter` so they join) are `generate_house_art.py`'s too, held
 the same way by `tools/tests/gyoza-izakaya.test.js`.
+The seven `zuihoden-in-*` sprites of Sendai's Zuihoden (issue #515: two lacquer walls, one with the Date crest, the
+altar with the seated statue, the offering box, the candle stand, the case of relics and the armour) are drawn in
+the look by `generate_house_art.py`, the three wall pieces from one set of courses so they join, and held by
+`tools/tests/zuihoden.test.js`.
 
 ## Asset Generation
 

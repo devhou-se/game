@@ -274,6 +274,15 @@ Glows.SPRITES = {
         { x: 1.5, y: 0.6, r: 1.8, ry: 0.8, color: Glows.WARM, a: 0.5 },
         { x: 4.5, y: 0.6, r: 1.8, ry: 0.8, color: Glows.WARM, a: 0.5 },
     ],
+    // Zuihoden's worship room in Sendai (issue #515, art: tools/generate_house_art.py; the room is `lanternLight`).
+    // 1x2: a candle on a tall stand (it breathes)
+    'zuihoden-in-shokudai_0_0': [
+        { x: 0.5, y: 0.25, r: 1.3, color: 0xffd890, pulse: { period: 2300, depth: 0.3 } },
+    ],
+    // 3x2: the gilt altar, catching the candles
+    'zuihoden-in-shrine_0_0': [
+        { x: 1.5, y: 1.1, r: 1.8, ry: 1.2, color: 0xffc070, a: 0.6 },
+    ],
     // inside a pagoda (issue #214, art: tools/generate_pagoda_art.py; `lanternLight` too).
     // 1x2: the iron lantern hung on every storey
     'pagoda-in-toro-hang_0_0': [

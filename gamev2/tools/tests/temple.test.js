@@ -43,7 +43,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
         assert.ok(!c.rooms.ShrineMarket_44_15.temple && c.rooms.ShrineMarket_44_15.shrine.host === HOST);
         // and the district gained exactly these two doors
         assert.deepStrictEqual(host.transporters.filter((t) => /^(Temple|Shrine|PalaceHall)/.test(t.targetRoom)).map((t) => t.targetRoom), ['ShrineMarket_44_15', KEY, KEY]);
-        assert.deepStrictEqual(Object.keys(c.rooms).filter((k) => /^Temple/.test(k)), [KEY], 'Senso-ji only: Zuihoden and the others wait for their city');
+        assert.deepStrictEqual(Object.keys(c.rooms).filter((k) => /^Temple/.test(k)), [KEY], 'Senso-ji only');
     });
 
     test('nobody stands on the temple door or the step in front of it on any date, and the Senso-ji spot stands its visitor beside the steps (#213)', () => {

@@ -78,7 +78,7 @@ FRONTS = {
     # no door drawn: the zoo's ticket booth beside its gate (issue #479)
     'zoo-ticket-booth': dict(shut='no door drawn: a ticket window, served through the glass'),
     # Sendai
-    'sendai-zuihoden': dict(shut=LANDMARK),
+    'sendai-zuihoden': dict(interior='zuihoden'),
     # Karuizawa: Kyu-Karuizawa Ginza
     'karuizawa-shop-bakery': dict(interior='generic'),
     'karuizawa-shop-jam': dict(interior='generic'),

@@ -58,8 +58,9 @@ const Interactions = {
         { kind: 'guestbook', group: 'palace', pattern: /^palace-in-guestbook/, footprint: true },
         // inside a temple's main hall (tools/generate_temple.py; src/TempleVisit.js)
         { kind: 'incense', group: 'temple', pattern: /^temple-in-jokoro/, footprint: true },
-        // (a pagoda's ground floor has the same box: tools/generate_pagodas.py, issue #214)
-        { kind: 'offering', group: 'temple', pattern: /^(temple|pagoda)-in-saisen/, footprint: true },
+        // (a pagoda's ground floor has the same box: tools/generate_pagodas.py, issue #214; and Zuihoden's worship
+        // room in Sendai, tools/generate_houses.py ZUIHODEN, issue #515)
+        { kind: 'offering', group: 'temple', pattern: /^(temple|pagoda|zuihoden)-in-saisen/, footprint: true },
         { kind: 'drawers', group: 'temple', pattern: /^temple-in-omikuji/, footprint: true },
         { kind: 'pond', group: 'pond', pattern: /^pond-autotile/ },
         { kind: 'clock', group: 'clock', pattern: /^(office-clock|office-poster-menu)/ },
@@ -109,6 +110,10 @@ const Interactions = {
         { kind: 'crane-machine', group: 'flavour', pattern: /^arcade-in-crane/, footprint: true, say: 'the claw lifts the plush, carries it almost to the chute, and lets go. one more go' },
         { kind: 'table-cabinet', group: 'flavour', pattern: /^arcade-in-table/, footprint: true, say: 'a game under the glass of a table. the invaders come down one more row' },
         { kind: 'prize-counter', group: 'flavour', pattern: /^arcade-in-counter/, footprint: true, say: 'prizes under glass, priced in tickets. the big bear is 9,999. you have none' },
+        // Zuihoden's worship room in Sendai (issue #515): nothing is sold; the statue, the relics and the armour say a line
+        { kind: 'masamune-statue', group: 'flavour', pattern: /^zuihoden-in-shrine/, footprint: true, say: 'date masamune, seated in court dress. the one-eyed dragon, carved with two eyes: he asked for that' },
+        { kind: 'zuihoden-relics', group: 'flavour', pattern: /^zuihoden-in-case/, footprint: true, say: 'from his grave: a sword, a writing box, a pipe, and one of the oldest pencils in japan' },
+        { kind: 'zuihoden-armour', group: 'flavour', pattern: /^zuihoden-in-armour/, footprint: true, say: 'black lacquer, five plates, a gold crescent on the helmet. you would know him a battlefield away' },
         // the Izakaya in Tokyo (issue #286): the menu strips on its back wall
         { kind: 'menu-strips', group: 'flavour', pattern: /^izakaya-in-wall-menu/, footprint: true, say: 'beer, edamame, karaage, in a hand that has written them ten thousand times. order at the counter' },
         // the distillery in Sendai (issue #217): the one pot still, and the casks on the wall and on the floor

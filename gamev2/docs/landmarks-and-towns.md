@@ -181,7 +181,6 @@ room's own; `+(dx,dy)` is from the sprite's top-left cell and survives a town re
 | `sapporo-akarenga` | `Sapporo` | the red-brick government hall, 7x6 at (2,11) | (5,16) `+(3,5)` | prefab door | the hall inside: a red-carpet stair, portraits, a Hokkaido history exhibit; nothing sold | #499 |
 | `sapporo-clock-tower` | `Sapporo` | 5x8 at (37,11) | (39,18) `+(2,7)` | prefab door. The blog spot `the Sapporo Clock Tower` stands in front of it, (39,19): move the `LANDMARKS` cell `(2, 8)` aside first, or `generate_houses.py` skips the door | the clock museum: the clockwork in a case, exhibit boards, the hall's benches | #499 |
 | `sapporo-tv-tower` | `Sapporo` | 6x13 at (47,17) | (49,29), (50,29) `+(2,12)`, `+(3,12)` | drawn, no door point. The blog spot `the Sapporo TV Tower` stands at (50,30), in front: move it | a lift up to an observation deck over Odori Park (as Fukuoka Tower's `Deck`), a souvenir counter | #499 |
-| `sendai-zuihoden` | `Sendai` | 7x5 at (47,8) | (50,12) `+(3,4)` | prefab door | Date Masamune's mausoleum: black lacquer and gold, his seated statue, an offering box; nothing sold | #499 |
 | `toyama-glass-museum` | `Toyama` | 6x6 at (35,13) | (37,18), (38,18) `+(2,5)`, `+(3,5)` | prefab doors (a pair) | a gallery: a timber-louvred atrium, glass works on plinths, a reception desk | #499 |
 | `toyama-port-tower` | `Toyama` | 3x7 at (36,2) | (37,8) `+(1,6)` | prefab door | a stair up to a lookout room over the port and the Tateyama range | #499 |
 | `shirakawa-gassho` | `Shirakawago` | 5x5 at (17,6) and (18,23) | (19,10); (20,27) `+(2,4)` | prefab door. The second has no cell in front: (20,28) is a maple of the south border, so it needs a town edit or stays the one house that is only looked at | a farmhouse museum: an irori hearth on boards, farm tools, the ladder to the silkworm loft | #499 |
@@ -207,7 +206,7 @@ the cell in front of its door can be walked to (`node tools/play.js reach <Room>
 **Looked at and left out:**
 
 - **Already open**: Tokyo Station, Senso-ji, the palace (its hall and shrine), every shrine and pagoda, the
-  izakaya, Don Quijote, Sapporo Station, the Susukino tenant building, Sendai's pub and kiln, Fukuoka Tower,
+  izakaya, Don Quijote, Sapporo Station, the Susukino tenant building, Sendai's pub and kiln and Zuihoden (#515), Fukuoka Tower,
   Canal City, Dazaifu's hall (`ShrineFukuoka_47_48`), Hakata Station, the station with the clocks, the airport
   terminal. Fukuoka has no sealed landmark.
 - **Gateways you walk through, not buildings**: the Kaminarimon (Market), the Imperial Palace gate, the
@@ -380,7 +379,7 @@ the board) and sits detached, north-north-east of Tokyo, in `devhouse.world`.
   door opens: "The Sendai pub"), a
   7-Eleven (`KonbiniSendai_39_20`, `generate_konbinis.py Sendai`) under an apartment block, vending machines.
   North-east, **Zuihoden** on a two-row landing at the head of six steps, in a solid cedar grove behind an
-  earthen wall. South-west, the **Nikka distillery** kiln house with casks and autumn maples - one landmark
+  earthen wall; its door (50,12) opens into `Zuihoden · Sendai`, a worship room (see Shop floors, #515). South-west, the **Nikka distillery** kiln house with casks and autumn maples - one landmark
   for the Sakunami / Yamadera day trip; its door opens into the tasting bar ("The Nikka distillery's tasting
   bar"), the only room of the distillery. South, the **samurai quarter**: an earth lane (rows
   34-35) between earthen walls, machiya, a walled residence garden with a gate on the lane and an open side
@@ -1446,6 +1445,10 @@ sits you at its bar (as Asahikawa's).
 their own, CHAYA) are `ShopKanazawa_5_18, ShopKanazawa_9_18, ShopKanazawa_13_18, ShopKanazawa_17_18` (see Kanazawa). The whisky bar downtown (#477, `Whisky bar · Kanazawa`, list
 `whisky`, the WHISKY floor) is `ShopKanazawa_10_28` (tests find it by its `shop` marker, not its key).
 
+**And to Sendai** (#515): Zuihoden's door at (50,12) (a `SHOP_DOORS` row `[(3, 4)]`, `FRONTS['sendai-zuihoden'] =
+dict(interior='zuihoden')`) opens into `Zuihoden · Sendai`, the ZUIHODEN room of its own, no list; it is
+`ShopSendai_50_12` (tests find it by its `shop` marker, not its key).
+
 **And to Asakusa** (#479): the two Nakamise stall halls either side of the temple approach in `Market`, laid from
 `shrine-walls` tiles, had no door drawn. Each now has `nakamise-door_0_0`, a door sprite of its own in place of the
 middle tile of its street wall, at (22,37) and (33,37) (a `SHOP_DOORS` row `[(0, 0)]`, `FRONTS['nakamise-door'] =
@@ -1568,7 +1571,15 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
   it, and two table cabinets with a stool each, on a confetti carpet chequer; fifteen `arcade-in-*` sprites by
   `generate_house_art.py` in the front's colours. Nothing is sold (no `shopMenu`): the counter, the cabinets,
   the cranes and the tables each say a line (`Interactions.js`), and the two stools are seats facing their table
-  (`Seats.js`), from which a press towards the table says its line. A further shopfront
+  (`Seats.js`), from which a press towards the table says its line. Sendai's Zuihoden (`sendai-zuihoden`, key
+  `zuihoden`, issue #515) is `ZUIHODEN`, built by `build_zuihoden` on the same floor, origin and door column: a
+  two-row back wall of black lacquer under a gilt beam and painted brackets, two of its tiles with the Date crest,
+  the altar in the middle (the seated statue of Date Masamune behind open gilt doors), a candle stand either side
+  against the wall, the offering box on the door's column, a glass case of relics and his armour on its chest, on
+  the Izakaya's dark boards; seven `zuihoden-in-*` sprites by `generate_house_art.py` in the house look. Nothing
+  is sold (no `shopMenu`). The room is `lanternLight`, with two `Glows.SPRITES` rows (the candle stand, the
+  altar); the offering box is the temple's rule (¥5, a blessing, `TempleVisit`), and the statue, the case and the
+  armour each say a line. A further shopfront
   gets a room of its own the same way: a layout, a builder, a row in `SHOP_BUILDERS` and the
   front's `FRONTS` row naming its key.
 - **Named by what the front sells** (`SHOP_TYPES`: sprite family -> label, list, shelves): `Souvenirs · Sapporo`,
@@ -1886,9 +1897,10 @@ You arrive inside the leaf you walked through and leave onto the step below it (
 The two stall halls on the stall street below it are entered too, into a Nakamise stall room each (see "Shop
 floors", "And to Asakusa", #479).
 
-**Senso-ji only, for now.** Zuihoden in Sendai (a mausoleum: black lacquer and gold) and any other temple get
-their interior when their city is rebuilt (#219): the rebuild moves those buildings, so a door wired today would
-be redone. `tools/generate_temple.py` is written for one hall; a second one is a second host and layout there.
+**Senso-ji only, for now.** Any other temple gets its interior when its city is rebuilt (#219): the rebuild
+moves those buildings, so a door wired today would be redone. Zuihoden in Sendai no longer waits: it is a room of
+its own on the shop floor (see Shop floors, #515), not a second `generate_temple.py` hall, and its door is found by
+its sprite, so a rebuild of Sendai reopens it wherever it stands. `tools/generate_temple.py` is written for one hall; a second one is a second host and layout there.
 
 - **`tools/generate_temple.py`** owns the interior and the two door cells, in the palace generator's pattern:
   the room is rebuilt from scratch (its NPCs kept); in the host, a ported map with no generator, it removes the
@@ -2435,7 +2447,7 @@ and a `generate_pagodas.py` run deletes the room; whoever rebuilds runs it again
 - **Lantern light.** `interior` (never offered to the blog pipeline) and `lanternLight`: at night the room dims
   and the lanterns and the candles glow, each a row of `Glows.SPRITES` (`pagoda-in-toro-hang`, `-shokudai`).
 - **Something to do**: rules of `Interactions.js` only, no file, key or save field of its own. The offering box
-  is the temple's rule (`/^(temple|pagoda)-in-saisen/`, `TempleVisit`): the shrine's ¥5 and blessings, palms
+  is the temple's rule (`/^(temple|pagoda|zuihoden)-in-saisen/`, `TempleVisit`): the shrine's ¥5 and blessings, palms
   together. The pillar, the four Buddhas, the chests, the niches and the window say a line each (`flavour`,
   96 characters or fewer).
 - **On the bar**: `Pagoda | Asakusa`; `'Pagoda'` is one of `HUD_KINDS`, so a phone abbreviates it to `Asakusa

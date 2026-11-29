@@ -86,7 +86,11 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         const interior = (cx, cy) => room.transporters.some((t) => t.hidden && t.gridX === cx && t.gridY === cy &&
             ['pub', 'distillery'].some((mark) => { const m = (cfg.rooms[t.targetRoom] || {})[mark];
                 return m && m.host === 'Sendai' && m.doors.some(([dx, dy]) => dx === cx && dy === cy); }));
-        const doorway = (key, x, y, w, h, cx, cy) => seen.has(`${cx},${cy + 1}`) && (/^sendai-(pub|kiln)/.test(key) ? interior(cx, cy) :
+        // ...and Zuihoden's door (#515): a hidden door into a room whose `shop` marker names this town and that cell
+        const shopDoor = (cx, cy) => room.transporters.some((t) => t.hidden && t.gridX === cx && t.gridY === cy &&
+            ((m) => m && m.host === 'Sendai' && m.door[0] === cx && m.door[1] === cy)((cfg.rooms[t.targetRoom] || {}).shop));
+        const doorway = (key, x, y, w, h, cx, cy) => seen.has(`${cx},${cy + 1}`) && (/^sendai-zuihoden/.test(key) ? shopDoor(cx, cy) :
+            /^sendai-(pub|kiln)/.test(key) ? interior(cx, cy) :
             /^machiya/.test(key) && cx === x + (w - 1) / 2 && cy === y + h - 1 &&
             room.transporters.some((t) => t.hidden && t.gridX === cx && t.gridY === cy &&
                 ((cfg.rooms[t.targetRoom] || {}).house || {}).host === 'Sendai'));

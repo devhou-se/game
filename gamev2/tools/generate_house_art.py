@@ -147,6 +147,15 @@ a colour of this file's sprites in SWAP, not in the constant.
     nakamise-in-stall-cats_0_0  2x1  three steps under a red cloth: lucky cats, a paw up, and daruma
     nakamise-in-counter_0_0     2x1  the counter (the till): a ningyo-yaki mould of little cakes, a paper bag, a till
     nakamise-in-senbei_0_0      1x1  two glass jars of rice crackers on a low stand, a price card
+  Zuihoden's worship room in Sendai (issue #515; tools/generate_houses.py ZUIHODEN), in the house look: black
+  lacquer in two tones under a gilt beam and painted brackets, gold in the gold ramp
+    zuihoden-in-wall_0_0        1x2  lacquer boards between the beam, the brackets, a gilt rail and the plinth (solid)
+    zuihoden-in-wall-crest_0_0  1x2  the same wall with the Date nine-star crest
+    zuihoden-in-shrine_0_0      3x2  the altar: the seated statue behind open gilt doors, vases and a burner
+    zuihoden-in-saisen_0_0      1x1  the offering box, gilt slats on top
+    zuihoden-in-shokudai_0_0    1x2  a candle on a tall lacquer stand
+    zuihoden-in-case_0_0        2x1  a glass case of relics: a sword, a writing box, a pipe, a pencil
+    zuihoden-in-armour_0_0      1x2  the armour with the crescent helmet, seated on its chest
 
 
 Deterministic and idempotent (no source image): rewrites the PNGs in
@@ -3810,6 +3819,275 @@ def nakamise_senbei():
     return im
 
 
+# ---- Zuihoden's worship room, Sendai (issue #515; tools/generate_houses.py ZUIHODEN) ----
+# The house look: ramp tones, TIMBER and the ink, rectangles and single pixels, lit from the upper left. Black
+# lacquer is always two tones in alternate rows (ST[0] and NT[3]) with an ST[1] sheen, gold is GD[0..2] with
+# CR[2] / CR[3] glints, the glass glare NT[4]. The three wall pieces share their courses (zui_courses), so they join.
+BRACKETS = (RD[2], GN[4], BL[3], CR[2])
+BRACKET_HI = {RD[2]: RD[3], GN[4]: CR[2], BL[3]: BL[4], CR[2]: CR[3]}
+
+
+def zui_lacquer(im, box):
+    hl.scanlines(im, box, ST[0], NT[3])
+
+
+def zui_courses(im):
+    """The courses every wall piece shares: a gilt beam, the band of painted brackets, a gilt rail, the plinth."""
+    w = im.width
+    f(im, (0, 0, w - 1, 0), GD[2])              # the beam
+    f(im, (0, 1, w - 1, 2), GD[1])
+    f(im, (0, 3, w - 1, 3), GD[0])
+    f(im, (0, 4, w - 1, 11), NT[2])             # the brackets, painted
+    for i, x in enumerate(range(0, w, 4)):
+        c = BRACKETS[i % 4]
+        f(im, (x, 6, x + 2, 10), c)
+        f(im, (x, 6, x + 2, 6), BRACKET_HI[c])
+    f(im, (0, 12, w - 1, 12), GD[2])            # the rail
+    f(im, (0, 13, w - 1, 13), GD[0])
+    f(im, (0, 58, w - 1, 58), GD[0])            # the plinth
+    f(im, (0, 59, w - 1, 63), NT[2])
+    f(im, (0, 63, w - 1, 63), NT[1])
+
+
+def kuyo(im, cx, cy):
+    """The Date nine-star crest: a 3x3 gold disc ringed by eight 2x2 dots, 11px across."""
+    f(im, (cx - 1, cy - 1, cx + 1, cy + 1), GD[2])
+    f(im, (cx, cy, cx + 1, cy + 1), GD[1])
+    dot(im, cx - 1, cy - 1, CR[2])
+    for dx, dy in ((-5, -1), (4, -1), (-1, -5), (-1, 4), (-4, -4), (3, -4), (-4, 3), (3, 3)):
+        f(im, (cx + dx, cy + dy, cx + dx + 1, cy + dy + 1), GD[2])
+        dot(im, cx + dx + 1, cy + dy + 1, GD[1])
+
+
+def zui_boards(im, x0, x1):
+    """Lacquer boards 8px wide between the courses: seam, sheen, gilt nail heads, a gilt strap."""
+    zui_lacquer(im, (x0, 14, x1, 57))
+    for x in range(x0, x1 + 1):
+        if x % 8 == 7:
+            f(im, (x, 14, x, 57), NT[2])
+        elif x % 8 == 1:
+            f(im, (x, 15, x, 35), ST[1])
+    for x in range(x0, x1 + 1):
+        if x % 8 == 3:
+            dot(im, x, 17, GD[2])
+            dot(im, x, 54, GD[2])
+    f(im, (x0, 36, x1, 36), GD[2])
+    f(im, (x0, 37, x1, 37), GD[0])
+
+
+def zuihoden_wall(crest=False):
+    def build():
+        im = hl.canvas(32, 64)
+        zui_courses(im)
+        zui_boards(im, 0, 31)
+        if crest:
+            f(im, (10, 23, 22, 35), NT[3])      # the crest on its dark roundel
+            kuyo(im, 16, 29)
+        return im
+    return build
+
+
+def zuihoden_shrine():
+    """3x2: the altar on the back wall. The seated statue in a dark recess behind open gilt doors, under a red
+    brocade valance; a green mat under him; the altar across the foot with vases and a burner."""
+    im = hl.canvas(96, 64)
+    zui_courses(im)
+    zui_boards(im, 0, 95)
+    f(im, (20, 14, 75, 48), NT[2])              # the recess
+    f(im, (20, 14, 75, 14), NT[1])
+    for x0 in (4, 76):                          # the door leaves folded back, a lacquer frame round each
+        f(im, (x0, 14, x0 + 15, 57), ST[0])
+        f(im, (x0 + 1, 15, x0 + 14, 55), GD[1])
+        f(im, (x0 + 1, 15, x0 + 14, 15), GD[2])
+        f(im, (x0 + 1, 15, x0 + 1, 55), GD[2])
+        f(im, (x0 + 14, 16, x0 + 14, 55), GD[0])
+        for y in range(19, 55, 6):              # the lattice
+            f(im, (x0 + 3, y, x0 + 12, y), GD[2])
+        for x in range(x0 + 4, x0 + 13, 4):
+            f(im, (x, 17, x, 53), GD[2])
+        dot(im, x0 + 7, 35, CR[3])
+    f(im, (20, 14, 75, 17), RD[1])              # the valance, brocade, a gold fringe
+    for x in range(20, 76, 3):
+        dot(im, x, 15, GD[2])
+    f(im, (20, 18, 75, 18), GD[1])
+    for x in range(21, 76, 2):
+        dot(im, x, 19, GD[0])
+    for x0, x1 in ((20, 24), (71, 75)):         # the curtains, tied back
+        f(im, (x0, 19, x1, 45), RD[1])
+        f(im, (x0 + 1, 19, x0 + 1, 45), RD[2])
+        f(im, (x0, 32, x1, 33), GD[2])
+    # the statue: seated, court cap and its tail, a pale face, dark robes with a white collar
+    f(im, (45, 20, 50, 24), ST[0])              # the cap
+    f(im, (47, 20, 48, 20), ST[1])
+    f(im, (50, 18, 51, 23), ST[0])              # its upright tail
+    f(im, (44, 25, 51, 30), CR[2])              # the face
+    f(im, (44, 25, 44, 30), CR[3])
+    f(im, (51, 26, 51, 30), CR[1])
+    dot(im, 46, 27, hl.INK); dot(im, 49, 27, hl.INK)     # two eyes
+    f(im, (46, 29, 49, 29), CR[1])
+    for y in range(31, 46):                     # the robes, widening to the hem
+        w = 6 + (y - 31) // 2 + (3 if y > 40 else 0)
+        f(im, (47 - w, y, 48 + w, y), ST[0] if y % 2 else NT[3])
+        dot(im, 47 - w, y, ST[1])
+    f(im, (45, 31, 50, 32), CR[3])              # the white collar
+    f(im, (47, 33, 48, 34), CR[3])
+    dot(im, 40, 37, GD[2]); dot(im, 55, 37, GD[2])       # a crest on each sleeve
+    f(im, (47, 34, 48, 40), GD[1])              # the sceptre, held in both hands
+    dot(im, 47, 34, GD[2])
+    f(im, (45, 38, 50, 39), CR[2])              # the hands
+    f(im, (31, 46, 64, 48), GN[3])              # the mat, red and gold border
+    f(im, (31, 46, 64, 46), GD[2])
+    f(im, (31, 48, 64, 48), RD[1])
+    # the altar
+    f(im, (26, 49, 69, 57), ST[0])
+    zui_lacquer(im, (27, 51, 68, 56))
+    f(im, (26, 49, 69, 49), GD[2])
+    f(im, (26, 50, 69, 50), GD[0])
+    f(im, (26, 57, 69, 57), GD[0])
+    for x in (29, 62):                          # vases of flowers
+        f(im, (x, 44, x + 4, 50), GD[1])
+        f(im, (x, 44, x, 50), GD[2])
+        f(im, (x - 1, 39, x + 5, 43), GN[3])
+        dot(im, x, 40, RD[3]); dot(im, x + 3, 39, CR[3]); dot(im, x + 4, 41, RD[2])
+    f(im, (45, 45, 50, 49), GD[1])              # the burner
+    f(im, (45, 45, 50, 45), GD[2])
+    f(im, (44, 44, 51, 44), GD[0])
+    dot(im, 47, 42, ST[4]); dot(im, 48, 40, ST[3])       # a thread of smoke
+    return im
+
+
+def zuihoden_saisen():
+    """1x1: the offering box: a slatted top seen from above, a lacquer front, gilt corners and a roundel, feet."""
+    im = hl.canvas(32, 32)
+    f(im, (3, 7, 28, 15), ST[0])                # the top's rim
+    f(im, (3, 7, 28, 7), ST[1])
+    for y in range(9, 15, 2):                   # gilt slats over the dark
+        f(im, (5, y, 26, y), GD[2])
+        f(im, (5, y + 1, 26, y + 1), NT[1])
+        dot(im, 5, y, CR[2])
+    zui_lacquer(im, (3, 16, 28, 27))
+    f(im, (3, 16, 28, 16), GD[2])
+    f(im, (3, 17, 3, 27), ST[1])
+    for x in (3, 26):                           # the corner plates
+        f(im, (x, 17, x + 2, 19), GD[1])
+        f(im, (x, 25, x + 2, 27), GD[1])
+    f(im, (14, 20, 17, 23), GD[1])              # the roundel
+    f(im, (14, 20, 16, 20), GD[2])
+    dot(im, 15, 21, NT[1])
+    for x in (4, 25):                           # the feet
+        f(im, (x, 28, x + 2, 29), ST[0])
+    hl.outline(im)
+    return im
+
+
+def zuihoden_shokudai():
+    """1x2: a candle on a tall lacquer stand: a round base, a stem with two gilt rings, the drip pan, the candle,
+    the flame at a quarter of the way down."""
+    im = hl.canvas(32, 64)
+    f(im, (14, 5, 17, 11), OR[3])               # the flame
+    f(im, (15, 4, 16, 4), OR[3])
+    f(im, (14, 9, 17, 11), GD[2])
+    dot(im, 15, 8, CR[3])
+    f(im, (13, 12, 18, 22), CR[3])              # the candle
+    f(im, (17, 12, 18, 22), CR[2])
+    f(im, (9, 23, 22, 23), GD[2])               # the drip pan
+    f(im, (9, 24, 22, 24), GD[1])
+    f(im, (11, 25, 20, 25), GD[0])
+    f(im, (15, 26, 16, 55), ST[0])              # the stem
+    f(im, (15, 26, 15, 55), ST[1])
+    for y in (33, 46):
+        f(im, (13, y, 18, y + 1), GD[1])
+        f(im, (13, y, 18, y), GD[2])
+    f(im, (9, 56, 22, 56), GD[2])               # the base, gilt rim
+    zui_lacquer(im, (8, 57, 23, 60))
+    f(im, (8, 57, 8, 60), ST[1])
+    hl.outline(im)
+    return im
+
+
+def zuihoden_case():
+    """2x1: a glass case seen from above and in front: under glass, a sword, a writing box, a pipe, a pencil;
+    a steel frame, a lacquer body with a gilt edge and a label card."""
+    im = hl.canvas(64, 32)
+    f(im, (3, 4, 60, 17), ST[3])                # the frame
+    f(im, (3, 4, 60, 4), ST[4])
+    f(im, (4, 5, 59, 16), CR[2])                # the lining
+    f(im, (4, 5, 59, 5), CR[1])
+    f(im, (7, 8, 29, 9), ST[0])                 # the sword in its scabbard
+    f(im, (7, 8, 29, 8), ST[1])
+    f(im, (30, 7, 31, 10), GD[2])               # its guard
+    f(im, (32, 8, 37, 9), RD[0])                # the hilt
+    dot(im, 12, 9, GD[2]); dot(im, 22, 9, GD[2])
+    f(im, (41, 7, 50, 13), ST[0])               # the writing box
+    f(im, (41, 7, 50, 7), ST[1])
+    f(im, (43, 9, 48, 9), GD[2]); dot(im, 45, 11, GD[1])
+    f(im, (8, 13, 21, 13), TIMBER[2])           # the pipe
+    f(im, (20, 12, 22, 13), GD[1])
+    dot(im, 8, 13, GD[2])
+    f(im, (26, 13, 35, 13), OR[1])              # the pencil
+    dot(im, 36, 13, CR[0])
+    for i in range(5):                          # the glare, slanted
+        dot(im, 52 + i, 15 - i, NT[4]); dot(im, 55 + i, 15 - i, NT[4])
+    f(im, (3, 17, 60, 17), ST[2])
+    zui_lacquer(im, (3, 18, 60, 27))
+    f(im, (3, 18, 60, 18), GD[2])
+    f(im, (3, 19, 3, 27), ST[1])
+    f(im, (26, 21, 37, 24), CR[2])              # the label card
+    f(im, (28, 22, 35, 22), CR[0])
+    f(im, (28, 23, 33, 23), CR[1])
+    for x in (5, 56):                           # the legs
+        f(im, (x, 28, x + 2, 29), ST[0])
+    hl.outline(im)
+    return im
+
+
+def zuihoden_armour():
+    """1x2: Masamune's armour seated on its chest: the crescent, a ribbed helmet and neck guard, the mask, a
+    cuirass of five plates, shoulder guards and a skirt of lames laced in gold; the chest with the crest."""
+    im = hl.canvas(32, 64)
+    for x in range(3, 29):                      # the crescent, lopsided, the right horn higher
+        t = abs(x - 15.5) / 12.5
+        y = round(14 - 9 * t * t - (3 * t * t if x > 15 else 0))
+        f(im, (x, y, x, y + (2 if t < 0.5 else 1)), GD[2] if x < 16 else GD[1])
+        dot(im, x, y + (2 if t < 0.5 else 1), GD[0])
+    dot(im, 9, 12, CR[2])
+    f(im, (14, 13, 17, 15), GD[1])              # its socket
+    f(im, (10, 16, 21, 22), ST[0])              # the bowl, ribbed
+    f(im, (11, 15, 20, 15), ST[0])
+    for x in range(11, 21, 2):
+        f(im, (x, 16, x, 21), NT[3] if x > 15 else ST[1])
+    f(im, (10, 22, 21, 22), GD[2])              # the peak
+    for i, y in enumerate(range(23, 27)):       # the neck guard, flared
+        f(im, (8 - i // 2, y, 23 + i // 2, y), ST[0] if y % 2 else NT[3])
+    f(im, (13, 23, 18, 27), ST[1])              # the mask
+    dot(im, 14, 24, hl.INK); dot(im, 17, 24, hl.INK)
+    f(im, (14, 27, 17, 27), RD[1])              # its cord
+    f(im, (10, 28, 21, 37), ST[0])              # the cuirass, five plates
+    for y in range(29, 38, 2):
+        f(im, (10, y, 21, y), NT[3])
+    for y in (30, 34):
+        for x in range(11, 21, 3):
+            dot(im, x, y, GD[2])
+    f(im, (10, 28, 10, 37), ST[1])
+    for x0 in (5, 22):                          # the shoulder guards
+        zui_lacquer(im, (x0, 28, x0 + 4, 37))
+        for y in (30, 33, 36):
+            f(im, (x0, y, x0 + 4, y), GD[1])
+    for i, x0 in enumerate((9, 13, 17)):        # the skirt of lames
+        zui_lacquer(im, (x0, 38, x0 + 3, 43))
+        f(im, (x0, 40, x0 + 3, 40), GD[1])
+        f(im, (x0, 42, x0 + 3, 42), RD[1])
+    zui_lacquer(im, (4, 44, 27, 59))            # the chest
+    f(im, (4, 44, 27, 44), ST[1])
+    f(im, (4, 45, 4, 59), ST[1])
+    f(im, (4, 46, 27, 46), GD[1])
+    for x, y in ((4, 47), (25, 47), (4, 57), (25, 57)):
+        f(im, (x, y, x + 2, y + 2), GD[1])
+    kuyo(im, 15, 52)
+    hl.outline(im)
+    return im
+
+
 SPRITES = {      # key: (builder, tileNames label)
     'home-tatami-green_w': (tatami('green', 'w'), 'home-tatami'),
     'home-tatami-green_e': (tatami('green', 'e'), 'home-tatami'),
@@ -3961,6 +4239,13 @@ SPRITES = {      # key: (builder, tileNames label)
     'nakamise-in-stall-cats_0_0': (nakamise_stall_cats, 'nakamise-in-stall-cats'),
     'nakamise-in-counter_0_0': (nakamise_counter, 'nakamise-in-counter'),
     'nakamise-in-senbei_0_0': (nakamise_senbei, 'nakamise-in-senbei'),
+    'zuihoden-in-wall_0_0': (zuihoden_wall(), 'zuihoden-in-wall'),
+    'zuihoden-in-wall-crest_0_0': (zuihoden_wall(crest=True), 'zuihoden-in-wall-crest'),
+    'zuihoden-in-shrine_0_0': (zuihoden_shrine, 'zuihoden-in-shrine'),
+    'zuihoden-in-saisen_0_0': (zuihoden_saisen, 'zuihoden-in-saisen'),
+    'zuihoden-in-shokudai_0_0': (zuihoden_shokudai, 'zuihoden-in-shokudai'),
+    'zuihoden-in-case_0_0': (zuihoden_case, 'zuihoden-in-case'),
+    'zuihoden-in-armour_0_0': (zuihoden_armour, 'zuihoden-in-armour'),
 }
 
 

@@ -19,7 +19,9 @@ station house door on the north side leads into the SendaiStation interior
           (its door leads into KonbiniSendai_39_20) under an apartment block
   NE      ZUIHODEN, Masamune's mausoleum: a black-and-gold hall at the top of
           six stone steps ("so many stairs", post 491), in a cedar grove
-          behind an earthen wall
+          behind an earthen wall. Its door (50, 12) is opened by
+          `generate_houses.py --shops Sendai` (roomgen.SHOP_DOORS, issue #515)
+          into a worship room, and kept through a rebuild
   middle  Aoba-dori, the east-west street, and the main street down from the
           station crossing it
   SW      the NIKKA DISTILLERY at the west edge of town: the red-brick kiln
@@ -54,6 +56,7 @@ Run from gamev2/:
     python3 tools/make_prefabs.py
     python3 tools/generate_sendai.py
     python3 tools/generate_konbinis.py Sendai     # KonbiniSendai_39_20 + its door (first build, or the store moved)
+    python3 tools/generate_houses.py --shops Sendai   # Zuihoden's worship room + its door (issue #515)
     python3 tools/generate_stations.py            # builds SendaiStation + registry
     python3 tools/config_to_tiled.py Sendai SendaiStation KonbiniSendai_39_20
     node tools/play.js lint Sendai SendaiStation KonbiniSendai_39_20
@@ -231,6 +234,8 @@ for x, y in ((41, 17), (42, 17), (41, 18), (42, 18)):
     b.stamp('shrub-small', x, y)
 
 # ---- Zuihoden (north-east): the hall at the top of the steps, in the cedars ------
+# its door (50, 12) is sealed by the stamp; generate_houses.py --shops Sendai opens it into Zuihoden's worship room
+# (roomgen.SHOP_DOORS, issue #515) and roomgen.OWNED_DOORS keeps it open through a rebuild of this town
 ZUIHODEN = (47, 8)
 b.stamp('sendai-zuihoden', *ZUIHODEN)                 # rows 8-12
 solid_rect(47, 8, 53, 8)
