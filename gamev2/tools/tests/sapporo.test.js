@@ -116,7 +116,10 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
             const [dx, dy] = lobby(k).door, t = doorAt(dx, dy);
             assert.ok(t && t.targetRoom === k && t.hidden && !solid(dx, dy), `${k}: its door is open`);
             assert.ok(reach.has(`${dx},${dy + 1}`), `${k}: the cell in front of its door can be walked to`);
-            for (const back of cfg.rooms[k].transporters) assert.deepStrictEqual([back.targetRoom, back.targetX, back.targetY], ['Sapporo', dx, dy + 1]);
+            // the mat is the way back out (the lobby's other transporters are its lift up to the office floor, #464)
+            const back = cfg.rooms[k].transporters[0];
+            assert.deepStrictEqual([back.targetRoom, back.targetX, back.targetY], ['Sapporo', dx, dy + 1]);
+            assert.ok(cfg.rooms[k].transporters.slice(1).every((t) => t.targetRoom === 'Office' + k.slice('Lobby'.length)), k);
         }
         // footprints: the station and the hall are solid wherever they are drawn tall enough to hide someone,
         // an office block everywhere but its top row
@@ -404,7 +407,9 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
             // the door pairs both ways: in to the cell above the mat, out to the street cell in front of the door
             const d = doorAt(x, y);
             assert.ok(d && d.targetRoom === key && !solid(x, y), `${key}: its door at ${x},${y}`);
-            assert.deepStrictEqual(r.transporters.map((t) => [t.targetRoom, t.targetX, t.targetY]), [['Sapporo', x, y + 1]], key);
+            // the way out is the mat; a lobby's other two are its lift up to the office floor (#464)
+            const up = r.lobby ? [['Office' + key.slice('Lobby'.length), 7, 4], ['Office' + key.slice('Lobby'.length), 7, 4]] : [];
+            assert.deepStrictEqual(r.transporters.map((t) => [t.targetRoom, t.targetX, t.targetY]), [['Sapporo', x, y + 1], ...up], key);
             assert.deepStrictEqual([d.targetX, d.targetY], [r.transporters[0].gridX, r.transporters[0].gridY - 1], key);
             assert.ok(reach.has(`${x},${y + 1}`), `${key}: the cell in front of its door`);
             // what it is: an interior named by its type, not a store (no stamp), with that type's list on the counter
@@ -624,7 +629,9 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
         for (const [key, r, x, y] of [['LobbySapporo3', lobby, 35, 46], ['ShopSapporo4', bar, 40, 46]]) {
             const d = doorAt(x, y);
             assert.ok(d && d.targetRoom === key && d.hidden && !solid(x, y), `${key}: its door at ${x},${y}`);
-            assert.deepStrictEqual(r.transporters.map((t) => [t.targetRoom, t.targetX, t.targetY]), [['Sapporo', x, y + 1]], key);
+            // the way out is the mat; a lobby's other two are its lift up to the office floor (#464)
+            const up = r.lobby ? [['Office' + key.slice('Lobby'.length), 7, 4], ['Office' + key.slice('Lobby'.length), 7, 4]] : [];
+            assert.deepStrictEqual(r.transporters.map((t) => [t.targetRoom, t.targetX, t.targetY]), [['Sapporo', x, y + 1], ...up], key);
             assert.deepStrictEqual([d.targetX, d.targetY], [r.transporters[0].gridX, r.transporters[0].gridY - 1], key);
             assert.ok(reach.has(`${x},${y + 1}`) && fam(x, y + 1) === 'susukino-asphalt-autotile', `${key}: the cell in front of its door`);
         }

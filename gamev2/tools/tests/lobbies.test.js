@@ -71,9 +71,11 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
                 assert.deepStrictEqual(taken, [], `${key}: someone stands at the door`);
             }
             for (const t of ways) assert.strictEqual(t.hidden, true, key);
-            // the way out: one mat, onto the pavement outside the first door, and you arrive a cell above it
-            assert.strictEqual(room.transporters.length, 1, key);
+            // the way out: one mat, onto the pavement outside the first door, and you arrive a cell above it;
+            // the other two are the lift's doors up to the office floor (#464, office-floor.test.js)
+            assert.strictEqual(room.transporters.length, 3, key);
             const mat = room.transporters[0];
+            assert.deepStrictEqual(room.transporters.slice(1).map((t) => t.targetRoom), ['Office' + key.slice('Lobby'.length), 'Office' + key.slice('Lobby'.length)], key);
             assert.deepStrictEqual([mat.targetRoom, mat.targetX, mat.targetY], [room.lobby.host, doors[0][0], doors[0][1] + 1], key);
             for (const t of ways) assert.deepStrictEqual([t.targetX, t.targetY], [mat.gridX, mat.gridY - 1], `${key}: arrival is above the mat`);
         }
@@ -161,7 +163,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         // no other town's roll-out skips or excludes a tower
         const rest = python(['tools/generate_houses.py', '--dry-run', '--lobbies', 'Fukuoka', 'Kanazawa', 'Market', 'Osaka', 'Palace', 'SanFranbourne', 'Sapporo', 'Shinjuku']);
         assert.strictEqual(rest.status, 0, rest.stderr);
-        assert.ok(!/skipped|not a tower/.test(rest.stdout) && /dry run: 23 interior\(s\)/.test(rest.stdout), rest.stdout);
+        assert.ok(!/skipped|not a tower/.test(rest.stdout) && /dry run: 46 interior\(s\)/.test(rest.stdout), rest.stdout);
         // a 7-Eleven beside a tower, not across its door, does not make it the store's: take Sendai's away from the
         // door's row and the flats are a tower again (skipped there: the store's own ground is in front of the door)
         scratch((tmp, read) => {
@@ -267,8 +269,11 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         const key = 'LobbyOsaka1';
         const walled = worldWith(false, (config) => {
             const room = config.rooms[key], mat = room.transporters[0];
-            // a wall across the lobby two rows above the mat: the directory, the lifts and the desk are behind it
-            for (let x = 0; x < 20; x++) room.layers.find((l) => l.collision).tiles[`${x},${mat.gridY - 2}`] = 'gk_blank';
+            // a wall across the lobby two rows above the mat: the directory, the lifts and the desk are behind it;
+            // and one across its first row, so the lift down from the office floor (#464) does not reach them either
+            for (let x = 0; x < 20; x++) {
+                for (const y of [mat.gridY - 2, mat.gridY - 6]) room.layers.find((l) => l.collision).tiles[`${x},${y}`] = 'gk_blank';
+            }
         }).world.lint(key);
         assert.ok((walled.errors['house-sealed-floor'] || []).length > 10, JSON.stringify(walled.errors));
         for (const sprite of [/^lobby-directory/, /^lobby-lift/, /^lobby-desk/]) {
@@ -331,16 +336,17 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
             ({ out, after } = stand([[ax, ay + 1], [bx, by + 1], [ox, oy + 1]]));
             assert.ok(/skipped {2}LobbyFukuoka1 .* stands in front of its door/.test(out) && /skipped {2}LobbyFukuoka2 /.test(out), out);
             assert.ok(!('LobbyFukuoka1' in after.rooms) && !('LobbyFukuoka2' in after.rooms));
+            assert.ok(!('OfficeFukuoka1' in after.rooms) && !('OfficeFukuoka2' in after.rooms), 'an office floor outlived its lobby');
             for (const cell of [`${ax},${ay}`, `${bx},${by}`, `${ox},${oy}`]) assert.ok(cell in tiles(after.rooms.Fukuoka, 'Colliders'), `${cell} is not sealed`);
             const rest = ['LobbyFukuoka3', 'LobbyFukuoka4'];
             assert.deepStrictEqual([...new Set(after.rooms.Fukuoka.transporters.filter((t) => /^Lobby/.test(t.targetRoom)).map((t) => t.targetRoom))].sort(), rest);
-            for (const key of rest) assert.deepStrictEqual(after.rooms[key], orig.rooms[key], `${key} was renumbered or rebuilt`);
+            for (const key of [...rest, 'OfficeFukuoka3', 'OfficeFukuoka4']) assert.deepStrictEqual(after.rooms[key], orig.rooms[key], `${key} was renumbered or rebuilt`);
             // they leave: the same lobbies come back
             after.rooms.Fukuoka.npcs = orig.rooms.Fukuoka.npcs;
             fs.writeFileSync(path.join(tmp, 'config.json'), JSON.stringify(after, null, 2));
             assert.strictEqual(python(['tools/generate_houses.py', '--lobbies', 'Fukuoka'], tmp).status, 0);
             const again = JSON.parse(read());
-            for (const key of ['LobbyFukuoka1', 'LobbyFukuoka2', 'LobbyFukuoka3', 'LobbyFukuoka4']) assert.deepStrictEqual(again.rooms[key], orig.rooms[key], key);
+            for (const n of [1, 2, 3, 4]) for (const key of [`LobbyFukuoka${n}`, `OfficeFukuoka${n}`]) assert.deepStrictEqual(again.rooms[key], orig.rooms[key], key);
             assert.deepStrictEqual(tiles(again.rooms.Fukuoka, 'Colliders'), tiles(orig.rooms.Fukuoka, 'Colliders'));
         });
     });

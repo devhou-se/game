@@ -161,16 +161,26 @@ module.exports = (helpers) => {
         }
     });
 
-    test('a door into a room that is a deck is a lift going up, a door out of one a lift going down, and no other door in the world is a lift (#242)', () => {
+    test('a door into a room that is a deck is a lift with a view going up, a door out of one going down; the only other lifts are a tower\'s, between its lobby and its office floor (#242, #464)', () => {
         const config = helpers.realConfig(), rooms = config.rooms;
-        const lifts = [];
+        const lifts = [], plainLifts = [];
         for (const [key, room] of Object.entries(rooms)) {
             for (const t of room.transporters || []) {
                 const dir = RM.liftFor(rooms, key, t.targetRoom);
-                if (dir) lifts.push([key, t.targetRoom, dir]);
+                if (dir) (RM.liftView(rooms, key, t.targetRoom) ? lifts : plainLifts).push([key, t.targetRoom, dir]);
+                else assert.strictEqual(RM.liftView(rooms, key, t.targetRoom), false, `${key} -> ${t.targetRoom}`);
             }
         }
         assert.deepStrictEqual(lifts.sort((a, b) => a[2].localeCompare(b[2])).reverse(), [[HOST, KEY, 'up'], [HOST, KEY, 'up'], [KEY, HOST, 'down'], [KEY, HOST, 'down']]);
+        // a tower's lift: two doors up from each lobby to its office floor, two down again, and nothing else
+        const towers = Object.keys(rooms).filter((k) => rooms[k].lobby);
+        const want = towers.flatMap((k) => {
+            const up = 'Office' + k.slice('Lobby'.length);
+            return [[k, up, 'up'], [k, up, 'up'], [up, k, 'down'], [up, k, 'down']];
+        });
+        const order = (a, b) => a.join().localeCompare(b.join());
+        assert.ok(towers.length >= 24);
+        assert.deepStrictEqual(plainLifts.sort(order), want.sort(order));
         // rooms that are not there, and no rooms at all
         assert.deepStrictEqual([RM.liftFor(rooms, HOST, 'Nowhere'), RM.liftFor(rooms, 'Nowhere', HOST), RM.liftFor(rooms, 'Nowhere', KEY), RM.liftFor(null, HOST, KEY), RM.liftFor({}, HOST, KEY)],
             [null, null, 'up', null, null]);
@@ -180,6 +190,8 @@ module.exports = (helpers) => {
         // before the ordinary room switch, and hands the door to the ride
         const rm = src('systems/RoomManager.js');
         assert.ok(rm.includes('RoomManager.liftFor(this.scene.config.rooms, this.currentRoom, trans.targetRoom)'));
+        // only a lift with a view plays the ride: an office lift fades like any door (#464)
+        assert.ok(rm.includes('dir && this.scene.viewRide && RoomManager.liftView(this.scene.config.rooms, this.currentRoom, trans.targetRoom)'));
         assert.ok(rm.indexOf('this.scene.viewRide.lift(dir, trans)') > 0 && rm.indexOf('this.scene.viewRide.lift(dir, trans)') < rm.indexOf('this.switchRoom(trans.targetRoom'));
         // ...and while it plays, the ride owns the keys, as a flight does
         const input = src('systems/InputHandler.js');

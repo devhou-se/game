@@ -755,7 +755,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         for (const a of all) assert.deepStrictEqual(Object.keys(a).sort(), ['complete', 'desc', 'name', 'total', 'value'], a.name);
     });
 
-    test('in every lobby the desk and both lifts are the job and the directory says a line; the lint is clean (#226)', () => {
+    test('in every lobby the desk and the right-hand lift are the job and the directory says a line; the lint is clean (#226, #464)', () => {
         const { world, config } = worldWith(false);
         const lobbies = Object.entries(config.rooms).filter(([, r]) => r.lobby);
         assert.ok(lobbies.length >= 5);
@@ -779,7 +779,22 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
             // the receptionist behind the desk is somebody to talk to (#468), not a second desk
             assert.deepStrictEqual(kinds['npc/npc'].map(([x, y]) => world.interactionAt(x, y).npc.name), ['Receptionist'], key);
             for (const [x, y] of found['lobby-desk_0_0']) assert.strictEqual(world.interactionAt(x, y).kind, 'desk', key);
+            // both lift sprites answer (the rule matches the sprite), but the left one's lower row is its doors, up to
+            // the office floor (#464): only the right one, on the street door's column, is ever bumped
             for (const [x, y] of found['lobby-lift_0_0']) assert.strictEqual(world.interactionAt(x, y).kind, 'lift', key);
+            const doors = new Set(room.transporters.map((t) => `${t.gridX},${t.gridY}`));
+            const bumped = new Set();
+            for (const cell of world.reachable()) {
+                if (doors.has(cell)) continue;
+                const [x, y] = cell.split(',').map(Number);
+                for (const [tx, ty] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+                    const hit = world.interactionAt(tx, ty);
+                    if (hit && hit.kind === 'lift' && !world.canStep(x, y, tx, ty)) bumped.add(`${hit.x},${hit.y}`);
+                }
+            }
+            const right = found['lobby-lift_0_0'].reduce((a, b) => (b[0] > a[0] ? b : a));
+            assert.deepStrictEqual([...bumped], [right.join(',')], `${key}: the lifts bumped`);
+            assert.strictEqual(right[0] + 1, mat.gridX, `${key}: the job's lift is on the street door's column`);
             assert.ok(kinds['career/desk'].length >= 2 && kinds['career/lift'].length >= 4, `${key}: ${JSON.stringify(kinds)}`);
             assert.strictEqual(world.describe(world.interactionAt(...kinds['career/desk'][0])),
                 'the reception desk: asks which of three jobs you want (free; each job keeps its own record)');

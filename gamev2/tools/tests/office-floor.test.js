@@ -1,6 +1,12 @@
-// An office floor up a tower (issue #463): tools/generate_houses.py's OFFICE layout and build_office, built in
-// memory by `--office` (no tower has one yet: nothing is in config.json).
-module.exports = ({ test, assert, game, rerun }) => {
+// An office floor up a tower (issues #463, #464): tools/generate_houses.py's OFFICE layout and build_office (built
+// in memory by `--office`), and the Office<Town><n> floor every tower has above its lobby, reached by the lobby's
+// left-hand lift (RoomManager.liftFor).
+module.exports = ({ test, assert, fs, path, GV2, game, rerun, worldWith }) => {
+    const cfg = () => JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
+    const RM = game('RoomManager');
+    const officeOf = (lobby) => 'Office' + lobby.slice('Lobby'.length);
+    const towers = (c) => Object.keys(c.rooms).filter((k) => c.rooms[k].lobby);
+    const DIRS = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] };
     let built = null;
     const office = () => {
         if (!built) {
@@ -65,5 +71,177 @@ module.exports = ({ test, assert, game, rerun }) => {
         const rule = game('Seats').RULES.find((s) => s.pattern.test('office-chair_0_0'));
         assert.strictEqual(rule.kind, 'chair');
         assert.strictEqual(rule.pose.face, 'up');
+    });
+
+    test('office: every tower has its office floor, Office<Town><n>, marked with its lobby and floor 2, and nothing else leads into one (#464)', () => {
+        const c = cfg(), keys = towers(c);
+        assert.strictEqual(keys.length, 24);
+        const looks = new Set();
+        for (const key of keys) {
+            const lobby = c.rooms[key], up = officeOf(key), room = c.rooms[up];
+            assert.ok(room, `${key} has no office floor`);
+            assert.deepStrictEqual(room.office, { host: lobby.lobby.host, lobby: key, floor: 2 }, up);
+            assert.strictEqual(room.name, 'Office' + lobby.name.slice('Lobby'.length), up);
+            assert.strictEqual(room.interior, true, up);
+            assert.strictEqual(room.shopEnabled, false, up);
+            assert.deepStrictEqual(room.npcs, [], up);
+            assert.ok(!room.lobby && !room.house, up);
+            assert.ok(fs.existsSync(path.join(GV2, 'tiled', up.toLowerCase() + '.tmj')), `${up} has no Tiled map`);
+            looks.add(JSON.stringify(room.layers));
+        }
+        assert.strictEqual(looks.size, 1, 'the office floors are not identical');
+        const offices = Object.keys(c.rooms).filter((k) => c.rooms[k].office);
+        assert.deepStrictEqual(offices.sort(), keys.map(officeOf).sort());
+        // reached by the lift only: no town, and no room but its own lobby, has a way into one
+        for (const [key, room] of Object.entries(c.rooms)) {
+            for (const t of room.transporters || []) {
+                if (c.rooms[t.targetRoom] && c.rooms[t.targetRoom].office) assert.strictEqual(c.rooms[t.targetRoom].office.lobby, key, `${key} leads into ${t.targetRoom}`);
+            }
+        }
+    });
+
+    test('office: every desk on every floor has one chair in front of it and one computer, the desk itself (#464)', () => {
+        const c = cfg(), name = (t) => c.tilePalette[t];
+        for (const key of towers(c).map(officeOf)) {
+            const room = c.rooms[key], things = tiles(room, 'Collidables');
+            const at = (x, y) => name(things[`${x},${y}`]);
+            let desks = 0, chairs = 0;
+            for (const [cell, t] of Object.entries(things)) {
+                const [x, y] = cell.split(',').map(Number);
+                if (name(t) === 'office-desk-computer_0_0') {
+                    desks++;
+                    assert.strictEqual(at(x, y + 1), 'office-chair_0_0', `${key}: the desk at ${cell} has no chair`);
+                    const others = [[x - 1, y], [x + 1, y], [x, y - 1]].filter(([ox, oy]) => at(ox, oy) === 'office-chair_0_0');
+                    assert.deepStrictEqual(others, [], `${key}: the desk at ${cell} has another chair beside or above it`);
+                } else if (name(t) === 'office-chair_0_0') {
+                    chairs++;
+                    assert.strictEqual(at(x, y - 1), 'office-desk-computer_0_0', `${key}: the chair at ${cell} has no desk`);
+                }
+            }
+            assert.strictEqual(desks, chairs, key);
+            assert.ok(desks >= 6, `${key}: ${desks} desks`);
+            // the computer is the desk's own sprite: nothing stands on a desk
+            assert.deepStrictEqual([Object.keys(tiles(room, 'Tops')).length, Object.keys(tiles(room, 'Other')).length], [0, 0], key);
+        }
+    });
+
+    test('office: from every lobby the left lift goes up to its office floor and back, every chair there can be sat on, and a key held from the street still ends at the job\'s lift (#464)', () => {
+        // the world's rooms carry sprite keys on their layers, not palette slots
+        const { world, config } = worldWith(false);
+        for (const key of towers(config)) {
+            const lobby = config.rooms[key], up = officeOf(key), office = config.rooms[up];
+            const mat = lobby.transporters[0];
+            assert.strictEqual(mat.targetRoom, lobby.lobby.host, `${key}: the mat is not the first way out`);
+            // the lift's doors: each on the lower row of a lift sprite
+            const lift = (room, t) => [[t.gridX, t.gridY - 1], [t.gridX - 1, t.gridY - 1]]
+                .some(([x, y]) => tiles(room, 'Collidables')[`${x},${y}`] === 'lobby-lift_0_0');
+            const ups = lobby.transporters.slice(1), downs = office.transporters;
+            assert.strictEqual(ups.length, 2, key);
+            for (const t of ups) assert.ok(t.targetRoom === up && t.hidden && lift(lobby, t), `${key}: ${t.gridX},${t.gridY}`);
+            assert.strictEqual(downs.length, 2, up);
+            for (const t of downs) assert.ok(t.targetRoom === key && t.hidden && lift(office, t), `${up}: ${t.gridX},${t.gridY}`);
+            assert.deepStrictEqual([RM.liftFor(config.rooms, key, up), RM.liftFor(config.rooms, up, key)], ['up', 'down']);
+            assert.deepStrictEqual([RM.liftView(config.rooms, key, up), RM.liftView(config.rooms, up, key)], [false, false]);
+            // in off the street, and up the lift by either of its doors
+            for (const t of ups) {
+                world.enter(key, mat.gridX, mat.gridY - 1);
+                assert.ok(world.reachable().has(`${t.gridX},${t.gridY + 1}`), `${key}: the lift's door ${t.gridX},${t.gridY} cannot be walked to`);
+                world.enter(key, t.gridX, t.gridY + 1);
+                assert.deepStrictEqual({ ...world.step('n').transported }, { from: key, to: up, lift: 'up' }, key);
+                assert.deepStrictEqual([world.here().room, world.here().x, world.here().y], [up, t.targetX, t.targetY]);
+            }
+            // a key held from the street walks straight north from above the mat into the job's lift: a bump, never the way up
+            world.enter(key, mat.gridX, mat.gridY - 1);
+            let r;
+            for (let i = 0; i < 20 && !(r = world.step('n')).bumped; i++) assert.ok(!r.transported, `${key}: walking north from the mat left the lobby`);
+            assert.ok(r.bumped && r.interaction && r.interaction.kind === 'lift' && r.interaction.group === 'career', `${key}: ${JSON.stringify(r)}`);
+            // the office floor: every chair is got on from a cell you can walk to, and faces its desk
+            world.enter(up, ups[0].targetX, ups[0].targetY);
+            const reach = world.reachable();
+            const chairs = Object.entries(tiles(office, 'Collidables')).filter(([, t]) => t === 'office-chair_0_0').map(([cell]) => cell.split(',').map(Number));
+            assert.ok(chairs.length >= 6, up);
+            for (const [x, y] of chairs) {
+                const from = [[x - 1, y], [x + 1, y], [x, y + 1]].find(([fx, fy]) => reach.has(`${fx},${fy}`) && world.canSit(fx, fy, x, y));
+                assert.ok(from, `${up}: the chair at ${x},${y} cannot be sat on`);
+                const seat = world.seatAt(x, y);
+                assert.ok(seat && seat.kind === 'chair' && seat.pose.face === 'up', `${up}: ${x},${y}`);
+            }
+            // and down again by either door, to the lobby cell it names
+            for (const t of downs) {
+                world.enter(up, t.gridX, t.gridY + 1);
+                assert.ok(reach.has(`${t.gridX},${t.gridY + 1}`), `${up}: ${t.gridX},${t.gridY + 1}`);
+                assert.deepStrictEqual({ ...world.step('n').transported }, { from: up, to: key, lift: 'down' }, up);
+                assert.deepStrictEqual([world.here().room, world.here().x, world.here().y], [key, t.targetX, t.targetY]);
+            }
+            for (const k of [key, up]) {
+                const lint = world.lint(k);
+                assert.strictEqual(JSON.stringify([lint.errors, lint.warns]), '[{},{}]', k);
+            }
+        }
+    });
+
+    test('office: a key held through a lift does not ride it back, and on a landscape phone neither room is held with its lifts off screen (#464)', () => {
+        const { world, config } = worldWith(false);
+        const isExit = (room, x, y) => config.rooms[room].transporters.some((t) => t.gridX === x && t.gridY === y);
+        let lifts = 0;
+        for (const key of towers(config)) {
+            for (const roomKey of [key, officeOf(key)]) {
+                const room = config.rooms[roomKey];
+                // in off the street above the mat, or out of the lift
+                const lobby = config.rooms[key].transporters;
+                const arrive = roomKey === key ? [lobby[0].gridX, lobby[0].gridY - 1] : [lobby[1].targetX, lobby[1].targetY];
+                world.enter(roomKey, ...arrive);
+                const reach = world.reachable();
+                for (const t of room.transporters) {
+                    const isLift = !room.lobby || t !== room.transporters[0];
+                    let entered = 0;
+                    for (const [dir, [dx, dy]] of Object.entries(DIRS)) {
+                        const from = [t.gridX - dx, t.gridY - dy];
+                        if (!reach.has(from.join(',')) || isExit(roomKey, ...from)) continue;
+                        entered++;
+                        world.enter(t.targetRoom, t.targetX, t.targetY);
+                        const r = world.step(dir);
+                        assert.ok(!r.transported, `${roomKey} ${t.gridX},${t.gridY} ${dir}: rides straight back`);
+                        assert.ok(!isExit(t.targetRoom, t.targetX + dx, t.targetY + dy), `${roomKey} ${t.gridX},${t.gridY} ${dir}`);
+                        if (isLift) {
+                            assert.ok(!r.moved, `${roomKey} ${t.gridX},${t.gridY} ${dir}: a held key walks on from the lift`);
+                            assert.strictEqual(world.interactionAt(t.targetX + dx, t.targetY + dy), null, `${roomKey} ${t.gridX},${t.gridY}: the wall beside the lift says something`);
+                            lifts++;
+                        }
+                    }
+                    assert.ok(entered >= 1, `${roomKey} ${t.gridX},${t.gridY} cannot be walked into`);
+                }
+                // the back wall is in the outline, and the room is too tall for a landscape phone to hold it with its
+                // floor's top under the HUD bar (844x390: a view 480 px tall, the bar 34.4 px)
+                const ys = room.boundary.map(([, y]) => y);
+                if (room.office) assert.strictEqual(Math.min(...ys), 2, `${roomKey}: the back wall is not in the outline`);
+                // (a room taller than the view is followed from the top of the map down to the foot of its outline, #481)
+                const y1 = Math.max(...ys) * 64;
+                const held = RM.heldRows({ y0: Math.min(...ys) * 64, y1 }, 480, 34.4);
+                assert.strictEqual(held.y, 0, roomKey);
+                assert.strictEqual(held.height, y1, roomKey);
+            }
+        }
+        assert.strictEqual(lifts, 24 * 4);
+    });
+
+    test('office: liftFor, floorOf and liftView on made-up rooms - a tower\'s floors are a lift, only a deck has a view (#464)', () => {
+        const rooms = {
+            Town: {}, LobbyA: { lobby: { host: 'Town' } }, OfficeA: { office: { host: 'Town', lobby: 'LobbyA', floor: 2 } },
+            TopA: { office: { host: 'Town', lobby: 'LobbyA', floor: 3 } }, LobbyB: { lobby: { host: 'Town' } },
+            Plaza: {}, Deck: { deck: { host: 'Plaza' } },
+        };
+        assert.deepStrictEqual([RM.liftFor(rooms, 'LobbyA', 'OfficeA'), RM.liftFor(rooms, 'OfficeA', 'LobbyA'), RM.liftFor(rooms, 'OfficeA', 'TopA'), RM.liftFor(rooms, 'TopA', 'OfficeA')],
+            ['up', 'down', 'up', 'down']);
+        assert.deepStrictEqual([RM.liftFor(rooms, 'LobbyB', 'OfficeA'), RM.liftFor(rooms, 'Town', 'LobbyA'), RM.liftFor(rooms, 'LobbyA', 'Town'), RM.liftFor(rooms, 'LobbyA', 'LobbyA'), RM.liftFor(rooms, 'OfficeA', 'Nowhere')],
+            [null, null, null, null, null]);
+        assert.deepStrictEqual([RM.liftFor(rooms, 'Plaza', 'Deck'), RM.liftFor(rooms, 'Deck', 'Plaza')], ['up', 'down']);
+        assert.deepStrictEqual([RM.floorOf(rooms, 'LobbyA'), RM.floorOf(rooms, 'TopA'), RM.floorOf(rooms, 'Town'), RM.floorOf(rooms, 'Nowhere'), RM.floorOf(null, 'LobbyA')].map((f) => f && { ...f }),
+            [{ lobby: 'LobbyA', floor: 1 }, { lobby: 'LobbyA', floor: 3 }, null, null, null]);
+        const view = [['Plaza', 'Deck'], ['Deck', 'Plaza'], ['LobbyA', 'OfficeA'], ['OfficeA', 'LobbyA'], ['Town', 'LobbyA']].map(([a, b]) => RM.liftView(rooms, a, b));
+        assert.deepStrictEqual(view, [true, true, false, false, false]);
+        for (const none of [null, {}]) {
+            assert.deepStrictEqual([RM.liftFor(none, 'LobbyA', 'OfficeA'), RM.liftView(none, 'Plaza', 'Deck')], [null, false]);
+        }
     });
 };

@@ -386,7 +386,9 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         const [glass] = where(room, /^highrise-glass_/);
         assert.deepStrictEqual(plain(room.transporters.filter((t) => t.targetRoom === 'LobbySanFranbourne1').map((t) => [t.gridX, t.gridY, t.hidden])),
             [[glass[0] + 1, glass[1] + 9, true], [glass[0] + 2, glass[1] + 9, true]]);
-        assert.deepStrictEqual(plain(config.rooms.LobbySanFranbourne1.transporters.map((t) => [t.targetRoom, t.targetX, t.targetY])), [[CITY, glass[0] + 1, glass[1] + 10]]);
+        // the mat out, and the lift's two doors up to the office floor (#464)
+        assert.deepStrictEqual(plain(config.rooms.LobbySanFranbourne1.transporters.map((t) => [t.targetRoom, t.targetX, t.targetY])),
+            [[CITY, glass[0] + 1, glass[1] + 10], ['OfficeSanFranbourne1', 7, 4], ['OfficeSanFranbourne1', 7, 4]]);
         assert.ok(!where(room, /bin/).length);
         assert.ok(config.rooms.KonbiniSanFranbourne1.interior && game('Stamps').isStore(config.rooms.KonbiniSanFranbourne1));
     });

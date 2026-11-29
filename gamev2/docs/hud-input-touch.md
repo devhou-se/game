@@ -209,6 +209,8 @@ The game always renders 1280x960; everything below is about showing that on anyt
     wall and the top half of every cooler against it were off the top of a landscape phone); a room so
     built 8 rows tall cannot show whole under the bar, and shows the 7 rows around the player: at the
     door everything down to the mat, from the top row of floor the whole wall.
+    A tower's lobby and its office floor are 8 rows for the same reason (issue #464): the lifts' doors are in
+    the lobby's outline and the office's back wall in its own, so a landscape phone follows the player and shows the lifts.
     **Looking up at landmarks (issues #176 / #90) — `src/systems/LandmarkView.js` (`scene.landmarkView`).**
     The camera trails the player by the deadzone, so walking north leaves about five rows above them
     and the roof of an eight-row shrine hall, or most of a tower, is off the top of the screen. In

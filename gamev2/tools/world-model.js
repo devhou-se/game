@@ -313,7 +313,8 @@ class WorldModel {
         p.gridX = tx; p.gridY = ty;
         const t = this.room.transporters.find(t => t.gridX === tx && t.gridY === ty);
         if (t) {
-            // a door into or out of an observation deck is a lift (the game plays the ride, ViewRide)
+            // a door into or out of an observation deck is a lift (the game plays the ride, ViewRide), and so is
+            // the one between a tower's lobby and its office floor (the game fades, as for any door)
             const lift = RoomManager.liftFor(this.config.rooms, from, t.targetRoom);
             this.enter(t.targetRoom, t.targetX, t.targetY);
             return { moved: true, transported: lift ? { from, to: t.targetRoom, lift } : { from, to: t.targetRoom } };
@@ -663,10 +664,11 @@ class WorldModel {
         // no floor its furniture has sealed off. A tower's lobby (config `lobby`, issue #216)
         // and a floor of a Devhouse (config `devhouse`, issue #69) are held to both, under the
         // same two names; a lobby's reception desk and lifts (group `career`, issue #226) are
-        // furniture you bump as well, and are held to the first.
+        // furniture you bump as well, and are held to the first. A tower's office floor (config
+        // `office`, issue #464) is held to both, as its lobby is.
         const flavour = !roomConfig.interior ? [] : ['flavour', 'career'].flatMap(group =>
             Interactions.all(room, roomConfig, { sizeOf: (key) => this.cells(key), venues: Shop.VENUES, group }));
-        const homely = roomConfig.house || roomConfig.lobby || roomConfig.devhouse;
+        const homely = roomConfig.house || roomConfig.lobby || roomConfig.office || roomConfig.devhouse;
         const fromDoor = new Set();
         if (fixtures.length || flavour.length || homely) {
             const queue = room.transporters.map(t => [t.gridX, t.gridY]).filter(c => walkable(...c));

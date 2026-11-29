@@ -10,7 +10,7 @@
  "tileheight": 64,
  "infinite": false,
  "nextlayerid": 7,
- "nextobjectid": 16,
+ "nextobjectid": 18,
  "properties": [
   {
    "name": "gv2room",
@@ -1380,8 +1380,8 @@
     0,
     0,
     1,
-    1,
-    1,
+    0,
+    0,
     1,
     1,
     1,
@@ -1683,12 +1683,102 @@
     },
     {
      "id": 15,
+     "name": "transporter",
+     "point": true,
+     "x": 352.0,
+     "y": 224.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "OfficeShinjuku8"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 7
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 4
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 16,
+     "name": "transporter",
+     "point": true,
+     "x": 416.0,
+     "y": 224.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "OfficeShinjuku8"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 7
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 4
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 17,
      "name": "boundary",
      "x": 256,
      "y": 256,
      "polygon": [
       {
        "x": 0,
+       "y": 0
+      },
+      {
+       "x": 64,
+       "y": 0
+      },
+      {
+       "x": 64,
+       "y": -64
+      },
+      {
+       "x": 192,
+       "y": -64
+      },
+      {
+       "x": 192,
        "y": 0
       },
       {

@@ -17,8 +17,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         shipped.enter(room, x, y);
         return shipped;
     };
-    // seats whose sprites are drawn and not yet placed in any room
-    const UNPLACED = ['office-chair_0_0'];
+    // seats whose sprites are drawn and not yet placed in any room (the office chair is, since #464)
+    const UNPLACED = [];
     const cell = (seat) => seat && [seat.kind, seat.key, seat.x + ',' + seat.y, 'row ' + seat.row, seat.solid ? 'solid' : 'open'].join(' ');
 
     test('seats: every family of furniture to sit on has its kind and pose in the table (#227)', () => {
@@ -89,7 +89,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         }
         for (const rule of S.RULES) {
             let keys = [...placed].filter(k => S.match(k) === rule);
-            // drawn but not placed yet: the office floors of #463 will; its pose is still held to the sprite
+            // drawn but not placed yet: its pose is still held to the sprite
             const unplaced = UNPLACED.filter(k => S.match(k) === rule);
             if (!keys.length && unplaced.length) keys = unplaced;
             assert.ok(keys.length, `no sprite in the world for ${rule.pattern}: a dead row`);

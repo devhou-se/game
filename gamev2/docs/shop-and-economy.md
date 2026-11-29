@@ -320,7 +320,7 @@ there, in every lobby, and a lobby built later has the job without an edit. One 
   zero beside any others and toasts the hire line (`Staff pass: Design Intern. The lifts go up to design
   now.`); every other time it goes back to that job's record as it was left and toasts its status
   (`Career.status`). Nothing is ever reset; taking the job you already hold saves nothing. The saved
-  `career` is the staff pass. Bump a **lift** with the pass and the overlay opens on the ready screen of
+  `career` is the staff pass. Bump the lobby's right-hand **lift** (the left one is walked into, up to the office floor, #464) with the pass and the overlay opens on the ready screen of
   the job held (its floor as the heading, `DESIGN`, `ARCHITECTURE`); without it a toast points at the
   desk. The building directory says who is hiring. All three are rules in `Interactions.RULES` (the
   desk and the lift in group `career`, kinds `desk` and `lift`; the directory is still `flavour`).

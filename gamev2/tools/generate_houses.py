@@ -60,10 +60,16 @@ reception desk, a sofa either side of a glass table, a palm in each corner,
 and the entrance mat below the middle of the floor. A bump on the directory
 or on a lift says one line. A receptionist stands behind the desk (RECEPTIONIST, issue #468).
 
-AN OFFICE FLOOR (issue #463, build_office; not in any tower yet, `--office` builds
-one in memory): the lobby's floor and panelling, rows of desks with a computer
-on each and an office chair in front of every desk (a seat), two palms, and a
-lift on the back wall that is the only way in and out (OFFICE).
+AN OFFICE FLOOR (issues #463 and #464, build_office) is up every tower, built
+with its lobby: `Office<Town><n>` above `Lobby<Town><n>`, marked
+`office: {host, lobby, floor: 2}`. The lobby's floor and panelling, rows of
+desks with a computer on each and an office chair in front of every desk (a
+seat), two palms, and a lift on the back wall that is the only way in and out
+(OFFICE). It is the same shaft as the lobby's left-hand lift (LOBBY['up']),
+which is walked into the same way: each room's two lift doors lead to one
+cell of the other, beside the doors (lift_exit). The lobby's other lift, on
+the street door's column, stays solid: it is the job's. `--office` builds one
+floor in memory.
 
 A THIRD KIND, THE SHOP (issue #219, `--shops`): a shopfront in
 roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukino's
@@ -131,15 +137,15 @@ tools/generate_ramen_bar_art.py's). Run them first.
 
 Run from gamev2/:
     python3 tools/generate_houses.py Asahikawa [<Town> ...]   # build / rebuild those towns' houses
-    python3 tools/generate_houses.py --lobbies Osaka [...]    # build / rebuild those towns' tower lobbies
+    python3 tools/generate_houses.py --lobbies Osaka [...]    # build / rebuild those towns' tower lobbies and office floors
     python3 tools/generate_houses.py --shops Sapporo [...]    # build / rebuild those towns' shop floors
     python3 tools/generate_houses.py                          # rebuild every town's houses, lobbies and shops that has them
     python3 tools/generate_houses.py --dry-run [--lobbies | --shops] <Town> ...   # say what would be built; write nothing
     python3 tools/generate_houses.py --variants               # every house layout as JSON, nothing written
     python3 tools/generate_houses.py --office                 # one tower's office floor as JSON, nothing written
     python3 tools/generate_houses.py --help                   # this text; nothing is run (an unknown option is an error)
-Then:   python3 tools/config_to_tiled.py <each House / Lobby room + the towns>
-        node tools/play.js lint <each House / Lobby room + the towns>
+Then:   python3 tools/config_to_tiled.py <each House / Lobby / Office room + the towns>
+        node tools/play.js lint <each House / Lobby / Office room + the towns>
 (.agent-queue/items/houses_apply.sh <Town> ... and lobbies_apply.sh <Town> ... do all of it.)
 """
 import json
@@ -222,6 +228,8 @@ FLAVOUR = ('home-kotatsu', 'home-irori', 'home-stove', 'home-tv', 'home-bookshel
 # The lobby of a tower (issue #216): one design. Read like a house layout, on
 # a floor LW x LH cells:
 #   wall:  p panelling   Ll a lift (2 wide)   D the directory board
+#   up:    the floor column of the lift that is walked into, up to the office floor (its left cell); the other
+#          lift, on the street door's column, is the job's (Career.js) and solid
 #   floor: . free   P a palm   Rrr the reception desk (3x1)   Ss a sofa   Bb a sofa seen from
 #          behind   Tt the glass table between them (2x1 each)
 LW, LH = 11, 6
@@ -233,7 +241,7 @@ LOBBY = dict(wall='pLlpLlppDpp',
                     '.......Tt..',
                     '.......Bb..',
                     'P.........P'],
-             door=5)
+             door=5, up=1)
 LOBBY_WALL = {'p': ('lobby-wall_0_0', 1), 'L': ('lobby-lift_0_0', 2), 'D': ('lobby-directory_0_0', 1)}
 LOBBY_FURNITURE = {'P': ('lobby-plant_0_0', 1), 'R': ('lobby-desk_0_0', 3), 'S': ('lobby-sofa_0_0', 2),
                    'B': ('lobby-sofa-back_0_0', 2), 'T': ('lobby-table_0_0', 2)}
@@ -272,9 +280,26 @@ OFFICE = dict(wall='ppppppppppp',
                      '...........',
                      '.DD.D.D.DD.',
                      '.cc.c.c.cc.'],
-              lift=4)
+              lift=1)
 OFFICE_FURNITURE = {'D': ('office-desk-computer_0_0', 1), 'c': ('office-chair_0_0', 1), 'P': ('lobby-plant_0_0', 1)}
 OFFICE_WALL = {'p': ('lobby-wall_0_0', 1)}
+
+
+def lift_exit(lift):
+    """The room cell both doors of the lift at floor column `lift` lead to in the other room of the tower:
+    beside the doors on the floor's first row, not in front of them. A room change does not let go of a held
+    key (the Devhouses' rule, generate_devhouses.py): the step north that took you through a lift door is taken
+    again from where you arrive, and in front of the doors it would ride straight back."""
+    return (LX + lift + 2, LY)
+
+
+# one shaft: the lobby's way up and the office's lift stand on the same cells, so a door's cell names the same
+# place in both rooms; it is off the street door's line, so a key held from the street ends at the job's lift
+assert LOBBY['up'] == OFFICE['lift'] and LOBBY['wall'][LOBBY['up']] == 'L'
+assert LOBBY['door'] not in (LOBBY['up'], LOBBY['up'] + 1), 'a key held from the street would ride the lift up'
+for _layout in (LOBBY, OFFICE):
+    # you step out on free floor under plain panelling, which says nothing when bumped
+    assert _layout['floor'][0][LOBBY['up'] + 2] == '.' and _layout['wall'][LOBBY['up'] + 2] == 'p'
 
 # The shop floor behind a shopfront (issue #219): a layout, on a floor SW x SH cells:
 #   wall:  w white wall   p a poster on it
@@ -665,13 +690,17 @@ def build_interior(name, host, front, layout, seed):
     return room, arrive
 
 
-def build_lobby(name, host, front):
-    """(room, arrival cell) for a tower's lobby: the one design, LOBBY."""
+def build_lobby(name, host, front, office):
+    """(room, arrival cell) for a tower's lobby: the one design, LOBBY. `office` is the key of the office
+    floor its lift at LOBBY['up'] goes up to."""
     it = Interior(LW, LH, ox=LX, oy=LY, w=ROOM_W, h=ROOM_H)
     it.floor(lambda c, r: f"lobby-floor_{'ab'[(c + r) % 2]}")
     assert len(LOBBY['wall']) == LW and len(LOBBY['floor']) == LH, 'the lobby does not fit its floor'
-    # the back wall, two rows of it
-    it.back_wall([(c, *LOBBY_WALL[ch]) for c, ch in enumerate(LOBBY['wall']) if ch in LOBBY_WALL], 2)
+    # the back wall, two rows of it; the lift that goes up is built as build_office builds its own: only its
+    # top row is solid, and its lower row, the lift's doors, is a way out
+    up = LOBBY['up']
+    it.back_wall([(c, *LOBBY_WALL[ch]) for c, ch in enumerate(LOBBY['wall']) if ch in LOBBY_WALL and c != up], 2)
+    it.prop('lobby-lift_0_0', up, -2, 2, 1)
     for r, row in enumerate(LOBBY['floor']):
         assert len(row) == LW, row
         for c, ch in enumerate(row):
@@ -682,6 +711,8 @@ def build_lobby(name, host, front):
     # the entrance: one cell below the floor, the mat on it; you arrive just inside the doors
     (arrive,) = it.doorway(LOBBY['door'], host, front, n=1, mat='lobby-floor_a')
     it.put('Over Floor', LOBBY['door'], LH, 'lobby-mat_0_0')
+    # the way up, after the mat (the mat is the first transporter: the tests and regress.js read it so)
+    it.doorway(up, office, lift_exit(up), n=2, fy=-1, inward=1)
     fx, fy = RECEPTIONIST['at']
     assert LOBBY['floor'][fy][fx] == '.' and LOBBY['floor'][fy + 1][fx] in 'Rr', 'the receptionist is not behind the desk'
     desk = rg.make_npc(RECEPTIONIST['name'], RECEPTIONIST['sprite'], *it.cell(fx, fy), RECEPTIONIST['dialogue'],
@@ -694,7 +725,10 @@ def build_lobby(name, host, front):
 def build_office(name, host, front, lift=OFFICE['lift']):
     """(room, arrival cell) for an office floor, OFFICE, with its lift on the back wall at floor column `lift`
     (its left cell). The lift is the only way in and out: each of its two cells on the wall's lower row leads
-    down to `front` in `host` (one cell for both, or a list of two), and you arrive on the floor below it."""
+    down to `front` in `host` (one cell for both, or a list of two), and you arrive on the floor below it.
+    `host` is the lobby's key and `front` the cell you step out on there (lift_exit).
+    The back wall is inside the room's outline (view=True): on a landscape phone the room is then too tall
+    to be held, and the camera follows you up to the lift instead of leaving it off the top of the screen."""
     it = Interior(LW, LH, ox=LX, oy=LY, w=ROOM_W, h=ROOM_H)
     it.floor(lambda c, r: f"lobby-floor_{'ab'[(c + r) % 2]}")
     assert len(OFFICE['wall']) == LW and len(OFFICE['floor']) == LH, 'the office does not fit its floor'
@@ -702,7 +736,7 @@ def build_office(name, host, front, lift=OFFICE['lift']):
     # the back wall, two rows of it, but where the lift stands: only its top row is solid, and its lower
     # row, the lift's doors, is the way out
     it.back_wall([(c, *OFFICE_WALL[ch]) for c, ch in enumerate(OFFICE['wall'])
-                  if ch in OFFICE_WALL and c not in (lift, lift + 1)], 2)
+                  if ch in OFFICE_WALL and c not in (lift, lift + 1)], 2, view=True)
     it.prop('lobby-lift_0_0', lift, -2, 2, 1)
     for r, row in enumerate(OFFICE['floor']):
         assert len(row) == LW, row
@@ -1060,10 +1094,16 @@ def apply(cfg, host, kind='house'):
             interior[marker] = {'host': host, 'door': list(h['door']), 'type': SHOP_TYPES[h['family']][1]}
             said = f"the {SHOP_TYPES[h['family']][1]} shop floor"
         else:
-            interior, arrive = build_lobby(h['name'], host, h['front'])
+            upstairs = rg.OFFICE_PREFIX + h['key'][len(prefix):]
+            interior, arrive = build_lobby(h['name'], host, h['front'], upstairs)
             interior[marker] = {'host': host, 'door': list(h['door']), 'doors': [list(d) for d in h['doors']]}
             said = 'the lobby' + (f", {len(h['doors'])} doors" if len(h['doors']) > 1 else '')
         cfg['rooms'][h['key']] = interior
+        if kind == 'lobby':
+            # the office floor up its lift, reached by that lift only
+            floor, _ = build_office('Office' + h['name'][len(K['label']):], h['key'], lift_exit(LOBBY['up']), LOBBY['up'])
+            floor['office'] = {'host': host, 'lobby': h['key'], 'floor': 2}
+            cfg['rooms'][upstairs] = floor
         for cell in h['all_doors']:                          # a door of a pair that may not open stays shut
             if cell not in h['doors']:
                 rg.shut_door(room, cell, prefix)
@@ -1073,9 +1113,15 @@ def apply(cfg, host, kind='house'):
             rg.open_door(room, cell, h['key'], arrive)
         built.append(h['key'])
         lines.append(f"built    {h['key']} \"{h['name']}\" - {h['family']}, door {h['door']}, {said}")
+        if kind == 'lobby':
+            built.append(upstairs)
+            lines.append(f"built    {upstairs} \"{floor['name']}\" - floor 2 of {h['key']}")
     # what an earlier run left for a building that is gone: its old door (shut), and the town's rooms
-    # that no house claims any more (deleted; rg.save_config deletes their maps)
-    stale = [k for k, r in cfg['rooms'].items() if (r.get(marker) or {}).get('host') == host and k not in built]
+    # that no house claims any more (deleted; rg.save_config deletes their maps); a tower's office floor
+    # goes with its lobby
+    markers = (marker, 'office') if kind == 'lobby' else (marker,)
+    stale = [k for k, r in cfg['rooms'].items() if k not in built
+             and any((r.get(m) or {}).get('host') == host for m in markers)]
     lines += rg.drop_stale(cfg, host, prefix, [c for h in houses if h['key'] in built for c in h['doors']], stale)
     return built, lines
 
@@ -1094,12 +1140,11 @@ def variants():
 
 
 def office(cfg):
-    """An office floor for the first tower that has a lobby, its lift going down to the cell in front of
-    the lobby's first lift - built in memory for the tests and for a look at it (nothing is written;
-    the floors are not in any tower yet)."""
+    """The office floor of the first tower that has a lobby, built as apply builds it, its lift going down
+    to the lobby's lift_exit - in memory, for the tests and for a look at it (nothing is written)."""
     lobby = next(k for k, r in cfg['rooms'].items() if r.get('lobby'))
-    under = (LX + LOBBY['wall'].index('L'), LY)
-    room, arrive = build_office(interiors.named(cfg, 'Office', cfg['rooms'][lobby]['lobby']['host']), lobby, under)
+    room, arrive = build_office(interiors.named(cfg, 'Office', cfg['rooms'][lobby]['lobby']['host']), lobby,
+                                lift_exit(LOBBY['up']), LOBBY['up'])
     return {'lobby': lobby, 'room': room, 'arrive': list(arrive), 'layout': OFFICE, 'size': [LW, LH], 'origin': [LX, LY]}
 
 

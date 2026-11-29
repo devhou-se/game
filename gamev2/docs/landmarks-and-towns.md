@@ -1581,25 +1581,48 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
   20x15, `interior: true`, `shopEnabled: false`): a stone-panelled back wall with two lifts and the
   building directory, eleven by six cells of chequered polished floor, the reception desk, a sofa either
   side of a glass table, a palm in each corner, and the entrance mat one cell below the middle of the
-  floor. You arrive just above the mat. **The lobby is where the job is** (issue #226, `src/Career.js`,
+  floor. You arrive just above the mat. **The left lift is walked into** and goes up to the tower's office
+  floor (issue #464, below: `LOBBY['up']`): only its top row is solid, and its two door cells are hidden exits.
+  **The right lift is the job's**: it is on the street door's column, so a key held from the street still
+  ends against it and never rides up past the desk. **The lobby is where the job is** (issue #226, `src/Career.js`,
   see "Career" in `shop-and-economy.md`): a bump on the reception desk asks which of three jobs you want
-  (Software Engineer, Designer, Software Architect; each keeps its own record), and a bump on a lift, once
-  you hold the pass, opens a shift in the job held (without it, a line pointing at the desk). Both are rules
-  in `Interactions.js`, group `career`; the directory is still a `flavour` line and says three teams are
-  hiring. Every lobby has the job, and one built later has it without an edit. **A receptionist** (issue
+  (Software Engineer, Designer, Software Architect; each keeps its own record), and a bump on the right lift, once you hold the pass, opens a shift in the job held (without it, a line pointing
+  at the desk). Until the floor picker (#452) and the shift at a desk (#454) the two lifts differ: the left
+  takes anyone up with no pass, the right still wants one. Both are rules in `Interactions.js`, group `career`; the directory is still a `flavour`
+  line and says three teams are hiring. Every lobby has the job, and one built later has it without an edit.
+- **An office floor in every tower** (issues #463, #464): `Office<Town><n>` above `Lobby<Town><n>`
+  ("Office · Osaka", "Office · Fukuoka 2"), marked `office: {host, lobby, floor: 2}`, built with its lobby by
+  every `--lobbies` run (and pruned with it: a tower that is skipped or gone loses both rooms and both maps).
+  It has no town door and no world cell: the lift is the only way to it. Its lift is the same shaft as the
+  lobby's left one (`OFFICE['lift'] == LOBBY['up']`, the same cells in both rooms), and both doors of either
+  lead to one cell of the other room, `lift_exit`: (7,4), beside the doors rather than in front of them,
+  because a room change does not let go of a held key (the Devhouses' held-key rule) and in front of the
+  doors a held Up would ride straight back. Its back wall is inside its outline (`view=True`), so on a
+  landscape phone both rooms (8 rows each) are followed by the camera and the lifts come on screen.
+  `OFFICE` and `build_office(name, host, front, lift)` are
+  in the same generator. **A receptionist** (issue
   #468, `RECEPTIONIST` in the generator) stands behind the middle of the desk, on the floor row above it, so
   the desk is still walked up to from the row below: a staff NPC (`staff: true`, `stationary: true`, #492,
   see `maps-and-rooms.md`) in Sam's sprite with a two-line greeting, never counted as the cast. Talking to
   them is only the greeting; the job is the desk's.
-- **An office floor** (issue #463, not in any tower yet): `OFFICE` and `build_office(name, host, front, lift)`
+- **An office floor in every tower** (issues #463, #464): `Office<Town><n>` above `Lobby<Town><n>`
+  ("Office · Osaka", "Office · Fukuoka 2"), marked `office: {host, lobby, floor: 2}`, built with its lobby by
+  every `--lobbies` run (and pruned with it: a tower that is skipped or gone loses both rooms and both maps).
+  It has no town door and no world cell: the lift is the only way to it. Its lift is the same shaft as the
+  lobby's left one (`OFFICE['lift'] == LOBBY['up']`, the same cells in both rooms), and both doors of either
+  lead to one cell of the other room, `lift_exit`: (7,4), beside the doors rather than in front of them,
+  because a room change does not let go of a held key (the Devhouses' held-key rule) and in front of the
+  doors a held Up would ride straight back. Its back wall is inside its outline (`view=True`), so on a
+  landscape phone both rooms (8 rows each) are followed by the camera and the lifts come on screen.
+  `OFFICE` and `build_office(name, host, front, lift)` are
   in the same generator, on the lobby's eleven by six floor and panelling: two rows of desks
   (`office-desk-computer`, the computer is the desk's own sprite) with an office chair, a seat facing up, on
   the cell in front of every desk, and a palm in each back corner. A lift on the back wall at column `lift`
   is the only way in and out: its two door cells, on the wall's lower row, are hidden exits down to `front`
-  in `host`, and you arrive on the floor below them; there is no mat. `generate_houses.py --office` builds one
-  in memory for the first tower with a lobby and prints it as JSON. Tests: `tools/tests/office-floor.test.js`.
+  in `host`, and you arrive on the floor below them; there is no mat. `generate_houses.py --office` builds the
+  first tower's in memory and prints it as JSON. Tests: `tools/tests/office-floor.test.js`.
 - **Art**: the eleven `lobby-*` sprites are drawn by `tools/generate_house_art.py`, in the same style.
-- **Lint**: a lobby is held to a home's two rules under the same names (`house-sealed-floor`,
+- **Lint**: a lobby, and an office floor, is held to a home's two rules under the same names (`house-sealed-floor`,
   `flavour-no-front`; the desk and the lifts are furniture you bump as well, and are held to the second).
   Tests: `tools/tests/lobbies.test.js`, and `tools/tests/career.test.js` for the job.
 - **A town redesign** that keeps a tower keeps its lobby door (`roomgen.save_config`); one that removes a
@@ -2153,7 +2176,9 @@ the mall's are; if the tower moves, run `generate_tower_deck.py` then `config_to
 - **The door is a lift.** A transporter into a room that carries the `deck` marker, or out of one, is a lift:
   `RoomManager.liftFor(config.rooms, from, to)` answers `'up'`, `'down'` or `null`, and
   `RoomManager.checkTransporter` hands such a door to `ViewRide.lift(dir, transporter)` instead of fading the
-  room. Nothing names the tower: another deck needs only the marker.
+  room. Nothing names the tower: another deck needs only the marker. `liftFor` also answers for a tower's
+  office lift (`RoomManager.floorOf`: a lobby is floor 1, an office floor says its own), but only a lift
+  to or from a deck has a view (`RoomManager.liftView`): an office lift fades like any door.
 - **The ride** (`src/ViewRide.js`, 4.5 s): the screen fades, the room is swapped under a black curtain, and the
   picture plays - the inside of the glass lift (`view-lift`, 640x640, with a hole for its window), the player
   seen from behind, and outside the town dropping away as the counter on the lift's panel climbs to `123 m`

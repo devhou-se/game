@@ -57,6 +57,9 @@ TOWER_DOORS = {
     'susukino-neon-corner_0_0': [(2, 6)],       # Susukino's tenant building (issue #219, stage 4)
 }
 LOBBY_PREFIX = 'Lobby'      # rooms.Lobby<Town><n>
+# rooms.Office<Town><n>, the floor up the tower of Lobby<Town><n> (issue #464): reached by the lift only, so
+# no town door and no OWNED_DOORS row.
+OFFICE_PREFIX = 'Office'
 # The shrine halls tools/generate_shrines.py can open (issue #212): the hall's
 # sprite on Collidables -> its door cells, relative to the sprite's top-left
 # cell (the top step of the `shrine` / `shrine-red` prefab; Dazaifu's own hall).

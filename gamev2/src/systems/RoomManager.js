@@ -738,9 +738,10 @@ class RoomManager {
 
         for (let trans of room.transporters) {
             if (trans.gridX === playerPos.x && trans.gridY === playerPos.y) {
-                // a door into or out of an observation deck is a lift: the ride swaps the room itself
+                // a door into or out of an observation deck is a lift with a view: the ride swaps the room
+                // itself; a tower's lift up to its office floor fades like any door
                 const dir = RoomManager.liftFor(this.scene.config.rooms, this.currentRoom, trans.targetRoom);
-                if (dir && this.scene.viewRide) {
+                if (dir && this.scene.viewRide && RoomManager.liftView(this.scene.config.rooms, this.currentRoom, trans.targetRoom)) {
                     this.scene.viewRide.lift(dir, trans);
                     return true;
                 }
@@ -754,15 +755,41 @@ class RoomManager {
     /**
      * Is the way from room `from` to room `to` a lift, and which way does it go?
      * 'up' into a room that is an observation deck (config `deck`, the marker
-     * tools/generate_tower_deck.py leaves on it), 'down' out of one, null for
-     * every other door. `configRooms` is config.rooms: the rooms this manager
+     * tools/generate_tower_deck.py leaves on it), 'down' out of one; between
+     * two floors of one tower (floorOf: a lobby and its office floor, issue
+     * #464) 'up' to the higher floor and 'down' to the lower; null for every
+     * other door. `configRooms` is config.rooms: the rooms this manager
      * holds are rebuilt from the maps and carry no markers.
      */
     static liftFor(configRooms, from, to) {
         const rooms = configRooms || {};
         if (rooms[to] && rooms[to].deck) return 'up';
         if (rooms[from] && rooms[from].deck) return 'down';
+        const a = RoomManager.floorOf(rooms, from), b = RoomManager.floorOf(rooms, to);
+        if (a && b && a.lobby === b.lobby && a.floor !== b.floor) return b.floor > a.floor ? 'up' : 'down';
         return null;
+    }
+
+    /**
+     * Which tower room `key` is a floor of, and which floor ({lobby, floor}):
+     * an office floor (config `office`, tools/generate_houses.py) says so, a
+     * lobby (config `lobby`) is floor 1 of its own tower; null for any other room.
+     */
+    static floorOf(configRooms, key) {
+        const room = (configRooms || {})[key];
+        if (room && room.office) return { lobby: room.office.lobby, floor: room.office.floor };
+        if (room && room.lobby) return { lobby: key, floor: 1 };
+        return null;
+    }
+
+    /**
+     * Does the lift from `from` to `to` play the ride with a view (ViewRide)?
+     * Only a lift to or from an observation deck: a tower's office lift is a
+     * door like any other.
+     */
+    static liftView(configRooms, from, to) {
+        const rooms = configRooms || {};
+        return !!((rooms[to] && rooms[to].deck) || (rooms[from] && rooms[from].deck));
     }
 
     /**

@@ -165,7 +165,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         });
     });
 
-    test('a tower with a pair of doors taken out of a town: both doors are dropped with its lobby (#243)', () => {
+    test('a tower with a pair of doors taken out of a town: both doors are dropped with its lobby, and its office floor goes too (#243, #464)', () => {
         scratch((s) => {
             const before = start(s), c = s.read();
             // the last tower of a town whose lobby has two doors: nothing is renumbered
@@ -175,7 +175,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
             demolish(c, host, room.lobby.door, TOWERS, false);
             s.write(c);
             const out = s.run('tools/generate_houses.py', '--lobbies', host);
-            const after = pruned(s, before, out, [key], 'tools/generate_houses.py', '--lobbies', host);
+            const after = pruned(s, before, out, [key, 'Office' + key.slice('Lobby'.length)], 'tools/generate_houses.py', '--lobbies', host);
             for (const d of room.lobby.doors) {
                 assert.ok(!(cell(...d) in tiles(after.rooms[host], 'Colliders')), `a collider was left on ${d}`);
                 assert.ok(out.includes(`shut     ${host} door (${d.join(', ')}) - it led into ${key}`), out);
