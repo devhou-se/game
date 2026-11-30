@@ -33,6 +33,10 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
             ['devhouse-chair-s_0_0', 'chair', 'up', true],
             ['devhouse-chair-w_0_0', 'chair', 'right', false],
             ['devhouse-chair-e_0_0', 'chair', 'left', false],
+            ['pub-in-chair-w_0_0', 'chair', 'right', false],
+            ['pub-in-chair-e_0_0', 'chair', 'left', false],
+            ['pub-in-stool_0_0', 'stool', 'up', false],
+            ['distillery-in-stool_0_0', 'stool', 'up', false],
             ['office-chair_0_0', 'chair', 'up', true],
             ['devhouse-armchair_0_0', 'armchair', 'down', false],
             ['devhouse-toilet_0_0', 'toilet', 'down', false],
@@ -186,6 +190,23 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         assert.deepStrictEqual([room.player.gridX, room.player.gridY], [6, 5]);
         assert.strictEqual(room.seatAt(6, 5).kind, 'cushion');
         assert.ok(!room.step('s').moved, 'and the table stops you');
+    });
+
+    test('seats: the Sendai pub\'s stools and chairs and the Nikka bar\'s stools are got onto, facing the bar or the table (#549)', () => {
+        const pub = worldIn('PubSendai1', 2, 7);
+        assert.ok(pub.step('n').moved, 'onto a stool at the bar');
+        assert.strictEqual(cell(pub.seatAt(2, 6)), 'stool pub-in-stool_0_0 2,6 row 0 solid');
+        assert.deepStrictEqual([pub.player.gridX, pub.player.gridY], [2, 6]);
+        for (const [x, y, from, dir, key, face] of [[3, 9, 2, 'e', 'pub-in-chair-w_0_0', 'right'], [6, 9, 7, 'w', 'pub-in-chair-e_0_0', 'left']]) {
+            const room = worldIn('PubSendai1', from, y);
+            assert.ok(room.step(dir).moved, `onto ${key}`);
+            assert.deepStrictEqual([room.player.gridX, room.player.gridY], [x, y]);
+            const seat = room.seatAt(x, y);
+            assert.ok(seat.kind === 'chair' && seat.key === key && seat.solid && seat.pose.face === face, key);
+        }
+        const bar = worldIn('DistillerySendai1', 15, 7);
+        assert.ok(bar.step('n').moved, 'onto a stool at the tasting bar');
+        assert.strictEqual(cell(bar.seatAt(15, 6)), 'stool distillery-in-stool_0_0 15,6 row 0 solid');
     });
 
     test('seats: the model steps onto a seat and off it, and its paths go round (#227)', () => {

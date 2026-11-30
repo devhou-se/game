@@ -40,11 +40,11 @@ const Seats = {
         { kind: 'stool', pattern: /^izakaya-stool_/, pose: { dy: -14, eat: { lean: -10, bowl: -40 } } },
         { kind: 'stool', pattern: /^(devhouse-stool|devhouse-garden-seat)_/, pose: { dy: -14 } },
         // a dining chair is named for the side of the table it stands on, and faces the table (the Devhouses',
-        // and MOS Burger's in Osaka, issue #377)
+        // MOS Burger's in Osaka, issue #377, and Sendai's pub's, issue #549)
         { kind: 'chair', pattern: /^devhouse-chair-n_/, pose: { face: 'down', dy: -10 } },
         { kind: 'chair', pattern: /^devhouse-chair-s_/, pose: { face: 'up', dy: -12, cover: [0, 0, 64, 64] } },
-        { kind: 'chair', pattern: /^(devhouse|mos-in)-chair-w_/, pose: { face: 'right', dy: -10 } },
-        { kind: 'chair', pattern: /^(devhouse|mos-in)-chair-e_/, pose: { face: 'left', dy: -10 } },
+        { kind: 'chair', pattern: /^(devhouse|mos-in|pub-in)-chair-w_/, pose: { face: 'right', dy: -10 } },
+        { kind: 'chair', pattern: /^(devhouse|mos-in|pub-in)-chair-e_/, pose: { face: 'left', dy: -10 } },
         // an office chair at a desk to its north (issue #462), its back to you and drawn over you as devhouse-chair-s
         { kind: 'chair', pattern: /^office-chair_/, pose: { face: 'up', dy: -12, cover: [0, 0, 64, 64] } },
         { kind: 'armchair', pattern: /^devhouse-armchair_/, pose: { face: 'down', dy: -8 } },
@@ -56,6 +56,8 @@ const Seats = {
         // Susukino's karaoke bar (issue #372) and Kanazawa's whisky bar (issue #477, the same stool in leather and
         // brass): a stool at the bar; and the karaoke sofa seen from behind, facing the screen
         { kind: 'stool', pattern: /^(karaoke|whisky)-in-stool_/, pose: { face: 'up', dy: -10 } },
+        // Sendai's pub and the Nikka tasting bar (issue #549): a stool at the bar to its north, as the karaoke stool
+        { kind: 'stool', pattern: /^(pub|distillery)-in-stool_/, pose: { face: 'up', dy: -10 } },
         // the ramen bars' stool (issue #443): at the counter to its north, the karaoke stool's build
         { kind: 'stool', pattern: /^ramenya-in-stool_/, pose: { face: 'up', dy: -10, eat: { lean: -4, bowl: -4 } } },
         { kind: 'sofa', pattern: /^karaoke-in-sofa_/, pose: { face: 'up', dy: -28, cover: [0, 0, 128, 64] } },
