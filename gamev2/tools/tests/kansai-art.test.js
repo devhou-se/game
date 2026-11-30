@@ -118,6 +118,12 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         clearBox('himeji-kokoen-gate_0_0', 36, 52, 91, 95);
         clearBox('nara-nandaimon_0_0', 72, 66, 119, 127);
         clearBox('nara-kasuga-torii_0_0', 32, 32, 95, 127);
+        // Himeji's gate spans two cells with one dark opening and one stone sill.
+        const himeji = load('himeji-keep_0_0');
+        for (let x = 176; x <= 208; x++) assert.strictEqual(px(himeji, x, 236), '2c2d51255', `open gate at ${x}`);
+        for (const x of [176, 208]) assert.strictEqual(px(himeji, x, 252), 'a4b0b5255', `stone sill at ${x}`);
+        for (const x of [163, 219]) assert.strictEqual(px(himeji, x, 236), '71412a255', `timber post at ${x}`);
+        for (const x of [159, 224]) assert.ok(['bcc7cc', 'a4b0b5', 'd1e2eb'].includes(px(himeji, x, 236).slice(0, 6)), `stone outside the gate at ${x}`);
         // the keep's steps under its door, and the bridge's north cell open to the quay (#521)
         const keep = load('okayama-keep_0_0'), bridge = load('okayama-bridge_0_0');
         for (let x = 120; x <= 135; x++) assert.strictEqual(px(keep, x, 197), 'fafcfd255', `the keep's top step at ${x}`);

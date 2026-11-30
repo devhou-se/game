@@ -122,8 +122,9 @@ FRONTS = {
     'tokyo-tower': dict(shut=LANDMARK),
     # Nara: the Great Buddha Hall, a pair of doors at the head of its steps (issue #522)
     'nara-daibutsuden': dict(interior='daibutsuden'),
-    # Kansai: no door point in their prefabs, so the audit cannot see them
-    'himeji-keep': dict(shut=LANDMARK),
+    # Himeji: the pair of doors in the keep's stone base (issue #520)
+    'himeji-keep': dict(interior='himeji-keep'),
+    # Kansai: no door point in the prefab, so the audit cannot see it
     'biwa-hikone-keep': dict(shut=LANDMARK),
     # Okayama: the keep, a pair of doors up steps from its landing (issue #521)
     'okayama-keep': dict(interior='okayama-keep'),

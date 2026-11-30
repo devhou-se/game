@@ -79,7 +79,7 @@ A THIRD KIND, THE SHOP (issue #219, `--shops`): a shopfront in
 roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukino's
 karaoke bar, seven in Asahikawa (the ramen alley's three, issue #524), Kyu-Karuizawa Ginza's three, Osaka's crab
 house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house, shogi parlour, gyoza izakaya, retro arcade,
-Kanazawa's four Higashi Chaya teahouses and its whisky bar, Asakusa's two Nakamise stall halls, Sendai's Zuihoden, Shirakawa-go's big gassho farmhouse by the bridge, San Franbourne's
+Kanazawa's four Higashi Chaya teahouses and its whisky bar, Asakusa's two Nakamise stall halls, Sendai's Zuihoden, Shirakawa-go's big gassho farmhouse by the bridge, Himeji Castle's keep, San Franbourne's
 arts centre, Asahikawa Station's hall (issue #502) and Toyama's port observation tower, Glass Art Museum (issue #516) and black-ramen shop (issue #524), Nara's Great Buddha Hall (issue #522)) gets a
 door into a `Shop<Town>_<x>_<y>` room, by the same rules. THE SHOP FLOOR is
 one of a few layouts. SHOP, for most: a white back wall with posters, shelves
@@ -138,6 +138,11 @@ a pair of doors records both in its marker (`shop.doors`), so a town rebuild kee
 Sendai's Zuihoden is ZUIHODEN (issue #515), a mausoleum's worship room of black lacquer and gold (the
 seated statue, the offering box, candles, a case of relics, the armour) that sells nothing, its `zuihoden-in-*` art
 drawn there as well.
+Himeji Castle's keep is HIMEJI_KEEP (issue #520), entered by a gate in its stone base: two rooms that sell
+nothing, a hall of dark timber under white plaster (weapon racks on the wall, two suits of armour, a model of the
+keep) and, up a stair in its back wall, the lookout HIMEJI_KEEP_TOP, four windows over the castle town; its
+`himeji-keep-in-*` art drawn by generate_house_art.py. A builder is handed the room's key and may return the
+rooms up from it, `<key>Up`, marked {host, of, type}: reached from that room only, never from the town.
 Okayama Castle's keep is two rooms (issue #521): KEEP, a display floor of black boards and plaster (a rack of spears,
 the armour, a gilded roof fish, a palanquin), and up the stair in its back wall KEEP_TOP, a lookout of four open
 windows over Korakuen; nothing is sold, its `okayama-keep-in-*` art drawn there too. A builder is handed the
@@ -544,6 +549,8 @@ SHOP_TYPES = {
     'asahikawa-station-front': ('Station', 'concourse', None),
     # Sendai (issue #515): Zuihoden, Date Masamune's mausoleum
     'sendai-zuihoden': ('Zuihoden', 'zuihoden', None),   # a room of its own (ZUIHODEN); sells nothing
+    # Himeji (issue #520): the castle keep's ground floor and the lookout up its stair
+    'himeji-keep': ('Castle', 'himeji-keep', None),   # two rooms of its own (HIMEJI_KEEP, HIMEJI_KEEP_TOP); sells nothing
     # Okayama (issue #521): the castle's keep
     'okayama-keep': ('Castle', 'okayama-keep', None),   # two rooms of its own (KEEP, KEEP_TOP); sells nothing
     # Shirakawa-go (issue #517): the big gassho farmhouse by the bridge, kept as a museum
@@ -696,6 +703,27 @@ ZUIHODEN_FURNITURE = {'S': ('zuihoden-in-saisen_0_0', 1), 'R': ('zuihoden-in-cas
 ZUIHODEN_STANDS = {'L': 'zuihoden-in-shokudai_0_0', 'K': 'zuihoden-in-armour_0_0'}
 # the armour answers a bump too, but it stands on the floor: play.js lint (flavour-no-front) holds its front
 ZUIHODEN_FLAVOUR = ('zuihoden-in-shrine', 'zuihoden-in-saisen', 'zuihoden-in-case')
+# Himeji Castle's keep (issue #520): two rooms of its own. Its ground floor, a hall of dark timber under white
+# plaster, 9 x 5 cells on the shop's rows; nothing is sold: the racks, the armour and the model say a line.
+#   wall:  w plaster over dark boards   Rr a weapon rack (2 wide)   U the stair up (1x2: its top cell solid, its
+#          lower cell walked into going north, up to the lookout)
+#   floor: . free   A a suit of armour   M a model of the keep (1x2 each: it stands on this cell, its top over
+#          the row above)
+# Up the stair, the lookout (HIMEJI_KEEP_TOP): 8 x 3 cells under a wall of four windows, the way down a hatch in
+# its front edge on the stair's room column. The stair is off the street door's column and the hatch on the
+# stair's, so a key held through either (THE HELD-KEY RULE, generate_devhouses.py) never lands on another exit:
+# in from the street you stop at the model, up the stair at a window, down the hatch at the hall's front edge.
+HIMEJI_KEEP = dict(size=(9, 5), wall='RrwUwwwRr',
+                   floor=['.........',
+                          '.A..M..A.',
+                          '.........',
+                          '.........',
+                          '.........'],
+                   door=4)
+HIMEJI_KEEP_WALL = {'w': ('himeji-keep-in-wall_0_0', 1), 'R': ('himeji-keep-in-wall-rack_0_0', 2)}
+HIMEJI_KEEP_STANDS = {'A': 'himeji-keep-in-armour_0_0', 'M': 'himeji-keep-in-model_0_0'}
+HIMEJI_KEEP_TOP = dict(size=(8, 3), hatch=2, panes=4)      # the lookout up its stair
+
 # Okayama Castle's keep (issue #521): two rooms of its own. Up the steps from the landing, a display floor two
 # columns wider than the shop's (KEEP); up a stair in its back wall, a lookout (KEEP_TOP) whose wall is four open
 # windows over Korakuen. Nothing is sold. A room change does not let go of a held key: held from the street you
@@ -1256,6 +1284,49 @@ def build_tower_lobby(name, host, front, family, key=None):
     return room, inside
 
 
+def build_himeji_keep(name, host, front, family, key=None):
+    """(room, arrival cell, {its key + 'Up': the lookout}) for Himeji Castle's keep: the hall HIMEJI_KEEP and,
+    up the stair in its back wall, the lookout HIMEJI_KEEP_TOP. Nothing is sold."""
+    (lw, lh), (hw, hh) = HIMEJI_KEEP['size'], HIMEJI_KEEP_TOP['size']
+    low = Interior(lw, lh, oy=SY, w=ROOM_W, h=ROOM_H)
+    high = Interior(hw, hh, oy=SY, w=ROOM_W, h=ROOM_H)
+    stair, hatch, door, up = HIMEJI_KEEP['wall'].index('U'), HIMEJI_KEEP_TOP['hatch'], HIMEJI_KEEP['door'], f'{key}Up'
+    ground = lambda c, r: f"izakaya-in-floor-{'ab'[(c + r) % 2]}_0_0"
+    assert len(HIMEJI_KEEP['wall']) == lw and len(HIMEJI_KEEP['floor']) == lh, 'the keep does not fit its floor'
+    assert all(len(row) == lw and row[stair] == '.' for row in HIMEJI_KEEP['floor']), 'the stair\'s column is not free'
+    assert stair != door and HIMEJI_KEEP['floor'][-1][door] == '.', 'the stair stands in the street door\'s line'
+    assert low.cell(stair, 0)[0] == high.cell(hatch, 0)[0], 'the stair and the hatch are not one stairwell'
+    # the hall: the back wall, two rows of it, but where the stair stands only its top row is solid
+    low.floor(ground)
+    low.back_wall([(c, *HIMEJI_KEEP_WALL[ch]) for c, ch in enumerate(HIMEJI_KEEP['wall']) if ch in HIMEJI_KEEP_WALL],
+                  2, view=True)
+    low.prop('himeji-keep-in-stair-up_0_0', stair, -2, 1, 1)
+    low.view.add(low.cell(stair, -2))
+    for r, row in enumerate(HIMEJI_KEEP['floor']):
+        for c, ch in enumerate(row):
+            if ch in HIMEJI_KEEP_STANDS:
+                low.stand(HIMEJI_KEEP_STANDS[ch], c, r)
+    # the street door first (the mat is the first transporter), then the stair: walked into going north, you
+    # arrive in front of the hatch in the lookout; down the hatch, in front of the stair in the hall
+    (arrive,) = low.doorway(door, host, front, n=1, mat=ground)
+    low.put('Over Floor', door, lh, 'lobby-mat_0_0')
+    (below,) = low.doorway(stair, up, [high.cell(hatch, hh - 1)], n=1, fy=-1, inward=1)
+    # the lookout: four windows over the castle town, the boards, the hatch down in its front edge
+    high.floor(ground)
+    high.back_wall([(n * 2, f'himeji-keep-in-window-{n + 1}_0_0', 2) for n in range(HIMEJI_KEEP_TOP['panes'])],
+                   2, view=True)
+    assert 2 * HIMEJI_KEEP_TOP['panes'] == hw, 'the windows do not fill the lookout\'s wall'
+    (above,) = high.doorway(hatch, key, [below], n=1, mat=ground)
+    high.put('Over Floor', hatch, hh, 'himeji-keep-in-stair-down_0_0')
+    assert above == high.cell(hatch, hh - 1)
+    room = low.room(name, shopEnabled=False)
+    # the armour and the model answer a bump too, but stand on the floor: play.js lint (flavour-no-front) holds them
+    check_interior(name, low, flavour=('himeji-keep-in-wall-rack',), wide=('himeji-keep-in-wall-rack',))
+    lookout = high.room(interiors.named(rg._cfg, 'Lookout', host), shopEnabled=False, daylight=True)
+    check_interior(lookout['name'], high, flavour=('himeji-keep-in-window',), wide=('himeji-keep-in-window',))
+    return room, arrive, {up: lookout}
+
+
 def build_okayama_keep(name, host, front, family, key):
     """(room, arrival cell, {key + 'Up': the lookout}) for Okayama Castle's keep: the display floor KEEP on the
     shop's rows, and the lookout KEEP_TOP up the stair in its back wall. Nothing is sold."""
@@ -1359,7 +1430,7 @@ def build_daibutsuden(name, host, front, family, key=None):
 SHOP_BUILDERS = {'bar': build_bar, 'arcade': build_arcade, 'chaya-bengara': build_chaya, 'chaya-gunjo': build_chaya,
                  'concourse': build_concourse, 'zuihoden': build_zuihoden, 'glass-museum': build_museum,
                  'port-tower': build_port_tower, 'okayama-keep': build_okayama_keep, 'gassho': build_gassho,
-                 'daibutsuden': build_daibutsuden,
+                 'daibutsuden': build_daibutsuden, 'himeji-keep': build_himeji_keep,
                  'tsutenkaku': build_tower_lobby}
 
 

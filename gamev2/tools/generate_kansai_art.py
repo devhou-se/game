@@ -17,7 +17,9 @@ Himeji
   himeji-keep_0_0          10x8  the castle: the white main keep, five roofs of
                                  grey tiles pointed with white plaster over a
                                  battered stone base, the west small keep joined
-                                 to it by a corridor. Exactly its footprint: it
+                                 to it by a corridor, a timber gate in the base
+                                 under the main keep (its doors: columns 5 and 6 of row
+                                 7, issue #520). Exactly its footprint: it
                                  stands on the district's top row, so nothing
                                  may overhang
   himeji-turret_0_0        3x4   a white corner turret on its stone base
@@ -309,6 +311,24 @@ def keep():
     rect(im, cx - 2, 132, cx + 1, 137, DARK); rect(im, cx - 2, 132, cx + 1, 132, DARK_LO)
     cusp(im, cx, 177, 9, 17, HIMEJI)
     ka.musha(im, cx - 5, 190, cx + 4, 199)                        # the bell-shaped window under it
+    # ---- the gate in the base (issue #520): one opening across columns 5 and 6, independent of the roof centre.
+    # The gatehouse's timber (gate()): a studded lintel, iron-bound posts, the leaves folded back, a stone sill
+    rect(im, 160, 216, 223, 221, TB)
+    rect(im, 160, 216, 223, 216, TB_DK); rect(im, 160, 217, 223, 217, TB_HI)
+    rect(im, 160, 221, 223, 221, TB_LO)
+    for x in range(164, 220, 6):
+        rect(im, x, 218, x + 1, 219, IRON); rect(im, x, 218, x, 218, IRON_HI)
+    for x0 in (162, 218):
+        ka.iron_post(im, x0, 222, x0 + 3, 254, (230, 244))
+    rect(im, 166, 222, 217, 250, DARK); rect(im, 166, 222, 217, 222, DARK_LO)
+    for x0 in (166, 214):
+        rect(im, x0, 224, x0 + 3, 250, TB_DK)
+        rect(im, x0 + 1, 224, x0 + 1, 250, TB_LO)
+        for y in range(228, 250, 8):
+            rect(im, x0 + 2, y, x0 + 2, y, IRON_HI)
+    rect(im, 166, 251, 217, 251, ST_HI)
+    rect(im, 166, 252, 217, 253, ST[1])
+    rect(im, 166, 254, 217, 254, ST_JOINT)
     hl.outline(im)
     return im
 

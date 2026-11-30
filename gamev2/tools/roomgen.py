@@ -99,6 +99,7 @@ SHOP_DOORS = {'tanukikoji-shop-souvenir_0_0': [(1, 3)], 'tanukikoji-shop-crab_0_
               'nakamise-door_0_0': [(0, 0)],
               'sfb-spire_0_0': [(1, 10), (2, 10)], 'asahikawa-station-front_0_0': [(4, 4), (5, 4)],
               'sendai-zuihoden_0_0': [(3, 4)],
+              'himeji-keep_0_0': [(5, 7), (6, 7)],
               'okayama-keep_0_0': [(3, 6), (4, 6)],
               'toyama-port-tower_0_0': [(1, 6)], 'toyama-glass-museum_0_0': [(2, 5), (3, 5)],
               'toyama-ramen_0_0': [(1, 3)],

@@ -287,12 +287,17 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         const seen = world.reachable();
         const walkable = (x, y) => { const c = rm.resolve('Himeji', x, y); return seen.has(`${c.x},${c.y}`); };
         // the keep: ten cells by eight, on the district's top row, its art exactly its footprint (nothing overhangs
-        // the row above, which is not Himeji's), solid all over
+        // the row above, which is not Himeji's), solid except for the two gate cells into its hall (#520)
         const [kx, ky] = at('Himeji', 'himeji-keep_0_0');
         assert.deepStrictEqual([kx, ky], [8, 0]);
         const png = fs.readFileSync(path.join(GV2, 'assets', 'sprites', 'himeji-keep_0_0.png'));
         assert.deepStrictEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [640, 512]);
-        for (let x = kx; x < kx + 10; x++) for (let y = ky; y < ky + 8; y++) assert.ok(!walkable(x, y), `the keep can be walked onto at ${x},${y}`);
+        const solid = layer('Himeji', 'Colliders');
+        for (let x = kx; x < kx + 10; x++) for (let y = ky; y < ky + 8; y++) {
+            const isGate = (x === 13 || x === 14) && y === 7;
+            assert.strictEqual(`${x},${y}` in solid, !isGate, `keep collider at ${x},${y}`);
+            if (!isGate) assert.ok(!walkable(x, y), `the keep can be walked onto at ${x},${y}`);
+        }
         const [tx, ty] = at('Himeji', 'himeji-turret_0_0');
         for (let x = tx; x < tx + 3; x++) for (let y = ty; y < ty + 4; y++) assert.ok(!walkable(x, y), `the turret can be walked onto at ${x},${y}`);
         // the only way up is the gatehouse: the bridge, the gateway, the steps
@@ -445,10 +450,14 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
                 assert.deepStrictEqual([hit && hit.kind, hit && hit.say], ['fingerpost', NARA_BIWA], `${room} ${x},${cy}`);
             }
         }
-        // Himeji has no station and no railway (the train's row is Osaka's), no door but the seam, and nothing
-        // borrowed from Hokuriku's own art
+        // Himeji has no station and no railway (the train's row is Osaka's), no door but the seams and the keep's
+        // gate (#520), and nothing borrowed from Hokuriku's own art
         assert.deepStrictEqual(Object.values(cfg.stations).filter((s) => s.town === 'Himeji'), [], 'you walk to Himeji');
-        assert.ok(cfg.rooms.Himeji.transporters.every((t) => ['Osaka', 'Okayama'].includes(t.targetRoom) && t.hidden), 'Himeji has a door that is not a seam');
+        const transporters = cfg.rooms.Himeji.transporters;
+        assert.ok(transporters.every((t) => t.hidden));
+        const keepDoors = transporters.filter((t) => !['Osaka', 'Okayama'].includes(t.targetRoom));
+        assert.deepStrictEqual(keepDoors.map((t) => [t.gridX, t.gridY, t.targetRoom]),
+            [[13, 7, 'ShopHimeji_13_7'], [14, 7, 'ShopHimeji_13_7']]);
         assert.ok(!Object.keys(sprites.Himeji).some((k) => /^train-track/.test(k)), 'Himeji has a railway');
         assert.deepStrictEqual(Object.keys(sprites.Himeji).filter((k) => /^(hokuriku|kanazawa|shirakawa|toyama)-/.test(k)), [], 'Himeji wears another town\'s art');
         assert.deepStrictEqual(Object.keys(sprites.Himeji).filter((k) => /rubbish-bin/.test(k)), []);

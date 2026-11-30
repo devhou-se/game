@@ -163,6 +163,16 @@ a colour of this file's sprites in SWAP, not in the constant.
     zuihoden-in-shokudai_0_0    1x2  a candle on a tall lacquer stand
     zuihoden-in-case_0_0        2x1  a glass case of relics: a sword, a writing box, a pipe, a pencil
     zuihoden-in-armour_0_0      1x2  the armour with the crescent helmet, seated on its chest
+  Himeji Castle's keep (issue #520; tools/generate_houses.py HIMEJI_KEEP, HIMEJI_KEEP_TOP), in the house look:
+  dark timber under white plaster, the courses shared by the wall pieces (himeji_courses)
+    himeji-keep-in-wall_0_0         1x2  a beam, white plaster, a peg rail, dark boards, a skirting, a post (solid)
+    himeji-keep-in-wall-rack_0_0    2x2  the same wall hung with three spears and two matchlocks
+    himeji-keep-in-stair-up_0_0     1x2  the same wall with the steep stair up in a dark opening (its top solid)
+    himeji-keep-in-stair-down_0_0   1x1  the hatch in the lookout's floor, the stair going down
+    himeji-keep-in-armour_0_0       1x2  a suit of armour laced in green on its box, a gold butterfly on it
+    himeji-keep-in-model_0_0        1x2  the keep in miniature on a table
+    himeji-keep-in-window-1.._4_0_0 2x2  the lookout's four windows: one view south, cut in four, east on the left
+
   the Great Buddha Hall of Todaiji in Nara (issue #522; tools/generate_houses.py DAIBUTSUDEN), in the house look:
   white plaster between timber posts under beams and brackets, bronze in the green ramp, gold in the gold ramp
     daibutsuden-in-wall_0_0         1x3  plaster between posts under the beams and brackets (solid)
@@ -213,6 +223,7 @@ read from gamev2/. Run from gamev2/ BEFORE generate_houses.py:
     python3 tools/generate_house_art.py [--preview out.png]
 """
 import json
+import math
 import sys
 from PIL import Image, ImageDraw
 
@@ -4936,6 +4947,284 @@ def daibutsuden_floor():
     return im
 
 
+# ---- inside Himeji Castle's keep (issue #520; tools/generate_houses.py HIMEJI_KEEP, HIMEJI_KEEP_TOP) ----
+# The house look, as Zuihoden's: ramp tones, TIMBER and the ink, rectangles and single pixels, lit from the upper
+# left; gold is GD[0..2], a glint CR[3]. The wall, the rack and the stair share their courses (himeji_courses), so
+# they join: a beam, white plaster, a peg rail, dark boards in alternate rows, a skirting, a post every cell.
+def himeji_courses(im):
+    """The courses every wall piece of the keep shares, on the whole width of `im` (64 rows tall)."""
+    w = im.width
+    f(im, (0, 0, w - 1, 0), TIMBER[4])          # the beam
+    f(im, (0, 1, w - 1, 3), TIMBER[3])
+    f(im, (0, 4, w - 1, 5), TIMBER[1])
+    f(im, (0, 6, w - 1, 23), CR[3])             # white plaster
+    f(im, (0, 6, w - 1, 6), CR[2])
+    f(im, (0, 23, w - 1, 23), CR[2])
+    f(im, (0, 24, w - 1, 24), TIMBER[4])        # the peg rail
+    f(im, (0, 25, w - 1, 25), TIMBER[3])
+    f(im, (0, 26, w - 1, 26), TIMBER[1])
+    hl.scanlines(im, (0, 27, w - 1, 57), TIMBER[0], TIMBER[1])     # dark boards
+    for x in range(7, w, 8):
+        f(im, (x, 27, x, 57), NT[2])
+    f(im, (0, 58, w - 1, 62), TIMBER[2])        # the skirting
+    f(im, (0, 63, w - 1, 63), TIMBER[0])
+    for x in range(0, w, 32):                   # a post every cell
+        f(im, (x, 6, x + 3, 57), TIMBER[3])
+        f(im, (x, 6, x, 57), TIMBER[4])
+        f(im, (x + 3, 6, x + 3, 57), TIMBER[1])
+
+
+def himeji_keep_wall():
+    im = hl.canvas(32, 64)
+    himeji_courses(im)
+    return im
+
+
+def himeji_keep_rack():
+    """2x2: the keep's own rack on the wall: two forked brackets hung from the rail, three spears across them,
+    blades east and a red tassel each, and two matchlocks under them, stocks west."""
+    im = hl.canvas(64, 64)
+    himeji_courses(im)
+    for x in (10, 52):                          # the brackets, forked at each spear
+        f(im, (x, 27, x + 2, 50), TIMBER[3])
+        f(im, (x, 27, x, 50), TIMBER[4])
+        for y in (29, 35, 41, 47):
+            f(im, (x - 2, y, x - 1, y + 2), TIMBER[3])
+            f(im, (x + 3, y, x + 4, y + 2), TIMBER[2])
+    for y in (30, 36, 42):                      # three spears, blades east
+        f(im, (3, y, 53, y), TIMBER[5])
+        f(im, (3, y + 1, 53, y + 1), TIMBER[3])
+        f(im, (54, y - 1, 55, y + 2), ST[1])    # the collar
+        f(im, (56, y, 61, y + 1), ST[4])        # the blade
+        f(im, (56, y, 61, y), ST[5])
+        dot(im, 62, y, ST[4])
+        f(im, (51, y + 2, 52, y + 4), RD[2])    # the tassel
+        dot(im, 51, y + 2, RD[3])
+    for y in (48, 53):                          # two matchlocks, stocks west
+        f(im, (4, y, 17, y + 2), TIMBER[2])     # the stock
+        f(im, (4, y, 17, y), TIMBER[4])
+        f(im, (4, y + 2, 7, y + 3), TIMBER[2])  # its butt
+        f(im, (18, y, 58, y + 1), TIMBER[3])    # the fore-stock
+        f(im, (18, y, 60, y), ST[2])            # the barrel
+        f(im, (59, y, 60, y + 1), ST[2])
+        for x in (22, 36, 50):
+            dot(im, x, y + 1, GD[1])            # brass bands
+        f(im, (15, y + 2, 16, y + 3), GD[1])    # the lock
+        dot(im, 15, y + 2, CR[3])
+    return im
+
+
+def himeji_keep_stair_up():
+    """1x2: the steep stair up to the lookout, seen from in front in a dark opening in the wall: treads every
+    five rows, lit at the lip, darker as they climb."""
+    im = hl.canvas(32, 64)
+    himeji_courses(im)
+    f(im, (4, 24, 27, 63), NT[2])               # the opening
+    f(im, (4, 24, 27, 25), NT[1])
+    f(im, (28, 24, 31, 63), TIMBER[3])          # its east post
+    f(im, (31, 24, 31, 63), TIMBER[1])
+    f(im, (0, 24, 3, 63), TIMBER[3])            # and its west, lit
+    f(im, (0, 24, 0, 63), TIMBER[4])
+    for i, y in enumerate(range(63, 27, -5)):   # the treads, from the floor up into the dark
+        lip, face = ((TIMBER[5], TIMBER[4]), (TIMBER[4], TIMBER[3]), (TIMBER[3], TIMBER[1]))[min(2, i // 3)]
+        f(im, (6, y - 4, 25, y - 4), lip)
+        f(im, (6, y - 3, 25, y - 3), face)
+        f(im, (6, y - 2, 25, y - 1), TIMBER[2] if i < 5 else TIMBER[1])
+    for x in (5, 26):                           # the strings
+        f(im, (x, 28, x, 63), TIMBER[1])
+    return im
+
+
+def himeji_keep_stair_down():
+    """1x1: the hatch in the lookout's floor, from above: a timber frame, the stair going down to the south."""
+    im = hl.canvas(32, 32)
+    f(im, (0, 0, 31, 31), TIMBER[2])            # the frame
+    f(im, (0, 0, 31, 1), TIMBER[4])
+    f(im, (0, 0, 1, 31), TIMBER[4])
+    f(im, (30, 2, 31, 31), TIMBER[1])
+    f(im, (2, 30, 31, 31), TIMBER[1])
+    f(im, (4, 4, 27, 27), NT[2])                # the well
+    tones = ((TIMBER[5], TIMBER[4]), (TIMBER[4], TIMBER[3]), (TIMBER[3], TIMBER[2]), (TIMBER[2], TIMBER[1]),
+             (TIMBER[1], NT[2]))
+    for i, (lip, tread) in enumerate(tones):    # the treads, lower to the south
+        y = 5 + i * 5
+        f(im, (6, y, 25, y), lip)
+        f(im, (6, y + 1, 25, y + 2), tread)
+    f(im, (4, 4, 5, 27), TIMBER[1])             # the strings
+    f(im, (26, 4, 27, 27), TIMBER[1])
+    return im
+
+
+def himeji_keep_armour():
+    """1x2: a suit of armour seated on its box: a gold disc crest on a ribbed black helmet, a dark mask, a
+    cuirass and a skirt of black plates laced in green, gilt fittings; the box with a gold butterfly."""
+    im = hl.canvas(32, 64)
+    f(im, (13, 4, 18, 9), GD[1])                # the crest, a disc on a stem
+    f(im, (14, 3, 17, 3), GD[1])
+    f(im, (13, 4, 14, 6), GD[2])
+    dot(im, 14, 5, CR[3])
+    f(im, (18, 5, 18, 8), GD[0])
+    f(im, (15, 10, 16, 11), GD[0])
+    for y in range(12, 19):                     # the bowl, ribbed
+        f(im, (10, y, 21, y), ST[0] if y % 2 else NT[3])
+    f(im, (11, 11, 20, 11), ST[0])
+    f(im, (11, 12, 13, 13), ST[1])              # its sheen
+    f(im, (9, 19, 22, 19), GD[1])               # the peak
+    for i, y in enumerate(range(20, 25)):       # the neck guard, flared, laced
+        f(im, (8 - i // 2, y, 23 + i // 2, y), ST[0] if y % 2 else NT[3])
+    for x in range(8, 24, 3):
+        dot(im, x, 22, GN[3])
+    f(im, (13, 20, 18, 25), NT[2])              # the mask
+    dot(im, 14, 21, CR[2]); dot(im, 17, 21, CR[2])
+    f(im, (14, 24, 17, 24), ST[1])
+    f(im, (10, 26, 21, 35), ST[0])              # the cuirass
+    for y in range(27, 36, 2):
+        f(im, (10, y, 21, y), NT[3])
+    for y in (28, 32):
+        for x in range(11, 21, 3):
+            dot(im, x, y, GN[4])
+    f(im, (10, 26, 10, 35), ST[1])
+    f(im, (15, 26, 16, 27), GD[1])
+    for x0 in (5, 22):                          # the shoulder guards, laced in green
+        hl.scanlines(im, (x0, 26, x0 + 4, 35), ST[0], NT[3])
+        for y in (28, 31, 34):
+            f(im, (x0, y, x0 + 4, y), GN[3])
+        dot(im, x0, 26, ST[1])
+    for x0 in (9, 13, 17):                      # the skirt of plates
+        hl.scanlines(im, (x0, 36, x0 + 3, 43), ST[0], NT[3])
+        f(im, (x0, 38, x0 + 3, 38), GN[3])
+        f(im, (x0, 41, x0 + 3, 41), GN[4])
+    f(im, (4, 44, 27, 59), TIMBER[3])           # the box
+    f(im, (4, 44, 27, 44), TIMBER[4])
+    f(im, (4, 45, 4, 59), TIMBER[4])
+    f(im, (27, 45, 27, 59), TIMBER[2])
+    f(im, (4, 59, 27, 59), TIMBER[2])
+    f(im, (4, 46, 27, 46), TIMBER[2])
+    for x, y in ((4, 47), (25, 47), (4, 57), (25, 57)):
+        f(im, (x, y, x + 2, y + 1), ST[1])      # iron corners
+    f(im, (12, 50, 14, 52), GD[2])              # the butterfly: two wings, a body
+    f(im, (17, 50, 19, 52), GD[2])
+    f(im, (13, 53, 14, 54), GD[1]); f(im, (17, 53, 18, 54), GD[1])
+    f(im, (15, 50, 16, 54), GD[0])
+    hl.outline(im)
+    return im
+
+
+def himeji_keep_model():
+    """1x2: the keep in miniature on a table: a stone base, four white storeys stepping in, each under a grey
+    roof, window dots, a gable on the second roof, the ridge's two gold dots; the table with a label card."""
+    im = hl.canvas(32, 64)
+    f(im, (4, 44, 27, 47), TIMBER[4])           # the table
+    f(im, (4, 47, 27, 47), TIMBER[3])
+    f(im, (4, 48, 27, 51), TIMBER[2])
+    f(im, (4, 48, 4, 51), TIMBER[3])
+    for x in (5, 25):                           # its legs
+        f(im, (x, 52, x + 1, 61), TIMBER[2])
+        dot(im, x + 1, 61, TIMBER[1])
+    f(im, (11, 49, 20, 50), CR[2])              # the label card
+    f(im, (12, 49, 17, 49), CR[1])
+    f(im, (6, 37, 25, 43), ST[4])               # the stone base, battered
+    f(im, (6, 37, 25, 37), ST[5])
+    f(im, (23, 38, 25, 43), ST[3])
+    for x in range(8, 24, 4):
+        dot(im, x, 40, ST[3])
+    # four storeys from the bottom: (wall y0, y1, half), each under its roof
+    cx = 16
+    for i, (y0, y1, half) in enumerate(((30, 36, 8), (23, 29, 7), (16, 22, 5), (10, 15, 4))):
+        f(im, (cx - half, y0 + 2, cx + half - 1, y1), CR[3])
+        f(im, (cx + half - 2, y0 + 2, cx + half - 1, y1), CR[2])
+        for x in range(cx - half + 2, cx + half - 2, 3):
+            dot(im, x, y0 + 4, NT[3])
+        f(im, (cx - half - 2, y0, cx + half + 1, y0 + 1), ST[2])      # the roof
+        f(im, (cx - half - 2, y0 + 1, cx + half + 1, y0 + 1), ST[1])  # its eave
+        f(im, (cx - half + 1, y0 - 1, cx + half - 2, y0 - 1), ST[2])
+    f(im, (cx - 2, 21, cx + 1, 22), ST[2])      # the gable on the second roof
+    dot(im, cx - 1, 20, ST[2]); dot(im, cx, 20, ST[2])
+    f(im, (cx - 1, 22, cx, 22), CR[3])
+    f(im, (cx - 3, 8, cx + 2, 8), ST[2])        # the top ridge
+    dot(im, cx - 3, 7, GD[2]); dot(im, cx + 2, 7, GD[2])
+    hl.outline(im)
+    return im
+
+
+def himeji_view():
+    """The lookout's view south, 256 x 50 (rows 4..53 of the four panes): east on the left. Sky, far hills and
+    woods, Koko-en behind its earthen wall, the avenue, the moat, and the castle's white wall from above."""
+    im = hl.canvas(256, 64)
+    f(im, (0, 4, 255, 11), BL[5])               # the sky
+    f(im, (0, 9, 255, 11), BL[4])
+    f(im, (150, 6, 186, 7), CR[3]); f(im, (156, 5, 176, 5), CR[3])       # one flat cloud
+    f(im, (0, 12, 255, 19), GN[1])              # the far hills and the wood
+    for x in range(0, 256):
+        top = 12 + int(2 + 2 * math.sin(x / 13.0) + math.sin(x / 5.0))
+        f(im, (x, top, x, 15), GN[2])
+        if top > 12:
+            f(im, (x, 12, x, top - 1), BL[4])
+    f(im, (0, 20, 255, 31), GN[3])              # Koko-en: lawn
+    for x in range(0, 256, 11):
+        f(im, (x, 22 + (x // 11) % 4 * 2, x + 4, 23 + (x // 11) % 4 * 2), GN[4])
+    f(im, (0, 31, 255, 31), CR[2])              # its earthen wall
+    f(im, (0, 32, 255, 37), ST[3])              # the avenue
+    f(im, (0, 32, 255, 32), ST[4])
+    for x in range(2, 256, 10):
+        f(im, (x, 35, x + 4, 35), CR[3])
+    f(im, (0, 38, 255, 45), BL[2])              # the moat
+    f(im, (0, 38, 255, 38), CR[2])
+    for x in range(3, 254, 9):
+        dot(im, x, 40 + (x // 9) % 4, BL[3])
+        dot(im, x + 1, 40 + (x // 9) % 4, BL[3])
+    f(im, (0, 46, 255, 53), CR[3])              # the castle's white wall from above
+    f(im, (0, 46, 255, 48), ST[2])              # its tiled coping
+    for x in range(0, 256, 4):
+        dot(im, x, 48, ST[3])
+    # pane 1 (east): the gatehouse roof over the coping, the bridge across the moat, maples
+    f(im, (14, 42, 46, 45), ST[2]); f(im, (18, 40, 42, 41), ST[2]); f(im, (22, 39, 38, 39), ST[1])
+    f(im, (14, 45, 46, 45), ST[1])
+    f(im, (48, 37, 55, 45), TIMBER[3]); f(im, (48, 37, 48, 45), TIMBER[4])
+    for x0, y0 in ((6, 22), (26, 21), (52, 24)):
+        f(im, (x0, y0, x0 + 6, y0 + 4), RD[1]); f(im, (x0 + 1, y0, x0 + 4, y0), OR[2])
+        dot(im, x0 + 3, y0 + 5, TIMBER[1])
+    # pane 2: the koi pond and its little bridge
+    f(im, (78, 23, 114, 29), BL[2]); f(im, (80, 22, 112, 22), CR[2]); f(im, (80, 30, 112, 30), CR[2])
+    f(im, (93, 24, 100, 27), TIMBER[3]); f(im, (93, 24, 100, 24), TIMBER[4])
+    dot(im, 84, 26, OR[2]); dot(im, 107, 25, OR[2])
+    # pane 3: pines and a stone lantern
+    for x0 in (134, 160, 176):
+        f(im, (x0, 21, x0 + 9, 24), GN[0]); f(im, (x0 + 2, 20, x0 + 7, 20), GN[1])
+        f(im, (x0 + 1, 25, x0 + 8, 27), GN[1])
+        f(im, (x0 + 4, 28, x0 + 5, 30), TIMBER[1])
+    f(im, (149, 24, 153, 24), ST[4]); f(im, (150, 25, 152, 28), ST[4]); f(im, (149, 29, 153, 30), ST[3])
+    dot(im, 151, 26, NT[3])
+    # pane 4 (west): the garden's roofed gate in its wall, the moat ending at its bank, woods
+    f(im, (206, 24, 224, 26), ST[2]); f(im, (204, 26, 226, 26), ST[1])
+    f(im, (208, 27, 222, 31), TIMBER[2]); f(im, (212, 28, 218, 31), NT[2])
+    f(im, (236, 38, 255, 45), GN[2]); f(im, (234, 38, 236, 45), CR[2])
+    f(im, (232, 20, 255, 30), GN[1])
+    for x in range(232, 256, 5):
+        dot(im, x, 21, GN[2])
+    return im
+
+
+def himeji_window(n):
+    """The builder of pane n (1..4) of the lookout: its quarter of the view under the beam, over the sill."""
+    def build():
+        im = hl.canvas(64, 64)
+        im.paste(himeji_view().crop((64 * (n - 1), 0, 64 * n, 64)), (0, 0))
+        f(im, (0, 0, 63, 0), TIMBER[4])         # the beam
+        f(im, (0, 1, 63, 2), TIMBER[3])
+        f(im, (0, 3, 63, 3), TIMBER[1])
+        f(im, (0, 54, 63, 54), TIMBER[5])       # the sill
+        f(im, (0, 55, 63, 56), TIMBER[3])
+        hl.scanlines(im, (0, 57, 63, 62), TIMBER[0], TIMBER[1])
+        f(im, (0, 63, 63, 63), TIMBER[0])
+        f(im, (0, 0, 2, 63), TIMBER[3])         # half a post either side
+        f(im, (0, 0, 0, 63), TIMBER[4])
+        f(im, (61, 0, 63, 63), TIMBER[3])
+        f(im, (63, 0, 63, 63), TIMBER[1])
+        return im
+    return build
+
+
 SPRITES = {      # key: (builder, tileNames label)
     'home-tatami-green_w': (tatami('green', 'w'), 'home-tatami'),
     'home-tatami-green_e': (tatami('green', 'e'), 'home-tatami'),
@@ -5102,6 +5391,16 @@ SPRITES = {      # key: (builder, tileNames label)
     'zuihoden-in-shokudai_0_0': (zuihoden_shokudai, 'zuihoden-in-shokudai'),
     'zuihoden-in-case_0_0': (zuihoden_case, 'zuihoden-in-case'),
     'zuihoden-in-armour_0_0': (zuihoden_armour, 'zuihoden-in-armour'),
+    'himeji-keep-in-wall_0_0': (himeji_keep_wall, 'himeji-keep-in-wall'),
+    'himeji-keep-in-wall-rack_0_0': (himeji_keep_rack, 'himeji-keep-in-wall-rack'),
+    'himeji-keep-in-stair-up_0_0': (himeji_keep_stair_up, 'himeji-keep-in-stair-up'),
+    'himeji-keep-in-stair-down_0_0': (himeji_keep_stair_down, 'himeji-keep-in-stair-down'),
+    'himeji-keep-in-armour_0_0': (himeji_keep_armour, 'himeji-keep-in-armour'),
+    'himeji-keep-in-model_0_0': (himeji_keep_model, 'himeji-keep-in-model'),
+    'himeji-keep-in-window-1_0_0': (himeji_window(1), 'himeji-keep-in-window-1'),
+    'himeji-keep-in-window-2_0_0': (himeji_window(2), 'himeji-keep-in-window-2'),
+    'himeji-keep-in-window-3_0_0': (himeji_window(3), 'himeji-keep-in-window-3'),
+    'himeji-keep-in-window-4_0_0': (himeji_window(4), 'himeji-keep-in-window-4'),
     'okayama-keep-in-wall_0_0': (keep_wall, 'okayama-keep-in-wall'),
     'okayama-keep-in-wall-rack_0_0': (keep_rack, 'okayama-keep-in-wall-rack'),
     'okayama-keep-in-stair-up_0_0': (keep_stair_up, 'okayama-keep-in-stair-up'),

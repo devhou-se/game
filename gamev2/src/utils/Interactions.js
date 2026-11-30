@@ -125,6 +125,11 @@ const Interactions = {
         { kind: 'keep-shachi', group: 'flavour', pattern: /^okayama-keep-in-shachi/, footprint: true, say: 'a gilded roof fish, tail in the air. gold on a black keep: they called it the golden crow' },
         { kind: 'keep-rack', group: 'flavour', pattern: /^okayama-keep-in-wall-rack/, footprint: true, say: 'spears and matchlocks, tagged and dusted. the order to take them down never came' },
         { kind: 'keep-view', group: 'flavour', pattern: /^okayama-keep-in-window/, footprint: true, say: 'korakuen across the river: the lawn, the pond, the little hill. laid out to be seen from here' },
+        // Himeji Castle's keep (issue #520, tools/generate_houses.py HIMEJI_KEEP, HIMEJI_KEEP_TOP): nothing is sold
+        { kind: 'himeji-rack', group: 'flavour', pattern: /^himeji-keep-in-wall-rack/, footprint: true, say: 'spears and matchlocks on their pegs along the wall. built for a siege that never came' },
+        { kind: 'himeji-armour', group: 'flavour', pattern: /^himeji-keep-in-armour/, footprint: true, say: 'armour laced in green, a gold butterfly on its box: the ikeda crest. terumasa raised this keep' },
+        { kind: 'himeji-model', group: 'flavour', pattern: /^himeji-keep-in-model/, footprint: true, say: 'the keep in miniature, beam by beam. two great pillars run from the cellar to the top floor' },
+        { kind: 'himeji-view', group: 'flavour', pattern: /^himeji-keep-in-window/, footprint: true, say: 'the white wall, the moat, the avenue, koko-en beyond. the way you came, all of it, from above' },
         // the gassho farmhouse museum of Shirakawa-go (issue #517, tools/generate_houses.py GASSHO): nothing is
         // sold; the hearth is a home's and says its line
         { kind: 'farm-tools', group: 'flavour', pattern: /^gassho-in-wall-tools/, footprint: true, say: 'a hoe, a sickle, a two-man saw and snowshoes, hung where the last hands left them' },

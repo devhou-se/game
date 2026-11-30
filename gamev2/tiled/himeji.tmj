@@ -10,7 +10,7 @@
  "tileheight": 64,
  "infinite": false,
  "nextlayerid": 9,
- "nextobjectid": 202,
+ "nextobjectid": 204,
  "properties": [
   {
    "name": "gv2room",
@@ -10194,8 +10194,8 @@
     9,
     9,
     9,
-    9,
-    9,
+    0,
+    0,
     9,
     9,
     9,
@@ -12034,6 +12034,80 @@
     },
     {
      "id": 201,
+     "name": "transporter",
+     "point": true,
+     "x": 864.0,
+     "y": 480.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "ShopHimeji_13_7"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 202,
+     "name": "transporter",
+     "point": true,
+     "x": 928.0,
+     "y": 480.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "ShopHimeji_13_7"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 203,
      "name": "boundary",
      "x": 0,
      "y": 0,

@@ -619,7 +619,8 @@ wings and wall end keep Sendai's `coping` / `plaster` / `footing`. `okayama-bank
 is the pond rim's own stone (`pebble`, the only Pillow polygons left in the tool). `tools/tests/kansai-art.test.js`
 holds the 27 to the recipe and pins the four gateways clear, the wall and Koko-en wall seams, the Koko-en
 gate's wings against `sendai-earthen-wall`, the two decks, the three fingerposts as one drawing and the bank
-rock's pixels. Kansai's PNGs depend on Sendai's and Kanazawa's helpers: a change there shows as
+rock's pixels. Himeji's keep has a timber gate in its stone base under the main keep (#520). The same test checks
+the continuous dark opening and stone sill across both cells registered in `roomgen.SHOP_DOORS`. Kansai's PNGs depend on Sendai's and Kanazawa's helpers: a change there shows as
 `DRIFT generate_kansai_art.py`, fixed by re-running it and `make_worldmap.py --pil`.
 
 The station interior kit in `tools/generate_station_art.py` (walls, concourse, gates, machines, kiosk, signs,
@@ -651,6 +652,10 @@ The eleven `okayama-keep-in-*` sprites of Okayama Castle's keep (issue #521: the
 up, drawn from one set of courses, `keep_courses`, so they join; the hatch down, the armour, the roof fish, the
 palanquin and four windows cut from one view of Korakuen, `keep_view`) are `generate_house_art.py`'s too, held by
 `tools/tests/okayama-keep.test.js`.
+The ten `himeji-keep-in-*` sprites of Himeji Castle's keep (issue #520: the wall, the wall with a weapon rack, the
+stair up, the hatch down, a suit of armour, the model of the keep and the lookout's four windows, one view south cut
+in four) are drawn in the look by `generate_house_art.py`, the wall, the rack and the stair from one set of courses
+(`himeji_courses`) so they join, and held by `tools/tests/himeji-keep.test.js`.
 
 ## Asset Generation
 

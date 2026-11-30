@@ -186,7 +186,6 @@ room's own; `+(dx,dy)` is from the sprite's top-left cell and survives a town re
 | `sapporo-tv-tower` | `Sapporo` | 6x13 at (47,17) | (49,29), (50,29) `+(2,12)`, `+(3,12)` | drawn, no door point. The blog spot `the Sapporo TV Tower` stands at (50,30), in front: move it | a lift up to an observation deck over Odori Park (as Fukuoka Tower's `Deck`), a souvenir counter | #499 |
 | `shirakawa-gassho-small` | `Shirakawago` | 4x4 at (17,15), (26,7), (28,14) | (18,18) or (19,18); (27,10) or (28,10); (29,17) or (30,17) `+(1,3)` or `+(2,3)` | drawn across the two middle cells, no door point (also a doorless building for #479's sweep) | a lived-in farmhouse: a home round an irori (`home-irori`) | #499 |
 | `tokyo-tower` | `Park` | 8x15 at (8,17) | (11,29), (12,29) `+(3,12)`, `+(4,12)`: the waist between the legs, entered from (11,30), (12,30) under it | not drawn | a lift up to the main deck and a gift room | #500 |
-| `himeji-keep` | `Himeji` | 10x8 at (8,0) | (13,7), (14,7) `+(5,7)`, `+(6,7)`, under the main keep | not drawn (the stone base) | the keep's ground floor: a dark timber hall, armour and weapon racks, a stair to a lookout | #501 |
 | `biwa-hikone-keep` | `LakeBiwa` | 6x6 at (33,6) | (35,11), (36,11) `+(2,5)`, `+(3,5)`, above the steps | not drawn | a small keep: bare boards under curved beams, the Ii clan's red armour, a stair to a lookout over the lake | #501 |
 
 Every door cell above is solid today and, but for the one flagged, the cell south of it can be walked to and
@@ -200,7 +199,7 @@ the cell in front of its door can be walked to (`node tools/play.js reach <Room>
 **Looked at and left out:**
 
 - **Already open**: Tokyo Station, Senso-ji, the palace (its hall and shrine), every shrine and pagoda, the
-  izakaya, Don Quijote, Sapporo Station, the Susukino tenant building, Sendai's pub and kiln and Zuihoden (#515), Shirakawa-go's big gassho farmhouse by the bridge (#517), Nara's Great Buddha Hall (#522), Fukuoka Tower, Tsutenkaku (#519),
+  izakaya, Don Quijote, Sapporo Station, the Susukino tenant building, Sendai's pub and kiln and Zuihoden (#515), Shirakawa-go's big gassho farmhouse by the bridge (#517), Himeji Castle's keep (#520), Nara's Great Buddha Hall (#522), Fukuoka Tower, Tsutenkaku (#519),
   Canal City, Dazaifu's hall (`ShrineFukuoka_47_48`), Hakata Station, the station with the clocks, the airport
   terminal. Fukuoka has no sealed landmark. Opened by #502: San Franbourne's pyramid (an office block,
   `LobbySanFranbourne_36_27`), its spire (the arts centre's foyer, `ShopSanFranbourne_42_27`) and Asahikawa
@@ -588,8 +587,10 @@ Himeji and Okayama" below.
   1x2 at its south end, where the end face shows; each `b.prop`, solid) closes the west and east sides
   (columns 5 and 41, unbroken) and parts the rooms (column 18 open on rows 28-29, column 31 on rows 34-35),
   so the walk is a zigzag. Its paths are one cell of stepping stones (`b.paver`), not gravel. The border
-  woods are pine and cedar; maples grow only in room C. There is no building with a door: the keep and
-  the turret are solid over their whole footprint, and the keep is still shut (see "Sealed landmarks").
+  woods are pine and cedar; maples grow only in room C. A timber **gate** spans (13,7) and (14,7) in the keep’s stone base.
+  Walk north from either (13,8) or (14,8) on Honmaru to enter `Castle · Himeji`. The stair leads to
+  `Lookout · Himeji`, and the hall’s mat returns to Honmaru at (13,8) (see Shop floors, #520).
+  The remaining keep cells and the turret are solid.
 - **Okayama** (`tools/generate_okayama.py`, issues #267, #276) is a stroll: the garden is the district, the
   keep is scenery, and the road ends. The avenue comes in from Himeji (34..43, 18..22; road
   `k.road_h(38, 43, 19, cap_w=True)`, six cells, capped west) and stops in a paved **plaza** on the river's
@@ -735,13 +736,13 @@ Himeji and Okayama" below.
   `trips-and-dates.md`); `kansai.test.js` pins the placements, the walk to each and the starts.
 - **Build order** (art tools with a Pillow python): `extract_street.py` (the deer), `generate_kansai_art.py`,
   `generate_lakebiwa_art.py`, `generate_house_art.py` (the keep's rooms), `make_prefabs.py`, `generate_okayama.py`,
-  `generate_houses.py --shops Okayama` (the keep's two rooms, #521), `generate_himeji.py`,
+  `generate_houses.py --shops Okayama` (the keep's two rooms, #521), `generate_himeji.py`, `generate_houses.py --shops Himeji`,
   `generate_lakebiwa.py`, `generate_nara.py`, `generate_osaka.py`,
   `generate_shrines.py Nara`, the maps in `../devhouse.world` (as `kansai.AT` places them: the city's (0,0)
   is world cell (-258,31), which is Okayama's corner now) and `config cities.KansaiCity`, `sync_cities.py`,
   `districts.py`, `config_to_tiled.py Osaka Himeji Okayama Nara LakeBiwa ShrineNara_44_30 ShopOkayama_17_18
-  ShopOkayama_17_18Up`, `play.js lint` for `Osaka`, `Himeji`, `Okayama`, `Nara`, `LakeBiwa`, `ShrineNara_44_30`,
-  `ShopOkayama_17_18`, `ShopOkayama_17_18Up` and `KansaiCity`,
+  ShopOkayama_17_18Up ShopHimeji_13_7 ShopHimeji_13_7Up`, `play.js lint` for `Osaka`, `Himeji`, `Okayama`, `Nara`, `LakeBiwa`, `ShrineNara_44_30`,
+  `ShopOkayama_17_18`, `ShopOkayama_17_18Up`, `ShopHimeji_13_7`, `ShopHimeji_13_7Up` and `KansaiCity`,
   `make_worldmap.py`, `check_distinct.py` (its row is `Kansai`). Every planned district is built; a new
   one would add its generator, add the district to `AT`, `SIZE`, `JOINS`, `BUILT` and
   `cities.KansaiCity.rooms`, re-run the neighbours' generators (their edge opens) and drop its stub from
@@ -805,8 +806,8 @@ design may shift it by blockout, but not change what it is or which side of what
     with `edge-n` / `edge-s` pavement pieces on the edge cells and the five hidden transporters each way.
   - The fingerposts, by the cell each is stamped at (1x2, feet one row below): Osaka (2,28); Himeji
     (39,22) and (4,22); Okayama (39,22). `Places.arrival` for Himeji and Okayama stays (40,18).
-  - Himeji and Okayama have no station, no `train-track*` tile, no door (but Okayama's keep's, since #521)
-    and no ordinary sealed building.
+  - Himeji and Okayama each have one building entrance, the two-cell gate into the castle keep
+    (#520, #521). Neither town has a station, a `train-track*` tile or an ordinary sealed building.
     No bins. Real places only.
   - "the pond" stays a spot of the garden in both: the first `pond-autotile_corner-nw` in `"x,y"` string
     order must be the garden pond's.
@@ -1517,6 +1518,10 @@ house, door (20,27), is skipped (nobody can stand in front of it) and has a `sho
 `[(5, 7), (6, 7)]`, `FRONTS['nara-daibutsuden'] = dict(interior='daibutsuden')`), opens into `Daibutsuden · Nara`,
 the DAIBUTSUDEN room of its own, no list; it is `ShopNara_36_9` (tests find it by its `shop` marker, not its key).
 
+**Himeji's keep** (#520) opens at (13,7) and (14,7). Its `SHOP_DOORS` offsets are `[(5, 7), (6, 7)]`,
+and its `FRONTS` row selects the `himeji-keep` interior. Both cells lead to `Castle · Himeji`
+(`ShopHimeji_13_7`), where the stair leads to `Lookout · Himeji` (`ShopHimeji_13_7Up`).
+
 **And to Asakusa** (#479): the two Nakamise stall halls either side of the temple approach in `Market`, laid from
 `shrine-walls` tiles, had no door drawn. Each now has `nakamise-door_0_0`, a door sprite of its own in place of the
 middle tile of its street wall, at (22,37) and (33,37) (a `SHOP_DOORS` row `[(0, 0)]`, `FRONTS['nakamise-door'] =
@@ -1692,7 +1697,18 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
   `stand`, not a stair), a rack of silkworm trays against the wall and rice bales in a corner; the way out is a
   home's (the step board, the genkan stone, the doormat). Seven `gassho-in-*` sprites by
   `generate_hokuriku_art.py` in the house look. Nothing is sold (no `shopMenu`): the hearth, the tools, the coat,
-  the ladder, the trays and the bales each say a line. Nara's Great Buddha Hall (`nara-daibutsuden`, key
+  the ladder, the trays and the bales each say a line. Himeji Castle's keep (`himeji-keep`, key `himeji-keep`,
+  issue #520) is two rooms, built by `build_himeji_keep`: `HIMEJI_KEEP`, a hall 9x5 on the shop's rows (its door
+  column the hall's middle), a two-row back wall of white plaster over dark boards between timber posts, two
+  weapon racks on it (spears and matchlocks), two suits of armour laced in green and a model of the keep standing
+  on the floor, on the Izakaya's dark boards; in the back wall, off the door's column, a steep stair walked into
+  going north, which goes up to `HIMEJI_KEEP_TOP`, the lookout, 8x3 under four windows that are one view south
+  over the white wall, the moat, the avenue and Koko-en, its way down a hatch in its front edge on the stair's
+  column. A key held up the stair stops at a window, down the hatch at the hall's front edge, in from the street
+  at the model (the held-key rule). The lookout is `daylight`; the hall is lit. Ten `himeji-keep-in-*` sprites by
+  `generate_house_art.py` in the house look. Nothing is sold: the racks, the armour, the model and the windows
+  each say a line.
+  Nara's Great Buddha Hall (`nara-daibutsuden`, key
   `daibutsuden`, issue #522) is `DAIBUTSUDEN`, built by `build_daibutsuden` on the lobby's floor and door column
   (11x6): a back wall three rows deep inside the room's outline (white plaster between timber posts under a head
   beam, bracket blocks and a lintel), the Great Buddha one 5x4 wall piece in its middle (a gilt halo, the bronze
@@ -1729,7 +1745,7 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
   row of `Shop.VENUES` - a short list (the arcade, the arts centre's foyer, Asahikawa's concourse, Zuihoden and Toyama's museum and port tower (#516) have no `shopMenu`: nothing there is sold), mostly off the existing catalogue; `crab` sells four seafood foods of its own (issue #370); `omiyage` (Tanukikoji's souvenir
   shop, issue #371) sells three Hokkaido sweets of its own and the drugstore adds Ukon Tonic (see Shop). The room's `shop` marker is
   `{host, door, type}`, plus `doors` for a front with a pair (both kept through a town rebuild, #502), and a room up
-  a lift from it is marked `{host, of, type}` (no door of its own).
+  a lift or stair from it is marked `{host, of, type}` (no door of its own).
 - A new shopfront elsewhere is a row in `roomgen.SHOP_DOORS`, one in `SHOP_TYPES` and one in `tools/shopfronts.py`
   `FRONTS` naming its layout key (and a `Shop.VENUES` row if it sells something else); a front that stays shut
   gets a `FRONTS` row saying why. See `generators-and-checks.md`, "Shopfronts".

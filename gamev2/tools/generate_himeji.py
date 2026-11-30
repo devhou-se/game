@@ -26,10 +26,11 @@ edge is woods wherever that is False).
           walls whose openings are staggered: pines and lanterns, then the koi
           pond under a timber bridge, then maples. Its paths are stepping stones
 
-Nobody gets lost behind anything: the keep and the turret are solid over their
-whole footprint, and the woods round the district are solid throughout. There
-is no building with a door here: the keep is still shut (#436, see "Sealed
-landmarks" in docs/landmarks-and-towns.md).
+The keep and turret are solid over their footprints except for the keep's gate
+at (13,7) and (14,7), entered from Honmaru directly below. This generator
+stamps the keep sealed. generate_houses.py --shops Himeji opens both gate
+cells into the castle hall (#520), and roomgen restores them on town rebuilds.
+The woods round the district are solid throughout.
 
 Art is drawn by tools/generate_kansai_art.py. Deterministic and idempotent:
 rebuilds rooms.Himeji from scratch each run, keeping any NPCs the blog pipeline
@@ -37,6 +38,7 @@ has placed there. The build order for the whole region is in
 docs/landmarks-and-towns.md ("Kansai").
 
 Run from gamev2/:  python3 tools/generate_himeji.py
+                   python3 tools/generate_houses.py --shops Himeji   # the keep's gate at (13,7) and (14,7), hall and lookout
 """
 import random
 import roomgen as rg
@@ -110,6 +112,7 @@ for x, y in rect(STEPS[0], INNER, STEPS[1], INNER + 1):
 # ---- the courts: the keep, the turret, pines and lanterns -------------------------------
 b.stamp('himeji-keep', *KEEP)
 k.solid_rect(KEEP[0], KEEP[1], KEEP[0] + 9, KEEP[1] + 7)          # its roof rows too: nobody walks in behind it
+# generate_houses opens the two gate cells (13,7) and (14,7) in the stone base (#520).
 b.stamp('himeji-turret', *TURRET)
 k.solid_rect(TURRET[0], TURRET[1], TURRET[0] + 2, TURRET[1] + 3)  # rows 6-9: from the inner wall to the white wall
 # None of these on (9..16, 8..9): whoever the blog pipeline stands in front of the

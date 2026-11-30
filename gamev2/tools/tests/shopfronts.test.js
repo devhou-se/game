@@ -90,6 +90,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
             'out["shrine"] = doors["shrine-building_0_0"]',
             'out["hall"] = doors["nara-daibutsuden_0_0"]',
             'out["keep"] = doors["okayama-keep_0_0"]',
+            'out["himeji"] = doors["himeji-keep_0_0"]',
         ].join('\n'));
         assert.deepStrictEqual(out.audit, []);
         assert.strictEqual(out.missing.length, 1, out.missing.join('\n'));
@@ -99,6 +100,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         assert.deepStrictEqual(out.shrine, [[1, 4]]);
         assert.deepStrictEqual(out.hall, [[5, 7], [6, 7]], 'a landmark\'s pair of doors comes from SHOP_DOORS (#522)');
         assert.deepStrictEqual(out.keep, [[3, 6], [4, 6]], 'a landmark\'s pair of doors comes from SHOP_DOORS (#521)');
+        assert.deepStrictEqual(out.himeji, [[5, 7], [6, 7]], 'both Himeji gate cells come from SHOP_DOORS (#520)');
     });
 
     test('shopfronts: the table and generate_houses.py agree, and no new front joins generic (#448, #453)', () => {
