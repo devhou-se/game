@@ -1,7 +1,8 @@
-// Issue #304 (part 1 of #290): the 21 sprites of tools/generate_hokuriku_art.py are drawn in the GuttyKreum
+// Issue #304 (part 1 of #290): the 28 sprites of tools/generate_hokuriku_art.py are drawn in the GuttyKreum
 // house look (docs/generators-and-checks.md): pixel-doubled, only the sheets' colours (at most 24, 16 for a
 // one-cell tile or sign, none on half the sprite), a navy silhouette, no lit window, rectangles and pixels
-// only. kanazawa-chaya-a/-b were the model and stay as they were.
+// only. kanazawa-chaya-a/-b were the model and stay as they were. Seven are the inside of Shirakawa-go's gassho
+// farmhouse museum (#517).
 module.exports = ({ test, assert, fs, path, GV2 }) => {
     const { spawnSync } = require('child_process');
     const png = require(path.join(GV2, 'tools', 'png'));
@@ -15,6 +16,9 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         'shirakawa-lookout_0_0': [4, 1], 'shirakawa-peak_0_0': [6, 4], 'shirakawa-bear-sign_0_0': [1, 2],
         'toyama-glass-museum_0_0': [6, 6], 'toyama-tram_0_0': [5, 2], 'toyama-tram-rail_0_0': [1, 1],
         'toyama-tram-stop_0_0': [3, 2], 'toyama-ramen_0_0': [4, 4], 'toyama-port-tower_0_0': [3, 7],
+        'gassho-in-wall_0_0': [1, 2], 'gassho-in-wall-hatch_0_0': [1, 2], 'gassho-in-wall-mino_0_0': [1, 2],
+        'gassho-in-ladder_0_0': [1, 2], 'gassho-in-trays_0_0': [1, 2], 'gassho-in-wall-tools_0_0': [2, 2],
+        'gassho-in-bales_0_0': [1, 1],
     };
     const RAIL = 'toyama-tram-rail_0_0', GINKGO = 'hokuriku-ginkgo_0_0';
     const SMALL = ['shirakawa-paddy_0_0', RAIL, 'shirakawa-bear-sign_0_0'];
@@ -38,7 +42,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         return sheetColours;
     };
 
-    test('hokuriku art: the 21 keep their sizes and metadata, pixel-doubled, alpha 0 or 255 (#304)', () => {
+    test('hokuriku art: the 28 keep their sizes and metadata, pixel-doubled, alpha 0 or 255 (#304)', () => {
         const meta = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8')).spriteMetadata;
         for (const [key, [cw, ch]] of Object.entries(SPRITES)) {
             const { width: w, height: h, data } = load(key);
@@ -84,7 +88,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         }
     });
 
-    test('hokuriku art: the 21 are edged in navy ink, the canvas edge aside (#304)', () => {
+    test('hokuriku art: the 28 are edged in navy ink, the canvas edge aside (#304)', () => {
         for (const key of Object.keys(SPRITES)) {
             const { width: w, height: h, data } = load(key);
             const clear = (x, y) => x >= 0 && y >= 0 && x < w && y < h && data[(y * w + x) * 4 + 3] === 0;
@@ -119,7 +123,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         return JSON.parse(run.stdout.trim().split('\n').pop());
     };
 
-    test('hokuriku art: generate_hokuriku_art.py rebuilds the 21 committed PNGs (#304)', () => {
+    test('hokuriku art: generate_hokuriku_art.py rebuilds the 28 committed PNGs (#304)', () => {
         const out = python([
             'import json, sys',
             'try:',

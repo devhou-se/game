@@ -48,6 +48,7 @@ Run from gamev2/ (the whole region):
     python3 tools/generate_toyama.py
     python3 tools/generate_konbinis.py Kanazawa   # KonbiniKanazawa_20_28 + its door
     python3 tools/generate_houses.py Kanazawa     # HouseKanazawa_23_18..4 + their doors (kept through a rebuild by roomgen)
+    python3 tools/generate_houses.py --shops Shirakawago   # ShopShirakawago_19_10, the gassho farmhouse museum (#517)
     python3 tools/generate_stations.py            # KanazawaStation + registry
     python3 tools/config_to_tiled.py Kanazawa Shirakawago Toyama KanazawaStation KonbiniKanazawa_20_28 \
         HouseKanazawa_23_18 HouseKanazawa_28_18 HouseKanazawa_5_28 HouseKanazawa_25_49

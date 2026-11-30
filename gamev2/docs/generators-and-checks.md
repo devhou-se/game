@@ -74,7 +74,9 @@ Every shopfront door in a town either opens into an interior or is shut on purpo
 `FRONTS`** is the one table that says which (issue #453): sprite family -> `dict(interior='<layout key>')` or
 `dict(shut='<reason>')`. `generate_houses.py --shops` reads it: a shop floor's layout is
 `SHOP_LAYOUTS[<key>]`, or the builder `SHOP_BUILDERS[<key>]` for a room of its own, so a front with no row, or
-one declared shut, is never given a floor by accident.
+one declared shut, is never given a floor by accident. **`SEALED`**, beside it, accounts for a copy of an opened
+front that cannot open (`generate_houses.py` prints it as `skipped`): `(room, its first door cell) -> why`, such
+as Shirakawa-go's second big gassho farmhouse, whose door faces the border's trees (#517).
 
 **What a front is** is found from the art, not from the table, so an undeclared one is caught: the door sprite
 of every prefab with a `kind=door` point (its lowest sprite on `Collidables` / `Over Floor`) and every row of
@@ -87,13 +89,16 @@ with no door drawn (Osaka's gacha machines), or placed with neither a prefab doo
 `python3 tools/check_generators.py shopfronts` (instant; also part of the full run) prints `SHUT` and fails for:
 
 1. a shut front with no row;
-2. a shut front whose row declares an `interior` (its shop floor was never built: `generate_houses.py --shops <Town>`);
+2. a shut front whose row declares an `interior` (its shop floor was never built: `generate_houses.py --shops <Town>`),
+   unless `SEALED` accounts for that copy;
 3. an open front whose row says `shut` (a stale reason);
 4. a row whose family is no sprite in `tilePalette` (a typo);
 5. a row that is not exactly one non-empty `interior` / `shut` string, an `interior` row with no `SHOP_DOORS`
    row, or a `SHOP_DOORS` row with no `interior` row;
 6. a row whose sprite is another kind of interior's door (`roomgen.OWNED_DOORS`): its own generator opens it,
-   so the row is stale.
+   so the row is stale;
+7. a `SEALED` row whose front is open, whose family is not declared an `interior`, that names no front in a
+   room the world has, or that is not `(room, (x, y)) -> a non-empty reason`.
 
 An open front with no row passes (a konbini, a station front). `python3 tools/shopfronts.py` lists every front
 standing in the world, open or shut and why, then the rows that stand nowhere, then the same problems. Tests:
@@ -139,6 +144,8 @@ world (`shopfronts.test.js`, #479).
    builder that sets no `shopMenu`; its `SHOP_TYPES` list is then unused) or by a generator of its own (item
    3, and its `FRONTS` row is taken out). Either way its row leaves the "Sealed landmarks" table of
    `landmarks-and-towns.md` in the same change.
+6. A copy of an opened front that `generate_houses.py` prints as `skipped` (nobody can stand in front of its
+   door) gets a `SEALED` row, and a test that holds its reason to the world (`gassho-farmhouse.test.js`, #517).
 
 ## check_distinct.py: is each city still its own?
 
@@ -588,8 +595,8 @@ that replaces a material's base tone inside its bevels. `tools/generate_tokyo_ar
 (#308): `generate_sendai_art.roof_tile` as the roof's texture, bed joints every third row on the brick, a
 slanted glare on the glass; `tools/tests/landmark-placeholders.test.js` holds it to the sheets.
 
-All 21 sprites of `tools/generate_hokuriku_art.py` (Kanazawa, Shirakawa-go and Toyama; #304, part of #290)
-are drawn by it too, the two `kanazawa-chaya` teahouses first as the model, and held to it, and the chaya
+All 28 sprites of `tools/generate_hokuriku_art.py` (Kanazawa, Shirakawa-go and Toyama; #304, part of #290;
+seven of them the inside of Shirakawa-go's gassho farmhouse, #517) are drawn by it too, the two `kanazawa-chaya` teahouses first as the model, and held to it, and the chaya
 to their pixels, by `tools/tests/hokuriku-art.test.js`; it borrows #385's castle and shopfront helpers from
 `generate_kanazawa_art.py` through a lazy import, since that file imports `kawara` and `bars` from it.
 

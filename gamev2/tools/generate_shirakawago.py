@@ -23,7 +23,12 @@ or down the mountain path from Toyama (north edge, columns 24-25).
           the path to Toyama through the pass between them
 
 Nobody gets lost behind a farmhouse: each is solid over its whole footprint,
-thatch included, and the woods and the peaks are solid throughout.
+thatch included, and the woods and the peaks are solid throughout. The stamp
+seals every door; the big house by the bridge has its door (19,10) opened by
+`generate_houses.py --shops Shirakawago` into a farmhouse museum (issue #517,
+kept through a rebuild by roomgen.OWNED_DOORS). The second big house's door
+(20,27) faces the south border's tree line and stays shut
+(tools/shopfronts.py SEALED).
 
 Art is drawn by tools/generate_hokuriku_art.py. Deterministic and idempotent:
 rebuilds rooms.Shirakawago from scratch each run, keeping any NPCs the blog
@@ -31,6 +36,7 @@ pipeline has placed there. The build order for the whole region is in
 tools/generate_kanazawa.py.
 
 Run from gamev2/:  python3 tools/generate_shirakawago.py
+                   python3 tools/generate_houses.py --shops Shirakawago   # the farmhouse museum and its door
 """
 import random
 import roomgen as rg
@@ -88,11 +94,11 @@ def farmhouse(name, x, y, w, h):
     k.solid_rect(x, y, x + w - 1, y + h - 1)
 
 
-GASSHO = (17, 6)                                      # the big house by the bridge: feet on row 10
+GASSHO = (17, 6)                                      # the big house by the bridge: feet on row 10, door (19,10) opened by generate_houses.py --shops (#517)
 farmhouse('shirakawa-gassho', *GASSHO, 5, 5)
 farmhouse('shirakawa-gassho-small', 26, 7, 4, 4)      # under the viewpoint
 farmhouse('shirakawa-gassho-small', 17, 15, 4, 4)     # south of the lane, feet on row 18
-farmhouse('shirakawa-gassho', 18, 23, 5, 5)           # feet on row 27
+farmhouse('shirakawa-gassho', 18, 23, 5, 5)           # feet on row 27; its door (20,27) faces the trees and stays shut (shopfronts.SEALED)
 farmhouse('shirakawa-gassho-small', 28, 14, 4, 4)     # among the fields, feet on row 17
 k.trees('sendai-maple', [(22, 10), (30, 10)])
 k.trees('hokuriku-ginkgo', [(16, 22), (34, 13)])

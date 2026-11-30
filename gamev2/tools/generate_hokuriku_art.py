@@ -34,6 +34,14 @@ Shirakawa-go
   shirakawa-lookout_0_0        4x1  the viewpoint's rail and its signboard
   shirakawa-peak_0_0           6x4  a mountain: snow on the peak, autumn below
   shirakawa-bear-sign_0_0      1x2  the bear warning
+  inside the big gassho farmhouse, a museum (issue #517; tools/generate_houses.py GASSHO):
+  gassho-in-wall_0_0           1x2  earth between smoke-dark posts over a board wainscot
+  gassho-in-wall-hatch_0_0     1x2  the same with the loft's hatch, the ladder going up it
+  gassho-in-wall-tools_0_0     2x2  a hoe, a sickle, a two-man saw and snowshoes on pegs
+  gassho-in-wall-mino_0_0      1x2  a straw raincoat under a sedge hat
+  gassho-in-ladder_0_0         1x2  the loft ladder, roped off (furniture, not a stair)
+  gassho-in-trays_0_0          1x2  a rack of silkworm trays
+  gassho-in-bales_0_0          1x1  three rice bales
 Toyama
   toyama-glass-museum_0_0      6x6  the Glass Art Museum: its roof from above, a
                                     facade of glass and steel strips round a cedar
@@ -1059,6 +1067,211 @@ def port_tower():
     return im
 
 
+# ---- inside the gassho farmhouse (issue #517; tools/generate_houses.py GASSHO) ----
+def farm_wall(im, x0):
+    """One cell's width of the farmhouse's wall (32 x 64) from column x0: a smoke-dark beam,
+    earth between posts, a board wainscot. Every wall piece starts from it, so they join."""
+    R(im, x0, 0, x0 + 31, 0, K_TB_LO)                             # the beam
+    R(im, x0, 1, x0 + 31, 5, K_TB_DK)
+    R(im, x0, 6, x0 + 31, 6, K_SOOT)
+    for y in range(7, 38):                                        # the earth
+        for x in range(x0, x0 + 32):
+            c = K_EARTH[3] if y == 7 else K_EARTH[2] if y % 4 == 2 else K_EARTH[1]
+            if y > 8 and c == K_EARTH[1] and speck(x - x0, y, 5) < 7:
+                c = K_EARTH[0]
+            im.putpixel((x, y), c)
+    timber_rail(im, x0, 38, x0 + 31, 40)                          # the wainscot
+    R(im, x0, 41, x0 + 31, 61, K_TB)
+    for x in range(x0 + 6, x0 + 32, 7):
+        R(im, x, 41, x, 61, K_TB_DK)
+    R(im, x0, 62, x0 + 31, 63, K_TB_DK)
+    timber_post(im, x0, 7, x0 + 3, 63)                            # the post
+
+
+def gassho_in_wall():
+    im, _ = canvas(1, 2)
+    farm_wall(im, 0)
+    return im
+
+
+def ladder_rails(im, y0, y1, rail, hi, lo):
+    """The ladder's two rails, x 8..11 and 20..23, an ink edge either side (x 7, 12, 19, 24)."""
+    for a in (8, 20):
+        R(im, a - 1, y0, a + 4, y1, K_INK)
+        R(im, a, y0, a + 3, y1, rail)
+        R(im, a, y0, a, y1, hi)
+        R(im, a + 3, y0, a + 3, y1, lo)
+
+
+def gassho_in_wall_hatch():
+    """The wall with the loft's hatch cut through the beam, the ladder running on up it, dim."""
+    im, _ = canvas(1, 2)
+    farm_wall(im, 0)
+    R(im, 5, 0, 26, 33, K_TB)                                     # the frame
+    R(im, 5, 0, 6, 31, K_TB_HI)
+    R(im, 25, 0, 26, 31, K_TB_LO)
+    timber_rail(im, 5, 32, 26, 33)                                # the sill
+    R(im, 7, 0, 24, 31, K_SOOT)                                   # the opening, dark
+    for y in range(22, 32, 2):
+        R(im, 7, y, 24, y, K_GLASS_LO)
+    ladder_rails(im, 0, 31, K_TB_LO, K_TB, K_TB_DK)
+    for y in (5, 13, 21, 29):
+        R(im, 12, y, 19, y + 2, K_TB_LO)
+        R(im, 12, y, 19, y, K_TB)
+    return im
+
+
+def gassho_in_ladder():
+    """The ladder from the hatch's sill to the floor, its rungs carrying on the hatch's,
+    roped off with a paper tag."""
+    im, _ = canvas(1, 2)
+    for a in (8, 20):
+        timber_post(im, a, 0, a + 3, 59)
+        R(im, a, 57, a + 3, 59, K_TB_DK)                          # the feet
+    for y in range(5, 56, 8):
+        timber_rail(im, 12, y, 19, y + 2)
+    R(im, 6, 25, 25, 26, K_RED)                                   # the rope, and its tag
+    R(im, 6, 25, 25, 25, K_RED_HI)
+    R(im, 6, 26, 25, 26, K_RED_LO)
+    R(im, 14, 27, 15, 27, K_RED_LO)
+    R(im, 12, 28, 17, 33, K_PAPER)
+    R(im, 12, 28, 17, 28, K_PAPER_HI)
+    R(im, 13, 30, 16, 30, K_PAPER_LO); R(im, 13, 32, 15, 32, K_PAPER_LO)
+    hl.outline(im)
+    return im
+
+
+SICKLE = (
+    '..ssss..',
+    '.s....s.',
+    's......s',
+    '.......s',
+    '.......s',
+    '......s.',
+    '.....t..',
+    '.....t..',
+    '.....t..',
+    '.....t..',
+    '.....t..',
+    '.....d..',
+)
+
+
+def snowshoe(im, cx, cy):
+    """A round snowshoe: a straw ring with its lashings across it."""
+    for y in range(cy - 7, cy + 8):
+        for x in range(cx - 7, cx + 8):
+            r2 = (x - cx) ** 2 + (y - cy) ** 2
+            if 25 <= r2 <= 42:
+                im.putpixel((x, y), K_STRAW[1] if x < cx and y < cy else K_STRAW[3])
+            elif 16 <= r2 <= 56:
+                im.putpixel((x, y), K_INK)
+    R(im, cx - 4, cy, cx + 4, cy, K_STRAW[2])
+    R(im, cx, cy - 4, cx, cy + 4, K_STRAW[2])
+    R(im, cx - 1, cy - 1, cx + 1, cy + 1, K_TB_DK)
+
+
+def gassho_in_wall_tools():
+    """Two cells of wall, and hung from a peg rail: a hoe, a sickle, a two-man saw, a pair of
+    round snowshoes, and the museum's paper label."""
+    im, _ = canvas(2, 2)
+    farm_wall(im, 0)
+    farm_wall(im, 32)
+    timber_rail(im, 2, 9, 61, 10)                                 # the peg rail
+    for x in (6, 17, 27, 47, 55):
+        R(im, x, 11, x + 1, 12, K_TB_DK)
+    R(im, 5, 11, 8, 36, K_INK)                                    # the hoe: its handle, its blade
+    R(im, 6, 12, 7, 33, K_TB); R(im, 6, 12, 6, 33, K_TB_HI)
+    R(im, 2, 30, 13, 36, K_INK)
+    R(im, 3, 31, 12, 35, K_IRON)
+    R(im, 3, 31, 12, 31, K_STEEL[3]); R(im, 3, 35, 12, 35, K_STEEL[2])
+    sickle = hl.pixmap(SICKLE, {'s': K_STEEL[1], 't': K_TB, 'd': K_TB_DK})   # the sickle, inked round
+    for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+        hl.stamp(im, sickle, 13 + dx, 13 + dy, K_INK)
+    hl.stamp(im, sickle, 13, 13)
+    R(im, 24, 13, 58, 21, K_INK)                                  # the two-man saw: blade, teeth, a grip each end
+    R(im, 28, 14, 54, 19, K_STEEL[1])
+    R(im, 28, 14, 54, 14, K_STEEL[0])
+    for x in range(28, 55, 2):
+        R(im, x, 20, x, 20, K_STEEL[2])
+    for a in (25, 55):
+        R(im, a, 14, a + 2, 20, K_TB)
+        R(im, a, 14, a, 20, K_TB_HI)
+    for cx in (40, 54):                                           # the snowshoes, under the saw
+        snowshoe(im, cx, 29)
+    R(im, 23, 27, 31, 34, K_INK)                                  # the label card
+    R(im, 24, 28, 30, 33, K_PAPER)
+    R(im, 24, 28, 30, 28, K_PAPER_HI)
+    R(im, 25, 30, 29, 30, K_PAPER_LO); R(im, 25, 32, 28, 32, K_PAPER_LO)
+    return im
+
+
+def gassho_in_wall_mino():
+    """The wall with a sedge hat on a peg over a straw raincoat in three ragged tiers."""
+    im, _ = canvas(1, 2)
+    farm_wall(im, 0)
+    R(im, 15, 9, 16, 10, K_TB_DK)                                 # the peg
+    for y in range(10, 16):                                       # the hat, a flat cone
+        x0, x1 = stepped(14, 10, 4, 15, y), stepped(17, 10, 27, 15, y)
+        R(im, x0 - 1, y, x1 + 1, y, K_INK)
+    for y in range(11, 15):
+        x0, x1 = stepped(14, 10, 4, 15, y), stepped(17, 10, 27, 15, y)
+        R(im, x0, y, (x0 + x1) // 2, y, K_STRAW[1])
+        R(im, (x0 + x1) // 2 + 1, y, x1, y, K_STRAW[3])
+    R(im, 15, 10, 16, 10, K_STRAW[0])
+    for i, (x0, x1, y0, y1) in enumerate(((9, 22, 16, 23), (7, 24, 22, 30), (5, 26, 29, 37))):
+        R(im, x0 - 1, y0, x1 + 1, y1 - 1, K_INK)                  # each tier, strands to a ragged hem
+        for x in range(x0, x1 + 1):
+            hem = y1 - (1 if (x + i) % 3 == 0 else 0)
+            c = K_STRAW[1 + (x - x0) % 4 // 2 + (2 if x > (x0 + x1) // 2 else 0)]
+            R(im, x, y0, x, hem, c)
+            if hem < y1:
+                R(im, x, y1, x, y1, K_INK)
+        R(im, x0, y0, x1, y0, K_STRAW[4])
+    return im
+
+
+def gassho_in_trays():
+    """A timber rack of five round bamboo trays: mulberry leaves and the silkworms on them."""
+    im, _ = canvas(1, 2)
+    for a in (3, 26):
+        timber_post(im, a, 6, a + 2, 60)
+    for y in (14, 24, 34, 44, 54):
+        timber_rail(im, 3, y, 28, y + 1)
+        R(im, 6, y - 7, 25, y - 1, K_STRAW[2])                    # the tray, its rim lit along the top
+        R(im, 7, y - 7, 24, y - 7, K_STRAW[1])
+        R(im, 7, y - 6, 24, y - 2, K_TEAL[1])
+        for x in range(7, 25):
+            for yy in range(y - 6, y - 1):
+                n = speck(x, yy, y)
+                if n < 22:
+                    im.putpixel((x, yy), K_TEAL[0])
+                elif n > 88:
+                    im.putpixel((x, yy), K_TEAL[3])
+                elif (x + yy * 3) % 7 == 0:
+                    im.putpixel((x, yy), K_SNOW[0])
+        R(im, 6, y - 1, 25, y - 1, K_STRAW[3])
+    hl.outline(im)
+    return im
+
+
+def gassho_in_bales():
+    """Three rice bales in woven straw, two under one, each lying on its side."""
+    im, _ = canvas(1, 1)
+    for x0, y0 in ((9, 5), (2, 17), (16, 17)):
+        x1, y1 = x0 + 13, y0 + 12
+        R(im, x0 + 1, y0, x1 - 1, y1, K_STRAW[1])
+        R(im, x0, y0 + 1, x1, y1 - 1, K_STRAW[1])
+        R(im, x0 + 1, y0, x1 - 1, y0, K_STRAW[0])                 # lit top, shaded under
+        R(im, x0, y1 - 3, x1, y1 - 1, K_STRAW[2])
+        R(im, x0 + 1, y1, x1 - 1, y1, K_STRAW[3])
+        R(im, x1, y0 + 1, x1, y1 - 1, K_STRAW[3])
+        for bx in (x0 + 3, x0 + 7, x0 + 10):                      # the rope bands
+            R(im, bx, y0, bx, y1, K_STRAW[4])
+    hl.outline(im)
+    return im
+
+
 SPRITES = {      # key: (builder, scale, tileNames label)
     'kanazawa-ishikawa-gate_0_0': (ishikawa_gate, 2, 'kanazawa-ishikawa-gate'),
     'kanazawa-kotoji_0_0': (kotoji, 2, 'kanazawa-kotoji'),
@@ -1075,6 +1288,13 @@ SPRITES = {      # key: (builder, scale, tileNames label)
     'shirakawa-lookout_0_0': (lookout, 2, 'shirakawa-lookout'),
     'shirakawa-peak_0_0': (peak, 2, 'shirakawa-peak'),
     'shirakawa-bear-sign_0_0': (bear_sign, 2, 'shirakawa-bear-sign'),
+    'gassho-in-wall_0_0': (gassho_in_wall, 2, 'gassho-in-wall'),
+    'gassho-in-wall-hatch_0_0': (gassho_in_wall_hatch, 2, 'gassho-in-wall-hatch'),
+    'gassho-in-wall-tools_0_0': (gassho_in_wall_tools, 2, 'gassho-in-wall-tools'),
+    'gassho-in-wall-mino_0_0': (gassho_in_wall_mino, 2, 'gassho-in-wall-mino'),
+    'gassho-in-ladder_0_0': (gassho_in_ladder, 2, 'gassho-in-ladder'),
+    'gassho-in-trays_0_0': (gassho_in_trays, 2, 'gassho-in-trays'),
+    'gassho-in-bales_0_0': (gassho_in_bales, 2, 'gassho-in-bales'),
     'toyama-glass-museum_0_0': (glass_museum, 2, 'toyama-glass-museum'),
     'toyama-tram_0_0': (tram, 2, 'toyama-tram'),
     'toyama-tram-rail_0_0': (tram_rail, 1, 'toyama-tram-rail'),

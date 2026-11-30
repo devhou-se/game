@@ -74,7 +74,7 @@ SHRINE_PREFIX = 'Shrine'    # rooms.Shrine<Town>_<x>_<y> (its door cell), the wo
 # shops and one ramen front, and Heiwa-dori's bookshop (issue #478), and Kyu-Karuizawa Ginza's bakery, jam shop and lounge
 # (issue #261), and Osaka's crab house, kushikatsu counter, stand bar and dragon
 # ramen shop (issue #398), Shinsekai's shooting gallery (issue #474), its
-# okonomiyaki house (issue #472), its shogi parlour (issue #473), its gyoza izakaya (issue #471), the retro arcade (#470), Kanazawa's Higashi Chaya teahouses (issue #475) and its whisky bar (issue #477), and the two Nakamise halls of Asakusa, whose door is a sprite of its own in a wall of pack tiles (issue #479), and Zuihoden, Date Masamune's mausoleum in Sendai, a landmark opened into a worship room of its own (issue #515), and two
+# okonomiyaki house (issue #472), its shogi parlour (issue #473), its gyoza izakaya (issue #471), the retro arcade (#470), Kanazawa's Higashi Chaya teahouses (issue #475) and its whisky bar (issue #477), and the two Nakamise halls of Asakusa, whose door is a sprite of its own in a wall of pack tiles (issue #479), and Zuihoden, Date Masamune's mausoleum in Sendai, a landmark opened into a worship room of its own (issue #515), Shirakawa-go's big gassho farmhouse by the bridge, a landmark opened into a farmhouse museum (issue #517), and two
 # landmarks with a pair of doors (issue #502): San Franbourne's spire, the arts centre, and Asahikawa Station's hall,
 # where no train stops (its cells are its prefab's door points). A front with no row here keeps a solid door cell,
 # and tools/shopfronts.py (FRONTS) says why; every row here has an `interior` row there.
@@ -96,7 +96,8 @@ SHOP_DOORS = {'tanukikoji-shop-souvenir_0_0': [(1, 3)], 'tanukikoji-shop-crab_0_
               'osaka-retro-arcade_0_0': [(2, 4)],
               'nakamise-door_0_0': [(0, 0)],
               'sfb-spire_0_0': [(1, 10), (2, 10)], 'asahikawa-station-front_0_0': [(4, 4), (5, 4)],
-              'sendai-zuihoden_0_0': [(3, 4)]}
+              'sendai-zuihoden_0_0': [(3, 4)],
+              'shirakawa-gassho_0_0': [(2, 4)]}
 SHOP_PREFIX = 'Shop'        # rooms.Shop<Town>_<x>_<y>
 # The palace's audience hall (issue #215, tools/generate_palace.py): the foot of
 # each end tower of the palace building (`pagoda-floor`, under its `pagoda-roof`)

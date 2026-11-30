@@ -29,12 +29,18 @@ A landmark is a front like any other: it opens with an `interior` row as a
 shop does. The ones still shut are listed in docs/landmarks-and-towns.md
 "Sealed landmarks", and their rows here are `shut=LANDMARK`.
 
+SEALED is the other table: (room, a front's first door cell) -> why, for a
+copy of an opened front that cannot open (generate_houses.py skips its door,
+say because nobody can stand in front of it). The audit passes that copy.
+
 The audit fails on: a shut front with no row; a shut front whose row declares
-an interior; an open front whose row says shut; a row naming no sprite; a row
+an interior, unless SEALED accounts for that copy; an open front whose row says shut; a row naming no sprite; a row
 that is not exactly one non-empty `interior` / `shut`, an `interior` row with
 no SHOP_DOORS row, or a SHOP_DOORS row with no `interior` row; a row whose
 sprite is another kind of interior's door (roomgen.OWNED_DOORS: its own
-generator opens it, so the row is stale).
+generator opens it, so the row is stale); a SEALED row whose front leads
+somewhere, whose family is not declared an interior, or that names no front
+in a room the world has, or that is not (room, (x, y)) -> a reason.
 docs/generators-and-checks.md "Shopfronts" says how to add a building.
 
 Run from gamev2/:
@@ -92,8 +98,8 @@ FRONTS = {
     'toyama-ramen': dict(shut='no interior yet (#458)'),
     'toyama-glass-museum': dict(shut=LANDMARK),
     'toyama-port-tower': dict(shut=LANDMARK),
-    # Shirakawa-go
-    'shirakawa-gassho': dict(shut=LANDMARK),
+    # Shirakawa-go: the big house by the bridge is a farmhouse museum (#517); its second copy cannot open, see SEALED
+    'shirakawa-gassho': dict(interior='gassho'),
     # no door point in its prefab, so the audit cannot see it
     'shirakawa-gassho-small': dict(shut=LANDMARK),
     # Tokyo: Asakusa's two Nakamise stall halls (the door is the sprite; issue #479)
@@ -123,6 +129,13 @@ FRONTS = {
     # San Franbourne: the spire is the arts centre's foyer (#502); the pyramid is a tower (roomgen.TOWER_DOORS,
     # its lobby and offices), so it has no row
     'sfb-spire': dict(interior='foyer'),
+}
+
+# A copy of an opened front that cannot open: (room, its first door cell) -> why. generate_houses.py skips
+# such a door by its own rules and prints why on every run; this row is what accounts for it here.
+SEALED = {
+    ('Shirakawago', (20, 27)): 'nobody can stand in front of its door: (20, 28) is a tree of the south border; '
+                               'the house is looked at from the path (#517)',
 }
 
 # the door sprites of every other kind of interior: their own generator opens them, or says why not
@@ -187,14 +200,25 @@ def survey(cfg, doors):
     return out
 
 
-def problems(cfg, doors, fronts=None):
+def problems(cfg, doors, fronts=None, sealed=None):
     """A line for each front of `cfg` the table `fronts` (FRONTS) does not account
-    for, and for each row that names no sprite. Reads no file."""
+    for, for each row that names no sprite, and for each row of `sealed` (SEALED)
+    that is stale. Reads no file."""
     fronts = FRONTS if fronts is None else fronts
-    out = []
+    sealed = SEALED if sealed is None else sealed
+    out, matched = [], set()
     for f in survey(cfg, doors):
         row = fronts.get(f['family'], {})
         at = f"{f['room']}: {f['family']} at {f['origin']}, door {f['doors'][0]}"
+        where = (f['room'], f['doors'][0])
+        why = sealed.get(where)
+        if why is not None:
+            matched.add(where)
+            if f['leads']:
+                out.append(f"{at} has a SEALED row to take out: it leads into {f['leads'][0]}")
+            elif 'interior' not in row:
+                out.append(f"{at} has a SEALED row to take out: its family is not opened")
+            continue
         if not f['leads'] and not row:
             out.append(f'{at} is shut and has no row: give it an interior or say why it stays shut in tools/shopfronts.py')
         elif not f['leads'] and 'interior' in row:
@@ -202,18 +226,27 @@ def problems(cfg, doors, fronts=None):
                        f"run generate_houses.py --shops {f['room']}")
         elif f['leads'] and 'shut' in row:
             out.append(f"{at} is declared shut but it leads into {f['leads'][0]}: change its row")
+    out += [f'{room}: SEALED names door {door}, where no front stands: take the row out'
+            for room, door in sealed if room in cfg['rooms'] and (room, door) not in matched]
     pal = set(cfg['tilePalette'])
     out += [f'{family}: no sprite {family}_0_0 in the tilePalette (a typo?)'
             for family in fronts if f'{family}_0_0' not in pal]
     return out
 
 
-def table_problems(fronts=None):
+def table_problems(fronts=None, sealed=None):
     """A line for each row of `fronts` (FRONTS) of the wrong shape, for each
     front opened into a shop floor (roomgen.SHOP_DOORS) that is not declared one,
-    and for each row whose sprite another generator opens (OTHER_KINDS)."""
+    for each row whose sprite another generator opens (OTHER_KINDS), and for each
+    row of `sealed` (SEALED) that is not (room, (x, y)) -> a non-empty reason."""
     fronts = FRONTS if fronts is None else fronts
+    sealed = SEALED if sealed is None else sealed
     out = []
+    for where, why in sealed.items():
+        if not (isinstance(where, tuple) and len(where) == 2 and isinstance(where[0], str)
+                and isinstance(where[1], tuple) and len(where[1]) == 2 and all(isinstance(v, int) for v in where[1])
+                and isinstance(why, str) and why.strip()):
+            out.append(f'SEALED {where!r}: a row is (room, (x, y)) -> a non-empty reason, not {why!r}')
     for family, row in fronts.items():
         if not (isinstance(row, dict) and len(row) == 1 and set(row) <= {'interior', 'shut'}
                 and isinstance(next(iter(row.values())), str) and next(iter(row.values())).strip()):
@@ -244,7 +277,7 @@ def main(argv):
     for f in standing:
         row = FRONTS.get(f['family'], {})
         state = (f"open -> {f['leads'][0]} ({row.get('interior', '-')})" if f['leads'] else
-                 f"shut: {row.get('shut', '(no row)')}")
+                 f"shut: {SEALED.get((f['room'], f['doors'][0])) or row.get('shut', '(no row)')}")
         print(f"{f['room']:<14} {f['family']:<26} door {f['doors'][0]}  {state}")
     stands = {f['family'] for f in standing}
     has_door = {k.rsplit('_', 2)[0] for k in doors}

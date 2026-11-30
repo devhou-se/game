@@ -183,7 +183,6 @@ room's own; `+(dx,dy)` is from the sprite's top-left cell and survives a town re
 | `sapporo-tv-tower` | `Sapporo` | 6x13 at (47,17) | (49,29), (50,29) `+(2,12)`, `+(3,12)` | drawn, no door point. The blog spot `the Sapporo TV Tower` stands at (50,30), in front: move it | a lift up to an observation deck over Odori Park (as Fukuoka Tower's `Deck`), a souvenir counter | #499 |
 | `toyama-glass-museum` | `Toyama` | 6x6 at (35,13) | (37,18), (38,18) `+(2,5)`, `+(3,5)` | prefab doors (a pair) | a gallery: a timber-louvred atrium, glass works on plinths, a reception desk | #499 |
 | `toyama-port-tower` | `Toyama` | 3x7 at (36,2) | (37,8) `+(1,6)` | prefab door | a stair up to a lookout room over the port and the Tateyama range | #499 |
-| `shirakawa-gassho` | `Shirakawago` | 5x5 at (17,6) and (18,23) | (19,10); (20,27) `+(2,4)` | prefab door. The second has no cell in front: (20,28) is a maple of the south border, so it needs a town edit or stays the one house that is only looked at | a farmhouse museum: an irori hearth on boards, farm tools, the ladder to the silkworm loft | #499 |
 | `shirakawa-gassho-small` | `Shirakawago` | 4x4 at (17,15), (26,7), (28,14) | (18,18) or (19,18); (27,10) or (28,10); (29,17) or (30,17) `+(1,3)` or `+(2,3)` | drawn across the two middle cells, no door point (also a doorless building for #479's sweep) | a lived-in farmhouse: a home round an irori (`home-irori`) | #499 |
 | `tokyo-tower` | `Park` | 8x15 at (8,17) | (11,29), (12,29) `+(3,12)`, `+(4,12)`: the waist between the legs, entered from (11,30), (12,30) under it | not drawn | a lift up to the main deck and a gift room | #500 |
 | `osaka-tsutenkaku` | `Osaka` | 8x13 at (21,29) | (24,40), (25,40) `+(3,11)`, `+(4,11)`: the back of the archway, entered from (24,41), (25,41) under it | not drawn (the archway is see-through: `landmark-placeholders.test.js`) | a lift up to the deck, Billiken on it to bump | #501 |
@@ -203,7 +202,7 @@ the cell in front of its door can be walked to (`node tools/play.js reach <Room>
 **Looked at and left out:**
 
 - **Already open**: Tokyo Station, Senso-ji, the palace (its hall and shrine), every shrine and pagoda, the
-  izakaya, Don Quijote, Sapporo Station, the Susukino tenant building, Sendai's pub and kiln and Zuihoden (#515), Fukuoka Tower,
+  izakaya, Don Quijote, Sapporo Station, the Susukino tenant building, Sendai's pub and kiln and Zuihoden (#515), Shirakawa-go's big gassho farmhouse by the bridge (#517), Fukuoka Tower,
   Canal City, Dazaifu's hall (`ShrineFukuoka_47_48`), Hakata Station, the station with the clocks, the airport
   terminal. Fukuoka has no sealed landmark. Opened by #502: San Franbourne's pyramid (an office block,
   `LobbySanFranbourne_36_27`), its spire (the arts centre's foyer, `ShopSanFranbourne_42_27`) and Asahikawa
@@ -216,7 +215,9 @@ the cell in front of its door can be walked to (`node tools/play.js reach <Room>
   ((30..32,24)), with no zoo behind it. Not a building, so not in the table; a zoo would be a room of its own
   and the owner's call.
 - **Nobody can walk up to its front**: Himeji's corner turret (`himeji-turret`, its foot is the castle wall),
-  San Franbourne's painted ladies (`sfb-lady-*`, standing on the street-art wall).
+  San Franbourne's painted ladies (`sfb-lady-*`, standing on the street-art wall), and Shirakawa-go's second big
+  gassho farmhouse (`shirakawa-gassho` at (18,23), door (20,27): (20,28) is a maple of the south border; the one
+  copy of an opened front that stays shut, declared in `shopfronts.SEALED`, #517).
 - **Not buildings**: statues, snow sculptures, stalls and counters (they answer a bump), bridges and their
   towers, torii, the Yamakasa float, the ferris wheel (boarded for a turn), piers and boats.
 - **Not landmarks**: shut shopfronts and houses are #458's and #479's.
@@ -459,6 +460,8 @@ station: the owner's rule is that small places are walked to from their town, no
   ones left out of the colliders. On the east bank: gassho-zukuri farmhouses (solid over the whole thatch),
   harvested paddies (`shirakawa-paddy`, a Floor tile you can walk on) with drying racks, the **viewpoint** up
   a flight of steps, and the snow-capped peaks along the north with the pass to Toyama between them.
+  The big farmhouse by the bridge opens at (19,10) into `Farmhouse · Shirakawa-go` (issue #517, a farmhouse
+  museum, see Shop floors); the one at (18,23) faces the tree line and is only looked at.
 - **Toyama** (`tools/generate_toyama.py`): the **sea** is the top of the map (`pond-autotile`, so it can be
   fished from the quay; rows 1-3 east of the river mouth are its `waterways` entry, open at the east edge,
   so ambient boats sail it). On the quay, the **port observation tower** (3x7; `game.lookUp.sprites` has it,
@@ -479,11 +482,11 @@ station: the owner's rule is that small places are walked to from their town, no
   with no station is entered from the side nearest a station).
 - **Build order**: `generate_hokuriku_art.py`, `make_prefabs.py`, `generate_kanazawa.py`,
   `generate_shirakawago.py`, `generate_toyama.py`, `generate_konbinis.py Kanazawa`, `generate_houses.py Kanazawa Toyama`,
-  `generate_house_art.py`, `generate_houses.py --shops Kanazawa`,
+  `generate_house_art.py`, `generate_houses.py --shops Kanazawa Shirakawago`,
   `generate_stations.py`,
   the three maps in `../devhouse.world` (as `hokuriku.AT` places them), `config cities.HokurikuCity`,
   `sync_cities.py`, `config_to_tiled.py Kanazawa Shirakawago Toyama KanazawaStation KonbiniKanazawa_20_28 HouseKanazawa_23_18..4 HouseToyama_14_14..3
-  ShopKanazawa_5_18..5`,
+  ShopKanazawa_5_18..5 ShopShirakawago_19_10`,
   `play.js lint` for those and `HokurikuCity`, `make_worldmap.py`. In `devhouse.world` the region stands
   north-west of Tokyo and west of Sapporo (its box is x -112..-2, y -100..-34 in world
   cells), east of Fukuoka's east edge - Fukuoka stays the westernmost map - and across Sendai's band of latitude.
@@ -1467,6 +1470,11 @@ their own, CHAYA) are `ShopKanazawa_5_18, ShopKanazawa_9_18, ShopKanazawa_13_18,
 dict(interior='zuihoden')`) opens into `Zuihoden · Sendai`, the ZUIHODEN room of its own, no list; it is
 `ShopSendai_50_12` (tests find it by its `shop` marker, not its key).
 
+**And to Shirakawa-go** (#517): the big gassho farmhouse's door at (19,10) (a `SHOP_DOORS` row `[(2, 4)]`,
+`FRONTS['shirakawa-gassho'] = dict(interior='gassho')`) opens into `Farmhouse · Shirakawa-go`, the GASSHO room of
+its own, no list; it is `ShopShirakawago_19_10` (tests find it by its `shop` marker, not its key). The second big
+house, door (20,27), is skipped (nobody can stand in front of it) and has a `shopfronts.SEALED` row.
+
 **And to Asakusa** (#479): the two Nakamise stall halls either side of the temple approach in `Market`, laid from
 `shrine-walls` tiles, had no door drawn. Each now has `nakamise-door_0_0`, a door sprite of its own in place of the
 middle tile of its street wall, at (22,37) and (33,37) (a `SHOP_DOORS` row `[(0, 0)]`, `FRONTS['nakamise-door'] =
@@ -1615,12 +1623,20 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
   the Izakaya's dark boards; seven `zuihoden-in-*` sprites by `generate_house_art.py` in the house look. Nothing
   is sold (no `shopMenu`). The room is `lanternLight`, with two `Glows.SPRITES` rows (the candle stand, the
   altar); the offering box is the temple's rule (¥5, a blessing, `TempleVisit`), and the statue, the case and the
-  armour each say a line. A further shopfront
+  armour each say a line. Shirakawa-go's big gassho farmhouse (`shirakawa-gassho`, key `gassho`, issue #517) is
+  `GASSHO`, built by `build_gassho` on the same floor, origin and door column: a two-row back wall of earth
+  between smoke-dark posts over a board wainscot, with the loft's hatch, farm tools on pegs (a hoe, a sickle, a
+  two-man saw, snowshoes) and a straw raincoat under a sedge hat; a home's sunken hearth (`home-irori`) on a
+  home's boards with four cushions round it (seats), a roped-off ladder standing under the hatch (furniture, a
+  `stand`, not a stair), a rack of silkworm trays against the wall and rice bales in a corner; the way out is a
+  home's (the step board, the genkan stone, the doormat). Seven `gassho-in-*` sprites by
+  `generate_hokuriku_art.py` in the house look. Nothing is sold (no `shopMenu`): the hearth, the tools, the coat,
+  the ladder, the trays and the bales each say a line. A further shopfront
   gets a room of its own the same way: a layout, a builder, a row in `SHOP_BUILDERS` and the
   front's `FRONTS` row naming its key.
 - **Named by what the front sells** (`SHOP_TYPES`: sprite family -> label, list, shelves): `Souvenirs · Sapporo`,
   `Crab shop · Sapporo`, `Drugstore · Sapporo`, `Karaoke bar · Sapporo` (numbered only where a town has several
-  of one type).
+  of one type that open: a front that is skipped takes no number and is not counted, #517).
 - **It sells**: the room is `interior`, `shopEnabled: false` (not a store: no stamp, no Konbini Pilgrim, the
   shelves are only to look at) and `shopMenu: souvenirs | omiyage | crab | drugstore | bar | standbar | bakery | ramenya | lounge | kushikatsu | shateki | shogi | gyoza | teahouse | whisky`, so a bump on the counter opens that
   row of `Shop.VENUES` - a short list (the arcade, the arts centre's foyer and Asahikawa's concourse have no `shopMenu`: nothing there is sold over a counter of the shop's own), mostly off the existing catalogue; `crab` sells four seafood foods of its own (issue #370); `omiyage` (Tanukikoji's souvenir

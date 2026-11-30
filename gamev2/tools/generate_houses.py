@@ -79,7 +79,8 @@ A THIRD KIND, THE SHOP (issue #219, `--shops`): a shopfront in
 roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukino's
 karaoke bar, five in Asahikawa, Kyu-Karuizawa Ginza's three, Osaka's crab
 house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house, shogi parlour, gyoza izakaya, retro arcade,
-Kanazawa's four Higashi Chaya teahouses and its whisky bar, Asakusa's two Nakamise stall halls, San Franbourne's
+Kanazawa's four Higashi Chaya teahouses and its whisky bar, Asakusa's two Nakamise stall halls, Sendai's
+Zuihoden, Shirakawa-go's big gassho farmhouse by the bridge, San Franbourne's
 arts centre and Asahikawa Station's hall, issue #502) gets a
 door into a `Shop<Town>_<x>_<y>` room, by the same rules. THE SHOP FLOOR is
 one of a few layouts. SHOP, for most: a white back wall with posters, shelves
@@ -138,6 +139,10 @@ a pair of doors records both in its marker (`shop.doors`), so a town rebuild kee
 Sendai's Zuihoden is ZUIHODEN (issue #515), a mausoleum's worship room of black lacquer and gold (the
 seated statue, the offering box, candles, a case of relics, the armour) that sells nothing, its `zuihoden-in-*` art
 drawn there as well.
+Shirakawa-go's big gassho farmhouse by the bridge is GASSHO (issue #517), a farmhouse museum on a home's boards
+round a home's sunken hearth, farm tools and a straw raincoat on a wall of earth, a roped-off ladder under the
+loft's hatch (furniture, not a stair), silkworm trays and rice bales, that sells nothing, its `gassho-in-*` art
+drawn by generate_hokuriku_art.py. A front that is skipped takes no number in its room's name.
 Kanazawa's teahouses are CHAYA (issue #475): a tatami room with a low table, cushions, a hearth and a gold
 screen, in two dresses (`chaya-gunjo`, `chaya-bengara`), the home kit with seven `chaya-in-*` pieces of its own.
 Which layout a front gets is its row in tools/shopfronts.py (FRONTS, issue #453), which also says why
@@ -520,6 +525,8 @@ SHOP_TYPES = {
     'asahikawa-station-front': ('Station', 'concourse', None),
     # Sendai (issue #515): Zuihoden, Date Masamune's mausoleum
     'sendai-zuihoden': ('Zuihoden', 'zuihoden', None),   # a room of its own (ZUIHODEN); sells nothing
+    # Shirakawa-go (issue #517): the big gassho farmhouse by the bridge, kept as a museum
+    'shirakawa-gassho': ('Farmhouse', 'gassho', None),   # a room of its own (GASSHO); sells nothing
 }
 # who works a shop floor (issue #466): the front's sprite family -> (the name over their head, a sprite
 # set, what they say). Staff, not the cast (#492); they stand on the layout's `clerk` cell, facing the customer
@@ -636,6 +643,28 @@ ZUIHODEN_FURNITURE = {'S': ('zuihoden-in-saisen_0_0', 1), 'R': ('zuihoden-in-cas
 ZUIHODEN_STANDS = {'L': 'zuihoden-in-shokudai_0_0', 'K': 'zuihoden-in-armour_0_0'}
 # the armour answers a bump too, but it stands on the floor: play.js lint (flavour-no-front) holds its front
 ZUIHODEN_FLAVOUR = ('zuihoden-in-shrine', 'zuihoden-in-saisen', 'zuihoden-in-case')
+# The big gassho farmhouse of Shirakawa-go, kept as a museum (issue #517): a room of its own on the shop's
+# floor (SW x SH, the same door column). Nothing is sold: the hearth, the tools, the straw coat, the ladder,
+# the silkworm trays and the rice bales say a line.
+#   wall:  w earth between timber posts   H the same with the loft's hatch   Tt farm tools on pegs (2 wide)
+#          M a straw raincoat and a sedge hat
+#   floor: . free   z a cushion (flat, walked over: a seat)   Ii the sunken hearth (2x2, a home's)   B rice bales
+#          against the wall, on the first row (1x2: it stands on this cell, its top over the wall's lower half):
+#          S a rack of silkworm trays   L the ladder to the loft, under the hatch: furniture, not a way up
+GASSHO = dict(wall='wHTtwMw',
+              floor=['SL.z...',
+                     '.zIiz..',
+                     '..ii...',
+                     '...z...',
+                     '......B'],
+              door=3, cushions=('home-zabuton-red_0_0', 'home-zabuton-indigo_0_0'))   # the first, at the hearth's head, is red
+GASSHO_WALL = {'w': ('gassho-in-wall_0_0', 1), 'H': ('gassho-in-wall-hatch_0_0', 1),
+               'T': ('gassho-in-wall-tools_0_0', 2), 'M': ('gassho-in-wall-mino_0_0', 1)}
+GASSHO_FURNITURE = {'I': ('home-irori_0_0', 2, 2), 'B': ('gassho-in-bales_0_0', 1, 1)}
+GASSHO_STANDS = {'S': 'gassho-in-trays_0_0', 'L': 'gassho-in-ladder_0_0'}
+# the hearth and the bales answer a bump too, but stand on the floor: play.js lint (flavour-no-front) holds their fronts
+GASSHO_FLAVOUR = ('gassho-in-wall-tools', 'gassho-in-wall-mino', 'gassho-in-ladder', 'gassho-in-trays')
+assert GASSHO['wall'][GASSHO['floor'][0].index('L')] == 'H', 'the ladder does not stand under the hatch'
 
 # The kinds of building this generator opens: the room-key prefix, the key
 # on the interior that marks it (and holds its host and door), the sprites that
@@ -1019,10 +1048,37 @@ def build_zuihoden(name, host, front, family):
     return room, arrive
 
 
+def build_gassho(name, host, front, family):
+    """(room, arrival cell) for the gassho farmhouse museum: the layout GASSHO, on the shop's floor. Nothing is sold."""
+    it = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
+    assert len(GASSHO['wall']) == SW and len(GASSHO['floor']) == SH, 'the farmhouse does not fit its floor'
+    it.floor(lambda c, r: 'home-wood-floor_0_0')
+    it.put('Floor', GASSHO['door'], SH - 1, 'home-agari_0_0')     # the step board you come up over
+    it.back_wall([(c, *GASSHO_WALL[ch]) for c, ch in enumerate(GASSHO['wall']) if ch in GASSHO_WALL], 2, view=True)
+    cushions = 0
+    for r, row in enumerate(GASSHO['floor']):
+        assert len(row) == SW, row
+        for c, ch in enumerate(row):
+            if ch == 'z':
+                it.put('Over Floor', c, r, GASSHO['cushions'][min(cushions, 1)])
+                cushions += 1
+            elif ch in GASSHO_FURNITURE:
+                key, w, h = GASSHO_FURNITURE[ch]
+                it.prop(key, c, r, w, h)
+            elif ch in GASSHO_STANDS:
+                assert r == 0, f'{ch} must stand against the wall'
+                it.stand(GASSHO_STANDS[ch], c, r)
+    (arrive,) = it.doorway(GASSHO['door'], host, front, n=1, mat='home-genkan_0_0')
+    it.put('Over Floor', GASSHO['door'], SH, 'home-doormat_0_0')     # the houses' sign for the way out
+    room = it.room(name, shopEnabled=False)
+    check_interior(name, it, flavour=GASSHO_FLAVOUR, wide=('gassho-in-wall-tools',))
+    return room, arrive
+
+
 # a layout key with a room of its own (tools/shopfronts.py FRONTS) -> what builds it instead of build_shop
 SHOP_BUILDERS = {'bar': build_bar, 'arcade': build_arcade, 'chaya-bengara': build_chaya, 'chaya-gunjo': build_chaya,
                  'concourse': build_concourse,
-                 'zuihoden': build_zuihoden}
+                 'zuihoden': build_zuihoden, 'gassho': build_gassho}
 
 
 # the stools a till is ordered from (src/utils/Seats.js): a counter behind one is bumped from it
@@ -1162,11 +1218,12 @@ def find_houses(cfg, host, kind='house'):
     for h in houses:
         if 'key' not in h:
             continue
-        if labels:                  # named by its type, numbered only where the town has several of that type
+        if labels:                  # named by its type, numbered only where the town has several of that type that open
             label = labels[h['family']]
-            ordinal[label] = ordinal.get(label, 0) + 1
-            several = sum(1 for o in houses if 'key' in o and labels[o['family']] == label) > 1
-            h['name'] = interiors.named(cfg, label, host, ordinal[label] if several else None)
+            several = sum(1 for o in houses if 'key' in o and 'skipped' not in o and labels[o['family']] == label) > 1
+            if 'skipped' not in h:
+                ordinal[label] = ordinal.get(label, 0) + 1
+            h['name'] = interiors.named(cfg, label, host, ordinal[label] if several and 'skipped' not in h else None)
         else:                       # by its kind, with its number in door order where the town has several
             h['name'] = interiors.named(cfg, K['label'], host, h['n'] if n > 1 else None)
     return houses

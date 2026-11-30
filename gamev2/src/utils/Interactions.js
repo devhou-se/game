@@ -116,6 +116,13 @@ const Interactions = {
         { kind: 'masamune-statue', group: 'flavour', pattern: /^zuihoden-in-shrine/, footprint: true, say: 'date masamune, seated in court dress. the one-eyed dragon, carved with two eyes: he asked for that' },
         { kind: 'zuihoden-relics', group: 'flavour', pattern: /^zuihoden-in-case/, footprint: true, say: 'from his grave: a sword, a writing box, a pipe, and one of the oldest pencils in japan' },
         { kind: 'zuihoden-armour', group: 'flavour', pattern: /^zuihoden-in-armour/, footprint: true, say: 'black lacquer, five plates, a gold crescent on the helmet. you would know him a battlefield away' },
+        // the gassho farmhouse museum of Shirakawa-go (issue #517, tools/generate_houses.py GASSHO): nothing is
+        // sold; the hearth is a home's and says its line
+        { kind: 'farm-tools', group: 'flavour', pattern: /^gassho-in-wall-tools/, footprint: true, say: 'a hoe, a sickle, a two-man saw and snowshoes, hung where the last hands left them' },
+        { kind: 'straw-coat', group: 'flavour', pattern: /^gassho-in-wall-mino/, footprint: true, say: 'a straw raincoat and a sedge hat. the winter coat, for a valley that gets three metres of snow' },
+        { kind: 'loft-ladder', group: 'flavour', pattern: /^gassho-in-ladder/, footprint: true, say: 'a ladder up to the loft where the silkworms were kept. roped off, and steeper than it looks' },
+        { kind: 'silkworm-trays', group: 'flavour', pattern: /^gassho-in-trays/, footprint: true, say: 'trays for silkworms. the roof is this steep to make room for floors of them' },
+        { kind: 'rice-bales', group: 'flavour', pattern: /^gassho-in-bales/, footprint: true, say: 'rice bales in woven straw. sixty kilos each, carried in on one shoulder' },
         // the Izakaya in Tokyo (issue #286): the menu strips on its back wall
         { kind: 'menu-strips', group: 'flavour', pattern: /^izakaya-in-wall-menu/, footprint: true, say: 'beer, edamame, karaage, in a hand that has written them ten thousand times. order at the counter' },
         // the distillery in Sendai (issue #217): the one pot still, and the casks on the wall and on the floor

@@ -1,6 +1,7 @@
 // Issue #453: every shopfront door has a declared interior or a declared reason it stays shut
 // (tools/shopfronts.py FRONTS), generate_houses.py takes a shop floor's layout from that row, and
-// check_generators.py fails on a shut front door the table does not account for.
+// check_generators.py fails on a shut front door the table does not account for. A copy of an opened front that
+// cannot open is accounted for by its SEALED row, and a stale SEALED row fails (#517).
 module.exports = ({ test, assert, fs, path, GV2 }) => {
     const { spawnSync } = require('child_process');
     const os = require('os');
@@ -42,6 +43,39 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         assert.ok(has(out.openShut[0], 'Town', 'x-shop', 'ShopTown1'), out.openShut[0]);
         assert.strictEqual(out.typo.length, 1, out.typo.join('\n'));
         assert.ok(has(out.typo[0], 'x-shpo'), out.typo[0]);
+    });
+
+    test('shopfronts: a copy that cannot open is passed by its SEALED row, and a stale SEALED row fails (#517)', () => {
+        const out = python([
+            // two x-shop fronts: at 3,4 (door (4, 7)) and at 13,4 (door (14, 7))
+            'def world(transporters=((4, 7),)):',
+            '    return {"tilePalette": ["x-shop_0_0"], "rooms": {"Town": {',
+            '        "layers": [{"name": "Collidables", "tiles": {"3,4": 0, "13,4": 0}}],',
+            '        "transporters": [{"gridX": x, "gridY": y, "targetRoom": "ShopTown_%d_%d" % (x, y)} for x, y in transporters]}}}',
+            'doors = {"x-shop_0_0": [(1, 3)]}',
+            'rows = {"x-shop": {"interior": "generic"}}',
+            'seal = {("Town", (14, 7)): "no cell in front"}',
+            'out["none"] = sf.problems(world(), doors, rows, {})',
+            'out["sealed"] = sf.problems(world(), doors, rows, seal)',
+            'out["opened"] = sf.problems(world(((4, 7), (14, 7))), doors, rows, seal)',
+            'out["stray"] = sf.problems(world(), doors, rows, {**seal, ("Town", (1, 1)): "nothing there"})',
+            'out["elsewhere"] = sf.problems(world(), doors, rows, {**seal, ("Nowhere", (1, 1)): "a small world"})',
+            'out["notOpened"] = sf.problems(world(()), doors, {"x-shop": {"shut": "a sign tower"}}, seal)',
+            'out["shape"] = sf.table_problems(sealed={("Town", (1, 1)): " "})',
+            'out["shapeOk"] = sf.table_problems(sealed=seal)',
+        ].join('\n'));
+        assert.strictEqual(out.none.length, 1, out.none.join('\n'));
+        assert.ok(has(out.none[0], '(14, 7)', 'declares the interior'), out.none[0]);
+        assert.deepStrictEqual(out.sealed, []);
+        assert.strictEqual(out.opened.length, 1, out.opened.join('\n'));
+        assert.ok(has(out.opened[0], '(14, 7)', 'SEALED', 'ShopTown_14_7'), out.opened[0]);
+        assert.strictEqual(out.stray.length, 1, out.stray.join('\n'));
+        assert.ok(has(out.stray[0], '(1, 1)', 'SEALED'), out.stray[0]);
+        assert.deepStrictEqual(out.elsewhere, [], 'a row for a room this world does not have is not looked at');
+        assert.strictEqual(out.notOpened.length, 1, out.notOpened.join('\n'));
+        assert.ok(has(out.notOpened[0], '(14, 7)', 'SEALED'), out.notOpened[0]);
+        assert.strictEqual(out.shape.length, 1, out.shape.join('\n'));
+        assert.deepStrictEqual(out.shapeOk, []);
     });
 
     test('shopfronts: the committed world passes; a row taken away names its door (#453)', () => {
