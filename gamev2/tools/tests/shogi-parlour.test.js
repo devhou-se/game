@@ -97,7 +97,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, require, worldWith })
         world.enter(key, 6, 6);
         s = world.step('n');
         assert.strictEqual(s.moved, false);
-        assert.ok(/^opens the SHOGI PARLOUR shop: /.test(world.describe(s.interaction)), world.describe(s.interaction));
+        assert.ok(/^Keeper says a line; opens the SHOGI PARLOUR shop: /.test(world.describe(s.interaction)), world.describe(s.interaction));
         // the cushions are a home's: sat on where you stop (#488); the board between them is not a seat
         for (const [x, y] of [[7, 6], [9, 6], [11, 6], [7, 8], [9, 8], [11, 8]]) {
             const seat = world.seatAt(x, y);

@@ -88,10 +88,14 @@ def build(door, front):
     for fx, fy in ((FW - 4, -1), (FW - 2, -1), (STILL - 1, -1), (STILL + 3, -1), (10, 3)):
         it.put('Tops', fx, fy, s('lamp-hang'))
 
+    # ---- the guide, under the bottles behind the middle of the counter, tending it (issue #540) ----------
+    guide = rg.make_npc('Tour guide', 'xander', *it.cell(FW - COUNTER + 2, -1), ['Welcome. The tour ends here, at the bar.',
+                        'Three drams to try. Go slowly.'], staff=True, stationary=True, tends=it.cell(FW - COUNTER + 2, 0))
+
     # ---- the door: a mat two cells wide, both back out to the cell in front of the door ---------
     inside = it.doorway(DOOR_X, HOST, front)
     room = it.room(
-        NAME, npcs=cfg['rooms'].get(KEY, {}).get('npcs', []),
+        NAME, npcs=rg.with_staff(cfg['rooms'].get(KEY, {}).get('npcs', []), [guide]),
         # whose room this is: the marker roomgen.owned_door reads, as a house's `house` is
         distillery={'host': HOST, 'doors': [list(door)]},
         lanternLight=True,           # at night it dims and its lights glow (DayNight, Glows)

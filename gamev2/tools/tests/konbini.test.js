@@ -167,7 +167,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, require }) => {
 
     test('the konbini kit: every sprite is whole cells anchored on its first, the floor is opaque, the east counter is the west one mirrored (#221)', () => {
         const png = require('./png');
-        assert.strictEqual(kit.length, 27, kit.join());
+        assert.strictEqual(kit.length, 28, kit.join());     // with the clerk, out of the counter (#540)
         for (const key of kit) {
             const { width, height, data } = png.decode(fs.readFileSync(sprite(key)));
             const [w, h] = CELLS[key.replace(/_0_0$/, '')] || [1, 1];
@@ -175,7 +175,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, require }) => {
             const meta = cfg.spriteMetadata[key];
             assert.deepStrictEqual([meta.frameCount, meta.anchorX, meta.anchorY], [1, 32 / width, 32 / height], key);
             assert.ok((cfg.tileNames || {})[key], `${key} has no name in the editors`);
-            assert.ok(cfg.tilePalette.includes(key), `${key} is drawn but no store places it`);
+            // the clerk is worn by the staff NPC in the nook, not laid as a tile (#540)
+            assert.ok(cfg.tilePalette.includes(key) || key === 'konbini-clerk_0_0', `${key} is drawn but no store places it`);
             if (/^konbini-floor-/.test(key)) {
                 for (let p = 3; p < data.length; p += 4) assert.strictEqual(data[p], 255, `${key}: a see-through floor`);
             }

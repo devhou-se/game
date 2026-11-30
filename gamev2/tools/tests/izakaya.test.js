@@ -37,10 +37,12 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, worldWith }) => {
         for (const t of exits) {
             assert.deepStrictEqual([t.targetRoom, t.targetX, t.targetY], [host, door.gridX, door.gridY + 1]);
         }
-        // the room itself is what it was: the bar sells, the table starts the game, two fixture opponents
+        // the room itself is what it was: the bar sells, the table starts the game, two fixture opponents, and
+        // the master behind the bar who tends it (#540)
         assert.strictEqual(rooms.Izakaya.shopMenu, 'izakaya');
         assert.deepStrictEqual(rooms.Izakaya.drinkingGame.triggerCells, [[4, 7], [5, 7]]);
-        assert.deepStrictEqual(rooms.Izakaya.npcs.map((n) => [n.name, !!n.drinkingGameOpponent]), [['Damian', true], ['Bailey', true]]);
+        assert.deepStrictEqual(rooms.Izakaya.npcs.map((n) => [n.name, !!n.drinkingGameOpponent, !!n.staff]),
+            [['Damian', true, false], ['Bailey', true, false], ['Master', false, true]]);
     });
 
     test('the Izakaya house carries its own sign: its two ad boards are pinned, every other board is random', () => {
@@ -211,7 +213,7 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, worldWith }) => {
             assert.strictEqual(r.moved, false, `${x},${y} ${dir}`);
             return r.interaction;
         };
-        assert.ok(/^opens the IZAKAYA shop: Highball ¥\d+, Nama Beer ¥\d+, Edamame ¥\d+, Karaage ¥\d+/.test(world.describe(bump(12, 6, 'n'))));
+        assert.ok(/^Master says a line; opens the IZAKAYA shop: Highball ¥\d+, Nama Beer ¥\d+, Edamame ¥\d+, Karaage ¥\d+/.test(world.describe(bump(12, 6, 'n'))));
         assert.strictEqual(world.describe(bump(9, 3, 'n')), 'opens the time-travel date picker');
         assert.ok(/^says: "beer, edamame, karaage/.test(world.describe(bump(4, 3, 'n'))));
         assert.strictEqual(bump(5, 8, 'n').kind, 'drinking-game');

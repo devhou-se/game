@@ -1,6 +1,6 @@
-// Shop clerks (issue #466): one staff NPC standing still at the counter of the shop floors whose layout has a
-// `clerk` cell (tools/generate_houses.py: the layout's `clerk`, the front's row in SHOP_CLERKS). Rooms are found
-// by their `shop` marker and display name.
+// Shop staff (issues #466, #540): staff NPCs standing still at the counter of the shop floors whose layout has a
+// `clerk` cell, or on the customers' side at its `server` cell (tools/generate_houses.py: the layout's `clerk` /
+// `server`, the front's row in SHOP_CLERKS / SHOP_SERVERS). Rooms are found by their `shop` marker and display name.
 module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
     const { spawnSync } = require('child_process');
     const tiles = (room, layer) => (room.layers.find((l) => l.name === layer) || { tiles: {} }).tiles;
@@ -19,47 +19,63 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
     const shops = (config) => Object.entries(config.rooms).filter(([, r]) => r.shop);
     const kinds = (hit) => hit.group === 'npc' ? 'npc/npc' : `${hit.group}/${hit.kind}`;
 
-    test('the fourteen shops with a free cell at the counter have one staff clerk there, and every other shop has nobody (#466, #528)', () => {
+    // everybody else who works a shop floor (#540): behind a closed counter, or a server on the customers' side
+    const STAFF = Object.assign(Object.fromEntries(Object.entries(CLERKS).map(([k, v]) => [k, [v]])), {
+        'Ramen · Asahikawa 1': [['Cook', 'khoi'], ['Server', 'xander']], 'Ramen · Asahikawa 2': [['Cook', 'sam'], ['Server', 'khoi']],
+        'Ramen · Asahikawa 3': [['Cook', 'xander'], ['Server', 'sam']], 'Ramen · Toyama': [['Cook', 'sam'], ['Server', 'khoi']],
+        'Tokyo Tower · Shiba Park': [['Attendant', 'khoi']], 'Ramen · Osaka': [['Cook', 'khoi'], ['Server', 'xander']],
+        'Gyoza izakaya · Osaka': [['Cook', 'xander']], 'Okonomiyaki · Osaka': [['Server', 'sam']],
+        'Whisky bar · Kanazawa': [['Bartender', 'sam']], 'Shogi parlour · Osaka': [['Keeper', 'sam']],
+        'Nakamise · Asakusa 1': [['Stallkeeper', 'khoi']], 'Nakamise · Asakusa 2': [['Stallkeeper', 'sam']],
+        'Karaoke bar · Sapporo': [['Bartender', 'xander']], 'Arcade · Osaka': [['Attendant', 'khoi']],
+        'Teahouse · Kanazawa 1': [['Hostess', 'sam']], 'Teahouse · Kanazawa 2': [['Hostess', 'xander']],
+        'Teahouse · Kanazawa 3': [['Hostess', 'sam']], 'Teahouse · Kanazawa 4': [['Hostess', 'xander']],
+    });
+
+    test('every shop floor but Zuihoden has its staff, at a till or on the customers\' side, and neighbours never look alike (#466, #528, #540)', () => {
         const { world, config } = worldWith(false);
         const named = new Set();
         const rows = {};
         for (const [key, room] of shops(config)) {
-            if (!(room.name in CLERKS)) {
+            if (!(room.name in STAFF)) {
                 assert.deepStrictEqual(room.npcs, [], `${room.name}: somebody works here`);
                 continue;
             }
             named.add(room.name);
-            const [who, base] = CLERKS[room.name];
-            assert.strictEqual(room.npcs.length, 1, room.name);
-            const n = room.npcs[0];
-            assert.strictEqual(n.staff, true, room.name);
-            assert.strictEqual(n.stationary, true, room.name);
-            assert.ok(!n.states && !n.trip, `${room.name}: the clerk is dated`);
-            assert.deepStrictEqual([n.name, n.sprite], [who, `${base}_front`], room.name);
-            assert.ok(['khoi', 'sam', 'xander'].includes(base), base);
-            for (const dir of ['down', 'right', 'up']) assert.ok(config.spriteMetadata[n.directionalSprites[dir]], `${room.name}: ${dir}`);
-            assert.strictEqual(n.dialogue.length, 2, room.name);
-            for (const line of n.dialogue) assert.ok(typeof line === 'string' && line.length > 0 && line.length <= 60, `"${line}"`);
-            // the clerk's cell: lit floor, nothing solid, out of the door's column, at a till
-            const cell = `${n.gridX},${n.gridY}`;
-            const floor = tiles(room, 'Floor');
-            assert.ok(floor[cell] && floor[cell] !== 'office-void-autotile_center', `${room.name}: the clerk is off the floor`);
-            assert.ok(!(cell in tiles(room, 'Colliders')), `${room.name}: the clerk stands on a collider`);
-            assert.ok(room.transporters.every((t) => t.gridX !== n.gridX), `${room.name}: the clerk stands in line with the door`);
+            assert.deepStrictEqual(room.npcs.map((n) => [n.name, n.sprite]), STAFF[room.name].map(([who, base]) => [who, `${base}_front`]), room.name);
             world.enter(key, room.transporters[0].gridX, room.transporters[0].gridY - 1);
-            const till = [[0, 1], [-1, 0], [1, 0]].some(([dx, dy]) => {
-                const hit = world.interactionAt(n.gridX + dx, n.gridY + dy);
-                return hit && hit.group === 'shop';
-            });
-            assert.ok(till, `${room.name}: the clerk is not at the counter`);
+            const floor = tiles(room, 'Floor'), solid = tiles(room, 'Colliders');
+            for (const n of room.npcs) {
+                const at = `${room.name} ${n.name}`, base = n.sprite.replace(/_front$/, '');
+                assert.strictEqual(n.staff, true, at);
+                assert.strictEqual(n.stationary, true, at);
+                assert.ok(!n.states && !n.trip, `${at}: dated`);
+                assert.ok(['khoi', 'sam', 'xander'].includes(base), base);
+                for (const dir of ['down', 'right', 'up']) assert.ok(config.spriteMetadata[n.directionalSprites[dir]], `${at}: ${dir}`);
+                assert.strictEqual(n.dialogue.length, 2, at);
+                for (const line of n.dialogue) assert.ok(typeof line === 'string' && line.length > 0 && line.length <= 60 && /^[\x20-\x7e]+$/.test(line), `"${line}"`);
+                const cell = `${n.gridX},${n.gridY}`;
+                // what they tend is a till (the arcade sells nothing: its attendant tends nothing)
+                if (room.name === 'Arcade · Osaka') assert.strictEqual(n.tends, undefined, at);
+                else assert.strictEqual((world.served(world.room.npcs.find((m) => m.name === n.name)) || {}).group, 'shop', `${at}: tends no till`);
+                if (cell in solid) {
+                    // behind a closed counter: the till right below them
+                    assert.deepStrictEqual(n.tends, [n.gridX, n.gridY + 1], `${at}: not behind what they tend`);
+                } else {
+                    // on lit floor, out of the door's column
+                    assert.ok(floor[cell] && floor[cell] !== 'office-void-autotile_center', `${at}: off the floor`);
+                    assert.ok(room.transporters.every((t) => t.gridX !== n.gridX), `${at}: in line with the door`);
+                }
+            }
             const row = `${room.shop.host}:${room.shop.door[1]}`;
-            (rows[row] = rows[row] || []).push([room.shop.door[0], base]);
+            (rows[row] = rows[row] || []).push([room.shop.door[0], room.npcs.map((n) => n.sprite).slice(0, 1)]);   // the one at the till: three looks cannot keep two apart from a neighbour's two
+            if (room.npcs.length > 1) assert.strictEqual(new Set(room.npcs.map((n) => n.sprite)).size, room.npcs.length, `${room.name}: two staff look alike`);
         }
-        assert.deepStrictEqual([...named].sort(), Object.keys(CLERKS).sort(), 'a shop with a clerk is missing');
-        // three sprite sets and four clerked doors on Heiwa-dori: the next clerk along a row never looks alike (#528)
+        assert.deepStrictEqual([...named].sort(), Object.keys(STAFF).sort(), 'a shop with staff is missing');
+        // three sprite sets: the next staffed door along a row never shares a look (#528, #540)
         for (const [row, doors] of Object.entries(rows)) {
-            const bases = doors.sort((a, b) => a[0] - b[0]).map(([, base]) => base);
-            for (let i = 1; i < bases.length; i++) assert.notStrictEqual(bases[i], bases[i - 1], `${row}: neighbouring clerks look alike`);
+            const looks = doors.sort((a, b) => a[0] - b[0]).map(([, l]) => l);
+            for (let i = 1; i < looks.length; i++) assert.ok(!looks[i].some((l) => looks[i - 1].includes(l)), `${row}: neighbouring staff look alike`);
         }
     });
 
@@ -98,7 +114,7 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
         }
     });
 
-    test('generate_houses.py refuses a clerk off the counter, on furniture, in the door\'s column or shutting floor off, and builds nobody without a clerk cell (#466)', () => {
+    test('generate_houses.py refuses a clerk off the counter, on furniture, in the door\'s column or shutting floor off, a server off the floor or in the door\'s column, and builds nobody without a cell (#466, #540)', () => {
         const snippet = [
             'import json, sys',
             'import roomgen as rg', 'import generate_houses as gh',
@@ -123,6 +139,13 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
             'out["shut"] = build(dict(floor(["SS...SS", ".......", "CcBbBb.", ".......", "P.....P"]), clerk=(6, 2, "CcBb")))',
             'gh.SHOP_CLERKS.pop("heiwa-shop-bakery"); out["norow"] = build(gh.SHOP)',
             'out["ramen"] = build(gh.SHOP_LAYOUTS["ramenya"], family="ramen-shoyu-front", key="ramenya")',
+            // a clerk off free floor stands right above the counter (#540); a server is on free floor, off the door's column
+            'ramen = gh.SHOP_LAYOUTS["ramenya"]',
+            'out["closed"] = build(dict(ramen, clerk=(0, 1, "Kk")), family="ramen-shoyu-front", key="ramenya")',
+            'out["kitchen"] = build(dict(ramen, clerk=(3, 0, "Kk")), family="ramen-shoyu-front", key="ramenya")',
+            'out["serverOff"] = build(dict(ramen, server=(6, 2, "Kk")), family="ramen-shoyu-front", key="ramenya")',
+            'out["serverDoor"] = build(dict(ramen, server=(3, 4, "Kk")), family="ramen-shoyu-front", key="ramenya")',
+            'out["serverRow"] = build(dict(gh.SHOP, server=(4, 3, "Cc")), family="karuizawa-shop-bakery")',
             'print("\\n" + json.dumps(out))',
         ].join('\n');
         const run = spawnSync('python3', ['-c', snippet], { cwd: GV2, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 60000,
@@ -136,6 +159,11 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
         assert.match(out.door, /in line with the door/);
         assert.match(out.shut, /shuts off/);
         assert.match(out.norow, /no row in SHOP_CLERKS/);
-        assert.deepStrictEqual(out.ramen, []);
+        assert.deepStrictEqual(out.ramen, [[9, 6, 'Cook'], [12, 8, 'Server']]);
+        assert.deepStrictEqual(out.closed, [[6, 6, 'Cook'], [12, 8, 'Server']], 'the aisle at the counter\'s west end');
+        assert.match(out.kitchen, /not on free floor, nor behind the counter/);
+        assert.match(out.serverOff, /server .* is not on free floor/);
+        assert.match(out.serverDoor, /server .* stands in line with the door/);
+        assert.match(out.serverRow, /no row in SHOP_SERVERS/);
     });
 };

@@ -200,7 +200,9 @@ module.exports = ({ assert, fs, path, vm, GV2, ctx, game }, spec) => {
         for (const k of keys) {
             const { width, height } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', k + '.png')));
             assert.ok(width % 64 === 0 && height % 64 === 0, `${k}: ${width}x${height}`);
-            assert.ok(mine.some(([name]) => name === k), `${k} is drawn but not placed`);
+            // ...as a tile, or worn by a member of staff (#540)
+            const worn = Object.values(c.rooms).some((r) => (r.npcs || []).some((n) => n.sprite === k));
+            assert.ok(mine.some(([name]) => name === k) || worn, `${k} is drawn but not placed`);
         }
         const { spawnSync } = require('child_process');
         const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), `gamev2-${MARK}-`));

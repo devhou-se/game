@@ -100,13 +100,17 @@ bailey = rg.make_npc('Bailey', 'bailey', 6, 7, [
 for opponent in (damian, bailey):
     opponent['drinkingGameOpponent'] = True
     opponent['stationary'] = True
+# the master, against the back shelf behind the middle of the bar, tending it (issue #540): spoken to from
+# the aisle in front of him
+master = rg.make_npc('Master', 'khoi', 13, 3, ['Irasshai! Sit anywhere.', 'Beer first. Then we talk.'],
+                     staff=True, stationary=True, tends=(13, 5))
 
 # The way out at the bottom (room cells 9,13 and 10,13), drawn by the thresholds. Arrival is one row
 # inside, never on an exit transporter, so entering cannot bounce the player straight back out.
 outside = (DOOR[0], DOOR[1] + 1)   # the pavement cell in front of the street door
 ARRIVE = it.doorway(7, HOST, outside)[0]
 cfg['rooms']['Izakaya'] = it.room(
-    'Izakaya', npcs=cfg['rooms'].get('Izakaya', {}).get('npcs') or [damian, bailey],
+    'Izakaya', npcs=rg.with_staff(cfg['rooms'].get('Izakaya', {}).get('npcs') or [damian, bailey], [master]),
     lanternLight=True,             # at night the room dims and the hung lanterns glow, as the pub's lamps do
     shopEnabled=False,             # not a konbini: its shelves and tables stay furniture...
     shopMenu='izakaya',            # ...but the bar (izakaya-in-bar) sells the izakaya menu

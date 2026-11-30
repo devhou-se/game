@@ -13,7 +13,7 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
 | Bump | Opens (`Shop.VENUES`) |
 |------|-----------------------|
 | any `vending-machine*` tile, any room (bump the machine's foot from the cell in front) | `vending` — items with `where: 'vending'` |
-| the till in a konbini: a 7-Eleven's or a Family Mart's `konbini-counter*` (any cell of the counter nook, the clerk drawn into it) | `counter` — every vending + counter item (the Fishing Rod and the Bicycle among them) |
+| the till in a konbini: a 7-Eleven's or a Family Mart's `konbini-counter*` (any cell of the counter nook; the clerk in it, a staff NPC, says a line as it opens: #540) | `counter` — every vending + counter item (the Fishing Rod and the Bicycle among them) |
 | the 7-Eleven kiosk inside a station (`station-kiosk*`, any cell of the booth; see "The station interior") | `counter` — the same list |
 | the 7-Eleven kiosk in an airport hall (the same booth and rule) | `counter` — the same list; no stamp |
 | the 7-Eleven kiosk in Asahikawa Station's hall, where no train stops (`ShopAsahikawa_32_9`, the same booth and rule; #502) | `counter` — the same list; no stamp |
@@ -38,7 +38,18 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
 | the rest of the Izakaya (issue #286) | the wall clock (`izakaya-in-wall-clock`, bumped from the floor under it) opens Time Travel; the menu strips (`izakaya-in-wall-menu`) say a line; the back bar, the tables, the lanterns and the casks do nothing |
 
 - A generated shop floor's counter is its till. Where a clerk stands behind it (issues #466 and #528, fourteen shops: Shop
-  floors in `landmarks-and-towns.md`), the clerk only greets; buying is still a bump on the counter.
+  floors in `landmarks-and-towns.md`), they tend it (#540): a bump on the clerk or the counter is their line in the
+  toast and the list, one thing.
+- **Every till inside a room has staff** (#540), who tend it the same way: the konbini clerk in the nook, a
+  cashier behind each Don Quijote's checkout (`generate_discount_stores.py`), MOS Burger's crew member, CoCo's cook
+  and the pub's, the distillery's and the Izakaya's bartender, tour guide and master on the back wall's lower row
+  behind their counter (`generate_coco.py`, `generate_pub.py`, `generate_distillery.py`, `generate_izakaya.py`,
+  kept beside any blog visitor by `roomgen.with_staff`), and the shop floors' cooks, bartenders, keepers and
+  servers (`landmarks-and-towns.md`). Vending machines, the konbini's self-service shelves and coolers, the
+  station kiosks, the airports' bars, the Chikagai's shops and the street stalls (yatai, Susukino's ramen
+  stalls, the snow festival's drinks) have nobody: the stalls and kiosks are drawn whole with the space behind
+  their counter inside the sprite, and staffing them would mean cutting that art. `tools/tests/extras.test.js`
+  holds the list.
 - A "konbini" is any room with `interior: true` and `shopEnabled !== false` — the
   7-Eleven interiors and the Don Quijote discount stores (below). The
   Izakaya is `shopEnabled: false` + `shopMenu: "izakaya"` (set in
@@ -328,7 +339,8 @@ upstairs at an office desk (`src/Career.js`; the lobbies and office floors are i
 in every tower, and a tower built later has the job without an edit. One go at it is a
 **shift**, in the code, the copy and here - never a sprint, because SHIFT sprints.
 
-- **The loop**: bump the **reception desk** and it asks which job you would like (#459): the Career
+- **The loop**: bump the **reception desk**, or the receptionist who tends it (#540: their line in the toast
+  as it opens), and it asks which job you would like (#459): the Career
   overlay opens on its `desk` screen, one row a job (`Career.desk`: its name, and its title and tickets
   if you have held it, or what it starts as if not), the cursor on the job held. ↑/↓ (the d-pad) move
   it, SPACE/ENTER (A) take the job, a click or tap on a row takes that one at once, ESC (B) leaves with

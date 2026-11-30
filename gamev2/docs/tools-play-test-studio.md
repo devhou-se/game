@@ -33,6 +33,11 @@ floor to go to`. A bump on an office floor's computer (#454) is described (sat a
 shift); no shift is modelled.
 Nor is the turn on Osaka's wheel: walking into the gondola at its foot is a bump that answers
 `rides the wheel: one turn, the view over Dotonbori, and back on this cell` (the `ride` group, `*` on the map).
+A staff NPC who tends a fixture (`tends`, #540) is told as serving it: bumping them prints their lines `and` what
+the fixture does, and bumping the fixture `<name> says a line; ` before its own text (`interactionAt` gives
+`serves` / `staff`). The survey judges them by it, not by their cell, so they may stand behind a counter: the
+problems are `tends nothing at X,Y` and `tends a <kind> nobody can reach`: no cell of it beside a cell walked to, or
+beside a seat got onto from one, as a ramen bar's counter is bumped from its stools (`WorldModel.untended`).
 
 **Wanderers** (#465). An NPC without `stationary` drifts round where it was put, so `check` asks of every stand
 a wandering NPC has on any surveyed day where it could get to: its *wander cells*, its home cell and every cell
@@ -46,7 +51,10 @@ from (`takes X,Y, the only cell the <kind> at X,Y is used from`). One that canno
 survey's `cannot be walked up to`. The wanderers who already could when the check came in are in
 `tools/wanderers_known.json` with their reason, and `check` passes one only while its reason is exactly that:
 take the line out when the NPC moves or the map opens up, and put a new NPC in open ground rather than adding
-it. Townsfolk (`local`, #467) are held to it with no known-list entry. `play.js wanderers [room]...` lists them all, `(known)` on the recorded ones; `check --no-wanderers` leaves
+it. A townsperson with a `routine` (#540) is judged by where it can be instead of a box (`WorldModel.routineCells`):
+a `stand` by its home, a `walk` by every cell of its line, which must be walked-to ground and no doorway
+(`walks off the ground at X,Y`, `walks through the doorway at X,Y`, `its walk is not a straight line`); the doorway,
+shut-the-way and only-front-cell rules then run on those cells. Townsfolk (`local`, #467) are held to it with no known-list entry. `play.js wanderers [room]...` lists them all, `(known)` on the recorded ones; `check --no-wanderers` leaves
 them out. The blog pipeline holds its placements to the same rule (`wanders_in_way` in `tools/blog_to_npc.py`).
 
 `node tools/test_game.js` runs the game's own decision code in Node, with no browser: which train a

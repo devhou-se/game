@@ -92,10 +92,14 @@ def build(door, front):
     for fx, fy in TABLES:
         it.put('Tops', fx, fy - 2, s('lamp-hang'))
 
+    # ---- the bartender, under the bottles on the back wall's lower row, tending the bar (issue #540) -------
+    bartender = rg.make_npc('Bartender', 'sam', *it.cell(3, -1), ['Evening! The Eagles are on.', 'What is yours?'],
+                            staff=True, stationary=True, tends=it.cell(3, 0))
+
     # ---- the door: a mat two cells wide, both back out to the cell in front of the door -------------------
     inside = it.doorway(DOOR_X, HOST, front)
     room = it.room(
-        NAME, npcs=cfg['rooms'].get(KEY, {}).get('npcs', []),
+        NAME, npcs=rg.with_staff(cfg['rooms'].get(KEY, {}).get('npcs', []), [bartender]),
         # whose room this is: the marker roomgen.owned_door reads, as a house's `house` is
         pub={'host': HOST, 'doors': [list(door)]},
         lanternLight=True,           # at night it dims and its lights glow (DayNight, Glows)

@@ -27,6 +27,14 @@ Rooms are defined in `config.json` and loaded into `GameScene.rooms`. Each room 
   ("Receptionist"), `stationary: true` and no `states` (a dated state would count as a blog day). The rules
   are `Trips.isCast` and `Trips.spawns` (`blog_to_npc.is_cast` in Python); a generator writes one with
   `roomgen.make_npc(..., staff=True, stationary=True)`.
+  Staff and locals are not the cast (`NPCManager.isExtra`, #540): they have **no name label**, fade no scenery
+  (`Occlusion.fadesFor`) and **talk through the toast**, one line a bump, in quotes (`NPCManager.say`), not the
+  dialogue panel; a key held against them is one bump. The panel, the label and the fade are the cast's.
+  `tends: [x, y]` (staff only, the room's own cell) is a cell of the counter or desk they serve at: a bump on
+  them, or on any cell of that fixture (every interaction of the room with its group and kind), is their line
+  and the fixture opening, as one thing (`NPCManager.tending`, `served`). A staff NPC who tends something may
+  stand on a closed cell (behind a counter, in a cook's aisle): `play.js check` judges them by what they tend,
+  which must be on the cell and bumpable from somewhere reached (`WorldModel.untended`).
   `local: true` marks a townsperson (#467): somebody who lives there, not one of the travelling cast. A local
   has no `states`, `trip`, `stay` or `present`, so it wanders and is there on every date; it gets no intro
   sentence, map dot, player start or district coverage (`Trips.membersByRoom`, `districts.coverage` skip it),
@@ -37,6 +45,16 @@ Rooms are defined in `config.json` and loaded into `GameScene.rooms`. Each room 
   player's start, 3 from a door's arrival cell and the room's edge, 5 from another local. It has a
   world-unique role name of 9 letters at most (`Angler`), a look no other local of the room wears and never
   `james`, and two undated lines (`tools/tests/townsfolk.test.js` holds every one to that).
+  `routine` (locals only, #540) is what a townsperson does instead of wandering: `{"kind": "stand", "face":
+  "up" | "down" | "left" | "right"}` stands at the thing their line is about, facing it (a bump does not turn
+  them), or `{"kind": "walk", "to": [x, y], "pace": 0.5 | 1 | 1.5}` walks up and down a straight line from the
+  home to `to` (a cell of the NPC's own room, on the home's row or column, 2 to 8 cells away; `pace` is the step's
+  speed, default 0.5, a stroll), resting `NPCManager.REST_MS` at each end and turning back after three blocked
+  steps (`NPCManager.update`). `play.js wanderers` judges a stand by its home and a walk by every cell of its line
+  (`walks off the ground`, `walks through the doorway`, `its walk is not a straight line`). 43 of the 47 have
+  one; the four whose role is ambling (Market's Sightseer, Park's Visitor, San Franbourne's Supporter, Sendai's
+  Resident) wander. `depthRows: n` (staff) sorts the NPC n rows nearer, for one standing in an aisle the
+  counter's picture paints over (MOS Burger's crew).
   An NPC may also carry dated state updates under `states` (`{"YYYY-MM-DD": {fields}}`): at load, every
   state dated on-or-before the game date is applied over the base definition in chronological order —
   so viewing July 27 shows the July 26 update if the next one is July 28. The game date is

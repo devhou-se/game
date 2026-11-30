@@ -862,7 +862,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
             assert.strictEqual(right[0], mat.gridX, `${key}: the job's lift is on the street door's column`);
             assert.ok(kinds['career/desk'].length >= 2 && kinds['career/lift'].length === 4, `${key}: ${JSON.stringify(kinds)}`);
             assert.strictEqual(world.describe(world.interactionAt(...kinds['career/desk'][0])),
-                'the reception desk: asks which of three jobs you want (free; each job keeps its own record)');
+                'Receptionist says a line; the reception desk: asks which of three jobs you want (free; each job keeps its own record)');
             assert.strictEqual(world.describe(world.interactionAt(...kinds['career/lift'][0])),
                 'the lift: asks which floor of the tower to take, the lobby or an office floor (needs the staff pass from the reception desk)');
             assert.strictEqual(world.describe(world.interactionAt(...kinds['flavour/directory'][0])),

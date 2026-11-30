@@ -29,8 +29,8 @@ A "see X" in the text names a section; if it is not in this file, the index in [
 - `src/GameScene.js` - Main game scene (room system, HUD, input handling, collision)
 - `src/Character.js` - Character movement class with grid-based tweening
 - `src/DialogueManager.js` - NPC dialogue system with multi-line conversations
-- `src/systems/Occlusion.js` - Scenery fades while someone stands hidden behind it, and their name label
-  with it (see "Walking behind things" in `occlusion.md`)
+- `src/systems/Occlusion.js` - Scenery fades while the player or one of the cast stands hidden behind it, and
+  their name label with it (see "Walking behind things" in `occlusion.md`)
 - `src/utils/Interactions.js` - The one table of what a bump opens (shops, ponds, clocks, a home's flavour lines, the drinking
   table, a shrine's offering box and fortune stand, the palace's dais and visitors' book, a temple's incense burner, offering box and fortune drawers, a pagoda's offering box and fittings, a tower lobby's reception desk and lifts, an office floor's computers). `Shop`, `Fishing`, `DrinkingGame`, `ShrineVisit`, `PalaceVisit`, `TempleVisit`, `Career`, `GameScene` and `tools/play.js` all read it; add a rule here
   rather than a tile-name check in a feature file

@@ -66,6 +66,10 @@ travel is a debug feature) — keep them out when editing the copy.
   reference: the separate Controls menu entry and overlay (#38) were folded into page 2 (#55), so a new
   global binding or bump interaction is documented there.
 
+**The dialogue panel is the cast's** (#540): a bump on a blog author or the Izakaya's opponents opens it. Staff
+and townsfolk (`staff` / `local`) never do: `NPCManager.say` puts their next line in the shop's toast, in
+quotes, and the game does not stop (`maps-and-rooms.md`, the `npcs` bullet).
+
 **Dialogue portrait** (`DialogueManager.showPortrait`): the speaker is shown dating-sim style as a large
 bust in the same wooden frame as the blog photo (`drawFrame`, shared by both), standing on the panel's
 top-left corner with the name plate bridging frame and panel. The blog-photo frame keeps the top-right;

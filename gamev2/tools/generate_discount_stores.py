@@ -68,6 +68,8 @@ ARRIVE = (MID, BOTTOM)                       # where you come in: just inside th
 POPS = ['don-takote-pop-yen_0_0', 'don-takote-pop-sale_0_0']
 FLOOR = 'don-takote-floor_0_0'
 NAME, TITLE = 'Don Quijote', 'DON QUIJOTE'
+CASHIER_AT = (1, 7)       # PLAN's cell behind the checkout's west half
+CASHIER = ('xander', ('Irasshaimase! Point card?', 'Cheaper than yesterday. Probably.'))   # who is at the till (#540)
 
 KINDS = 'shtbdp'      # gondolas: snacks, home, toys, beauty, drinks, party
 SOLID = {'s': 'don-takote-goods-snacks_0_0', 'h': 'don-takote-goods-home_0_0', 't': 'don-takote-goods-toys_0_0',
@@ -184,9 +186,19 @@ def build_interior(store):
     for i, x in enumerate(MAT):
         it.b.paver(x, MAT_Y, i)
     assert inside[1] == ARRIVE, 'the town generators wire their door to ARRIVE'
+    # the cashier (issue #540): on the free cell behind the till (PLAN's CASHIER_AT, mirrored with the plan),
+    # tending it, so a bump on them or on the till is their line and the list; the floor is one piece round them
+    cx, cy = (fw - 1 - CASHIER_AT[0], CASHIER_AT[1]) if flip else CASHIER_AT
+    assert plan[cy][cx] == '.' and plan[cy + 1][cx] in 'T>', f"{store['key']}: no free cell behind the till for the cashier"
+    cashier = rg.make_npc('Cashier', CASHIER[0], *it.cell(cx, cy), list(CASHIER[1]), staff=True, stationary=True,
+                          tends=it.cell(cx, cy + 1))
     # `interior` and no shopEnabled: a store (Interactions.js); its checkout sells the discount list under
     # its own title (Shop.VENUES.discount, Shop.titleFor), and its signs are lit at every hour (DayNight)
-    return it.room(store['name'], shopTitle=TITLE, shopMenu='discount', neonLight=True)
+    room = it.room(store['name'], npcs=[cashier], shopTitle=TITLE, shopMenu='discount', neonLight=True)
+    left = it.reached - {(cashier['gridX'], cashier['gridY'])}
+    assert interiors.reachable(left, [(t['gridX'], t['gridY']) for t in it.exits]) == left, \
+        f"{store['key']}: the cashier shuts off part of the floor"
+    return room
 
 
 def main(argv):

@@ -217,7 +217,9 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith }) => 
         const scene = src('GameScene.js'), input = src('systems/InputHandler.js'), rooms = src('systems/RoomManager.js');
         assert.ok(scene.includes('this.tramRide = new TramRide(this);'));
         // after the NPC check, and never under a dialogue: an NPC the car stopped on is talked to, not also boarded
-        assert.ok(scene.includes('this.npcManager.checkInteraction(targetGridX, targetGridY);\n        // bumping a streetcar standing at a stop is getting on it (issue #245)\n' +
+        // (the person is the whole bump: checkInteraction hands on no cell, #540)
+        assert.ok(scene.includes('const next = this.npcManager.checkInteraction(targetGridX, targetGridY);\n        if (!next) return;\n' +
+            '        ({ x: targetGridX, y: targetGridY } = next);\n        // bumping a streetcar standing at a stop is getting on it (issue #245)\n' +
             '        if (this.tramRide && !this.dialogueManager.isVisible() && this.tramRide.check(targetGridX, targetGridY)) return;'));
         // the rider is moved after the cars
         assert.ok(/ambientTrams\.update\(this\.game\.loop\.delta\);\n\s+if \(this\.tramRide\) this\.tramRide\.update\(\);/.test(scene));

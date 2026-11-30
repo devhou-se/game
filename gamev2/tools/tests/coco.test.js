@@ -85,7 +85,7 @@ module.exports = (helpers) => {
         assert.ok(sit.moved && sit.seat && sit.seat.kind === 'stool', 'onto the stool');
         const bump = world.step('n');
         assert.deepStrictEqual(plain([bump.moved, bump.interaction.kind, bump.interaction.group]), [false, 'curry', 'shop']);
-        assert.ok(/^opens the COCO ICHIBANYA shop: Katsu Curry ¥1,?050, Cheese Curry ¥900, Level 6 Curry ¥950$/.test(world.describe(bump.interaction)), world.describe(bump.interaction));
+        assert.ok(/^Cook says a line; opens the COCO ICHIBANYA shop: Katsu Curry ¥1,?050, Cheese Curry ¥900, Level 6 Curry ¥950$/.test(world.describe(bump.interaction)), world.describe(bump.interaction));
         // off the stool and out by the mat: back in front of the door
         assert.ok(world.step('s').moved);
         for (const dir of world.path(start.x, start.y)) world.step(dir);

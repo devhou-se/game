@@ -578,6 +578,12 @@ class GameScene extends Phaser.Scene {
                         voice: resolved.voice,
                         posts: resolved.posts,
                         local: resolved.local,
+                        tends: resolved.tends && { x: home.x + resolved.tends[0], y: home.y + resolved.tends[1] },
+                        depthRows: resolved.depthRows,
+                        // a walk's far end is a cell of the NPC's own room, like its home
+                        routine: resolved.routine && (resolved.routine.to
+                            ? Object.assign({}, resolved.routine, { to: [home.x + resolved.routine.to[0], home.y + resolved.routine.to[1]] })
+                            : resolved.routine),
                         // wandering stops at the district's edge, as it did
                         // when the district was a room of its own
                         within: member,
@@ -1262,7 +1268,12 @@ class GameScene extends Phaser.Scene {
         // counter/shop detection sees its placeholder furniture.
         if (this.drinkingGame && !this.dialogueManager.isVisible() &&
             this.drinkingGame.checkStart(targetGridX, targetGridY)) return;
-        this.npcManager.checkInteraction(targetGridX, targetGridY);
+        // somebody on the cell answers; a person without a fixture is the whole bump, and a
+        // receptionist or clerk hands on the desk or counter they tend (issue #540)
+        const bumped = { x: targetGridX, y: targetGridY };
+        const next = this.npcManager.checkInteraction(targetGridX, targetGridY);
+        if (!next) return;
+        ({ x: targetGridX, y: targetGridY } = next);
         // bumping a streetcar standing at a stop is getting on it (issue #245)
         if (this.tramRide && !this.dialogueManager.isVisible() && this.tramRide.check(targetGridX, targetGridY)) return;
         // bumping an airport's gate or its departures board opens the flights (issue #218)
@@ -1295,9 +1306,9 @@ class GameScene extends Phaser.Scene {
         if (this.palaceVisit && !this.dialogueManager.isVisible() && !this.shop.isVisible()) {
             this.palaceVisit.check(targetGridX, targetGridY);
         }
-        // bumping a tower lobby's reception desk or a lift: signed on for the job (issue #226), which floor (#452); an office computer: the shift (#454)
+        // bumping a tower lobby's reception desk (or its receptionist) or a lift: signed on for the job (issue #226), which floor (#452); an office computer: the shift (#454)
         if (this.career && !this.dialogueManager.isVisible() && !this.shop.isVisible()) {
-            this.career.check(targetGridX, targetGridY);
+            this.career.check(targetGridX, targetGridY, bumped);
         }
         // bumping a temple's incense burner, offering box or fortune drawers: smoke, a coin, a fortune
         if (this.templeVisit && !this.dialogueManager.isVisible() && !this.shop.isVisible()) {
@@ -1390,6 +1401,7 @@ class GameScene extends Phaser.Scene {
         if (this.templeVisit) this.templeVisit.hold(this.inputHandler.heading());
         if (this.career) this.career.hold(this.inputHandler.heading());
         if (this.viewRide) this.viewRide.hold(this.inputHandler.heading());
+        this.npcManager.hold(this.inputHandler.heading());
         // stop walk cycles on characters that didn't chain another step this
         // frame (player's own depth/anim are left to TrainTravel while riding)
         if (this.player && !(this.trainTravel && this.trainTravel.riding)) {
@@ -1403,6 +1415,7 @@ class GameScene extends Phaser.Scene {
         if (this.dayNight) this.dayNight.cullGlows();   // ...and the lamp halos
         if (this.ambientTrams) this.ambientTrams.update(this.game.loop.delta);
         if (this.tramRide) this.tramRide.update();   // the rider goes where the car went
+        this.npcManager.update();     // walkers along their lines
         this.npcManager.updateLabels();
         if (this.playerNameLabel && this.player) {
             this.playerNameLabel.setPosition(
@@ -1445,12 +1458,13 @@ class GameScene extends Phaser.Scene {
      */
     updateCharacterDepths() {
         const GS = this.GRID_SIZE;
-        const feetDepth = (sprite) => this.roomManager.yDepth(((sprite.y + GS / 2) / GS) * 10 + 5);
+        // an NPC's `depthRows` sorts them that many rows nearer: staff in an aisle the counter's picture covers (#540)
+        const feetDepth = (sprite, rows = 0) => this.roomManager.yDepth(((sprite.y + GS / 2) / GS + rows) * 10 + 5);
         // While riding, TrainTravel owns the player's depth (it renders him in the
         // train doorway, above the train, as he steps off) — don't sink him back.
         if (this.player && !(this.trainTravel && this.trainTravel.riding))
             this.player.sprite.setDepth(feetDepth(this.player.sprite));
         const npcs = this.roomManager.rooms[this.roomManager.currentRoom].npcs;
-        npcs.forEach(npc => npc.sprite.setDepth(feetDepth(npc.sprite)));
+        npcs.forEach(npc => npc.sprite.setDepth(feetDepth(npc.sprite, npc.depthRows)));
     }
 }

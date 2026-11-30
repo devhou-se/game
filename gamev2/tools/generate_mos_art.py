@@ -20,8 +20,10 @@ unlit: at night their glow is the engine's (GLOW).
   mos-in-threshold-w / -e       the doorway: the sill, the pavement beyond, a door post
   mos-in-wall                   the back wall, 1x2: cream tile over a green band
   mos-in-wall-menu              4x2, the same with three menu boards over the counter
-  mos-in-counter                4x2: the staff's aisle with the fryer, the grill and one of the
-                                staff in a red cap; the counter in front, a till and a tray on it
+  mos-in-counter                4x2: the staff's aisle with the fryer and the grill; the counter
+                                in front, a till and a tray on it
+  mos-in-crew                   one of the staff in a red cap, one cell, their foot on its last row:
+                                a staff NPC who stands in the aisle (tools/generate_mos.py, issue #540)
   mos-in-table                  2x1, a white table with a tray and a cup
   mos-in-chair-w / -e           a red chair, its back on the west / east side: it faces the table
   mos-in-plant                  1x2, a potted plant
@@ -311,16 +313,7 @@ def counter():
     fill(im, (90, 2, 121, 2), STEEL[5])
     fill(im, (93, 5, 104, 12), GOLD[1]); fill(im, (107, 5, 118, 12), GOLD[1])
     fill(im, (93, 5, 104, 5), GOLD[2]); fill(im, (107, 5, 118, 5), GOLD[2])
-    # the member of staff: a red cap, a face, a green apron
-    sx = 58
-    fill(im, (sx, 4, sx + 11, 7), RED[1])
-    fill(im, (sx, 4, sx + 11, 4), RED[2])
-    fill(im, (sx + 8, 7, sx + 14, 8), RED[0])
-    fill(im, (sx + 1, 8, sx + 10, 15), CREAM[2])
-    dot(im, sx + 4, 11, INK); dot(im, sx + 8, 11, INK)
-    fill(im, (sx - 2, 16, sx + 13, 33), CREAM[3])
-    fill(im, (sx + 1, 18, sx + 10, 33), GREEN[2])
-    fill(im, (sx + 1, 18, sx + 10, 18), GREEN[3])
+    # (the member of staff who works it is a staff NPC of their own, crew(): issue #540)
     # the counter: a cream top, a green front with the M
     fill(im, (0, 34, 127, 34), INK)
     fill(im, (0, 35, 127, 42), CREAM[3])
@@ -338,6 +331,23 @@ def counter():
     fill(im, (15, 29, 20, 29), GREEN[4])
     fill(im, (10, 37, 29, 40), STEEL[3])
     tray(im, 90, 33)
+    hl.outline(im)
+    return im
+
+
+def crew():
+    """One of the staff: a red cap, a face, a green apron, as they were drawn into the
+    counter's aisle, on a cell of their own with their foot on its last row (issue #540)."""
+    im = hl.canvas(32, 32)
+    sx, sy = 9, -2
+    fill(im, (sx, sy + 4, sx + 11, sy + 7), RED[1])
+    fill(im, (sx, sy + 4, sx + 11, sy + 4), RED[2])
+    fill(im, (sx + 8, sy + 7, sx + 14, sy + 8), RED[0])
+    fill(im, (sx + 1, sy + 8, sx + 10, sy + 15), CREAM[2])
+    dot(im, sx + 4, sy + 11, INK); dot(im, sx + 8, sy + 11, INK)
+    fill(im, (sx - 2, sy + 16, sx + 13, sy + 33), CREAM[3])
+    fill(im, (sx + 1, sy + 18, sx + 10, sy + 33), GREEN[2])
+    fill(im, (sx + 1, sy + 18, sx + 10, sy + 18), GREEN[3])
     hl.outline(im)
     return im
 
@@ -398,7 +408,7 @@ SPRITES = {
     'mos-in-side-w': side_w, 'mos-in-side-e': side_e, 'mos-in-wall-front': wall_front,
     'mos-in-threshold-w': threshold_w, 'mos-in-threshold-e': threshold_e,
     'mos-in-wall': wall, 'mos-in-wall-menu': wall_menu,
-    'mos-in-counter': counter, 'mos-in-table': table,
+    'mos-in-counter': counter, 'mos-in-crew': crew, 'mos-in-table': table,
     'mos-in-chair-w': chair_w, 'mos-in-chair-e': chair_e, 'mos-in-plant': plant,
 }
 

@@ -15,7 +15,9 @@ module.exports = (helpers) => {
         const { sprite } = I.outside(c), [w, h] = I.size(c, 'sendai-pub_0_0');
         assert.deepStrictEqual(doors[0], [sprite[0] + (w - 1) / 2, sprite[1] + h - 1]);
         assert.deepStrictEqual(Object.keys(c.rooms).filter((k) => /^Pub/.test(k)), [KEY]);
-        assert.deepStrictEqual([c.rooms[KEY].interior, c.rooms[KEY].lanternLight, c.rooms[KEY].shopEnabled, c.rooms[KEY].npcs], [true, true, false, []]);
+        assert.deepStrictEqual([c.rooms[KEY].interior, c.rooms[KEY].lanternLight, c.rooms[KEY].shopEnabled], [true, true, false]);
+        // nobody but the bartender, under the bottles behind the bar, tending it (#540)
+        assert.deepStrictEqual(c.rooms[KEY].npcs.map((n) => [n.name, n.staff, n.gridX, n.gridY, n.tends]), [['Bartender', true, 4, 3, [4, 4]]]);
     });
 
     test('nobody stands in the pub\'s doorway on any date: Julia, who watched the baseball there, is on the pavement beside the door (#217)', () => {
@@ -87,7 +89,7 @@ module.exports = (helpers) => {
         world.enter(KEY, 1, 6);
         const bump = world.step('n');
         assert.deepStrictEqual(plain([bump.moved, bump.interaction.kind, bump.interaction.group]), [false, 'taproom', 'shop']);
-        assert.ok(/^opens the THE PUB shop: Highball ¥\d+, Nama Beer ¥\d+, Edamame ¥\d+, Karaage ¥\d+$/.test(world.describe(bump.interaction)), world.describe(bump.interaction));
+        assert.ok(/^Bartender says a line; opens the THE PUB shop: Highball ¥\d+, Nama Beer ¥\d+, Edamame ¥\d+, Karaage ¥\d+$/.test(world.describe(bump.interaction)), world.describe(bump.interaction));
     });
 
     test('the bar is the taproom venue: the izakaya\'s four things, nothing bought, no stamp; the screen, the darts and the chalkboard each say a line (#217)', () => {

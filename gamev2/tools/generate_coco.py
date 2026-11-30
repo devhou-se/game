@@ -74,10 +74,14 @@ def build(door, front):
             for fy in (3, 5):
                 it.prop(STOOL, fx, fy)
 
+    # ---- the cook, on the wall's lower row east of the kitchen pass, tending the counter (issue #540) -----
+    cook = rg.make_npc('Cook', 'khoi', *it.cell(FW - 1, -1), ['Irasshaimase! How spicy? One to ten.',
+                       'Ten is not a dare. It is a warning.'], staff=True, stationary=True, tends=it.cell(FW - 1, 0))
+
     # ---- the door: a mat two cells wide, both back out to the cell in front of the door ---------
     inside = it.doorway(DOOR_X, HOST, front)
     room = it.room(
-        interiors.named(cfg, LABEL, HOST), npcs=cfg['rooms'].get(KEY, {}).get('npcs', []),
+        interiors.named(cfg, LABEL, HOST), npcs=rg.with_staff(cfg['rooms'].get(KEY, {}).get('npcs', []), [cook]),
         # whose room this is: the marker roomgen.owned_door reads, as a house's `house` is
         coco={'host': HOST, 'doors': [list(door)]},
         shopEnabled=False,           # not a konbini: the counter is the room's venue...

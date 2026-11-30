@@ -156,7 +156,8 @@ class WorldModel {
         if (city) {
             // a city holds its districts' people, each in city cells
             return city.members.flatMap(m => this.npcsIn(m.key).map(n =>
-                Object.assign(n, { gridX: n.gridX + m.x, gridY: n.gridY + m.y, homeRoom: m.key })));
+                Object.assign(n, { gridX: n.gridX + m.x, gridY: n.gridY + m.y, homeRoom: m.key,
+                    tends: n.tends && { x: n.tends.x + m.x, y: n.tends.y + m.y } })));
         }
         const opponent = this.as === 'damian' ? 'bailey' : 'damian';
         const list = [];
@@ -167,7 +168,9 @@ class WorldModel {
             if (r && r.local && looks.has(baseOf(r.sprite))) continue;   // a local steps out for the cast (castLooks)
             const [x, y] = this.npcCell(r);
             list.push(this.character(r.name, x, y,
-                { canInteract: true, dialogue: r.dialogue || [], photo: r.photo || null, posts: r.posts || null }));
+                { canInteract: true, dialogue: r.dialogue || [], photo: r.photo || null, posts: r.posts || null,
+                    staff: !!r.staff, local: !!r.local, stationary: !!r.stationary, routine: r.routine || null,
+                    tends: r.tends ? { x: r.tends[0], y: r.tends[1] } : null }));
         }
         return list;
     }
@@ -244,12 +247,27 @@ class WorldModel {
         const table = all.find(i => i.group === 'drinking-game' && covers(i));
         if (table) return table;
         const npc = this.room.npcs.find(n => n.gridX === x && n.gridY === y);
-        if (npc) return { kind: 'npc', group: 'npc', npc };
-        return ['flights', 'ride', 'shop', 'water', 'shrine', 'palace', 'temple', 'pond', 'clock', 'career', 'flavour'].map(g => all.find(i => i.group === g && covers(i))).find(Boolean) || null;
+        if (npc) return npc.tends ? { kind: 'npc', group: 'npc', npc, serves: this.served(npc, all) } : { kind: 'npc', group: 'npc', npc };
+        const hit = ['flights', 'ride', 'shop', 'water', 'shrine', 'palace', 'temple', 'pond', 'clock', 'career', 'flavour'].map(g => all.find(i => i.group === g && covers(i))).find(Boolean) || null;
+        // a fixture somebody tends: they say a line as it opens (NPCManager.tending)
+        const staff = hit && this.room.npcs.find(n => NPCManager.tends(this.served(n, all), hit));
+        return staff ? Object.assign({}, hit, { staff }) : hit;
+    }
+
+    /** What a staff NPC serves at: the till on its `tends` cell, else the job desk (NPCManager.served), or null. */
+    served(npc, all) {
+        if (!npc || !npc.tends) return null;
+        const { x, y } = npc.tends, at = (i) => x >= i.x && x < i.x + i.w && y >= i.y && y < i.y + i.h;
+        all = all || this.interactions();
+        return all.find(i => i.group === 'shop' && at(i)) || all.find(i => i.group === 'career' && at(i)) || null;
     }
 
     describe(i) {
         if (!i) return 'solid, nothing to interact with';
+        if (i.staff) return `${i.staff.name} says a line; ` + this.describe(Object.assign({}, i, { staff: null }));
+        if (i.kind === 'npc' && i.serves) {
+            return this.describe(Object.assign({}, i, { serves: null })) + '\n  and ' + this.describe(i.serves);
+        }
         if (i.kind === 'npc') {
             const n = i.npc;
             const lines = n.dialogue.length ? n.dialogue.map(l => `  "${l}"`).join('\n') : '  (nothing to say)';
@@ -970,7 +988,9 @@ class WorldModel {
                     const id = `${k} ${n.gridX},${n.gridY} ${n.name}`;
                     if (seen.has(id)) continue;
                     const near = 'nsew'.split('').some(d => reach[k].has((n.gridX + DIRS[d][0]) + ',' + (n.gridY + DIRS[d][1])));
-                    const bad = this.blocked.has(n.gridX + ',' + n.gridY) ? 'stands on a collider' : !near ? 'cannot be walked up to' : null;
+                    // staff who tend a counter are judged by it: they may stand behind it, on a closed cell (#540)
+                    const bad = n.tends ? this.untended(n, reach[k])
+                        : this.blocked.has(n.gridX + ',' + n.gridY) ? 'stands on a collider' : !near ? 'cannot be walked up to' : null;
                     if (!bad) continue;
                     seen.add(id);
                     problem(k, n.gridX, n.gridY, `${n.name} ${bad} (${date})`, date);
@@ -981,6 +1001,27 @@ class WorldModel {
         this.date = saved.date;
         this.enter(saved.room, saved.x, saved.y);
         return { problems, reach };
+    }
+
+    /**
+     * What is wrong with a staff NPC who tends a fixture, in the current room, given the
+     * cells reached in it (a Set of "x,y"), or null: nothing on its `tends` cell, or no cell
+     * of that group and kind has a reached cell, or a seat got onto from one, beside it.
+     */
+    untended(n, reached) {
+        const all = this.interactions(), own = this.served(n, all);
+        if (!own) return `tends nothing at ${n.tends.x},${n.tends.y}`;
+        // bumped from a cell walked to, or from a seat got onto from one (a ramen bar's stools)
+        const near = (x, y, ok) => Object.values(DIRS).some(([dx, dy]) => ok(x + dx, y + dy));
+        const from = (x, y) => reached.has(x + ',' + y) ||
+            (!!this.seatAt(x, y) && near(x, y, (sx, sy) => reached.has(sx + ',' + sy)));
+        const bumpable = all.filter(i => NPCManager.tends(own, i)).some(i => {
+            for (let y = i.y; y < i.y + i.h; y++) {
+                for (let x = i.x; x < i.x + i.w; x++) if (near(x, y, from)) return true;
+            }
+            return false;
+        });
+        return bumpable ? null : `tends a ${own.kind} nobody can reach`;
     }
 
     /**
@@ -1002,6 +1043,29 @@ class WorldModel {
             }
         }
         return cells;
+    }
+
+    /**
+     * The cells a townsperson with a `routine` can stand on (NPCManager.update): `home` for a `stand`,
+     * every cell of the line from `home` to `to` (runtime cells) for a `walk`; with no routine,
+     * wanderCells. { cells: Set "x,y", why: [reason...] }: a walk that is not straight, or whose cells
+     * are not all in `free` or cross a doorway, says so.
+     */
+    static routineCells(home, routine, box, free, doorway, own) {
+        if (!routine) return { cells: WorldModel.wanderCells(home, box, free, doorway), why: [] };
+        const id = (x, y) => x + ',' + y;
+        if (routine.kind !== 'walk') return { cells: new Set([id(...home)]), why: [] };
+        const [tx, ty] = routine.to;
+        if (tx !== home[0] && ty !== home[1]) return { cells: new Set([id(...home)]), why: ['its walk is not a straight line'] };
+        const cells = new Set(), why = [];
+        const dx = Math.sign(tx - home[0]), dy = Math.sign(ty - home[1]);
+        for (let x = home[0], y = home[1]; ; x += dx, y += dy) {
+            cells.add(id(x, y));
+            if (!free.has(id(x, y))) why.push(`walks off the ground at ${own(x, y)}`);
+            else if (doorway(x, y)) why.push(`walks through the doorway at ${own(x, y)}`);
+            if (x === tx && y === ty) break;
+        }
+        return { cells, why };
     }
 
     /**
@@ -1086,7 +1150,7 @@ class WorldModel {
                     if (!r || r.stationary) continue;
                     const [x, y] = this.npcCell(r);
                     const key = `${room} ${x},${y} ${r.name}`;
-                    if (!stands.has(key)) stands.set(key, { room, x, y, name: r.name, date, key });
+                    if (!stands.has(key)) stands.set(key, { room, x, y, name: r.name, date, key, routine: r.routine || null });
                 }
             }
         }
@@ -1111,7 +1175,12 @@ class WorldModel {
                 const t = transporters.find(t => Math.abs(t.gridX - at.x) + Math.abs(t.gridY - at.y) <= 1);
                 why.push(`stands in the doorway at ${own(t.gridX, t.gridY)}`);
             }
-            const cells = [...WorldModel.wanderCells([at.x, at.y], box, free, doorway)];
+            // a routine keeps them to their spot or their line (#540); anyone else wanders their box
+            const routine = s.routine && s.routine.kind === 'walk'
+                ? Object.assign({}, s.routine, { to: [s.routine.to[0] + at.x - s.x, s.routine.to[1] + at.y - s.y] }) : s.routine;
+            const walked = WorldModel.routineCells([at.x, at.y], routine, box, free, doorway, own);
+            why.push(...walked.why);
+            const cells = [...walked.cells];
             const shuts = cells.filter(c => free.has(c) && WorldModel.inTheWay(...c.split(',').map(Number), free));
             if (shuts.length) why.push(`shuts the way through ${list(shuts)}`);
             if (!fronts[at.room]) {

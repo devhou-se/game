@@ -83,7 +83,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
         const at = () => [world.here().room, world.here().x, world.here().y];
         const order = (r, why) => {
             assert.deepStrictEqual(plain([r.moved, r.interaction && r.interaction.kind, r.interaction && r.interaction.group]), [false, 'gyoza', 'shop'], why);
-            assert.ok(/^opens the GYOZA IZAKAYA shop: /.test(world.describe(r.interaction)), world.describe(r.interaction));
+            assert.ok(/^Cook says a line; opens the GYOZA IZAKAYA shop: /.test(world.describe(r.interaction)), world.describe(r.interaction));
         };
         world.enter('Osaka', 15, 38);
         const inn = world.step('n');

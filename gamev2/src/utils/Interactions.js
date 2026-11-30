@@ -52,6 +52,9 @@ const Interactions = {
         // the Nakamise stall halls of Asakusa (issue #479; tools/generate_houses.py NAKAMISE): the counter is the till
         { kind: 'venue', group: 'shop', pattern: /^nakamise-in-counter/, footprint: true, room: 'venue' },
         { kind: 'water', group: 'water', pattern: /^(office-watercooler|konbini-water)/, footprint: true, room: 'konbini' },
+        // people who are part of a picture, not staff NPCs (issue #540): they answer a bump in their own words
+        { kind: 'miko', group: 'flavour', pattern: /^shrine-in-counter/, footprint: true, say: '"Charms for the road, for exams, for luck in love. A fortune is a hundred yen."' },
+        { kind: 'zoo-ticket-clerk', group: 'flavour', pattern: /^zoo-ticket-booth/, footprint: true, say: '"Closed for today, sorry. The penguins walk at eleven tomorrow."' },
         // inside a shrine's worship hall (tools/generate_shrines.py; src/ShrineVisit.js)
         { kind: 'offering', group: 'shrine', pattern: /^shrine-in-saisen/, footprint: true },
         { kind: 'omikuji', group: 'shrine', pattern: /^shrine-in-omikuji_/, footprint: true },

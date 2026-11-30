@@ -47,6 +47,7 @@ FW, FH = 12, 7            # the floor, in cells
 DOOR_X = 5                # the doorway: floor columns 5 and 6
 COUNTER = 4               # the counter's length, from the west wall
 TABLES = ((2, 3), (2, 5), (8, 1), (8, 3), (8, 5))     # the west cell of each table
+CREW_LINES = ('Welcome to MOS Burger!', 'Made to order. It takes a minute.')
 
 
 def build(door, front):
@@ -75,8 +76,12 @@ def build(door, front):
 
     # ---- the door: a mat two cells wide, both back out to the cell in front of the door ------------
     inside = it.doorway(DOOR_X, HOST, front)
+    # ---- one of the staff, in the aisle behind the counter, tending it (issue #540). The aisle is part of the
+    # counter's opaque picture, so they are sorted a row nearer, in front of it --------------------------------
+    crew = rg.make_npc('Crew', None, *it.cell(1, 0), list(CREW_LINES), staff=True, stationary=True,
+                       sprite='mos-in-crew_0_0', tends=it.cell(1, 1), depth_rows=1)
     room = it.room(
-        NAME, npcs=cfg['rooms'].get(KEY, {}).get('npcs', []),
+        NAME, npcs=rg.with_staff(cfg['rooms'].get(KEY, {}).get('npcs', []), [crew]),
         # whose room this is: the marker roomgen.owned_door reads, as a house's `house` is
         mos={'host': HOST, 'doors': [list(door)]},
         shopEnabled=False)           # not a konbini: the counter and the tables are their own rule (Interactions, Shop.VENUES.mos)

@@ -1202,7 +1202,8 @@ pipeline has placed someone there.
 - **Konbini interiors** (issue #221): a store is a Pokémon Mart's plan dressed as a 7-Eleven, a lit
   floor in the void of a 20x15 room like a house's. The back wall is two rows (`konbini-wall`, with the
   clock and the tobacco rack over the till) and the floor six: the clerk's counter nook in one back
-  corner (`konbini-counter-w` / `-e`, 2x3, the clerk drawn into the sprite - there is no NPC), then
+  corner (`konbini-counter-w` / `-e`, 2x3; the clerk stands in the nook, a staff NPC of their own in
+  `konbini-clerk_0_0` tending the till, so a bump on them or the counter is their line and the list, #540), then
   along the wall the drinks coolers (`office-fridge`), the open chillers, the coffee machine, the water
   dispenser, the copier and the cash machine; shelf blocks (`konbini-gondola-*`, 2x2) with an aisle on
   every side; the ice-cream chest; the baskets and the magazine rack in the bottom corners; the mat
@@ -1651,16 +1652,28 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
   east end, floor (5, 1), room (11, 6), the counter's open end still the way to the lane. Who they are is the front's row in `SHOP_CLERKS` (sprite family -> the name over their head, a
   trade such as "Baker", one of the interim sets `khoi` / `sam` / `xander`, the next clerked door along a row
   different (Heiwa-dori has four, so one set comes twice), and two
-  lines of greeting). `build_shop` writes them as staff NPCs (`staff`, `stationary`, see `maps-and-rooms.md`):
-  a bump on the clerk is the greeting, and the counter is still the till. The pharmacist's cell is the only front of
+  lines of greeting). `build_shop` writes them as staff NPCs (`staff`, `stationary`, see `maps-and-rooms.md`)
+  who tend the counter (`tends`, the counter cell beside them, #540): a bump on the clerk or the counter is their
+  line in the toast and the list. The pharmacist's cell is the only front of
   the drugstore's first-aid shelf at floor (5, 0), which goes quiet; its twin at (6, 0) says the same line. The
-  generator refuses a clerk cell that is not free floor, not behind or at the end of the counter, in the door's
-  column, or that shuts any floor off from the door, and `check_interior` runs with the cell taken;
-  `tools/tests/shop-clerks.test.js` holds that no kind of bump is lost. Nobody works the karaoke bar (no cell behind
-  its bar; the only one at its end heads the door's column), the ramen bars (the cook's side is closed floor) or
-  the other floors opened by #470-#478 (okonomiyaki, gyoza izakaya, shogi parlour, arcade, the whisky bar and the
-  teahouses: no walkable cell on the staff side; that wants an owner's rule, #528). To give a layout one: a `clerk=` entry on a free cell with a free neighbour, off
-  the door's column; a `SHOP_CLERKS` row for every front on it (a missing row is an error); regenerate with
+  generator refuses a clerk cell on free floor that is not behind or at the end of the counter or is in the door's
+  column, and one that shuts any floor off from the door, and `check_interior` runs with the cell taken;
+  `tools/tests/shop-clerks.test.js` holds that no kind of bump is lost.
+- **Staff behind a closed counter, and servers** (issue #540). A `clerk` cell need not be free floor: on the closed
+  floor of a kitchen (`_`), a fixture's cell or row -1 (the wall's lower row) the cell right below it must be one of
+  the counter's letters, and nobody walks there (`play.js check` judges them by what they tend). A layout may also
+  have a `server=(column, row, letters)`: free floor off the door's column, on the customers' side, tending the
+  first cell of the letters (or nothing, with none). Who: `SHOP_CLERKS` for the clerk, `SHOP_SERVERS` for the
+  server; a row's sprite set may be a tuple, one for each shop of the type in door order (the two Nakamise halls,
+  the four teahouses), so neighbours do not look alike. `shop_staff` writes both, for `build_shop`, `build_bar`,
+  `build_arcade` and `build_chaya`. Today: the ramen bars' cook in the aisle (3, 1) and server past the last stool
+  (6, 3); the gyoza cook on the closed floor under the noren (5, 0); the okonomiyaki server (0, 2); the whisky
+  bartender on the back-bar's foot row (3, 0); the shogi keeper beside the desk (1, 0); the Nakamise stallkeeper
+  (2, 1); the karaoke bartender on the bottle wall's lower row (1, -1); the teahouse hostess beside the hearth
+  (bengara (1, 1), gunjo (5, 1)); the arcade attendant (0, 1), who tends nothing (it sells nothing). Each staffed
+  room and its neighbours on a row wear different sets of the three, and no cast member on a content day stands in
+  a room in the look of its staff (`tools/tests/extras.test.js`). Zuihoden has nobody. To give a layout staff: its
+  `clerk=` / `server=` entry, a row for every front on it in the table (a missing row is an error); regenerate with
   `generate_houses.py --shops <Town>`.
 - **A room of its own** (`SHOP_BUILDERS`: layout key -> builder, used instead of `build_shop`; the karaoke bar's
   key is `bar`). Susukino's
@@ -1869,8 +1882,9 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
   line and says three teams are hiring. Every lobby has the job, and one built later has it without an edit.
 - **A receptionist** (issue #468, `RECEPTIONIST` in the generator) stands behind the middle of the desk, on the floor row above it, so
   the desk is still walked up to from the row below: a staff NPC (`staff: true`, `stationary: true`, #492,
-  see `maps-and-rooms.md`) in Sam's sprite with a two-line greeting, never counted as the cast. Talking to
-  them is only the greeting; the job is the desk's.
+  see `maps-and-rooms.md`) in Sam's sprite with a two-line greeting, never counted as the cast. They tend the
+  desk (`tends`, its first cell, #540): a bump on them or on the desk is one thing, their line in the toast and
+  the desk's choice of jobs.
 - **An office floor in every tower** (issues #463, #464): `Office<Town>_<x>_<y>` above `Lobby<Town>_<x>_<y>`
   ("Office · Osaka", "Office · Fukuoka 2"), marked `office: {host, lobby, floor: 2}`, built with its lobby by
   every `--lobbies` run (and pruned with it: a tower that is skipped or gone loses both rooms and both maps).
@@ -1937,7 +1951,8 @@ building cell `(3, 4)`, the right half of its two-wide steps, in line with the b
   with the bell and its braided rope over it (`bell`, Tops); a cloth runner from the door to the box;
   pillars 1x3 with only the foot solid, so the shaft is walked behind (Occlusion fades it); a garland of rope
   and paper (the pack's own, `shrine-in-rope`) between the front pair's heads; hanging paper lanterns; a
-  tatami room with a taiko and cushions; the miko's counter (she is part of the sprite, not an NPC); a rack
+  tatami room with a taiko and cushions; the miko's counter (she is part of the sprite, not an NPC: a bump on it is her line, the `miko` flavour
+  rule, #540); a rack
   of wishing plaques (`ema`); the fortune stand (`omikuji`) and its rail of tied fortunes; daylight through
   the door (`doorlight`, a flat sprite: Non-Collidables with a negative `depthBias`).
 - **Three variants.** The look follows the roof: under `shrine-top` (blue) the hall is bare cypress, white
@@ -2296,11 +2311,13 @@ the Map footer `MOS Burger (in Osaka)`); you step in from the boardwalk (46,17),
 
 - **`tools/generate_mos.py`** builds the room on `interiors.Interior`: a 12x7 tiled floor, the counter (4x2,
   the staff's aisle behind it) in the north-west corner under three menu boards, five tables with a red chair
-  either side, a plant. No NPCs of its own, no `lanternLight` (lit at any hour, as a konbini).
+  either side, a plant. One of the staff, `Crew` in `mos-in-crew_0_0`, stands in the aisle tending the counter
+  (#540; `depthRows: 1`, so they are drawn in front of the aisle the counter's picture paints); kept beside
+  any blog visitor by `roomgen.with_staff`. No `lanternLight` (lit at any hour, as a konbini).
 - **Ordering**: the counter and every table are `Shop.VENUES.mos` (`Interactions.js`); the chairs are seats
   (`Seats.js`, the dining-chair rows), so sit and press towards the table to order and eat there (#367's
   eat-in items). See `shop-and-economy.md`.
-- **Art**: `tools/generate_mos_art.py`, in the house look: the front and the `mos-in-*` kit (14 sprites). The
+- **Art**: `tools/generate_mos_art.py`, in the house look: the front and the `mos-in-*` kit (15 sprites, the crew member one of them). The
   roof sign, the windows, the door and the menu boards glow at night (`glow` in `spriteMetadata`).
 - **Build order**: `generate_mos_art.py`, `make_prefabs.py`, `generate_osaka.py`, `generate_mos.py`,
   `config_to_tiled.py MosOsaka1 Osaka`, `make_worldmap.py --pil`. Tests: `tools/tests/mos.test.js` (on

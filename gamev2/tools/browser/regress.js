@@ -1233,6 +1233,15 @@ async function desktop(shared) {
             const opened = await press(page, keyFor(fx.dx, fx.dy), '__t.s.shop.visible');
             const shop = await page.evaluate('({ kind: __t.s.shop.kind, rows: __t.s.shop.rowCount(), pos: __t.pos(), overlays: __t.overlays(), lag: __t.lagFrames() })');
             need(opened && shop.kind === fx.kind && shop.rows > 0, { shopDidNotOpen: shop, fixture: fx });
+            // the clerk is a staff NPC in the counter's nook (#540), and a bump on the counter is their line too
+            const clerk = await page.evaluate(() => {
+                const staff = __t.npcs().filter(n => n.staff);
+                const n = staff[0];
+                return { count: staff.length, name: n && n.name, tends: n && !!n.tends, label: n && !!n.nameLabel, toast: __t.s.shop.toastText(),
+                    counter: !!(n && n.tends && __t.rm.interactionAt(n.tends.x, n.tends.y, 'shop')) };
+            });
+            need(clerk.count === 1 && clerk.name === 'Clerk' && clerk.tends && clerk.counter && !clerk.label, { noClerkInTheNook: clerk });
+            need(fx.kind !== 'counter' || /^".+"$/.test(clerk.toast || ''), { counterSaidNothing: clerk, fixture: fx });
             // the bump itself opens the list, not a second or two of leaning on the counter
             need(shop.lag !== null && shop.lag <= 2, { shopOpenedFramesAfterTheBump: shop.lag });
             need(shop.pos.x === fx.n.x && shop.pos.y === fx.n.y, { movedIntoFixture: shop.pos, fixture: fx });
@@ -1250,7 +1259,8 @@ async function desktop(shared) {
         });
 
         // 5a --------------------------------------------------------------- a shop clerk (issue #466)
-        // into Asahikawa's bakery, walked with the keys to beside its clerk, talked to, and the counter still sells
+        // into Asahikawa's bakery, walked with the keys to beside its clerk: a bump on them, or on the counter, is
+        // their line in the toast as the list opens (#540)
         await cleanly('shop-clerk', async () => {
             const plan = await page.evaluate(() => {
                 const { s } = __t;
@@ -1278,7 +1288,7 @@ async function desktop(shared) {
                     return prev.has(`${to.x},${to.y}`) ? steps : null;
                 };
                 const side = { x: n.gridX - 1, y: n.gridY }, front = { x: n.gridX, y: n.gridY + 2 };
-                return { key, staff: 1, clerk: { name: n.name, x: n.gridX, y: n.gridY, still: !!n.stationary, line: n.dialogue[0] },
+                return { key, staff: 1, clerk: { name: n.name, x: n.gridX, y: n.gridY, still: !!n.stationary }, lines: n.dialogue,
                     till: till && till.kind, side, front, there: walk(__t.pos(), side), back: walk(side, front) };
             });
             need(plan && plan.staff === 1, { noClerkInTheBakery: plan });
@@ -1287,29 +1297,28 @@ async function desktop(shared) {
             await idle(page);
             for (const [dx, dy] of plan.there) await step(page, dx, dy);
             need(await page.evaluate(c => __t.at(c.x, c.y), plan.side), { notBesideTheClerk: await page.evaluate('__t.pos()'), plan });
+            // the clerk tends the counter (#540): a bump on them is their line in the toast and the list, no dialogue
             await page.evaluate('__t.arm()');
-            const opened = await press(page, keyFor(1, 0), '__t.s.dialogueManager.isVisible()');
-            const d = await page.evaluate(() => {
-                const m = __t.s.dialogueManager;
-                return { who: m.currentNPC && m.currentNPC.name, name: m.npcNameText.text, text: m.dialogueText.text, lag: __t.lagFrames(), pos: __t.pos() };
-            });
-            need(opened && d.who === plan.clerk.name && d.name.includes(plan.clerk.name), { clerkDidNotTalk: d, plan });
-            need(d.text.trim().length > 0 && plan.clerk.line.startsWith(d.text.trim().slice(0, 12)), { notTheGreeting: d.text, plan });
-            need(d.lag !== null && d.lag <= 2, { dialogueOpenedFramesAfterTheBump: d.lag });
+            const said = (i) => JSON.stringify(`"${plan.lines[i]}"`);
+            const opened = await press(page, keyFor(1, 0), `__t.s.shop.visible && __t.s.shop.toastText() === ${said(0)}`);
+            const d = await page.evaluate(() => ({ kind: __t.s.shop.kind, dialogue: __t.s.dialogueManager.isVisible(),
+                toast: __t.s.shop.toastText(), lag: __t.lagFrames(), pos: __t.pos(), overlays: __t.overlays() }));
+            need(opened && d.kind === 'bakery' && !d.dialogue, { clerkDidNotServe: d, plan });
+            need(d.lag !== null && d.lag <= 2, { listOpenedFramesAfterTheBump: d.lag });
             await page.screenshot({ path: path.join(SHOTS, 'regress_shop_clerk.png') });
-            need(await press(page, 'Escape', '!__t.s.dialogueManager.isVisible()'), 'ESC did not close the clerk\'s dialogue');
+            need(await press(page, 'Escape', '!__t.s.shop.isVisible()'), 'ESC did not close the bakery list');
             await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
-            const still = await page.evaluate(c => __t.npcs().some(n => n.staff && n.gridX === c.x && n.gridY === c.y && !n.isMoving), plan.clerk);
-            need(still, { clerkMoved: await page.evaluate('__t.npcs().map(n => [n.name, n.gridX, n.gridY])') });
-            // round to the front of the counter, and the till opens the bakery's list
+            // round to the front of the counter: a bump on it is the clerk's next line and the list again
             for (const [dx, dy] of plan.back) await step(page, dx, dy);
             need(await page.evaluate(c => __t.at(c.x, c.y), plan.front), { notInFrontOfTheCounter: await page.evaluate('__t.pos()'), plan });
-            const sold = await press(page, keyFor(0, -1), '__t.s.shop.visible');
-            const shop = await page.evaluate('({ kind: __t.s.shop.kind, rows: __t.s.shop.rowCount() })');
-            need(sold && shop.kind === 'bakery' && shop.rows > 0, { counterDidNotSell: shop });
-            need(await press(page, 'Escape', '!__t.s.shop.isVisible()'), 'ESC did not close the bakery\'s list');
+            await page.evaluate('__t.arm()');
+            const again = await press(page, keyFor(0, -1), `__t.s.shop.visible && __t.s.shop.toastText() === ${said(1)}`);
+            need(again && !(await page.evaluate('__t.s.dialogueManager.isVisible()')), { counterDidNotServe: await page.evaluate('({ toast: __t.s.shop.toastText(), kind: __t.s.shop.kind })'), plan });
+            need(await press(page, 'Escape', '!__t.s.shop.isVisible()'), 'ESC did not close the bakery list');
             await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
             need((await page.evaluate('__t.overlays()')).length === 0, { afterEsc: await page.evaluate('__t.overlays()') });
+            const still = await page.evaluate(c => __t.npcs().some(n => n.staff && n.gridX === c.x && n.gridY === c.y && !n.isMoving), plan.clerk);
+            need(still, { clerkMoved: await page.evaluate('__t.npcs().map(n => [n.name, n.gridX, n.gridY])') });
         });
 
         await cleanly('konbini-exit', async () => {
@@ -1466,6 +1475,8 @@ async function desktop(shared) {
                 const desk = await shown();
                 need(desk.overlays.join() === 'career' && desk.inPanel && desk.texts.includes('RECEPTION') && desk.texts.includes(`[ ${job.names[0]} ]`)
                     && job.names.slice(1).every(n => desk.texts.includes(n)) && /SPACE to take the job/.test(desk.hint) && desk.saved === null && desk.career === null, { deskChoice: desk });
+                // the receptionist tends the desk (#540): a bump on it is their line too, in the toast
+                need(/^".+"$/.test(desk.toast || ''), { noLineFromTheReceptionist: desk });
                 await page.screenshot({ path: path.join(SHOTS, 'regress_career_desk.png') });
                 // ↓ and ENTER: the Designer
                 need(await press(page, 'ArrowDown', '__t.s.career.pick === 1'), 'ArrowDown did not move the pick');
@@ -1479,6 +1490,21 @@ async function desktop(shared) {
                 need(await press(page, ' ', `!__t.s.career.isActive() && __t.s.shop.toastText() === ${JSON.stringify(job.engineer)}`), { engineerNotHired: await shown() });
                 const both = await shown();
                 need(both.saved.job === 'engineer' && Object.keys(both.saved.jobs).sort().join() === 'designer,engineer', { bothNotSaved: both });
+                // and a bump on the receptionist, from beside them, is the same choice (#540)
+                const side = await page.evaluate(() => {
+                    const r = __t.npcs().find(n => n.staff && n.tends);
+                    for (const [dx, dy] of (r ? [[1, 0], [-1, 0]] : [])) {
+                        const c = { x: r.gridX - dx, y: r.gridY - dy, dx, dy };
+                        if (__t.open(c.x, c.y) && __t.quiet(c.x, c.y, 0)) return c;
+                    }
+                    return null;
+                });
+                need(side, 'nowhere beside the receptionist to bump them from');
+                need(await bump(side, '__t.s.career.state === "desk"'), 'a bump on the receptionist did not open the choice');
+                const asked = await shown();
+                need(asked.overlays.join() === 'career' && /^".+"$/.test(asked.toast || '') && !(await page.evaluate('__t.s.dialogueManager.isVisible()')), { receptionistChoice: asked });
+                await page.screenshot({ path: path.join(SHOTS, 'regress_career_receptionist.png') });
+                need(await press(page, 'Escape', '!__t.s.career.isActive()'), 'ESC did not close the choice');
                 // again, ESC: closed, nothing changed, and that ESC does not open the menu
                 need(await bump(job.desk, '__t.s.career.state === "desk"'), 'the third bump on the desk did not open the choice');
                 need(await press(page, 'Escape', '!__t.s.career.isActive()'), 'ESC did not leave the desk');
@@ -2161,7 +2187,7 @@ async function desktop(shared) {
                     need(await until(page, '__t.idle() && __t.npcs().every(n => !n.isMoving)', 4000), 'not idle after 4000ms');
                     const plan = await page.evaluate(() => {
                         const { s, rm } = __t, p = s.player;
-                        const list = __t.npcs().filter(n => !n.staff && n.canInteract && (n.dialogue || []).length >= 2 && n.sprite.visible)
+                        const list = __t.npcs().filter(n => !n.staff && !n.local && n.canInteract && (n.dialogue || []).length >= 2 && n.sprite.visible)
                             .sort((a, b) => (Math.abs(a.gridX - p.gridX) + Math.abs(a.gridY - p.gridY)) - (Math.abs(b.gridX - p.gridX) + Math.abs(b.gridY - p.gridY)));
                         for (const n of list) {
                             for (const [dx, dy] of __t.DIRS) {
@@ -2739,7 +2765,100 @@ async function desktop(shared) {
             need(day.period === 'day' && !day.graded && day.glows === 0, { deckGradedByDay: day });
             await page.evaluate('__t.home()');
         });
+
+        // townsfolk talk through the toast, and keep to their routine (#540); last, as they boot on a day of their own
+        await cleanly('townsperson-toast', async () => townspersonToast(page, url, false));
+        await cleanly('npc-routine', async () => npcRoutine(page));
     });
+}
+
+// ------------------------------------------------------------------ townsfolk (issue #540)
+
+/**
+ * Beside a townsperson who stands (a `stand` routine), a press toward them (a real key, or with `touch` a tap on the
+ * d-pad) says their first line in the toast and opens nothing; let go and pressed again, the second. Nobody who is
+ * not the cast wears a name label; a cast NPC does.
+ */
+async function townspersonToast(page, url, touch) {
+    await boot(page, url(`${QUIET}&date=2025-11-10${touch ? '&touch=1' : ''}`));
+    const plan = await page.evaluate(() => {
+        const { s, rm } = __t;
+        for (const [key, def] of Object.entries(s.config.rooms)) {
+            for (const raw of def.npcs || []) {
+                if (!raw.local || !raw.routine || raw.routine.kind !== 'stand') continue;
+                const home = rm.resolve(key, raw.gridX, raw.gridY);
+                if (rm.currentRoom !== home.room) __t.place(home.room, home.x, home.y);
+                const n = __t.npcs().find(m => m.name === raw.name && m.homeRoom === key);
+                if (!n) continue;     // stepped out for a cast member of its look today
+                for (const [dx, dy] of __t.DIRS) {
+                    const c = { x: n.gridX - dx, y: n.gridY - dy };
+                    if (!__t.open(c.x, c.y) || __t.npcs().some(o => o !== n && Math.max(Math.abs(o.gridX - c.x), Math.abs(o.gridY - c.y)) <= 2)) continue;
+                    __t.place(rm.currentRoom, c.x, c.y);
+                    return { name: n.name, room: key, dx, dy, lines: n.dialogue.slice(), at: { x: n.gridX, y: n.gridY } };
+                }
+            }
+        }
+        return null;
+    });
+    need(plan, 'no townsperson who stands has a free cell beside them on 2025-11-10');
+    await idle(page);
+    const said = (i) => JSON.stringify(`"${plan.lines[i]}"`);
+    const toward = async (expr) => {
+        if (!touch) return press(page, keyFor(plan.dx, plan.dy), expr);
+        const GLYPH = { '1,0': '▶', '-1,0': '◀', '0,1': '▼', '0,-1': '▲' }[`${plan.dx},${plan.dy}`];
+        const at = await page.evaluate((g) => {
+            const b = [...document.querySelectorAll('#touch-controls .tc-pad')].find(q => q.textContent === g), r = b.getBoundingClientRect();
+            return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+        }, GLYPH);
+        return tap(page, at, expr);
+    };
+    const shown = () => page.evaluate(() => {
+        const t = __t.s.shop._toast, b = t && t.active ? t.getBounds() : null, cam = __t.s.cameras.main;
+        const r = window.game.canvas.getBoundingClientRect(), k = r.width / window.game.canvas.width;
+        return { toast: __t.s.shop.toastText(), overlays: __t.overlays(), pos: __t.pos(),
+            inWindow: !!b && r.left + b.x * k >= 0 && r.left + b.right * k <= window.innerWidth && r.top + b.y * k >= 0 && r.top + b.bottom * k <= window.innerHeight };
+    });
+    need(await toward(`__t.s.shop.toastText() === ${said(0)}`), { noFirstLine: await shown(), plan });
+    const first = await shown();
+    need(first.overlays.length === 0 && first.inWindow, { firstLine: first, plan });
+    await page.screenshot({ path: path.join(SHOTS, `regress_townsperson${touch ? '_phone' : ''}.png`) });
+    need(await toward(`__t.s.shop.toastText() === ${said(1 % plan.lines.length)}`), { noSecondLine: await shown(), plan });
+    need((await shown()).overlays.length === 0, { anOverlayOpened: await shown() });
+    const labels = await page.evaluate(() => {
+        const all = Object.values(__t.rm.rooms).flatMap(r => r.npcs || []);
+        return { extras: all.filter(n => (n.local || n.staff) && n.nameLabel).map(n => n.name),
+            cast: all.filter(n => !n.local && !n.staff).length, castLabelled: all.filter(n => !n.local && !n.staff && n.nameLabel).length };
+    });
+    need(labels.extras.length === 0 && labels.cast === labels.castLabelled, { labels });
+}
+
+/**
+ * Tokyo's Runner walks the moat pavement (a `walk` routine): only ever seen on its line, it reaches the far end and
+ * comes back; the Snapper beside it stands still, its back turned, looking at the cherry trees.
+ */
+async function npcRoutine(page) {
+    const plan = await page.evaluate(() => {
+        const { s, rm } = __t, def = (name) => s.config.rooms.Tokyo.npcs.find(n => n.name === name);
+        const runner = def('Runner'), snapper = def('Snapper');
+        if (!runner || !snapper) return null;
+        const from = rm.resolve('Tokyo', runner.gridX, runner.gridY), to = rm.resolve('Tokyo', ...runner.routine.to);
+        __t.place(from.room, from.x, from.y - 2);
+        const n = __t.npcs().find(m => m.name === 'Runner'), p = __t.npcs().find(m => m.name === 'Snapper');
+        window.__route = [];
+        return n && p && { from, to, snapper: { x: p.gridX, y: p.gridY } };
+    });
+    need(plan, 'Tokyo\'s Runner or Snapper is not in the world');
+    const seen = (end) => `(n => { window.__route.push([n.gridX, n.gridY]); return n.gridX === ${end.x} && n.gridY === ${end.y} && !n.isMoving; })(__t.npcs().find(m => m.name === 'Runner'))`;
+    need(await until(page, seen(plan.to), 20000), { neverReachedTheFarEnd: await page.evaluate('window.__route.slice(-5)'), plan });
+    need(await until(page, seen(plan.from), 20000), { neverCameBack: await page.evaluate('window.__route.slice(-5)'), plan });
+    const st = await page.evaluate(() => {
+        const p = __t.npcs().find(m => m.name === 'Snapper');
+        return { route: window.__route, snapper: { x: p.gridX, y: p.gridY, moving: p.isMoving, texture: p.sprite.texture.key } };
+    });
+    const [lo, hi] = [Math.min(plan.from.x, plan.to.x), Math.max(plan.from.x, plan.to.x)];
+    need(st.route.every(([x, y]) => y === plan.from.y && x >= lo && x <= hi), { offTheLine: st.route.filter(([x, y]) => y !== plan.from.y || x < lo || x > hi).slice(0, 5) });
+    need(st.snapper.x === plan.snapper.x && st.snapper.y === plan.snapper.y && !st.snapper.moving && /_back/.test(st.snapper.texture), { snapper: st.snapper, plan });
+    await page.screenshot({ path: path.join(SHOTS, 'regress_npc_routine.png') });
 }
 
 // ------------------------------------------------------------------ the first-time player
@@ -3565,6 +3684,8 @@ async function phones() {
         });
 
         // the plane's cabin on the phone (issue #435): the same blocks, so the same rules; then a real tap skips it
+        await cleanly('phone-landscape-townsperson', async () => townspersonToast(page, url, true));
+
         await cleanly('phone-landscape-flight', async () => {
             const gate = await page.evaluate(() => {
                 const { s, rm } = __t, all = AirTravel.registry(s.config);

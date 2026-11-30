@@ -115,7 +115,7 @@ and whether the cell under its face can be walked to (`node tools/play.js render
 | Town | Building | Decision |
 |---|---|---|
 | Sapporo | the arcade's south row, `tanukikoji-south-row-a` / `-b` (seven, on row 40) | shut, `BACK_WALL`: the backs of the next street's shops, whose fronts are Susukino's and open; the strip under them (row 43) cannot be walked to |
-| Asahikawa | `zoo-ticket-booth` (34,23), beside the Asahiyama Zoo gate | shut: a ticket window with the clerk drawn in it, no door |
+| Asahikawa | `zoo-ticket-booth` (34,23), beside the Asahiyama Zoo gate | shut: a ticket window with the clerk drawn in it, no door; a bump is her line (`zoo-ticket-clerk`, #540) |
 | Market (Asakusa) | the two Nakamise stall halls either side of the temple approach, laid from `shrine-walls` tiles | opened: `nakamise-door` at (22,37) and (33,37), `interior='nakamise'`, into `ShopMarket_22_37` / `ShopMarket_33_37` (`landmarks-and-towns.md` "Shop floors") |
 | Sendai, Karuizawa, Kanazawa, Toyama, Tokyo, Park, Palace, Shinjuku | none beyond landmarks | nothing to do |
 
@@ -134,7 +134,8 @@ world (`shopfronts.test.js`, #479).
    `SHOP_LAYOUTS` (or a builder in `SHOP_BUILDERS`) under a new key, and `FRONTS[family] = dict(interior='<key>')`.
    A front of a kind that already has its own floor takes that key instead (a ramen shop: `ramenya`, #524).
    Never `generic`: that is the plain `SHOP` floor of the eight fronts that have it today, and the test holds the
-   list (#448). If its layout has a `clerk` cell, also a `SHOP_CLERKS` row in `generate_houses.py` (#466).
+   list (#448). If its layout has a `clerk` cell, also a `SHOP_CLERKS` row in `generate_houses.py` (#466), and a `server` cell a
+   `SHOP_SERVERS` row (#540): a till inside a room is tended by somebody (`tools/tests/extras.test.js`).
 2. A front that stays shut: `dict(shut='<reason>')`. A lasting reason says what the building is (a sign
    tower, no door drawn); one waiting for its interior starts `no interior yet` and names the issue. `LANDMARK`
    is the waiting reason for a landmark (#436).
@@ -749,9 +750,9 @@ nothing: redraw one before placing it again. Since the Don Quijote stores got th
 drawn and placed by no room, with `office-counter` and `office-watercooler`. `office-art.test.js` holds all of it and fails on any other
 `office-*` PNG.
 
-`tools/generate_konbini_art.py [--preview out.png]` draws the rest of a konbini's interior, the 27
+`tools/generate_konbini_art.py [--preview out.png]` draws the rest of a konbini's interior, the 28
 `konbini-*` sprites (issue #221): the checkered floor, the wall-top edges, the two-row back wall (plain,
-with the clock, with the tobacco rack under the 7 or, for a Family Mart, the `FM` plate: issue #374), the counter nook with its clerk (`-w`, and `-e` its mirror), the
+with the clock, with the tobacco rack under the 7 or, for a Family Mart, the `FM` plate: issue #374), the counter nook (`-w`, and `-e` its mirror) and the clerk who stands in it (`konbini-clerk`, worn by a staff NPC: #540), the
 open chillers, the coffee machine, the water dispenser, the cash machine, the copier, the four shelf
 blocks, the ice-cream chest, the magazine rack, the baskets and the mat. Fully procedural, so a re-run is
 byte-identical; it writes each sprite's `spriteMetadata` and `tileNames` and `generate_konbinis.py`

@@ -300,9 +300,10 @@ LOBBY_FURNITURE = {'P': ('lobby-plant_0_0', 1), 'R': ('lobby-desk_0_0', 3), 'S':
 LOBBY_FLAVOUR = ('lobby-directory', 'lobby-lift')
 # who stands behind the desk (issue #468): staff, not the cast (#492), on the floor cell behind its middle,
 # so the player still walks up to the desk from the row in front of it
+# A bump on the receptionist or the desk is one thing (issue #540): a line, and the desk's choice of jobs
 RECEPTIONIST = dict(name='Receptionist', sprite='sam', at=(2, 1),
-                    dialogue=['Welcome in!',
-                              "After work? Step up to the desk. The lifts want a pass."])
+                    dialogue=['Welcome in! Looking for work?',
+                              'Three teams are hiring. Take your pick.'])
 
 # An office floor up a tower (issue #463), reached by its lift only: the lobby's size and kit, read the same way:
 #   wall:  p panelling (the lift is put on it at the column build_office is given)
@@ -367,7 +368,7 @@ RAMEN = dict(wall='wwNnnww',          # the Izakaya's wall, two rows; in the mid
                     'KkkkkkQ',     # the counter (the till), closed by a stack of sake casks
                     'UUUUUU.',     # a stool at every place
                     '.......'],    # the customers' side, open
-             door=3, back='izakaya-in-wall_0_0',
+             door=3, back='izakaya-in-wall_0_0', clerk=(3, 1, 'Kk'), server=(6, 3, 'Kk'),
              ground=lambda c, r: 'crabshop-floor_0_0' if r < 2 else f"izakaya-in-floor-{'ab'[(c + r) % 2]}_0_0",
              kit={'N': ('ramenya-in-wall-noren_0_0', 3, 2), 'G': ('ramenya-in-range_0_0', 4, 2),
                   'M': ('ramenya-in-prep_0_0', 2, 2), 'R': ('home-fridge_0_0', 1, 2),
@@ -426,7 +427,7 @@ IZAKAYA = dict(wall='wwMmmNn',
                       '.TTTTT.',
                       '.......',
                       '......X'],
-               door=3, back='gyoza-in-wall_0_0',
+               door=3, back='gyoza-in-wall_0_0', clerk=(5, 0, 'AaBb'),
                ground=lambda c, r: f"izakaya-in-floor-{'ab'[(c + r) % 2]}_0_0",
                kit={'M': ('gyoza-in-menu_0_0', 3), 'N': ('gyoza-in-noren_0_0', 2), 'G': ('gyoza-in-grill_0_0', 2),
                     'S': ('gyoza-in-shelf_0_0', 3), 'A': ('gyoza-in-counter-a_0_0', 2),
@@ -440,7 +441,7 @@ OKONOMIYAKI = dict(wall='NnHhhMm',
                           '..TTT..',
                           '.......',
                           '......X'],
-                   door=3, ground=lambda c, r: 'home-wood-floor_0_0', back='okonomiyaki-in-wall_0_0',
+                   door=3, ground=lambda c, r: 'home-wood-floor_0_0', back='okonomiyaki-in-wall_0_0', server=(0, 3, 'AaGgKk'),
                    kit={'N': ('okonomiyaki-in-sign_0_0', 2), 'H': ('okonomiyaki-in-hood_0_0', 3),
                         'M': ('okonomiyaki-in-menu_0_0', 2), 'D': ('okonomiyaki-in-dresser_0_0', 2),
                         'R': ('okonomiyaki-in-range_0_0', 3), 'A': ('okonomiyaki-in-counter-sauce_0_0', 2),
@@ -466,7 +467,7 @@ SHOGI = dict(wall='NnnwFfw',
                     '.A.G.A.',
                     '.z.z.z.',
                     '.......'],
-             door=3, back='shogi-in-wall_0_0',
+             door=3, back='shogi-in-wall_0_0', clerk=(1, 0, 'D'),
              ground=lambda c, r: 'home-wood-floor_0_0' if r >= 4 else f"home-tatami-green_{'we'[(c + r) % 2]}",
              kit={'N': ('shogi-in-nameboard_0_0', 3), 'F': ('shogi-in-frame_0_0', 2), 'D': ('shogi-in-desk_0_0', 1),
                   'H': ('shogi-in-shelf_0_0', 1), 'A': ('shogi-in-board-a_0_0', 1), 'G': ('shogi-in-board-b_0_0', 1)},
@@ -479,7 +480,7 @@ WHISKY = dict(wall='wwwwwww',          # two rows of panelled wall
                      'HHHHH..',     # a stool at five places; the sixth is stood at
                      '.......',
                      'Q.....Q'],
-              door=3, back='whisky-in-wall_0_0',
+              door=3, back='whisky-in-wall_0_0', clerk=(3, 0, 'Kk'),     # on the back-bar's foot row, clear of the lamps
               ground=lambda c, r: f"izakaya-in-floor-{'ab'[(c + r) % 2]}_0_0",
               kit={'A': ('whisky-in-backbar_0_0', 6, 2), 'K': ('whisky-in-counter_0_0', 6),
                    'H': ('whisky-in-stool_0_0', 1), 'Q': ('whisky-in-cask_0_0', 1)},
@@ -493,7 +494,7 @@ NAKAMISE = dict(wall='wwNnnww',
                        '.Kk..J.',
                        '.......',
                        'J.....J'],
-                door=3, ground=lambda c, r: 'nakamise-in-floor_0_0', back='nakamise-in-wall_0_0',
+                door=3, clerk=(2, 1, 'Kk'), ground=lambda c, r: 'nakamise-in-floor_0_0', back='nakamise-in-wall_0_0',
                 kit={'N': ('nakamise-in-sign_0_0', 3), 'F': ('nakamise-in-stall-fans_0_0', 2),
                      'M': ('nakamise-in-stall-cats_0_0', 2), 'K': ('nakamise-in-counter_0_0', 2),
                      'J': ('nakamise-in-senbei_0_0', 1)})
@@ -616,38 +617,63 @@ SHOP_TYPES = {
     # Tokyo (issue #500): Tokyo Tower's Foot Town
     'tokyo-tower': ('Tokyo Tower', 'souvenirs', None),    # Foot Town: the gift counter sells the souvenirs list (FOOT_TOWN)
 }
-# who works a shop floor (issue #466): the front's sprite family -> (the name over their head, a sprite
-# set, what they say). Staff, not the cast (#492); they stand on the layout's `clerk` cell, facing the customer
+# who works a shop floor (issue #466): the front's sprite family -> (their name, a sprite set, what they say,
+# over the counter as it opens: #540). Staff, not the cast (#492); they stand on the layout's `clerk` cell,
+# facing the customer, and tend the counter beside it
 SHOP_CLERKS = {
     'tanukikoji-shop-souvenir': ('Shopkeeper', 'sam', ['Irasshaimase! Sweets to take home?',
-                                                       'Everybody asks for the Butter Sand. Pay at the counter.']),
+                                                       'Everybody asks for the Butter Sand.']),
     'tanukikoji-shop-crab': ('Fishmonger', 'khoi', ['Irasshai! The crab came in this morning.',
-                                                    'Look in the tanks, then order at the counter.']),
+                                                    'Have a look in the tanks. What will it be?']),
     'tanukikoji-shop-drug': ('Pharmacist', 'xander', ['Welcome. Long night in Susukino?',
-                                                      'The tonic is at the counter. It helps.']),
+                                                      'The tonic helps. Trust me.']),
     'heiwa-shop-sake': ('Bartender', 'khoi', ["Welcome in. Cold out there, isn't it?",
-                                              'Order at the counter. The karaage is hot.']),
+                                              'The karaage is hot. What will it be?']),
     'heiwa-shop-bakery': ('Baker', 'xander', ['Welcome! The melon pan is still warm.',
-                                              'Take your pick at the counter.']),
+                                              'Take your pick.']),
     'heiwa-shop-woodcraft': ('Shopkeeper', 'sam', ['Welcome. Everything is carved here in Asahikawa.',
-                                                   'Have a look. Snacks for the road are at the counter.']),
+                                                   'Have a look. Snacks for the road, too.']),
     'karuizawa-shop-bakery': ('Baker', 'sam', ['Welcome! Bread for a walk in the woods?',
-                                               'Order at the counter.']),
+                                               'What will it be?']),
     'karuizawa-shop-jam': ('Shopkeeper', 'khoi', ['Welcome. The jam is made just up the road.',
-                                                  'Snacks and drinks are at the counter.']),
+                                                  'Snacks and drinks, too. Take your pick.']),
     'karuizawa-shop-lounge': ('Bartender', 'xander', ['Welcome. Take your time.',
-                                                      'The list is at the counter.']),
+                                                      'Here is the list.']),
     'osaka-crab-restaurant': ('Chef', 'xander', ['Maido! Crab is what we do.',
-                                                 'Order at the counter.']),
+                                                 'What will it be?']),
     'osaka-oni-kushikatsu': ('Cook', 'khoi', ['Irasshai! One rule: no double dipping.',
-                                              'Order at the counter.']),
+                                              'What will it be?']),
     'osaka-tachinomi': ('Bartender', 'sam', ['Maido! Standing room only.',
-                                             'Drinks are at the counter.']),
+                                             'What are you drinking?']),
     # the floors opened since (issue #528): at the west end of the bookshop's till, behind the gallery's counter
     'heiwa-shop-books': ('Bookseller', 'sam', ['Welcome. Mind the stacks.',
-                                               'Found something? Pay at the counter.']),
+                                               'Found something? I can ring it up.']),
     'osaka-shooting-gallery': ('Keeper', 'xander', ['Maido! Five corks, three tries.',
-                                                    'Pay at the counter. Knock one down, it is yours.']),
+                                                    'Knock one down, it is yours.']),
+    # the cooks, bartenders and keepers behind a closed counter or at their desk (issue #540)
+    'ramen-shoyu-front': ('Cook', 'khoi', ['Irasshai!', 'Shoyu, the way it has always been.']),
+    'osaka-dragon-ramen': ('Cook', 'khoi', ['Irasshai!', 'The broth has been on since dawn.']),
+    'ramen-narrow-front': ('Cook', 'sam', ['Irasshai!', 'Seven stools. Somebody will get up.']),
+    'ramen-miso-front': ('Cook', 'xander', ['Irasshai!', 'Miso and butter, for the cold.']),
+    'toyama-ramen': ('Cook', 'sam', ['Irasshai!', 'Black broth. It looks worse than it tastes.']),
+    'osaka-gyoza-izakaya': ('Cook', 'xander', ['Irasshai! Gyoza? Of course gyoza.', 'Six to a plate. Nobody stops at one.']),
+    'kanazawa-whisky-bar': ('Bartender', 'sam', ['Good evening.', 'Neat, or with one large ice?']),
+    'osaka-shogi-parlour': ('Keeper', 'sam', ['A game? Table fee first.', 'Quiet, please. They are thinking.']),
+    'nakamise-door': ('Stallkeeper', ('khoi', 'sam'), ['Irasshai! Ningyo-yaki, hot off the iron.', 'A souvenir of Asakusa?']),
+    'susukino-karaoke': ('Bartender', 'xander', ['Welcome! A drink before you sing?', 'The microphone is free. For now.']),
+}
+# who waits on the customers' side (issue #540): the front's sprite family -> (their name, a sprite set or one
+# for each shop of the type in door order, what they say); they stand on the layout's `server` cell
+SHOP_SERVERS = {
+    'ramen-shoyu-front': ('Server', 'xander', ['Sit anywhere. I will take your order.', 'Kaedama is more noodles. Just say.']),
+    'osaka-dragon-ramen': ('Server', 'xander', ['Sit anywhere. I will take your order.', 'Kaedama is more noodles. Just say.']),
+    'ramen-narrow-front': ('Server', 'khoi', ['Sit anywhere. I will take your order.', 'Kaedama is more noodles. Just say.']),
+    'ramen-miso-front': ('Server', 'sam', ['Sit anywhere. I will take your order.', 'Kaedama is more noodles. Just say.']),
+    'toyama-ramen': ('Server', 'khoi', ['Sit anywhere. I will take your order.', 'Kaedama is more noodles. Just say.']),
+    'osaka-okonomiyaki-front': ('Server', 'sam', ['Maido! The teppan is hot. Mind your sleeves.', 'Pork, squid or everything?']),
+    'kanazawa-chaya-a': ('Hostess', ('sam', 'xander'), ['Welcome. Please, sit.', 'Tea and a sweet? One moment.']),
+    'kanazawa-chaya-b': ('Hostess', ('sam', 'xander'), ['Welcome. Please, sit.', 'Tea and a sweet? One moment.']),
+    'osaka-retro-arcade': ('Attendant', 'khoi', ['Tickets for prizes. Coins for games.', 'The cranes are fair. Mostly.']),
 }
 SHOP_FLAVOUR = ('office-counter2', 'ramenya-in-counter', 'omiyage-in-counter', 'drugstore-in-counter', 'crabshop-counter', 'crabshop-tank', 'crabshop-ice',
                 'okonomiyaki-in-counter', 'shateki-in-counter', 'shogi-in-desk', 'shogi-in-board', 'shogi-in-shelf',
@@ -666,7 +692,7 @@ BAR = dict(wall='BbbwSsw',
                   '.......',
                   '....Ll.',
                   '....Ff.'],
-           door=3)
+           door=3, clerk=(1, -1, 'Cc'))       # the bartender on the bottle wall's lower row, behind the bar
 BAR_WALL = {'B': ('karaoke-in-wall-bottles_0_0', 3), 'w': ('karaoke-in-wall_0_0', 1), 'S': ('karaoke-in-wall-screen_0_0', 2)}
 BAR_FURNITURE = {'C': ('karaoke-in-bar_0_0', 3), 'T': ('karaoke-in-stool_0_0', 1), 'L': ('karaoke-in-table_0_0', 2),
                  'F': ('karaoke-in-sofa_0_0', 2)}
@@ -713,7 +739,7 @@ ARCADE = dict(wall='PpSssww',
                      '.WT.TE.',
                      '.......',
                      '.......'],
-              door=3)
+              door=3, server=(0, 3, ''))       # the attendant, on the floor below the prize counter; it sells nothing
 ARCADE_WALL = {'P': ('arcade-in-wall-prizes_0_0', 2), 'S': ('arcade-in-wall-sign_0_0', 3), 'w': ('arcade-in-wall_0_0', 1)}
 ARCADE_FURNITURE = {'C': ('arcade-in-counter_0_0', 2), 'T': ('arcade-in-table_0_0', 1),
                     'W': ('arcade-in-stool-w_0_0', 1), 'E': ('arcade-in-stool-e_0_0', 1)}
@@ -728,10 +754,10 @@ ARCADE_FLAVOUR = ('arcade-in-counter', 'arcade-in-cabinet', 'arcade-in-crane', '
 #          against the wall, on the first row (the top over the wall's lower half): S the tea shelf   Bb the gold screen (2 wide)
 #          M the shamisen (1x2: it stands on this cell, its top over the row above)
 CHAYA = {
-    'chaya-bengara': dict(wall='wAawwsw', floor=['S..Bb.L', 'R.zz...', '.zTtz.M', '..zz...', '.......'], door=3,
+    'chaya-bengara': dict(wall='wAawwsw', floor=['S..Bb.L', 'R.zz...', '.zTtz.M', '..zz...', '.......'], door=3, server=(1, 1, 'Tt'),
                           earth='chaya-in-wall-bengara_0_0', tatami='home-tatami-green',
                           cushions=('home-zabuton-indigo_0_0', 'home-zabuton-green_0_0')),
-    'chaya-gunjo': dict(wall='wswwAaw', floor=['L.Bb..S', '...zz.R', 'M.zTtz.', '...zz..', '.......'], door=3,
+    'chaya-gunjo': dict(wall='wswwAaw', floor=['L.Bb..S', '...zz.R', 'M.zTtz.', '...zz..', '.......'], door=3, server=(5, 1, 'Tt'),
                         earth='chaya-in-wall-gunjo_0_0', tatami='home-tatami-gold',
                         cushions=('home-zabuton-red_0_0', 'home-zabuton-green_0_0')),
 }
@@ -874,7 +900,8 @@ FOOT_TOWN = dict(wall='pGgpLlpGgp',
                         'P........P'],
                  door=4, lift='tokyo-tower-in-lift_0_0', sign='tokyo-tower-in-sign_0_0',
                  kit={'P': ('lobby-plant_0_0', 1), 'Q': ('osaka-queue-rope_0_0', 1), 'K': ('omiyage-in-counter_0_0', 2)},
-                 walls={'G': 'tokyo-tower-in-wall-gifts_0_0'}, sells=True)
+                 walls={'G': 'tokyo-tower-in-wall-gifts_0_0'}, sells=True,
+                 clerk=(2, 1, 'Kk', 'Attendant', 'khoi', ['Welcome to the tower. Souvenirs?', 'The Main Deck is up the lift.']))
 # a tower's front (its sprite family) -> its lobby's layout
 TOWER_LOBBIES = {'osaka-tsutenkaku': TOWER_LOBBY, 'tokyo-tower': FOOT_TOWN}
 
@@ -1021,7 +1048,7 @@ def build_lobby(name, host, front, office):
     fx, fy = RECEPTIONIST['at']
     assert LOBBY['floor'][fy][fx] == '.' and LOBBY['floor'][fy + 1][fx] in 'Rr', 'the receptionist is not behind the desk'
     desk = rg.make_npc(RECEPTIONIST['name'], RECEPTIONIST['sprite'], *it.cell(fx, fy), RECEPTIONIST['dialogue'],
-                       staff=True, stationary=True)
+                       staff=True, stationary=True, tends=it.cell(LOBBY['floor'][fy + 1].index('R'), fy + 1))
     room = it.room(name, npcs=[desk], shopEnabled=False)          # nothing in it sells
     check_interior(name, it, flavour=LOBBY_FLAVOUR, wide=())
     return room, arrive
@@ -1057,9 +1084,17 @@ def build_office(name, host, front, lift=OFFICE['lift']):
     return room, arrive
 
 
+ORDINALS = {}          # room key -> which of its town's shops of its type it is (whose look its staff wear, #540)
+
+
+def ordinal_of(key):
+    return ORDINALS.get(key, 1)
+
+
 def build_shop(name, host, front, family, key=None):
     """(room, arrival cell) for the shop floor behind a shopfront of `family`: the layout its row in
     tools/shopfronts.py declares (SHOP_LAYOUTS). `key`, the room's key, is not used."""
+    n = ordinal_of(key)
     _, menu, shelf = SHOP_TYPES[family]
     layout = SHOP_LAYOUTS[shopfronts.interior(family)]
     it = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
@@ -1114,7 +1149,7 @@ def build_shop(name, host, front, family, key=None):
     # the way out: one cell below the floor, the mat on it
     (arrive,) = it.doorway(layout['door'], host, front, n=1, mat=ground)
     it.put('Over Floor', layout['door'], SH, 'lobby-mat_0_0')
-    staff = shop_clerk(name, layout, family, it.cell)
+    staff = shop_staff(name, layout, family, it.cell, n)
     room = it.room(name, npcs=staff,
                    shopEnabled=False,                # not a store: no stamp, and the shelves are only to look at...
                    # ...but the counter sells this type's short list (Shop.VENUES), unless nothing here is sold
@@ -1127,6 +1162,7 @@ def build_shop(name, host, front, family, key=None):
 
 def build_bar(name, host, front, family, key=None):
     """(room, arrival cell) for the karaoke bar: the layout BAR, on the shop's floor. `key` is not used."""
+    n = ordinal_of(key)
     _, menu, _ = SHOP_TYPES[family]
     it = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
     it.floor(lambda c, r: f"karaoke-in-floor-{'ab'[(c + r) % 2]}_0_0")
@@ -1142,7 +1178,9 @@ def build_bar(name, host, front, family, key=None):
                 it.stand(BAR_STANDS[ch], c, r)
     (arrive,) = it.doorway(BAR['door'], host, front, n=1, mat='karaoke-in-floor-a_0_0')
     it.put('Over Floor', BAR['door'], SH, 'karaoke-in-mat_0_0')
-    room = it.room(name, shopEnabled=False, shopMenu=menu)
+    staff = shop_staff(name, BAR, family, it.cell, n)
+    room = it.room(name, npcs=staff, shopEnabled=False, shopMenu=menu)
+    stand_clear(name, it, staff)
     check_interior(name, it, flavour=BAR_FLAVOUR, wide=('karaoke-in-wall-screen',))
     return room, arrive
 
@@ -1265,6 +1303,7 @@ def build_hikone_keep(name, host, front, family, key):
 
 def build_arcade(name, host, front, family, key=None):
     """(room, arrival cell) for Shinsekai's retro arcade: the layout ARCADE, on the shop's floor. Nothing is sold."""
+    n = ordinal_of(key)
     it = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
     it.floor(lambda c, r: f"arcade-in-floor-{'ab'[(c + r) % 2]}_0_0")
     assert len(ARCADE['wall']) == SW and len(ARCADE['floor']) == SH, 'the arcade does not fit its floor'
@@ -1279,13 +1318,16 @@ def build_arcade(name, host, front, family, key=None):
                 it.stand(ARCADE_STANDS[ch], c, r)
     (arrive,) = it.doorway(ARCADE['door'], host, front, n=1, mat='arcade-in-floor-a_0_0')
     it.put('Over Floor', ARCADE['door'], SH, 'arcade-in-mat_0_0')
-    room = it.room(name, shopEnabled=False)
+    staff = shop_staff(name, ARCADE, family, it.cell, n)
+    room = it.room(name, npcs=staff, shopEnabled=False)
+    stand_clear(name, it, staff)
     check_interior(name, it, flavour=ARCADE_FLAVOUR, wide=())
     return room, arrive
 
 
 def build_chaya(name, host, front, family, key=None):
     """(room, arrival cell) for a Higashi Chaya teahouse: its layout in CHAYA, on the shop's floor."""
+    n = ordinal_of(key)
     _, menu, _ = SHOP_TYPES[family]
     spec = CHAYA[shopfronts.interior(family)]
     it = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
@@ -1316,7 +1358,9 @@ def build_chaya(name, host, front, family, key=None):
                 it.stand(CHAYA_STANDS[ch], c, r)
     (arrive,) = it.doorway(spec['door'], host, front, n=1, mat='home-genkan_0_0')
     it.put('Over Floor', spec['door'], SH, 'home-doormat_0_0')      # the houses' sign for the way out
-    room = it.room(name, shopEnabled=False, shopMenu=menu)
+    staff = shop_staff(name, spec, family, it.cell, n)
+    room = it.room(name, npcs=staff, shopEnabled=False, shopMenu=menu)
+    stand_clear(name, it, staff)
     check_interior(name, it, flavour=CHAYA_FLAVOUR, wide=())
     return room, arrive
 
@@ -1429,7 +1473,11 @@ def build_tower_lobby(name, host, front, family, key=None):
     for c in (lay['door'], lay['door'] + 1):
         it.put('Over Floor', c, height, 'lobby-mat_0_0')
     if lay.get('sells'):
-        room = it.room(name, shopEnabled=False, shopMenu=SHOP_TYPES[family][1])
+        c, r, _, who, sprite, lines = lay['clerk']       # behind the gift counter, on the row above it (#540)
+        staff = [rg.make_npc(who, sprite, *it.cell(c, r), list(lines), staff=True, stationary=True,
+                             tends=it.cell(c, r + 1))]
+        room = it.room(name, npcs=staff, shopEnabled=False, shopMenu=SHOP_TYPES[family][1])
+        stand_clear(name, it, staff)
     else:
         room = it.room(name, shopEnabled=False)      # nothing in it sells: no shopMenu
     flavour = (lay['sign'].removesuffix('_0_0'), *(k.removesuffix('_0_0') for k in walls.values()))
@@ -1592,20 +1640,41 @@ SHOP_BUILDERS = {'bar': build_bar, 'arcade': build_arcade, 'chaya-bengara': buil
 STOOLS = ('izakaya-stool', 'whisky-in-stool', 'ramenya-in-stool')
 
 
-def shop_clerk(name, layout, family, cell_of):
-    """[the clerk] of a shop floor whose layout says where one stands (`clerk`), else []: staff (#492),
-    standing still, facing the customer, saying the front's greeting (SHOP_CLERKS)."""
-    if 'clerk' not in layout:
-        return []
-    c, r, counter = layout['clerk']
+def shop_staff(name, layout, family, cell_of, n=1):
+    """The staff of a shop floor (#466, #540): staff (#492), standing still, facing the customer, saying the
+    front's lines, each tending the counter they serve. Who: the front's row in SHOP_CLERKS for the layout's
+    `clerk` cell, in SHOP_SERVERS for its `server` cell (a row's sprite set may be one for each shop of the
+    type, the `n`th in door order). Where:
+      a clerk on free floor: behind the counter (the row above it) or at its end, never in the door's column;
+      a clerk anywhere else (the closed floor of a kitchen, a fixture's cell, row -1: the wall's lower row) has
+      the counter right below them, and is never walked to;
+      a server on free floor out of the door's column, tending the counter's first cell, or nothing."""
     at = lambda cc, rr: layout['floor'][rr][cc] if 0 <= cc < SW and 0 <= rr < SH else ' '
-    assert at(c, r) == '.', f'{name}: the clerk at {(c, r)} is not on free floor'
-    assert any(at(*cell) in counter for cell in ((c, r + 1), (c - 1, r), (c + 1, r))), \
-        f'{name}: the clerk at {(c, r)} is not behind the counter or at its end'
-    assert c != layout['door'], f'{name}: the clerk at {(c, r)} stands in line with the door'
-    assert family in SHOP_CLERKS, f'{name}: {family} has a clerk cell and no row in SHOP_CLERKS'
-    who, sprite, lines = SHOP_CLERKS[family]
-    return [rg.make_npc(who, sprite, *cell_of(c, r), list(lines), staff=True, stationary=True)]
+    look = lambda sprite: sprite if isinstance(sprite, str) else sprite[(n - 1) % len(sprite)]
+    staff = []
+    if 'clerk' in layout:
+        c, r, counter = layout['clerk']
+        if at(c, r) == '.':
+            assert any(at(*cell) in counter for cell in ((c, r + 1), (c - 1, r), (c + 1, r))), \
+                f'{name}: the clerk at {(c, r)} is not behind the counter or at its end'
+            assert c != layout['door'], f'{name}: the clerk at {(c, r)} stands in line with the door'
+        else:
+            assert at(c, r + 1) in counter, f'{name}: the clerk at {(c, r)} is not on free floor, nor behind the counter'
+        assert family in SHOP_CLERKS, f'{name}: {family} has a clerk cell and no row in SHOP_CLERKS'
+        who, sprite, lines = SHOP_CLERKS[family]
+        till = next(cell for cell in ((c, r + 1), (c - 1, r), (c + 1, r)) if at(*cell) in counter)
+        staff.append(rg.make_npc(who, look(sprite), *cell_of(c, r), list(lines), staff=True, stationary=True,
+                                 tends=cell_of(*till)))
+    if 'server' in layout:
+        c, r, counter = layout['server']
+        assert at(c, r) == '.', f'{name}: the server at {(c, r)} is not on free floor'
+        assert c != layout['door'], f'{name}: the server at {(c, r)} stands in line with the door'
+        assert family in SHOP_SERVERS, f'{name}: {family} has a server cell and no row in SHOP_SERVERS'
+        who, sprite, lines = SHOP_SERVERS[family]
+        till = next(((cc, rr) for rr in range(SH) for cc in range(SW) if counter and at(cc, rr) in counter), None)
+        staff.append(rg.make_npc(who, look(sprite), *cell_of(c, r), list(lines), staff=True, stationary=True,
+                                 tends=till and cell_of(*till)))
+    return staff
 
 
 def stand_clear(name, it, npcs):
@@ -1730,6 +1799,7 @@ def find_houses(cfg, host, kind='house'):
             several = sum(1 for o in houses if 'key' in o and 'skipped' not in o and labels[o['family']] == label) > 1
             if 'skipped' not in h:
                 ordinal[label] = ordinal.get(label, 0) + 1
+                ORDINALS[h['key']] = ordinal[label]     # which of the town's shops of its type: whose look its staff wear
             h['name'] = interiors.named(cfg, label, host, ordinal[label] if several and 'skipped' not in h else None)
         else:                       # by its kind, with its number in door order where the town has several
             h['name'] = interiors.named(cfg, K['label'], host, h['n'] if n > 1 else None)

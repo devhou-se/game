@@ -259,11 +259,11 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.ok(s.moved && world.here().y === 7 && s.seat && s.seat.kind === 'stool', 'onto the stool');
         s = world.step('n');
         assert.strictEqual(s.moved, false);
-        assert.ok(/^opens the OKONOMIYAKI shop: /.test(world.describe(s.interaction)), world.describe(s.interaction));
+        assert.ok(/^Server says a line; opens the OKONOMIYAKI shop: /.test(world.describe(s.interaction)), world.describe(s.interaction));
         for (const x of [6, 12]) {
             world.enter('ShopOsaka_19_16', x, 7);
             const b = world.step('n');
-            assert.ok(!b.moved && /^opens the OKONOMIYAKI shop: /.test(world.describe(b.interaction)), `on foot at ${x},7`);
+            assert.ok(!b.moved && /^Server says a line; opens the OKONOMIYAKI shop: /.test(world.describe(b.interaction)), `on foot at ${x},7`);
         }
     });
 

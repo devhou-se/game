@@ -15,7 +15,11 @@
  * A building that is one sprite fades whole. So does a roof laid from tiles
  * (issue #172): a tile of it brings the rest of that roof with it (roof()).
  *
- * It is cheap: only the player and the NPCs on camera are tested, only when
+ * Scenery fades for the player and the cast (fadesFor): a friend is never lost
+ * behind a roof. Staff and townsfolk (issue #540) go behind it like anything
+ * else, and have no name label to fade.
+ *
+ * It is cheap: only the player and the cast on camera are tested, only when
  * one has moved, and only against the art of the 4-cell chunks they stand in
  * (RoomManager.artNear — the same buckets tile streaming uses) plus the
  * room's few wall signs. Coverage is read from a 1/4-size alpha mask per
@@ -77,7 +81,12 @@ class Occlusion {
         }
     }
 
-    /** [character, name label] for the player and every NPC on camera. */
+    /** Does scenery fade for this NPC? For the cast; not for staff or a townsperson (NPCManager.isExtra). */
+    static fadesFor(npc) {
+        return !(npc.staff || npc.local);
+    }
+
+    /** [character, name label] for the player and every cast NPC on camera. */
     characters() {
         const scene = this.scene, rm = scene.roomManager, GS = scene.GRID_SIZE;
         const list = [];
@@ -89,7 +98,7 @@ class Occlusion {
         const view = scene.cameras.main.worldView;
         for (const npc of rm.rooms[rm.currentRoom].npcs) {
             const s = npc.sprite;
-            if (!s.visible) continue;
+            if (!s.visible || !Occlusion.fadesFor(npc)) continue;
             if (s.x < view.x - GS || s.x > view.right + GS || s.y < view.y - GS || s.y > view.bottom + GS) continue;
             list.push([npc, npc.nameLabel]);
         }

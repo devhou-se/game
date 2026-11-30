@@ -2,8 +2,9 @@
  * Career — a software job in the office towers (issue #226): a way to earn
  * that is not fishing.
  *
- *   bump the reception desk  it asks which job (Career.JOBS, issue #459): one
- *                            more screen of this overlay. Taking a job signs you
+ *   bump the desk, or the    it asks which job (Career.JOBS, issue #459) as the
+ *   receptionist             receptionist says a line (issue #540): one more
+ *                            screen of this overlay. Taking a job signs you
  *                            on to it (the saved `career` in the shop's blob is
  *                            the staff pass) or goes back to it; a toast says so.
  *   bump a lift, or step     it asks which floor of the tower (issue #452): the
@@ -129,8 +130,12 @@ class Career {
         if (!this.isActive()) this.bump = ShrineVisit.held(this.bump, heading);
     }
 
-    /** The player bumped a cell: the desk's choice of jobs / the computer's shift / the lift's floors. True when there was something. */
-    check(gridX, gridY) {
+    /**
+     * The player bumped a cell: the desk's choice of jobs / the computer's shift / the lift's floors. True when there was something.
+     * `bumped` is the cell the player walked into, when that was not the desk itself but the
+     * receptionist who tends it (NPCManager.checkInteraction): the key held is judged by it.
+     */
+    check(gridX, gridY, bumped = { x: gridX, y: gridY }) {
         const scene = this.scene, shop = scene.shop;
         if (this.isActive() || scene.roomManager.isTransitioning) return false;
         if (scene.dialogueManager.isVisible() || (shop && shop.isVisible())) return false;
@@ -138,7 +143,7 @@ class Career {
         if (!hit || !shop) return false;
         const cell = `${gridX},${gridY}`, fresh = ShrineVisit.fresh(this.bump, cell);
         const from = scene.player || {};
-        this.bump = { cell, dx: Math.sign(gridX - from.gridX), dy: Math.sign(gridY - from.gridY) };
+        this.bump = { cell, dx: Math.sign(bumped.x - from.gridX), dy: Math.sign(bumped.y - from.gridY) };
         if (!fresh) return true;
         if (hit.kind === 'desk') {
             this.read();    // the key held against the desk is not a press in the choice

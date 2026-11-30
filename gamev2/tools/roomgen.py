@@ -659,22 +659,36 @@ class Builder:
                 'npcs': npcs or [], 'objects': [], 'transporters': transporters or []}
 
 
-def make_npc(name, sprite_base, x, y, dialogue, states=None, staff=False, stationary=False):
+def make_npc(name, sprite_base, x, y, dialogue, states=None, staff=False, stationary=False,
+             tends=None, sprite=None, depth_rows=0):
     """NPC dict for Builder.room(); sprite_base e.g. 'dylan' (needs
     <base>_front/_back/_side sprites in spriteMetadata). states is an optional
     {'YYYY-MM-DD': {field updates...}} history — the game applies every state
     dated on-or-before the current game date, in order (tools/npc_state.py
     manages these from the CLI). staff=True marks somebody who is not the cast
-    (a receptionist, a clerk: Trips.isCast), and is given no states."""
-    npc = {'name': name, 'sprite': f'{sprite_base}_front', 'gridX': x, 'gridY': y,
-           'gridOffsetX': 0, 'gridOffsetY': 0, 'dialogue': dialogue,
-           'directionalSprites': {'up': f'{sprite_base}_back', 'down': f'{sprite_base}_front',
-                                  'left': '', 'right': f'{sprite_base}_side'},
-           'autoFlip': {'horizontal': True, 'vertical': False}}
+    (a receptionist, a clerk: Trips.isCast), and is given no states.
+    tends=(x, y) is a cell of the counter or desk a staff NPC serves at: a bump
+    on them is a bump on it, and they may stand on a closed cell (issue #540).
+    sprite (a whole key, one frame: 'konbini-clerk_0_0') replaces <base>_front
+    and the directional sprites; depth_rows sorts them that many rows nearer."""
+    npc = {'name': name, 'sprite': sprite or f'{sprite_base}_front', 'gridX': x, 'gridY': y,
+           'gridOffsetX': 0, 'gridOffsetY': 0, 'dialogue': dialogue}
+    if not sprite:
+        npc['directionalSprites'] = {'up': f'{sprite_base}_back', 'down': f'{sprite_base}_front',
+                                     'left': '', 'right': f'{sprite_base}_side'}
+        npc['autoFlip'] = {'horizontal': True, 'vertical': False}
     if states: npc['states'] = states
     if staff: npc['staff'] = True
     if stationary: npc['stationary'] = True
+    if tends: npc['tends'] = [tends[0], tends[1]]
+    if depth_rows: npc['depthRows'] = depth_rows
     return npc
+
+
+def with_staff(kept, staff):
+    """A room's `npcs` with its staff replaced by `staff`, for a generator that keeps the
+    people already there (the cast a blog placement put in)."""
+    return [n for n in kept if not n.get('staff')] + staff
 
 
 def transporter(x, y, target_room, tx, ty, hidden=False):

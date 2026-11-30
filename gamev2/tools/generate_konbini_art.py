@@ -21,9 +21,11 @@ they are office-fridge_0_0 (tools/generate_cooler_art.py), as before.
                                 along its top; the clock is the time-travel clock
   konbini-wall-tobacco          2x2, the same with the numbered cigarette rack and the 7
   konbini-wall-tobacco-fm       2x2, the same with Family Mart's FM plate (issue #374)
-  konbini-counter-w / -e        2x3, the till: an L counter closing a corner nook, the
-                                clerk in the nook, a hot-snack case, the till and a bun
-                                steamer on the counter (-e is -w mirrored)
+  konbini-counter-w / -e        2x3, the till: an L counter closing a corner nook, a
+                                hot-snack case, the till and a bun steamer on the counter
+                                (-e is -w mirrored); the nook is left clear for the clerk
+  konbini-clerk                 the clerk, one cell: a staff NPC who stands in the nook
+                                (tools/generate_konbinis.py, issue #540)
   konbini-chiller-a / -b        1x2 open chiller: onigiri and sandwiches / bento and noodles
   konbini-coffee, -water        1x2: the coffee machine; the hot-water pot and water tap
   konbini-atm, -copier          1x2 cash machine and multifunction copier
@@ -254,12 +256,19 @@ def clerk(d, x0, y0):
                 d.point((x0 + x, y0 + y), fill=CLERK_INK[ch])
 
 
+def clerk_sprite():
+    """The clerk on a cell of their own (issue #540): a staff NPC standing in the
+    counter's nook, drawn as they were drawn into the counter."""
+    im, d = new(C, C)
+    clerk(d, 6, 0)
+    return im
+
+
 def counter_w():
     """The L counter in the west corner: the nook (left clear, so the floor
-    shows) holds the clerk; one arm runs down the nook's east side, the other
-    closes it along the front."""
+    shows) is where the clerk stands, a staff NPC of their own (clerk_sprite);
+    one arm runs down the nook's east side, the other closes it along the front."""
     im, d = new(2 * C, 3 * C)
-    clerk(d, 8, 31)
     # the counter's top, one L: an arm down the east side, an arm along the front
     box(d, 35, 0, 63, 77, CREAM)
     box(d, 0, 54, 63, 77, CREAM)
@@ -717,6 +726,7 @@ SPRITES = {
     'konbini-wall-tobacco-fm': (lambda: wall_tobacco(logo_fm), 'konbini-wall-tobacco'),
     'konbini-counter-w': (counter_w, 'konbini-counter'),
     'konbini-counter-e': (counter_e, 'konbini-counter'),
+    'konbini-clerk': (clerk_sprite, 'konbini-clerk'),
     'konbini-chiller-a': (chiller((onigiri, onigiri, sandwich, sandwich)), 'konbini-chiller'),
     'konbini-chiller-b': (chiller((bento, bento, bowl, bowl)), 'konbini-chiller'),
     'konbini-coffee': (coffee, 'konbini-coffee'),

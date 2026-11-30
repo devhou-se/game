@@ -4416,6 +4416,13 @@
           "gridY": 24,
           "local": true,
           "name": "Neighbour",
+          "routine": {
+            "kind": "walk",
+            "to": [
+              18,
+              22
+            ]
+          },
           "sprite": "khoi_front"
         },
         {
@@ -4435,10 +4442,14 @@
           },
           "gridOffsetX": 0,
           "gridOffsetY": 0,
-          "gridX": 35,
-          "gridY": 15,
+          "gridX": 34,
+          "gridY": 16,
           "local": true,
           "name": "Angler",
+          "routine": {
+            "face": "down",
+            "kind": "stand"
+          },
           "sprite": "dylan_front"
         }
       ],
@@ -6378,7 +6389,36 @@
         }
       ],
       "name": "CoCo Ichi \u00b7 Osaka",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Irasshaimase! How spicy? One to ten.",
+            "Ten is not a dare. It is a warning."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 13,
+          "gridY": 2,
+          "name": "Cook",
+          "sprite": "khoi_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            13,
+            3
+          ]
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "shopMenu": "curry",
@@ -13409,7 +13449,36 @@
         }
       ],
       "name": "Distillery",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome. The tour ends here, at the bar.",
+            "Three drams to try. Go slowly."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 16,
+          "gridY": 3,
+          "name": "Tour guide",
+          "sprite": "xander_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            16,
+            4
+          ]
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -14345,7 +14414,36 @@
       ],
       "name": "Don Quijote \u00b7 Asakusa",
       "neonLight": true,
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Irasshaimase! Point card?",
+            "Cheaper than yesterday. Probably."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 5,
+          "gridY": 11,
+          "name": "Cashier",
+          "sprite": "xander_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            5,
+            12
+          ]
+        }
+      ],
       "objects": [],
       "shopMenu": "discount",
       "shopTitle": "DON QUIJOTE",
@@ -15290,7 +15388,36 @@
       ],
       "name": "Don Quijote \u00b7 Osaka",
       "neonLight": true,
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Irasshaimase! Point card?",
+            "Cheaper than yesterday. Probably."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 5,
+          "gridY": 11,
+          "name": "Cashier",
+          "sprite": "xander_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            5,
+            12
+          ]
+        }
+      ],
       "objects": [],
       "shopMenu": "discount",
       "shopTitle": "DON QUIJOTE",
@@ -16235,7 +16362,36 @@
       ],
       "name": "Don Quijote \u00b7 Sapporo",
       "neonLight": true,
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Irasshaimase! Point card?",
+            "Cheaper than yesterday. Probably."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 21,
+          "gridY": 11,
+          "name": "Cashier",
+          "sprite": "xander_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            21,
+            12
+          ]
+        }
+      ],
       "objects": [],
       "shopMenu": "discount",
       "shopTitle": "DON QUIJOTE",
@@ -24032,6 +24188,10 @@
           "gridY": 30,
           "local": true,
           "name": "Shopper",
+          "routine": {
+            "face": "up",
+            "kind": "stand"
+          },
           "sprite": "dylan_front"
         },
         {
@@ -24055,6 +24215,10 @@
           "gridY": 10,
           "local": true,
           "name": "Commuter",
+          "routine": {
+            "face": "down",
+            "kind": "stand"
+          },
           "sprite": "khoi_front"
         },
         {
@@ -24078,6 +24242,13 @@
           "gridY": 11,
           "local": true,
           "name": "Beachgoer",
+          "routine": {
+            "kind": "walk",
+            "to": [
+              8,
+              14
+            ]
+          },
           "sprite": "sam_front"
         }
       ],
@@ -31144,10 +31315,14 @@
           },
           "gridOffsetX": 0,
           "gridOffsetY": 0,
-          "gridX": 9,
-          "gridY": 34,
+          "gridX": 8,
+          "gridY": 32,
           "local": true,
           "name": "Gardener",
+          "routine": {
+            "face": "up",
+            "kind": "stand"
+          },
           "sprite": "julia_front"
         },
         {
@@ -31171,6 +31346,10 @@
           "gridY": 32,
           "local": true,
           "name": "Sketcher",
+          "routine": {
+            "face": "right",
+            "kind": "stand"
+          },
           "sprite": "xander_front"
         }
       ],
@@ -43078,6 +43257,34 @@
           "name": "Bailey",
           "sprite": "bailey_front",
           "stationary": true
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Irasshai! Sit anywhere.",
+            "Beer first. Then we talk."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 13,
+          "gridY": 3,
+          "name": "Master",
+          "sprite": "khoi_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            13,
+            5
+          ]
         }
       ],
       "objects": [],
@@ -49471,6 +49678,10 @@
           "gridY": 10,
           "local": true,
           "name": "Guide",
+          "routine": {
+            "face": "down",
+            "kind": "stand"
+          },
           "sprite": "dylan_front"
         },
         {
@@ -49490,10 +49701,14 @@
           },
           "gridOffsetX": 0,
           "gridOffsetY": 0,
-          "gridX": 53,
-          "gridY": 20,
+          "gridX": 52,
+          "gridY": 22,
           "local": true,
           "name": "Painter",
+          "routine": {
+            "face": "left",
+            "kind": "stand"
+          },
           "sprite": "sam_front"
         }
       ],
@@ -55355,6 +55570,14 @@
           "gridY": 20,
           "local": true,
           "name": "Hiker",
+          "routine": {
+            "kind": "walk",
+            "pace": 1,
+            "to": [
+              14,
+              15
+            ]
+          },
           "sprite": "bailey_front"
         },
         {
@@ -55378,6 +55601,14 @@
           "gridY": 34,
           "local": true,
           "name": "Cyclist",
+          "routine": {
+            "kind": "walk",
+            "pace": 1.5,
+            "to": [
+              42,
+              34
+            ]
+          },
           "sprite": "khoi_front"
         }
       ],
@@ -55925,7 +56156,26 @@
         }
       ],
       "name": "7-Eleven \u00b7 Asahikawa",
-      "npcs": [],
+      "npcs": [
+        {
+          "dialogue": [
+            "Irasshaimase!",
+            "Would you like that warmed up?"
+          ],
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 4,
+          "gridY": 5,
+          "name": "Clerk",
+          "sprite": "konbini-clerk_0_0",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            4,
+            4
+          ]
+        }
+      ],
       "objects": [],
       "transporters": [
         {
@@ -56448,7 +56698,26 @@
         }
       ],
       "name": "7-Eleven \u00b7 Fukuoka",
-      "npcs": [],
+      "npcs": [
+        {
+          "dialogue": [
+            "Irasshaimase!",
+            "Would you like that warmed up?"
+          ],
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 15,
+          "gridY": 5,
+          "name": "Clerk",
+          "sprite": "konbini-clerk_0_0",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            14,
+            4
+          ]
+        }
+      ],
       "objects": [],
       "transporters": [
         {
@@ -56969,7 +57238,26 @@
         }
       ],
       "name": "7-Eleven \u00b7 Kanazawa",
-      "npcs": [],
+      "npcs": [
+        {
+          "dialogue": [
+            "Irasshaimase!",
+            "Would you like that warmed up?"
+          ],
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 4,
+          "gridY": 5,
+          "name": "Clerk",
+          "sprite": "konbini-clerk_0_0",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            4,
+            4
+          ]
+        }
+      ],
       "objects": [],
       "transporters": [
         {
@@ -57475,7 +57763,26 @@
         }
       ],
       "name": "7-Eleven \u00b7 Asakusa 2",
-      "npcs": [],
+      "npcs": [
+        {
+          "dialogue": [
+            "Irasshaimase!",
+            "Would you like that warmed up?"
+          ],
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 14,
+          "gridY": 5,
+          "name": "Clerk",
+          "sprite": "konbini-clerk_0_0",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            13,
+            4
+          ]
+        }
+      ],
       "objects": [],
       "transporters": [
         {
@@ -57998,7 +58305,26 @@
         }
       ],
       "name": "7-Eleven \u00b7 Asakusa 5",
-      "npcs": [],
+      "npcs": [
+        {
+          "dialogue": [
+            "Irasshaimase!",
+            "Would you like that warmed up?"
+          ],
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 4,
+          "gridY": 5,
+          "name": "Clerk",
+          "sprite": "konbini-clerk_0_0",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            4,
+            4
+          ]
+        }
+      ],
       "objects": [],
       "transporters": [
         {
@@ -58519,7 +58845,26 @@
         }
       ],
       "name": "7-Eleven \u00b7 Asakusa 1",
-      "npcs": [],
+      "npcs": [
+        {
+          "dialogue": [
+            "Irasshaimase!",
+            "Would you like that warmed up?"
+          ],
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 15,
+          "gridY": 5,
+          "name": "Clerk",
+          "sprite": "konbini-clerk_0_0",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            14,
+            4
+          ]
+        }
+      ],
       "objects": [],
       "transporters": [
         {
@@ -59042,7 +59387,26 @@
         }
       ],
       "name": "7-Eleven \u00b7 Asakusa 3",
-      "npcs": [],
+      "npcs": [
+        {
+          "dialogue": [
+            "Irasshaimase!",
+            "Would you like that warmed up?"
+          ],
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 4,
+          "gridY": 5,
+          "name": "Clerk",
+          "sprite": "konbini-clerk_0_0",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            4,
+            4
+          ]
+        }
+      ],
       "objects": [],
       "transporters": [
         {
@@ -59548,7 +59912,26 @@
         }
       ],
       "name": "7-Eleven \u00b7 Asakusa 6",
-      "npcs": [],
+      "npcs": [
+        {
+          "dialogue": [
+            "Irasshaimase!",
+            "Would you like that warmed up?"
+          ],
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 14,
+          "gridY": 5,
+          "name": "Clerk",
+          "sprite": "konbini-clerk_0_0",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            13,
+            4
+          ]
+        }
+      ],
       "objects": [],
       "transporters": [
         {
@@ -60054,7 +60437,26 @@
         }
       ],
       "name": "7-Eleven \u00b7 Asakusa 4",
-      "npcs": [],
+      "npcs": [
+        {
+          "dialogue": [
+            "Irasshaimase!",
+            "Would you like that warmed up?"
+          ],
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 5,
+          "gridY": 5,
+          "name": "Clerk",
+          "sprite": "konbini-clerk_0_0",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            5,
+            4
+          ]
+        }
+      ],
       "objects": [],
       "transporters": [
         {
@@ -60560,7 +60962,26 @@
         }
       ],
       "name": "Family Mart \u00b7 Osaka",
-      "npcs": [],
+      "npcs": [
+        {
+          "dialogue": [
+            "Irasshaimase!",
+            "Would you like that warmed up?"
+          ],
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 5,
+          "gridY": 5,
+          "name": "Clerk",
+          "sprite": "konbini-clerk_0_0",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            5,
+            4
+          ]
+        }
+      ],
       "objects": [],
       "transporters": [
         {
@@ -61083,7 +61504,26 @@
         }
       ],
       "name": "7-Eleven \u00b7 Shiba Park 1",
-      "npcs": [],
+      "npcs": [
+        {
+          "dialogue": [
+            "Irasshaimase!",
+            "Would you like that warmed up?"
+          ],
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 15,
+          "gridY": 5,
+          "name": "Clerk",
+          "sprite": "konbini-clerk_0_0",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            14,
+            4
+          ]
+        }
+      ],
       "objects": [],
       "transporters": [
         {
@@ -61589,7 +62029,26 @@
         }
       ],
       "name": "7-Eleven \u00b7 Shiba Park 2",
-      "npcs": [],
+      "npcs": [
+        {
+          "dialogue": [
+            "Irasshaimase!",
+            "Would you like that warmed up?"
+          ],
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 5,
+          "gridY": 5,
+          "name": "Clerk",
+          "sprite": "konbini-clerk_0_0",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            5,
+            4
+          ]
+        }
+      ],
       "objects": [],
       "transporters": [
         {
@@ -62095,7 +62554,26 @@
         }
       ],
       "name": "7-Eleven \u00b7 San Franbourne",
-      "npcs": [],
+      "npcs": [
+        {
+          "dialogue": [
+            "Irasshaimase!",
+            "Would you like that warmed up?"
+          ],
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 14,
+          "gridY": 5,
+          "name": "Clerk",
+          "sprite": "konbini-clerk_0_0",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            13,
+            4
+          ]
+        }
+      ],
       "objects": [],
       "transporters": [
         {
@@ -62616,7 +63094,26 @@
         }
       ],
       "name": "7-Eleven \u00b7 Sapporo",
-      "npcs": [],
+      "npcs": [
+        {
+          "dialogue": [
+            "Irasshaimase!",
+            "Would you like that warmed up?"
+          ],
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 15,
+          "gridY": 5,
+          "name": "Clerk",
+          "sprite": "konbini-clerk_0_0",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            14,
+            4
+          ]
+        }
+      ],
       "objects": [],
       "transporters": [
         {
@@ -63139,7 +63636,26 @@
         }
       ],
       "name": "7-Eleven \u00b7 Sendai",
-      "npcs": [],
+      "npcs": [
+        {
+          "dialogue": [
+            "Irasshaimase!",
+            "Would you like that warmed up?"
+          ],
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 15,
+          "gridY": 5,
+          "name": "Clerk",
+          "sprite": "konbini-clerk_0_0",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            14,
+            4
+          ]
+        }
+      ],
       "objects": [],
       "transporters": [
         {
@@ -66899,6 +67415,10 @@
           "gridY": 26,
           "local": true,
           "name": "Rider",
+          "routine": {
+            "face": "up",
+            "kind": "stand"
+          },
           "sprite": "julia_front"
         },
         {
@@ -66922,6 +67442,10 @@
           "gridY": 31,
           "local": true,
           "name": "Farmer",
+          "routine": {
+            "face": "up",
+            "kind": "stand"
+          },
           "sprite": "xander_front"
         }
       ],
@@ -67449,8 +67973,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -67465,7 +67989,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -67972,8 +68500,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -67988,7 +68516,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -68495,8 +69027,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -68511,7 +69043,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -69018,8 +69554,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -69034,7 +69570,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -69541,8 +70081,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -69557,7 +70097,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -70064,8 +70608,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -70080,7 +70624,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -70587,8 +71135,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -70603,7 +71151,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -71110,8 +71662,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -71126,7 +71678,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -71633,8 +72189,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -71649,7 +72205,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -72156,8 +72716,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -72172,7 +72732,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -72683,8 +73247,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -72699,7 +73263,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -73210,8 +73778,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -73226,7 +73794,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -73733,8 +74305,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -73749,7 +74321,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -74256,8 +74832,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -74272,7 +74848,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -74779,8 +75359,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -74795,7 +75375,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -75302,8 +75886,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -75318,7 +75902,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -75825,8 +76413,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -75841,7 +76429,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -76352,8 +76944,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -76368,7 +76960,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -76879,8 +77475,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -76895,7 +77491,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -77402,8 +78002,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -77418,7 +78018,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -77925,8 +78529,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -77941,7 +78545,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -78448,8 +79056,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -78464,7 +79072,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -78971,8 +79583,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -78987,7 +79599,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -79494,8 +80110,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -79510,7 +80126,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -80017,8 +80637,8 @@
             "vertical": false
           },
           "dialogue": [
-            "Welcome in!",
-            "After work? Step up to the desk. The lifts want a pass."
+            "Welcome in! Looking for work?",
+            "Three teams are hiring. Take your pick."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -80033,7 +80653,11 @@
           "name": "Receptionist",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            5,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -86476,6 +87100,10 @@
           "gridY": 22,
           "local": true,
           "name": "Regular",
+          "routine": {
+            "face": "up",
+            "kind": "stand"
+          },
           "sprite": "sam_front"
         },
         {
@@ -86499,6 +87127,10 @@
           "gridY": 38,
           "local": true,
           "name": "Haggler",
+          "routine": {
+            "face": "up",
+            "kind": "stand"
+          },
           "sprite": "xander_front"
         }
       ],
@@ -87240,7 +87872,27 @@
         "host": "Osaka"
       },
       "name": "MOS Burger",
-      "npcs": [],
+      "npcs": [
+        {
+          "depthRows": 1,
+          "dialogue": [
+            "Welcome to MOS Burger!",
+            "Made to order. It takes a minute."
+          ],
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 5,
+          "gridY": 3,
+          "name": "Crew",
+          "sprite": "mos-in-crew_0_0",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            5,
+            4
+          ]
+        }
+      ],
       "objects": [],
       "shopEnabled": false,
       "transporters": [
@@ -91322,10 +91974,14 @@
           },
           "gridOffsetX": 0,
           "gridOffsetY": 0,
-          "gridX": 27,
-          "gridY": 25,
+          "gridX": 26,
+          "gridY": 27,
           "local": true,
           "name": "Feeder",
+          "routine": {
+            "face": "left",
+            "kind": "stand"
+          },
           "sprite": "bailey_front"
         },
         {
@@ -91349,6 +92005,13 @@
           "gridY": 21,
           "local": true,
           "name": "Pilgrim",
+          "routine": {
+            "kind": "walk",
+            "to": [
+              34,
+              18
+            ]
+          },
           "sprite": "dylan_front"
         },
         {
@@ -91372,6 +92035,10 @@
           "gridY": 26,
           "local": true,
           "name": "Picnicker",
+          "routine": {
+            "face": "right",
+            "kind": "stand"
+          },
           "sprite": "khoi_front"
         }
       ],
@@ -107566,6 +108233,13 @@
           "gridY": 24,
           "local": true,
           "name": "Stroller",
+          "routine": {
+            "kind": "walk",
+            "to": [
+              18,
+              24
+            ]
+          },
           "sprite": "julia_front"
         },
         {
@@ -107585,10 +108259,14 @@
           },
           "gridOffsetX": 0,
           "gridOffsetY": 0,
-          "gridX": 20,
-          "gridY": 35,
+          "gridX": 18,
+          "gridY": 27,
           "local": true,
           "name": "Birder",
+          "routine": {
+            "face": "left",
+            "kind": "stand"
+          },
           "sprite": "sam_front"
         }
       ],
@@ -111533,6 +112211,10 @@
           "gridY": 31,
           "local": true,
           "name": "Foodie",
+          "routine": {
+            "face": "down",
+            "kind": "stand"
+          },
           "sprite": "julia_front"
         },
         {
@@ -111556,6 +112238,10 @@
           "gridY": 31,
           "local": true,
           "name": "Gamer",
+          "routine": {
+            "face": "down",
+            "kind": "stand"
+          },
           "sprite": "khoi_front"
         },
         {
@@ -111579,6 +112265,10 @@
           "gridY": 9,
           "local": true,
           "name": "Busker",
+          "routine": {
+            "face": "down",
+            "kind": "stand"
+          },
           "sprite": "xander_front"
         }
       ],
@@ -118901,6 +119591,10 @@
           "gridY": 13,
           "local": true,
           "name": "Worker",
+          "routine": {
+            "face": "up",
+            "kind": "stand"
+          },
           "sprite": "dylan_front"
         },
         {
@@ -118924,6 +119618,10 @@
           "gridY": 12,
           "local": true,
           "name": "Traveller",
+          "routine": {
+            "face": "up",
+            "kind": "stand"
+          },
           "sprite": "sam_front"
         }
       ],
@@ -123434,6 +124132,14 @@
           "gridY": 35,
           "local": true,
           "name": "Jogger",
+          "routine": {
+            "kind": "walk",
+            "pace": 1.5,
+            "to": [
+              15,
+              35
+            ]
+          },
           "sprite": "bailey_front"
         },
         {
@@ -123457,6 +124163,10 @@
           "gridY": 33,
           "local": true,
           "name": "Reader",
+          "routine": {
+            "face": "down",
+            "kind": "stand"
+          },
           "sprite": "xander_front"
         },
         {
@@ -124170,7 +124880,36 @@
         }
       ],
       "name": "The Pub",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Evening! The Eagles are on.",
+            "What is yours?"
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 4,
+          "gridY": 3,
+          "name": "Bartender",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            4,
+            4
+          ]
+        }
+      ],
       "objects": [],
       "pub": {
         "doors": [
@@ -126527,9 +127266,13 @@
           "gridOffsetX": 0,
           "gridOffsetY": 0,
           "gridX": 14,
-          "gridY": 30,
+          "gridY": 29,
           "local": true,
           "name": "Fisher",
+          "routine": {
+            "face": "up",
+            "kind": "stand"
+          },
           "sprite": "bailey_front"
         },
         {
@@ -126550,9 +127293,16 @@
           "gridOffsetX": 0,
           "gridOffsetY": 0,
           "gridX": 14,
-          "gridY": 23,
+          "gridY": 22,
           "local": true,
           "name": "Walker",
+          "routine": {
+            "kind": "walk",
+            "to": [
+              9,
+              22
+            ]
+          },
           "sprite": "julia_front"
         }
       ],
@@ -133078,6 +133828,10 @@
           "gridY": 21,
           "local": true,
           "name": "Barista",
+          "routine": {
+            "face": "down",
+            "kind": "stand"
+          },
           "sprite": "damian_front"
         },
         {
@@ -133101,6 +133855,10 @@
           "gridY": 30,
           "local": true,
           "name": "Rower",
+          "routine": {
+            "face": "down",
+            "kind": "stand"
+          },
           "sprite": "julia_front"
         },
         {
@@ -139524,6 +140282,14 @@
           "gridY": 39,
           "local": true,
           "name": "Sledder",
+          "routine": {
+            "kind": "walk",
+            "pace": 1,
+            "to": [
+              10,
+              39
+            ]
+          },
           "sprite": "sam_front"
         },
         {
@@ -139547,6 +140313,10 @@
           "gridY": 9,
           "local": true,
           "name": "Tourist",
+          "routine": {
+            "face": "down",
+            "kind": "stand"
+          },
           "sprite": "julia_front"
         }
       ],
@@ -148103,6 +148873,10 @@
           "gridY": 10,
           "local": true,
           "name": "Historian",
+          "routine": {
+            "face": "down",
+            "kind": "stand"
+          },
           "sprite": "khoi_front"
         },
         {
@@ -148149,6 +148923,13 @@
           "gridY": 35,
           "local": true,
           "name": "Rambler",
+          "routine": {
+            "kind": "walk",
+            "to": [
+              52,
+              35
+            ]
+          },
           "sprite": "xander_front"
         }
       ],
@@ -153024,9 +153805,17 @@
           "gridOffsetX": 0,
           "gridOffsetY": 0,
           "gridX": 12,
-          "gridY": 23,
+          "gridY": 22,
           "local": true,
           "name": "Courier",
+          "routine": {
+            "kind": "walk",
+            "pace": 1,
+            "to": [
+              18,
+              22
+            ]
+          },
           "sprite": "damian_front"
         },
         {
@@ -153047,9 +153836,16 @@
           "gridOffsetX": 0,
           "gridOffsetY": 0,
           "gridX": 27,
-          "gridY": 23,
+          "gridY": 22,
           "local": true,
           "name": "Intern",
+          "routine": {
+            "kind": "walk",
+            "to": [
+              22,
+              22
+            ]
+          },
           "sprite": "bailey_front"
         }
       ],
@@ -155771,6 +156567,10 @@
           "gridY": 12,
           "local": true,
           "name": "Thatcher",
+          "routine": {
+            "face": "up",
+            "kind": "stand"
+          },
           "sprite": "dylan_front"
         },
         {
@@ -155794,6 +156594,13 @@
           "gridY": 21,
           "local": true,
           "name": "Villager",
+          "routine": {
+            "kind": "walk",
+            "to": [
+              29,
+              21
+            ]
+          },
           "sprite": "xander_front"
         }
       ],
@@ -156281,7 +157088,7 @@
           },
           "dialogue": [
             "Welcome. Mind the stacks.",
-            "Found something? Pay at the counter."
+            "Found something? I can ring it up."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -156296,7 +157103,11 @@
           "name": "Bookseller",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            7,
+            8
+          ]
         }
       ],
       "objects": [],
@@ -156757,7 +157568,7 @@
           },
           "dialogue": [
             "Welcome in. Cold out there, isn't it?",
-            "Order at the counter. The karaage is hot."
+            "The karaage is hot. What will it be?"
           ],
           "directionalSprites": {
             "down": "khoi_front",
@@ -156772,7 +157583,11 @@
           "name": "Bartender",
           "sprite": "khoi_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            8,
+            7
+          ]
         }
       ],
       "objects": [],
@@ -157233,7 +158048,7 @@
           },
           "dialogue": [
             "Welcome! The melon pan is still warm.",
-            "Take your pick at the counter."
+            "Take your pick."
           ],
           "directionalSprites": {
             "down": "xander_front",
@@ -157248,7 +158063,11 @@
           "name": "Baker",
           "sprite": "xander_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            8,
+            7
+          ]
         }
       ],
       "objects": [],
@@ -157709,7 +158528,7 @@
           },
           "dialogue": [
             "Welcome. Everything is carved here in Asahikawa.",
-            "Have a look. Snacks for the road are at the counter."
+            "Have a look. Snacks for the road, too."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -157724,7 +158543,11 @@
           "name": "Shopkeeper",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            8,
+            7
+          ]
         }
       ],
       "objects": [],
@@ -158709,7 +159532,64 @@
         }
       ],
       "name": "Ramen \u00b7 Asahikawa 1",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Irasshai!",
+            "Shoyu, the way it has always been."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 9,
+          "gridY": 6,
+          "name": "Cook",
+          "sprite": "khoi_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            9,
+            7
+          ]
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Sit anywhere. I will take your order.",
+            "Kaedama is more noodles. Just say."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 12,
+          "gridY": 8,
+          "name": "Server",
+          "sprite": "xander_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            6,
+            7
+          ]
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -159183,7 +160063,64 @@
         }
       ],
       "name": "Ramen \u00b7 Asahikawa 2",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Irasshai!",
+            "Seven stools. Somebody will get up."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 9,
+          "gridY": 6,
+          "name": "Cook",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            9,
+            7
+          ]
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Sit anywhere. I will take your order.",
+            "Kaedama is more noodles. Just say."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 12,
+          "gridY": 8,
+          "name": "Server",
+          "sprite": "khoi_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            6,
+            7
+          ]
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -159657,7 +160594,64 @@
         }
       ],
       "name": "Ramen \u00b7 Asahikawa 3",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Irasshai!",
+            "Miso and butter, for the cold."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 9,
+          "gridY": 6,
+          "name": "Cook",
+          "sprite": "xander_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            9,
+            7
+          ]
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Sit anywhere. I will take your order.",
+            "Kaedama is more noodles. Just say."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 12,
+          "gridY": 8,
+          "name": "Server",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            6,
+            7
+          ]
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -161027,7 +162021,36 @@
         }
       ],
       "name": "Whisky bar \u00b7 Kanazawa",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Good evening.",
+            "Neat, or with one large ice?"
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 9,
+          "gridY": 5,
+          "name": "Bartender",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            9,
+            6
+          ]
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -161484,7 +162507,36 @@
         }
       ],
       "name": "Teahouse \u00b7 Kanazawa 3",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome. Please, sit.",
+            "Tea and a sweet? One moment."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 11,
+          "gridY": 6,
+          "name": "Hostess",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            9,
+            7
+          ]
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -161941,7 +162993,36 @@
         }
       ],
       "name": "Teahouse \u00b7 Kanazawa 4",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome. Please, sit.",
+            "Tea and a sweet? One moment."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 7,
+          "gridY": 6,
+          "name": "Hostess",
+          "sprite": "xander_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            8,
+            7
+          ]
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -162398,7 +163479,36 @@
         }
       ],
       "name": "Teahouse \u00b7 Kanazawa 1",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome. Please, sit.",
+            "Tea and a sweet? One moment."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 11,
+          "gridY": 6,
+          "name": "Hostess",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            9,
+            7
+          ]
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -162855,7 +163965,36 @@
         }
       ],
       "name": "Teahouse \u00b7 Kanazawa 2",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome. Please, sit.",
+            "Tea and a sweet? One moment."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 7,
+          "gridY": 6,
+          "name": "Hostess",
+          "sprite": "xander_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            8,
+            7
+          ]
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -163314,7 +164453,7 @@
           },
           "dialogue": [
             "Welcome! Bread for a walk in the woods?",
-            "Order at the counter."
+            "What will it be?"
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -163329,7 +164468,11 @@
           "name": "Baker",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            8,
+            7
+          ]
         }
       ],
       "objects": [],
@@ -163790,7 +164933,7 @@
           },
           "dialogue": [
             "Welcome. The jam is made just up the road.",
-            "Snacks and drinks are at the counter."
+            "Snacks and drinks, too. Take your pick."
           ],
           "directionalSprites": {
             "down": "khoi_front",
@@ -163805,7 +164948,11 @@
           "name": "Shopkeeper",
           "sprite": "khoi_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            8,
+            7
+          ]
         }
       ],
       "objects": [],
@@ -164266,7 +165413,7 @@
           },
           "dialogue": [
             "Welcome. Take your time.",
-            "The list is at the counter."
+            "Here is the list."
           ],
           "directionalSprites": {
             "down": "xander_front",
@@ -164281,7 +165428,11 @@
           "name": "Bartender",
           "sprite": "xander_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            8,
+            7
+          ]
         }
       ],
       "objects": [],
@@ -165187,7 +166338,36 @@
         }
       ],
       "name": "Nakamise \u00b7 Asakusa 1",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Irasshai! Ningyo-yaki, hot off the iron.",
+            "A souvenir of Asakusa?"
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 8,
+          "gridY": 6,
+          "name": "Stallkeeper",
+          "sprite": "khoi_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            8,
+            7
+          ]
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -165635,7 +166815,36 @@
         }
       ],
       "name": "Nakamise \u00b7 Asakusa 2",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Irasshai! Ningyo-yaki, hot off the iron.",
+            "A souvenir of Asakusa?"
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 8,
+          "gridY": 6,
+          "name": "Stallkeeper",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            8,
+            7
+          ]
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -167470,7 +168679,36 @@
         }
       ],
       "name": "Shogi parlour \u00b7 Osaka",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "A game? Table fee first.",
+            "Quiet, please. They are thinking."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 7,
+          "gridY": 5,
+          "name": "Keeper",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            6,
+            5
+          ]
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -167935,7 +169173,36 @@
         }
       ],
       "name": "Gyoza izakaya \u00b7 Osaka",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Irasshai! Gyoza? Of course gyoza.",
+            "Six to a plate. Nobody stops at one."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 11,
+          "gridY": 5,
+          "name": "Cook",
+          "sprite": "xander_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            11,
+            6
+          ]
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -168398,7 +169665,36 @@
         }
       ],
       "name": "Okonomiyaki \u00b7 Osaka",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Maido! The teppan is hot. Mind your sleeves.",
+            "Pork, squid or everything?"
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 8,
+          "name": "Server",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            6,
+            6
+          ]
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -169361,7 +170657,7 @@
           },
           "dialogue": [
             "Maido! Crab is what we do.",
-            "Order at the counter."
+            "What will it be?"
           ],
           "directionalSprites": {
             "down": "xander_front",
@@ -169376,7 +170672,11 @@
           "name": "Chef",
           "sprite": "xander_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            8,
+            7
+          ]
         }
       ],
       "objects": [],
@@ -169834,7 +171134,32 @@
         }
       ],
       "name": "Arcade \u00b7 Osaka",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Tickets for prizes. Coins for games.",
+            "The cranes are fair. Mostly."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 6,
+          "gridY": 8,
+          "name": "Attendant",
+          "sprite": "khoi_front",
+          "staff": true,
+          "stationary": true
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -170287,7 +171612,7 @@
           },
           "dialogue": [
             "Maido! Five corks, three tries.",
-            "Pay at the counter. Knock one down, it is yours."
+            "Knock one down, it is yours."
           ],
           "directionalSprites": {
             "down": "xander_front",
@@ -170302,7 +171627,11 @@
           "name": "Keeper",
           "sprite": "xander_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            11,
+            7
+          ]
         }
       ],
       "objects": [],
@@ -170763,7 +172092,7 @@
           },
           "dialogue": [
             "Maido! Standing room only.",
-            "Drinks are at the counter."
+            "What are you drinking?"
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -170778,7 +172107,11 @@
           "name": "Bartender",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            8,
+            7
+          ]
         }
       ],
       "objects": [],
@@ -171254,7 +172587,64 @@
         }
       ],
       "name": "Ramen \u00b7 Osaka",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Irasshai!",
+            "The broth has been on since dawn."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 9,
+          "gridY": 6,
+          "name": "Cook",
+          "sprite": "khoi_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            9,
+            7
+          ]
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Sit anywhere. I will take your order.",
+            "Kaedama is more noodles. Just say."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 12,
+          "gridY": 8,
+          "name": "Server",
+          "sprite": "xander_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            6,
+            7
+          ]
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -171713,7 +173103,7 @@
           },
           "dialogue": [
             "Irasshai! One rule: no double dipping.",
-            "Order at the counter."
+            "What will it be?"
           ],
           "directionalSprites": {
             "down": "khoi_front",
@@ -171728,7 +173118,11 @@
           "name": "Cook",
           "sprite": "khoi_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            8,
+            7
+          ]
         }
       ],
       "objects": [],
@@ -172206,7 +173600,36 @@
         }
       ],
       "name": "Tokyo Tower \u00b7 Shiba Park",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome to the tower. Souvenirs?",
+            "The Main Deck is up the lift."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 7,
+          "gridY": 6,
+          "name": "Attendant",
+          "sprite": "khoi_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            7,
+            7
+          ]
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -173152,7 +174575,7 @@
           },
           "dialogue": [
             "Irasshaimase! Sweets to take home?",
-            "Everybody asks for the Butter Sand. Pay at the counter."
+            "Everybody asks for the Butter Sand."
           ],
           "directionalSprites": {
             "down": "sam_front",
@@ -173167,7 +174590,11 @@
           "name": "Shopkeeper",
           "sprite": "sam_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            8,
+            7
+          ]
         }
       ],
       "objects": [],
@@ -173626,7 +175053,7 @@
           },
           "dialogue": [
             "Irasshai! The crab came in this morning.",
-            "Look in the tanks, then order at the counter."
+            "Have a look in the tanks. What will it be?"
           ],
           "directionalSprites": {
             "down": "khoi_front",
@@ -173641,7 +175068,11 @@
           "name": "Fishmonger",
           "sprite": "khoi_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            8,
+            7
+          ]
         }
       ],
       "objects": [],
@@ -174104,7 +175535,7 @@
           },
           "dialogue": [
             "Welcome. Long night in Susukino?",
-            "The tonic is at the counter. It helps."
+            "The tonic helps. Trust me."
           ],
           "directionalSprites": {
             "down": "xander_front",
@@ -174119,7 +175550,11 @@
           "name": "Pharmacist",
           "sprite": "xander_front",
           "staff": true,
-          "stationary": true
+          "stationary": true,
+          "tends": [
+            10,
+            6
+          ]
         }
       ],
       "objects": [],
@@ -175019,7 +176454,36 @@
         }
       ],
       "name": "Karaoke bar \u00b7 Sapporo",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Welcome! A drink before you sing?",
+            "The microphone is free. For now."
+          ],
+          "directionalSprites": {
+            "down": "xander_front",
+            "left": "",
+            "right": "xander_side",
+            "up": "xander_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 7,
+          "gridY": 4,
+          "name": "Bartender",
+          "sprite": "xander_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            7,
+            5
+          ]
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -176835,7 +178299,64 @@
         }
       ],
       "name": "Ramen \u00b7 Toyama",
-      "npcs": [],
+      "npcs": [
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Irasshai!",
+            "Black broth. It looks worse than it tastes."
+          ],
+          "directionalSprites": {
+            "down": "sam_front",
+            "left": "",
+            "right": "sam_side",
+            "up": "sam_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 9,
+          "gridY": 6,
+          "name": "Cook",
+          "sprite": "sam_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            9,
+            7
+          ]
+        },
+        {
+          "autoFlip": {
+            "horizontal": true,
+            "vertical": false
+          },
+          "dialogue": [
+            "Sit anywhere. I will take your order.",
+            "Kaedama is more noodles. Just say."
+          ],
+          "directionalSprites": {
+            "down": "khoi_front",
+            "left": "",
+            "right": "khoi_side",
+            "up": "khoi_back"
+          },
+          "gridOffsetX": 0,
+          "gridOffsetY": 0,
+          "gridX": 12,
+          "gridY": 8,
+          "name": "Server",
+          "sprite": "khoi_front",
+          "staff": true,
+          "stationary": true,
+          "tends": [
+            6,
+            7
+          ]
+        }
+      ],
       "objects": [],
       "shop": {
         "door": [
@@ -188130,9 +189651,17 @@
           "gridOffsetX": 0,
           "gridOffsetY": 0,
           "gridX": 43,
-          "gridY": 38,
+          "gridY": 39,
           "local": true,
           "name": "Runner",
+          "routine": {
+            "kind": "walk",
+            "pace": 1.5,
+            "to": [
+              48,
+              39
+            ]
+          },
           "sprite": "khoi_front"
         },
         {
@@ -188156,6 +189685,10 @@
           "gridY": 38,
           "local": true,
           "name": "Snapper",
+          "routine": {
+            "face": "up",
+            "kind": "stand"
+          },
           "sprite": "sam_front"
         }
       ],
@@ -193515,6 +195048,10 @@
           "gridY": 8,
           "local": true,
           "name": "Docker",
+          "routine": {
+            "face": "up",
+            "kind": "stand"
+          },
           "sprite": "bailey_front"
         },
         {
@@ -193538,6 +195075,10 @@
           "gridY": 17,
           "local": true,
           "name": "Passenger",
+          "routine": {
+            "face": "down",
+            "kind": "stand"
+          },
           "sprite": "dylan_front"
         }
       ],
@@ -199468,6 +201009,11 @@
       "anchorY": 0.25,
       "frameCount": 1
     },
+    "konbini-clerk_0_0": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "konbini-coffee_0_0": {
       "anchorX": 0.5,
       "anchorY": 0.25,
@@ -200149,6 +201695,11 @@
     "mos-in-counter_0_0": {
       "anchorX": 0.125,
       "anchorY": 0.25,
+      "frameCount": 1
+    },
+    "mos-in-crew_0_0": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
       "frameCount": 1
     },
     "mos-in-floor-a_0_0": {
@@ -208079,6 +209630,7 @@
     "konbini-baskets_0_0": "konbini-baskets",
     "konbini-chiller-a_0_0": "konbini-chiller",
     "konbini-chiller-b_0_0": "konbini-chiller",
+    "konbini-clerk_0_0": "konbini-clerk",
     "konbini-coffee_0_0": "konbini-coffee",
     "konbini-copier_0_0": "konbini-copier",
     "konbini-counter-e_0_0": "konbini-counter",
@@ -208209,6 +209761,7 @@
     "mos-in-chair-e_0_0": "mos-in-chair-e",
     "mos-in-chair-w_0_0": "mos-in-chair-w",
     "mos-in-counter_0_0": "mos-in-counter",
+    "mos-in-crew_0_0": "mos-in-crew",
     "mos-in-floor-a_0_0": "mos-in-floor-a",
     "mos-in-floor-b_0_0": "mos-in-floor-b",
     "mos-in-plant_0_0": "mos-in-plant",

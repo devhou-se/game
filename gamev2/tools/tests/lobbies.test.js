@@ -252,7 +252,14 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun, require
                     const cell = `${tx},${ty}`;
                     if (free.has(cell) && !seen.has(cell)) { seen.add(cell); todo.push([tx, ty]); }
                     const hit = world.interactionAt(tx, ty);
-                    if (hit && hit.kind === 'npc') { assert.strictEqual(hit.npc.name, 'Receptionist', key); said.npc = hit.npc.dialogue; continue; }
+                    // the receptionist serves the desk, and the desk is theirs: one thing (#540)
+                    if (hit && hit.kind === 'npc') {
+                        assert.strictEqual(hit.npc.name, 'Receptionist', key);
+                        assert.strictEqual(hit.serves && hit.serves.kind, 'desk', `${key}: the receptionist does not serve the desk`);
+                        said.npc = hit.npc.dialogue;
+                        continue;
+                    }
+                    if (hit) assert.strictEqual(hit.staff ? hit.staff.name : null, hit.kind === 'desk' ? 'Receptionist' : null, `${key}: ${hit.kind}`);
                     if (hit) { assert.strictEqual(hit.group, hit.kind === 'directory' ? 'flavour' : 'career', `${key}: ${hit.kind}`); said[hit.kind] = hit.say; }
                 }
             }

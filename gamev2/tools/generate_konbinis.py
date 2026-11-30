@@ -3,7 +3,7 @@
 
 Every konbini building in the world, a 7-Eleven or a Family Mart (CHAINS), gets
 its own interior, wired to its door both ways. A store is laid out like a Pokémon Mart and dressed like a real
-7-Eleven: the clerk in a counter nook in one back corner under the tobacco
+7-Eleven: the clerk (a staff NPC, issue #540) in a counter nook in one back corner under the tobacco
 rack, a back wall of drink coolers, an open chiller, the coffee machine, the
 water and the cash machine, shelf blocks you walk around, magazines and
 baskets by the door, the mat at the bottom centre.
@@ -114,6 +114,8 @@ LAYOUTS = {
                          'B.......Mm']),
 }
 LAYOUT_NAMES = list(LAYOUTS)
+# what the clerk in the nook says (issue #540), over the counter's list as it opens
+CLERK_LINES = ('Irasshaimase!', 'Would you like that warmed up?')
 
 WALLS = {'w': ('konbini-wall_0_0', 1), 'k': ('konbini-wall-clock_0_0', 1), 'T': ('konbini-wall-tobacco_0_0', 2)}
 # 1x2 sprites standing over the wall's lower row, solid on floor row 0
@@ -191,6 +193,7 @@ def build_interior(store):
     # everything standing against it, off the top of the screen
     it.back_wall([(c, store['rack'] if ch == 'T' else WALLS[ch][0], w) for ch, c, w in walls], 2, view=True)
     chillers = gondolas = 0
+    clerk = None
     for ch, c, r, w, h in items:
         if ch in AT_WALL:
             key = AT_WALL[ch]
@@ -201,6 +204,10 @@ def build_interior(store):
             key = FURNITURE[ch][0]
             if ch == 'C':                                   # the nook is in the corner the counter stands in
                 key = f"{key}-{'e' if mirror else 'w'}_0_0"
+                # the clerk stands in it, where the counter's picture leaves the floor showing, and
+                # tends the till: a bump on them or on the counter is their line and the list (#540)
+                clerk = rg.make_npc('Clerk', None, *it.cell(c + (1 if mirror else 0), r + 1), list(CLERK_LINES),
+                                    staff=True, stationary=True, sprite='konbini-clerk_0_0', tends=it.cell(c, r))
             elif ch == 'G':
                 key, gondolas = f'{key}-{stock[gondolas % len(stock)]}_0_0', gondolas + 1
             it.prop(key, c, r, w, h)
@@ -211,7 +218,8 @@ def build_interior(store):
     for key in sorted({rg._pal[i] for tiles in it.b.L.values() for i in tiles.values()}):
         assert key in cfg['spriteMetadata'], f'{key} is not registered: run tools/generate_konbini_art.py'
     # `interior` and nothing else: a store, whose counter and shelves sell (Interactions.js)
-    room = it.room(store['name'])
+    assert clerk, f"{store['key']}: no counter for the clerk"
+    room = it.room(store['name'], npcs=[clerk])
     check_store(store['key'], it, inside[0])
     return room, inside[0]
 

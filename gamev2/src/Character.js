@@ -150,6 +150,15 @@ class Character {
         else if (this.scene.textures.exists(dirKey)) this.sprite.setTexture(dirKey);
     }
 
+    /** Turn on the spot to face dx, dy (each -1 / 0 / 1), on the standing frame. */
+    face(dx, dy) {
+        if (!dx && !dy) return;
+        this.facingX = Math.sign(dx);
+        this.facingY = Math.sign(dy);
+        this.updateDirectionSprite(dx, dy);
+        this.setIdleFrame();
+    }
+
     /**
      * Draw the sprite `dy` pixels below (+) or above (-) its cell, as someone
      * on a chair or in a bed is (Seating). Only the origin moves: sprite.x/y

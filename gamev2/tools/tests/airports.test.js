@@ -442,7 +442,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         const config = realConfig();
         const away = new Set([CITY, HOME, HANEDA, 'HanedaStation', 'KonbiniSanFranbourne_53_27']);
         // only townsfolk (`local`, #467): no cast NPC, base or dated
-        for (const key of away) assert.deepStrictEqual(plain((config.rooms[key].npcs || []).filter((n) => !n.local)), [], `${key} has cast NPCs`);
+        for (const key of away) assert.deepStrictEqual(plain((config.rooms[key].npcs || []).filter((n) => !n.local && !n.staff)), [], `${key} has cast NPCs`);
         const trips = T.of(config);
         assert.ok(trips.length >= 2);
         for (const trip of trips) {

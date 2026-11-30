@@ -14,7 +14,10 @@ module.exports = (helpers) => {
         assert.deepStrictEqual(doors, [[46, 16]]);
         assert.strictEqual(mats.length, 2, 'a doorway two cells wide');
         assert.deepStrictEqual(Object.keys(c.rooms).filter((k) => /^Mos/.test(k)), [KEY]);
-        assert.deepStrictEqual([c.rooms[KEY].interior, c.rooms[KEY].shopEnabled, c.rooms[KEY].npcs, !!c.rooms[KEY].lanternLight], [true, false, [], false]);
+        assert.deepStrictEqual([c.rooms[KEY].interior, c.rooms[KEY].shopEnabled, !!c.rooms[KEY].lanternLight], [true, false, false]);
+        // nobody but one of the staff, in the aisle behind the counter, tending it and sorted a row nearer (#540)
+        assert.deepStrictEqual(c.rooms[KEY].npcs.map((n) => [n.name, n.sprite, n.staff, n.stationary, n.gridX, n.gridY, n.tends, n.depthRows]),
+            [['Crew', 'mos-in-crew_0_0', true, true, 5, 3, [5, 4], 1]]);
         // the way up to the door is clear: the lamp that stood on (46,18) is on (47,18)
         const solid = tiles(host, 'Colliders');
         assert.ok(!(K(46, 18) in solid) && K(47, 18) in solid);
@@ -142,7 +145,7 @@ module.exports = (helpers) => {
             '080d16 0a1627 191c2a 2c2d51 444679', 'a0bbc2 bfd2db d1e2eb ecfaff fafcfd'];
         const PALETTE = new Set(RAMPS.join(' ').split(' ').concat(['0a1627', '080d16']));
         const files = fs.readdirSync(path.join(GV2, 'assets', 'sprites')).filter((f) => /^mos-/.test(f));
-        assert.strictEqual(files.length, 15, files.join(' '));
+        assert.strictEqual(files.length, 16, files.join(' '));     // with the crew member, out of the counter (#540)
         for (const f of files) {
             const { width, height, data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', f)));
             assert.ok(width % 64 === 0 && height % 64 === 0, `${f}: ${width}x${height}`);

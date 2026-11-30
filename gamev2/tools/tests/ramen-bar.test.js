@@ -84,7 +84,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
         assert.deepStrictEqual([world.here().x, world.here().y], [9, 8]);
         const bump = world.step('n');
         assert.deepStrictEqual(plain([bump.moved, bump.interaction.kind, bump.interaction.group]), [false, 'ramenya', 'shop']);
-        assert.ok(/^opens the RAMEN SHOP shop: Shoyu Ramen ¥/.test(world.describe(bump.interaction)), world.describe(bump.interaction));
+        assert.ok(/^Cook says a line; opens the RAMEN SHOP shop: Shoyu Ramen ¥/.test(world.describe(bump.interaction)), world.describe(bump.interaction));
         assert.ok(world.step('s').moved, 'off the stool');
         const out = world.step('s');
         assert.strictEqual(out.transported && out.transported.to, 'Asahikawa');

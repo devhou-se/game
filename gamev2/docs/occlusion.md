@@ -29,8 +29,9 @@ drawn under it. `src/systems/Occlusion.js` keeps them in view with one rule for 
   through art at 40%) instead of floating over the roof at full strength. A label whose character stops being
   tested (an NPC that walks off camera) snaps back to full. Labels stay at depth 900 — they are never hidden by a tree in front of them — the fade
   is what says "behind". The player's own label (created characters only) and NPC labels follow the same rule.
-- It applies to the player and to every NPC on camera, so a friend who wanders behind a roof is still
-  findable. It is cheap: characters are only re-tested when they move, and only against the art of the
+- It applies to the player and to every cast NPC on camera, so a friend who wanders behind a roof is still
+  findable. Staff and townsfolk (`staff` / `local`, #540) do not fade anything: they go behind a building as
+  anything else does (`Occlusion.fadesFor`), and have no name label to fade. It is cheap: characters are only re-tested when they move, and only against the art of the
   4-cell chunks they stand in (`RoomManager.artNear`, the buckets tile streaming uses — built for every
   room) plus the room's wall signs; nothing scans the room per frame.
 - The fade is stored on the tile RECORD (`rec.fade`), not the sprite, so a streamed sprite that is retired

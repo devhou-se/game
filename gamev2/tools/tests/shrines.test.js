@@ -274,14 +274,17 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
         assert.strictEqual(game('ShrineVisit').saved(shopWith({ money: 10, omikuji: { date: '2025-11-11', i: 99 } }).shop.omikuji), null);
     });
 
-    test('the offering box and the fortune stand are rules of the Interactions table, in any room; the rail and the counter are not (#212)', () => {
+    test('the offering box and the fortune stand are rules of the Interactions table, in any room; the rail is not, and the counter says the miko\'s line (#212, #540)', () => {
         const I = worldWith(false).run('Interactions');
         const hall = { interior: true, shopEnabled: false, lanternLight: true };
         assert.deepStrictEqual(plain(I.match('shrine-in-saisen_0_0', hall)), { kind: 'offering', group: 'shrine', footprint: true });
         assert.deepStrictEqual(plain(I.match('shrine-in-omikuji_0_0', hall)), { kind: 'omikuji', group: 'shrine', footprint: true });
-        for (const key of ['shrine-in-omikuji-rail_0_0', 'shrine-in-counter_0_0', 'shrine-in-ema_0_0', 'shrine-in-bell_0_0']) {
+        for (const key of ['shrine-in-omikuji-rail_0_0', 'shrine-in-ema_0_0', 'shrine-in-bell_0_0']) {
             assert.strictEqual(I.match(key, hall), null, key);
         }
+        // the counter is the miko's, painted into it: a bump is her line, in her words, and nothing sold (#540)
+        assert.deepStrictEqual(plain(I.match('shrine-in-counter_0_0', hall)), { kind: 'miko', group: 'flavour', footprint: true,
+            say: '"Charms for the road, for exams, for luck in love. A fortune is a hundred yen."' });
         // one call site, after the shop's, and no key of its own
         const scene = src('GameScene.js'), code = src('ShrineVisit.js');
         assert.ok(/this\.shrineVisit\.check\(targetGridX, targetGridY\)/.test(scene));
