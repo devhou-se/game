@@ -1597,8 +1597,7 @@ async function desktop(shared) {
                     need(await until(page, '__t.s.career.state === "lift"', 3000), { walkedInDidNotAsk: await listed() });
                     const inside = await listed();
                     need(inside.pick === 1 && inside.pos.x === door.x && inside.pos.y === door.y && inside.texts.includes('[ 1F  Lobby ]') && inside.texts.includes('2F  Office · you are here'), { officeList: inside });
-                    await page.keyboard.press('Escape');
-                    need(await until(page, '!__t.s.career.isActive()', 1500), 'ESC did not leave the lift upstairs');
+                    need(await press(page, 'Escape', '!__t.s.career.isActive()'), 'ESC did not leave the lift upstairs');
                     await page.waitForTimeout(600);
                     await frames(page);
                     const held = await listed();
