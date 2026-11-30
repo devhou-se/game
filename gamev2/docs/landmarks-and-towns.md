@@ -1021,8 +1021,9 @@ pipeline has placed someone there.
   issue #367), and each counter's middle stool, (19 | 22 | 25, 44), is a seat to order from (`Seats`' `at`);
   nothing in Susukino is sealed. The
   **streetcar** is declared, not placed (`rooms.Sapporo.tramways`, run by `src/AmbientTrams.js`, see Ambient
-  Traffic): in from off the map along row 48, a stop at column 23 outside the alley (a strip of platform, a
-  bench and the stop sign on the south kerb), out the other side, and back mirrored; overhead-wire poles
+  Traffic): a shuttle you can ride (#550) along row 48 between the hedges (columns 2-53), with a stop at column
+  22 outside the alley (a strip of platform, a bench and the stop sign on the south kerb), standing there when
+  you arrive; walk into it to board, and get off onto the platform; overhead-wire poles
   (`tram-pole`) stand along the south kerb. The two ends of the new rows (west of column 14, east of column 46)
   are snow under trees behind a bank with a way through; the south kerb (row 50) is fenced. The Nikka board, the
   karaoke front and the ramen gate glow at night (`Glows.SPRITES`). The two corners beside the arcade (rows

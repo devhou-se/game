@@ -140,12 +140,12 @@ function install() {
                 inWindow: cx >= 0 && cx <= window.innerWidth && cy >= 0 && cy <= window.innerHeight,
                 visible: p.visible && p.alpha === 1, win: [window.innerWidth, window.innerHeight] };
         },
-        // the streetcar of line `i` of this room (AmbientTrams.lines), the cells under it, and its rider (issue #245)
+        // the streetcar of line `i` of this room (AmbientTrams.lines), the cells under it (its `rows`), and its rider (issue #245)
         car: (i) => {
             const l = s.ambientTrams.lines[i], p = s.player;
             if (!l || !l.plan || !l.image) return null;
             const img = l.image, v = s.cameras.main.worldView;
-            const f = AmbientTrams.footprint(l.line.row, img.x, s.GRID_SIZE, img.width, img.height);
+            const f = AmbientTrams.footprint(l.line.row, img.x, s.GRID_SIZE, img.width, img.height, l.line.rows);
             return { stopped: AmbientTrams.at(l.plan, l.t).stopped, dir: l.plan.dir, mirrored: img.flipX, x0: f.x0, x1: f.x1, y0: f.y0, y1: f.y1,
                 inView: img.visible && v.contains(img.x + img.width / 2, img.y + img.height / 2),
                 riding: s.tramRide.riding && s.tramRide.car === l, carried: s.tramRide.carried,
@@ -550,12 +550,14 @@ async function devhouseStair(page, house) {
  * for, and on again. `input` is the real direction keys or the real d-pad, { down(dx, dy), up() }, and `hint` what a
  * key hint calls them there. The car's timetable is a pure function of its line's clock, so the check moves that
  * clock instead of waiting out a dwell and a run. `menu` (with a keyboard): the menu opened over a held direction.
+ * `room`: that room's first shuttle, else the first the config declares.
  */
-async function streetcar(page, input, { hint, menu, shot }) {
+async function streetcar(page, input, { hint, menu, shot, room }) {
     // the first shuttle the config declares, where the game put it (a district's line, in the city it is stitched into)
-    const line = await page.evaluate(() => {
+    const line = await page.evaluate((only) => {
         const { s, rm } = __t, rooms = s.config.rooms;
         for (const key of Object.keys(rooms)) {
+            if (only && key !== only) continue;
             const def = (rooms[key].tramways || []).find(d => d.shuttle);
             if (!def) continue;
             const from = rm.resolve(key, def.from, def.row);
@@ -572,7 +574,7 @@ async function streetcar(page, input, { hint, menu, shot }) {
             return { key, i, way, row: from.y, name: s.ambientTrams.lines[i].line.name, stops: (def.stops || []).map(x => rm.resolve(key, x, def.row).x), car: __t.car(i) };
         }
         return null;
-    });
+    }, room || null);
     need(line && line.car, 'no shuttle tramway (config rooms.<Room>.tramways) whose car has a free cell beside its first stop');
     const car = () => page.evaluate(i => __t.car(i), line.i);
     const clock = (t) => page.evaluate(([i, t]) => { __t.s.ambientTrams.lines[i].t = t; }, [line.i, t]);
@@ -2161,6 +2163,16 @@ async function desktop(shared) {
             const keys = { down: (dx, dy) => { key = keyFor(dx, dy); return page.keyboard.down(key); }, up: () => page.keyboard.up(key) };
             try {
                 await streetcar(page, keys, { hint: '↑/↓', menu: true, shot: 'regress_tram.png' });
+            } finally { if (key) await page.keyboard.up(key); }
+        });
+
+        // 8c --------------------------------------------------------------- Sapporo's streetcar (issue #550)
+        // a car taller than the rows it stands on (`rows`), whose stop is walled on the north: on and off from the platform
+        await cleanly('tram-ride-sapporo', async () => {
+            let key = null;
+            const keys = { down: (dx, dy) => { key = keyFor(dx, dy); return page.keyboard.down(key); }, up: () => page.keyboard.up(key) };
+            try {
+                await streetcar(page, keys, { hint: '↑/↓', room: 'Sapporo', shot: 'regress_tram_sapporo.png' });
             } finally { if (key) await page.keyboard.up(key); }
         });
 

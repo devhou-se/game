@@ -164,7 +164,9 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game }) => {
     // A shuttle (#245) stands in the street, is solid while it stands and is got off on either side, so
     // more is asked of one: nothing solid on the cells it runs over, every halt (its stops and both
     // termini, on the way out and the way back) on whole cells, and beside every halt a cell to step
-    // onto on the north side and one on the south - a side is never swapped for the other. The tests
+    // onto on the north side and one on the south - a side is never swapped for the other - unless the
+    // line says that side is `walled` ("north" / "south": the rider is told there is no room and gets off
+    // on the other). The rows are the car's `rows` that stand in the street, else all of its art. The tests
     // have no textures: a car's size in cells is its spriteMetadata anchors', as the game places a tile.
     const checkTramways = (T, c) => {
         for (const [key, room] of Object.entries(c.rooms)) {
@@ -192,7 +194,8 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game }) => {
                 if (!line.shuttle) return;
                 const meta = c.spriteMetadata[line.sprites[0]];
                 const w = Math.round(0.5 / (meta.anchorX || 0.5)), h = Math.round(0.5 / (meta.anchorY || 0.5));
-                for (let x = line.from; x <= line.to; x++) for (let y = line.row - h + 1; y <= line.row; y++) {
+                const f0 = T.footprint(line.row, 0, 64, w * 64, h * 64, line.rows);
+                for (let x = line.from; x <= line.to; x++) for (let y = f0.y0; y <= line.row; y++) {
                     assert.ok(walkable(x, y), `${key} tramway ${i}: the car runs over ${x},${y}, which is solid or off the map`);
                 }
                 for (const dir of [1, -1]) {
@@ -201,9 +204,10 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game }) => {
                     assert.ok(halts.length >= 1, `${key} tramway ${i}: a shuttle stands somewhere`);
                     for (const halt of halts) {
                         assert.strictEqual(halt.x0 % 64, 0, `${key} tramway ${i}: a halt at ${halt.x0}px is not on whole cells`);
-                        const f = T.footprint(line.row, halt.x0, 64, w * 64, h * 64);
+                        const f = T.footprint(line.row, halt.x0, 64, w * 64, h * 64, line.rows);
                         assert.ok(f.x0 >= line.from && f.x1 <= line.to, `${key} tramway ${i}: halted on ${f.x0}..${f.x1}, off its line`);
                         for (const [side, y] of [['north', f.y0 - 1], ['south', f.y1 + 1]]) {
+                            if (def.walled === side) continue;
                             let free = false;
                             for (let x = f.x0; x <= f.x1; x++) free = free || walkable(x, y);
                             assert.ok(free, `${key} tramway ${i}: no cell to get off on the ${side} side of the halt on ${f.x0}..${f.x1}`);
@@ -392,6 +396,12 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game }) => {
         assert.deepStrictEqual(plain(T.footprint(16, 10 * 64, 64, 192, 128)), { x0: 10, x1: 12, y0: 15, y1: 16 });
         assert.deepStrictEqual(plain(T.footprint(16, 47 * 64, 64, 256, 128)), { x0: 47, x1: 50, y0: 15, y1: 16 });
         assert.deepStrictEqual(plain(T.footprint(5, 0, 64, 64, 64)), { x0: 0, x1: 0, y0: 5, y1: 5 });
+        // a line's `rows`: only the car's lower rows stand in the street; more rows than its art is its art (#550)
+        assert.deepStrictEqual(plain(T.footprint(48, 20 * 64, 64, 320, 192, 2)), { x0: 20, x1: 24, y0: 47, y1: 48 });
+        assert.deepStrictEqual(plain(T.footprint(48, 20 * 64, 64, 320, 192, 0)), { x0: 20, x1: 24, y0: 46, y1: 48 });
+        assert.deepStrictEqual(plain(T.footprint(48, 20 * 64, 64, 320, 192, 5)), { x0: 20, x1: 24, y0: 46, y1: 48 });
+        assert.deepStrictEqual([T.line({ row: 1, from: 2, to: 9, sprite: 's', rows: 2 }, [], null, 20).rows,
+            T.line({ row: 1, from: 2, to: 9, sprite: 's' }, [], null, 20).rows, T.line({ row: 1, from: 2, to: 9, sprite: 's', rows: 'x' }, [], null, 20).rows], [2, 0, 0]);
     });
 
     test('a standing shuttle is solid over its cells; a moving car, and any other line\'s, is nobody\'s obstacle (#245)', () => {
@@ -429,6 +439,8 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game }) => {
         const east = state({ ...def, from: 33, to: 55, stops: [48] }, 'halt');
         assert.strictEqual(mover(standing, east).carAt(48, 15), east);
         assert.strictEqual(mover(standing, east).carAt(11, 15), standing);
+        // a car whose `rows` is less than its art is solid only over those rows (#550)
+        assert.deepStrictEqual(cellsOf(mover(state({ ...def, rows: 1 }, 'halt'))), ['10,16', '11,16', '12,16']);
     });
 
     test('the towns\' cars are shuttles on their rails, clear of everything, with a way off on both sides of every halt (#245)', () => {
@@ -478,6 +490,22 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game }) => {
         bad([ok], rowOf(17, 4, 6), /south side of the halt on 4\.\.6/, 'the west terminus walled in on the south side');
         bad([ok], rowOf(14, 25, 27), /north side of the halt on 25\.\.27/, 'the east terminus walled in on the north side');
         bad([{ ...ok, row: 1 }], [], /north side of the halt/, 'against the top of the map: no north side');
+        // a side the line says is walled may be; the other side may not (#550)
+        checkTramways(T, room([{ ...ok, walled: 'north' }], rowOf(14, 10, 12)));
+        bad([{ ...ok, walled: 'north' }], rowOf(17, 10, 12), /south side of the halt on 10\.\.12/, 'walled north is not walled south');
+        // with `rows` only those rows must be clear, and the north side is beside them
+        checkTramways(T, room([{ ...ok, rows: 1 }], ['18,15']));
+        bad([{ ...ok, rows: 1 }], rowOf(15, 10, 12), /north side of the halt on 10\.\.12/, 'the north side of a one-row car is the row over its rails');
+
+        // Sapporo's streetcar (#550): a shuttle between the hedges, standing at the platform clear of Khoi's
+        // corner, solid over its body and wheels (rows 47-48), its roof over the kerb's snowbanks
+        const [sapporo, sapporoLine] = first('Sapporo', 'sapporo-streetcar_0_0');
+        assert.deepStrictEqual(sapporo, { x0: 20, x1: 24, y0: 46, y1: 48 }, 'its art, at its stop');
+        assert.deepStrictEqual([sapporoLine.from, sapporoLine.to, sapporoLine.rows, sapporoLine.name], [2, 53, 2, 'streetcar']);
+        const sapporoRoom = c.rooms.Sapporo;
+        const sapporoSolid = ((sapporoRoom.layers || []).find((l) => l.name === 'Colliders') || {}).tiles || {};
+        for (let x = 20; x <= 24; x++) assert.ok(!(`${x},49` in sapporoSolid), `the platform beside the stop is open at ${x},49: the street stays passable`);
+        assert.ok(!(sapporoRoom.npcs || []).some((n) => n.gridX >= 20 && n.gridX <= 24 && n.gridY >= 46 && n.gridY <= 48), 'nobody stands under the car at its stop');
     });
 
     test('the streetcar and the glow table are loaded and hooked up', () => {

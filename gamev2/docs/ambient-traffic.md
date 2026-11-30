@@ -133,11 +133,11 @@ their route in the room's map data rather than in coordinates, have no collision
 ### Streetcars: a room's `tramways` (issues #219, #245)
 
 `AmbientTrains` only runs station liveries on `train-track*` rows. A tram in a street is declared instead, in the
-room's config; with no `tramways` nothing is built, nothing runs and nothing is drawn. **Sapporo declares the first**
-(Susukino's tram street, issue #219 stage 4: row 48, one stop at column 23, `tools/generate_sapporo.py`). Other
-lines are shuttles that can be ridden (below): Toyama's tram, and San Franbourne's cable car (west of the avenue) and
-tram (east of it). Their generators write them (`generate_toyama.py`, `generate_sanfranbourne.py`), as Toyama's
-writes its `waterways`. A unit test (`tools/tests/glows-trams.test.js`) holds every declared row to what can run:
+room's config; with no `tramways` nothing is built, nothing runs and nothing is drawn. Every line declared today is
+a shuttle that can be ridden (below): Sapporo's streetcar (Susukino's tram street, issue #219 stage 4, a shuttle
+since #550: row 48 between the hedges, columns 2-53, one stop at the platform, column 22), Toyama's tram, and San
+Franbourne's cable car (west of the avenue) and tram (east of it). Their generators write them
+(`generate_sapporo.py`, `generate_toyama.py`, `generate_sanfranbourne.py`), as Toyama's writes its `waterways`. A unit test (`tools/tests/glows-trams.test.js`) holds every declared row to what can run:
 a line `AmbientTrams.line` accepts, inside its room, with cars that are in `spriteMetadata` (so they are loaded),
 and no two lines of a room sharing cells of a row.
 
@@ -197,7 +197,8 @@ and no two lines of a room sharing cells of a row.
   number of cells cannot have its middle over the middle of one). **On entering the room it stands at its first
   stop**, drawn as its art is, so a town looks as it was authored until the car pulls away: the first stops are
   the cells the three vehicles used to occupy as map tiles.
-- **A standing shuttle is solid** over the cells of its art, at a stop or a terminus: `AmbientTrams.carAt(x, y)`,
+- **A standing shuttle is solid** over the cells of its art - or, with `"rows": n`, over its lower `n` rows only -
+  at a stop or a terminus: `AmbientTrams.carAt(x, y)`,
   asked by `CollisionSystem.checkCollision` for the player and NPCs alike (and skipped where there are no cars:
   `tools/world-model.js`, so `play.js`, and the unit tests - the terminal player sees open road). Moving, it is
   decoration like any other line and passes through whoever is on the rails. Only the cells stepped *to* are
@@ -214,9 +215,15 @@ and no two lines of a room sharing cells of a row.
   the rider is if the room changes or the line is re-sent under them.
 - **Walking into a standing car boards it, wanted or not.** Toyama's way south (columns 18-19) passes the stop
   (cells 19-23): on column 19, let go and press down again to get off on the south side; column 18 is clear.
+- **`rows`: a tall car's roof over the kerb.** Sapporo's streetcar is 5x3 cells of art, but its roof row (46) is over
+  the snowbanks along the back of the street, so it declares `"rows": 2`: only its body and wheels (rows 47-48) are
+  solid and walked into, and a rider gets off beside them (`AmbientTrams.footprint`'s `rows`), never through the
+  bank into the ramen alley on row 45. The street stays passable on row 49, the platform, while it stands.
+  `"walled": "north"` (or `"south"`) tells the map check below that the side may be walled at a halt: at
+  Sapporo's stop the north side is the bank, so up says there is no room and down gets off onto the platform.
 - **What a shuttle needs of the map** (the same test holds it for every declared one): nothing solid on the cells
-  it runs over (the rail row and the rows of its art above it), every halt on whole cells, and beside every halt a
-  walkable cell on the north side and one on the south. A car's size in cells there is its `spriteMetadata`
+  it runs over (the rail row and the rows of its art above it, or its `rows`), every halt on whole cells, and beside
+  every halt a walkable cell on the north side and one on the south (except a side it says is `walled`). A car's size in cells there is its `spriteMetadata`
   anchors' (`0.5 / anchorX` by `0.5 / anchorY`).
 - **Two lines may share a row if their cells do not overlap**: San Franbourne's are split at the avenue, the cable
   car on the western rails and the tram on the eastern (which starts one cell in, clear of the traffic light drawn
@@ -225,5 +232,6 @@ and no two lines of a room sharing cells of a row.
 - **Not shuttles yet**: buses (there are bus-stop signs but no bus art) and Sendai's moored ferry (`AmbientTrams`
   is horizontal rails only) - issue #249.
 - **Testing**: `tools/tests/tram-ride.test.js` (the ride and the collision rule); the browser regression's
-  `tram-ride` and `phone-landscape-tram` checks ride a car with real keys and touches.
+  `tram-ride` and `phone-landscape-tram` checks ride the first shuttle declared with real keys and touches, and
+  `tram-ride-sapporo` rides Sapporo's streetcar (a `rows` car, got on and off from its platform).
 

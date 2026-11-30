@@ -654,22 +654,30 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
         assert.strictEqual(room.transporters.length, 24);
     });
 
-    test('Susukino: the streetcar is declared on its rails, with a stop outside the ramen alley (#219)', () => {
-        assert.deepStrictEqual(room.tramways, [{ row: 48, sprite: 'sapporo-streetcar_0_0', speed: 160, headway: 20, stops: [23], dwell: 5 }]);
+    test('Susukino: the streetcar is declared on its rails, with a stop outside the ramen alley (#219, #550)', () => {
+        assert.deepStrictEqual(room.tramways, [{ row: 48, from: 2, to: 53, sprite: 'sapporo-streetcar_0_0', shuttle: true, name: 'streetcar',
+            rows: 2, walled: 'north', stops: [22], speed: 160, dwell: 5, headway: 8 }]);
         const T = vmWith('AmbientTrams.js', 'AmbientTrams');
         const layers = room.layers.map((l) => ({ tiles: Object.fromEntries(Object.entries(l.tiles).map(([xy, t]) => [xy, name(t)])) }));
         const line = JSON.parse(JSON.stringify(T.line(room.tramways[0], layers, null, W)));
-        // the line is the row's rails: edge to edge, so the car comes in from off the map and leaves the same way
-        assert.deepStrictEqual([line.row, line.from, line.to, line.open, line.stops], [48, 0, 55, [true, true], [{ x: 23, dwell: 5 }]]);
+        // a shuttle (#550): the rails between the hedges (the rails under them are closed), both ends termini
+        assert.deepStrictEqual([line.row, line.from, line.to, line.open, line.stops, line.shuttle], [48, 2, 53, [false, false], [{ x: 22, dwell: 5 }], true]);
+        for (let x = 0; x < W; x++) assert.strictEqual(solid(x, 48), x < 2 || x > 53, `the rail at ${x},48`);
         const GS = 64, width = 320;
         for (const dir of [1, -1]) {
             const plan = T.plan(line, { GS, width, worldWidth: W * GS, dir });
-            assert.deepStrictEqual([plan.fromX, plan.toX], dir > 0 ? [-width, W * GS] : [W * GS, -width]);
+            assert.deepStrictEqual([plan.fromX, plan.toX], dir > 0 ? [2 * GS, 54 * GS - width] : [54 * GS - width, 2 * GS]);
             const dwell = plan.legs.filter((l) => l.x0 === l.x1);
-            assert.deepStrictEqual(JSON.parse(JSON.stringify(dwell.map((l) => [l.x0, l.t1 - l.t0]))), [[(23 + 0.5) * GS - width / 2, 5000]], 'it stands at the stop, centred on it');
-            assert.strictEqual(T.at(plan, 0).alpha, 1);
+            assert.deepStrictEqual(JSON.parse(JSON.stringify(dwell.map((l) => [l.x0, l.t1 - l.t0]))), [[20 * GS, 5000], [plan.toX, 8000]],
+                'it stands at the stop, on 20-24 over the platform, then at the far end');
+            assert.ok(plan.legs.every((l) => T.at(plan, (l.t0 + l.t1) / 2).alpha === 1), 'it never fades');
             assert.ok(plan.duration > 25000 && plan.duration < 45000, `a trip takes ${plan.duration} ms`);
         }
+        // standing, it is solid over its body and wheels (rows 47-48), not its roof over the kerb's banks (row 46):
+        // the platform (row 49) is beside it and the street stays open there, and nobody stands where it stops
+        assert.deepStrictEqual(JSON.parse(JSON.stringify(T.footprint(48, 20 * GS, GS, width, 192, line.rows))), { x0: 20, x1: 24, y0: 47, y1: 48 });
+        for (let x = 20; x <= 24; x++) assert.ok(solid(x, 46) && !solid(x, 49), `the bank north and the platform south of the stop at ${x}`);
+        assert.ok(!(room.npcs || []).some((n) => n.gridX >= 20 && n.gridX <= 24 && n.gridY >= 46 && n.gridY <= 48), 'nobody stands where the car stops');
         // its depth: over whatever stands on the building line (row 46) and anybody on the north side of the
         // street, under somebody standing on the rails and the poles on the south kerb
         const feet = (row) => (row + 1) * 10 + 5;

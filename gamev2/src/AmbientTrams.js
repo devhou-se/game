@@ -13,7 +13,8 @@
  *     "stops": [12, { "x": 40, "dwell": 6 }],   // cells it stops at, centred on the cell
  *     "dwell": 4,                      // seconds at a stop (default)
  *     "faces": "west",                 // the way the art is drawn heading (default "east")
- *     "shuttle": true, "name": "tram" }    // see below; `name` is what a rider is told they are on
+ *     "shuttle": true, "name": "tram",     // see below; `name` is what a rider is told they are on
+ *     "rows": 2 }                      // a shuttle's rows that stand in the street, up from the rail row (default: all of its art)
  *
  * One car is on a line at a time. It runs west to east, waits `headway`, and
  * the next runs east to west, mirrored. An end on the room's edge is open:
@@ -26,7 +27,9 @@
  * for `headway` seconds and runs back, and its stops are on whole cells. It
  * enters the room standing at its first stop. While it stands - at a stop or
  * a terminus - it is solid (carAt, asked by CollisionSystem), and the player
- * who bumps it is on board (src/TramRide.js).
+ * who bumps it is on board (src/TramRide.js). Solid are the cells of its art,
+ * or only its lower `rows` of them: a tall car's roof can be over the kerb
+ * behind the street, and a rider gets off beside the rows that are solid.
  *
  * A moving car is decoration, like a passing train: it adds nothing to
  * collision and never stops for anyone. Its depth is that of something
@@ -163,7 +166,7 @@ class AmbientTrams {
             if (!state.line.shuttle || !state.plan || !state.image) continue;
             const at = AmbientTrams.at(state.plan, state.t);
             if (!at.stopped) continue;
-            const f = AmbientTrams.footprint(state.line.row, at.x, GS, state.image.width, state.image.height);
+            const f = AmbientTrams.footprint(state.line.row, at.x, GS, state.image.width, state.image.height, state.line.rows);
             if (x >= f.x0 && x <= f.x1 && y >= f.y0 && y <= f.y1) return state;
         }
         return null;
@@ -265,11 +268,12 @@ AmbientTrams.flipped = (dir, faces) => (dir < 0 ? -1 : 1) !== (faces < 0 ? -1 : 
 
 /**
  * The cells under a car whose art (`width` x `height` px) has its left edge at
- * `x` px and its wheels on rail row `row`: { x0, x1, y0, y1 }, inclusive.
+ * `x` px and its wheels on rail row `row`: { x0, x1, y0, y1 }, inclusive -
+ * only its lower `rows` rows when that is given (a line's `rows`).
  */
-AmbientTrams.footprint = (row, x, GS, width, height) => {
-    const x0 = Math.round(x / GS);
-    return { x0, x1: x0 + Math.round(width / GS) - 1, y0: row - Math.round(height / GS) + 1, y1: row };
+AmbientTrams.footprint = (row, x, GS, width, height, rows) => {
+    const x0 = Math.round(x / GS), tall = Math.round(height / GS);
+    return { x0, x1: x0 + Math.round(width / GS) - 1, y0: row - (rows ? Math.min(rows, tall) : tall) + 1, y1: row };
 };
 
 /**
@@ -284,11 +288,12 @@ AmbientTrams.depthAt = (row) => (row + 1) * 10 + 4;
 /**
  * A declared tramway as the runtime wants it, or null when it cannot run:
  * `{ row, from, to, sprites, speed, headway, dwell, stops: [{ x, dwell }],
- * open, shuttle, name, faces }` in the room's cells, moved by `offset` ({x, y}:
+ * open, shuttle, name, faces, rows }` in the room's cells, moved by `offset` ({x, y}:
  * the district's place in a stitched city). With no `from` / `to` the line is
  * the row's `tram-rail-*` cells in `layers`. Stops off the line are dropped; a
  * line shorter than three cells is not a line. `faces` is -1 for art drawn
- * heading west, else 1. A shuttle is one car between two termini: with an end
+ * heading west, else 1. `rows` is the car's rows that stand in the street
+ * (AmbientTrams.footprint), 0 for all of its art. A shuttle is one car between two termini: with an end
  * on the room's edge, or more than one sprite, it is not a line.
  */
 AmbientTrams.line = (def, layers, offset, cols) => {
@@ -332,6 +337,7 @@ AmbientTrams.line = (def, layers, offset, cols) => {
         headway: positive(def.headway, AmbientTrams.HEADWAY),
         name: typeof def.name === 'string' && def.name ? def.name : 'tram',
         faces: def.faces === 'west' ? -1 : 1,
+        rows: Number.isInteger(def.rows) && def.rows > 0 ? def.rows : 0,
     };
 };
 

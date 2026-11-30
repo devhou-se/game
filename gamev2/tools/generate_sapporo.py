@@ -48,9 +48,9 @@ districts with ground and buildings of their own:
           under noren against the arcade's back wall, entered under the ramen
           gate from the street. A bump on a counter sells (Shop.VENUES.ramen).
           The streetcar is declared, not placed: rooms.Sapporo.tramways, run by
-          src/AmbientTrams.js - in from off the map along row 48, a stop
-          outside the alley (the bench and sign on the south kerb), out the
-          other side, and back mirrored.
+          src/AmbientTrams.js - a shuttle you can ride (issue #550) along
+          row 48 between the hedges, with a stop outside the alley (the bench
+          and sign on the south kerb), and back mirrored.
 
   The two office blocks open into lobbies (tools/generate_houses.py --lobbies
   Sapporo; their doors are in roomgen.TOWER_DOORS, and roomgen.save_config
@@ -391,7 +391,7 @@ for x in range(17, 27):
 # the streetcar: overhead-wire poles along the south kerb (the arm reaches over
 # the rails), and the stop outside the alley - a strip of platform on the south
 # side of the track, a bench and the stop sign on the kerb behind it
-TRAM_STOP = 23
+TRAM_STOP = 22                  # the car (five cells) stands on 20-24, clear of Khoi on the street at 25
 POLES = (6, 18, 34, 48)
 STOP_BENCH, STOP_SIGN = (21, KERB), (25, KERB)
 b.autotile('light-concrete-autotile', rect(20, RAIL + 1, 26, RAIL + 1))
@@ -487,11 +487,15 @@ room = b.room('Sapporo', npcs=prev.get('npcs', []), transporters=rg.kept_order(p
 ] + ([konbini_entry] if konbini_entry else []) + [
     don.door_transporter('Sapporo', store_door),
 ] + hk.seams('Sapporo')))
-# the streetcar (src/AmbientTrams.js): the line is the rails of its row, edge to
-# edge, so the car comes in from off the map, stops outside the ramen alley and
-# leaves the other side; the next runs back mirrored
-room['tramways'] = [{'row': RAIL, 'sprite': 'sapporo-streetcar_0_0', 'speed': 160, 'headway': 20,
-                     'stops': [TRAM_STOP], 'dwell': 5}]
+# the streetcar (src/AmbientTrams.js, a shuttle, issue #550: one car, always in the
+# street, solid while it stands and ridden by bumping it): it runs the rails between
+# the hedges (the rails under them are closed) and stops at the platform outside the
+# ramen alley. Its art is three rows tall but only its body and wheels, rows 47-48,
+# stand in the street (`rows`): the roof is over the kerb's snowbanks, so at the stop
+# the north side is walled and a rider gets off onto the platform.
+room['tramways'] = [{'row': RAIL, 'from': 2, 'to': W - 3, 'sprite': 'sapporo-streetcar_0_0', 'shuttle': True,
+                     'name': 'streetcar', 'rows': 2, 'walled': 'north', 'stops': [TRAM_STOP],
+                     'speed': 160, 'dwell': 5, 'headway': 8}]
 cfg['rooms']['Sapporo'] = room
 
 rg.save_config(cfg)

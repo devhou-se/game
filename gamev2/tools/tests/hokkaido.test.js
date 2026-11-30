@@ -246,13 +246,18 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
         }
     });
 
-    test('Hokkaido: Susukino\'s streetcar runs through the wood to the city\'s east edge, open at both ends (#444)', () => {
+    test('Hokkaido: Susukino\'s streetcar turns back at the town\'s hedges; the rails run on through the wood (#444, #550)', () => {
         const { world, run } = worldWith(true);
         if (run('typeof AmbientTrams') === 'undefined') run(fs.readFileSync(path.join(GV2, 'src', 'AmbientTrams.js'), 'utf8'));
         const lines = world.tramways('HokkaidoCity');
         assert.strictEqual(lines.length, 1);
         const [line] = lines;
-        assert.deepStrictEqual([line.room, line.row, line.from, line.to, [...line.open], line.shuttle], ['Sapporo', 48, 0, 125, [true, true], false]);
+        // a shuttle (#550): both ends are termini inside Sapporo, between its hedges, in the city's cells as in its own
+        assert.deepStrictEqual([line.room, line.row, line.from, line.to, [...line.open], line.shuttle], ['Sapporo', 48, 2, 53, [false, false], true]);
+        // the rails it no longer runs on still go from edge to edge of the city, as scenery
+        const rails = new Set(world.roomManager.rooms.HokkaidoCity.layers.flatMap((l) => Object.entries(l.tiles || {}))
+            .filter(([xy, t]) => /^tram-rail-(h|cross)/.test(t) && xy.endsWith(',48')).map(([xy]) => +xy.split(',')[0]));
+        for (let x = 0; x < 126; x++) assert.ok(rails.has(x), `no rail at ${x},48`);
         // the train, likewise, runs the one track row from edge to edge
         const track = world.roomManager.rooms.HokkaidoCity.layers.flatMap((l) => Object.entries(l.tiles || {}))
             .filter(([, t]) => /^train-track/.test(t)).map(([xy]) => xy.split(',').map(Number));

@@ -140324,13 +140324,19 @@
       "tramways": [
         {
           "dwell": 5,
-          "headway": 20,
+          "from": 2,
+          "headway": 8,
+          "name": "streetcar",
           "row": 48,
+          "rows": 2,
+          "shuttle": true,
           "speed": 160,
           "sprite": "sapporo-streetcar_0_0",
           "stops": [
-            23
-          ]
+            22
+          ],
+          "to": 53,
+          "walled": "north"
         }
       ],
       "transporters": [

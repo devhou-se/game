@@ -155,7 +155,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
             'Toyama\'s tram is in the stitched city\'s cells, standing on cells 19-23 as the map once drew it');
         const [cable, tram] = world.tramways('SanFranbourne');
         assert.deepStrictEqual([cable.name, cable.shuttle, tram.name, tram.faces], ['cable car', true, 'tram', -1]);
-        assert.strictEqual(world.tramways('HokkaidoCity')[0].shuttle, false, 'Sapporo\'s streetcar passes through');
+        const sapporo = world.tramways('HokkaidoCity')[0];
+        assert.deepStrictEqual([sapporo.shuttle, sapporo.name, sapporo.rows], [true, 'streetcar', 2], 'Sapporo\'s streetcar is ridden too (#550)');
         assert.deepStrictEqual(plain(world.tramways('Osaka')), [], 'a room with no tramways');
     });
 

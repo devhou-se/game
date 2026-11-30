@@ -66,7 +66,7 @@ class TramRide {
     /** Get off on `side` (-1 north, 1 south) of the standing car, onto the free cell nearest its middle. */
     alight(side) {
         const scene = this.scene, player = scene.player, GS = scene.GRID_SIZE, car = this.car;
-        const foot = AmbientTrams.footprint(car.line.row, car.image.x, GS, car.image.width, car.image.height);
+        const foot = AmbientTrams.footprint(car.line.row, car.image.x, GS, car.image.width, car.image.height, car.line.rows);
         const cell = TramRide.alightCell(foot, side, (x, y) => scene.checkCollision(player, x, y, x, y));
         if (!cell) { this.say('No room to get off on this side'); return; }
         player.gridX = cell.x;
