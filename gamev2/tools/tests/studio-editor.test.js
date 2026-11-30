@@ -191,4 +191,27 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
         assert.strictEqual(drift(apart).length, 1, 'player.start moved without the first trip');
         assert.strictEqual(drift(cfg).length, 0, 'the Spawn tool keeps them together');
     });
+    test('the Studio loads every game script its world model and pages use (#553)', () => {
+        const page = fs.readFileSync(path.join(GV2, 'studio', 'index.html'), 'utf8');
+        const loaded = [...page.match(/for \(const f of \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => path.normalize(path.join(GV2, 'studio', m[1])));
+        // every class the game's src/ defines, by the file it is in
+        const defines = {};
+        const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+            const f = path.join(dir, e.name);
+            if (e.isDirectory()) walk(f);
+            else if (f.endsWith('.js')) for (const m of fs.readFileSync(f, 'utf8').matchAll(/^class (\w+)/gm)) defines[m[1]] = f;
+        });
+        walk(path.join(GV2, 'src'));
+        // the Studio's own files (the game's scripts it loads call others only on paths the Studio does not run)
+        const missing = [];
+        for (const f of loaded.filter((f) => !f.startsWith(path.join(GV2, 'src') + path.sep))) {
+            const source = fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+            for (const [name, file] of Object.entries(defines)) {
+                if (!new RegExp(`\\b${name}\\.\\w|new ${name}\\b`).test(source) || loaded.includes(file)) continue;
+                missing.push(`${path.relative(GV2, f)} uses ${name} from ${path.relative(GV2, file)}`);
+            }
+        }
+        assert.deepStrictEqual(missing, [], 'studio/index.html does not load a script the Studio needs');
+        assert.ok(loaded.includes(path.join(GV2, 'src', 'systems', 'NPCManager.js')), 'world-model.js asks NPCManager who tends a fixture');
+    });
 };
