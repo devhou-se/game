@@ -180,6 +180,27 @@ function install() {
             }
             return null;
         },
+        // a desk to work at (#454): in the office of the first hiring tower, entered on its lift stop, the first
+        // `career` computer with a solid seat (its chair) below it and an open, quiet cell beside that chair, so
+        // sitting and logging on are two presses. Puts the player on that cell: { room, desk, chair, from: { x, y,
+        // dx, dy } } (dx, dy the way to the chair) or null
+        workstation: () => {
+            const lobby = Career.where(s.config)[0];
+            const office = lobby && RoomManager.liftFloors(rm.rooms, s.config.rooms, lobby.room).find(f => f.floor > 1);
+            if (!office) return null;
+            T.place(office.room, office.x, office.y);
+            const { w, h } = T.size();
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+                const hit = rm.interactionAt(x, y, 'career'), seat = rm.seatAt(x, y + 1);
+                if (!hit || hit.kind !== 'computer' || !seat || !seat.solid) continue;
+                for (const dx of [-1, 1]) {
+                    if (!T.open(x + dx, y + 1) || !T.quiet(x + dx, y + 1, 1)) continue;
+                    T.place(office.room, x + dx, y + 1);
+                    return { room: office.room, desk: { x, y }, chair: { x, y: y + 1 }, from: { x: x + dx, y: y + 1, dx: -dx, dy: 0 } };
+                }
+            }
+            return null;
+        },
         // how the player is drawn where they stand: the seat cell under them, its art, the covers shown
         seated: () => {
             const p = s.player, seat = rm.seatAt(p.gridX, p.gridY);
@@ -262,6 +283,46 @@ async function step(page, dx, dy) {
 async function press(page, key, expr, ms = 1500) {
     await hold(page, key, expr, ms);
     return page.evaluate(expr);
+}
+
+// the player is on cell `c` or on the way to it: a key let go here stops there (the next row of chairs is a seat
+// too, and a held key would walk on along it)
+const T_ONTO = (c) => `(p => p.isMoving ? p.startGridX + p.targetDeltaX === ${c.x} && p.startGridY + p.targetDeltaY === ${c.y} : __t.at(${c.x}, ${c.y}))(__t.s.player)`;
+
+/** Sit at a desk and log on (#454), with real keys: __t.workstation(), one key onto its chair, ↑ to the ready screen. The workstation, or throws. */
+async function logOn(page) {
+    const ws = await page.evaluate('__t.workstation()');
+    need(ws, 'no office computer with a chair below it and a free cell beside the chair');
+    await idle(page);
+    await press(page, keyFor(ws.from.dx, ws.from.dy), T_ONTO(ws.chair));
+    await idle(page);
+    need(await page.evaluate(`__t.at(${ws.chair.x}, ${ws.chair.y})`), { notOnTheChair: await page.evaluate('__t.pos()'), ws });
+    need(await press(page, keyFor(0, -1), '__t.s.career.state === "ready"'), { computerDidNotOpenTheShift: await page.evaluate('({ pos: __t.pos(), toast: __t.s.shop.toastText(), state: __t.s.career.state })'), ws });
+    return ws;
+}
+
+/**
+ * logOn on the touch pad (#454): a held touch on the d-pad arrow towards the chair until the player is on it,
+ * then ▲ until the ready screen. `at(dir)` is where an arrow is drawn, in CSS px. The workstation, or throws.
+ */
+async function touchLogOn(page, cdp, at) {
+    const ws = await page.evaluate('__t.workstation()');
+    need(ws, 'no office computer with a chair below it and a free cell beside the chair');
+    await idle(page);
+    const touch = async (dir, expr) => {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at(dir)] });
+        let ok = false;
+        try { ok = await until(page, expr, 2000, { freeze: true }); } finally {
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+            await thaw(page).catch(() => {});
+        }
+        return ok && await until(page, '!Object.values(__t.s.touchControls.state).some(Boolean) && __t.keysUp()', 5000);
+    };
+    await touch(ws.from.dx > 0 ? 'right' : 'left', T_ONTO(ws.chair));
+    await idle(page);
+    need(await page.evaluate(`__t.at(${ws.chair.x}, ${ws.chair.y})`), { dpadNotOnTheChair: await page.evaluate('__t.pos()'), ws });
+    need(await touch('up', '__t.s.career.state === "ready"'), { dpadComputerDidNotOpenTheShift: await page.evaluate('({ pos: __t.pos(), toast: __t.s.shop.toastText(), state: __t.s.career.state })'), ws });
+    return ws;
 }
 
 /** A real tap on a touch button: over when the game has seen its key go up again. Returns whether `expr` became true. */
@@ -1475,6 +1536,18 @@ async function desktop(shared) {
                     const ok = await press(page, keyFor(at.dx, at.dy), expr);
                     return { ok, ...(await page.evaluate('({ pos: __t.pos(), overlays: __t.overlays(), toast: __t.s.shop.toastText(), career: __t.s.shop.career, state: __t.s.career.state })')) };
                 };
+                // upstairs before the desk, sat at a computer: it wants the pass, and nothing opens (#454)
+                const ws = await page.evaluate('__t.workstation()');
+                need(ws, 'no office computer with a chair below it and a free cell beside the chair');
+                await idle(page);
+                await press(page, keyFor(ws.from.dx, ws.from.dy), T_ONTO(ws.chair));
+                await idle(page);
+                need(await page.evaluate(`__t.at(${ws.chair.x}, ${ws.chair.y})`), { notOnTheChair: await page.evaluate('__t.pos()'), ws });
+                need(await press(page, keyFor(0, -1), '/computer wants a staff pass/.test(__t.s.shop.toastText() || "")'), { computerWithoutThePass: await page.evaluate('__t.s.shop.toastText()') });
+                const nopass = await page.evaluate('({ overlays: __t.overlays(), toast: __t.s.shop.toastText(), state: __t.s.career.state })');
+                need(/desk/.test(nopass.toast) && nopass.overlays.length === 0 && nopass.state === 'idle', { computerWithoutThePass: nopass });
+                await page.evaluate(p => __t.place(p.room, p.x, p.y), job.pos);
+                await idle(page);
                 // the lift before the desk: it wants the pass, and nothing opens
                 const shut = await bump(job.lift, '/pass/.test(__t.s.shop.toastText() || "")');
                 need(shut.ok && /desk/.test(shut.toast) && shut.overlays.length === 0 && shut.career === null, { liftWithoutThePass: shut });
@@ -1534,19 +1607,23 @@ async function desktop(shared) {
                     await page.keyboard.up('ArrowUp');
                     await frames(page);
                 }
-                // step out and in again, ENTER: the lobby, on its stop
-                await page.evaluate(c => __t.place(__t.rm.currentRoom, c.x, c.y + 1), door);
+                // no shift starts at a lift: the office computer does (#454). Bumped from behind its screen, it says to sit
+                const behind = await page.evaluate(() => {
+                    const { w, h } = __t.size();
+                    for (let y = 1; y < h; y++) for (let x = 0; x < w; x++) {
+                        const hit = __t.rm.interactionAt(x, y, 'career');
+                        if (hit && hit.kind === 'computer' && __t.open(x, y - 1) && __t.quiet(x, y - 1, 1)) { __t.place(__t.rm.currentRoom, x, y - 1); return { x, y: y - 1 }; }
+                    }
+                    return null;
+                });
+                need(behind, 'no office computer with a free cell behind it');
                 await idle(page);
-                need(await press(page, 'ArrowUp', '__t.s.career.state === "lift"'), 'stepping into the lift again did not ask');
-                need(await press(page, 'Enter', '!__t.s.career.isActive()'), 'ENTER did not take the lift down');
-                need(await until(page, `__t.idle() && __t.pos().room === ${JSON.stringify(job.room)}`, 5000), { notBackInTheLobby: await listed() });
-                const down = await listed();
-                need(down.pos.x === list.floors[1].x && down.pos.y === list.floors[1].y, { notOnTheLobbyStop: down, lobby: list.floors[1] });
-                // no shift starts at a lift: the office computer opens the ready screen (#454); until then it is clockOn()
-                await page.evaluate(c => __t.place(__t.rm.currentRoom, c.x, c.y), job.lift);
-                await idle(page);
-                await page.evaluate('__t.s.career.clockOn()');
-                need(await until(page, '__t.s.career.state === "ready"', 1500), 'clockOn did not open the ready screen');
+                need(await press(page, 'ArrowDown', '/sit down/.test(__t.s.shop.toastText() || "")'), { standingBumpDidNotSaySit: await page.evaluate('({ pos: __t.pos(), toast: __t.s.shop.toastText() })') });
+                const standing = await page.evaluate('({ pos: __t.pos(), overlays: __t.overlays() })');
+                need(standing.overlays.length === 0 && standing.pos.x === behind.x && standing.pos.y === behind.y, { standingBump: standing, behind });
+                await page.screenshot({ path: path.join(SHOTS, 'regress_career_standing.png') });
+                // sat at a desk, ↑ on its computer: the ready screen
+                const seat = await logOn(page);
                 const shown = () => page.evaluate(() => {
                     const c = __t.s.career;
                     return { state: c.state, at: c.at, merged: c.merged, seq: c.seq.slice(), status: c.statusText.text, hint: c.hintText.text, clock: c.clockMs,
@@ -1593,7 +1670,15 @@ async function desktop(shared) {
                 need(await press(page, 'Escape', '!__t.s.career.isActive()'), 'ESC did not leave the result');
                 await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
                 const after = await page.evaluate('({ pos: __t.pos(), overlays: __t.overlays(), left: __t.s.career.objs.length })');
-                need(missed && after.overlays.length === 0 && after.left === 0 && after.pos.x === job.lift.x && after.pos.y === job.lift.y && after.pos.room === job.room, { afterLeaving: after, lift: job.lift });
+                need(missed && after.overlays.length === 0 && after.left === 0 && after.pos.x === seat.chair.x && after.pos.y === seat.chair.y && after.pos.room === seat.room, { afterLeaving: after, chair: seat.chair });
+                // off the chair and into the lift, ENTER: the lobby, on its stop
+                await page.evaluate(c => __t.place(__t.rm.currentRoom, c.x, c.y + 1), door);
+                await idle(page);
+                need(await press(page, 'ArrowUp', '__t.s.career.state === "lift"'), 'stepping into the lift again did not ask');
+                need(await press(page, 'Enter', '!__t.s.career.isActive()'), 'ENTER did not take the lift down');
+                need(await until(page, `__t.idle() && __t.pos().room === ${JSON.stringify(job.room)}`, 5000), { notBackInTheLobby: await listed() });
+                const down = await listed();
+                need(down.pos.x === list.floors[1].x && down.pos.y === list.floors[1].y, { notOnTheLobbyStop: down, lobby: list.floors[1] });
             } finally {
                 await page.evaluate((k) => {
                     Career.MIN_CLOCK_MS = k.min; Career.ARROW_MS = k.arrow;
@@ -1612,33 +1697,19 @@ async function desktop(shared) {
                 return kept;
             });
             try {
-                // the Designer's pass, in the first tower that is hiring, and a free cell to bump a lift from
+                // the Designer's pass, in the first tower that is hiring, at a desk upstairs (#454)
                 const job = await page.evaluate((scale) => {
                     Career.MIN_CLOCK_MS *= scale; Career.ARROW_MS *= scale;
-                    const { s, rm } = __t, lobby = Career.where(s.config)[0];
+                    const { s } = __t, lobby = Career.where(s.config)[0];
                     if (!lobby) return null;
                     s.shop.career = Career.signOn(null, 'designer').career; s.shop.save();
-                    const mat = s.config.rooms[lobby.room].transporters[0];
-                    __t.place(lobby.room, mat.gridX, mat.gridY - 1);
-                    const { w, h } = __t.size();
-                    let lift = null;
-                    for (let y = 0; y < h && !lift; y++) for (let x = 0; x < w && !lift; x++) {
-                        if (!__t.open(x, y) || !__t.quiet(x, y, 0)) continue;
-                        for (const [dx, dy] of __t.DIRS) {
-                            const hit = rm.interactionAt(x + dx, y + dy, 'career');
-                            if (hit && hit.kind === 'lift' && !__t.free(x + dx, y + dy)) { lift = { x, y, dx, dy }; break; }
-                        }
-                    }
                     const level = Career.job('designer').levels[0];
-                    return { room: lobby.room, lift, tickets: Career.TICKETS, clean: Career.TICKETS * level.pay + level.bonus, title: level.title,
+                    return { room: lobby.room, tickets: Career.TICKETS, clean: Career.TICKETS * level.pay + level.bonus, title: level.title,
                         rules: DesignerLayout.RULES, len: level.len };
                 }, SCALE);
-                need(job && job.lift, { noLiftToBump: job });
-                await page.evaluate(c => __t.place(__t.rm.currentRoom, c.x, c.y), job.lift);
-                await idle(page);
-                // no shift starts at a lift: the office computer opens the ready screen (#454); until then it is clockOn()
-                await page.evaluate('__t.s.career.clockOn()');
-                need(await until(page, '__t.s.career.state === "ready"', 1500), 'clockOn did not open the Designer\'s shift');
+                need(job, { noTowerHiring: job });
+                // sat at a desk, ↑ on its computer: the Designer's ready screen
+                await logOn(page);
                 const shown = () => page.evaluate(() => {
                     const c = __t.s.career, L = c.layout, cam = __t.s.cameras.main, texts = c.objs.filter(o => o.type === 'Text' && o.visible);
                     return { state: c.state, merged: c.merged, hint: c.hintText.text, money: __t.s.shop.money, clock: c.clockMs,
@@ -1776,28 +1847,14 @@ async function desktop(shared) {
                 const job = await page.evaluate((scale) => {
                     // the clock is a time limit: REGRESS_TIME_SCALE stretches it, as in career-shift
                     Career.MIN_CLOCK_MS *= scale; Career.ARROW_MS *= scale;
-                    const { s, rm } = __t, lobby = Career.where(s.config)[0];
+                    const { s } = __t, lobby = Career.where(s.config)[0];
                     if (!lobby) return null;
-                    const mat = s.config.rooms[lobby.room].transporters[0];
-                    __t.place(lobby.room, mat.gridX, mat.gridY - 1);
-                    const { w, h } = __t.size();
-                    let lift = null;
-                    for (let y = 0; y < h && !lift; y++) for (let x = 0; x < w && !lift; x++) {
-                        if (!__t.open(x, y) || !__t.quiet(x, y, 0)) continue;
-                        for (const [dx, dy] of __t.DIRS) {
-                            const hit = rm.interactionAt(x + dx, y + dy, 'career');
-                            if (hit && hit.kind === 'lift' && !__t.free(x + dx, y + dy)) { lift = { x, y, dx, dy }; break; }
-                        }
-                    }
                     const level = Career.job('architect').levels[0];
-                    return { room: lobby.room, lift, title: level.title, tickets: Career.TICKETS, clean: Career.TICKETS * level.pay + level.bonus, rules: ArchitectDiagram.RULES };
+                    return { room: lobby.room, title: level.title, tickets: Career.TICKETS, clean: Career.TICKETS * level.pay + level.bonus, rules: ArchitectDiagram.RULES };
                 }, SCALE);
-                need(job && job.lift, { noLiftToBump: job });
-                await page.evaluate(c => __t.place(__t.rm.currentRoom, c.x, c.y), job.lift);
-                await idle(page);
-                // no shift starts at a lift: the office computer opens the ready screen (#454); until then it is clockOn()
-                await page.evaluate('__t.s.career.clockOn()');
-                need(await until(page, '__t.s.career.state === "ready"', 1500), 'clockOn did not open the architect\'s shift');
+                need(job, { noTowerHiring: job });
+                // sat at a desk, ↑ on its computer: the architect's ready screen
+                await logOn(page);
                 const shown = () => page.evaluate(() => {
                     const c = __t.s.career, cam = __t.s.cameras.main, texts = c.objs.filter(o => o.type === 'Text' && o.visible);
                     return { state: c.state, merged: c.merged, board: c.board, hint: c.hintText.text, texts: texts.map(o => o.text), money: __t.s.shop.money,
@@ -2880,7 +2937,8 @@ async function phones() {
                 await page.evaluate((k) => { __t.s.shop.career = k; __t.s.shop.save(); }, keptCareer.kept);
             }
 
-            // a shift at work on the touch pad (issue #226): the d-pad bumps the lift and types, A starts, B clocks off and leaves
+            // a shift at work on the touch pad (issue #226): the d-pad bumps the lift, sits at a desk and bumps its computer
+            // (#454), and types; A starts, B clocks off and leaves
             const job = await page.evaluate(() => {
                 const { s, rm } = __t, lobby = Career.where(s.config)[0];
                 if (!lobby) return null;
@@ -2932,12 +2990,10 @@ async function phones() {
             need(await until(page, `__t.idle() && __t.pos().room === ${JSON.stringify(officeRow.office.room)}`, 5000), { notOnTheOfficeFloor: await page.evaluate('__t.pos()'), officeRow });
             const upstairs = await page.evaluate('__t.pos()');
             need(upstairs.x === officeRow.office.x && upstairs.y === officeRow.office.y, { notOnTheOfficeStop: upstairs, officeRow });
-            // no shift starts at a lift: until the office computer (#454) the ready screen is clockOn()
-            await page.evaluate(j => { __t.place(Career.where(__t.s.config)[0].room, j.x, j.y); }, job);
-            await idle(page);
-            await page.evaluate('__t.s.career.clockOn()');
-            const opened = await until(page, '__t.s.career.state === "ready"', 2000);
-            need(opened, { clockOnDidNotOpenTheShift: await work(), overlays: await page.evaluate('__t.overlays()') });
+            // no shift starts at a lift: the office computer opens it (#454), the d-pad onto a chair and ▲
+            const seat = await touchLogOn(page, cdp, at);
+            await frames(page);
+            await page.screenshot({ path: path.join(SHOTS, 'regress_phone_career_ready.png') });
             need(/^A to start {4}B to leave$/.test((await work()).hint), { readyHint: await work() });
             const tapA = { x: Math.round((st.a[0] + st.a[2]) / 2), y: Math.round((st.a[1] + st.a[3]) / 2) };
             need(await tap(page, tapA, '__t.s.career.state === "playing"'), 'a tap on A did not start the shift');
@@ -2973,11 +3029,11 @@ async function phones() {
             need(await tap(page, b, '!__t.s.career.isActive()'), 'a second tap on B did not leave the shift');
             // tap() has seen B's key go up and two frames run: a menu that B wrongly opened would be up by now
             const out = await page.evaluate('({ pos: __t.pos(), overlays: __t.overlays(), controls: __t.s.touchControls.enabled })');
-            need(out.overlays.length === 0 && out.pos.x === job.x && out.pos.y === job.y && out.controls, { afterTheShift: out, job });
+            need(out.overlays.length === 0 && out.pos.room === seat.room && out.pos.x === seat.chair.x && out.pos.y === seat.chair.y && out.controls, { afterTheShift: out, chair: seat.chair });
             need(errors.length === 0, { errors });
         });
 
-        // the Designer's shift on the touch pad (#460): the d-pad bumps the lift and moves the block, a thumb rolled
+        // the Designer's shift on the touch pad (#460): the d-pad sits at a desk and bumps its computer (#454) and moves the block, a thumb rolled
         // into a diagonal moves nothing more, A starts and snaps, B clocks off and leaves
         await cleanly('phone-landscape-designer', async () => {
             const pad = await page.evaluate(() => {
@@ -2990,32 +3046,17 @@ async function phones() {
             const cdp = await context.newCDPSession(page);
             try {
                 const job = await page.evaluate(() => {
-                    const { s, rm } = __t, lobby = Career.where(s.config)[0];
-                    if (!lobby) return null;
-                    const mat = s.config.rooms[lobby.room].transporters[0];
-                    __t.place(lobby.room, mat.gridX, mat.gridY - 1);
+                    const { s } = __t;
                     s.shop.career = Career.signOn(null, 'designer').career;
-                    const { w, h } = __t.size();
-                    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-                        if (!__t.open(x, y) || !__t.quiet(x, y, 0)) continue;
-                        for (const [dx, dy] of __t.DIRS) {
-                            const hit = rm.interactionAt(x + dx, y + dy, 'career');
-                            if (hit && hit.kind === 'lift' && !__t.free(x + dx, y + dy)) return __t.place(lobby.room, x, y) && { x, y, dx, dy, money: s.shop.money, pay: Career.job('designer').levels[0].pay };
-                        }
-                    }
-                    return null;
+                    return { money: s.shop.money, pay: Career.job('designer').levels[0].pay };
                 });
-                need(job, 'no lift with a free cell in front of it in the first tower lobby');
-                await idle(page);
-                const NAME = { '1,0': 'right', '-1,0': 'left', '0,1': 'down', '0,-1': 'up' }, GLYPH = { right: '▶', left: '◀', down: '▼', up: '▲' };
+                const GLYPH = { right: '▶', left: '◀', down: '▼', up: '▲' };
                 const VEC = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
                 const at = (dir) => { const a = pad.arrows.find(q => q.label === GLYPH[dir]); return { x: a.x, y: a.y }; };
                 const lifted = () => until(page, '!Object.values(__t.s.touchControls.state).some(Boolean) && __t.keysUp()', 1500);
                 const work = () => page.evaluate('(c => ({ state: c.state, merged: c.merged, hint: c.hintText ? c.hintText.text : null, layout: c.layout && { x: c.layout.x, y: c.layout.y, done: c.layout.done }, solve: c.layout ? DesignerLayout.solve(c.layout) : [], misaligned: __t.flashed["MISALIGNED"] || 0 }))(__t.s.career)');
-                // no shift starts at a lift: until the office computer (#454) the ready screen is clockOn()
-                await page.evaluate('__t.s.career.clockOn()');
-                const opened = await until(page, '__t.s.career.state === "ready"', 2000);
-                need(opened && await lifted(), { clockOnDidNotOpenTheDesignersShift: await work() });
+                // the d-pad onto a desk's chair and ▲ on its computer (#454): the Designer's ready screen
+                await touchLogOn(page, cdp, at);
                 need(await tap(page, pad.a, '__t.s.career.state === "playing"'), 'a tap on A did not start the Designer\'s shift');
                 await page.evaluate('__t.flashed = {}');
                 const start = await work();
@@ -3109,7 +3150,7 @@ async function phones() {
                     pad: (q => [q.left, q.top, q.right, q.bottom])(document.querySelector('#touch-controls .tc-padzone').getBoundingClientRect()),
                     a: mid(document.querySelector('#touch-controls .tc-a').getBoundingClientRect()), b: mid(document.querySelector('#touch-controls .tc-b').getBoundingClientRect()) };
             });
-            const GLYPH = { right: '▶', left: '◀', down: '▼', up: '▲' }, NAME = { '1,0': 'right', '-1,0': 'left', '0,1': 'down', '0,-1': 'up' };
+            const GLYPH = { right: '▶', left: '◀', down: '▼', up: '▲' };
             const VEC = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
             const arrow = (dir) => { const a = st.arrows.find(q => q.label === GLYPH[dir]); need(a, { noArrow: dir, st }); return { x: a.x, y: a.y }; };
             const cdp = await context.newCDPSession(page);
@@ -3122,27 +3163,12 @@ async function phones() {
             }, SCALE);
             try {
                 const job = await page.evaluate(() => {
-                    const { s, rm } = __t, lobby = Career.where(s.config)[0];
-                    if (!lobby) return null;
-                    const mat = s.config.rooms[lobby.room].transporters[0];
-                    __t.place(lobby.room, mat.gridX, mat.gridY - 1);
-                    const { w, h } = __t.size();
-                    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-                        if (!__t.open(x, y) || !__t.quiet(x, y, 0)) continue;
-                        for (const [dx, dy] of __t.DIRS) {
-                            const hit = rm.interactionAt(x + dx, y + dy, 'career');
-                            if (hit && hit.kind === 'lift' && !__t.free(x + dx, y + dy)) return __t.place(lobby.room, x, y) && { x, y, dx, dy, money: s.shop.money, pay: Career.job('architect').levels[0].pay };
-                        }
-                    }
-                    return null;
+                    const { s } = __t;
+                    return { money: s.shop.money, pay: Career.job('architect').levels[0].pay };
                 });
-                need(job, 'no lift with a free cell in front of it in the first tower lobby');
-                await idle(page);
                 const work = () => page.evaluate('(c => ({ state: c.state, merged: c.merged, board: c.board, hint: c.hintText ? c.hintText.text : null, money: __t.s.shop.money, overlays: __t.overlays(), menu: __t.s.menuManager.isVisible(), texts: c.objs.filter(o => o.type === "Text" && o.visible).map(o => o.text) }))(__t.s.career)');
-                // no shift starts at a lift: until the office computer (#454) the ready screen is clockOn()
-                await page.evaluate('__t.s.career.clockOn()');
-                const opened = await until(page, '__t.s.career.state === "ready"', 2000);
-                need(opened && await lifted(), { clockOnDidNotOpenTheShift: await work() });
+                // the d-pad onto a desk's chair and ▲ on its computer (#454): the architect's ready screen
+                await touchLogOn(page, cdp, arrow);
                 need(await tap(page, st.a, '__t.s.career.state === "playing"'), 'a tap on A did not start the shift');
                 const start = await work();
                 need(start.hint === 'd-pad to move    A or tap two boxes to link or cut    B to clock off', { playingHint: start });

@@ -282,6 +282,7 @@ class WorldModel {
         if (i.kind === 'clock') return 'opens the time-travel date picker';
         if (i.kind === 'desk') return 'the reception desk: asks which of three jobs you want (free; each job keeps its own record)';
         if (i.kind === 'lift' && i.group === 'career') return 'the lift: asks which floor of the tower to take, the lobby or an office floor (needs the staff pass from the reception desk)';
+        if (i.kind === 'computer') return 'an office computer: sat at from its chair, opens a shift of the job you hold: five tickets against a clock, paid at the end (needs the staff pass from the reception desk); bumped standing, it says to sit down';
         if (i.kind === 'wheel') return 'rides the wheel: one turn, the view over Dotonbori, and back on this cell';
         if (i.group === 'flavour') return `says: "${i.say}"`;
         if (i.kind === 'drinking-game') return 'starts the izakaya drinking game (free, or pick a stake)';
@@ -703,8 +704,8 @@ class WorldModel {
         // rule - some side of it can be walked to - and a home (config `house`) to the store's:
         // no floor its furniture has sealed off. A tower's lobby (config `lobby`, issue #216)
         // and a floor of a Devhouse (config `devhouse`, issue #69) are held to both, under the
-        // same two names; a lobby's reception desk and lifts (group `career`, issue #226) are
-        // furniture you bump as well, and are held to the first. A tower's office floor (config
+        // same two names; a lobby's reception desk and lifts and an office's computers (group
+        // `career`, issues #226, #454) are furniture you bump as well, and are held to the first. A tower's office floor (config
         // `office`, issue #464) is held to both, as its lobby is.
         const flavour = !roomConfig.interior ? [] : ['flavour', 'career'].flatMap(group =>
             Interactions.all(room, roomConfig, { sizeOf: (key) => this.cells(key), venues: Shop.VENUES, group }));

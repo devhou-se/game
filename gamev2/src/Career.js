@@ -13,9 +13,11 @@
  *                            lifts say a line pointing at the desk instead; upstairs
  *                            they answer anyone, so nobody is shut in. Stepping into
  *                            the doors is RoomManager.checkTransporter calling boardLift().
+ *   sit at an office desk    the shift's ready screen (issue #454, Career.computer);
+ *   and bump its computer    without the pass, or standing, a line instead.
  *
- * No shift starts at a lift: clockOn() opens the ready screen, and the office
- * computer calls it (issue #454). Nothing in the game does until then.
+ * No shift starts at a lift: the office computer is the one way to the ready
+ * screen (clockOn).
  *
  * Each job keeps its own record, {merged, shifts, earned}: the saved career is
  * { job, jobs: { id: record } }, `job` the one held. Taking a job again goes
@@ -57,12 +59,12 @@
  * press outlives its frame (#220): an arrow tapped on the ready screen is not
  * the first press of the shift.
  *
- * The desk and the lift are rules in the Interactions table (group 'career').
+ * The desk, the lift and the computer are rules in the Interactions table (group 'career').
  * One answer per bump: a key held against the desk is the same bump until it
  * is let go, by the rule the offering box uses (ShrineVisit.fresh / .held).
  *
  * To take it out: delete this file, src/ArchitectDiagram.js, src/DesignerLayout.js and their lines in
- * index.html, the two 'career' rules in Interactions.js (give the lift its
+ * index.html, the three 'career' rules in Interactions.js (give the lift its
  * `flavour` line back), the lines in GameScene (constructor, checkNPCInteraction, update, showCareer), the line in
  * InputHandler's overlay list, the Career branch in RoomManager.checkTransporter, the Career row in MenuManager, careerProgress in
  * AchievementManager, the `career` field in Shop.load / Shop.save, Shop.careerOf
@@ -127,7 +129,7 @@ class Career {
         if (!this.isActive()) this.bump = ShrineVisit.held(this.bump, heading);
     }
 
-    /** The player bumped a cell: the desk's choice of jobs / the lift's floors. True when there was something. */
+    /** The player bumped a cell: the desk's choice of jobs / the computer's shift / the lift's floors. True when there was something. */
     check(gridX, gridY) {
         const scene = this.scene, shop = scene.shop;
         if (this.isActive() || scene.roomManager.isTransitioning) return false;
@@ -143,6 +145,12 @@ class Career {
             this.pick = Career.desk(shop.career).pick;
             this.state = 'desk';
             this.render();
+            return true;
+        }
+        if (hit.kind === 'computer') {
+            const out = Career.computer(shop.career, !!scene.roomManager.seatAt(from.gridX, from.gridY));
+            if (out.line) shop.toast(out.line);
+            else this.clockOn();
             return true;
         }
         return this.callLift();
@@ -185,7 +193,7 @@ class Career {
         if (floor && !floor.here) this.scene.roomManager.switchRoom(floor.room, floor.x, floor.y);
     }
 
-    /** The shift's ready screen. The office computer opens it (issue #454); nothing calls it until then. */
+    /** The shift's ready screen. The office computer opens it, from its chair (issue #454). */
     clockOn() {
         this.read();    // the key that got here is not a press in the overlay
         this.state = 'ready';
@@ -863,7 +871,7 @@ Career.signOn = (career, id) => {
     if (!record) {
         return {
             fresh: true, career: { job: job.id, jobs: Object.assign({}, jobs, { [job.id]: { merged: 0, shifts: 0, earned: 0 } }) },
-            line: `You fill in a form. Staff pass: ${job.levels[0].title}. The lifts go up to ${job.floor} now.`,
+            line: `You fill in a form. Staff pass: ${job.levels[0].title}. Take the lift up and sit at a computer.`,
         };
     }
     const line = Career.status(record, job.levels);
@@ -901,6 +909,18 @@ Career.lift = (career, floors) => {
     if (!floors || floors.length < 2) return { line: 'the lift has nowhere else to go' };
     const rows = floors.map(f => Object.assign({}, f, { name: Career.floorName(f.floor) }));
     return { rows, pick: Math.max(0, rows.findIndex(row => !row.here)) };
+};
+
+/**
+ * What an office computer says when bumped, given the saved `career` (the
+ * pass, null without one) and whether the player is `seated` (on the desk's
+ * chair: in an office no other seat is beside a desk): { line } to toast
+ * instead (no pass; standing), or { open: true }, the shift's ready screen.
+ */
+Career.computer = (career, seated) => {
+    if (!career) return { line: 'the computer wants a staff pass. the reception desk downstairs hands them out' };
+    if (!seated) return { line: 'the screen faces the chair. sit down to log on' };
+    return { open: true };
 };
 
 /** The desk's row after one frame's directions: down alone one on, up alone one back, round; anything else stays. */

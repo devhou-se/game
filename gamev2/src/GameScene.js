@@ -1295,7 +1295,7 @@ class GameScene extends Phaser.Scene {
         if (this.palaceVisit && !this.dialogueManager.isVisible() && !this.shop.isVisible()) {
             this.palaceVisit.check(targetGridX, targetGridY);
         }
-        // bumping a tower lobby's reception desk or a lift: signed on for the job (issue #226), which floor (#452)
+        // bumping a tower lobby's reception desk or a lift: signed on for the job (issue #226), which floor (#452); an office computer: the shift (#454)
         if (this.career && !this.dialogueManager.isVisible() && !this.shop.isVisible()) {
             this.career.check(targetGridX, targetGridY);
         }

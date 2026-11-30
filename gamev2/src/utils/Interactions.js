@@ -84,9 +84,11 @@ const Interactions = {
         // a tower's lobby (issue #216, the same generator): the directory board says a line...
         { kind: 'directory', group: 'flavour', pattern: /^lobby-directory/, footprint: true, say: 'three teams are hiring, the directory says. ask at the desk' },
         // ...and the reception desk and the lifts are the job (issue #226; src/Career.js): the desk
-        // asks which of three jobs (#459), a lift asks which floor of its tower to take you to (#452)
+        // asks which of three jobs (#459), a lift asks which floor of its tower to take you to (#452),
+        // and upstairs a desk's computer, sat at from its chair, is the shift (#454)
         { kind: 'desk', group: 'career', pattern: /^lobby-desk/, footprint: true },
         { kind: 'lift', group: 'career', pattern: /^lobby-lift/, footprint: true },
+        { kind: 'computer', group: 'career', pattern: /^office-desk-computer/, footprint: true },
         // the palace's audience hall (issue #215): the armour, the swords, the guard's post
         { kind: 'armour', group: 'flavour', pattern: /^palace-in-armour/, footprint: true, say: 'the armour has not been worn in two hundred years. it still looks ready before you do' },
         { kind: 'swords', group: 'flavour', pattern: /^palace-in-swords/, footprint: true, say: 'three swords on a rack, peace-knotted. the sign you cannot read says do not touch' },

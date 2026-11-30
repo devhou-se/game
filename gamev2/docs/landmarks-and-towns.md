@@ -1672,8 +1672,8 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
   floor** (#452): the left is still walked into and the right still bumped, and either opens the floor list
   (`Career.callLift`) once you hold the pass; without it, a line pointing at the desk. The office's lift
   asks too, pass or not. The floor picked is a door fade to its **lift stop** (`RoomManager.liftStop`: the
-  cell the other floor's lift doors lead to, `lift_exit`). The shift moves to the office computer (#454).
-  Both are rules in `Interactions.js`, group `career`; the directory is still a `flavour`
+  cell the other floor's lift doors lead to, `lift_exit`). **The shift is upstairs** (#454): sit on an office chair and bump the desk's
+  computer (kind `computer`) for the ready screen. All three are rules in `Interactions.js`, group `career`; the directory is still a `flavour`
   line and says three teams are hiring. Every lobby has the job, and one built later has it without an edit.
 - **A receptionist** (issue #468, `RECEPTIONIST` in the generator) stands behind the middle of the desk, on the floor row above it, so
   the desk is still walked up to from the row below: a staff NPC (`staff: true`, `stationary: true`, #492,
@@ -1690,8 +1690,9 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
   landscape phone both rooms (8 rows each) are followed by the camera and the lifts come on screen.
   `OFFICE` and `build_office(name, host, front, lift)` are
   in the same generator, on the lobby's eleven by six floor and panelling: two rows of desks
-  (`office-desk-computer`, the computer is the desk's own sprite) with an office chair, a seat facing up, on
-  the cell in front of every desk, and a palm in each back corner. A lift on the back wall at column `lift`
+  (`office-desk-computer`, the computer is the desk's own sprite, and the job's shift: a `career` rule of kind
+  `computer`, answered from the chair, #454) with an office chair, a seat facing up, on the cell in front of
+  every desk, and a palm in each back corner. A lift on the back wall at column `lift`
   is the only way in and out: its two door cells, on the wall's lower row, are hidden exits down to `front`
   in `host`, and you arrive on the floor below them; there is no mat. `generate_houses.py --office` builds the
   first tower's in memory and prints it as JSON. Tests: `tools/tests/office-floor.test.js`.

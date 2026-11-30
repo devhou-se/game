@@ -316,9 +316,10 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
 
 ### Career: a job in the office towers (issue #226)
 
-A way to earn that is not fishing: a software job in the tower lobbies (`src/Career.js`; the lobbies
-are in "Tower lobbies" in `landmarks-and-towns.md`). Code only: the desk and the lifts were already
-there, in every lobby, and a lobby built later has the job without an edit. One go at it is a
+A way to earn that is not fishing: a software job in the office towers, hired in the lobby and worked
+upstairs at an office desk (`src/Career.js`; the lobbies and office floors are in "Tower lobbies" in
+`landmarks-and-towns.md`). Code only: the desk, the lifts and the office computers were already there,
+in every tower, and a tower built later has the job without an edit. One go at it is a
 **shift**, in the code, the copy and here - never a sprint, because SHIFT sprints.
 
 - **The loop**: bump the **reception desk** and it asks which job you would like (#459): the Career
@@ -326,12 +327,12 @@ there, in every lobby, and a lobby built later has the job without an edit. One 
   if you have held it, or what it starts as if not), the cursor on the job held. ↑/↓ (the d-pad) move
   it, SPACE/ENTER (A) take the job, a click or tap on a row takes that one at once, ESC (B) leaves with
   nothing changed. Taking a job is `Career.signOn(career, id)`: the first time it starts a record at
-  zero beside any others and toasts the hire line (`Staff pass: Design Intern. The lifts go up to design
-  now.`); every other time it goes back to that job's record as it was left and toasts its status
+  zero beside any others and toasts the hire line (`Staff pass: Design Intern. Take the lift up and sit at a
+  computer.`); every other time it goes back to that job's record as it was left and toasts its status
   (`Career.status`). Nothing is ever reset; taking the job you already hold saves nothing. The saved
   `career` is the staff pass. **Every tower lift asks which floor** (#452): a bump on the lobby's
   right-hand lift and a step into the doors of its left one or the office's (`RoomManager.checkTransporter`
-  hands the door to `Career.board`) both end in `Career.callLift`. Without the pass, on the lobby, a toast
+  hands the door to `Career.boardLift`) both end in `Career.callLift`. Without the pass, on the lobby, a toast
   points at the desk and nothing opens; upstairs the lift answers anyone, so nobody is shut in. Otherwise
   the overlay opens on its `lift` screen, a 560-wide panel (`LIFT`, `which floor?`): one row a floor of the
   tower (`RoomManager.liftFloors`), top floor first, named `2F  Office`, `1F  Lobby` (`Career.floorName`),
@@ -339,14 +340,20 @@ there, in every lobby, and a lobby built later has the job without an edit. One 
   ↑/↓ (the d-pad) move it, SPACE/ENTER (A) or a click or tap on a row go there (`Career.go`: an ordinary
   door fade to the floor's lift stop, `RoomManager.liftStop`), ESC (B) leaves. Leaving, or choosing the
   floor you are on, does nothing. A step into the doors leaves you standing in the doorway with the list up.
-  **No shift starts at a lift**: the ready screen's one way in is `Career.clockOn()`, which the office
-  computer calls from #454; until then nothing in the game does, so the job pays nothing between the two
-  tickets. The building directory says who is hiring. All three are rules in `Interactions.RULES` (the
-  desk and the lift in group `career`, kinds `desk` and `lift`; the directory is still `flavour`).
+  **No shift starts at a lift: the office computer does** (#454). Every desk of an office floor is an
+  `office-desk-computer`, with an office chair facing it on the cell below. A bump on it is
+  `Career.computer(career, seated)`, `seated` being whether the player is on a seat (`RoomManager.seatAt`;
+  in an office the only seat beside a desk is its own chair): without the pass a toast points at the
+  reception desk downstairs; with it, standing (from behind the screen, or beside the desk), a toast says to
+  sit down; sitting on the chair, `Career.clockOn()` opens the shift's ready screen, its one way in. So
+  walk onto a chair and press ↑ (the d-pad's ▲); a key held from the floor below a chair sits you down and
+  then bumps the desk, so it sits and logs on in one go. The building directory says who is hiring. All
+  four are rules in `Interactions.RULES` (the desk, the lift and the computer in group `career`, kinds
+  `desk`, `lift` and `computer`; the directory is still `flavour`).
   One answer per bump: a key held against the desk is the same bump until it is let go
   (`ShrineVisit.fresh` / `.held`, the offering box's rule). The lift's bump waits while the overlay is
   open (`Career.hold`): left with the lift's direction still down, it is not opened again. A step into the
-  doors is remembered as a bump on the cell ahead (`Career.board`), so the key that walked in, held on
+  doors is remembered as a bump on the cell ahead (`Career.boardLift`), so the key that walked in, held on
   against the lift's back wall, does not open the list again either.
 - **A shift** is `Career.TICKETS` (5) tickets against a clock. In the row game (the Engineer's and the
   Architect's) a ticket is a commit line (`Career.TICKET_NAMES`, five different ones a shift) and a row of
@@ -507,13 +514,19 @@ there, in every lobby, and a lobby built later has the job without an edit. One 
   reader, whole stubbed shifts - clean, a miss, clocked off, time up, promoted, a designer's - the save
   blob and the old single record read as the engineer's, the coffee, the card, the achievements, every
   lobby's desk and lifts in the world model, the lift's list - `Career.lift` on made-up floors, every
-  tower's floors and stops, a bump and a step in with and without the pass, the held key, `clockOn`);
+  tower's floors and stops, a bump and a step in with and without the pass, the held key, the lift only
+  ever opening the list - the computer: `Career.computer`'s three answers, a bump with and without the pass,
+  standing and seated, the held key, and every office's twelve desks sat at from their chairs in the world
+  model);
   `tools/tests/office-floor.test.js` (`liftStop` / `liftFloors`, the walk up and down every tower with
   `takeLift`, the survey's lift lines); the browser regression's `career-desk` (the choice with
   real keys), `career-shift` (the floor list with real keys, up to the office and back by its walked-into
-  lift, and a whole shift from `clockOn` in a real lobby), `menu-entries` (the Career
-  card) and `phone-landscape-touch` (the desk on the d-pad and A and B, the list on the d-pad, B and a
-  tapped row, a ticket typed on the d-pad, a thumb rolled into a diagonal, B clocks off).
+  lift, the computer without the pass and bumped standing, a whole shift sat at an office desk, and back
+  down by the lift), `career-designer` and `career-architect` (a shift each, sat at a desk), `menu-entries`
+  (the Career card) and `phone-landscape-touch` (the desk on the d-pad and A and B, the list on the d-pad, B
+  and a tapped row, the d-pad onto a chair and ▲ on its computer, a ticket typed on the d-pad, a thumb rolled
+  into a diagonal, B clocks off), with `phone-landscape-designer` and `phone-landscape-architect` sitting
+  down the same way. The harness's `__t.workstation()` finds the desk.
 
 #### The Software Architect's shift: a diagram to fix (issues #461, #490, #491)
 

@@ -29,7 +29,8 @@ floors, and `world.takeLift(n)` / `floor <n>` takes the lift to floor n from its
 bumps it (`world.liftCells()`; `where` says `at a lift: floor <2>`). The model has no pass, as it has no
 wallet. `check` reports, for each tower floor, `the lift cannot let out here: ...` (no lift door on another
 floor leads to it), `no lift can be walked to on this floor`, and on a lobby `the tower's lift has no other
-floor to go to`.
+floor to go to`. A bump on an office floor's computer (#454) is described (sat at from its chair, it opens a
+shift); no shift is modelled.
 Nor is the turn on Osaka's wheel: walking into the gondola at its foot is a bump that answers
 `rides the wheel: one turn, the view over Dotonbori, and back on this cell` (the `ride` group, `*` on the map).
 

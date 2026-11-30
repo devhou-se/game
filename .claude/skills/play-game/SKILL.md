@@ -79,7 +79,7 @@ $ 18,13 vending
 | `+` | what you use inside a shrine, temple or palace hall (offering box, fortunes, incense, the audience, the guestbook) |
 | `*` | anything else a bump answers: furniture that says a line (a bunk, a bath, a locked door, a goldfish bowl) |
 | `D` | izakaya drinking-game table |
-| `J` | the job: a tower lobby's reception desk and lifts |
+| `J` | the job: a tower lobby's reception desk and lifts, an office floor's computers |
 | letter | an NPC, by initial |
 
 Everything marked is also listed under the map with its exact cell.

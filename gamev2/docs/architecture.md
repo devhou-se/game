@@ -32,7 +32,7 @@ A "see X" in the text names a section; if it is not in this file, the index in [
 - `src/systems/Occlusion.js` - Scenery fades while someone stands hidden behind it, and their name label
   with it (see "Walking behind things" in `occlusion.md`)
 - `src/utils/Interactions.js` - The one table of what a bump opens (shops, ponds, clocks, a home's flavour lines, the drinking
-  table, a shrine's offering box and fortune stand, the palace's dais and visitors' book, a temple's incense burner, offering box and fortune drawers, a pagoda's offering box and fittings, a tower lobby's reception desk and lifts). `Shop`, `Fishing`, `DrinkingGame`, `ShrineVisit`, `PalaceVisit`, `TempleVisit`, `Career`, `GameScene` and `tools/play.js` all read it; add a rule here
+  table, a shrine's offering box and fortune stand, the palace's dais and visitors' book, a temple's incense burner, offering box and fortune drawers, a pagoda's offering box and fittings, a tower lobby's reception desk and lifts, an office floor's computers). `Shop`, `Fishing`, `DrinkingGame`, `ShrineVisit`, `PalaceVisit`, `TempleVisit`, `Career`, `GameScene` and `tools/play.js` all read it; add a rule here
   rather than a tile-name check in a feature file
 - `src/utils/Seats.js` - The one table of furniture the player can get on (chairs, stools, sofas, benches, beds, futons, the bunk,
   the bath) and the pose on each: the lift, the facing, the piece of its sprite drawn over the player (see Sitting on furniture)
@@ -47,7 +47,7 @@ A "see X" in the text names a section; if it is not in this file, the index in [
 - `src/DesignerLayout.js` - The Designer's shift (`DesignerLayout`: pure functions, no Phaser): a ticket is a layout,
   a block moved onto guides on a 5 x 3 grid and snapped; `Career` draws it (see "The Designer's shift" in `shop-and-economy.md`)
 - `src/Career.js` - The job in the office towers: the reception desk's choice of three jobs (`Career.JOBS`, one
-  saved record each), the lift's floor list (#452), a shift of arrow-row tickets, each job's ladder of titles and what it pays (see "Career" in `shop-and-economy.md`)
+  saved record each), the lift's floor list (#452), the office computer that opens a shift (#454), a shift of arrow-row tickets, each job's ladder of titles and what it pays (see "Career" in `shop-and-economy.md`)
 - `src/ArchitectDiagram.js` - The rules of the Software Architect's diagram game (tickets from a `rand`, the board and its
   moves, judging, a frame of keys and a tap; pure functions, no Phaser); the Career overlay plays it in the Architect's shift
 - `src/MenuManager.js` - In-game menu system (ESC key toggle)
