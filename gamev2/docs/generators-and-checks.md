@@ -333,25 +333,54 @@ b.paint('ice-pond', cells, ford=bridge_cells)     # water is solid, but for the 
 ```
 
 - **The rule** is `terrain.pieces(cells, joined)`: a cell's piece names the sides on which its neighbour is not
-  the terrain. Sixteen roles: `center`, the four `edge-*`, the four outer `corner-*` (the nine every family
-  draws), and `strip-h` / `strip-v` (open on two opposite sides), `end-n|e|s|w` (open on three: the rounded
-  end, named for the way it faces) and `single`. An inner corner has no piece: the neighbours' rims meet on
-  the corner point and the cell is `center`.
+  the terrain, and its inner corners. Forty-seven roles, every way a cell can sit among its eight neighbours:
+  `center`, the four `edge-*` and the four outer `corner-*` (the nine every family draws); `strip-h` /
+  `strip-v` (open on two opposite sides), `end-n|e|s|w` (open on three: the rounded end, named for the way it
+  faces) and `single`; and any of the first nine with an **inner corner**, where the two sides that meet are
+  terrain and the cell diagonally across is not (the angle of an L, the mouth of a side path): `inner-nw`,
+  `inner-nw-se`, `edge-n-inner-sw`, `corner-nw-inner-se`.
 - **`joined`** cells are not the terrain but it runs on into them with no rim: the next district over a seam
-  (cells outside the room), a road it meets square, another ground at the same level.
-- **The seven pieces nobody draws** are composed by `tools/make_terrain_tiles.py` (Pillow; in
-  `check_generators.py`) for each family in `terrain.THIN`, a 32px quarter at a time from the drawn piece
-  with the right rim in that quarter (`terrain.quadrants`). A family is added to `THIN` when its rim
-  composes: look at the seven pieces before committing them. The pond families' rock rim is larger than a
-  quarter and does not, so water is painted two cells wide or more; a thinner shape is an error that names
-  the cell.
+  (cells outside the room), a road it meets square, another ground at the same level. List the diagonal
+  ones too where a corner would otherwise get a notch.
+- **Every family is classed** in `tools/terrain.py`, and a test fails on one that is not. `THIN`: its nine
+  pieces compose, the other thirty-eight are drawn, any shape can be painted (thirty families; each was
+  looked at in a shape that uses every role). `CHUNKY`: the two pond families, whose rock rim is larger than
+  a quarter of a tile: an end or a lone cell comes out as rubble, so water is painted two cells wide or more
+  (a thinner shape is an error that names the cell) and has the thirty-one pieces with an inner corner and
+  no strip or end. `FILL`: not a terrain with an edge (the three office floors, one tile each; flowering
+  grass, four corners that make one patch).
+- **The thirty-eight pieces nobody draws** are composed by `tools/make_terrain_tiles.py` (Pillow; in
+  `check_generators.py`), a 32px quarter at a time (`terrain.quadrants`), and no pixel is drawn or mixed:
+  each is a pixel of one of the family's nine pieces at the same place. A quarter with one or two open
+  sides is the same quarter of the drawn piece with that rim. An **inner corner** is the two edges that
+  meet there, mitred on the diagonal out of the corner, so the rim of the cell above runs on down this
+  cell's side, the one beside runs along its top, and they turn the corner round a little notch of open
+  ground. A rock rim is not mitred (it cuts the rocks into shards): the side bank runs on into the quarter,
+  whole rocks, to the gap between two of them. A family whose art is drawn ahead of its town and not
+  registered in `config.json` yet is skipped until it is. Before adding a family to `THIN`, look at its
+  pieces in a shape that uses them all.
+- **Roads** are painted as `'road'` and have pieces of their own (`terrain.road_pieces`): a kerb along each
+  open side, a mitred corner where two kerbs meet (a bend, or the cap of a road that ends), a lane line down
+  the middle where the road is exactly three cells across, and bare asphalt in the box where two cross. At a
+  T the far side keeps its kerb. A road that runs on (under a hedge, into the next district, onto a tram
+  street, under a join) lists those cells as `joined` and gets no cap. One cell wide is an error. The tram
+  street's rails and the `road-path-snow` join are not road: they are laid by name.
 - **Pieces are laid at `Builder.finish()`**, in the order the terrains were first painted; call
   `b.lay_painted()` earlier when something placed afterwards must see them (a wood that is never planted on
   ice). Painting the same terrain twice adds to it.
-- **Painted so far**: the three Hokkaido rooms' gravel, paths and ice (their output is what the hand-placed
-  code laid, cell for cell, plus Route 12's one-cell track to its pond). `Builder.autotile` and the hand
-  overrides round it remain in the other generators until each is moved over; a road is not a terrain yet.
-  `tools/tests/terrain.test.js` holds the rule, the composed pieces and the painted rooms.
+- **Painted so far**: the three Hokkaido rooms' gravel, paths, ice and roads. Their output is what the
+  hand-placed code laid, cell for cell, but for Route 12's one-cell track to its pond, the far kerb of
+  Sapporo's two T junctions (six cells that were bare) and the notch at every concave corner.
+  `Builder.autotile` is the same rule laid at once: it gives every other generated town its notches too
+  (58 cells in eleven towns), and still lays `center` for a strip or an end, so nothing else of theirs
+  moved. The ported Tokyo rooms have no generator and keep their old corners until they are repainted.
+  The other generators' own overrides (seam
+  ends, the water-bank pickers, `hroad` / `vroad` helpers, `square_junctions.py`) are still there and move
+  over one town at a time, with the town's own tests. Two grounds meeting is `joined` (no rim between them);
+  one ground drawn over another exists only where it was drawn (`dirt-snow`, `gravel-snow`, the road join).
+- **In the Studio** the same rule is `studio/terrain.js` and the **Terrain** tool paints with it (see
+  `tools-play-test-studio.md`). `tools/tests/terrain.test.js` holds the rule, the two implementations to
+  each other, the composed pieces, the classes, the painted rooms and the brush.
 
 ## The world map
 

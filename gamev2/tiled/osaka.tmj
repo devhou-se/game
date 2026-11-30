@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 126,
+   "tilecount": 128,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -798,6 +798,18 @@
      "image": "../assets/sprites/family-mart_0_0.png",
      "imagewidth": 192,
      "imageheight": 256
+    },
+    {
+     "id": 173,
+     "image": "../assets/sprites/flat-grey-brick-autotile_inner-ne.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 174,
+     "image": "../assets/sprites/flat-grey-brick-autotile_inner-nw.png",
+     "imagewidth": 64,
+     "imageheight": 64
     }
    ],
    "wangsets": [
@@ -903,6 +915,32 @@
         0,
         1,
         1
+       ]
+      },
+      {
+       "tileid": 173,
+       "wangid": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "tileid": 174,
+       "wangid": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
        ]
       }
      ]
@@ -2636,12 +2674,12 @@
     134,
     134,
     32,
+    175,
     106,
     106,
     106,
     106,
-    106,
-    106,
+    174,
     31,
     134,
     134,
@@ -2885,14 +2923,14 @@
     36,
     36,
     36,
+    175,
     106,
     106,
     106,
     106,
     106,
     106,
-    106,
-    106,
+    174,
     36,
     36,
     36,

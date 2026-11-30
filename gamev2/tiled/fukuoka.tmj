@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 154,
+   "tilecount": 160,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -966,6 +966,42 @@
      "image": "../assets/sprites/yatai-ramen_0_0.png",
      "imagewidth": 192,
      "imageheight": 192
+    },
+    {
+     "id": 155,
+     "image": "../assets/sprites/flat-grey-brick-autotile_inner-ne.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 156,
+     "image": "../assets/sprites/flat-grey-brick-autotile_inner-nw.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 157,
+     "image": "../assets/sprites/light-concrete-autotile_edge-s-inner-ne.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 158,
+     "image": "../assets/sprites/light-concrete-autotile_inner-ne.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 159,
+     "image": "../assets/sprites/light-concrete-autotile_inner-ne-se.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 160,
+     "image": "../assets/sprites/light-concrete-autotile_inner-nw.png",
+     "imagewidth": 64,
+     "imageheight": 64
     }
    ],
    "wangsets": [
@@ -1321,6 +1357,32 @@
         1,
         0,
         0,
+        0
+       ]
+      },
+      {
+       "tileid": 155,
+       "wangid": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "tileid": 156,
+       "wangid": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
         0
        ]
       }
@@ -1745,6 +1807,58 @@
         1,
         0,
         0,
+        0
+       ]
+      },
+      {
+       "tileid": 157,
+       "wangid": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1
+       ]
+      },
+      {
+       "tileid": 158,
+       "wangid": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "tileid": 159,
+       "wangid": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "tileid": 160,
+       "wangid": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
         0
        ]
       }
@@ -2593,6 +2707,7 @@
     94,
     94,
     94,
+    161,
     88,
     88,
     88,
@@ -2603,8 +2718,7 @@
     88,
     88,
     88,
-    88,
-    88,
+    159,
     89,
     61,
     61,
@@ -3196,7 +3310,7 @@
     88,
     88,
     88,
-    88,
+    160,
     88,
     88,
     88,
@@ -3444,7 +3558,7 @@
     95,
     95,
     95,
-    95,
+    158,
     88,
     88,
     88,
@@ -5566,10 +5680,10 @@
     56,
     56,
     56,
+    157,
     50,
     50,
-    50,
-    50,
+    156,
     56,
     56,
     56,

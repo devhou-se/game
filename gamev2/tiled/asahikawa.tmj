@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 82,
+   "tilecount": 83,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -518,12 +518,6 @@
      "imageheight": 192
     },
     {
-     "id": 131,
-     "image": "../assets/sprites/dirt-snow-autotile_center.png",
-     "imagewidth": 64,
-     "imageheight": 64
-    },
-    {
      "id": 132,
      "image": "../assets/sprites/ramen-alley-autotile_corner-nw.png",
      "imagewidth": 64,
@@ -532,6 +526,18 @@
     {
      "id": 133,
      "image": "../assets/sprites/ramen-alley-autotile_corner-sw.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 134,
+     "image": "../assets/sprites/dirt-snow-autotile_inner-ne.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 135,
+     "image": "../assets/sprites/dirt-snow-autotile_inner-nw.png",
      "imagewidth": 64,
      "imageheight": 64
     }
@@ -642,7 +648,20 @@
        ]
       },
       {
-       "tileid": 131,
+       "tileid": 134,
+       "wangid": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "tileid": 135,
        "wangid": [
         1,
         1,
@@ -651,7 +670,7 @@
         1,
         1,
         1,
-        1
+        0
        ]
       }
      ]
@@ -2254,8 +2273,8 @@
     21,
     21,
     21,
-    132,
-    132,
+    136,
+    135,
     21,
     21,
     21,

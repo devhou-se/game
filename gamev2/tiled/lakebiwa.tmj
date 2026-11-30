@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 48,
+   "tilecount": 52,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -182,12 +182,6 @@
      "imageheight": 64
     },
     {
-     "id": 23,
-     "image": "../assets/sprites/gravel-autotile_center.png",
-     "imagewidth": 64,
-     "imageheight": 64
-    },
-    {
      "id": 24,
      "image": "../assets/sprites/gravel-autotile_corner-ne.png",
      "imagewidth": 64,
@@ -330,6 +324,36 @@
      "image": "../assets/sprites/shrub-small-circle_0_0.png",
      "imagewidth": 64,
      "imageheight": 64
+    },
+    {
+     "id": 48,
+     "image": "../assets/sprites/flat-grey-brick-autotile_inner-nw.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 49,
+     "image": "../assets/sprites/gravel-autotile_inner-ne.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 50,
+     "image": "../assets/sprites/gravel-autotile_inner-nw.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 51,
+     "image": "../assets/sprites/gravel-autotile_inner-se.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 52,
+     "image": "../assets/sprites/gravel-autotile_inner-sw.png",
+     "imagewidth": 64,
+     "imageheight": 64
     }
    ],
    "wangsets": [
@@ -462,6 +486,19 @@
         0,
         0
        ]
+      },
+      {
+       "tileid": 48,
+       "wangid": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+       ]
       }
      ]
     },
@@ -506,19 +543,6 @@
       }
      ],
      "wangtiles": [
-      {
-       "tileid": 23,
-       "wangid": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1
-       ]
-      },
       {
        "tileid": 24,
        "wangid": [
@@ -621,6 +645,58 @@
         0,
         0,
         0
+       ]
+      },
+      {
+       "tileid": 49,
+       "wangid": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "tileid": 50,
+       "wangid": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+       ]
+      },
+      {
+       "tileid": 51,
+       "wangid": [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "tileid": 52,
+       "wangid": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
        ]
       }
      ]
@@ -957,7 +1033,7 @@
     30,
     30,
     30,
-    24,
+    51,
     29,
     23,
     23,
@@ -1003,7 +1079,7 @@
     31,
     31,
     31,
-    24,
+    53,
     29,
     23,
     23,
@@ -1602,7 +1678,7 @@
     23,
     23,
     32,
-    24,
+    50,
     30,
     30,
     30,
@@ -1648,7 +1724,7 @@
     23,
     23,
     32,
-    24,
+    52,
     31,
     31,
     31,
@@ -1877,7 +1953,7 @@
     30,
     30,
     30,
-    24,
+    51,
     29,
     23,
     23,
@@ -1923,7 +1999,7 @@
     31,
     31,
     31,
-    24,
+    53,
     29,
     23,
     23,
@@ -2062,7 +2138,7 @@
     23,
     23,
     32,
-    24,
+    50,
     30,
     30,
     30,
@@ -2140,7 +2216,7 @@
     19,
     19,
     19,
-    13,
+    49,
     13,
     13,
     18,

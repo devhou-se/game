@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 32,
+   "tilecount": 35,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -234,6 +234,24 @@
      "image": "../assets/sprites/pond-autotile_edge-w.png",
      "imagewidth": 64,
      "imageheight": 64
+    },
+    {
+     "id": 34,
+     "image": "../assets/sprites/dirt-outside-autotile_inner-ne.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 35,
+     "image": "../assets/sprites/dirt-outside-autotile_inner-se.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 36,
+     "image": "../assets/sprites/dirt-outside-autotile_inner-sw.png",
+     "imagewidth": 64,
+     "imageheight": 64
     }
    ],
    "wangsets": [
@@ -362,6 +380,45 @@
         0,
         0,
         0,
+        0,
+        1,
+        1
+       ]
+      },
+      {
+       "tileid": 34,
+       "wangid": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "tileid": 35,
+       "wangid": [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "tileid": 36,
+       "wangid": [
+        1,
+        1,
+        1,
+        1,
+        1,
         0,
         1,
         1
@@ -1027,8 +1084,8 @@
     4,
     7,
     7,
-    1,
-    1,
+    37,
+    36,
     7,
     7,
     7,
@@ -2132,7 +2189,7 @@
     11,
     11,
     8,
-    1,
+    35,
     6,
     6,
     6,
@@ -2193,7 +2250,7 @@
     1,
     1,
     1,
-    1,
+    35,
     6,
     6,
     6,

@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 54,
+   "tilecount": 60,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -366,6 +366,42 @@
      "image": "../assets/sprites/biwa-fingerpost_0_0.png",
      "imagewidth": 64,
      "imageheight": 128
+    },
+    {
+     "id": 55,
+     "image": "../assets/sprites/flat-grey-brick-autotile_inner-nw.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 56,
+     "image": "../assets/sprites/flat-grey-brick-autotile_inner-sw.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 57,
+     "image": "../assets/sprites/gravel-autotile_inner-ne.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 58,
+     "image": "../assets/sprites/gravel-autotile_inner-nw.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 59,
+     "image": "../assets/sprites/gravel-autotile_inner-se.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 60,
+     "image": "../assets/sprites/gravel-autotile_inner-sw.png",
+     "imagewidth": 64,
+     "imageheight": 64
     }
    ],
    "wangsets": [
@@ -497,6 +533,32 @@
         0,
         0,
         0
+       ]
+      },
+      {
+       "tileid": 55,
+       "wangid": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+       ]
+      },
+      {
+       "tileid": 56,
+       "wangid": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
        ]
       }
      ]
@@ -657,6 +719,58 @@
         0,
         0,
         0
+       ]
+      },
+      {
+       "tileid": 57,
+       "wangid": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "tileid": 58,
+       "wangid": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+       ]
+      },
+      {
+       "tileid": 59,
+       "wangid": [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "tileid": 60,
+       "wangid": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
        ]
       }
      ]
@@ -1481,8 +1595,8 @@
     19,
     19,
     19,
-    12,
-    12,
+    61,
+    60,
     19,
     19,
     19,
@@ -1736,7 +1850,7 @@
     7,
     7,
     7,
-    1,
+    56,
     1,
     1,
     1,
@@ -1944,7 +2058,7 @@
     8,
     8,
     8,
-    1,
+    57,
     1,
     1,
     1,
@@ -2622,7 +2736,7 @@
     11,
     11,
     20,
-    12,
+    58,
     18,
     18,
     18,
@@ -2633,7 +2747,7 @@
     18,
     18,
     18,
-    12,
+    59,
     17,
     11,
     11,

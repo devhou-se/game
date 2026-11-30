@@ -131,13 +131,22 @@ separate rooms each `tiled/*.tmj` holds (never the stitched city), and adds:
   for a door change where it leads and whether it is hidden. Moving or removing a sprite takes the
   colliders under it that no other standing sprite covers;
 - **Solid** - drag to paint colliders, starting on a solid cell to clear them (Shift-drag pans);
+- **Terrain** - the Library becomes a palette of every ground that can be painted, and the road. Pick one
+  and drag over cells: the pieces are worked out (edges, corners, the notch of an inner corner, the strip of
+  a one-cell path and its rounded end; a road's kerbs, lane line, corners and the bare box where two cross), on the cells painted
+  and the ones beside them. Painting the room's own ground (snow in a snow town) rubs a path or a road out.
+  Water is made solid, and land painted over water opens it; a pond or a road one cell wide is refused.
+  A cell the brush did not touch keeps a side it had closed over a seam or against a join. The rule is
+  `studio/terrain.js`, the same as the generators' (`tools/terrain.py`, "Painted terrain" in
+  `generators-and-checks.md`); in a generated room, make the same change in its generator;
 - **Link** - click two cells to join them with a hidden door each way (each arrives beside the other).
 
 Every action is a line in the change list with Undo; **Save** writes the changed `tiled/*.tmj` (and
 `config.json` when a person moved) into the folder. Nothing is committed - that stays with git.
 `studio/edit.js` holds the map operations and a JSON writer that matches Python's `json.dump`, so an
-untouched file saves byte-identical and a change is a minimal diff. It has no DOM code. Terrain painting,
-new rooms and train stations are still done in Tiled and the generators.
+untouched file saves byte-identical and a change is a minimal diff. It has no DOM code. New rooms and
+train stations are still done in Tiled and the generators. Entering Edit lays the rooms out again: the
+districts of a stitched city are rooms of their own there.
 
 ### Visual Editor
 

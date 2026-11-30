@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 51,
+   "tilecount": 54,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -348,6 +348,24 @@
      "image": "../assets/sprites/okayama-mound_0_0.png",
      "imagewidth": 320,
      "imageheight": 256
+    },
+    {
+     "id": 54,
+     "image": "../assets/sprites/flat-grey-brick-autotile_inner-ne.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 55,
+     "image": "../assets/sprites/gravel-autotile_inner-nw.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 56,
+     "image": "../assets/sprites/gravel-autotile_inner-se.png",
+     "imagewidth": 64,
+     "imageheight": 64
     }
    ],
    "wangsets": [
@@ -466,6 +484,19 @@
         0,
         0,
         0
+       ]
+      },
+      {
+       "tileid": 54,
+       "wangid": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
        ]
       }
      ]
@@ -626,6 +657,32 @@
         0,
         0,
         0
+       ]
+      },
+      {
+       "tileid": 55,
+       "wangid": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+       ]
+      },
+      {
+       "tileid": 56,
+       "wangid": [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1
        ]
       }
      ]
@@ -1592,7 +1649,7 @@
     13,
     13,
     22,
-    14,
+    57,
     21,
     21,
     21,
@@ -1609,7 +1666,7 @@
     3,
     3,
     3,
-    3,
+    55,
     9,
     9,
     9,
@@ -1855,7 +1912,7 @@
     20,
     20,
     20,
-    14,
+    56,
     19,
     13,
     13,
@@ -1888,7 +1945,7 @@
     13,
     13,
     22,
-    14,
+    57,
     21,
     21,
     21,

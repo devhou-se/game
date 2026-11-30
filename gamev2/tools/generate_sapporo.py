@@ -110,22 +110,13 @@ b.fill('snow-autotile')
 
 # ---- streets ---------------------------------------------------------------------
 def hroad(y, x0, x1):
-    for x in range(x0, x1 + 1):
-        b.put('Floor', x, y, 'road-edge-top_0_0')
-        b.put('Floor', x, y + 1, 'road-div-horizontal_0_0')
-        b.put('Floor', x, y + 2, 'road-edge-bottom_0_0')
+    """The cells of a three-row road along rows y..y+2."""
+    return rect(x0, y, x1, y + 2)
 
 
 def vroad(x, y0, y1):
-    for y in range(y0, y1 + 1):
-        b.put('Floor', x, y, 'road-edge-left_0_0')
-        b.put('Floor', x + 1, y, 'road-div-vertical_0_0')
-        b.put('Floor', x + 2, y, 'road-edge-right_0_0')
-
-
-def crossing(x, y):
-    for cx, cy in rect(x, y, x + 2, y + 2):
-        b.put('Floor', cx, cy, 'road-plain_0_0')
+    """The cells of a three-column road down columns x..x+2."""
+    return rect(x, y0, x + 2, y1)
 
 
 KITA, MINAMI = 20, 31                 # the two east-west streets (top rows)
@@ -184,18 +175,21 @@ b.autotile(ODORI_PATH, set(rect(9, 26, 46, 27))                      # the path,
            | set(rect(35, 23, 36, 25)) | set(rect(38, 28, 39, 30)))                           # east: the lawn's two ways in
 b.autotile('grey-brick-autotile', rect(47, 23, 53, 30))          # the TV Tower's plaza
 
-hroad(KITA, 2, 53)
 assert tuple(range(MINAMI, MINAMI + 3)) == hk.ROAD
-hroad(MINAMI, 2, W - 1)                 # Minami-Odori runs on to the east edge, where Route 12's path starts
 # Susukino (issue #219, stage 4): the rows the room grew by. BACK is the strip
 # behind its buildings (closed), FEET the row they stand on, then the tram
 # street: asphalt, the rails, asphalt, and the kerb that closes the town
 BACK, FEET, TRAM_STREET, RAIL, KERB = 43, 46, 47, 48, 50
-vroad(AVENUE, 11, FEET)               # the station avenue runs the whole town, down to the tram street
-vroad(WEST, KITA, FEET)
-vroad(EAST, KITA, FEET)
-for sx in (WEST, AVENUE, EAST):
-    crossing(sx, KITA); crossing(sx, MINAMI)
+# the streets are painted (tools/terrain.py: kerbs, lane lines and the bare boxes where they cross are
+# worked out). Kita-Odori, and Minami-Odori on to the east edge, where it runs out into Route 12; the
+# station avenue the whole town down to the tram street, the west and east streets from Kita-Odori down.
+# No road here has a cap: each runs on under the hedge, the station's forecourt, the tram street or the seam
+STREETS = (hroad(KITA, 2, 53) + hroad(MINAMI, 2, W - 1)
+           + vroad(AVENUE, 11, FEET) + vroad(WEST, KITA, FEET) + vroad(EAST, KITA, FEET))
+b.paint('road', STREETS, joined=[(x, y) for y in range(KITA, KITA + 3) for x in (1, 54)]
+        + [(x, y) for y in range(MINAMI, MINAMI + 3) for x in (1, W)]
+        + [(x, 10) for x in range(AVENUE, AVENUE + 3)]
+        + [(x, FEET + 1) for sx in (WEST, AVENUE, EAST) for x in range(sx, sx + 3)])
 # the tram street, edge to edge (the car comes in from off the map): the rails
 # and the slush of the south kerb. Its north side is Susukino's own ground, laid
 # below with the district

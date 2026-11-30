@@ -85,10 +85,13 @@ PATH = set(rect(STUB, R0, WX + 1, R1) + rect(WX, TOP, WX + 1, R1)
 SPUR = set(rect(14, TOP + 2, 14, 24))                 # a one-cell track off the top stretch, down to the pond
 # it runs on over the east seam and from under the road's end: no rim on either
 b.paint('dirt-snow', PATH | SPUR, joined={(STUB - 1, y) for y in hk.ROAD} | {(W, y) for y in hk.PATH})
-for x in range(STUB):                                 # the road, on from Sapporo's; over its last cells the asphalt
-    c = x - (STUB - JOIN)                             # runs out on top of the path (road-path-snow)
-    for r, (y, piece) in enumerate(zip(hk.ROAD, ('edge-top', 'div-horizontal', 'edge-bottom'))):
-        b.put('Floor', x, y, f'road-path-snow_{c}_{r}' if c >= 0 else f'road-{piece}_0_0')
+# the road, on from Sapporo's and on under the join: painted, no cap either end. Over its last cells the
+# asphalt runs out on top of the path (road-path-snow: twelve tiles of their own, laid by name)
+WHOLE = STUB - JOIN
+b.paint('road', rect(0, R0, WHOLE - 1, R1), joined=[(x, y) for x in (-1, WHOLE) for y in hk.ROAD])
+for c in range(JOIN):
+    for r, y in enumerate(hk.ROAD):
+        b.put('Floor', WHOLE + c, y, f'road-path-snow_{c}_{r}')
 TRAIL = PATH | ROADWAY
 
 LAYBY = rect(3, 22, 5, 25)                            # west of the first leg

@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 43,
+   "tilecount": 47,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -300,6 +300,30 @@
      "image": "../assets/sprites/sakura-small_0_0.png",
      "imagewidth": 64,
      "imageheight": 128
+    },
+    {
+     "id": 43,
+     "image": "../assets/sprites/flat-grey-brick-autotile_inner-ne.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 44,
+     "image": "../assets/sprites/flat-grey-brick-autotile_inner-nw.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 45,
+     "image": "../assets/sprites/flat-grey-brick-autotile_inner-se.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 46,
+     "image": "../assets/sprites/flat-grey-brick-autotile_inner-sw.png",
+     "imagewidth": 64,
+     "imageheight": 64
     }
    ],
    "wangsets": [
@@ -432,6 +456,58 @@
         0,
         0
        ]
+      },
+      {
+       "tileid": 43,
+       "wangid": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "tileid": 44,
+       "wangid": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+       ]
+      },
+      {
+       "tileid": 45,
+       "wangid": [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "tileid": 46,
+       "wangid": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+       ]
       }
      ]
     },
@@ -550,7 +626,7 @@
     15,
     15,
     13,
-    5,
+    46,
     12,
     15,
     15,
@@ -1289,7 +1365,7 @@
     11,
     11,
     11,
-    5,
+    45,
     10,
     27,
     15,
@@ -1369,7 +1445,7 @@
     15,
     15,
     13,
-    5,
+    46,
     12,
     12,
     12,
@@ -1400,7 +1476,7 @@
     12,
     12,
     12,
-    5,
+    47,
     10,
     27,
     15,
@@ -1923,8 +1999,8 @@
     27,
     7,
     11,
-    5,
-    5,
+    45,
+    44,
     11,
     11,
     11,
@@ -1955,11 +2031,11 @@
     11,
     11,
     11,
-    5,
+    45,
     10,
     27,
     13,
-    5,
+    46,
     12,
     12,
     12,
@@ -2107,7 +2183,7 @@
     26,
     29,
     13,
-    5,
+    44,
     11,
     11,
     11,

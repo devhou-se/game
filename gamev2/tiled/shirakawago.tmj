@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 58,
+   "tilecount": 61,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -52,12 +52,6 @@
     {
      "id": 1,
      "image": "../assets/sprites/castle-stairs_0_0.png",
-     "imagewidth": 64,
-     "imageheight": 64
-    },
-    {
-     "id": 2,
-     "image": "../assets/sprites/dirt-outside-autotile_center.png",
      "imagewidth": 64,
      "imageheight": 64
     },
@@ -390,6 +384,30 @@
      "image": "../assets/sprites/shrub-small-circle_0_0.png",
      "imagewidth": 64,
      "imageheight": 64
+    },
+    {
+     "id": 58,
+     "image": "../assets/sprites/dirt-outside-autotile_inner-ne.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 59,
+     "image": "../assets/sprites/dirt-outside-autotile_inner-nw.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 60,
+     "image": "../assets/sprites/dirt-outside-autotile_inner-se.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 61,
+     "image": "../assets/sprites/dirt-outside-autotile_inner-sw.png",
+     "imagewidth": 64,
+     "imageheight": 64
     }
    ],
    "wangsets": [
@@ -406,19 +424,6 @@
       }
      ],
      "wangtiles": [
-      {
-       "tileid": 2,
-       "wangid": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1
-       ]
-      },
       {
        "tileid": 3,
        "wangid": [
@@ -521,6 +526,58 @@
         0,
         0,
         0
+       ]
+      },
+      {
+       "tileid": 58,
+       "wangid": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "tileid": 59,
+       "wangid": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+       ]
+      },
+      {
+       "tileid": 60,
+       "wangid": [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "tileid": 61,
+       "wangid": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
        ]
       }
      ]
@@ -1295,8 +1352,8 @@
     9,
     9,
     9,
-    3,
-    3,
+    60,
+    59,
     9,
     9,
     9,
@@ -1329,8 +1386,8 @@
     10,
     10,
     10,
-    3,
-    3,
+    62,
+    61,
     10,
     10,
     10,
@@ -1654,7 +1711,7 @@
     17,
     17,
     11,
-    3,
+    59,
     9,
     9,
     9,

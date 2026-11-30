@@ -314,7 +314,96 @@ const Edit = (() => {
         return true;
     }
 
+    // ---- terrain: paint a ground or a road and every piece round it is worked out (studio/terrain.js) ----
+    const T = typeof Terrain !== 'undefined' ? Terrain : (typeof require !== 'undefined' ? require('./terrain.js') : null);
+    const tileKey = (doc, layer, x, y) => {
+        const L = findLayer(doc, layer, 'tilelayer');
+        const gid = L ? L.data[y * doc.width + x] : 0;
+        return gid ? keyOf(doc, gid) : null;
+    };
+    const setTile = (doc, layer, x, y, key) => {
+        if (!key && !findLayer(doc, layer, 'tilelayer')) return;
+        ensureLayer(doc, layer, 'tilelayer').data[y * doc.width + x] = key ? gidOf(doc, key, { pixels: () => [GS, GS] }) : 0;
+    };
+    /** The terrain on a cell: its water if it has any, else its floor's. */
+    const terrainAt = (doc, x, y) => {
+        if (x < 0 || y < 0 || x >= doc.width || y >= doc.height) return null;
+        const wet = tileKey(doc, 'Water', x, y);
+        return wet ? { name: T.of(wet), key: wet } : { name: T.of(tileKey(doc, 'Floor', x, y)), key: tileKey(doc, 'Floor', x, y) };
+    };
+    /**
+     * Paint `name` ('dirt-snow', 'pond', 'road', ...) on `cells` ([[x, y], ...]) and give every cell of a terrain
+     * on or beside them the piece its neighbours call for. `kind` is the terrain's class (Terrain.palette): a
+     * 'chunky' one has no strip or end, and a shape that needs one is refused. Water is made solid; land painted
+     * over water opens it. A cell that was not painted keeps a side it had closed against something that is not
+     * its terrain (a path under a road's end, a ground that runs on over a seam): only what the brush touched
+     * is decided afresh. The room's own ground - the terrain most of its floor is - has no rim anywhere: it is
+     * `center` under everything, and painting it is how a path or a road is rubbed out. Returns the tile keys laid.
+     */
+    function paint(doc, name, cells, kind) {
+        const inside = (x, y) => x >= 0 && y >= 0 && x < doc.width && y < doc.height;
+        const id = (x, y) => x + ',' + y;
+        const painted = new Set(cells.filter(([x, y]) => inside(x, y)).map(([x, y]) => id(x, y)));
+        // what each cell beside the brush had closed before: its piece's open sides, read before anything changes
+        const was = new Map();
+        for (const xy of painted) {
+            const [px, py] = xy.split(',').map(Number);
+            for (const [dx, dy] of [[0, 0], [0, -1], [1, 0], [0, 1], [-1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+                const x = px + dx, y = py + dy, t = terrainAt(doc, x, y);
+                if (t && t.name && !was.has(id(x, y))) was.set(id(x, y), { name: t.name, open: T.openOf(t.key), inner: t.name === 'road' ? [] : T.split(t.key.slice(t.key.indexOf('-autotile_') + 10))[1] });
+            }
+        }
+        const counts = {};
+        const floor = findLayer(doc, 'Floor', 'tilelayer');
+        for (const gid of floor ? floor.data : []) { const t = gid && T.of(keyOf(doc, gid)); if (t && t !== 'road') counts[t] = (counts[t] || 0) + 1; }
+        const ground = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || null;
+        const layer = T.layerOf(name);
+        for (const xy of painted) {
+            const [x, y] = xy.split(',').map(Number);
+            if (layer === 'Water') { setTile(doc, 'Water', x, y, T.key(name, 'center')); setSolid(doc, x, y, true); continue; }
+            if (tileKey(doc, 'Water', x, y)) { setTile(doc, 'Water', x, y, null); setSolid(doc, x, y, false); }
+            setTile(doc, 'Floor', x, y, T.key(name, name === 'road' ? 'plain' : 'center'));
+        }
+        const laid = [];
+        for (const [xy] of [...was, ...[...painted].map(p => [p])]) {
+            const [x, y] = xy.split(',').map(Number), now = terrainAt(doc, x, y);
+            if (!now || !now.name || laid.some(l => l.xy === xy)) continue;
+            if (now.name === ground) {
+                if (painted.has(xy)) laid.push({ xy, key: now.key });
+                continue;
+            }
+            const before = was.get(xy), kept = !painted.has(xy) && before && before.name === now.name ? before.open : null;
+            // a neighbour counts as this terrain if it is, or if this cell had that side closed before the brush came
+            const side = (dx, dy) => T.SIDES.find(([, sx, sy]) => sx === dx && sy === dy)[0];
+            const same = (nx, ny) => { const t = terrainAt(doc, nx, ny); return !!t && t.name === now.name; };
+            const runsOn = (nx, ny) => {
+                if (kept === null || same(nx, ny) || painted.has(id(nx, ny))) return false;
+                const dx = nx - x, dy = ny - y;
+                if (Math.abs(dx) + Math.abs(dy) === 1) return !kept.includes(side(dx, dy));
+                // diagonally: it had both sides of that corner closed and no notch there, so the ground ran on
+                const q = (dy < 0 ? 'n' : 's') + (dx < 0 ? 'w' : 'e');
+                return !kept.includes(q[0]) && !kept.includes(q[1]) && !before.inner.includes(q);
+            };
+            let role;
+            if (now.name === 'road') {
+                role = T.roadPiece(x, y, same, runsOn);
+                if (!role) throw new Error(`The road at (${x}, ${y}) would be one cell wide: paint it two or more`);
+            } else {
+                role = T.piece(x, y, (nx, ny) => same(nx, ny) || runsOn(nx, ny));
+                const thin = T.THIN_ROLES.includes(T.split(role)[0]);
+                if (thin && (now.name === name ? kind === 'chunky' : T.WATER.includes(now.name))) {
+                    throw new Error(`${now.name} at (${x}, ${y}) would need the piece ${role}: its rim does not compose, so keep it two cells wide or more`);
+                }
+            }
+            const key = T.key(now.name, role);
+            setTile(doc, T.layerOf(now.name), x, y, key);
+            laid.push({ xy, key });
+        }
+        return [...new Set(laid.map(l => l.key))];
+    }
+
     return {
+        paint, terrainAt,
         GS, parse, stringify, prop, keyOf, sprites, thingsAt, size, solidCells, setSolid, removeSprite, moveSprite,
         prefab, checkStamp, stamp, transporters, addTransporter, removeTransporter, moveTransporter, retarget, setProp, link, moveNpc,
     };

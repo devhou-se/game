@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 67,
+   "tilecount": 71,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -444,6 +444,30 @@
      "image": "../assets/sprites/white-vending-machine-top_0_0.png",
      "imagewidth": 64,
      "imageheight": 64
+    },
+    {
+     "id": 68,
+     "image": "../assets/sprites/light-concrete-autotile_edge-s-inner-ne.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 69,
+     "image": "../assets/sprites/light-concrete-autotile_edge-s-inner-nw.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 70,
+     "image": "../assets/sprites/light-concrete-autotile_inner-se.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 71,
+     "image": "../assets/sprites/light-concrete-autotile_inner-sw.png",
+     "imagewidth": 64,
+     "imageheight": 64
     }
    ],
    "wangsets": [
@@ -763,6 +787,58 @@
         0,
         0,
         0
+       ]
+      },
+      {
+       "tileid": 68,
+       "wangid": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1
+       ]
+      },
+      {
+       "tileid": 69,
+       "wangid": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "tileid": 70,
+       "wangid": [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "tileid": 71,
+       "wangid": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
        ]
       }
      ]
@@ -1256,7 +1332,7 @@
     18,
     18,
     32,
-    24,
+    71,
     31,
     31,
     31,
@@ -1277,8 +1353,8 @@
     31,
     31,
     31,
-    24,
-    24,
+    72,
+    71,
     31,
     31,
     31,
@@ -1696,7 +1772,7 @@
     18,
     18,
     28,
-    31,
+    69,
     24,
     24,
     24,
@@ -1717,8 +1793,8 @@
     24,
     24,
     24,
-    31,
-    31,
+    70,
+    69,
     24,
     24,
     24,

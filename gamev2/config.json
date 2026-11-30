@@ -2164,7 +2164,7 @@
             "20,25": 350,
             "20,26": 350,
             "20,27": 350,
-            "20,28": 347,
+            "20,28": 1322,
             "20,29": 346,
             "20,3": 378,
             "20,30": 315,
@@ -2196,7 +2196,7 @@
             "21,25": 348,
             "21,26": 348,
             "21,27": 348,
-            "21,28": 347,
+            "21,28": 1326,
             "21,29": 346,
             "21,3": 378,
             "21,30": 315,
@@ -16563,12 +16563,12 @@
             "15,16": 68,
             "15,17": 138,
             "15,18": 139,
-            "15,19": 136,
+            "15,19": 1330,
             "15,2": 68,
             "15,20": 139,
             "15,21": 139,
             "15,22": 139,
-            "15,23": 137,
+            "15,23": 1329,
             "15,24": 12,
             "15,25": 13,
             "15,26": 13,
@@ -17535,7 +17535,7 @@
             "29,54": 149,
             "29,55": 149,
             "29,56": 149,
-            "29,57": 152,
+            "29,57": 1311,
             "29,58": 153,
             "29,59": 68,
             "29,6": 68,
@@ -17783,7 +17783,7 @@
             "32,54": 155,
             "32,55": 155,
             "32,56": 155,
-            "32,57": 152,
+            "32,57": 1312,
             "32,58": 153,
             "32,59": 68,
             "32,6": 132,
@@ -17791,7 +17791,7 @@
             "32,61": 68,
             "32,7": 133,
             "32,8": 133,
-            "32,9": 136,
+            "32,9": 1327,
             "33,0": 68,
             "33,1": 68,
             "33,10": 137,
@@ -18535,7 +18535,7 @@
             "43,61": 68,
             "43,7": 139,
             "43,8": 139,
-            "43,9": 136,
+            "43,9": 1328,
             "44,0": 68,
             "44,1": 68,
             "44,10": 140,
@@ -27285,7 +27285,7 @@
             "18,5": 413,
             "18,6": 413,
             "18,7": 413,
-            "18,8": 411,
+            "18,8": 1340,
             "18,9": 411,
             "19,0": 68,
             "19,1": 68,
@@ -42630,7 +42630,7 @@
             "16,35": 195,
             "16,36": 195,
             "16,37": 195,
-            "16,38": 198,
+            "16,38": 1333,
             "16,39": 199,
             "16,4": 127,
             "16,40": 68,
@@ -42682,7 +42682,7 @@
             "17,35": 201,
             "17,36": 201,
             "17,37": 201,
-            "17,38": 198,
+            "17,38": 1334,
             "17,39": 199,
             "17,4": 127,
             "17,40": 68,
@@ -43566,7 +43566,7 @@
             "32,35": 195,
             "32,36": 195,
             "32,37": 195,
-            "32,38": 198,
+            "32,38": 1333,
             "32,39": 199,
             "32,4": 127,
             "32,40": 68,
@@ -44223,9 +44223,9 @@
             "44,18": 129,
             "44,19": 130,
             "44,2": 68,
-            "44,20": 127,
+            "44,20": 1331,
             "44,21": 127,
-            "44,22": 127,
+            "44,22": 1332,
             "44,23": 130,
             "44,24": 130,
             "44,25": 130,
@@ -50357,7 +50357,7 @@
             "13,9": 197,
             "14,0": 68,
             "14,1": 68,
-            "14,10": 198,
+            "14,10": 1335,
             "14,11": 195,
             "14,12": 195,
             "14,13": 195,
@@ -50397,7 +50397,7 @@
             "14,9": 197,
             "15,0": 68,
             "15,1": 68,
-            "15,10": 198,
+            "15,10": 1336,
             "15,11": 201,
             "15,12": 201,
             "15,13": 201,
@@ -50422,7 +50422,7 @@
             "15,30": 201,
             "15,31": 201,
             "15,32": 201,
-            "15,33": 198,
+            "15,33": 1334,
             "15,34": 198,
             "15,35": 199,
             "15,36": 68,
@@ -50983,7 +50983,7 @@
             "28,31": 68,
             "28,32": 68,
             "28,33": 200,
-            "28,34": 198,
+            "28,34": 1334,
             "28,35": 199,
             "28,36": 68,
             "28,37": 68,
@@ -62480,7 +62480,7 @@
             "14,28": 149,
             "14,29": 149,
             "14,3": 68,
-            "14,30": 152,
+            "14,30": 1311,
             "14,31": 153,
             "14,32": 68,
             "14,33": 68,
@@ -62977,8 +62977,8 @@
             "27,21": 124,
             "27,22": 124,
             "27,23": 124,
-            "27,24": 127,
-            "27,25": 127,
+            "27,24": 1343,
+            "27,25": 1345,
             "27,26": 124,
             "27,27": 124,
             "27,28": 124,
@@ -62990,8 +62990,8 @@
             "27,33": 68,
             "27,34": 68,
             "27,35": 68,
-            "27,4": 127,
-            "27,5": 127,
+            "27,4": 1343,
+            "27,5": 1345,
             "27,6": 124,
             "27,7": 124,
             "27,8": 124,
@@ -63006,8 +63006,8 @@
             "28,15": 130,
             "28,16": 130,
             "28,17": 130,
-            "28,18": 127,
-            "28,19": 127,
+            "28,18": 1331,
+            "28,19": 1332,
             "28,2": 68,
             "28,20": 130,
             "28,21": 130,
@@ -63017,7 +63017,7 @@
             "28,25": 130,
             "28,26": 130,
             "28,27": 130,
-            "28,28": 127,
+            "28,28": 1331,
             "28,29": 128,
             "28,3": 129,
             "28,30": 68,
@@ -86578,12 +86578,12 @@
             "31,15": 68,
             "31,16": 148,
             "31,17": 149,
-            "31,18": 152,
+            "31,18": 1311,
             "31,19": 152,
             "31,2": 68,
             "31,20": 152,
             "31,21": 152,
-            "31,22": 152,
+            "31,22": 1344,
             "31,23": 150,
             "31,24": 68,
             "31,25": 68,
@@ -86677,7 +86677,7 @@
             "33,32": 130,
             "33,33": 130,
             "33,34": 130,
-            "33,35": 127,
+            "33,35": 1331,
             "33,36": 128,
             "33,37": 68,
             "33,38": 68,
@@ -86773,7 +86773,7 @@
             "36,10": 126,
             "36,11": 127,
             "36,12": 127,
-            "36,13": 127,
+            "36,13": 1345,
             "36,14": 124,
             "36,15": 125,
             "36,16": 151,
@@ -86813,7 +86813,7 @@
             "37,10": 126,
             "37,11": 127,
             "37,12": 127,
-            "37,13": 127,
+            "37,13": 1332,
             "37,14": 130,
             "37,15": 131,
             "37,16": 151,
@@ -87157,7 +87157,7 @@
             "44,32": 124,
             "44,33": 124,
             "44,34": 124,
-            "44,35": 127,
+            "44,35": 1343,
             "44,36": 128,
             "44,37": 68,
             "44,38": 68,
@@ -102423,7 +102423,7 @@
             "11,22": 68,
             "11,23": 68,
             "11,24": 126,
-            "11,25": 127,
+            "11,25": 1332,
             "11,26": 130,
             "11,27": 130,
             "11,28": 130,
@@ -102902,7 +102902,7 @@
             "22,21": 124,
             "22,22": 124,
             "22,23": 124,
-            "22,24": 127,
+            "22,24": 1343,
             "22,25": 128,
             "22,26": 68,
             "22,27": 68,
@@ -102935,7 +102935,7 @@
             "23,15": 127,
             "23,16": 127,
             "23,17": 127,
-            "23,18": 127,
+            "23,18": 1332,
             "23,19": 130,
             "23,2": 68,
             "23,20": 130,
@@ -103695,7 +103695,7 @@
             "40,15": 155,
             "40,16": 155,
             "40,17": 155,
-            "40,18": 152,
+            "40,18": 1312,
             "40,19": 203,
             "40,2": 68,
             "40,20": 251,
@@ -106746,7 +106746,7 @@
             "21,21": 149,
             "21,22": 149,
             "21,23": 149,
-            "21,24": 152,
+            "21,24": 1311,
             "21,25": 203,
             "21,26": 251,
             "21,27": 209,
@@ -106786,7 +106786,7 @@
             "22,16": 149,
             "22,17": 149,
             "22,18": 149,
-            "22,19": 152,
+            "22,19": 1311,
             "22,2": 68,
             "22,20": 152,
             "22,21": 152,
@@ -107016,7 +107016,7 @@
             "27,16": 155,
             "27,17": 155,
             "27,18": 155,
-            "27,19": 152,
+            "27,19": 1312,
             "27,2": 68,
             "27,20": 152,
             "27,21": 152,
@@ -107068,7 +107068,7 @@
             "28,21": 155,
             "28,22": 155,
             "28,23": 155,
-            "28,24": 152,
+            "28,24": 1312,
             "28,25": 203,
             "28,26": 251,
             "28,27": 209,
@@ -122846,7 +122846,7 @@
             "14,19": 315,
             "14,2": 315,
             "14,20": 349,
-            "14,21": 347,
+            "14,21": 1324,
             "14,22": 1301,
             "14,23": 1301,
             "14,24": 1302,
@@ -123112,7 +123112,7 @@
             "20,19": 315,
             "20,2": 315,
             "20,20": 349,
-            "20,21": 347,
+            "20,21": 1325,
             "20,22": 350,
             "20,23": 350,
             "20,24": 350,
@@ -123157,7 +123157,7 @@
             "21,25": 348,
             "21,26": 348,
             "21,27": 348,
-            "21,28": 347,
+            "21,28": 1326,
             "21,29": 346,
             "21,3": 378,
             "21,30": 315,
@@ -123579,7 +123579,7 @@
             "7,29": 350,
             "7,3": 378,
             "7,30": 350,
-            "7,31": 347,
+            "7,31": 1322,
             "7,32": 347,
             "7,33": 346,
             "7,34": 315,
@@ -123606,7 +123606,7 @@
             "8,19": 315,
             "8,2": 315,
             "8,20": 349,
-            "8,21": 347,
+            "8,21": 1323,
             "8,22": 348,
             "8,23": 348,
             "8,24": 348,
@@ -133064,8 +133064,8 @@
             "10,23": 664,
             "10,24": 659,
             "10,25": 659,
-            "10,26": 658,
-            "10,27": 658,
+            "10,26": 1319,
+            "10,27": 1316,
             "10,28": 659,
             "10,29": 662,
             "10,3": 378,
@@ -133262,7 +133262,7 @@
             "14,18": 14,
             "14,19": 136,
             "14,2": 315,
-            "14,20": 339,
+            "14,20": 203,
             "14,21": 339,
             "14,22": 339,
             "14,23": 177,
@@ -133313,7 +133313,7 @@
             "15,18": 17,
             "15,19": 136,
             "15,2": 315,
-            "15,20": 339,
+            "15,20": 203,
             "15,21": 339,
             "15,22": 339,
             "15,23": 259,
@@ -133364,7 +133364,7 @@
             "16,18": 315,
             "16,19": 136,
             "16,2": 315,
-            "16,20": 339,
+            "16,20": 203,
             "16,21": 339,
             "16,22": 339,
             "16,23": 185,
@@ -133444,7 +133444,7 @@
             "17,44": 963,
             "17,45": 963,
             "17,46": 963,
-            "17,47": 964,
+            "17,47": 1320,
             "17,48": 959,
             "17,49": 209,
             "17,5": 380,
@@ -133625,8 +133625,8 @@
             "20,23": 315,
             "20,24": 663,
             "20,25": 661,
-            "20,26": 658,
-            "20,27": 658,
+            "20,26": 1317,
+            "20,27": 1318,
             "20,28": 661,
             "20,29": 657,
             "20,3": 378,
@@ -133725,12 +133725,12 @@
             "22,21": 251,
             "22,22": 209,
             "22,23": 663,
-            "22,24": 658,
+            "22,24": 1317,
             "22,25": 658,
             "22,26": 658,
             "22,27": 658,
             "22,28": 658,
-            "22,29": 658,
+            "22,29": 1318,
             "22,3": 378,
             "22,30": 657,
             "22,31": 203,
@@ -133740,7 +133740,7 @@
             "22,35": 644,
             "22,36": 644,
             "22,37": 644,
-            "22,38": 647,
+            "22,38": 1315,
             "22,39": 647,
             "22,4": 379,
             "22,40": 645,
@@ -133791,7 +133791,7 @@
             "23,35": 643,
             "23,36": 643,
             "23,37": 643,
-            "23,38": 647,
+            "23,38": 1314,
             "23,39": 647,
             "23,4": 379,
             "23,40": 645,
@@ -133827,12 +133827,12 @@
             "24,21": 251,
             "24,22": 209,
             "24,23": 664,
-            "24,24": 658,
+            "24,24": 1319,
             "24,25": 658,
             "24,26": 658,
             "24,27": 658,
             "24,28": 658,
-            "24,29": 658,
+            "24,29": 1316,
             "24,3": 378,
             "24,30": 662,
             "24,31": 203,
@@ -133931,8 +133931,8 @@
             "26,23": 315,
             "26,24": 664,
             "26,25": 659,
-            "26,26": 658,
-            "26,27": 658,
+            "26,26": 1319,
+            "26,27": 1316,
             "26,28": 659,
             "26,29": 662,
             "26,3": 378,
@@ -134067,7 +134067,7 @@
             "28,9": 13,
             "29,0": 315,
             "29,1": 315,
-            "29,10": 13,
+            "29,10": 1313,
             "29,11": 16,
             "29,12": 16,
             "29,13": 16,
@@ -134107,7 +134107,7 @@
             "29,44": 961,
             "29,45": 961,
             "29,46": 961,
-            "29,47": 964,
+            "29,47": 1321,
             "29,48": 959,
             "29,49": 209,
             "29,5": 380,
@@ -134362,7 +134362,7 @@
             "33,44": 963,
             "33,45": 963,
             "33,46": 963,
-            "33,47": 964,
+            "33,47": 1320,
             "33,48": 959,
             "33,49": 209,
             "33,5": 380,
@@ -134441,7 +134441,7 @@
             "35,23": 663,
             "35,24": 661,
             "35,25": 661,
-            "35,26": 658,
+            "35,26": 1317,
             "35,27": 660,
             "35,28": 315,
             "35,29": 315,
@@ -134492,7 +134492,7 @@
             "36,23": 664,
             "36,24": 659,
             "36,25": 659,
-            "36,26": 658,
+            "36,26": 1319,
             "36,27": 660,
             "36,28": 315,
             "36,29": 315,
@@ -134595,7 +134595,7 @@
             "38,24": 315,
             "38,25": 315,
             "38,26": 656,
-            "38,27": 658,
+            "38,27": 1318,
             "38,28": 661,
             "38,29": 661,
             "38,3": 378,
@@ -134646,7 +134646,7 @@
             "39,24": 315,
             "39,25": 315,
             "39,26": 656,
-            "39,27": 658,
+            "39,27": 1316,
             "39,28": 659,
             "39,29": 659,
             "39,3": 378,
@@ -134923,7 +134923,7 @@
             "43,44": 961,
             "43,45": 961,
             "43,46": 961,
-            "43,47": 964,
+            "43,47": 1321,
             "43,48": 959,
             "43,49": 209,
             "43,5": 380,
@@ -134945,7 +134945,7 @@
             "44,18": 153,
             "44,19": 136,
             "44,2": 315,
-            "44,20": 339,
+            "44,20": 203,
             "44,21": 339,
             "44,22": 339,
             "44,23": 177,
@@ -134996,7 +134996,7 @@
             "45,18": 153,
             "45,19": 136,
             "45,2": 315,
-            "45,20": 339,
+            "45,20": 203,
             "45,21": 339,
             "45,22": 339,
             "45,23": 259,
@@ -135047,7 +135047,7 @@
             "46,18": 153,
             "46,19": 136,
             "46,2": 315,
-            "46,20": 339,
+            "46,20": 203,
             "46,21": 339,
             "46,22": 339,
             "46,23": 185,
@@ -135617,7 +135617,7 @@
             "6,26": 315,
             "6,27": 656,
             "6,28": 658,
-            "6,29": 658,
+            "6,29": 1318,
             "6,3": 378,
             "6,30": 657,
             "6,31": 203,
@@ -135668,7 +135668,7 @@
             "7,26": 315,
             "7,27": 656,
             "7,28": 658,
-            "7,29": 658,
+            "7,29": 1316,
             "7,3": 378,
             "7,30": 662,
             "7,31": 203,
@@ -135768,7 +135768,7 @@
             "9,24": 661,
             "9,25": 661,
             "9,26": 661,
-            "9,27": 658,
+            "9,27": 1317,
             "9,28": 658,
             "9,29": 660,
             "9,3": 378,
@@ -148051,11 +148051,11 @@
             "1,38": 68,
             "1,39": 151,
             "1,4": 68,
-            "1,40": 152,
+            "1,40": 1346,
             "1,41": 155,
             "1,42": 155,
             "1,43": 155,
-            "1,44": 152,
+            "1,44": 1312,
             "1,45": 153,
             "1,5": 68,
             "1,6": 68,
@@ -148555,7 +148555,7 @@
             "2,36": 149,
             "2,37": 149,
             "2,38": 149,
-            "2,39": 152,
+            "2,39": 1311,
             "2,4": 68,
             "2,40": 153,
             "2,41": 384,
@@ -149045,7 +149045,7 @@
             "3,21": 151,
             "3,22": 152,
             "3,23": 152,
-            "3,24": 152,
+            "3,24": 1346,
             "3,25": 155,
             "3,26": 155,
             "3,27": 155,
@@ -149061,7 +149061,7 @@
             "3,36": 155,
             "3,37": 155,
             "3,38": 155,
-            "3,39": 152,
+            "3,39": 1312,
             "3,4": 68,
             "3,40": 153,
             "3,41": 203,
@@ -149272,10 +149272,10 @@
             "34,19": 149,
             "34,2": 149,
             "34,20": 149,
-            "34,21": 152,
+            "34,21": 1311,
             "34,22": 152,
             "34,23": 152,
-            "34,24": 152,
+            "34,24": 1344,
             "34,25": 149,
             "34,26": 149,
             "34,27": 149,
@@ -149291,7 +149291,7 @@
             "34,36": 149,
             "34,37": 149,
             "34,38": 149,
-            "34,39": 152,
+            "34,39": 1311,
             "34,4": 149,
             "34,40": 153,
             "34,41": 203,
@@ -149305,7 +149305,7 @@
             "34,8": 149,
             "34,9": 149,
             "35,0": 151,
-            "35,1": 152,
+            "35,1": 1346,
             "35,10": 155,
             "35,11": 155,
             "35,12": 155,
@@ -152049,7 +152049,7 @@
             "22,1": 68,
             "22,10": 68,
             "22,11": 197,
-            "22,12": 198,
+            "22,12": 1335,
             "22,13": 195,
             "22,14": 195,
             "22,15": 195,
@@ -152081,7 +152081,7 @@
             "23,1": 68,
             "23,10": 68,
             "23,11": 197,
-            "23,12": 198,
+            "23,12": 1336,
             "23,13": 201,
             "23,14": 201,
             "23,15": 201,
@@ -152091,7 +152091,7 @@
             "23,19": 201,
             "23,2": 68,
             "23,20": 201,
-            "23,21": 198,
+            "23,21": 1334,
             "23,22": 199,
             "23,23": 68,
             "23,24": 68,
@@ -152112,7 +152112,7 @@
             "24,0": 195,
             "24,1": 195,
             "24,10": 195,
-            "24,11": 198,
+            "24,11": 1333,
             "24,12": 199,
             "24,13": 68,
             "24,14": 537,
@@ -152144,7 +152144,7 @@
             "25,0": 201,
             "25,1": 201,
             "25,10": 201,
-            "25,11": 198,
+            "25,11": 1334,
             "25,12": 199,
             "25,13": 68,
             "25,14": 537,
@@ -181000,7 +181000,7 @@
             "11,16": 139,
             "11,17": 139,
             "11,18": 139,
-            "11,19": 137,
+            "11,19": 1329,
             "11,2": 68,
             "11,20": 203,
             "11,21": 543,
@@ -181022,7 +181022,7 @@
             "11,6": 68,
             "11,7": 135,
             "11,8": 136,
-            "11,9": 136,
+            "11,9": 1337,
             "12,0": 68,
             "12,1": 68,
             "12,10": 68,
@@ -181782,7 +181782,7 @@
             "32,16": 133,
             "32,17": 133,
             "32,18": 133,
-            "32,19": 137,
+            "32,19": 1339,
             "32,2": 68,
             "32,20": 203,
             "32,21": 543,
@@ -181804,7 +181804,7 @@
             "32,6": 68,
             "32,7": 135,
             "32,8": 136,
-            "32,9": 136,
+            "32,9": 1338,
             "33,0": 68,
             "33,1": 68,
             "33,10": 139,
@@ -181816,7 +181816,7 @@
             "33,16": 139,
             "33,17": 139,
             "33,18": 139,
-            "33,19": 137,
+            "33,19": 1329,
             "33,2": 68,
             "33,20": 203,
             "33,21": 543,
@@ -181838,7 +181838,7 @@
             "33,6": 68,
             "33,7": 135,
             "33,8": 136,
-            "33,9": 136,
+            "33,9": 1337,
             "34,0": 68,
             "34,1": 68,
             "34,10": 68,
@@ -184609,7 +184609,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "arcade-brick-autotile_corner-ne-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "arcade-brick-autotile_corner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_corner-nw-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -184619,7 +184629,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "arcade-brick-autotile_corner-se-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "arcade-brick-autotile_corner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_corner-sw-inner-ne": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -184629,7 +184649,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "arcade-brick-autotile_edge-e-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_edge-e-inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_edge-e-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "arcade-brick-autotile_edge-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_edge-n-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_edge-n-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_edge-n-inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -184639,7 +184689,147 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "arcade-brick-autotile_edge-s-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_edge-s-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_edge-s-inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "arcade-brick-autotile_edge-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_edge-w-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_edge-w-inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_edge-w-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_end-e": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_end-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_end-s": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_end-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_inner-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_inner-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_inner-nw-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_inner-nw-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_inner-nw-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_inner-nw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_inner-nw-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_inner-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_single": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_strip-h": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "arcade-brick-autotile_strip-v": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -185132,7 +185322,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "brown-brick-autotile_corner-ne-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "brown-brick-autotile_corner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_corner-nw-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -185142,7 +185342,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "brown-brick-autotile_corner-se-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "brown-brick-autotile_corner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_corner-sw-inner-ne": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -185152,7 +185362,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "brown-brick-autotile_edge-e-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_edge-e-inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_edge-e-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "brown-brick-autotile_edge-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_edge-n-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_edge-n-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_edge-n-inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -185162,7 +185402,147 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "brown-brick-autotile_edge-s-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_edge-s-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_edge-s-inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "brown-brick-autotile_edge-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_edge-w-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_edge-w-inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_edge-w-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_end-e": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_end-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_end-s": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_end-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_inner-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_inner-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_inner-nw-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_inner-nw-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_inner-nw-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_inner-nw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_inner-nw-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_inner-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_single": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_strip-h": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "brown-brick-autotile_strip-v": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -185940,7 +186320,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "dirt-outside-autotile_corner-ne-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "dirt-outside-autotile_corner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_corner-nw-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -185950,7 +186340,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "dirt-outside-autotile_corner-se-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "dirt-outside-autotile_corner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_corner-sw-inner-ne": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -185960,7 +186360,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "dirt-outside-autotile_edge-e-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_edge-e-inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_edge-e-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "dirt-outside-autotile_edge-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_edge-n-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_edge-n-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_edge-n-inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -185970,7 +186400,147 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "dirt-outside-autotile_edge-s-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_edge-s-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_edge-s-inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "dirt-outside-autotile_edge-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_edge-w-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_edge-w-inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_edge-w-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_end-e": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_end-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_end-s": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_end-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_inner-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_inner-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_inner-nw-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_inner-nw-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_inner-nw-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_inner-nw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_inner-nw-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_inner-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_single": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_strip-h": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-outside-autotile_strip-v": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -185985,7 +186555,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "dirt-snow-autotile_corner-ne-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "dirt-snow-autotile_corner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_corner-nw-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -185995,7 +186575,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "dirt-snow-autotile_corner-se-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "dirt-snow-autotile_corner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_corner-sw-inner-ne": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186005,7 +186595,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "dirt-snow-autotile_edge-e-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_edge-e-inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_edge-e-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "dirt-snow-autotile_edge-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_edge-n-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_edge-n-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_edge-n-inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186015,7 +186635,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "dirt-snow-autotile_edge-s-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_edge-s-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_edge-s-inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "dirt-snow-autotile_edge-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_edge-w-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_edge-w-inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_edge-w-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186036,6 +186686,81 @@
       "frameCount": 1
     },
     "dirt-snow-autotile_end-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_inner-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_inner-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_inner-nw-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_inner-nw-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_inner-nw-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_inner-nw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_inner-nw-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186544,7 +187269,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "flat-grey-brick-autotile_corner-ne-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "flat-grey-brick-autotile_corner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_corner-nw-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186554,7 +187289,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "flat-grey-brick-autotile_corner-se-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "flat-grey-brick-autotile_corner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_corner-sw-inner-ne": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186564,7 +187309,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "flat-grey-brick-autotile_edge-e-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_edge-e-inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_edge-e-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "flat-grey-brick-autotile_edge-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_edge-n-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_edge-n-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_edge-n-inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186574,7 +187349,147 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "flat-grey-brick-autotile_edge-s-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_edge-s-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_edge-s-inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "flat-grey-brick-autotile_edge-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_edge-w-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_edge-w-inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_edge-w-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_end-e": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_end-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_end-s": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_end-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_inner-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_inner-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_inner-nw-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_inner-nw-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_inner-nw-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_inner-nw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_inner-nw-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_inner-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_single": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_strip-h": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "flat-grey-brick-autotile_strip-v": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186733,7 +187648,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "grass-autotile_corner-ne-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "grass-autotile_corner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_corner-nw-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186743,7 +187668,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "grass-autotile_corner-se-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "grass-autotile_corner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_corner-sw-inner-ne": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186753,7 +187688,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "grass-autotile_edge-e-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_edge-e-inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_edge-e-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "grass-autotile_edge-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_edge-n-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_edge-n-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_edge-n-inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186763,7 +187728,147 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "grass-autotile_edge-s-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_edge-s-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_edge-s-inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "grass-autotile_edge-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_edge-w-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_edge-w-inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_edge-w-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_end-e": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_end-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_end-s": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_end-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_inner-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_inner-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_inner-nw-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_inner-nw-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_inner-nw-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_inner-nw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_inner-nw-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_inner-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_single": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_strip-h": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grass-autotile_strip-v": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186778,7 +187883,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "gravel-autotile_corner-ne-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "gravel-autotile_corner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_corner-nw-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186788,7 +187903,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "gravel-autotile_corner-se-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "gravel-autotile_corner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_corner-sw-inner-ne": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186798,7 +187923,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "gravel-autotile_edge-e-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_edge-e-inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_edge-e-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "gravel-autotile_edge-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_edge-n-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_edge-n-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_edge-n-inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186808,7 +187963,147 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "gravel-autotile_edge-s-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_edge-s-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_edge-s-inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "gravel-autotile_edge-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_edge-w-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_edge-w-inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_edge-w-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_end-e": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_end-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_end-s": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_end-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_inner-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_inner-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_inner-nw-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_inner-nw-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_inner-nw-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_inner-nw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_inner-nw-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_inner-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_single": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_strip-h": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-autotile_strip-v": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186823,7 +188118,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "gravel-snow-autotile_corner-ne-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "gravel-snow-autotile_corner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_corner-nw-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186833,7 +188138,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "gravel-snow-autotile_corner-se-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "gravel-snow-autotile_corner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_corner-sw-inner-ne": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186843,7 +188158,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "gravel-snow-autotile_edge-e-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_edge-e-inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_edge-e-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "gravel-snow-autotile_edge-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_edge-n-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_edge-n-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_edge-n-inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186853,7 +188198,147 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "gravel-snow-autotile_edge-s-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_edge-s-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_edge-s-inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "gravel-snow-autotile_edge-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_edge-w-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_edge-w-inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_edge-w-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_end-e": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_end-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_end-s": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_end-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_inner-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_inner-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_inner-nw-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_inner-nw-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_inner-nw-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_inner-nw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_inner-nw-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_inner-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_single": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_strip-h": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "gravel-snow-autotile_strip-v": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186868,7 +188353,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "grey-brick-autotile_corner-ne-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "grey-brick-autotile_corner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_corner-nw-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186878,7 +188373,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "grey-brick-autotile_corner-se-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "grey-brick-autotile_corner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_corner-sw-inner-ne": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186888,7 +188393,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "grey-brick-autotile_edge-e-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_edge-e-inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_edge-e-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "grey-brick-autotile_edge-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_edge-n-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_edge-n-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_edge-n-inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -186898,7 +188433,147 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "grey-brick-autotile_edge-s-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_edge-s-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_edge-s-inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "grey-brick-autotile_edge-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_edge-w-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_edge-w-inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_edge-w-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_end-e": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_end-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_end-s": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_end-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_inner-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_inner-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_inner-nw-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_inner-nw-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_inner-nw-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_inner-nw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_inner-nw-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_inner-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_single": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_strip-h": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "grey-brick-autotile_strip-v": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -187068,7 +188743,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "heiwa-paving-autotile_corner-ne-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "heiwa-paving-autotile_corner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_corner-nw-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -187078,7 +188763,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "heiwa-paving-autotile_corner-se-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "heiwa-paving-autotile_corner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_corner-sw-inner-ne": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -187088,7 +188783,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "heiwa-paving-autotile_edge-e-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_edge-e-inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_edge-e-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "heiwa-paving-autotile_edge-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_edge-n-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_edge-n-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_edge-n-inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -187098,7 +188823,147 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "heiwa-paving-autotile_edge-s-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_edge-s-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_edge-s-inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "heiwa-paving-autotile_edge-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_edge-w-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_edge-w-inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_edge-w-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_end-e": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_end-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_end-s": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_end-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_inner-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_inner-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_inner-nw-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_inner-nw-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_inner-nw-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_inner-nw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_inner-nw-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_inner-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_single": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_strip-h": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "heiwa-paving-autotile_strip-v": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -187533,7 +189398,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "ice-pond-autotile_corner-ne-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "ice-pond-autotile_corner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_corner-nw-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -187543,7 +189418,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "ice-pond-autotile_corner-se-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "ice-pond-autotile_corner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_corner-sw-inner-ne": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -187553,7 +189438,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "ice-pond-autotile_edge-e-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_edge-e-inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_edge-e-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "ice-pond-autotile_edge-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_edge-n-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_edge-n-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_edge-n-inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -187563,7 +189478,112 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "ice-pond-autotile_edge-s-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_edge-s-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_edge-s-inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "ice-pond-autotile_edge-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_edge-w-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_edge-w-inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_edge-w-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_inner-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_inner-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_inner-nw-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_inner-nw-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_inner-nw-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_inner-nw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_inner-nw-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ice-pond-autotile_inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -188209,7 +190229,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "light-concrete-autotile_corner-ne-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "light-concrete-autotile_corner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_corner-nw-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -188219,7 +190249,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "light-concrete-autotile_corner-se-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "light-concrete-autotile_corner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_corner-sw-inner-ne": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -188229,7 +190269,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "light-concrete-autotile_edge-e-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_edge-e-inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_edge-e-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "light-concrete-autotile_edge-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_edge-n-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_edge-n-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_edge-n-inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -188239,7 +190309,147 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "light-concrete-autotile_edge-s-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_edge-s-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_edge-s-inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "light-concrete-autotile_edge-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_edge-w-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_edge-w-inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_edge-w-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_end-e": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_end-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_end-s": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_end-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_inner-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_inner-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_inner-nw-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_inner-nw-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_inner-nw-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_inner-nw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_inner-nw-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_inner-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_single": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_strip-h": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "light-concrete-autotile_strip-v": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -189029,7 +191239,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "osaka-boardwalk-autotile_corner-ne-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "osaka-boardwalk-autotile_corner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_corner-nw-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -189039,7 +191259,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "osaka-boardwalk-autotile_corner-se-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "osaka-boardwalk-autotile_corner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_corner-sw-inner-ne": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -189049,7 +191279,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "osaka-boardwalk-autotile_edge-e-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_edge-e-inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_edge-e-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "osaka-boardwalk-autotile_edge-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_edge-n-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_edge-n-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_edge-n-inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -189059,7 +191319,147 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "osaka-boardwalk-autotile_edge-s-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_edge-s-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_edge-s-inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "osaka-boardwalk-autotile_edge-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_edge-w-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_edge-w-inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_edge-w-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_end-e": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_end-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_end-s": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_end-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_inner-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_inner-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_inner-nw-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_inner-nw-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_inner-nw-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_inner-nw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_inner-nw-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_inner-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_single": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_strip-h": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-boardwalk-autotile_strip-v": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -189513,7 +191913,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "osaka-retro-paving-autotile_corner-ne-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "osaka-retro-paving-autotile_corner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_corner-nw-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -189523,7 +191933,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "osaka-retro-paving-autotile_corner-se-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "osaka-retro-paving-autotile_corner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_corner-sw-inner-ne": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -189533,7 +191953,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "osaka-retro-paving-autotile_edge-e-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_edge-e-inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_edge-e-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "osaka-retro-paving-autotile_edge-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_edge-n-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_edge-n-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_edge-n-inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -189543,7 +191993,147 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "osaka-retro-paving-autotile_edge-s-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_edge-s-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_edge-s-inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "osaka-retro-paving-autotile_edge-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_edge-w-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_edge-w-inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_edge-w-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_end-e": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_end-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_end-s": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_end-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_inner-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_inner-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_inner-nw-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_inner-nw-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_inner-nw-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_inner-nw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_inner-nw-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_inner-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_single": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_strip-h": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "osaka-retro-paving-autotile_strip-v": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -190404,7 +192994,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "pond-autotile_corner-ne-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "pond-autotile_corner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_corner-nw-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -190414,7 +193014,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "pond-autotile_corner-se-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "pond-autotile_corner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_corner-sw-inner-ne": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -190424,7 +193034,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "pond-autotile_edge-e-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_edge-e-inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_edge-e-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "pond-autotile_edge-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_edge-n-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_edge-n-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_edge-n-inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -190434,7 +193074,112 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "pond-autotile_edge-s-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_edge-s-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_edge-s-inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "pond-autotile_edge-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_edge-w-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_edge-w-inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_edge-w-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_inner-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_inner-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_inner-nw-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_inner-nw-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_inner-nw-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_inner-nw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_inner-nw-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "pond-autotile_inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -190561,7 +193306,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "ramen-alley-autotile_corner-ne-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "ramen-alley-autotile_corner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_corner-nw-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -190571,7 +193326,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "ramen-alley-autotile_corner-se-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "ramen-alley-autotile_corner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_corner-sw-inner-ne": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -190581,7 +193346,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "ramen-alley-autotile_edge-e-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_edge-e-inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_edge-e-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "ramen-alley-autotile_edge-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_edge-n-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_edge-n-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_edge-n-inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -190591,7 +193386,147 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "ramen-alley-autotile_edge-s-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_edge-s-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_edge-s-inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "ramen-alley-autotile_edge-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_edge-w-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_edge-w-inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_edge-w-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_end-e": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_end-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_end-s": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_end-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_inner-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_inner-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_inner-nw-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_inner-nw-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_inner-nw-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_inner-nw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_inner-nw-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_inner-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_single": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_strip-h": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "ramen-alley-autotile_strip-v": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -191223,7 +194158,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "sand-autotile_corner-ne-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "sand-autotile_corner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_corner-nw-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -191233,7 +194178,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "sand-autotile_corner-se-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "sand-autotile_corner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_corner-sw-inner-ne": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -191243,7 +194198,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "sand-autotile_edge-e-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_edge-e-inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_edge-e-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "sand-autotile_edge-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_edge-n-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_edge-n-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_edge-n-inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -191253,7 +194238,147 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "sand-autotile_edge-s-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_edge-s-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_edge-s-inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "sand-autotile_edge-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_edge-w-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_edge-w-inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_edge-w-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_end-e": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_end-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_end-s": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_end-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_inner-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_inner-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_inner-nw-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_inner-nw-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_inner-nw-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_inner-nw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_inner-nw-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_inner-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_single": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_strip-h": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "sand-autotile_strip-v": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -192086,7 +195211,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "snow-autotile_corner-ne-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "snow-autotile_corner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_corner-nw-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -192096,7 +195231,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "snow-autotile_corner-se-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "snow-autotile_corner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_corner-sw-inner-ne": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -192106,7 +195251,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "snow-autotile_edge-e-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_edge-e-inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_edge-e-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "snow-autotile_edge-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_edge-n-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_edge-n-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_edge-n-inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -192116,7 +195291,147 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "snow-autotile_edge-s-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_edge-s-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_edge-s-inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "snow-autotile_edge-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_edge-w-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_edge-w-inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_edge-w-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_end-e": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_end-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_end-s": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_end-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_inner-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_inner-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_inner-nw-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_inner-nw-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_inner-nw-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_inner-nw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_inner-nw-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_inner-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_single": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_strip-h": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-autotile_strip-v": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -192136,7 +195451,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "snow-path-autotile_corner-ne-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "snow-path-autotile_corner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_corner-nw-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -192146,7 +195471,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "snow-path-autotile_corner-se-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "snow-path-autotile_corner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_corner-sw-inner-ne": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -192156,7 +195491,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "snow-path-autotile_edge-e-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_edge-e-inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_edge-e-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "snow-path-autotile_edge-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_edge-n-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_edge-n-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_edge-n-inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -192166,7 +195531,147 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "snow-path-autotile_edge-s-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_edge-s-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_edge-s-inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "snow-path-autotile_edge-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_edge-w-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_edge-w-inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_edge-w-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_end-e": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_end-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_end-s": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_end-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_inner-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_inner-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_inner-nw-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_inner-nw-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_inner-nw-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_inner-nw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_inner-nw-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_inner-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_single": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_strip-h": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "snow-path-autotile_strip-v": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -192466,7 +195971,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "susukino-asphalt-autotile_corner-ne-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "susukino-asphalt-autotile_corner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_corner-nw-inner-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -192476,7 +195991,17 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "susukino-asphalt-autotile_corner-se-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "susukino-asphalt-autotile_corner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_corner-sw-inner-ne": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -192486,7 +196011,37 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "susukino-asphalt-autotile_edge-e-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_edge-e-inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_edge-e-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "susukino-asphalt-autotile_edge-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_edge-n-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_edge-n-inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_edge-n-inner-sw-se": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -192496,7 +196051,147 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "susukino-asphalt-autotile_edge-s-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_edge-s-inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_edge-s-inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "susukino-asphalt-autotile_edge-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_edge-w-inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_edge-w-inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_edge-w-inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_end-e": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_end-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_end-s": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_end-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_inner-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_inner-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_inner-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_inner-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_inner-nw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_inner-nw-ne": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_inner-nw-ne-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_inner-nw-ne-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_inner-nw-ne-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_inner-nw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_inner-nw-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_inner-nw-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_inner-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_inner-sw": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_inner-sw-se": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_single": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_strip-h": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "susukino-asphalt-autotile_strip-v": {
       "anchorX": 0.5,
       "anchorY": 0.5,
       "frameCount": 1
@@ -193473,13 +197168,51 @@
     "airport-xray_0_0": "airport-xray",
     "arcade-brick-autotile_center": "arcade-brick-autotile",
     "arcade-brick-autotile_corner-ne": "arcade-brick-autotile",
+    "arcade-brick-autotile_corner-ne-inner-sw": "arcade-brick-autotile",
     "arcade-brick-autotile_corner-nw": "arcade-brick-autotile",
+    "arcade-brick-autotile_corner-nw-inner-se": "arcade-brick-autotile",
     "arcade-brick-autotile_corner-se": "arcade-brick-autotile",
+    "arcade-brick-autotile_corner-se-inner-nw": "arcade-brick-autotile",
     "arcade-brick-autotile_corner-sw": "arcade-brick-autotile",
+    "arcade-brick-autotile_corner-sw-inner-ne": "arcade-brick-autotile",
     "arcade-brick-autotile_edge-e": "arcade-brick-autotile",
+    "arcade-brick-autotile_edge-e-inner-nw": "arcade-brick-autotile",
+    "arcade-brick-autotile_edge-e-inner-nw-sw": "arcade-brick-autotile",
+    "arcade-brick-autotile_edge-e-inner-sw": "arcade-brick-autotile",
     "arcade-brick-autotile_edge-n": "arcade-brick-autotile",
+    "arcade-brick-autotile_edge-n-inner-se": "arcade-brick-autotile",
+    "arcade-brick-autotile_edge-n-inner-sw": "arcade-brick-autotile",
+    "arcade-brick-autotile_edge-n-inner-sw-se": "arcade-brick-autotile",
     "arcade-brick-autotile_edge-s": "arcade-brick-autotile",
+    "arcade-brick-autotile_edge-s-inner-ne": "arcade-brick-autotile",
+    "arcade-brick-autotile_edge-s-inner-nw": "arcade-brick-autotile",
+    "arcade-brick-autotile_edge-s-inner-nw-ne": "arcade-brick-autotile",
     "arcade-brick-autotile_edge-w": "arcade-brick-autotile",
+    "arcade-brick-autotile_edge-w-inner-ne": "arcade-brick-autotile",
+    "arcade-brick-autotile_edge-w-inner-ne-se": "arcade-brick-autotile",
+    "arcade-brick-autotile_edge-w-inner-se": "arcade-brick-autotile",
+    "arcade-brick-autotile_end-e": "arcade-brick-autotile",
+    "arcade-brick-autotile_end-n": "arcade-brick-autotile",
+    "arcade-brick-autotile_end-s": "arcade-brick-autotile",
+    "arcade-brick-autotile_end-w": "arcade-brick-autotile",
+    "arcade-brick-autotile_inner-ne": "arcade-brick-autotile",
+    "arcade-brick-autotile_inner-ne-se": "arcade-brick-autotile",
+    "arcade-brick-autotile_inner-ne-sw": "arcade-brick-autotile",
+    "arcade-brick-autotile_inner-ne-sw-se": "arcade-brick-autotile",
+    "arcade-brick-autotile_inner-nw": "arcade-brick-autotile",
+    "arcade-brick-autotile_inner-nw-ne": "arcade-brick-autotile",
+    "arcade-brick-autotile_inner-nw-ne-se": "arcade-brick-autotile",
+    "arcade-brick-autotile_inner-nw-ne-sw": "arcade-brick-autotile",
+    "arcade-brick-autotile_inner-nw-ne-sw-se": "arcade-brick-autotile",
+    "arcade-brick-autotile_inner-nw-se": "arcade-brick-autotile",
+    "arcade-brick-autotile_inner-nw-sw": "arcade-brick-autotile",
+    "arcade-brick-autotile_inner-nw-sw-se": "arcade-brick-autotile",
+    "arcade-brick-autotile_inner-se": "arcade-brick-autotile",
+    "arcade-brick-autotile_inner-sw": "arcade-brick-autotile",
+    "arcade-brick-autotile_inner-sw-se": "arcade-brick-autotile",
+    "arcade-brick-autotile_single": "arcade-brick-autotile",
+    "arcade-brick-autotile_strip-h": "arcade-brick-autotile",
+    "arcade-brick-autotile_strip-v": "arcade-brick-autotile",
     "arcade-in-cabinet-blue_0_0": "arcade-in-cabinet",
     "arcade-in-cabinet-mint_0_0": "arcade-in-cabinet",
     "arcade-in-cabinet-pink_0_0": "arcade-in-cabinet",
@@ -193546,13 +197279,51 @@
     "bridge-shade-w_0_0": "bridge-shade-w",
     "brown-brick-autotile_center": "brown-brick-autotile",
     "brown-brick-autotile_corner-ne": "brown-brick-autotile",
+    "brown-brick-autotile_corner-ne-inner-sw": "brown-brick-autotile",
     "brown-brick-autotile_corner-nw": "brown-brick-autotile",
+    "brown-brick-autotile_corner-nw-inner-se": "brown-brick-autotile",
     "brown-brick-autotile_corner-se": "brown-brick-autotile",
+    "brown-brick-autotile_corner-se-inner-nw": "brown-brick-autotile",
     "brown-brick-autotile_corner-sw": "brown-brick-autotile",
+    "brown-brick-autotile_corner-sw-inner-ne": "brown-brick-autotile",
     "brown-brick-autotile_edge-e": "brown-brick-autotile",
+    "brown-brick-autotile_edge-e-inner-nw": "brown-brick-autotile",
+    "brown-brick-autotile_edge-e-inner-nw-sw": "brown-brick-autotile",
+    "brown-brick-autotile_edge-e-inner-sw": "brown-brick-autotile",
     "brown-brick-autotile_edge-n": "brown-brick-autotile",
+    "brown-brick-autotile_edge-n-inner-se": "brown-brick-autotile",
+    "brown-brick-autotile_edge-n-inner-sw": "brown-brick-autotile",
+    "brown-brick-autotile_edge-n-inner-sw-se": "brown-brick-autotile",
     "brown-brick-autotile_edge-s": "brown-brick-autotile",
+    "brown-brick-autotile_edge-s-inner-ne": "brown-brick-autotile",
+    "brown-brick-autotile_edge-s-inner-nw": "brown-brick-autotile",
+    "brown-brick-autotile_edge-s-inner-nw-ne": "brown-brick-autotile",
     "brown-brick-autotile_edge-w": "brown-brick-autotile",
+    "brown-brick-autotile_edge-w-inner-ne": "brown-brick-autotile",
+    "brown-brick-autotile_edge-w-inner-ne-se": "brown-brick-autotile",
+    "brown-brick-autotile_edge-w-inner-se": "brown-brick-autotile",
+    "brown-brick-autotile_end-e": "brown-brick-autotile",
+    "brown-brick-autotile_end-n": "brown-brick-autotile",
+    "brown-brick-autotile_end-s": "brown-brick-autotile",
+    "brown-brick-autotile_end-w": "brown-brick-autotile",
+    "brown-brick-autotile_inner-ne": "brown-brick-autotile",
+    "brown-brick-autotile_inner-ne-se": "brown-brick-autotile",
+    "brown-brick-autotile_inner-ne-sw": "brown-brick-autotile",
+    "brown-brick-autotile_inner-ne-sw-se": "brown-brick-autotile",
+    "brown-brick-autotile_inner-nw": "brown-brick-autotile",
+    "brown-brick-autotile_inner-nw-ne": "brown-brick-autotile",
+    "brown-brick-autotile_inner-nw-ne-se": "brown-brick-autotile",
+    "brown-brick-autotile_inner-nw-ne-sw": "brown-brick-autotile",
+    "brown-brick-autotile_inner-nw-ne-sw-se": "brown-brick-autotile",
+    "brown-brick-autotile_inner-nw-se": "brown-brick-autotile",
+    "brown-brick-autotile_inner-nw-sw": "brown-brick-autotile",
+    "brown-brick-autotile_inner-nw-sw-se": "brown-brick-autotile",
+    "brown-brick-autotile_inner-se": "brown-brick-autotile",
+    "brown-brick-autotile_inner-sw": "brown-brick-autotile",
+    "brown-brick-autotile_inner-sw-se": "brown-brick-autotile",
+    "brown-brick-autotile_single": "brown-brick-autotile",
+    "brown-brick-autotile_strip-h": "brown-brick-autotile",
+    "brown-brick-autotile_strip-v": "brown-brick-autotile",
     "brown-brick-floor-tiles_11_3": "brown-brick-floor-tiles",
     "brown-brick-floor-tiles_15_3": "brown-brick-floor-tiles",
     "brown-brick-floor-tiles_1_2": "brown-brick-floor-tiles",
@@ -193693,26 +197464,95 @@
     "devhouse-water-bowl_0_0": "devhouse-water-bowl",
     "dirt-outside-autotile_center": "dirt-outside-autotile",
     "dirt-outside-autotile_corner-ne": "dirt-outside-autotile",
+    "dirt-outside-autotile_corner-ne-inner-sw": "dirt-outside-autotile",
     "dirt-outside-autotile_corner-nw": "dirt-outside-autotile",
+    "dirt-outside-autotile_corner-nw-inner-se": "dirt-outside-autotile",
     "dirt-outside-autotile_corner-se": "dirt-outside-autotile",
+    "dirt-outside-autotile_corner-se-inner-nw": "dirt-outside-autotile",
     "dirt-outside-autotile_corner-sw": "dirt-outside-autotile",
+    "dirt-outside-autotile_corner-sw-inner-ne": "dirt-outside-autotile",
     "dirt-outside-autotile_edge-e": "dirt-outside-autotile",
+    "dirt-outside-autotile_edge-e-inner-nw": "dirt-outside-autotile",
+    "dirt-outside-autotile_edge-e-inner-nw-sw": "dirt-outside-autotile",
+    "dirt-outside-autotile_edge-e-inner-sw": "dirt-outside-autotile",
     "dirt-outside-autotile_edge-n": "dirt-outside-autotile",
+    "dirt-outside-autotile_edge-n-inner-se": "dirt-outside-autotile",
+    "dirt-outside-autotile_edge-n-inner-sw": "dirt-outside-autotile",
+    "dirt-outside-autotile_edge-n-inner-sw-se": "dirt-outside-autotile",
     "dirt-outside-autotile_edge-s": "dirt-outside-autotile",
+    "dirt-outside-autotile_edge-s-inner-ne": "dirt-outside-autotile",
+    "dirt-outside-autotile_edge-s-inner-nw": "dirt-outside-autotile",
+    "dirt-outside-autotile_edge-s-inner-nw-ne": "dirt-outside-autotile",
     "dirt-outside-autotile_edge-w": "dirt-outside-autotile",
+    "dirt-outside-autotile_edge-w-inner-ne": "dirt-outside-autotile",
+    "dirt-outside-autotile_edge-w-inner-ne-se": "dirt-outside-autotile",
+    "dirt-outside-autotile_edge-w-inner-se": "dirt-outside-autotile",
+    "dirt-outside-autotile_end-e": "dirt-outside-autotile",
+    "dirt-outside-autotile_end-n": "dirt-outside-autotile",
+    "dirt-outside-autotile_end-s": "dirt-outside-autotile",
+    "dirt-outside-autotile_end-w": "dirt-outside-autotile",
+    "dirt-outside-autotile_inner-ne": "dirt-outside-autotile",
+    "dirt-outside-autotile_inner-ne-se": "dirt-outside-autotile",
+    "dirt-outside-autotile_inner-ne-sw": "dirt-outside-autotile",
+    "dirt-outside-autotile_inner-ne-sw-se": "dirt-outside-autotile",
+    "dirt-outside-autotile_inner-nw": "dirt-outside-autotile",
+    "dirt-outside-autotile_inner-nw-ne": "dirt-outside-autotile",
+    "dirt-outside-autotile_inner-nw-ne-se": "dirt-outside-autotile",
+    "dirt-outside-autotile_inner-nw-ne-sw": "dirt-outside-autotile",
+    "dirt-outside-autotile_inner-nw-ne-sw-se": "dirt-outside-autotile",
+    "dirt-outside-autotile_inner-nw-se": "dirt-outside-autotile",
+    "dirt-outside-autotile_inner-nw-sw": "dirt-outside-autotile",
+    "dirt-outside-autotile_inner-nw-sw-se": "dirt-outside-autotile",
+    "dirt-outside-autotile_inner-se": "dirt-outside-autotile",
+    "dirt-outside-autotile_inner-sw": "dirt-outside-autotile",
+    "dirt-outside-autotile_inner-sw-se": "dirt-outside-autotile",
+    "dirt-outside-autotile_single": "dirt-outside-autotile",
+    "dirt-outside-autotile_strip-h": "dirt-outside-autotile",
+    "dirt-outside-autotile_strip-v": "dirt-outside-autotile",
     "dirt-snow-autotile_center": "dirt-snow-autotile",
     "dirt-snow-autotile_corner-ne": "dirt-snow-autotile",
+    "dirt-snow-autotile_corner-ne-inner-sw": "dirt-snow-autotile",
     "dirt-snow-autotile_corner-nw": "dirt-snow-autotile",
+    "dirt-snow-autotile_corner-nw-inner-se": "dirt-snow-autotile",
     "dirt-snow-autotile_corner-se": "dirt-snow-autotile",
+    "dirt-snow-autotile_corner-se-inner-nw": "dirt-snow-autotile",
     "dirt-snow-autotile_corner-sw": "dirt-snow-autotile",
+    "dirt-snow-autotile_corner-sw-inner-ne": "dirt-snow-autotile",
     "dirt-snow-autotile_edge-e": "dirt-snow-autotile",
+    "dirt-snow-autotile_edge-e-inner-nw": "dirt-snow-autotile",
+    "dirt-snow-autotile_edge-e-inner-nw-sw": "dirt-snow-autotile",
+    "dirt-snow-autotile_edge-e-inner-sw": "dirt-snow-autotile",
     "dirt-snow-autotile_edge-n": "dirt-snow-autotile",
+    "dirt-snow-autotile_edge-n-inner-se": "dirt-snow-autotile",
+    "dirt-snow-autotile_edge-n-inner-sw": "dirt-snow-autotile",
+    "dirt-snow-autotile_edge-n-inner-sw-se": "dirt-snow-autotile",
     "dirt-snow-autotile_edge-s": "dirt-snow-autotile",
+    "dirt-snow-autotile_edge-s-inner-ne": "dirt-snow-autotile",
+    "dirt-snow-autotile_edge-s-inner-nw": "dirt-snow-autotile",
+    "dirt-snow-autotile_edge-s-inner-nw-ne": "dirt-snow-autotile",
     "dirt-snow-autotile_edge-w": "dirt-snow-autotile",
+    "dirt-snow-autotile_edge-w-inner-ne": "dirt-snow-autotile",
+    "dirt-snow-autotile_edge-w-inner-ne-se": "dirt-snow-autotile",
+    "dirt-snow-autotile_edge-w-inner-se": "dirt-snow-autotile",
     "dirt-snow-autotile_end-e": "dirt-snow-autotile",
     "dirt-snow-autotile_end-n": "dirt-snow-autotile",
     "dirt-snow-autotile_end-s": "dirt-snow-autotile",
     "dirt-snow-autotile_end-w": "dirt-snow-autotile",
+    "dirt-snow-autotile_inner-ne": "dirt-snow-autotile",
+    "dirt-snow-autotile_inner-ne-se": "dirt-snow-autotile",
+    "dirt-snow-autotile_inner-ne-sw": "dirt-snow-autotile",
+    "dirt-snow-autotile_inner-ne-sw-se": "dirt-snow-autotile",
+    "dirt-snow-autotile_inner-nw": "dirt-snow-autotile",
+    "dirt-snow-autotile_inner-nw-ne": "dirt-snow-autotile",
+    "dirt-snow-autotile_inner-nw-ne-se": "dirt-snow-autotile",
+    "dirt-snow-autotile_inner-nw-ne-sw": "dirt-snow-autotile",
+    "dirt-snow-autotile_inner-nw-ne-sw-se": "dirt-snow-autotile",
+    "dirt-snow-autotile_inner-nw-se": "dirt-snow-autotile",
+    "dirt-snow-autotile_inner-nw-sw": "dirt-snow-autotile",
+    "dirt-snow-autotile_inner-nw-sw-se": "dirt-snow-autotile",
+    "dirt-snow-autotile_inner-se": "dirt-snow-autotile",
+    "dirt-snow-autotile_inner-sw": "dirt-snow-autotile",
+    "dirt-snow-autotile_inner-sw-se": "dirt-snow-autotile",
     "dirt-snow-autotile_single": "dirt-snow-autotile",
     "dirt-snow-autotile_strip-h": "dirt-snow-autotile",
     "dirt-snow-autotile_strip-v": "dirt-snow-autotile",
@@ -193781,13 +197621,51 @@
     "fence-garden-outside_8_3": "fence-garden-outside",
     "flat-grey-brick-autotile_center": "flat-grey-brick-autotile",
     "flat-grey-brick-autotile_corner-ne": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_corner-ne-inner-sw": "flat-grey-brick-autotile",
     "flat-grey-brick-autotile_corner-nw": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_corner-nw-inner-se": "flat-grey-brick-autotile",
     "flat-grey-brick-autotile_corner-se": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_corner-se-inner-nw": "flat-grey-brick-autotile",
     "flat-grey-brick-autotile_corner-sw": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_corner-sw-inner-ne": "flat-grey-brick-autotile",
     "flat-grey-brick-autotile_edge-e": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_edge-e-inner-nw": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_edge-e-inner-nw-sw": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_edge-e-inner-sw": "flat-grey-brick-autotile",
     "flat-grey-brick-autotile_edge-n": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_edge-n-inner-se": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_edge-n-inner-sw": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_edge-n-inner-sw-se": "flat-grey-brick-autotile",
     "flat-grey-brick-autotile_edge-s": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_edge-s-inner-ne": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_edge-s-inner-nw": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_edge-s-inner-nw-ne": "flat-grey-brick-autotile",
     "flat-grey-brick-autotile_edge-w": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_edge-w-inner-ne": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_edge-w-inner-ne-se": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_edge-w-inner-se": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_end-e": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_end-n": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_end-s": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_end-w": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_inner-ne": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_inner-ne-se": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_inner-ne-sw": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_inner-ne-sw-se": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_inner-nw": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_inner-nw-ne": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_inner-nw-ne-se": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_inner-nw-ne-sw": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_inner-nw-ne-sw-se": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_inner-nw-se": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_inner-nw-sw": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_inner-nw-sw-se": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_inner-se": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_inner-sw": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_inner-sw-se": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_single": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_strip-h": "flat-grey-brick-autotile",
+    "flat-grey-brick-autotile_strip-v": "flat-grey-brick-autotile",
     "flinders-in-board_0_0": "flinders-in-board",
     "flinders-in-clocks_0_0": "flinders-in-clocks",
     "flinders-in-doorlight_0_0": "flinders-in-doorlight",
@@ -193818,40 +197696,192 @@
     "fukuoka-tower_0_0": "fukuoka-tower",
     "grass-autotile_center": "grass-autotile",
     "grass-autotile_corner-ne": "grass-autotile",
+    "grass-autotile_corner-ne-inner-sw": "grass-autotile",
     "grass-autotile_corner-nw": "grass-autotile",
+    "grass-autotile_corner-nw-inner-se": "grass-autotile",
     "grass-autotile_corner-se": "grass-autotile",
+    "grass-autotile_corner-se-inner-nw": "grass-autotile",
     "grass-autotile_corner-sw": "grass-autotile",
+    "grass-autotile_corner-sw-inner-ne": "grass-autotile",
     "grass-autotile_edge-e": "grass-autotile",
+    "grass-autotile_edge-e-inner-nw": "grass-autotile",
+    "grass-autotile_edge-e-inner-nw-sw": "grass-autotile",
+    "grass-autotile_edge-e-inner-sw": "grass-autotile",
     "grass-autotile_edge-n": "grass-autotile",
+    "grass-autotile_edge-n-inner-se": "grass-autotile",
+    "grass-autotile_edge-n-inner-sw": "grass-autotile",
+    "grass-autotile_edge-n-inner-sw-se": "grass-autotile",
     "grass-autotile_edge-s": "grass-autotile",
+    "grass-autotile_edge-s-inner-ne": "grass-autotile",
+    "grass-autotile_edge-s-inner-nw": "grass-autotile",
+    "grass-autotile_edge-s-inner-nw-ne": "grass-autotile",
     "grass-autotile_edge-w": "grass-autotile",
+    "grass-autotile_edge-w-inner-ne": "grass-autotile",
+    "grass-autotile_edge-w-inner-ne-se": "grass-autotile",
+    "grass-autotile_edge-w-inner-se": "grass-autotile",
+    "grass-autotile_end-e": "grass-autotile",
+    "grass-autotile_end-n": "grass-autotile",
+    "grass-autotile_end-s": "grass-autotile",
+    "grass-autotile_end-w": "grass-autotile",
+    "grass-autotile_inner-ne": "grass-autotile",
+    "grass-autotile_inner-ne-se": "grass-autotile",
+    "grass-autotile_inner-ne-sw": "grass-autotile",
+    "grass-autotile_inner-ne-sw-se": "grass-autotile",
+    "grass-autotile_inner-nw": "grass-autotile",
+    "grass-autotile_inner-nw-ne": "grass-autotile",
+    "grass-autotile_inner-nw-ne-se": "grass-autotile",
+    "grass-autotile_inner-nw-ne-sw": "grass-autotile",
+    "grass-autotile_inner-nw-ne-sw-se": "grass-autotile",
+    "grass-autotile_inner-nw-se": "grass-autotile",
+    "grass-autotile_inner-nw-sw": "grass-autotile",
+    "grass-autotile_inner-nw-sw-se": "grass-autotile",
+    "grass-autotile_inner-se": "grass-autotile",
+    "grass-autotile_inner-sw": "grass-autotile",
+    "grass-autotile_inner-sw-se": "grass-autotile",
+    "grass-autotile_single": "grass-autotile",
+    "grass-autotile_strip-h": "grass-autotile",
+    "grass-autotile_strip-v": "grass-autotile",
     "gravel-autotile_center": "gravel_autotile",
     "gravel-autotile_corner-ne": "gravel_autotile",
+    "gravel-autotile_corner-ne-inner-sw": "gravel_autotile",
     "gravel-autotile_corner-nw": "gravel_autotile",
+    "gravel-autotile_corner-nw-inner-se": "gravel_autotile",
     "gravel-autotile_corner-se": "gravel_autotile",
+    "gravel-autotile_corner-se-inner-nw": "gravel_autotile",
     "gravel-autotile_corner-sw": "gravel_autotile",
+    "gravel-autotile_corner-sw-inner-ne": "gravel_autotile",
     "gravel-autotile_edge-e": "gravel_autotile",
+    "gravel-autotile_edge-e-inner-nw": "gravel_autotile",
+    "gravel-autotile_edge-e-inner-nw-sw": "gravel_autotile",
+    "gravel-autotile_edge-e-inner-sw": "gravel_autotile",
     "gravel-autotile_edge-n": "gravel_autotile",
+    "gravel-autotile_edge-n-inner-se": "gravel_autotile",
+    "gravel-autotile_edge-n-inner-sw": "gravel_autotile",
+    "gravel-autotile_edge-n-inner-sw-se": "gravel_autotile",
     "gravel-autotile_edge-s": "gravel_autotile",
+    "gravel-autotile_edge-s-inner-ne": "gravel_autotile",
+    "gravel-autotile_edge-s-inner-nw": "gravel_autotile",
+    "gravel-autotile_edge-s-inner-nw-ne": "gravel_autotile",
     "gravel-autotile_edge-w": "gravel_autotile",
+    "gravel-autotile_edge-w-inner-ne": "gravel_autotile",
+    "gravel-autotile_edge-w-inner-ne-se": "gravel_autotile",
+    "gravel-autotile_edge-w-inner-se": "gravel_autotile",
+    "gravel-autotile_end-e": "gravel_autotile",
+    "gravel-autotile_end-n": "gravel_autotile",
+    "gravel-autotile_end-s": "gravel_autotile",
+    "gravel-autotile_end-w": "gravel_autotile",
+    "gravel-autotile_inner-ne": "gravel_autotile",
+    "gravel-autotile_inner-ne-se": "gravel_autotile",
+    "gravel-autotile_inner-ne-sw": "gravel_autotile",
+    "gravel-autotile_inner-ne-sw-se": "gravel_autotile",
+    "gravel-autotile_inner-nw": "gravel_autotile",
+    "gravel-autotile_inner-nw-ne": "gravel_autotile",
+    "gravel-autotile_inner-nw-ne-se": "gravel_autotile",
+    "gravel-autotile_inner-nw-ne-sw": "gravel_autotile",
+    "gravel-autotile_inner-nw-ne-sw-se": "gravel_autotile",
+    "gravel-autotile_inner-nw-se": "gravel_autotile",
+    "gravel-autotile_inner-nw-sw": "gravel_autotile",
+    "gravel-autotile_inner-nw-sw-se": "gravel_autotile",
+    "gravel-autotile_inner-se": "gravel_autotile",
+    "gravel-autotile_inner-sw": "gravel_autotile",
+    "gravel-autotile_inner-sw-se": "gravel_autotile",
+    "gravel-autotile_single": "gravel_autotile",
+    "gravel-autotile_strip-h": "gravel_autotile",
+    "gravel-autotile_strip-v": "gravel_autotile",
     "gravel-snow-autotile_center": "gravel-snow-autotile",
     "gravel-snow-autotile_corner-ne": "gravel-snow-autotile",
+    "gravel-snow-autotile_corner-ne-inner-sw": "gravel-snow-autotile",
     "gravel-snow-autotile_corner-nw": "gravel-snow-autotile",
+    "gravel-snow-autotile_corner-nw-inner-se": "gravel-snow-autotile",
     "gravel-snow-autotile_corner-se": "gravel-snow-autotile",
+    "gravel-snow-autotile_corner-se-inner-nw": "gravel-snow-autotile",
     "gravel-snow-autotile_corner-sw": "gravel-snow-autotile",
+    "gravel-snow-autotile_corner-sw-inner-ne": "gravel-snow-autotile",
     "gravel-snow-autotile_edge-e": "gravel-snow-autotile",
+    "gravel-snow-autotile_edge-e-inner-nw": "gravel-snow-autotile",
+    "gravel-snow-autotile_edge-e-inner-nw-sw": "gravel-snow-autotile",
+    "gravel-snow-autotile_edge-e-inner-sw": "gravel-snow-autotile",
     "gravel-snow-autotile_edge-n": "gravel-snow-autotile",
+    "gravel-snow-autotile_edge-n-inner-se": "gravel-snow-autotile",
+    "gravel-snow-autotile_edge-n-inner-sw": "gravel-snow-autotile",
+    "gravel-snow-autotile_edge-n-inner-sw-se": "gravel-snow-autotile",
     "gravel-snow-autotile_edge-s": "gravel-snow-autotile",
+    "gravel-snow-autotile_edge-s-inner-ne": "gravel-snow-autotile",
+    "gravel-snow-autotile_edge-s-inner-nw": "gravel-snow-autotile",
+    "gravel-snow-autotile_edge-s-inner-nw-ne": "gravel-snow-autotile",
     "gravel-snow-autotile_edge-w": "gravel-snow-autotile",
+    "gravel-snow-autotile_edge-w-inner-ne": "gravel-snow-autotile",
+    "gravel-snow-autotile_edge-w-inner-ne-se": "gravel-snow-autotile",
+    "gravel-snow-autotile_edge-w-inner-se": "gravel-snow-autotile",
+    "gravel-snow-autotile_end-e": "gravel-snow-autotile",
+    "gravel-snow-autotile_end-n": "gravel-snow-autotile",
+    "gravel-snow-autotile_end-s": "gravel-snow-autotile",
+    "gravel-snow-autotile_end-w": "gravel-snow-autotile",
+    "gravel-snow-autotile_inner-ne": "gravel-snow-autotile",
+    "gravel-snow-autotile_inner-ne-se": "gravel-snow-autotile",
+    "gravel-snow-autotile_inner-ne-sw": "gravel-snow-autotile",
+    "gravel-snow-autotile_inner-ne-sw-se": "gravel-snow-autotile",
+    "gravel-snow-autotile_inner-nw": "gravel-snow-autotile",
+    "gravel-snow-autotile_inner-nw-ne": "gravel-snow-autotile",
+    "gravel-snow-autotile_inner-nw-ne-se": "gravel-snow-autotile",
+    "gravel-snow-autotile_inner-nw-ne-sw": "gravel-snow-autotile",
+    "gravel-snow-autotile_inner-nw-ne-sw-se": "gravel-snow-autotile",
+    "gravel-snow-autotile_inner-nw-se": "gravel-snow-autotile",
+    "gravel-snow-autotile_inner-nw-sw": "gravel-snow-autotile",
+    "gravel-snow-autotile_inner-nw-sw-se": "gravel-snow-autotile",
+    "gravel-snow-autotile_inner-se": "gravel-snow-autotile",
+    "gravel-snow-autotile_inner-sw": "gravel-snow-autotile",
+    "gravel-snow-autotile_inner-sw-se": "gravel-snow-autotile",
+    "gravel-snow-autotile_single": "gravel-snow-autotile",
+    "gravel-snow-autotile_strip-h": "gravel-snow-autotile",
+    "gravel-snow-autotile_strip-v": "gravel-snow-autotile",
     "grey-brick-autotile_center": "grey-brick-autotile",
     "grey-brick-autotile_corner-ne": "grey-brick-autotile",
+    "grey-brick-autotile_corner-ne-inner-sw": "grey-brick-autotile",
     "grey-brick-autotile_corner-nw": "grey-brick-autotile",
+    "grey-brick-autotile_corner-nw-inner-se": "grey-brick-autotile",
     "grey-brick-autotile_corner-se": "grey-brick-autotile",
+    "grey-brick-autotile_corner-se-inner-nw": "grey-brick-autotile",
     "grey-brick-autotile_corner-sw": "grey-brick-autotile",
+    "grey-brick-autotile_corner-sw-inner-ne": "grey-brick-autotile",
     "grey-brick-autotile_edge-e": "grey-brick-autotile",
+    "grey-brick-autotile_edge-e-inner-nw": "grey-brick-autotile",
+    "grey-brick-autotile_edge-e-inner-nw-sw": "grey-brick-autotile",
+    "grey-brick-autotile_edge-e-inner-sw": "grey-brick-autotile",
     "grey-brick-autotile_edge-n": "grey-brick-autotile",
+    "grey-brick-autotile_edge-n-inner-se": "grey-brick-autotile",
+    "grey-brick-autotile_edge-n-inner-sw": "grey-brick-autotile",
+    "grey-brick-autotile_edge-n-inner-sw-se": "grey-brick-autotile",
     "grey-brick-autotile_edge-s": "grey-brick-autotile",
+    "grey-brick-autotile_edge-s-inner-ne": "grey-brick-autotile",
+    "grey-brick-autotile_edge-s-inner-nw": "grey-brick-autotile",
+    "grey-brick-autotile_edge-s-inner-nw-ne": "grey-brick-autotile",
     "grey-brick-autotile_edge-w": "grey-brick-autotile",
+    "grey-brick-autotile_edge-w-inner-ne": "grey-brick-autotile",
+    "grey-brick-autotile_edge-w-inner-ne-se": "grey-brick-autotile",
+    "grey-brick-autotile_edge-w-inner-se": "grey-brick-autotile",
+    "grey-brick-autotile_end-e": "grey-brick-autotile",
+    "grey-brick-autotile_end-n": "grey-brick-autotile",
+    "grey-brick-autotile_end-s": "grey-brick-autotile",
+    "grey-brick-autotile_end-w": "grey-brick-autotile",
+    "grey-brick-autotile_inner-ne": "grey-brick-autotile",
+    "grey-brick-autotile_inner-ne-se": "grey-brick-autotile",
+    "grey-brick-autotile_inner-ne-sw": "grey-brick-autotile",
+    "grey-brick-autotile_inner-ne-sw-se": "grey-brick-autotile",
+    "grey-brick-autotile_inner-nw": "grey-brick-autotile",
+    "grey-brick-autotile_inner-nw-ne": "grey-brick-autotile",
+    "grey-brick-autotile_inner-nw-ne-se": "grey-brick-autotile",
+    "grey-brick-autotile_inner-nw-ne-sw": "grey-brick-autotile",
+    "grey-brick-autotile_inner-nw-ne-sw-se": "grey-brick-autotile",
+    "grey-brick-autotile_inner-nw-se": "grey-brick-autotile",
+    "grey-brick-autotile_inner-nw-sw": "grey-brick-autotile",
+    "grey-brick-autotile_inner-nw-sw-se": "grey-brick-autotile",
+    "grey-brick-autotile_inner-se": "grey-brick-autotile",
+    "grey-brick-autotile_inner-sw": "grey-brick-autotile",
+    "grey-brick-autotile_inner-sw-se": "grey-brick-autotile",
+    "grey-brick-autotile_single": "grey-brick-autotile",
+    "grey-brick-autotile_strip-h": "grey-brick-autotile",
+    "grey-brick-autotile_strip-v": "grey-brick-autotile",
     "grey-brick-floor-tiles_10_0": "grey-brick-floor-tiles",
     "grey-brick-floor-tiles_10_1": "grey-brick-floor-tiles",
     "grey-brick-floor-tiles_11_0": "grey-brick-floor-tiles",
@@ -193885,13 +197915,51 @@
     "heiwa-lamp-post_0_0": "heiwa-lamp-post",
     "heiwa-paving-autotile_center": "heiwa-paving-autotile",
     "heiwa-paving-autotile_corner-ne": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_corner-ne-inner-sw": "heiwa-paving-autotile",
     "heiwa-paving-autotile_corner-nw": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_corner-nw-inner-se": "heiwa-paving-autotile",
     "heiwa-paving-autotile_corner-se": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_corner-se-inner-nw": "heiwa-paving-autotile",
     "heiwa-paving-autotile_corner-sw": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_corner-sw-inner-ne": "heiwa-paving-autotile",
     "heiwa-paving-autotile_edge-e": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_edge-e-inner-nw": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_edge-e-inner-nw-sw": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_edge-e-inner-sw": "heiwa-paving-autotile",
     "heiwa-paving-autotile_edge-n": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_edge-n-inner-se": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_edge-n-inner-sw": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_edge-n-inner-sw-se": "heiwa-paving-autotile",
     "heiwa-paving-autotile_edge-s": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_edge-s-inner-ne": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_edge-s-inner-nw": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_edge-s-inner-nw-ne": "heiwa-paving-autotile",
     "heiwa-paving-autotile_edge-w": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_edge-w-inner-ne": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_edge-w-inner-ne-se": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_edge-w-inner-se": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_end-e": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_end-n": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_end-s": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_end-w": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_inner-ne": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_inner-ne-se": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_inner-ne-sw": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_inner-ne-sw-se": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_inner-nw": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_inner-nw-ne": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_inner-nw-ne-se": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_inner-nw-ne-sw": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_inner-nw-ne-sw-se": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_inner-nw-se": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_inner-nw-sw": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_inner-nw-sw-se": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_inner-se": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_inner-sw": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_inner-sw-se": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_single": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_strip-h": "heiwa-paving-autotile",
+    "heiwa-paving-autotile_strip-v": "heiwa-paving-autotile",
     "heiwa-shop-bakery_0_0": "heiwa-shop-bakery",
     "heiwa-shop-books_0_0": "heiwa-shop-books",
     "heiwa-shop-sake_0_0": "heiwa-shop-sake",
@@ -193954,13 +198022,44 @@
     "ice-fishing-tent_0_0": "ice-fishing-tent",
     "ice-pond-autotile_center": "ice-pond-autotile_center",
     "ice-pond-autotile_corner-ne": "ice-pond-autotile_corner-ne",
+    "ice-pond-autotile_corner-ne-inner-sw": "ice-pond-autotile_corner-ne-inner-sw",
     "ice-pond-autotile_corner-nw": "ice-pond-autotile_corner-nw",
+    "ice-pond-autotile_corner-nw-inner-se": "ice-pond-autotile_corner-nw-inner-se",
     "ice-pond-autotile_corner-se": "ice-pond-autotile_corner-se",
+    "ice-pond-autotile_corner-se-inner-nw": "ice-pond-autotile_corner-se-inner-nw",
     "ice-pond-autotile_corner-sw": "ice-pond-autotile_corner-sw",
+    "ice-pond-autotile_corner-sw-inner-ne": "ice-pond-autotile_corner-sw-inner-ne",
     "ice-pond-autotile_edge-e": "ice-pond-autotile_edge-e",
+    "ice-pond-autotile_edge-e-inner-nw": "ice-pond-autotile_edge-e-inner-nw",
+    "ice-pond-autotile_edge-e-inner-nw-sw": "ice-pond-autotile_edge-e-inner-nw-sw",
+    "ice-pond-autotile_edge-e-inner-sw": "ice-pond-autotile_edge-e-inner-sw",
     "ice-pond-autotile_edge-n": "ice-pond-autotile_edge-n",
+    "ice-pond-autotile_edge-n-inner-se": "ice-pond-autotile_edge-n-inner-se",
+    "ice-pond-autotile_edge-n-inner-sw": "ice-pond-autotile_edge-n-inner-sw",
+    "ice-pond-autotile_edge-n-inner-sw-se": "ice-pond-autotile_edge-n-inner-sw-se",
     "ice-pond-autotile_edge-s": "ice-pond-autotile_edge-s",
+    "ice-pond-autotile_edge-s-inner-ne": "ice-pond-autotile_edge-s-inner-ne",
+    "ice-pond-autotile_edge-s-inner-nw": "ice-pond-autotile_edge-s-inner-nw",
+    "ice-pond-autotile_edge-s-inner-nw-ne": "ice-pond-autotile_edge-s-inner-nw-ne",
     "ice-pond-autotile_edge-w": "ice-pond-autotile_edge-w",
+    "ice-pond-autotile_edge-w-inner-ne": "ice-pond-autotile_edge-w-inner-ne",
+    "ice-pond-autotile_edge-w-inner-ne-se": "ice-pond-autotile_edge-w-inner-ne-se",
+    "ice-pond-autotile_edge-w-inner-se": "ice-pond-autotile_edge-w-inner-se",
+    "ice-pond-autotile_inner-ne": "ice-pond-autotile_inner-ne",
+    "ice-pond-autotile_inner-ne-se": "ice-pond-autotile_inner-ne-se",
+    "ice-pond-autotile_inner-ne-sw": "ice-pond-autotile_inner-ne-sw",
+    "ice-pond-autotile_inner-ne-sw-se": "ice-pond-autotile_inner-ne-sw-se",
+    "ice-pond-autotile_inner-nw": "ice-pond-autotile_inner-nw",
+    "ice-pond-autotile_inner-nw-ne": "ice-pond-autotile_inner-nw-ne",
+    "ice-pond-autotile_inner-nw-ne-se": "ice-pond-autotile_inner-nw-ne-se",
+    "ice-pond-autotile_inner-nw-ne-sw": "ice-pond-autotile_inner-nw-ne-sw",
+    "ice-pond-autotile_inner-nw-ne-sw-se": "ice-pond-autotile_inner-nw-ne-sw-se",
+    "ice-pond-autotile_inner-nw-se": "ice-pond-autotile_inner-nw-se",
+    "ice-pond-autotile_inner-nw-sw": "ice-pond-autotile_inner-nw-sw",
+    "ice-pond-autotile_inner-nw-sw-se": "ice-pond-autotile_inner-nw-sw-se",
+    "ice-pond-autotile_inner-se": "ice-pond-autotile_inner-se",
+    "ice-pond-autotile_inner-sw": "ice-pond-autotile_inner-sw",
+    "ice-pond-autotile_inner-sw-se": "ice-pond-autotile_inner-sw-se",
     "ice-sculpture-crane_0_0": "ice-sculpture-crane",
     "ice-sculpture-owl_0_0": "ice-sculpture-owl",
     "izakaya-in-backbar_0_0": "izakaya-in-backbar",
@@ -194040,13 +198139,51 @@
     "lamp-base_0_0": "lamp-base",
     "light-concrete-autotile_center": "light-concrete-autotile",
     "light-concrete-autotile_corner-ne": "light-concrete-autotile",
+    "light-concrete-autotile_corner-ne-inner-sw": "light-concrete-autotile",
     "light-concrete-autotile_corner-nw": "light-concrete-autotile",
+    "light-concrete-autotile_corner-nw-inner-se": "light-concrete-autotile",
     "light-concrete-autotile_corner-se": "light-concrete-autotile",
+    "light-concrete-autotile_corner-se-inner-nw": "light-concrete-autotile",
     "light-concrete-autotile_corner-sw": "light-concrete-autotile",
+    "light-concrete-autotile_corner-sw-inner-ne": "light-concrete-autotile",
     "light-concrete-autotile_edge-e": "light-concrete-autotile",
+    "light-concrete-autotile_edge-e-inner-nw": "light-concrete-autotile",
+    "light-concrete-autotile_edge-e-inner-nw-sw": "light-concrete-autotile",
+    "light-concrete-autotile_edge-e-inner-sw": "light-concrete-autotile",
     "light-concrete-autotile_edge-n": "light-concrete-autotile",
+    "light-concrete-autotile_edge-n-inner-se": "light-concrete-autotile",
+    "light-concrete-autotile_edge-n-inner-sw": "light-concrete-autotile",
+    "light-concrete-autotile_edge-n-inner-sw-se": "light-concrete-autotile",
     "light-concrete-autotile_edge-s": "light-concrete-autotile",
+    "light-concrete-autotile_edge-s-inner-ne": "light-concrete-autotile",
+    "light-concrete-autotile_edge-s-inner-nw": "light-concrete-autotile",
+    "light-concrete-autotile_edge-s-inner-nw-ne": "light-concrete-autotile",
     "light-concrete-autotile_edge-w": "light-concrete-autotile",
+    "light-concrete-autotile_edge-w-inner-ne": "light-concrete-autotile",
+    "light-concrete-autotile_edge-w-inner-ne-se": "light-concrete-autotile",
+    "light-concrete-autotile_edge-w-inner-se": "light-concrete-autotile",
+    "light-concrete-autotile_end-e": "light-concrete-autotile",
+    "light-concrete-autotile_end-n": "light-concrete-autotile",
+    "light-concrete-autotile_end-s": "light-concrete-autotile",
+    "light-concrete-autotile_end-w": "light-concrete-autotile",
+    "light-concrete-autotile_inner-ne": "light-concrete-autotile",
+    "light-concrete-autotile_inner-ne-se": "light-concrete-autotile",
+    "light-concrete-autotile_inner-ne-sw": "light-concrete-autotile",
+    "light-concrete-autotile_inner-ne-sw-se": "light-concrete-autotile",
+    "light-concrete-autotile_inner-nw": "light-concrete-autotile",
+    "light-concrete-autotile_inner-nw-ne": "light-concrete-autotile",
+    "light-concrete-autotile_inner-nw-ne-se": "light-concrete-autotile",
+    "light-concrete-autotile_inner-nw-ne-sw": "light-concrete-autotile",
+    "light-concrete-autotile_inner-nw-ne-sw-se": "light-concrete-autotile",
+    "light-concrete-autotile_inner-nw-se": "light-concrete-autotile",
+    "light-concrete-autotile_inner-nw-sw": "light-concrete-autotile",
+    "light-concrete-autotile_inner-nw-sw-se": "light-concrete-autotile",
+    "light-concrete-autotile_inner-se": "light-concrete-autotile",
+    "light-concrete-autotile_inner-sw": "light-concrete-autotile",
+    "light-concrete-autotile_inner-sw-se": "light-concrete-autotile",
+    "light-concrete-autotile_single": "light-concrete-autotile",
+    "light-concrete-autotile_strip-h": "light-concrete-autotile",
+    "light-concrete-autotile_strip-v": "light-concrete-autotile",
     "lobby-desk_0_0": "lobby-desk",
     "lobby-directory_0_0": "lobby-directory",
     "lobby-floor_a": "lobby-floor",
@@ -194165,13 +198302,51 @@
     "osaka-beer-crates_0_0": "osaka-beer-crates",
     "osaka-boardwalk-autotile_center": "osaka-boardwalk-autotile",
     "osaka-boardwalk-autotile_corner-ne": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_corner-ne-inner-sw": "osaka-boardwalk-autotile",
     "osaka-boardwalk-autotile_corner-nw": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_corner-nw-inner-se": "osaka-boardwalk-autotile",
     "osaka-boardwalk-autotile_corner-se": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_corner-se-inner-nw": "osaka-boardwalk-autotile",
     "osaka-boardwalk-autotile_corner-sw": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_corner-sw-inner-ne": "osaka-boardwalk-autotile",
     "osaka-boardwalk-autotile_edge-e": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_edge-e-inner-nw": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_edge-e-inner-nw-sw": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_edge-e-inner-sw": "osaka-boardwalk-autotile",
     "osaka-boardwalk-autotile_edge-n": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_edge-n-inner-se": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_edge-n-inner-sw": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_edge-n-inner-sw-se": "osaka-boardwalk-autotile",
     "osaka-boardwalk-autotile_edge-s": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_edge-s-inner-ne": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_edge-s-inner-nw": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_edge-s-inner-nw-ne": "osaka-boardwalk-autotile",
     "osaka-boardwalk-autotile_edge-w": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_edge-w-inner-ne": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_edge-w-inner-ne-se": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_edge-w-inner-se": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_end-e": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_end-n": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_end-s": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_end-w": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_inner-ne": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_inner-ne-se": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_inner-ne-sw": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_inner-ne-sw-se": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_inner-nw": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_inner-nw-ne": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_inner-nw-ne-se": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_inner-nw-ne-sw": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_inner-nw-ne-sw-se": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_inner-nw-se": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_inner-nw-sw": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_inner-nw-sw-se": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_inner-se": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_inner-sw": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_inner-sw-se": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_single": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_strip-h": "osaka-boardwalk-autotile",
+    "osaka-boardwalk-autotile_strip-v": "osaka-boardwalk-autotile",
     "osaka-boat-pier_0_0": "osaka-boat-pier",
     "osaka-canal-rail-post_0_0": "osaka-canal-rail-post",
     "osaka-canal-rail_0_0": "osaka-canal-rail",
@@ -194191,13 +198366,51 @@
     "osaka-retro-arcade_0_0": "osaka-retro-arcade",
     "osaka-retro-paving-autotile_center": "osaka-retro-paving-autotile",
     "osaka-retro-paving-autotile_corner-ne": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_corner-ne-inner-sw": "osaka-retro-paving-autotile",
     "osaka-retro-paving-autotile_corner-nw": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_corner-nw-inner-se": "osaka-retro-paving-autotile",
     "osaka-retro-paving-autotile_corner-se": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_corner-se-inner-nw": "osaka-retro-paving-autotile",
     "osaka-retro-paving-autotile_corner-sw": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_corner-sw-inner-ne": "osaka-retro-paving-autotile",
     "osaka-retro-paving-autotile_edge-e": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_edge-e-inner-nw": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_edge-e-inner-nw-sw": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_edge-e-inner-sw": "osaka-retro-paving-autotile",
     "osaka-retro-paving-autotile_edge-n": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_edge-n-inner-se": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_edge-n-inner-sw": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_edge-n-inner-sw-se": "osaka-retro-paving-autotile",
     "osaka-retro-paving-autotile_edge-s": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_edge-s-inner-ne": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_edge-s-inner-nw": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_edge-s-inner-nw-ne": "osaka-retro-paving-autotile",
     "osaka-retro-paving-autotile_edge-w": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_edge-w-inner-ne": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_edge-w-inner-ne-se": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_edge-w-inner-se": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_end-e": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_end-n": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_end-s": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_end-w": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_inner-ne": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_inner-ne-se": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_inner-ne-sw": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_inner-ne-sw-se": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_inner-nw": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_inner-nw-ne": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_inner-nw-ne-se": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_inner-nw-ne-sw": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_inner-nw-ne-sw-se": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_inner-nw-se": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_inner-nw-sw": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_inner-nw-sw-se": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_inner-se": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_inner-sw": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_inner-sw-se": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_single": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_strip-h": "osaka-retro-paving-autotile",
+    "osaka-retro-paving-autotile_strip-v": "osaka-retro-paving-autotile",
     "osaka-shinsekai-arch_0_0": "osaka-shinsekai-arch",
     "osaka-shinsekai-lanterns_0_0": "osaka-shinsekai-lanterns",
     "osaka-shogi-parlour_0_0": "osaka-shogi-parlour",
@@ -194281,13 +198494,44 @@
     "plum-tree_0_0": "plum-tree",
     "pond-autotile_center": "pond-autotile",
     "pond-autotile_corner-ne": "pond-autotile",
+    "pond-autotile_corner-ne-inner-sw": "pond-autotile",
     "pond-autotile_corner-nw": "pond-autotile",
+    "pond-autotile_corner-nw-inner-se": "pond-autotile",
     "pond-autotile_corner-se": "pond-autotile",
+    "pond-autotile_corner-se-inner-nw": "pond-autotile",
     "pond-autotile_corner-sw": "pond-autotile",
+    "pond-autotile_corner-sw-inner-ne": "pond-autotile",
     "pond-autotile_edge-e": "pond-autotile",
+    "pond-autotile_edge-e-inner-nw": "pond-autotile",
+    "pond-autotile_edge-e-inner-nw-sw": "pond-autotile",
+    "pond-autotile_edge-e-inner-sw": "pond-autotile",
     "pond-autotile_edge-n": "pond-autotile",
+    "pond-autotile_edge-n-inner-se": "pond-autotile",
+    "pond-autotile_edge-n-inner-sw": "pond-autotile",
+    "pond-autotile_edge-n-inner-sw-se": "pond-autotile",
     "pond-autotile_edge-s": "pond-autotile",
+    "pond-autotile_edge-s-inner-ne": "pond-autotile",
+    "pond-autotile_edge-s-inner-nw": "pond-autotile",
+    "pond-autotile_edge-s-inner-nw-ne": "pond-autotile",
     "pond-autotile_edge-w": "pond-autotile",
+    "pond-autotile_edge-w-inner-ne": "pond-autotile",
+    "pond-autotile_edge-w-inner-ne-se": "pond-autotile",
+    "pond-autotile_edge-w-inner-se": "pond-autotile",
+    "pond-autotile_inner-ne": "pond-autotile",
+    "pond-autotile_inner-ne-se": "pond-autotile",
+    "pond-autotile_inner-ne-sw": "pond-autotile",
+    "pond-autotile_inner-ne-sw-se": "pond-autotile",
+    "pond-autotile_inner-nw": "pond-autotile",
+    "pond-autotile_inner-nw-ne": "pond-autotile",
+    "pond-autotile_inner-nw-ne-se": "pond-autotile",
+    "pond-autotile_inner-nw-ne-sw": "pond-autotile",
+    "pond-autotile_inner-nw-ne-sw-se": "pond-autotile",
+    "pond-autotile_inner-nw-se": "pond-autotile",
+    "pond-autotile_inner-nw-sw": "pond-autotile",
+    "pond-autotile_inner-nw-sw-se": "pond-autotile",
+    "pond-autotile_inner-se": "pond-autotile",
+    "pond-autotile_inner-sw": "pond-autotile",
+    "pond-autotile_inner-sw-se": "pond-autotile",
     "pond-leaf_0_0": "pond-leaf",
     "pub-in-bar_0_0": "pub-in-bar",
     "pub-in-booth_0_0": "pub-in-booth",
@@ -194312,13 +198556,51 @@
     "pub-in-wall-tv_0_0": "pub-in-wall-tv",
     "ramen-alley-autotile_center": "ramen-alley-autotile",
     "ramen-alley-autotile_corner-ne": "ramen-alley-autotile",
+    "ramen-alley-autotile_corner-ne-inner-sw": "ramen-alley-autotile",
     "ramen-alley-autotile_corner-nw": "ramen-alley-autotile",
+    "ramen-alley-autotile_corner-nw-inner-se": "ramen-alley-autotile",
     "ramen-alley-autotile_corner-se": "ramen-alley-autotile",
+    "ramen-alley-autotile_corner-se-inner-nw": "ramen-alley-autotile",
     "ramen-alley-autotile_corner-sw": "ramen-alley-autotile",
+    "ramen-alley-autotile_corner-sw-inner-ne": "ramen-alley-autotile",
     "ramen-alley-autotile_edge-e": "ramen-alley-autotile",
+    "ramen-alley-autotile_edge-e-inner-nw": "ramen-alley-autotile",
+    "ramen-alley-autotile_edge-e-inner-nw-sw": "ramen-alley-autotile",
+    "ramen-alley-autotile_edge-e-inner-sw": "ramen-alley-autotile",
     "ramen-alley-autotile_edge-n": "ramen-alley-autotile",
+    "ramen-alley-autotile_edge-n-inner-se": "ramen-alley-autotile",
+    "ramen-alley-autotile_edge-n-inner-sw": "ramen-alley-autotile",
+    "ramen-alley-autotile_edge-n-inner-sw-se": "ramen-alley-autotile",
     "ramen-alley-autotile_edge-s": "ramen-alley-autotile",
+    "ramen-alley-autotile_edge-s-inner-ne": "ramen-alley-autotile",
+    "ramen-alley-autotile_edge-s-inner-nw": "ramen-alley-autotile",
+    "ramen-alley-autotile_edge-s-inner-nw-ne": "ramen-alley-autotile",
     "ramen-alley-autotile_edge-w": "ramen-alley-autotile",
+    "ramen-alley-autotile_edge-w-inner-ne": "ramen-alley-autotile",
+    "ramen-alley-autotile_edge-w-inner-ne-se": "ramen-alley-autotile",
+    "ramen-alley-autotile_edge-w-inner-se": "ramen-alley-autotile",
+    "ramen-alley-autotile_end-e": "ramen-alley-autotile",
+    "ramen-alley-autotile_end-n": "ramen-alley-autotile",
+    "ramen-alley-autotile_end-s": "ramen-alley-autotile",
+    "ramen-alley-autotile_end-w": "ramen-alley-autotile",
+    "ramen-alley-autotile_inner-ne": "ramen-alley-autotile",
+    "ramen-alley-autotile_inner-ne-se": "ramen-alley-autotile",
+    "ramen-alley-autotile_inner-ne-sw": "ramen-alley-autotile",
+    "ramen-alley-autotile_inner-ne-sw-se": "ramen-alley-autotile",
+    "ramen-alley-autotile_inner-nw": "ramen-alley-autotile",
+    "ramen-alley-autotile_inner-nw-ne": "ramen-alley-autotile",
+    "ramen-alley-autotile_inner-nw-ne-se": "ramen-alley-autotile",
+    "ramen-alley-autotile_inner-nw-ne-sw": "ramen-alley-autotile",
+    "ramen-alley-autotile_inner-nw-ne-sw-se": "ramen-alley-autotile",
+    "ramen-alley-autotile_inner-nw-se": "ramen-alley-autotile",
+    "ramen-alley-autotile_inner-nw-sw": "ramen-alley-autotile",
+    "ramen-alley-autotile_inner-nw-sw-se": "ramen-alley-autotile",
+    "ramen-alley-autotile_inner-se": "ramen-alley-autotile",
+    "ramen-alley-autotile_inner-sw": "ramen-alley-autotile",
+    "ramen-alley-autotile_inner-sw-se": "ramen-alley-autotile",
+    "ramen-alley-autotile_single": "ramen-alley-autotile",
+    "ramen-alley-autotile_strip-h": "ramen-alley-autotile",
+    "ramen-alley-autotile_strip-v": "ramen-alley-autotile",
     "ramen-alley-lanterns_0_0": "ramen-alley-lanterns",
     "ramen-banner_0_0": "ramen-banner",
     "ramen-crates_0_0": "ramen-crates",
@@ -194414,13 +198696,51 @@
     "sakura-small_0_0": "sakura-small",
     "sand-autotile_center": "sand-autotile",
     "sand-autotile_corner-ne": "sand-autotile",
+    "sand-autotile_corner-ne-inner-sw": "sand-autotile",
     "sand-autotile_corner-nw": "sand-autotile",
+    "sand-autotile_corner-nw-inner-se": "sand-autotile",
     "sand-autotile_corner-se": "sand-autotile",
+    "sand-autotile_corner-se-inner-nw": "sand-autotile",
     "sand-autotile_corner-sw": "sand-autotile",
+    "sand-autotile_corner-sw-inner-ne": "sand-autotile",
     "sand-autotile_edge-e": "sand-autotile",
+    "sand-autotile_edge-e-inner-nw": "sand-autotile",
+    "sand-autotile_edge-e-inner-nw-sw": "sand-autotile",
+    "sand-autotile_edge-e-inner-sw": "sand-autotile",
     "sand-autotile_edge-n": "sand-autotile",
+    "sand-autotile_edge-n-inner-se": "sand-autotile",
+    "sand-autotile_edge-n-inner-sw": "sand-autotile",
+    "sand-autotile_edge-n-inner-sw-se": "sand-autotile",
     "sand-autotile_edge-s": "sand-autotile",
+    "sand-autotile_edge-s-inner-ne": "sand-autotile",
+    "sand-autotile_edge-s-inner-nw": "sand-autotile",
+    "sand-autotile_edge-s-inner-nw-ne": "sand-autotile",
     "sand-autotile_edge-w": "sand-autotile",
+    "sand-autotile_edge-w-inner-ne": "sand-autotile",
+    "sand-autotile_edge-w-inner-ne-se": "sand-autotile",
+    "sand-autotile_edge-w-inner-se": "sand-autotile",
+    "sand-autotile_end-e": "sand-autotile",
+    "sand-autotile_end-n": "sand-autotile",
+    "sand-autotile_end-s": "sand-autotile",
+    "sand-autotile_end-w": "sand-autotile",
+    "sand-autotile_inner-ne": "sand-autotile",
+    "sand-autotile_inner-ne-se": "sand-autotile",
+    "sand-autotile_inner-ne-sw": "sand-autotile",
+    "sand-autotile_inner-ne-sw-se": "sand-autotile",
+    "sand-autotile_inner-nw": "sand-autotile",
+    "sand-autotile_inner-nw-ne": "sand-autotile",
+    "sand-autotile_inner-nw-ne-se": "sand-autotile",
+    "sand-autotile_inner-nw-ne-sw": "sand-autotile",
+    "sand-autotile_inner-nw-ne-sw-se": "sand-autotile",
+    "sand-autotile_inner-nw-se": "sand-autotile",
+    "sand-autotile_inner-nw-sw": "sand-autotile",
+    "sand-autotile_inner-nw-sw-se": "sand-autotile",
+    "sand-autotile_inner-se": "sand-autotile",
+    "sand-autotile_inner-sw": "sand-autotile",
+    "sand-autotile_inner-sw-se": "sand-autotile",
+    "sand-autotile_single": "sand-autotile",
+    "sand-autotile_strip-h": "sand-autotile",
+    "sand-autotile_strip-v": "sand-autotile",
     "sapporo-akarenga_0_0": "sapporo-akarenga",
     "sapporo-clock-tower_0_0": "sapporo-clock-tower",
     "sapporo-konbini_0_0": "sapporo-konbini",
@@ -194573,23 +198893,99 @@
     "shrubs-1_3_1": "shrubs-1",
     "snow-autotile_center": "snow-autotile_center",
     "snow-autotile_corner-ne": "snow-autotile_corner-ne",
+    "snow-autotile_corner-ne-inner-sw": "snow-autotile_corner-ne-inner-sw",
     "snow-autotile_corner-nw": "snow-autotile_corner-nw",
+    "snow-autotile_corner-nw-inner-se": "snow-autotile_corner-nw-inner-se",
     "snow-autotile_corner-se": "snow-autotile_corner-se",
+    "snow-autotile_corner-se-inner-nw": "snow-autotile_corner-se-inner-nw",
     "snow-autotile_corner-sw": "snow-autotile_corner-sw",
+    "snow-autotile_corner-sw-inner-ne": "snow-autotile_corner-sw-inner-ne",
     "snow-autotile_edge-e": "snow-autotile_edge-e",
+    "snow-autotile_edge-e-inner-nw": "snow-autotile_edge-e-inner-nw",
+    "snow-autotile_edge-e-inner-nw-sw": "snow-autotile_edge-e-inner-nw-sw",
+    "snow-autotile_edge-e-inner-sw": "snow-autotile_edge-e-inner-sw",
     "snow-autotile_edge-n": "snow-autotile_edge-n",
+    "snow-autotile_edge-n-inner-se": "snow-autotile_edge-n-inner-se",
+    "snow-autotile_edge-n-inner-sw": "snow-autotile_edge-n-inner-sw",
+    "snow-autotile_edge-n-inner-sw-se": "snow-autotile_edge-n-inner-sw-se",
     "snow-autotile_edge-s": "snow-autotile_edge-s",
+    "snow-autotile_edge-s-inner-ne": "snow-autotile_edge-s-inner-ne",
+    "snow-autotile_edge-s-inner-nw": "snow-autotile_edge-s-inner-nw",
+    "snow-autotile_edge-s-inner-nw-ne": "snow-autotile_edge-s-inner-nw-ne",
     "snow-autotile_edge-w": "snow-autotile_edge-w",
+    "snow-autotile_edge-w-inner-ne": "snow-autotile_edge-w-inner-ne",
+    "snow-autotile_edge-w-inner-ne-se": "snow-autotile_edge-w-inner-ne-se",
+    "snow-autotile_edge-w-inner-se": "snow-autotile_edge-w-inner-se",
+    "snow-autotile_end-e": "snow-autotile_end-e",
+    "snow-autotile_end-n": "snow-autotile_end-n",
+    "snow-autotile_end-s": "snow-autotile_end-s",
+    "snow-autotile_end-w": "snow-autotile_end-w",
+    "snow-autotile_inner-ne": "snow-autotile_inner-ne",
+    "snow-autotile_inner-ne-se": "snow-autotile_inner-ne-se",
+    "snow-autotile_inner-ne-sw": "snow-autotile_inner-ne-sw",
+    "snow-autotile_inner-ne-sw-se": "snow-autotile_inner-ne-sw-se",
+    "snow-autotile_inner-nw": "snow-autotile_inner-nw",
+    "snow-autotile_inner-nw-ne": "snow-autotile_inner-nw-ne",
+    "snow-autotile_inner-nw-ne-se": "snow-autotile_inner-nw-ne-se",
+    "snow-autotile_inner-nw-ne-sw": "snow-autotile_inner-nw-ne-sw",
+    "snow-autotile_inner-nw-ne-sw-se": "snow-autotile_inner-nw-ne-sw-se",
+    "snow-autotile_inner-nw-se": "snow-autotile_inner-nw-se",
+    "snow-autotile_inner-nw-sw": "snow-autotile_inner-nw-sw",
+    "snow-autotile_inner-nw-sw-se": "snow-autotile_inner-nw-sw-se",
+    "snow-autotile_inner-se": "snow-autotile_inner-se",
+    "snow-autotile_inner-sw": "snow-autotile_inner-sw",
+    "snow-autotile_inner-sw-se": "snow-autotile_inner-sw-se",
+    "snow-autotile_single": "snow-autotile_single",
+    "snow-autotile_strip-h": "snow-autotile_strip-h",
+    "snow-autotile_strip-v": "snow-autotile_strip-v",
     "snow-fence-h_0_0": "snow-fence-h",
     "snow-path-autotile_center": "snow-path-autotile",
     "snow-path-autotile_corner-ne": "snow-path-autotile",
+    "snow-path-autotile_corner-ne-inner-sw": "snow-path-autotile",
     "snow-path-autotile_corner-nw": "snow-path-autotile",
+    "snow-path-autotile_corner-nw-inner-se": "snow-path-autotile",
     "snow-path-autotile_corner-se": "snow-path-autotile",
+    "snow-path-autotile_corner-se-inner-nw": "snow-path-autotile",
     "snow-path-autotile_corner-sw": "snow-path-autotile",
+    "snow-path-autotile_corner-sw-inner-ne": "snow-path-autotile",
     "snow-path-autotile_edge-e": "snow-path-autotile",
+    "snow-path-autotile_edge-e-inner-nw": "snow-path-autotile",
+    "snow-path-autotile_edge-e-inner-nw-sw": "snow-path-autotile",
+    "snow-path-autotile_edge-e-inner-sw": "snow-path-autotile",
     "snow-path-autotile_edge-n": "snow-path-autotile",
+    "snow-path-autotile_edge-n-inner-se": "snow-path-autotile",
+    "snow-path-autotile_edge-n-inner-sw": "snow-path-autotile",
+    "snow-path-autotile_edge-n-inner-sw-se": "snow-path-autotile",
     "snow-path-autotile_edge-s": "snow-path-autotile",
+    "snow-path-autotile_edge-s-inner-ne": "snow-path-autotile",
+    "snow-path-autotile_edge-s-inner-nw": "snow-path-autotile",
+    "snow-path-autotile_edge-s-inner-nw-ne": "snow-path-autotile",
     "snow-path-autotile_edge-w": "snow-path-autotile",
+    "snow-path-autotile_edge-w-inner-ne": "snow-path-autotile",
+    "snow-path-autotile_edge-w-inner-ne-se": "snow-path-autotile",
+    "snow-path-autotile_edge-w-inner-se": "snow-path-autotile",
+    "snow-path-autotile_end-e": "snow-path-autotile",
+    "snow-path-autotile_end-n": "snow-path-autotile",
+    "snow-path-autotile_end-s": "snow-path-autotile",
+    "snow-path-autotile_end-w": "snow-path-autotile",
+    "snow-path-autotile_inner-ne": "snow-path-autotile",
+    "snow-path-autotile_inner-ne-se": "snow-path-autotile",
+    "snow-path-autotile_inner-ne-sw": "snow-path-autotile",
+    "snow-path-autotile_inner-ne-sw-se": "snow-path-autotile",
+    "snow-path-autotile_inner-nw": "snow-path-autotile",
+    "snow-path-autotile_inner-nw-ne": "snow-path-autotile",
+    "snow-path-autotile_inner-nw-ne-se": "snow-path-autotile",
+    "snow-path-autotile_inner-nw-ne-sw": "snow-path-autotile",
+    "snow-path-autotile_inner-nw-ne-sw-se": "snow-path-autotile",
+    "snow-path-autotile_inner-nw-se": "snow-path-autotile",
+    "snow-path-autotile_inner-nw-sw": "snow-path-autotile",
+    "snow-path-autotile_inner-nw-sw-se": "snow-path-autotile",
+    "snow-path-autotile_inner-se": "snow-path-autotile",
+    "snow-path-autotile_inner-sw": "snow-path-autotile",
+    "snow-path-autotile_inner-sw-se": "snow-path-autotile",
+    "snow-path-autotile_single": "snow-path-autotile",
+    "snow-path-autotile_strip-h": "snow-path-autotile",
+    "snow-path-autotile_strip-v": "snow-path-autotile",
     "snow-sculpture-bear_0_0": "snow-sculpture-bear",
     "snow-sculpture-castle_0_0": "snow-sculpture-castle",
     "snow-sculpture-tanuki_0_0": "snow-sculpture-tanuki",
@@ -194649,13 +199045,51 @@
     "station-wall-orange_0_0": "station-wall-orange",
     "susukino-asphalt-autotile_center": "susukino-asphalt-autotile",
     "susukino-asphalt-autotile_corner-ne": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_corner-ne-inner-sw": "susukino-asphalt-autotile",
     "susukino-asphalt-autotile_corner-nw": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_corner-nw-inner-se": "susukino-asphalt-autotile",
     "susukino-asphalt-autotile_corner-se": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_corner-se-inner-nw": "susukino-asphalt-autotile",
     "susukino-asphalt-autotile_corner-sw": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_corner-sw-inner-ne": "susukino-asphalt-autotile",
     "susukino-asphalt-autotile_edge-e": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_edge-e-inner-nw": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_edge-e-inner-nw-sw": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_edge-e-inner-sw": "susukino-asphalt-autotile",
     "susukino-asphalt-autotile_edge-n": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_edge-n-inner-se": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_edge-n-inner-sw": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_edge-n-inner-sw-se": "susukino-asphalt-autotile",
     "susukino-asphalt-autotile_edge-s": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_edge-s-inner-ne": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_edge-s-inner-nw": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_edge-s-inner-nw-ne": "susukino-asphalt-autotile",
     "susukino-asphalt-autotile_edge-w": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_edge-w-inner-ne": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_edge-w-inner-ne-se": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_edge-w-inner-se": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_end-e": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_end-n": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_end-s": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_end-w": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_inner-ne": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_inner-ne-se": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_inner-ne-sw": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_inner-ne-sw-se": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_inner-nw": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_inner-nw-ne": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_inner-nw-ne-se": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_inner-nw-ne-sw": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_inner-nw-ne-sw-se": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_inner-nw-se": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_inner-nw-sw": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_inner-nw-sw-se": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_inner-se": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_inner-sw": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_inner-sw-se": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_single": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_strip-h": "susukino-asphalt-autotile",
+    "susukino-asphalt-autotile_strip-v": "susukino-asphalt-autotile",
     "susukino-karaoke_0_0": "susukino-karaoke",
     "susukino-neon-corner_0_0": "susukino-neon-corner",
     "susukino-neon-lanterns_0_0": "susukino-neon-lanterns",
@@ -196083,7 +200517,43 @@
     "foyer-in-wall-doors_0_0",
     "foyer-in-wall-poster-a_0_0",
     "foyer-in-wall-poster-b_0_0",
-    "foyer-in-rope_0_0"
+    "foyer-in-rope_0_0",
+    "flat-grey-brick-autotile_inner-nw",
+    "flat-grey-brick-autotile_inner-ne",
+    "brown-brick-autotile_inner-se",
+    "arcade-brick-autotile_inner-ne",
+    "arcade-brick-autotile_inner-nw",
+    "snow-path-autotile_inner-se",
+    "snow-path-autotile_inner-nw",
+    "snow-path-autotile_inner-sw",
+    "snow-path-autotile_inner-ne",
+    "susukino-asphalt-autotile_edge-s-inner-nw",
+    "susukino-asphalt-autotile_edge-s-inner-ne",
+    "dirt-snow-autotile_inner-nw",
+    "dirt-snow-autotile_inner-se",
+    "dirt-snow-autotile_inner-sw-se",
+    "dirt-snow-autotile_inner-sw",
+    "dirt-snow-autotile_inner-ne",
+    "light-concrete-autotile_inner-nw",
+    "light-concrete-autotile_inner-ne",
+    "light-concrete-autotile_edge-s-inner-ne",
+    "light-concrete-autotile_inner-ne-se",
+    "gravel-autotile_inner-ne",
+    "gravel-autotile_inner-se",
+    "dirt-outside-autotile_inner-nw",
+    "dirt-outside-autotile_inner-ne",
+    "dirt-outside-autotile_inner-sw",
+    "dirt-outside-autotile_inner-se",
+    "light-concrete-autotile_inner-se",
+    "light-concrete-autotile_inner-sw",
+    "light-concrete-autotile_edge-s-inner-nw",
+    "sand-autotile_inner-nw",
+    "sand-autotile_inner-se",
+    "sand-autotile_inner-sw",
+    "gravel-autotile_inner-nw",
+    "flat-grey-brick-autotile_inner-sw",
+    "gravel-autotile_inner-sw",
+    "flat-grey-brick-autotile_inner-se"
   ],
   "trips": [
     {

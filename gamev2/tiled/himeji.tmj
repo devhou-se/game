@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 55,
+   "tilecount": 56,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -370,6 +370,12 @@
     {
      "id": 69,
      "image": "../assets/sprites/sand-autotile_edge-w.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 70,
+     "image": "../assets/sprites/sand-autotile_inner-nw.png",
      "imagewidth": 64,
      "imageheight": 64
     }
@@ -716,6 +722,19 @@
         1,
         0,
         0,
+        0
+       ]
+      },
+      {
+       "tileid": 70,
+       "wangid": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
         0
        ]
       }
@@ -1106,7 +1125,7 @@
     68,
     68,
     68,
-    62,
+    71,
     62,
     62,
     62,

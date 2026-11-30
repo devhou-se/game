@@ -19,9 +19,9 @@ const S = {
     view: { x: 0, y: 0, z: 6 }, hidden: new Set(), selected: null, survey: { problems: [], reach: {} },
     source: null, files: {}, prefabs: [], people: {}, stale: new Set(), worldMap: null,
     edit: null, tool: 'select', arm: null, hover: null, linkFrom: null, retarget: null, active: 0,
-    paint: null, moving: null, changes: [], note: '', noteBad: false,
+    paint: null, moving: null, changes: [], note: '', noteBad: false, brush: null,
 };
-const TOOLS = [['select', 'Select'], ['solid', 'Solid'], ['link', 'Link']];
+const TOOLS = [['select', 'Select'], ['solid', 'Solid'], ['terrain', 'Terrain'], ['link', 'Link']];
 // The game stitches the districts of config `cities` into one room, and the studio draws that
 // room. ?stitch=0 (as in the game) shows them as the separate rooms joined by seam teleports.
 let STITCH = new URLSearchParams(location.search).get('stitch') !== '0';
@@ -237,7 +237,7 @@ async function startEdit() {
     $('changes').hidden = false;
     setTool('select');
     resize();
-    fit();
+    relayout();          // the districts of a stitched city are rooms of their own here: each needs a place
     refresh();
     $('loading').hidden = true;
 }
@@ -335,8 +335,48 @@ function changes() {
         el('div', { className: 'actions' }, undoButton, saveButton));
 }
 
+// The Terrain tool's palette: every ground and the road, by name. Pick one and drag over cells; the
+// pieces - edges, corners, a path's strip and end, a road's kerbs and lane line - are worked out
+function terrains() {
+    const keys = Object.keys(S.files['config.json'].doc.spriteMetadata || {});
+    const palette = Terrain.palette(keys.concat(keys.includes('road-plain_0_0') ? [] : Object.keys(S.images)));
+    const q = $('search').value.trim().toLowerCase();
+    const swatch = (name) => (name === 'road' ? 'road-div-horizontal_0_0' : Terrain.key(name, 'center'));
+    const pieces = (name) => (name === 'road' ? Object.values(Terrain.ROAD).concat('div-horizontal', 'div-vertical', 'plain') : Object.values(Terrain.ROLE)).map(r => Terrain.key(name, r));
+    const names = Object.keys(palette).filter(n => n.includes(q)).sort((a, b) => (b === 'road') - (a === 'road') || (a < b ? -1 : 1));
+    Promise.all(names.map(n => loadImage(swatch(n)))).then(() => { if (S.tool === 'terrain') paint(); });
+    const paint = () => $('library').replaceChildren(...names.map(name => {
+        const im = S.images[swatch(name)];
+        const b = el('button', { className: 'asset' }, im ? el('img', { src: im.src, alt: '' }) : el('span', {}),
+            el('span', {}, el('span', { textContent: name }), el('span', { className: 'dim', textContent: palette[name] === 'chunky' ? 'two cells wide or more' : palette[name] === 'road' ? 'two cells wide or more' : 'any shape' })));
+        b.setAttribute('aria-pressed', S.brush && S.brush.name === name);
+        b.onclick = async () => {
+            S.brush = S.brush && S.brush.name === name ? null : { name, kind: palette[name] };
+            if (S.brush) await Promise.all(pieces(name).filter(k => keys.includes(k)).map(loadImage));
+            paint();
+            cursor();
+        };
+        return b;
+    }));
+    paint();
+}
+
+function paintTerrain(paint) {
+    const cells = [...paint.cells].map(c => c.split(',').map(Number));
+    let laid = [];
+    const done = change([paint.room], () => {
+        laid = Edit.paint(docOf(paint.room), paint.brush.name, cells, paint.brush.kind);
+        const where = cells.length === 1 ? cellName(paint.room, cells[0][0], cells[0][1]) : `${cells.length} cells in ${paint.room}`;
+        return `Painted ${paint.brush.name} on ${where}`;
+    });
+    // a piece the room did not use before has no picture yet: fetch it, then draw the room again
+    const fresh = laid.filter(k => !S.images[k]);
+    if (done && fresh.length) Promise.all(fresh.map(loadImage)).then(() => { S.stale.add(paint.room); build(false); refresh(); });
+}
+
 function library() {
     if (!S.edit) return;
+    if (S.tool === 'terrain') return terrains();
     const q = $('search').value.trim().toLowerCase();
     $('library').replaceChildren(...S.prefabs.filter(pf => pf.name.includes(q)).map(pf => {
         const main = pf.sprites.slice().sort((a, b) => env.sizeOf(b.key)[0] * env.sizeOf(b.key)[1] - env.sizeOf(a.key)[0] * env.sizeOf(a.key)[1])[0];
@@ -923,7 +963,7 @@ function overlay() {
 
     if (S.paint) {
         const r = S.rooms[S.paint.room];
-        ctx.fillStyle = S.paint.on ? 'rgba(224, 66, 31, 0.75)' : 'rgba(47, 143, 91, 0.75)';
+        ctx.fillStyle = S.paint.brush ? 'rgba(47, 95, 208, 0.6)' : S.paint.on ? 'rgba(224, 66, 31, 0.75)' : 'rgba(47, 143, 91, 0.75)';
         for (const key of S.paint.cells) {
             const [cx, cy] = key.split(',').map(Number);
             ctx.fillRect(sx(r.x + cx), sy(r.y + cy), z, z);
@@ -1249,6 +1289,11 @@ function bind() {
             draw();
             return;
         }
+        if (plain && c && S.tool === 'terrain' && S.brush) {
+            S.paint = { room: c.room, brush: S.brush, cells: new Set([c.x + ',' + c.y]) };
+            draw();
+            return;
+        }
         if (plain && c && S.tool === 'select' && S.selected && S.selected.room === c.room && S.selected.x === c.x && S.selected.y === c.y) {
             const thing = activeThing();
             if (thing) {
@@ -1295,7 +1340,7 @@ function bind() {
         if (S.paint) {
             const paint = S.paint;
             S.paint = null;
-            return paintSolid(paint);
+            return paint.brush ? paintTerrain(paint) : paintSolid(paint);
         }
         if (S.moving) {
             const m = S.moving;

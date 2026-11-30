@@ -526,19 +526,27 @@ class Builder:
     def autotile(self, fam, cells, roles=FULL9):
         """The older way to lay a terrain, kept for the generators not yet moved to paint():
         the same rule (tools/terrain.py) laid at once, but a cell that needs a piece outside
-        `roles` - a strip, an end - is laid as `center`, so keep regions chunky."""
+        `roles` - a strip, an end - is laid as `center`, so keep regions chunky. Inner
+        corners get their notch."""
         for (x, y), role in _terrain.pieces(cells).items():
-            self.put('Floor', x, y, f'{fam}_{role if role in roles else "center"}')
+            base = _terrain.split(role)[0]
+            if base not in roles:
+                role = 'center'
+            elif not os.path.exists(f'assets/sprites/{fam}_{role}.png'):
+                role = base                          # a family with no composed pieces yet: no notch
+            self.put('Floor', x, y, f'{fam}_{role}')
 
     def paint(self, name, cells, joined=(), ford=()):
         """Paint a terrain (tools/terrain.py): say which cells are `name` ('dirt-snow',
-        'ice-pond', ...) and every piece is worked out at finish() - edges, corners, the
-        strip of a one-cell path, the rounded end where it stops. Painting the same terrain
+        'ice-pond', 'road', ...) and every piece is worked out at finish() - edges, corners, the
+        strip of a one-cell path, the rounded end where it stops; a road's kerbs, lane line,
+        corners and the bare box where two cross. Painting the same terrain
         again adds to it. `joined` are cells it runs on into with no rim: across a seam
         (outside the room), or a road or another ground it meets square. Water is laid on
         the Water layer and made solid, but for the cells of `ford`: a bridge's deck lies
         over those and they are walked on."""
         cells = [tuple(c) for c in cells]
+        assert name == 'road' or name in _terrain.THIN or name in _terrain.CHUNKY, f'{name} is not a terrain that can be painted (tools/terrain.py)'
         assert all(0 <= x < self.W and 0 <= y < self.H for x, y in cells), f'{name}: painted outside the room'
         got = self.painted.setdefault(name, (set(), set(), set()))
         got[0].update(cells); got[1].update(tuple(c) for c in joined); got[2].update(tuple(c) for c in ford)
@@ -546,12 +554,15 @@ class Builder:
     def lay_painted(self):
         """Lay every painted terrain's pieces (called by finish(); in the order first painted)."""
         for name, (cells, joined, ford) in self.painted.items():
+            if name == 'road':
+                for (x, y), piece in sorted(_terrain.road_pieces(cells, joined).items()):
+                    self.put('Floor', x, y, f'road-{piece}_0_0')
+                continue
             layer = 'Water' if name in _terrain.WATER else 'Floor'
             for (x, y), role in sorted(_terrain.pieces(cells, joined).items()):
-                if role in _terrain.COMPOSED and name not in _terrain.THIN:
-                    raise ValueError(f'{name} at ({x}, {y}) needs the piece {role}: this family has no composed '
-                                     f'pieces, so paint it two cells wide or more (or add it to terrain.THIN '
-                                     f'and run tools/make_terrain_tiles.py, if its rim composes)')
+                if _terrain.split(role)[0] in _terrain.THIN_ROLES and name not in _terrain.THIN:
+                    raise ValueError(f'{name} at ({x}, {y}) needs the piece {role}: its rim does not compose '
+                                     f'(terrain.CHUNKY), so paint it two cells wide or more')
                 self.put(layer, x, y, _terrain.key(name, role), replace=True)
                 if layer == 'Water' and (x, y) not in ford:
                     self.solid(x, y)
