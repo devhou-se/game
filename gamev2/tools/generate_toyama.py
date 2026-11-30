@@ -14,7 +14,8 @@ edge, columns 18-19).
           on one side, ocean on the other"); its door opens into a lobby whose
           lift goes up to a lookout (generate_houses.py --shops Toyama, #516)
   N       Iwase's old street: machiya shoulder to shoulder, and at its east end
-          the BLACK-RAMEN SHOP - seven stools at a counter (posts 587, 611)
+          the BLACK-RAMEN SHOP - seven stools at a counter (posts 587, 611); sealed
+          here, its door opens into a ramen bar (generate_houses.py --shops Toyama, #524)
   middle  the tram street: rails down the middle, the TRAM STOP (post 583: "the
           Glass Art Museum by tram"), and on its north side the GLASS ART MUSEUM
           (posts 576, 583), whose pair of doors opens into its gallery
@@ -90,7 +91,7 @@ b.autotile('flat-grey-brick-autotile', rect(R1 + 3, LANE, 31, LANE + 1))
 for i, colour in enumerate(('black', 'blue', 'red')):
     k.building(f'machiya-{colour}', 12 + 5 * i, 10, 5)            # feet on row 14
 RAMEN = (27, 11)
-k.building('toyama-ramen', *RAMEN, 4)                             # feet on row 14, door on column 28
+k.building('toyama-ramen', *RAMEN, 4)                             # feet on row 14, door on column 28 (sealed; opened by --shops, #524)
 k.solid_rect(R1 + 3, QUAY1 + 1, 31, 10)
 for x in (R1 + 3,):
     for y in range(11, LANE):

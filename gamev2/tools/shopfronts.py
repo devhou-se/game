@@ -78,8 +78,8 @@ FRONTS = {
     'heiwa-shop-woodcraft': dict(interior='generic'),
     'heiwa-shop-books': dict(interior='books'),
     'ramen-shoyu-front': dict(interior='ramenya'),
-    'ramen-narrow-front': dict(shut='no interior yet: one ramen counter is open on the alley, the shoyu one (#458)'),
-    'ramen-miso-front': dict(shut='no interior yet: one ramen counter is open on the alley, the shoyu one (#458)'),
+    'ramen-narrow-front': dict(interior='ramenya'),
+    'ramen-miso-front': dict(interior='ramenya'),
     # the station hall: a concourse with no platform (#502); no train stops, its day trip is retired (#446)
     'asahikawa-station-front': dict(interior='concourse'),
     # no door drawn: the zoo's ticket booth beside its gate (issue #479)
@@ -95,7 +95,7 @@ FRONTS = {
     'kanazawa-chaya-b': dict(interior='chaya-bengara'),
     'kanazawa-whisky-bar': dict(interior='whisky'),
     # Toyama
-    'toyama-ramen': dict(shut='no interior yet (#458)'),
+    'toyama-ramen': dict(interior='ramenya'),
     'toyama-glass-museum': dict(interior='glass-museum'),
     'toyama-port-tower': dict(interior='port-tower'),
     # Shirakawa-go: the big house by the bridge is a farmhouse museum (#517); its second copy cannot open, see SEALED

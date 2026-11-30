@@ -476,6 +476,7 @@ station: the owner's rule is that small places are walked to from their town, no
   #469); the old house in the south woods stays sealed, as nobody can reach its door (see House interiors).
   The port tower's door (37,8) opens into `Port tower · Toyama`, a lobby whose lift goes up to `Lookout · Toyama`,
   and the museum's pair of doors (37,18), (38,18) into `Glass Art Museum · Toyama` (#516; see Shop floors).
+  The black-ramen shop's door (28,14) opens into `Ramen · Toyama`, `ShopToyama_28_14`, the ramen bar (#524).
 - **No invisible walls**: every generator ends with `Kit.dress()` (`hokuriku.py`), which gives any bare
   collider a walker can touch a shrub (what `play.js lint` reports as `stray-collision`).
 - **The Map** (a map of Japan, `hud-input-touch.md`) has a dot for each of the three: `config.places` has
@@ -491,7 +492,7 @@ station: the owner's rule is that small places are walked to from their town, no
   `generate_stations.py`,
   the three maps in `../devhouse.world` (as `hokuriku.AT` places them), `config cities.HokurikuCity`,
   `sync_cities.py`, `config_to_tiled.py Kanazawa Shirakawago Toyama KanazawaStation KonbiniKanazawa_20_28 HouseKanazawa_23_18..4 HouseToyama_14_14..3
-  ShopKanazawa_5_18..5 ShopToyama_37_8 LookoutToyama_37_8 ShopToyama_37_18 ShopShirakawago_19_10`,
+  ShopKanazawa_5_18..5 ShopToyama_37_8 LookoutToyama_37_8 ShopToyama_37_18 ShopToyama_28_14 ShopShirakawago_19_10`,
   `play.js lint` for those and `HokurikuCity`, `make_worldmap.py`. In `devhouse.world` the region stands
   north-west of Tokyo and west of Sapporo (its box is x -112..-2, y -100..-34 in world
   cells), east of Fukuoka's east edge - Fukuoka stays the westernmost map - and across Sendai's band of latitude.
@@ -1050,8 +1051,10 @@ pipeline has placed someone there.
     (`ShopAsahikawa_19_9..4`, see Shop floors). Two ice
     sculptures, benches and the street's own lamps (`heiwa-lamp-post`) stand on the setts; a door front and a
     stand cell are never under one.
-  - **Ramen alley** is two cells wide on `ramen-alley-autotile` (rows 14-15): `ramen-shoyu-front` (a shop
-    floor, `ShopAsahikawa_5_13`, list `ramenya`: a ramen bar, a kitchen behind a bar with six stools, and Shoyu Ramen, issues #367 and #441), `ramen-narrow-front` and `ramen-miso-front` (sealed), feet on row
+  - **Ramen alley** is two cells wide on `ramen-alley-autotile` (rows 14-15): `ramen-shoyu-front`,
+    `ramen-narrow-front` and `ramen-miso-front`, all three shop floors (`ShopAsahikawa_5_13, ShopAsahikawa_7_13,
+    ShopAsahikawa_9_13`, `Ramen · Asahikawa 1..3`, list `ramenya`: a ramen bar, a kitchen behind a bar with six
+    stools, and Shoyu Ramen, issues #367, #441 and #524; none is sealed), feet on row
     13, behind `asahikawa-ramen-gate` (11,11) - through its middle cell (12,13) off Heiwa-dori, or round the
     alley's open east end. Somebody stood on row 15 is walked round along row 14 or along the bank (row 16), so
     **no prop's foot on row 14 stands within two columns of a bank shrub of row 16, and no single free cell is
@@ -1386,7 +1389,7 @@ the generator, `config_to_tiled` and lint for the rooms touched, then the five c
 
 | Town | Houses | Stay sealed |
 |---|---|---|
-| Asahikawa | `HouseAsahikawa_5_26, HouseAsahikawa_10_26, HouseAsahikawa_15_26` (the riverside row of Hokkaido houses, `hokkaido-house-red` / `-blue`, door at the sprite's (1, 3)) | - (the ramen fronts and Heiwa-dori's shops are shop floors or sealed, not houses) |
+| Asahikawa | `HouseAsahikawa_5_26, HouseAsahikawa_10_26, HouseAsahikawa_15_26` (the riverside row of Hokkaido houses, `hokkaido-house-red` / `-blue`, door at the sprite's (1, 3)) | - (the ramen fronts and Heiwa-dori's shops are shop floors, not houses) |
 | Fukuoka | `HouseFukuoka_44_18, HouseFukuoka_56_18, HouseFukuoka_48_31, HouseFukuoka_53_31` (two townhouses by the avenue, two machiya) | - |
 | Kanazawa (a district of Hokuriku) | `HouseKanazawa_23_18, HouseKanazawa_28_18, HouseKanazawa_5_28, HouseKanazawa_25_49`: the two machiya at the east end of Higashi Chaya's lane, the machiya downtown beside the whisky bar, the samurai's house in its court behind the Nagamachi gate | 5..7: the three roofs seen over Nagamachi's walls stand in compounds that are solid throughout - nobody can stand at their doors, so the numbers are kept and unused |
 | Market (a Tokyo district) | `HouseMarket_12_37, HouseMarket_38_37, HouseMarket_43_37` (the shopfront townhouses on the south street) | the Izakaya's house keeps its own door |
@@ -1477,7 +1480,8 @@ souvenir shop, crab shop and drugstore are `ShopSapporo_19_37, ShopSapporo_26_37
 **And to Asahikawa** (stage B): Heiwa-dori's second-hand bookshop (`Bookshop · Asahikawa`, list `books`, the
 BOOKS floor, issue #478) is `ShopAsahikawa_17_9`, its sake shop (`Sake bar · Asahikawa`, list `standbar`), bakery
 (`bakery`) and woodcraft shop (`Woodcraft · Asahikawa`, list `souvenirs`) are `ShopAsahikawa_19_9, ShopAsahikawa_22_9, ShopAsahikawa_27_9`, and ramen
-alley's shoyu counter (`Ramen · Asahikawa`, list `ramenya`) is `ShopAsahikawa_5_13`, and the station hall
+alley's three counters, the shoyu, narrow and miso fronts (`Ramen · Asahikawa 1..3`, list `ramenya`, #524), are
+`ShopAsahikawa_5_13, ShopAsahikawa_7_13, ShopAsahikawa_9_13`, and the station hall
 (`Station · Asahikawa`, the CONCOURSE room, no list; #502) is `ShopAsahikawa_32_9`.
 **And to San Franbourne** (#502): the spire, the arts centre (`Theatre · San Franbourne`, the FOYER floor, no list),
 is `ShopSanFranbourne_42_27`.
@@ -1526,7 +1530,8 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
 
 **And to Toyama** (#516): two landmarks, each a room of its own that sells nothing. The port observation tower
 (`Port tower · Toyama`) is `ShopToyama_37_8`, with its lookout `LookoutToyama_37_8` up the lift, and the Glass Art Museum
-(`Glass Art Museum · Toyama`, both its doors) is `ShopToyama_37_18`.
+(`Glass Art Museum · Toyama`, both its doors) is `ShopToyama_37_18`. Its black-ramen shop (`Ramen · Toyama`, list
+`ramenya`, #524) is `ShopToyama_28_14`.
 
 - **A few layouts**. `SHOP`, for most: a white back wall with two posters, two shelves either side against it, seven
   by five cells of floor, a counter with a till, a plant in each front corner, the mat below the middle. `RAMEN`,

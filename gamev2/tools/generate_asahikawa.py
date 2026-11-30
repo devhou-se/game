@@ -29,9 +29,9 @@ The river, the path and the gravel are painted (Builder.paint, tools/terrain.py)
 the river's cells under the bridge are a ford: not solid. The deck is a
 flat sprite over the ice whose cells are left open (see 'asahibashi-deck' in
 tools/make_prefabs.py). The art is generate_asahikawa_art.py's.
-Doors: the houses, the shops (the bookshop, sake, bakery, woodcraft, the shoyu
-counter) and the 7-Eleven are opened by generate_houses.py and
-generate_konbinis.py, which run after this; the other two ramen shops stay sealed.
+Doors: the houses, the shops (the bookshop, sake, bakery, woodcraft, the ramen
+alley's three counters, #524) and the 7-Eleven are opened by generate_houses.py and
+generate_konbinis.py, which run after this.
 Deterministic and idempotent: rebuilds rooms.Asahikawa from scratch each run,
 keeping any NPCs the blog pipeline has placed there.
 
@@ -121,8 +121,8 @@ b.stamp('vending-red', 18, 12)
 
 # ---- ramen alley: three fronts in a row, feet on row 13, facing the asphalt ----
 b.stamp('ramen-shoyu-front', 2, 10)
-b.stamp('ramen-narrow-front', 6, 10)                  # sealed: one ramen shop is opened, the shoyu counter
-b.stamp('ramen-miso-front', 8, 10)                    # sealed
+b.stamp('ramen-narrow-front', 6, 10)                  # sealed here; all three opened by generate_houses.py --shops (#524)
+b.stamp('ramen-miso-front', 8, 10)                    # sealed here, as the other two
 RAMEN_GATE = (11, 11)
 b.stamp('asahikawa-ramen-gate', *RAMEN_GATE)          # through its middle cell, (12,13), off Heiwa-dori
 # against the fronts, feet on row 14. Somebody stood on row 15 is walked round

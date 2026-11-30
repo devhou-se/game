@@ -132,6 +132,7 @@ world (`shopfronts.test.js`, #479).
 
 1. A front that opens into a shop floor: its `roomgen.SHOP_DOORS` and `SHOP_TYPES` rows, a layout in
    `SHOP_LAYOUTS` (or a builder in `SHOP_BUILDERS`) under a new key, and `FRONTS[family] = dict(interior='<key>')`.
+   A front of a kind that already has its own floor takes that key instead (a ramen shop: `ramenya`, #524).
    Never `generic`: that is the plain `SHOP` floor of the eight fronts that have it today, and the test holds the
    list (#448). If its layout has a `clerk` cell, also a `SHOP_CLERKS` row in `generate_houses.py` (#466).
 2. A front that stays shut: `dict(shut='<reason>')`. A lasting reason says what the building is (a sign
@@ -749,7 +750,7 @@ kitchen pass, the counter, the table). Rectangles and points only, sheet colours
 them), gold only as the dim lamp `c6a663` / `e3c587`; it registers the eight sprites. Needs Pillow.
 
 `tools/generate_ramen_bar_art.py [--sheet out.png]` draws the ramen bars' own kit (issue #443), the five
-`ramenya-in-*` pieces `generate_houses.py`'s `RAMEN` layout furnishes `ShopAsahikawa_5_13` and `ShopOsaka_45_37` with, in
+`ramenya-in-*` pieces `generate_houses.py`'s `RAMEN` layout furnishes the ramen bars (`ShopAsahikawa_5_13`, `_7_13`, `_9_13`, `ShopToyama_28_14`, `ShopOsaka_45_37`) with, in
 the house look with the Izakaya's timber: `ramenya-in-range` (4x2: a fryer, the noodle boiler, two stock pots and
 their steam, which alone is not inked), `ramenya-in-prep` (2x2, the prep table), `ramenya-in-wall-noren` (3x2, a
 length of the Izakaya's wall with the kitchen pass under a red ラーメン noren), `ramenya-in-counter` (6x1, bowls of

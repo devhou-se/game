@@ -316,7 +316,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
             // (the station's, the 7-Eleven's, the shops' doors and the two seam cells onto Route 12, #444, are other
             // generators': this one leaves them where they are)
             assert.deepStrictEqual(town.transporters.map((t) => t.targetRoom), ['KonbiniAsahikawa_13_9',
-                'HouseAsahikawa_5_26', 'HouseAsahikawa_15_26', 'ShopAsahikawa_19_9', 'ShopAsahikawa_22_9', 'ShopAsahikawa_27_9', 'ShopAsahikawa_5_13', 'ShopAsahikawa_17_9', 'Route12', 'Route12', 'ShopAsahikawa_32_9', 'ShopAsahikawa_32_9']);
+                'HouseAsahikawa_5_26', 'HouseAsahikawa_15_26', 'ShopAsahikawa_19_9', 'ShopAsahikawa_22_9', 'ShopAsahikawa_27_9', 'ShopAsahikawa_5_13', 'ShopAsahikawa_17_9', 'Route12', 'Route12', 'ShopAsahikawa_32_9', 'ShopAsahikawa_32_9',
+                'ShopAsahikawa_7_13', 'ShopAsahikawa_9_13']);
             // the other two keep their numbers and their rooms, and nobody was moved to make way
             assert.deepStrictEqual(after.rooms.HouseAsahikawa_5_26, orig.rooms.HouseAsahikawa_5_26);
             assert.deepStrictEqual(after.rooms.HouseAsahikawa_15_26, orig.rooms.HouseAsahikawa_15_26);
@@ -329,7 +330,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
             assert.deepStrictEqual(again.rooms.HouseAsahikawa_10_26, orig.rooms.HouseAsahikawa_10_26);
             assert.deepStrictEqual(new Set(again.rooms.Asahikawa.transporters.map((t) => t.targetRoom)),
                 new Set(['KonbiniAsahikawa_13_9', 'HouseAsahikawa_5_26', 'HouseAsahikawa_10_26', 'HouseAsahikawa_15_26',
-                    'ShopAsahikawa_17_9', 'ShopAsahikawa_19_9', 'ShopAsahikawa_22_9', 'ShopAsahikawa_27_9', 'ShopAsahikawa_5_13', 'ShopAsahikawa_32_9', 'Route12']));
+                    'ShopAsahikawa_17_9', 'ShopAsahikawa_19_9', 'ShopAsahikawa_22_9', 'ShopAsahikawa_27_9', 'ShopAsahikawa_5_13', 'ShopAsahikawa_7_13', 'ShopAsahikawa_9_13', 'ShopAsahikawa_32_9', 'Route12']));
             assert.ok(!(`${dx},${dy}` in tiles(again.rooms.Asahikawa, 'Colliders')), 'the door did not open again');
         });
     });
@@ -427,7 +428,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         }
     });
 
-    test('what is not a house is not opened as one: the shops, the station hall and the 7-Eleven keep their own doors, the riverside row is the houses (#208, #219, #446, #478, #502)', () => {
+    test('what is not a house is not opened as one: the shops, the station hall and the 7-Eleven keep their own doors, the riverside row is the houses (#208, #219, #446, #478, #502, #524)', () => {
         const c = cfg(), name = (t) => c.tilePalette[t], town = c.rooms.Asahikawa;
         const sprites = tiles(town, 'Collidables'), solid = tiles(town, 'Colliders');
         const at = (x, y) => town.transporters.filter((t) => t.gridX === x && t.gridY === y).map((t) => t.targetRoom);
@@ -439,6 +440,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         const own = [['heiwa-shop-books_0_0', 2, 2, 'ShopAsahikawa_17_9'], ['heiwa-shop-sake_0_0', 1, 3, 'ShopAsahikawa_19_9'],
             ['heiwa-shop-bakery_0_0', 1, 3, 'ShopAsahikawa_22_9'], ['heiwa-shop-woodcraft_0_0', 3, 2, 'ShopAsahikawa_27_9'],
             ['ramen-shoyu-front_0_0', 3, 3, 'ShopAsahikawa_5_13'],
+            // the alley's other two ramen fronts (#524)
+            ['ramen-narrow-front_0_0', 1, 3, 'ShopAsahikawa_7_13'], ['ramen-miso-front_0_0', 1, 3, 'ShopAsahikawa_9_13'],
             ['seven-eleven_0_0', 1, 3, 'KonbiniAsahikawa_13_9'],
             // the station hall's pair of doors, into its concourse (#502)
             ['asahikawa-station-front_0_0', 4, 4, 'ShopAsahikawa_32_9'], ['asahikawa-station-front_0_0', 5, 4, 'ShopAsahikawa_32_9']];
@@ -447,16 +450,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
             assert.deepStrictEqual(at(x + dx, y + dy), [target], key);
             assert.ok(!(`${x + dx},${y + dy}` in solid) && !c.rooms[target].house, `${key}: its door is a house's`);
         }
-        // the other two ramen shops have nothing behind them: sealed all over, no way in
-        for (const [key, w, h] of [['ramen-narrow-front_0_0', 2, 4], ['ramen-miso-front_0_0', 3, 4]]) {
-            const [[x, y]] = where(key);
-            for (let cx = x; cx < x + w; cx++) {
-                assert.ok(`${cx},${y + h - 1}` in solid, `${key}: its foot at ${cx},${y + h - 1} is open`);
-                assert.deepStrictEqual(at(cx, y + h - 1), [], key);
-            }
-        }
         // and that is every door in the town, with the two hidden seam cells onto Route 12 (#444)
-        assert.strictEqual(town.transporters.filter((t) => t.targetRoom !== 'Route12').length, 11);
-        assert.strictEqual(town.transporters.length, 13);
+        assert.strictEqual(town.transporters.filter((t) => t.targetRoom !== 'Route12').length, 13);
+        assert.strictEqual(town.transporters.length, 15);
     });
 };

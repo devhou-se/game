@@ -77,10 +77,10 @@ floor in memory.
 
 A THIRD KIND, THE SHOP (issue #219, `--shops`): a shopfront in
 roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukino's
-karaoke bar, five in Asahikawa, Kyu-Karuizawa Ginza's three, Osaka's crab
+karaoke bar, seven in Asahikawa (the ramen alley's three, issue #524), Kyu-Karuizawa Ginza's three, Osaka's crab
 house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house, shogi parlour, gyoza izakaya, retro arcade,
 Kanazawa's four Higashi Chaya teahouses and its whisky bar, Asakusa's two Nakamise stall halls, Sendai's Zuihoden, Shirakawa-go's big gassho farmhouse by the bridge, San Franbourne's
-arts centre, Asahikawa Station's hall (issue #502) and Toyama's port observation tower and Glass Art Museum (issue #516), Nara's Great Buddha Hall (issue #522)) gets a
+arts centre, Asahikawa Station's hall (issue #502) and Toyama's port observation tower, Glass Art Museum (issue #516) and black-ramen shop (issue #524), Nara's Great Buddha Hall (issue #522)) gets a
 door into a `Shop<Town>_<x>_<y>` room, by the same rules. THE SHOP FLOOR is
 one of a few layouts. SHOP, for most: a white back wall with posters, shelves
 against it, seven by five cells of floor, a counter with a till, a plant in
@@ -506,6 +506,9 @@ SHOP_TYPES = {
     'heiwa-shop-bakery': ('Bakery', 'bakery', 'office-shelf-snacks_0_0'),
     'heiwa-shop-woodcraft': ('Woodcraft', 'souvenirs', 'office-shelf-glass_0_0'),
     'ramen-shoyu-front': ('Ramen', 'ramenya', 'office-shelf-drinks_0_0'),
+    # the ramen alley's other two fronts (issue #524): the same ramen bar, numbered in door order
+    'ramen-narrow-front': ('Ramen', 'ramenya', 'office-shelf-drinks_0_0'),
+    'ramen-miso-front': ('Ramen', 'ramenya', 'office-shelf-drinks_0_0'),
     'heiwa-shop-books': ('Bookshop', 'books', 'office-shelf-snacks_0_0'),    # its layout has no S
     # Karuizawa (issue #261): Kyu-Karuizawa Ginza's bakery, jam and souvenir shop and cocktail lounge
     'karuizawa-shop-bakery': ('Bakery', 'bakery', 'office-shelf-snacks_0_0'),
@@ -524,6 +527,8 @@ SHOP_TYPES = {
     # Toyama's landmarks (issue #516): rooms of their own that sell nothing; the second field is the
     # marker's `type` only, there is no Shop.VENUES row
     'toyama-glass-museum': ('Glass Art Museum', 'glass-museum', None),
+    # Toyama (issue #524): the black-ramen shop on Iwase's old street, a ramen bar
+    'toyama-ramen': ('Ramen', 'ramenya', 'office-shelf-drinks_0_0'),
     'toyama-port-tower': ('Port tower', 'port-tower', None),
     'osaka-retro-arcade': ('Arcade', 'arcade', None),   # a room of its own (ARCADE); sells nothing
     # Kanazawa (issue #477): Higashi Chaya's whisky bar

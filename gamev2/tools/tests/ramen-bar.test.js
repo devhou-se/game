@@ -1,5 +1,6 @@
-// The two ramen bars (issues #367, #441 and #443): ShopAsahikawa_5_13 and ShopOsaka_45_37 are tools/generate_houses.py's RAMEN
-// layout, built by build_shop. The kit is tools/generate_ramen_bar_art.py's (#443): the range, the prep table, the
+// The five ramen bars (issues #367, #441, #443 and #524): Asahikawa's three on its ramen alley (ShopAsahikawa_5_13, _7_13,
+// _9_13), Toyama's black-ramen shop (ShopToyama_28_14) and ShopOsaka_45_37 are tools/generate_houses.py's RAMEN layout, built
+// by build_shop. The kit is tools/generate_ramen_bar_art.py's (#443): the range, the prep table, the
 // kitchen pass under its noren (a length of the Izakaya's wall), the counter and the stools; with them a home's
 // fridge, the Izakaya's wall and casks and the crab shop's tile. The counter is the till (Interactions.js' venue
 // rule, the room's shopMenu 'ramenya'), reached only from one of its six stools.
@@ -10,9 +11,11 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
     const named = (r, n) => Object.fromEntries(Object.entries(layer(r, n)).map(([xy, t]) => [xy, name(t)]));
     const plain = (v) => JSON.parse(JSON.stringify(v));
     const VOID = 'office-void-autotile_center';
-    const ROOMS = { ShopAsahikawa_5_13: ['Ramen · Asahikawa', 'Asahikawa', [5, 13]], ShopOsaka_45_37: ['Ramen · Osaka', 'Osaka', [45, 37]] };
+    const ROOMS = { ShopAsahikawa_5_13: ['Ramen · Asahikawa 1', 'Asahikawa', [5, 13]], ShopAsahikawa_7_13: ['Ramen · Asahikawa 2', 'Asahikawa', [7, 13]],
+        ShopAsahikawa_9_13: ['Ramen · Asahikawa 3', 'Asahikawa', [9, 13]], ShopToyama_28_14: ['Ramen · Toyama', 'Toyama', [28, 14]],
+        ShopOsaka_45_37: ['Ramen · Osaka', 'Osaka', [45, 37]] };
 
-    test('ramen bar: the two ramen shops are one bar - a kitchen behind the bar, six stools, one open row (#441)', () => {
+    test('ramen bar: the five ramen shops are one bar - a kitchen behind the bar, six stools, one open row (#441)', () => {
         const coll = {};
         for (const x of [6, 7, 11, 12]) coll[`${x},3`] = 'izakaya-in-wall_0_0';
         Object.assign(coll, { '8,3': 'ramenya-in-wall-noren_0_0', '6,4': 'ramenya-in-range_0_0', '10,4': 'ramenya-in-prep_0_0',
@@ -43,8 +46,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
             assert.deepStrictEqual(r.shop, { host, door: [dx, dy], type: 'ramenya' });
             assert.deepStrictEqual(r.transporters, [{ gridX: 9, gridY: 10, hidden: true, targetRoom: host, targetX: dx, targetY: dy + 1 }]);
         }
-        const [asahikawa, osaka] = Object.keys(ROOMS);
-        assert.deepStrictEqual(cfg.rooms[asahikawa].layers, cfg.rooms[osaka].layers, 'the two bars are the same room');
+        const [first, ...rest] = Object.keys(ROOMS);
+        for (const key of rest) assert.deepStrictEqual(cfg.rooms[key].layers, cfg.rooms[first].layers, `${key}: the bars are the same room`);
     });
 
     test('ramen bar: the counter is the till, and reached only from a stool facing it (#441, #443)', () => {
@@ -90,7 +93,40 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
             const lint = world.lint(key);
             assert.deepStrictEqual(plain([lint.errors, lint.warns]), [{}, {}], `${key}: lint`);
         }
-        for (const host of ['Asahikawa', 'Osaka']) assert.deepStrictEqual(plain(world.lint(host).errors), {}, `${host}: lint`);
+        for (const host of ['Asahikawa', 'Toyama', 'Osaka']) assert.deepStrictEqual(plain(world.lint(host).errors), {}, `${host}: lint`);
+        // every bar's door: one step north from the front cell is inside at (9,9), one step south from there is back out
+        for (const [key, [, host, [dx, dy]]] of Object.entries(ROOMS)) {
+            world.enter(host, dx, dy + 1);
+            const into = world.step('n');
+            assert.strictEqual(into.transported && into.transported.to, key, `${host} (${dx},${dy}): into the bar`);
+            assert.deepStrictEqual([world.here().room, world.here().x, world.here().y], [key, 9, 9], key);
+            const back = world.step('s');
+            assert.strictEqual(back.transported && back.transported.to, host, `${key}: out again`);
+            assert.deepStrictEqual([world.here().x, world.here().y], [dx, dy + 1], `${key}: onto its front cell`);
+        }
+    });
+
+    test("ramen bar: the last three ramen fronts open - the alley's narrow and miso shops and Toyama's black-ramen shop (#524)", () => {
+        const fronts = fs.readFileSync(path.join(GV2, 'tools', 'shopfronts.py'), 'utf8');
+        for (const family of ['ramen-shoyu-front', 'ramen-narrow-front', 'ramen-miso-front', 'toyama-ramen']) {
+            const row = fronts.split('\n').find((l) => l.trim().startsWith(`'${family}':`));
+            assert.ok(row && row.includes("dict(interior='ramenya')") && !row.includes('#458'), `${family}: ${row}`);
+        }
+        // the door cell of each front is open, with a hidden door into its bar; the rest of its foot row is solid
+        const FOOT = { ShopAsahikawa_7_13: [[6, 13]], ShopAsahikawa_9_13: [[8, 13], [10, 13]], ShopToyama_28_14: [[27, 14], [29, 14], [30, 14]] };
+        for (const [key, shut] of Object.entries(FOOT)) {
+            const [, host, [dx, dy]] = ROOMS[key], town = cfg.rooms[host];
+            const at = (x, y) => town.transporters.filter((t) => t.gridX === x && t.gridY === y);
+            assert.ok(!(`${dx},${dy}` in layer(town, 'Colliders')), `${key}: its door is open`);
+            assert.deepStrictEqual(at(dx, dy), [{ gridX: dx, gridY: dy, hidden: true, targetRoom: key, targetX: 9, targetY: 9 }], key);
+            for (const [x, y] of shut) {
+                assert.ok(`${x},${y}` in layer(town, 'Colliders'), `${key}: ${x},${y} of its front is solid`);
+                assert.deepStrictEqual(at(x, y), [], `${key}: no door at ${x},${y}`);
+            }
+        }
+        // the blog stand of the black-ramen shop is beside its door front, never on it
+        const doors = new Set(cfg.rooms.Toyama.transporters.flatMap((t) => [`${t.gridX},${t.gridY}`, `${t.gridX},${t.gridY + 1}`]));
+        assert.ok(!doors.has('29,15'), "Toyama's blog stand (29,15) is a door or a door's front");
     });
 
     test('ramen bar: the kit is drawn in the house look: doubled pixels, sheet colours, a small palette, inked silhouettes (#443)', () => {
@@ -146,7 +182,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
             'check_generators.py runs the art tool, before the world map');
     });
 
-    test('ramen bar: every ramen counter in the world has a stool you can sit on - the stalls, the yatai, the two bars (#497)', () => {
+    test('ramen bar: every ramen counter in the world has a stool you can sit on - the stalls, the yatai, the five bars (#497)', () => {
         const { world } = worldWith(false);
         const COUNTERS = { Sapporo: /^susukino-ramen-stall-[ab]_/, Fukuoka: /^yatai-ramen_/,
             ...Object.fromEntries(Object.keys(ROOMS).map((room) => [room, /^ramenya-in-stool_/])) };

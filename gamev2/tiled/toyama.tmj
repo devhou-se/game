@@ -10,7 +10,7 @@
  "tileheight": 64,
  "infinite": false,
  "nextlayerid": 11,
- "nextobjectid": 89,
+ "nextobjectid": 90,
  "properties": [
   {
    "name": "gv2room",
@@ -11573,7 +11573,7 @@
     17,
     17,
     17,
-    17,
+    0,
     17,
     17,
     0,
@@ -12752,6 +12752,43 @@
     },
     {
      "id": 88,
+     "name": "transporter",
+     "point": true,
+     "x": 1824.0,
+     "y": 928.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "ShopToyama_28_14"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 89,
      "name": "boundary",
      "x": 0,
      "y": 0,

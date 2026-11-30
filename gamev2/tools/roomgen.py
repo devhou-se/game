@@ -71,10 +71,10 @@ SHRINE_PREFIX = 'Shrine'    # rooms.Shrine<Town>_<x>_<y> (its door cell), the wo
 # The shopfronts the same generator gives a small shop floor (issue #219, stage 3,
 # `generate_houses.py --shops`): the sprite -> its door cells. Tanukikoji's three,
 # Susukino's karaoke bar (stage 4), Asahikawa's (stage B): three of Heiwa-dori's
-# shops and one ramen front, and Heiwa-dori's bookshop (issue #478), and Kyu-Karuizawa Ginza's bakery, jam shop and lounge
+# shops and one ramen front, and the ramen alley's other two fronts (issue #524), and Heiwa-dori's bookshop (issue #478), and Kyu-Karuizawa Ginza's bakery, jam shop and lounge
 # (issue #261), and Osaka's crab house, kushikatsu counter, stand bar and dragon
 # ramen shop (issue #398), Shinsekai's shooting gallery (issue #474), its
-# okonomiyaki house (issue #472), its shogi parlour (issue #473), its gyoza izakaya (issue #471), the retro arcade (#470), Kanazawa's Higashi Chaya teahouses (issue #475) and its whisky bar (issue #477), and the two Nakamise halls of Asakusa, whose door is a sprite of its own in a wall of pack tiles (issue #479), and Zuihoden, Date Masamune's mausoleum in Sendai, a landmark opened into a worship room of its own (issue #515), and Tsutenkaku in Osaka, whose two cells behind the archway open into its lift lobby (issue #519), Toyama's two landmarks, the port observation tower and the Glass Art Museum (a pair of doors; issue #516), and two
+# okonomiyaki house (issue #472), its shogi parlour (issue #473), its gyoza izakaya (issue #471), the retro arcade (#470), Kanazawa's Higashi Chaya teahouses (issue #475) and its whisky bar (issue #477), and the two Nakamise halls of Asakusa, whose door is a sprite of its own in a wall of pack tiles (issue #479), and Zuihoden, Date Masamune's mausoleum in Sendai, a landmark opened into a worship room of its own (issue #515), and Tsutenkaku in Osaka, whose two cells behind the archway open into its lift lobby (issue #519), Toyama's two landmarks, the port observation tower and the Glass Art Museum (a pair of doors; issue #516), and its black-ramen shop (issue #524), and two
 # landmarks with a pair of doors (issue #502): San Franbourne's spire, the arts centre, and Asahikawa Station's hall,
 # where no train stops (its cells are its prefab's door points), and Okayama's keep, a pair of doors up steps from its
 # landing into a display floor and a lookout (issue #521). A front with no row here keeps a solid door cell,
@@ -83,6 +83,7 @@ SHOP_DOORS = {'tanukikoji-shop-souvenir_0_0': [(1, 3)], 'tanukikoji-shop-crab_0_
               'tanukikoji-shop-drug_0_0': [(1, 3)], 'susukino-karaoke_0_0': [(1, 4)],
               'heiwa-shop-sake_0_0': [(1, 3)], 'heiwa-shop-bakery_0_0': [(1, 3)],
               'heiwa-shop-woodcraft_0_0': [(3, 2)], 'ramen-shoyu-front_0_0': [(3, 3)],
+              'ramen-narrow-front_0_0': [(1, 3)], 'ramen-miso-front_0_0': [(1, 3)],
               'heiwa-shop-books_0_0': [(2, 2)],
               'karuizawa-shop-bakery_0_0': [(1, 3)], 'karuizawa-shop-jam_0_0': [(1, 3)],
               'karuizawa-shop-lounge_0_0': [(1, 3)],
@@ -100,6 +101,7 @@ SHOP_DOORS = {'tanukikoji-shop-souvenir_0_0': [(1, 3)], 'tanukikoji-shop-crab_0_
               'sendai-zuihoden_0_0': [(3, 4)],
               'okayama-keep_0_0': [(3, 6), (4, 6)],
               'toyama-port-tower_0_0': [(1, 6)], 'toyama-glass-museum_0_0': [(2, 5), (3, 5)],
+              'toyama-ramen_0_0': [(1, 3)],
               'shirakawa-gassho_0_0': [(2, 4)],
               'nara-daibutsuden_0_0': [(5, 7), (6, 7)],
               'osaka-tsutenkaku_0_0': [(3, 11), (4, 11)]}

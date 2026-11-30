@@ -1038,7 +1038,7 @@ Shop.VENUES = {
     // and the ramen alley's counters (a bump on a `susukino-ramen-stall*`, as the hot-drinks tent) - no stamp
     bar:       { title: 'KARAOKE BAR', sells: i => ['highball', 'nama-beer', 'edamame'].includes(i.id) },
     ramen:     { title: 'RAMEN ALLEY', sells: i => i.where === 'ramen' || ['karaage', 'edamame', 'nama-beer'].includes(i.id) },
-    // the ramen shops in Asahikawa and Osaka (ShopOsaka_45_37, #398; a Shop<Town>_<x>_<y> room's `shopMenu`) and Fukuoka's ramen yatai (a bump on a
+    // the ramen shops in Asahikawa, Toyama (#524) and Osaka (ShopOsaka_45_37, #398; a Shop<Town>_<x>_<y> room's `shopMenu`) and Fukuoka's ramen yatai (a bump on a
     // `yatai-ramen`): each its own bowl, eaten at the counter (issue #367) - no stamp
     ramenya:   { title: 'RAMEN SHOP',  sells: i => i.where === 'ramenya' || ['karaage', 'nama-beer'].includes(i.id) },
     yatai:     { title: 'YATAI',       sells: i => i.where === 'yatai' || ['edamame', 'nama-beer'].includes(i.id) },

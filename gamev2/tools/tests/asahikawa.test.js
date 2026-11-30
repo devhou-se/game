@@ -74,7 +74,8 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         // (each keyed by its door cell, #487)
         const shops = { ShopAsahikawa_17_9: [17, 9, 'Bookshop · Asahikawa', 'books'], ShopAsahikawa_19_9: [19, 9, 'Sake bar · Asahikawa', 'standbar'],
             ShopAsahikawa_22_9: [22, 9, 'Bakery · Asahikawa', 'bakery'], ShopAsahikawa_27_9: [27, 9, 'Woodcraft · Asahikawa', 'souvenirs'],
-            ShopAsahikawa_5_13: [5, 13, 'Ramen · Asahikawa', 'ramenya'] };
+            ShopAsahikawa_5_13: [5, 13, 'Ramen · Asahikawa 1', 'ramenya'],
+            ShopAsahikawa_7_13: [7, 13, 'Ramen · Asahikawa 2', 'ramenya'], ShopAsahikawa_9_13: [9, 13, 'Ramen · Asahikawa 3', 'ramenya'] };
         // and the station hall's concourse (#502), which sells nothing over a counter of its own
         assert.deepStrictEqual(Object.keys(cfg.rooms).filter((k) => /^ShopAsahikawa/.test(k)).sort(), [...Object.keys(shops), 'ShopAsahikawa_32_9'].sort());
         for (const [key, [x, y, title, menu]] of Object.entries(shops)) {
@@ -127,8 +128,8 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         const shrubs = at('shrub-small-circle-snow_0_0').filter(([, y]) => y === 16).map(([x]) => x);
         assert.deepStrictEqual(shrubs.filter((x) => x <= 16).sort((a, b) => a - b), [13, 16]);
         for (const x of shrubs.filter((s) => s <= 16)) for (let dx = -2; dx <= 2; dx++) assert.ok(!solid(x + dx, 14), `a prop's foot at ${x + dx},14 by the shrub at ${x}`);
-        // the shoyu counter's door front is clear; the other two fronts are sealed
-        assert.ok(reach.has('5,14') && solid(7, 13) && solid(9, 13) && !doorAt(7, 13) && !doorAt(9, 13));
+        // all three ramen counters have a door with a clear front (#524)
+        for (const x of [5, 7, 9]) assert.ok(reach.has(`${x},14`) && !solid(x, 13) && doorAt(x, 13), `the ramen door at ${x},13`);
     });
 
     test('Asahikawa: Asahibashi is a flat deck you walk on, the only way over the frozen river (#219)', () => {
