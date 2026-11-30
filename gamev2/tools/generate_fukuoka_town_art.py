@@ -50,7 +50,7 @@ Momochi
                                        shapes each: e, w, n, s, outer-*, inner-*
 Dazaifu
   fukuoka-umegae-stall_0_0        3x3  an umegae-mochi stall with its griddle
-  fukuoka-lattice-cafe_0_0        4x4  an invented cafe behind a woven timber lattice
+  fukuoka-lattice-cafe_0_0        4x4  the Starbucks behind its woven timber lattice
   fukuoka-stone-lantern_0_0       1x2  the approach's stone lantern
   fukuoka-ox-statue_0_0           2x2  the shrine's bronze ox
   fukuoka-hedge*_0_0              1x1  a sasanqua hedge in leafy clumps: straight, -v, four
@@ -2887,9 +2887,9 @@ DZ_P = (rgb('8a6258'), rgb('684640'), rgb('b48a7a'), rgb('452c2c'))            #
 
 
 def lattice_cafe():
-    """An invented cafe on the approach: three layers of woven cedar sticks
+    """The Starbucks on the approach (#529): three layers of woven cedar sticks
     stepping in like a tunnel to glass doors. Its own roof (standing-seam
-    bronze, not kawara); its only sign a plain hanging board."""
+    bronze, not kawara); its only sign a plain hanging board with its name."""
     im, d = canvas(4, 4)                 # 128 x 128
     px = im.load()
     W = G_WOOD
@@ -2957,11 +2957,11 @@ def lattice_cafe():
     for x in (61, 66):                                            # brass pulls
         d.rectangle([x, 93, x, 99], fill=G_LAMP); d.point((x, 93), fill=G_LAMP_HI)
     # ---- the only sign: a plain board hung from the eave ------------------------------------------
-    d.rectangle([14, 40, 14, 42], fill=G_DARK); d.rectangle([42, 40, 42, 42], fill=G_DARK)
-    d.rectangle([10, 43, 46, 56], fill=W[6])
-    d.rectangle([11, 44, 45, 55], fill=G_PAPER_LO); d.rectangle([11, 44, 45, 44], fill=G_PAPER)
-    d.rectangle([11, 54, 45, 55], fill=W[0]); g_dither(d, 11, 45, 53, W[0])
-    text(d, 'CAFE', 17, 46, W[6])
+    d.rectangle([14, 40, 14, 42], fill=G_DARK); d.rectangle([64, 40, 64, 42], fill=G_DARK)
+    d.rectangle([10, 43, 68, 56], fill=W[6])
+    d.rectangle([11, 44, 67, 55], fill=G_PAPER_LO); d.rectangle([11, 44, 67, 44], fill=G_PAPER)
+    d.rectangle([11, 54, 67, 55], fill=W[0]); g_dither(d, 11, 67, 53, W[0])
+    text(d, 'STARBUCKS', 13, 46, W[6])
     d.rectangle([4, 123, 122, 126], fill=G_STONE_LO); d.rectangle([4, 123, 122, 123], fill=G_STONE)
     for x in range(19, 122, 16):
         d.rectangle([x, 124, x, 126], fill=G_IRON)
@@ -3954,11 +3954,11 @@ PIECES = [
     ('fukuoka-lattice-cafe_0_0', lattice_cafe, (4, 4), DZ, dict(
         door=[[1, 3], [2, 3]], solid=rows(4, 2, 3),
         lit=[[2.0, 3.0, WARM_C, 1.4, 0.8], [2.0, 2.2, WARM_C, 1.6, 0.25]]),
-     'An invented cafe on the approach behind the famous woven facade: under a shallow standing-seam roof '
+     'The Starbucks on the approach behind its famous woven facade (#529): under a shallow standing-seam roof '
      'of weathered bronze (not the lane\'s tile) its whole face is three layers of diagonal cedar sticks, '
      'each layer finer, darker and set further back than the last, stepping in like a tunnel to a pair of '
      'dark glass doors, two pendant lamps seen through them. Its only sign is a plain cedar board hung from '
-     'the eave, lettered CAFE: no roundel, no cup, no brand mark. The glass doors span the two middle cells.'),
+     'the eave, lettered STARBUCKS in the sprite\'s own colours: no roundel, nothing traced. The glass doors span the two middle cells.'),
     ('fukuoka-stone-lantern_0_0', stone_lantern, (1, 2), DZ, dict(
         solid=[[0, 1]], lit=[[0.5, 0.78, WARM_C, 0.7, 0.6]]),
      'A tall kasuga-style stone lantern for the approach: mossed granite, a jewel, a six-sided roof with '
@@ -4080,10 +4080,12 @@ NOTES = [
     'illuminations are going up at the station; the roof garden has a few turned trees; the hedge is sasanqua, '
     'which flowers in November. plum-tree_0_0 (in blossom) and the sakura are wrong for the month and are NOT '
     'redrawn here: a bare or autumn plum is still wanted.',
-    'All sign words are generic or invented: HAKATA, NAKASU / na-ka-su (place names), ra-a-me-n, to-n-ko-tsu, '
+    'Names on signs (docs/generators-and-checks.md, #529): the lattice cafe copies the Starbucks on '
+    'Dazaifu\'s approach and its board reads STARBUCKS. The rest are generic words or made-up names that copy '
+    'no one place: HAKATA, NAKASU / na-ka-su (place names), ra-a-me-n, to-n-ko-tsu, '
     'me-n-ta-i-ko, ha-ka-ta o-ri, se-n-be-i, u-me mo-chi in kana, dai-butsu (great buddha) in two hand-set kanji, '
     'WINE, WURST, XMAS, BAR, CLUB, PUB, DARTS, SAKE, ALE, CAFE, BEACH CAFE, and THE OLD OAK (an invented pub '
-    'name). No real brand artwork and no brand in any key: the lattice cafe carries only a cup.',
+    'name). No key carries a brand (the Starbucks is fukuoka-lattice-cafe).',
     'New keys only, all prefixed fukuoka-; generate_fukuoka_art.py and its sprites are untouched. NOT redrawn '
     'because they are already their own: the tower, the three yatai and yatai-lanterns, the Yamakasa float, the '
     'fountain, the Dazaifu hall and bridge, and canal-city_0_0 - it is a curved terracotta mall with a wide '

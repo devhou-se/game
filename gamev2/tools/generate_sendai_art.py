@@ -25,7 +25,7 @@ outline. Nothing here is a white line-art placeholder.
   sendai-kiln_0_0            5x6   the distillery's red-brick kiln house with its
                                     pagoda-roofed kiln tower (Nikka Miyagikyo):
                                     dark tile roofs seen from above, dark arched
-                                    glass, dim gold lamps
+                                    glass, dim gold lamps, NIKKA on the board
   sendai-barrels_0_0         2x2   three whisky casks, stacked
   matsushima-islet_0_0       3x2   a grey-white faceted rock islet (the shore
                                     boulders' stone), undercut at the waterline,
@@ -89,6 +89,8 @@ FONT = {     # 5x7 capitals, hand-set (no font file needed)
     'S': ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
     'K': ['#...#', '#..#.', '#.#..', '##...', '#.#..', '#..#.', '#...#'],
     'Y': ['#...#', '#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..'],
+    'N': ['#...#', '##..#', '#.#.#', '#.#.#', '#..##', '#...#', '#...#'],
+    'A': ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
 }
 
 
@@ -853,7 +855,7 @@ def kiln():
         d.rectangle([x + 1, 148, x + 2, 149], fill=INK)
     d.rectangle([58, 134, 101, 145], fill=H_GOLD)                 # the name board
     d.rectangle([59, 135, 100, 144], fill=P_GLASS)
-    text(d, 'WHISKY', 80 - text_width('WHISKY') // 2, 136, H_CREAM)
+    text(d, 'NIKKA', 80 - text_width('NIKKA') // 2, 136, H_CREAM)       # the distillery's real name (#529)
     # ---- the kiln tower rising through the roof --------------------------------
     brickwork(d, 48, 62, 111, 130, east=6)
     d.rectangle([46, 60, 113, 63], fill=H_CREAM); d.rectangle([46, 60, 113, 60], fill=H_CREAM_HI)   # a stone band

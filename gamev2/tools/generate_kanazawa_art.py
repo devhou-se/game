@@ -10,7 +10,8 @@ tile) and pixel-doubled, lit from the left, with a 1px ink outline. Not
 line-art placeholders. The town is seasoned for early November as the rest of
 the region is (ginkgo gold, maples, no lying snow), so nothing here carries
 snow; winter shows in the yukitsuri ropes and the komo straw mats, which go
-up on 1 November. Every name on a sign is a generic word or a look-alike.
+up on 1 November. Every name on a sign is a generic word, but for the gold-leaf
+shop, which copies Hakuichi and carries its name, 箔一 (#529).
 
 Station front
   kanazawa-station-dome_0_0     8x4  the Motenashi dome: a low, wide shell of dark
@@ -1682,11 +1683,10 @@ def gold_shop():
                 c = H_GOLD_LO if far else H_LAMP
             px[x, y] = c
     d.rectangle([2, 37, 2, 66], fill=H_LAMP_HI)
-    d.rectangle([41, 40, 86, 62], fill=H_GOLD_DK)                 # the shop's board: HAKU, leaf
+    d.rectangle([41, 40, 86, 62], fill=H_GOLD_DK)                 # the shop's board: 箔一, Hakuichi (#529)
     d.rectangle([42, 41, 85, 61], fill=H_EAVE)
     d.rectangle([42, 41, 85, 41], fill=H_LACQUER)
-    text(d, 'HAKU', 64 - text_w('HAKU') // 2 + 1, 48, H_INK)
-    text(d, 'HAKU', 64 - text_w('HAKU') // 2, 47, H_LAMP)
+    hl.text(im, 53, 45, '箔一', H_LAMP, shadow=H_INK)
     d.rectangle([47, 50, 47, 50], fill=H_GOLD_LO); d.rectangle([80, 50, 80, 50], fill=H_GOLD_LO)
     kawara(im, d, 0, 69, 127, 78)                                 # the pent roof
     # ---- the ground floor: black lacquer, gold trim
@@ -2792,7 +2792,7 @@ PIECES = [
     ('chaya-gold-leaf-shop_0_0', gold_shop, (4, 4), 'Higashi Chaya', dict(
         door=[[1, 3]], solid=rows(4, 2, 3), lit=[[2.6, 3.2, WARM_HEX], [1.5, 3.4, WARM_HEX]]),
      'The gold-leaf shop: kawara roofs, a storehouse upper wall laid with squares of gold leaf (the far side '
-     'in shade), a black HAKU (leaf) board, black lacquer below with a gilded screen behind the glass of one '
+     'in shade), a black board reading 箔一 (Hakuichi, the real gold-leaf shop), black lacquer below with a gilded screen behind the glass of one '
      'window and gilded bowls and boxes in the other, a cream noren with one gold square, and a sign of a '
      'soft-serve cone wrapped in gold leaf.'),
     ('teramachi-stair_0_0', temple_stair, (2, 3), 'Higashi Chaya (the temple hill behind)', dict(
@@ -2972,8 +2972,9 @@ def manifest(built, out):
             'is placed in a map yet, so look at them once with ?tod=night when the map change lands.',
             'Season: early November, as the region is on master (ginkgo, maples, green ground, no snow), so no '
             'piece carries snow. Winter shows as yukitsuri ropes and komo mats, both rigged from 1 November.',
-            'All sign words are generic or look-alikes: KANAZAWA (the station), BUS, HAKU (leaf), MALT BAR, SAKE, '
-            'COFFEE, PHONO, and nomihodai / yakitori / katamachi in kana; no real brand artwork. The plum crest on the castle gate is five gold dots.',
+            'Names on signs (docs/generators-and-checks.md, #529): the gold-leaf shop copies Hakuichi and reads '
+            '箔一. The rest are generic words: KANAZAWA (the station), BUS, MALT BAR, SAKE, '
+            'COFFEE, PHONO (the real name does not fit its board), and nomihodai / yakitori / katamachi in kana. The plum crest on the castle gate is five gold dots.',
             'New keys only: nothing written here has a key generate_hokuriku_art.py writes. The older sprites it '
             'draws (kanazawa-ishikawa-gate 8x4, kanazawa-kotoji 2x2, kanazawa-chaya-a/-b 4x4, kanazawa-whisky-bar '
             '4x4, kanazawa-canal-bridge 2x4) are superseded by kanazawa-castle-gate (+ wall + turret), '

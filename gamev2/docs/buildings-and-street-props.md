@@ -40,8 +40,8 @@ apartment blocks get a lobby from the same tool (`--lobbies`; twenty-five in the
   cell wide). The Dotonbori arch / ferris wheel are deliberately 4x landmarks - do not copy that for buildings.
   Do not mix in the LimeZu `Modern_Exteriors` pack (different, more saturated style; it left the tree with the
   Godot project and is in git history, see `art-source/README.md`).
-- **The discount store** is the real chain, Don Quijote, by the owner's decision (#442), unlike the ad pool's
-  invented brands: its sign is drawn by `extract_city.py` in the house look (`tools/house_look.py`), built like
+- **The discount store** is the real chain, Don Quijote, by the owner's decision (#442; the rule is "Names on
+  signs" in `generators-and-checks.md`): its sign is drawn by `extract_city.py` in the house look (`tools/house_look.py`), built like
   the ad pool's boards (#346) - ドン・キホーテ in ink in the game's own `fonts/PixelMplus12-Grid.ttf` on a shaded
   gold board in a steel housing, marquee bulbs, the chain's tagline 驚安の殿堂 on a blue band, and its blue
   penguin in a red nightcap, hand-set as a pixmap. It needs no system font, so `check_generators.py` checks it wherever Pillow is.
@@ -101,17 +101,17 @@ All art comes from `tools/extract_street.py` (run it before `make_prefabs.py`); 
 - **Osaka's own fronts and props** (issue #397; art `tools/generate_osaka_art.py`, prefabs in
   `make_prefabs.py`, cells in `generate_osaka.py`). North bank, feet on row 16: `osaka-neon-lanterns` 1x3 at
   (8,14) and (12,14) either side of the Devhouse, `osaka-okonomiyaki-front` 3x4 (18,13), `osaka-crab-restaurant`
-  4x5 (29,12), `mos-front` 3x4 (45,13) (MOS Burger, #377; `osaka-sign-tower-a` is drawn, unplaced). The boardwalk: `lamp-blue` (9,18) and (47,18), the scooter
+  4x5 (29,12) (かに道楽), `mos-front` 3x4 (45,13) (MOS Burger, #377; `osaka-sign-tower-a` is drawn, unplaced). The boardwalk: `lamp-blue` (9,18) and (47,18), the scooter
   (18,17), `osaka-menu-board` (20,17), `osaka-boat-pier` 3x3 (11,17; its sign row is walked behind, the gate
   (13,19) open), and the canal rail on row 19, `osaka-canal-rail` with an `osaka-canal-rail-post` on a run's
   first cell, every third and its last, on columns 2-10, 14-20, 29-31 and 45-47 (open at the pier's gate, the
   deck and under the wheel, 32-44). `osaka-shinsekai-arch` 5x4 (22,25), its posts on the avenue's south
-  pavement. Shinsekai, feet on row 37: `osaka-oni-kushikatsu` 4x5 (4,33), `osaka-shogi-parlour` 3x4 (9,34),
-  `osaka-gacha-row` 2x2 (12,36), `osaka-gyoza-izakaya` 4x5 (14,33), `osaka-retro-arcade` 4x5 (32,33),
+  pavement. Shinsekai, feet on row 37: `osaka-oni-kushikatsu` 4x5 (4,33) (串かつ だるま and its chef; the keys keep their old words), `osaka-shogi-parlour` 3x4 (9,34),
+  `osaka-gacha-row` 2x2 (12,36), `osaka-gyoza-izakaya` 4x5 (14,33) (大阪王将), `osaka-retro-arcade` 4x5 (32,33),
   `osaka-gacha-single` 1x2 (36,36), `osaka-shooting-gallery` 3x4 (37,34), `osaka-tachinomi` 3x4 (40,34) with
-  `osaka-fugu-sign` on Tops at (42,35), `osaka-dragon-ramen` 4x5 (44,33) with two `osaka-queue-rope`s (46..47,38),
+  `osaka-fugu-sign` on Tops at (42,35), `osaka-dragon-ramen` 4x5 (44,33) (金龍ラーメン) with two `osaka-queue-rope`s (46..47,38),
   `osaka-beer-crates` (8,37) and (43,37), a menu board (18,37); the plaza's `osaka-shinsekai-lanterns` 1x2
-  (rows 30 and 41), `osaka-lucky-idol` 2x3 (10,39) and `osaka-fugu-lantern` 2x3 (38,39). Every front is a
+  (rows 30 and 41), `osaka-lucky-idol` 2x3 (10,39) (Billiken) and `osaka-fugu-lantern` 2x3 (38,39). Every front is a
   `building()` (two-row roof, the sign tower and arcade too) with its door sealed, but for nine that open into shop floors
   (issues #398, #470, #471, #472, #473, #474, `generate_houses.py --shops Osaka`): the okonomiyaki front (19,16) into `ShopOsaka_19_16`, the
   crab house (30,16) into `ShopOsaka_30_16`, the kushikatsu counter (6,37), the shogi parlour (10,37), the gyoza izakaya

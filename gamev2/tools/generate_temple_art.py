@@ -10,7 +10,7 @@ or flame is the pack's dim gold with a small pale core, never lit yellow: the
 glow at night is src/utils/Glows.js's (#326). Nothing
 is line art, nothing is random between runs (every scatter is seeded), and the
 only text is set in the game's own font, so a re-run is byte-identical on any
-machine. All lettering is invented or generic (no sponsor's name is on the
+machine. All lettering is generic (no sponsor's name is on the
 great lantern).
 
 The hall is a Buddhist hondo, not a shrine's worship hall and not the palace:

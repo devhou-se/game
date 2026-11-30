@@ -111,7 +111,7 @@ from generate_sendai_art import (blob, trunk, rock, SLATE, SLATE_HI, SLATE_LO, P
                                  PINE_DK, BARK, BARK_LO, LACQUER, LACQUER_HI, LACQUER_LO,
                                  GOLD_HI, GOLD_LO, ROCK, ROCK_HI, ROCK_LO, ROCK_DK,
                                  BRONZE, BRONZE_HI, BRONZE_LO, pane, roof_tile)
-from generate_sapporo_art import brick, glass_door, lantern, BRICK, BRICK_HI, BRICK_LO, BRICK_DK   # noqa: E402
+from generate_sapporo_art import brick, glass_door, lantern, spaced, BRICK, BRICK_HI, BRICK_LO, BRICK_DK   # noqa: E402
 from generate_kanazawa_art import text, kana, text_w, h3, shade, curve_rows, night, roof, save_png     # noqa: E402
 from generate_sendai_art import foliage, roof_tile, ground_shade, speck, pane as dark_pane, NEEDLE         # noqa: E402
 import house_look as hl                                                                                # noqa: E402
@@ -1377,12 +1377,7 @@ def arcade_gate():
     d.rectangle([19, 47, 108, 70], fill=SA_IND_LO)
     d.rectangle([19, 47, 108, 48], fill=SA_NAVY)                  # the beam's shade
     d.rectangle([19, 69, 108, 70], fill=SA_IND)
-    sa_label(d, 'KEYAKI', 29, 52, SA_GOLD, SA_NAVY)
-    for x in (24, 103):                                           # a diamond mark each side
-        for dy in range(-3, 4):
-            for dx in range(-3, 4):
-                if 0 < abs(dx) + abs(dy) <= 3:
-                    d.point((x + dx, 58 + dy), fill=SA_GOLD)
+    spaced(im, 22, 52, 'クリスロード', SA_GOLD, SA_NAVY, 14)          # Clis Road, the real arcade (#529)
     d.rectangle([18, 72, 109, 74], fill=SA_STEEL_LO); d.rectangle([18, 72, 109, 72], fill=SA_STEEL_HI)
     for x in range(21, 108, 6):                                   # bulbs along the board's foot
         d.point((x, 73), fill=SA_GOLD)
@@ -2080,7 +2075,7 @@ def distillery_warehouse():
     hl.fill(im, (130, 121, 157, 121), DY_STONE_LO)
     # ---- the board, two casks by the west window ----
     hl.fill(im, (64, 51, 127, 61), sa.P_LAMP); hl.fill(im, (65, 52, 126, 60), sa.P_GLASS)
-    text(d, 'DISTILLERY', 96 - text_w('DISTILLERY') // 2, 53, DY_STONE)
+    text(d, 'NIKKA', 96 - text_w('NIKKA') // 2, 53, DY_STONE)
     cask_end(im, 15, 107, 8, 0); cask_end(im, 33, 107, 8, 1)
     hl.outline(im)
     return im
@@ -3459,7 +3454,7 @@ PIECES = [
         lit=[[2.0, 1.85, '#ffd24a', 1.6, 0.7], [2.0, 2.75, PINK_HEX, 0.7, 0.4], [2.0, 0.8, COOL_HEX, 1.4, 0.35]]),
      "The mouth of the covered shopping street: a tall RECTANGULAR portal - two clad pylons with gold "
      'bands and poster cases carrying the gable end of a pitched roof of dark glass - with an indigo board '
-     "lettered KEYAKI in gold (an invented name) right across, autumn banners and one kusudama in the head "
+     "lettered クリスロード in gold (Clis Road, the real tanabata arcade by the station, #529) right across, autumn banners and one kusudama in the head "
      "of the opening. Not Sapporo's arch. Walk through the two middle cells."),
     ('sendai-arcade-roof_0_0', arcade_roof, (4, 4), AR, dict(
         solid=[[0, 3], [3, 3]], walk=[[1, 3], [2, 3]],
@@ -3550,10 +3545,11 @@ PIECES = [
         lit=[[3.0, 2.9, CU_HEX, 1.1, 0.55], [1.5, 2.45, WARM_HEX, 0.7], [4.5, 2.3, WARM_HEX, 0.6, 0.6]]),
      'The distillery\'s still house: red brick under a tile roof seen from above (a cross roof over the '
      'still room, two brick stacks), arched windows of dark glass with green iron shutters (a blind drawn '
-     'in the second), a DISTILLERY board over a great stone-arched WINDOW (an iron rail and a stone sill '
+     'in the second), a NIKKA board over a great stone-arched WINDOW (an iron rail and a stone sill '
      'across it) through which the copper pot still shows - pot, neck, lyne arm, an ember under it. The '
      'DOOR is its own: green panelled double doors under a dark fanlight and a dim lamp, on a pale step, in '
-     'the fifth cell. Two casks by the west window. No brand name or mark.'),
+     'the fifth cell. Two casks by the west window. The board reads NIKKA, the distillery\'s real name '
+     '(#529); the key keeps its plain word.'),
     ('sendai-cask-rack_0_0', cask_rack, (3, 2), NK, dict(solid=rows(3, 1, 1)),
      'Five whisky casks stacked end-on (three and two) on a timber rail with chocks, stencilled heads. '
      'Bigger than sendai-barrels; for the yard.'),
@@ -3700,11 +3696,13 @@ def manifest(built, out):
             "Sendai's look is the Date clan's black lacquer and gold: black boards, gilt fittings, verdigris "
             "copper roofs, thatch, cut grey stone. Kept clear of Kanazawa's kit (white plaster and lead tiles, "
             'ochre earthen walls with straw mats, dark-red lattice fronts, black glazed tiles on houses).',
-            'All sign words are generic or invented: SENDAI (the station), KEYAKI (an invented arcade name), AOBA '
-            "(the ward's name, on the mid-rise), ZUNDA, KOKESHI, DISTILLERY, CRUISE, the character for beef + "
-            '"tan" in kana, sa-sa-ka-ma, sa-ke, ka-ki and ya-ki in kana. No real brand artwork; no key, sign or '
-            'district name carries a brand (the still house is sendai-distillery-warehouse). The mon (a crescent '
-            'in a gold ring) is invented and is not the Date crest; the bronze is not a copy of a real statue.',
+            'Names on signs (docs/generators-and-checks.md, #529): a sign that copies a real place reads its '
+            'real name: クリスロード on the arcade gate (Clis Road) and NIKKA on the still house (Miyagikyo). The '
+            "rest are generic words: SENDAI (the station), AOBA (the ward's name, on the mid-rise), ZUNDA, "
+            'KOKESHI, CRUISE, the character for beef + "tan" in kana, sa-sa-ka-ma, sa-ke, ka-ki and ya-ki in '
+            'kana. Keys keep plain words (the still house is sendai-distillery-warehouse). The mon (a crescent '
+            'in a gold ring) is invented and is not the Date crest; the bronze is not a copy of a real statue: '
+            'neither is a name.',
             'New keys only, all prefixed sendai-; generate_sendai_art.py and its sprites are untouched. NOT '
             'redrawn: the pub (sendai-pub_0_0 is already its own red-fascia pub front), the pine islets, ferry '
             'and pier. Superseded for the samurai quarter: sendai-gate (use sendai-samurai-gate), '

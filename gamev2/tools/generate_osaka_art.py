@@ -11,9 +11,13 @@ with a 1px ink outline. The Dotonbori pieces, the fugu and the gacha machines
 are in the house look (issue #426, part of #296; docs/generators-and-checks.md):
 the sheets' colours only, light from the upper left, roofs seen from above under
 the mascots, dark glass, neon as tubes on dark boards, gold for lamps only. Osaka is loud, warm and edible, and it is mid November:
-no snow. Every name and mascot on a sign is invented; there is no real brand
-artwork (no running man, no crab logo, no drummer doll, no lucky imp, no
-scowling chef).
+no snow. A sign that copies a famous real one carries its real name and, where
+the original has one, its mascot (#529; docs/generators-and-checks.md, Names on
+signs): かに道楽, 大阪王将, 金龍ラーメン, 串かつ だるま and its scowling chef,
+Billiken, HITACHI on Tsutenkaku's band and HEP FIVE on the wheel mall, all in the
+house font and the sprites' own colours (nothing imported or traced). Generic
+shops keep generic words. The one stand-in left is the billboard's hurdler,
+where the Glico runner goes: redraw it when the board is placed.
 
 Station front (a threshold)
   osaka-station-front_0_0      10x6  Osaka Station as its roof: one sloping
@@ -29,7 +33,8 @@ Dotonbori (the canal)
                                      a headband; a steaming griddle, a queue rope
   osaka-gyoza-izakaya_0_0       4x5  an izakaya, a giant plate of gyoza on its roof
   osaka-sprinter-billboard_0_0  6x6  the great neon board on a gantry over a
-                                     diner: an invented hurdler, DASH!
+                                     diner: a hurdler, DASH! (a stand-in for
+                                     the Glico board, not yet redrawn)
   osaka-dragon-ramen_0_0        4x5  a ramen shop; a blue dragon has come
                                      through the sign, tail out of the roof
   osaka-okonomiyaki-front_0_0   3x4  charred boards and copper under a giant
@@ -55,9 +60,9 @@ Shinsekai
   osaka-tsutenkaku_0_0         8x13  Tsutenkaku in shaded steel, open lattice
                                      you see through, on the placeholder's
                                      exact silhouette and cells
-  osaka-oni-kushikatsu_0_0      4x5  a kushikatsu shop, the huge scowling oni
-                                     sat on its roof: tiger skin, iron club,
-                                     one skewer
+  osaka-oni-kushikatsu_0_0      4x5  Kushikatsu Daruma, its huge scowling chef
+                                     sat on the roof, a skewer in each fist
+                                     (the key keeps its old word)
   osaka-retro-arcade_0_0        4x5  a retro game arcade: GAME as a pink tube,
                                      cabinets behind dark glass, a giant
                                      joystick on the roof
@@ -67,8 +72,7 @@ Shinsekai
   osaka-tachinomi_0_0           3x4  a standing bar in tin and timber
   osaka-shinsekai-arch_0_0      5x4  the street's arch: SHINSEKAI letter by
                                      letter in discs, lanterns; walk through
-  osaka-lucky-idol_0_0          2x3  an invented lucky idol: a round gold owl
-                                     painted like a daruma, on a plinth
+  osaka-lucky-idol_0_0          2x3  Billiken, the seated gold imp, on a plinth
   osaka-fugu-lantern_0_0        2x3  a giant paper pufferfish hung from a post
   osaka-fugu-sign_0_0           2x2  the same fish on a wall bracket
   osaka-gacha-row_0_0           2x2  eight capsule machines, two high
@@ -770,8 +774,7 @@ def crab_restaurant():
         y = 85 + (0, 0, 1, 1, 2, 2, 1, 1)[x % 8]
         d.rectangle([x, y + 1, x, 90], fill=DT_BLUE_HI)
         d.point((x, y), fill=DT_FOAM if x % 8 in (0, 1) else DT_SKY)
-    hl.text(im, 22, 70, 'カニ', DT_WHITE, shadow=DT_NAVY)
-    hl.text(im, 56, 71, 'SEAFOOD', DT_WHITE, shadow=DT_NAVY)
+    dt_spaced(im, 24, 70, 'かに道楽', DT_WHITE, DT_NAVY, 20)
     # upstairs: three windows behind bars, two white lanterns
     for x in (12, 50, 88):
         dt_window(d, x, 96, x + 27, 112, DT_WOOD_LO, bar=DT_WOOD, step=5, lamp=True)
@@ -1511,7 +1514,7 @@ def wheel_mall():
     sf_courses(d, 6, 122, 153, 221, SF_R[1], SF_R[2], SF_R[0], w=8, h=4)
     d.rectangle([150, 122, 153, 221], fill=SF_R[0])
     hl.shade(im, (10, 122, 149, 140), SF_CREAM)
-    sf_name(im, cx, 127, 'ＷＨＥＥＬ　ＰＬＡＺＡ', SF_R[0])
+    sf_name(im, cx, 127, 'ＨＥＰ　ＦＩＶＥ', SF_R[0])
     d.rectangle([10, 141, 149, 141], fill=SF_R[0])
     d.rectangle([58, 144, 101, 186], fill=SF_ST[2])                 # the glass atrium: floors, escalators
     pane(d, 59, 145, 100, 185)
@@ -1592,7 +1595,7 @@ def gyoza_izakaya():
         dt_window(d, x, 58, x + 27, 73, DT_WOOD_LO, bar=DT_WOOD, step=4, lamp=True)
     # the name board between two white lanterns
     dt_painted(im, d, 28, 82, 99, 104, DT_RED, DT_RED_LO, DT_RED_DK)
-    dt_spaced(im, 31, 87, 'ＧＹＯＺＡ', DT_WHITE, DT_RED_DK, 13)
+    dt_spaced(im, 33, 87, '大阪王将', DT_WHITE, DT_RED_DK, 16)
     for x in (12, 103):
         lantern_h(d, x, 82, 13, 22, DT_CREAM, DT_WHITE, DT_CREAM_LO, mark=DT_RED)
     kawara(im, d, 4, 110, 123, 118)                               # the lower pent roof
@@ -1627,7 +1630,7 @@ def hand(im, x, y):
 
 
 def hurdler(im, ox, oy):
-    """The billboard's athlete: an invented hurdler, side on, mid-leap, built of lit parts (thighs,
+    """The billboard's athlete: a hurdler (a stand-in for the Glico runner), side on, mid-leap, built of lit parts (thighs,
     shins, arms, hands, spiked shoes, a green singlet, gold shorts), hair and a pink headband."""
     P = lambda x, y: (ox + x, oy + y)                                             # noqa: E731
     limb = lambda pts, w0, w1: dt_part(im, DT_M_SKIN, lambda d, c: dt_limb(d, pts, w0, w1, c))   # noqa: E731
@@ -1813,8 +1816,8 @@ def dragon_ramen():
     d.rectangle([116, 47, 121, 157], fill=DT_RED_LO); d.rectangle([6, 47, 121, 47], fill=DT_RED_DK)
     # the board: a gold face, the name on its west half, the head's hole in its east
     dt_painted(im, d, 4, 51, 123, 90, DT_LAMP, DT_GOLD_LO, DT_GOLD_DK)
-    dt_spaced(im, 8, 58, 'ラーメン', DT_RED_LO, None, 13)
-    hl.text(im, 21, 77, 'RAMEN', DT_RED_LO)
+    dt_spaced(im, 20, 58, '金龍', DT_RED_LO, None, 16)
+    hl.text(im, 13, 77, 'ラーメン', DT_RED_LO)
     dt_hole(d, 98, 68, 26, 17, seed=5)
     for sx, sy, tx, ty in ((122, 87, 126, 93), (73, 85, 68, 91), (121, 52, 126, 46)):   # splinters
         dt_limb(d, [(sx, sy), (tx, ty)], 2, 1, DT_GOLD_LO)
@@ -2345,8 +2348,7 @@ def tsutenkaku():
     d.rectangle([CX - 10, 118, CX + 10, 234], fill=NIGHT)
     d.rectangle([CX - 10, 118, CX + 10, 234], outline=PINK)
     d.rectangle([CX - 8, 120, CX + 8, 232], outline=CYAN)
-    star(d, CX, 128, 4, YEL_HI); star(d, CX, 224, 4, YEL_HI)
-    text(d, 'OSAKA', CX - 5, 138, WHITE, 2, vertical=True)
+    text(d, 'HITACHI', CX - 5, 121, WHITE, 2, vertical=True)
     # ---- observation head -------------------------------------------------------------
     d.polygon([(84, 96), (172, 96), (158, 112), (98, 112)], fill=STEEL_DK)        # corbelled underside
     for x in range(90, 170, 8):
@@ -2594,68 +2596,59 @@ def sk_text2(im, x, y, s, colour, shadow=None, vertical=False):
     return w + 1, h
 
 
-def oni(im, d, cx, cy):
-    """The shop's mascot sat on its roof: a scowling red oni, wild-haired and horned, a tiger skin
-    across his chest, an iron club in one fist and one giant skewer in the other."""
-    sk_ball(im, 2 * cx, 2 * (cy + 20), 64, 30, SK_P_RED)                              # bare red shoulders
-    for y in range(cy + 13, cy + 27):                                                # the tiger skin, slung across
-        a = cx - 28 + max(0, cy + 19 - y) * 2
-        b = cx + 26 - max(0, y - (cy + 22)) * 3
-        d.rectangle([a, y, b, y], fill=SK_OCHRE if y < cy + 15 else SK_OCHRE_LO)
-        for x in range(a + 2, b - 1, 7):                                             # its stripes
-            d.rectangle([x + (y - cy) // 3, y, x + (y - cy) // 3 + 1, y], fill=SK_CHAR)
-    for s in (-1, 1):                                                                # arms and fists
+def chef(im, d, cx, cy):
+    """The shop's mascot sat on its roof: Kushikatsu Daruma's scowling cook, half-length, facing you, in a
+    white cook's cap and coat, heavy black brows drawn down to his nose, a skewer of fried pieces in each
+    fist (#529)."""
+    SKIN = (SK_OCHRE, SK_OCHRE, SK_OCHRE_LO, SK_WOOD)
+    COAT = (SK_WHITE, SK_CREAM, SK_CREAM_LO, SK_CREAM_LO)
+    sk_ball(im, 2 * cx, 2 * (cy + 20), 64, 30, COAT)                                 # white coat, the shoulders
+    d.rectangle([cx - 1, cy + 15, cx + 1, cy + 24], fill=SK_CHAR)                   # the dark placket
+    for y in (cy + 17, cy + 21):
+        d.point((cx - 4, y), fill=SK_CREAM_LO); d.point((cx + 4, y), fill=SK_CREAM_LO)   # its buttons
+    for s in (-1, 1):                                                                # sleeves, raised to the fists
         sk_limb(d, [(cx + s * 24, cy + 20), (cx + s * 34, cy + 16), (cx + s * 39, cy + 12)], 8,
-                (SK_RED_HI, SK_RED, SK_RED_LO))
-        d.rectangle([cx + s * 34 - 2, cy + 11, cx + s * 34 + 2, cy + 20], fill=SK_OCHRE)        # a wristband
-        d.rectangle([cx + s * 34 + 2, cy + 11, cx + s * 34 + 2, cy + 20], fill=SK_GOLD_LO)
-    # the club (west): iron, studded; the skewer (east): one stick of fried pieces
-    sk_limb(d, [(cx - 41, cy + 18), (cx - 43, cy - 2)], 5, (SK_STEEL_HI, SK_STEEL, SK_STEEL_LO))
-    sk_limb(d, [(cx - 43, cy - 2), (cx - 45, cy - 26)], 9, (SK_STEEL_HI, SK_STEEL, SK_STEEL_LO))
-    for k in range(5):
-        y = cy - 22 + k * 5
-        x = cx - 45 + k // 2
-        d.rectangle([x - 5 - (k % 2), y, x - 5, y + 1], fill=SK_STEEL_HI)
-        d.rectangle([x + 4, y + 2, x + 5 + (k % 2), y + 3], fill=SK_STEEL_LO)
-        d.point((x - 1 + (k % 2) * 2, y + 1), fill=SK_CREAM)
-    sk_ball(im, 2 * (cx - 45), 2 * (cy - 27), 12, 8, (SK_STEEL_HI, SK_STEEL, SK_STEEL_LO, SK_STEEL_LO))
-    sk_limb(d, [(cx + 41, cy + 18), (cx + 44, cy - 31)], 2, (SK_WOOD, SK_WOOD_MID, SK_WOOD_LO))
-    for t, (rx2, ry2) in zip((cy - 24, cy - 14, cy - 4), ((12, 10), (14, 10), (12, 10))):
-        x = cx + 44 - (t - cy + 31) // 16
-        sk_ball(im, 2 * x + 1, 2 * t, rx2, ry2, (SK_GOLD_HI, SK_LAMP, SK_GOLD_LO, SK_GOLD_LO))
-        d.point((x - 2, t + 1), fill=SK_GOLD_LO); d.point((x + 2, t - 1), fill=SK_GOLD_LO)
+                (SK_WHITE, SK_CREAM, SK_CREAM_LO))
+    # a skewer of fried pieces in each fist, the west one the east one mirrored
     for s in (-1, 1):
-        sk_ball(im, 2 * (cx + s * 40), 2 * (cy + 11), 16, 14, SK_P_RED)             # the fists
+        sk_limb(d, [(cx + s * 41, cy + 18), (cx + s * 44, cy - 31)], 2, (SK_WOOD, SK_WOOD_MID, SK_WOOD_LO))
+        for t, (rx2, ry2) in zip((cy - 24, cy - 14, cy - 4), ((12, 10), (14, 10), (12, 10))):
+            x = cx + s * (44 - (t - cy + 31) // 16)
+            sk_ball(im, 2 * x + 1, 2 * t, rx2, ry2, (SK_OCHRE, SK_GOLD_LO, SK_GOLD_DK, SK_GOLD_DK))
+            d.point((x - 2, t + 1), fill=SK_OCHRE_LO); d.point((x + 2, t - 1), fill=SK_GOLD_DK)
+    for s in (-1, 1):
+        sk_ball(im, 2 * (cx + s * 40), 2 * (cy + 11), 16, 14, SKIN)                 # the fists
         for k in (-3, 0, 3):
-            d.rectangle([cx + s * 40 - 4, cy + 11 + k, cx + s * 40 + 3, cy + 11 + k], fill=SK_RED_LO)
-        sk_limb(d, [(cx + s * 9, cy - 14), (cx + s * 14, cy - 22), (cx + s * 15, cy - 29)], 3,
-                (SK_WHITE, SK_CREAM, SK_CREAM_LO))                                   # horns
-    for dx, dy, r in ((-17, -11, 6), (17, -11, 6), (-11, -17, 6), (11, -17, 6), (-4, -20, 6), (4, -20, 6),
-                      (-20, -3, 5), (20, -3, 5)):
-        sk_ball(im, 2 * (cx + dx), 2 * (cy + dy), 2 * r, 2 * r, SK_P_CHAR)          # a mop of tight black curls
-    sk_ball(im, 2 * cx, 2 * cy, 40, 38, SK_P_RED)                                    # the head
-    for dx in (-12, -4, 4, 12):
-        sk_ball(im, 2 * (cx + dx), 2 * (cy - 16), 10, 8, SK_P_CHAR)
-    for s in (-1, 1):                                                                # the scowl
-        sk_limb(d, [(cx + s * 15, cy - 9), (cx + s * 4, cy - 4)], 3, (SK_CHAR, SK_CHAR, SK_CHAR_LO))
-        d.rectangle([cx + s * 9 - 3, cy - 3, cx + s * 9 + 2, cy], fill=SK_OCHRE)
-        d.rectangle([cx + s * 8 - 1, cy - 2, cx + s * 8, cy], fill=SK_CHAR)
-    sk_ball(im, 2 * cx, 2 * (cy + 4), 10, 8, (SK_RED_HI, SK_RED_HI, SK_RED, SK_RED_LO))   # nose
-    for x, y in ((-9, 13), (-6, 12), (-3, 11), (3, 11), (6, 12), (9, 13)):          # a turned-down mouth
+            d.rectangle([cx + s * 40 - 4, cy + 11 + k, cx + s * 40 + 3, cy + 11 + k], fill=SK_OCHRE_LO)
+    sk_ball(im, 2 * cx, 2 * (cy + 1), 42, 36, SKIN)                                  # a broad face
+    for s in (-1, 1):                                                                # ears
+        d.rectangle([cx + s * 21 - 1, cy - 2, cx + s * 21 + 1, cy + 5], fill=SK_OCHRE_LO)
+    # the cook's cap: a band across the brow and a puffed crown over it
+    sk_ball(im, 2 * cx, 2 * (cy - 22), 44, 20, COAT)
+    d.rectangle([cx - 19, cy - 19, cx + 18, cy - 12], fill=SK_WHITE)
+    d.rectangle([cx - 19, cy - 13, cx + 18, cy - 12], fill=SK_CREAM_LO)
+    d.rectangle([cx + 13, cy - 19, cx + 18, cy - 12], fill=SK_CREAM)
+    for x in (cx - 9, cx + 2):
+        d.rectangle([x, cy - 29, x, cy - 21], fill=SK_CREAM)                         # its pleats
+    for s in (-1, 1):                                                                # the brows, heavy and drawn down
+        sk_limb(d, [(cx + s * 17, cy - 10), (cx + s * 4, cy - 4)], 4, (SK_CHAR, SK_CHAR, SK_CHAR_LO))
+        d.rectangle([cx + s * 10 - 3, cy - 3, cx + s * 10 + 2, cy + 1], fill=SK_WHITE)   # glaring eyes
+        d.rectangle([cx + s * 9 - 1, cy - 2, cx + s * 9, cy + 1], fill=SK_CHAR)
+    sk_ball(im, 2 * cx, 2 * (cy + 4), 10, 8, (SK_RED_HI, SK_RED_HI, SK_OCHRE_LO, SK_WOOD))   # nose
+    for s in (-1, 1):                                                                # cheeks
+        d.rectangle([cx + s * 13 - 2, cy + 6, cx + s * 13 + 1, cy + 7], fill=SK_RED_HI)
+    for x, y in ((-10, 15), (-7, 13), (-4, 12), (4, 12), (7, 13), (10, 15)):        # a wide mouth, turned down
         d.rectangle([cx + x - 1, cy + y, cx + x + 1, cy + y + 1], fill=SK_CHAR)
-    d.rectangle([cx - 2, cy + 10, cx + 2, cy + 11], fill=SK_CHAR)
-    for s in (-1, 1):                                                                # fangs, up
-        d.rectangle([cx + s * 7 - 1, cy + 8, cx + s * 7, cy + 11], fill=SK_WHITE)
-        d.point((cx + s * 7 - 1, cy + 8), fill=SK_CREAM)
+    d.rectangle([cx - 3, cy + 11, cx + 3, cy + 12], fill=SK_CHAR)
 
 
 def oni_kushikatsu():
-    """A kushikatsu shop, 4x5: a flat roof seen from above with the oni sat on it, ochre tile, a red
-    board in a steel housing, a row of paper lanterns, a red and cream awning, and a timber ground
+    """Kushikatsu Daruma, 4x5: a flat roof seen from above with its chef sat on it, ochre tile, a red
+    board reading 串かつ だるま in a steel housing, a row of paper lanterns, a red and cream awning, and a timber ground
     floor with a dark glass window and the door under a red noren."""
     im, d = canvas(4, 5)                 # 128 x 160
     sk_deck(d, 4, 44, 123, 59)
-    oni(im, d, 64, 34)
+    chef(im, d, 64, 34)
     # ---- the ochre tile front, the board and the lanterns -----------------------------
     sk_tiles(d, 6, 60, 121, 113, SK_OCHRE, SK_WHITE, SK_OCHRE_LO)
     d.rectangle([6, 60, 121, 60], fill=SK_STEEL_LO)                                  # the coping's shadow
@@ -2663,8 +2656,8 @@ def oni_kushikatsu():
     sk_housing(d, 10, 66, 117, 89, SK_RED_DK)
     hl.scanlines(im, (11, 68, 116, 88), SK_RED, SK_RED_LO)
     d.rectangle([11, 88, 116, 88], fill=SK_RED_DK)
-    sk_text2(im, 46, 72, '串カツ', SK_WHITE, shadow=SK_RED_DK)
-    for x in (22, 99):
+    sk_text2(im, 26, 72, '串かつ だるま', SK_WHITE, shadow=SK_RED_DK)
+    for x in (15, 108):
         hl.stamp(im, SK_STAR, x + 1, 74, SK_RED_DK); hl.stamp(im, SK_STAR, x, 73, SK_OCHRE)
     d.rectangle([10, 90, 117, 90], fill=SK_OCHRE_LO)                                 # the board's shadow
     d.rectangle([8, 92, 119, 92], fill=SK_CHAR)                                       # the lanterns' wire
@@ -3035,62 +3028,66 @@ def tachinomi():
 
 
 def lucky_idol():
-    """Shinsekai's own idol, invented: Fuku-san, a round gold owl painted like a daruma, its belly
-    rubbed bright by passers-by, on a cut stone plinth."""
+    """Billiken, Shinsekai's god of things as they ought to be (#529): the seated gold imp with a pointed
+    head, slanted smiling eyes and a wide grin, the soles of his feet towards you and rubbed bright by
+    passers-by, on a cut stone plinth."""
     im, d = canvas(2, 3)                 # 64 x 96
     cx = 32
     # ---- the plinth: cut stone in courses, a red cloth, a gold-tone plaque ----------------
-    d.rectangle([9, 70, 54, 93], fill=SK_STEEL)
+    d.rectangle([5, 70, 58, 93], fill=SK_STEEL)
     for y in (76, 83, 90):
-        d.rectangle([9, y, 54, y], fill=SK_STEEL_LO)
-    for y0, y1, xs in ((70, 75, (30,)), (77, 82, (20, 42)), (84, 89, (31,)), (91, 93, (18, 44))):
+        d.rectangle([5, y, 58, y], fill=SK_STEEL_LO)
+    for y0, y1, xs in ((70, 75, (30,)), (77, 82, (18, 44)), (84, 89, (31,)), (91, 93, (16, 46))):
         for x in xs:
             d.rectangle([x, y0, x, y1], fill=SK_STEEL_LO)
-    d.rectangle([9, 70, 10, 93], fill=SK_STEEL_HI); d.rectangle([51, 70, 54, 93], fill=SK_STEEL_LO)
-    d.rectangle([7, 91, 56, 93], fill=SK_STEEL); d.rectangle([7, 91, 56, 91], fill=SK_STEEL_HI)
-    d.rectangle([7, 93, 56, 93], fill=SK_STEEL_LO)
-    d.rectangle([7, 64, 56, 69], fill=SK_RED); d.rectangle([7, 64, 56, 64], fill=SK_RED_HI)
-    d.rectangle([7, 68, 56, 69], fill=SK_RED_LO)
-    for x in range(8, 56, 2):                                   # the cloth's fringe, one dithered row
+    d.rectangle([5, 70, 6, 93], fill=SK_STEEL_HI); d.rectangle([55, 70, 58, 93], fill=SK_STEEL_LO)
+    d.rectangle([3, 91, 60, 93], fill=SK_STEEL); d.rectangle([3, 91, 60, 91], fill=SK_STEEL_HI)
+    d.rectangle([3, 93, 60, 93], fill=SK_STEEL_LO)
+    d.rectangle([3, 64, 60, 69], fill=SK_RED); d.rectangle([3, 64, 60, 64], fill=SK_RED_HI)
+    d.rectangle([3, 68, 60, 69], fill=SK_RED_LO)
+    for x in range(4, 60, 2):                                   # the cloth's fringe, one dithered row
         d.point((x, 70), fill=SK_RED_LO)
-    d.rectangle([20, 73, 43, 87], fill=SK_GOLD_LO); d.rectangle([21, 74, 42, 86], fill=SK_LAMP)
-    d.rectangle([21, 74, 42, 74], fill=SK_GOLD_HI); d.rectangle([21, 86, 42, 86], fill=SK_GOLD_DK)
-    hl.text(im, 26, 75, '福', SK_RED_DK)
-    # ---- the owl --------------------------------------------------------------------------
-    for s in (-1, 1):                                           # ear tufts, stepped
-        for y in range(8, 26):
-            k = (y - 8) * 10 // 17
-            a, b = (cx - 18, cx - 17 + k) if s < 0 else (cx + 17 - k, cx + 18)
+    d.rectangle([8, 73, 55, 87], fill=SK_GOLD_LO); d.rectangle([9, 74, 54, 86], fill=SK_LAMP)
+    d.rectangle([9, 74, 54, 74], fill=SK_GOLD_HI); d.rectangle([9, 86, 54, 86], fill=SK_GOLD_DK)
+    w, _ = hl.text_size('ビリケン')
+    hl.text(im, cx - w // 2, 75, 'ビリケン', SK_RED_DK)
+    # ---- Billiken ---------------------------------------------------------------------------
+    for s in (-1, 1):                                           # arms straight down his sides
+        x = cx + s * 19
+        d.rectangle([x - 2, 40, x + 2, 55], fill=SK_LAMP if s < 0 else SK_GOLD_LO)
+        d.rectangle([x - 2, 40, x - 2, 55], fill=SK_GOLD_HI if s < 0 else SK_LAMP)
+        d.rectangle([x + 2, 40, x + 2, 55], fill=SK_GOLD_LO if s < 0 else SK_GOLD_DK)
+        sk_ball(im, 2 * x, 2 * 56, 7, 6, SK_P_GOLD)             # the hands
+    sk_ball(im, 2 * cx, 2 * 49, 36, 30, SK_P_GOLD)              # a round belly
+    d.point((cx, 52), fill=SK_GOLD_DK)                          # the navel
+    for s in (-1, 1):
+        d.rectangle([cx + s * 17, 43, cx + s * 17, 54], fill=SK_GOLD_DK)   # where the arms meet him
+    for s in (-1, 1):                                           # legs straight out towards you
+        sk_ball(im, 2 * (cx + s * 8), 2 * 59, 16, 10, SK_P_GOLD)
+        sk_ball(im, 2 * (cx + s * 8), 2 * 59, 10, 10, (SK_WHITE, SK_GOLD_HI, SK_GOLD_HI, SK_LAMP))   # the soles, rubbed bright
+        for k in (-2, 0, 2):                                    # toes
+            d.point((cx + s * 8 + k, 55), fill=SK_GOLD_DK)
+    for s in (-1, 1):                                           # pointed ears, up and out
+        for y in range(15, 29):
+            inner, outer = max(15, 23 - 7 * (y - 15) // 4), 23 - 7 * (y - 15) // 13
+            a, b = sorted((cx + s * inner, cx + s * outer))
             d.rectangle([a, y, b, y], fill=SK_LAMP if s < 0 else SK_GOLD_LO)
-            d.point((a if s < 0 else b, y), fill=SK_GOLD_HI if s < 0 else SK_GOLD_DK)
-    sk_ball(im, 2 * cx, 84, 46, 48, SK_P_GOLD)
-    for s in (-1, 1):                                           # folded wings
-        sk_ball(im, 2 * (cx + s * 20), 96, 10, 26, (SK_LAMP, SK_GOLD_LO, SK_GOLD_DK, SK_GOLD_DK))
-        for y in (42, 48, 54):
-            d.rectangle([cx + s * 20 - 2, y, cx + s * 20 + 2, y], fill=SK_GOLD_DK)
-    sk_ball(im, 2 * cx, 114, 26, 18, (SK_WHITE, SK_GOLD_HI, SK_GOLD_HI, SK_LAMP))   # the rubbed belly
-    for y, n in ((53, 3), (57, 4), (61, 3)):                    # feathers, in scallops
-        for k in range(n):
-            x = cx - (n - 1) * 3 + k * 6
-            d.point((x - 2, y), fill=SK_LAMP); d.point((x + 2, y), fill=SK_LAMP)
-            d.rectangle([x - 1, y + 1, x + 1, y + 1], fill=SK_LAMP)
-    sk_ball(im, 2 * cx, 92, 18, 14, SK_P_RED, keep=lambda nx, ny: ny > 0)          # a red bib
-    d.rectangle([cx - 1, 50, cx, 51], fill=SK_GOLD_HI)
-    for s in (-1, 1):                                           # daruma's painted face: great round eyes
-        sk_ball(im, 2 * (cx + s * 9), 66, 18, 18, SK_P_CREAM)
-        sk_ring(d, cx + s * 9, 33, 9, SK_GOLD_DK)
-        d.rectangle([cx + s * 8 - 3, 31, cx + s * 8 + 2, 37], fill=SK_CHAR)
-        d.rectangle([cx + s * 8 - 2, 30, cx + s * 8 + 1, 38], fill=SK_CHAR)
-        d.rectangle([cx + s * 8 - 2, 32, cx + s * 8 - 1, 33], fill=SK_WHITE)
-        sk_limb(d, [(cx + s * 3, 25), (cx + s * 16, 19), (cx + s * 19, 22)], 3, (SK_STEEL_LO, SK_CHAR, SK_CHAR_LO))
-    for y, (a, b) in enumerate(((cx - 4, cx + 3), (cx - 3, cx + 2), (cx - 2, cx + 1), (cx - 2, cx + 1),
-                                (cx - 1, cx), (cx - 1, cx))):
-        d.rectangle([a, 40 + y, b, 40 + y], fill=SK_RUST)        # the beak
-        d.point((b, 40 + y), fill=SK_RUST_DK)
-    for s in (-1, 1):                                           # talons on the cloth
-        for k in (-3, 0, 3):
-            d.rectangle([cx + s * 9 + k - 1, 63, cx + s * 9 + k, 66], fill=SK_RUST)
-            d.point((cx + s * 9 + k, 66), fill=SK_RUST_DK)
+            d.point((cx + s * outer, y), fill=SK_GOLD_HI if s < 0 else SK_GOLD_DK)
+    sk_ball(im, 2 * cx, 2 * 27, 38, 26, SK_P_GOLD)              # the head
+    for y in range(6, 19):                                      # its point
+        k = (y - 6) * 11 // 12
+        d.rectangle([cx - k, y, cx + k, y], fill=SK_LAMP)
+        d.point((cx - k, y), fill=SK_GOLD_HI); d.rectangle([cx + k - k // 3, y, cx + k, y], fill=SK_GOLD_LO)
+    d.rectangle([cx - 1, 3, cx, 5], fill=SK_GOLD_DK); d.point((cx + 1, 2), fill=SK_GOLD_DK)   # the tuft
+    for s in (-1, 1):                                           # slanted eyes, smiling
+        for k in range(6):
+            d.rectangle([cx + s * (3 + k), 26 - k // 2, cx + s * (3 + k), 27 - k // 2 - (k == 5)], fill=SK_CHAR)
+    for k in range(-8, 9):                                      # a wide closed grin
+        y = 31 + (1 if abs(k) < 6 else 0) - (1 if abs(k) == 8 else 0)
+        d.point((cx + k, y), fill=SK_CHAR)
+    d.rectangle([cx - 1, 28, cx, 29], fill=SK_GOLD_DK)          # the nose
+    for s in (-1, 1):
+        d.point((cx + s * 7, 20), fill=SK_GOLD_DK); d.point((cx + s * 6, 20), fill=SK_GOLD_DK)   # brows
     outline(im, NAVY)
     return im
 
@@ -3406,19 +3403,19 @@ PIECES = [
              L(1.1, 6.45, G_WARM, 1.0, 0.6), L(3.9, 6.45, G_WARM, 1.0, 0.6), L(2.5, 6.5, G_COOL, 0.6, 0.4)]),
      'The station district\'s second landmark: a red brick shopping block with a red observation wheel '
      'standing in its flat roof on two white legs (see-through between the spokes; sixteen cream and gold '
-     'gondolas, gold bulbs round the rim). WHEEL PLAZA on a cream band, a dark glass atrium with escalators, '
-     'display windows with posters, mannequins in the dark shop windows either side of the glass doors. An '
-     'invented name; round and red, where the existing dotonbori-wheel is a yellow oval on the discount store.'),
+     'gondolas, gold bulbs round the rim). HEP FIVE on a cream band, a dark glass atrium with escalators, '
+     'display windows with posters, mannequins in the dark shop windows either side of the glass doors. The '
+     'real mall\'s name; round and red, where the existing dotonbori-wheel is a yellow oval on the discount store.'),
     ('osaka-crab-restaurant_0_0', crab_restaurant, (4, 5), DB, dict(
         door=[[1, 4]], solid=rows(4, 2, 4),
         lit=[L(2, 2.55, 0x8fc4ff, 1.6, 0.5, ry=0.6), L(2, 1.5, G_RED, 1.6, 0.35), L(2, 3.3, G_WARM, 1.7, 0.4, ry=0.5),
              L(2.85, 4.35, 0x6fb4ff, 0.9, 0.6), L(1.5, 4.45, G_WARM, 0.7, 0.6)]),
      'A seafood restaurant in cream glazed tile under a giant mechanical crab on its flat roof (seen from '
      "above, the crab's shadow on it): a red shell, eight legs and two raised claws lit as parts, steel discs "
-     'at the joints, gold rivets, white eyes on stalks. It sits on a blue painted wave board (kana for crab, '
-     'SEAFOOD). Three dark windows behind bars and two white lanterns upstairs, a red and cream awning seen '
+     'at the joints, gold rivets, white eyes on stalks. It sits on a blue painted wave board reading kani doraku '
+     '(かに道楽). Three dark windows behind bars and two white lanterns upstairs, a red and cream awning seen '
      'from above, an indigo noren over lattice doors and a stone step (second cell), a tank of crabs in the '
-     "window, a cream menu case. An invented crab, not a chain's."),
+     "window, a cream menu case. Kani Doraku's crab, drawn here as a machine; nothing is traced."),
     ('osaka-takoyaki-stand_0_0', takoyaki_stand, (4, 4), DB, dict(
         solid=rows(3, 2, 3) + [[3, 3]],
         lit=[L(1.6, 2.5, G_RED, 1.5, 0.5, ry=0.5), L(1.6, 3.2, G_WARM, 1.5, 0.65, ry=0.5), L(1.6, 0.95, G_PINK, 1.3, 0.3)]),
@@ -3433,7 +3430,7 @@ PIECES = [
              L(2, 2.05, G_WARM, 1.7, 0.35, ry=0.4), L(2.85, 4.3, G_WARM, 0.9, 0.6), L(1.5, 4.4, G_WARM, 0.7, 0.6)]),
      'An izakaya in cream plaster and dark timber under a tiled roof seen from above, a giant white plate of '
      'pan-fried gyoza on it and a fourth dumpling lifted clear in red chopsticks: dark windows behind bars '
-     'upstairs, GYOZA in white on a red painted board between two white lanterns, a tiled pent roof, an indigo '
+     'upstairs, 大阪王将 (Osaka Ohsho) in white on a red painted board between two white lanterns, a tiled pent roof, an indigo '
      'noren over lattice doors (second cell), bottles in a dark window, a chalk menu.'),
     ('osaka-sprinter-billboard_0_0', sprinter_billboard, (6, 6), DB, dict(
         door=[[2, 5]], solid=rows(6, 3, 5),
@@ -3441,11 +3438,11 @@ PIECES = [
              L(1.2, 0.5, G_CYAN, 1.1, 0.4, ry=0.4), L(3, 4.72, G_WARM, 2.6, 0.4, ry=0.4),
              L(1.1, 5.35, G_WARM, 1.0, 0.6), L(4.4, 5.35, G_WARM, 1.5, 0.6), L(2.5, 5.45, G_COOL, 0.6, 0.4)]),
      "The canal's great neon board, six cells wide, on a steel gantry with floodlights over a low dark-tiled "
-     'diner: an invented hurdler in a green singlet (number 1) and gold shorts, side on, mid-leap over a red '
+     'diner: a hurdler in a green singlet (number 1) and gold shorts, side on, mid-leap over a red '
      'and white hurdle, built of lit parts with white shoes, hair and a pink headband streaming; a dusk sky in '
      "bands over the town's dark roofs, pink tube lanes, blue tube speed lines, NANIWA in a blue tube and "
-     'DASH! in an orange one, bulbs round the frame. Not the real running man: another event, pose, kit and '
-     'sky. Below: NANIWA DINER on a dark band, diners behind dark glass, two glass doors (third cell).'),
+     'DASH! in an orange one, bulbs round the frame. A stand-in for the Glico board, on no map yet: redraw it '
+     'as the Glico runner when it is placed (#529). Below: NANIWA DINER on a dark band, diners behind dark glass, two glass doors (third cell).'),
     ('osaka-dragon-ramen_0_0', dragon_ramen, (4, 5), DB, dict(
         door=[[1, 4]], solid=rows(4, 2, 4),
         lit=[L(1.25, 2.2, G_YEL, 1.3, 0.55, ry=0.6), L(2.9, 1.9, 0x7fc0f5, 1.0, 0.3), L(1.1, 3.05, G_RED, 1.1, 0.4, ry=0.35),
@@ -3453,7 +3450,7 @@ PIECES = [
      'A ramen shop in red lacquer whose dragon has come through the sign: a thick blue scaled neck, a horned '
      'head with gold eyes and jaws wide and both claws hooked over the gold board, out of a jagged hole in it; '
      'a coil of its body up through the red tile roof (seen from above) and down again, the tail, gold-bellied '
-     'with pink fins, out through the roof at the far end. Ramen in kana and RAMEN on what is left of the '
+     'with pink fins, out through the roof at the far end. 金龍 and ramen in kana (Kinryu Ramen) on what is left of the '
      'board, red lanterns, a steel meal-ticket machine, a red noren over lattice doors (second cell), a cook, '
      'a stock pot and bowls in the open kitchen hatch.'),
     ('osaka-okonomiyaki-front_0_0', okonomiyaki_front, (3, 4), DB, dict(
@@ -3555,20 +3552,19 @@ PIECES = [
      'steelwork is OPEN lattice: the ground and whatever stands behind show between the members of the legs '
      'and the shaft (a darker far face behind the near braces), with a line of bulbs down every outer edge. '
      'A steel-rimmed arch with bulbs on concrete footings, a glazed deck with a red fascia under a copper '
-     'roof, a neon band reading OSAKA (not the real tower\'s sponsor), a two-storey observation head, a lit '
+     'roof, a neon band reading HITACHI, as the real tower\'s does, a two-storey observation head, a lit '
      'lantern room and a mast with a red lamp. The glow list strings spots down all four edges, so at '
      'night it is a lit outline, not a dark mass.'),
     ('osaka-oni-kushikatsu_0_0', oni_kushikatsu, (4, 5), SK, dict(
         door=[[2, 4]], solid=rows(4, 2, 4),
         lit=[L(2, 2.45, G_RED, 1.7, 0.6, ry=0.5), L(2, 3.05, G_PAPER, 1.8, 0.4, ry=0.4), L(1.05, 4.05, G_WARM, 0.9, 0.6),
-             L(2.5, 4.45, G_WARM, 0.7, 0.6), L(2, 1.0, G_RED, 1.3, 0.3)]),
-     "Shinsekai's kushikatsu shop in the house look: a flat roof seen from above with a huge scowling "
-     'mascot sat on it, an invented red oni with a mop of black curls between cream horns, fangs up, a '
-     'tiger skin across his chest and ochre wristbands, a studded iron club in one fist and one giant '
-     'skewer of fried pieces in the other. Ochre tile in courses, the skewer character and ka-tsu in white '
-     'on a red board in a steel housing, a row of unlit paper lanterns, a red and cream awning, and a '
+             L(2.5, 4.45, G_WARM, 0.7, 0.6), L(2, 1.0, G_PAPER, 1.3, 0.3)]),
+     "Shinsekai's Kushikatsu Daruma in the house look: a flat roof seen from above with its huge scowling "
+     'chef sat on it, half-length in a white cook\'s cap and coat, heavy black brows drawn down to his nose, '
+     'a turned-down mouth, a giant skewer of fried pieces in each fist. Ochre tile in courses, 串かつ だるま '
+     'in white between two stars on a red board in a steel housing, a row of unlit paper lanterns, a red and cream awning, and a '
      'timber ground floor: a dark glass window onto the counter, glass doors under a parted red noren '
-     "(third cell), a cream sauce notice. A folk demon, not the real chain's chef."),
+     "(third cell), a cream sauce notice. The key keeps its old word (oni) so no map changes."),
     ('osaka-retro-arcade_0_0', retro_arcade, (4, 5), SK, dict(
         door=[[2, 4]], solid=rows(4, 3, 4),
         lit=[L(2, 2.25, G_YEL, 1.8, 0.6, ry=0.6, flicker=True), L(1.1, 3.9, G_CYAN, 1.0, 0.6), L(1.1, 4.1, G_PINK, 0.9, 0.3),
@@ -3576,7 +3572,7 @@ PIECES = [
      'A retro game arcade in the house look: a flat roof seen from above carrying a dark console with a '
      'joystick the size of a car (a red ball on a steel stick, two fat buttons), violet cladding under a '
      'pink cornice, GAME as a pink neon tube on a dark scanlined marquee ringed with unlit bulbs between a '
-     'pixel heart and an invented pixel critter, mint and pink chevrons, a dark glass window onto three '
+     'pixel heart and a pixel critter of its own, mint and pink chevrons, a dark glass window onto three '
      'cabinets, glass doors under OPEN (third cell), a crane machine full of prizes.'),
     ('osaka-shooting-gallery_0_0', shooting_gallery, (3, 4), SK, dict(
         door=[[2, 3]], solid=rows(3, 2, 3),
@@ -3613,10 +3609,10 @@ PIECES = [
      'cells; only the post cells are solid.'),
     ('osaka-lucky-idol_0_0', lucky_idol, (2, 3), SK, dict(
         solid=[[0, 2], [1, 2]], lit=[L(1, 1.3, G_YEL, 0.9, 0.25)]),
-     "Shinsekai's own lucky idol, invented: Fuku-san, a round gold owl painted like a daruma (great round "
-     'eyes under sweeping dark brows, ear tufts, an orange beak, a red bib), its feathered belly rubbed '
-     'bright, on a cut stone plinth with a red cloth and a gold plaque reading fuku. Neither a beckoning '
-     'cat nor the real seated imp. A thing to bump (rub its belly for luck).'),
+     "Billiken, Shinsekai's god of things as they ought to be: the seated gold imp with a pointed head and a "
+     'tuft, pointed ears, slanted smiling eyes and a wide grin, arms down his sides and the soles of his '
+     'feet towards you, rubbed bright, on a cut stone plinth with a red cloth and a gold plaque reading '
+     'ビリケン. A thing to bump (rub the soles of his feet for luck).'),
     ('osaka-fugu-lantern_0_0', fugu_lantern, (2, 3), SK, dict(
         solid=[[0, 2]], walk=[[1, 2]], lit=[L(1.2, 1.35, 0xffe0a0, 1.1, 0.9)]),
      "A giant paper pufferfish hung from a post's bracket, unlit by day: spikes all round, a cream belly "
@@ -3728,18 +3724,19 @@ def manifest(built, out):
             "roof signs and the tower's neon band flicker; the mast lamp pulses. All of it was checked only in the "
             'Pillow night previews (previews.night), which ignore ry / flicker / pulse, NOT in the running game.',
             'Season: mid November (the posts are 13-16 Nov 2025): no snow anywhere.',
-            'Every sign word is generic or invented: OSAKA, BAKERY, TICKETS, CAFE, BENTO, WHEEL PLAZA, SEAFOOD, '
-            'GYOZA, NANIWA (an old name for the city), DASH!, NANIWA DINER, RAMEN, OKONOMI, BOAT, NANIWA MARU, '
+            'Names on signs (docs/generators-and-checks.md, #529): a sign that copies a famous real one reads its '
+            'real name: HEP FIVE (the wheel mall), かに道楽 (the crab house), 大阪王将 (the gyoza house), 金龍 and '
+            'ramen (the dragon), 串かつ だるま and its scowling chef (the kushikatsu shop), Billiken and ビリケン '
+            '(the idol), HITACHI (Tsutenkaku\'s band), each in the house font and the sprite\'s own colours, '
+            'nothing imported or traced. The rest are generic words or made-up names that copy no one place: '
+            'OSAKA, BAKERY, TICKETS, CAFE, BENTO, NANIWA (an old name for the city), DASH!, NANIWA DINER, RAMEN, OKONOMI, BOAT, NANIWA MARU, '
             'MINAMI and NAMBA (districts), the tenants on the two sign towers, GAME, OPEN, SHATEKI, SHOGI, '
             'TACHINOMI, GACHA, SHINSEKAI, kana for crab, takoyaki, ramen, yakitori, kushi-katsu, sauce, '
-            'fu-ku, and on the sign towers\' light boxes kana and kanji for meals, tea house, octopus, gyoza, sake, '
-            'udon, skewers, yakitori and soba. No real brand artwork: the crab is a riveted machine with steel '
-            'joints, the athlete is a hurdler in green and gold at dusk (not the running man on his blue track), '
-            'the kushikatsu mascot '
-            'is a red oni with a club and a tiger skin (not the scowling chef), the idol is a gold owl painted '
-            'as a daruma (neither the imp nor a beckoning cat), the dragon is blue with a pink mane (not the '
-            'gold one), the octopus wears a headband, the wheel is '
-            'an invented mall\'s, and the tower\'s band reads OSAKA.',
+            'and on the sign towers\' light boxes kana and kanji for meals, tea house, octopus, gyoza, sake, '
+            'udon, skewers, yakitori and soba. The crab is a riveted machine with steel joints and the dragon is '
+            'blue (Kinryu\'s is green). The one stand-in left is the billboard: a hurdler in green and gold at '
+            'dusk where the Glico runner goes; it is on no map, and is to be redrawn as the Glico board when it '
+            'is placed.',
             'Tsutenkaku: osaka-tsutenkaku_0_0 is drawn over generate_tsutenkaku.py\'s own coordinates (512x832, '
             'anchor 0.0625 / 0.0385). To swap it in, point the tsutenkaku prefab in make_prefabs.py at the new '
             'key (colliders unchanged) and retire the placeholder\'s palette slot as a dead entry. Its lattice '

@@ -7,9 +7,10 @@ townhouses for everything else. These are the pieces its five districts are
 rebuilt from, drawn the way generate_hokkaido.py / generate_fukuoka_art.py draw
 theirs: shaded pixel art in the GuttyKreum palette, at half size (one drawn
 pixel = one pixel of a 32px tile) and pixel-doubled, lit from the left, with a
-1px ink outline, and all of it under snow. Not line-art placeholders. Every
-name on a sign is a look-alike; there is no real brand artwork, but for one
-board: the Nikka king at Susukino crossing, the real name, asked for in #485.
+1px ink outline, and all of it under snow. Not line-art placeholders. A sign
+that copies a famous real one carries its real name (docs/generators-and-checks.md,
+Names on signs): the Nikka king at Susukino crossing (#485) and the ramen alley's
+gate, ラーメン横丁 (#529). Every other sign is a generic word.
 
 Station front
   sapporo-station-front_0_0   10x7  Sapporo Station: a four-storey glazed hall
@@ -1177,15 +1178,11 @@ def ramen_gate():
     rect(d, 0, 13, 95, 13, K_INK)
     snow_cap(d, 4, 91, 1, 2, seed=5)
     snow_cap(d, 0, 12, 9, 2, seed=1); snow_cap(d, 84, 95, 9, 2, seed=3)
-    # the board: red, a painted gold face, ラーメン and a bowl each side
+    # the board: red, a painted gold face, ラーメン横丁 (the alley's real gate, #529)
     rect(d, 3, 14, 92, 33, RED)
     rect(d, 3, 14, 92, 14, RED_HI); rect(d, 3, 32, 92, 33, RED_LO); rect(d, 91, 15, 92, 33, RED_LO)
     gold_face(im, d, 5, 16, 90, 31)
-    spaced(im, 21, 18, 'ラーメン', K_TEXT, None, 14)
-    for x in (9, 76):
-        bowl(d, x, 21)
-        for sx, sy in ((x + 3, 18), (x + 7, 17)):
-            rect(d, sx, sy, sx, sy + 1, K_PAPER)
+    spaced(im, 6, 18, 'ラーメン横丁', K_TEXT, None, 14)
     rect(d, 3, 34, 92, 35, K_WOOD_DK)                             # the rail the lanterns hang from
     for i, x in enumerate(range(16, 76, 13)):
         d.line([(x + 4, 36), (x + 4, 37)], fill=INK)
@@ -2235,7 +2232,7 @@ def konbini():
     d.rectangle([116, 26, 123, 28], fill=OR[2]); d.rectangle([116, 40, 123, 42], fill=CU[4])
     w, _ = hl.text_size('コンビニ')
     hl.text(im, 68 - w // 2, 29, 'コンビニ', NAVY)
-    d.rectangle([11, 29, 22, 39], fill=NAVY)                      # an invented mark: a snow crystal
+    d.rectangle([11, 29, 22, 39], fill=NAVY)                      # a plain mark: a snow crystal
     d.rectangle([12, 30, 21, 38], fill=OR[1])
     d.rectangle([12, 30, 21, 30], fill=OR[0]); d.rectangle([12, 38, 21, 38], fill=OR[2])
     d.rectangle([16, 31, 16, 37], fill=S_WHITE); d.rectangle([13, 34, 20, 34], fill=S_WHITE)
@@ -2834,7 +2831,7 @@ PIECES = [
     ('sapporo-konbini_0_0', konbini, (4, 3), 'any (drawn for the Clock Tower block)', dict(
         door=[[1, 2]], solid=rows(4, 1, 2)),
      'A konbini front in the house style, to stand where the seven-eleven_0_0 tile cannot: white '
-     'fascia with an orange and a teal stripe and konbini in kana (an invented mark, no brand), dark glass '
+     'fascia with an orange and a teal stripe and konbini in kana (a plain mark), dark glass '
      'front with shelves showing through, automatic doors, a nobori. Note it is 4x3; seven-eleven_0_0 is 3x4.'),
     ('tanukikoji-gate_0_0', tanuki_gate, (4, 4), 'Tanukikoji', dict(
         solid=[[0, 3], [3, 3]], walk=[[1, 3], [2, 3]]),
@@ -2878,7 +2875,8 @@ PIECES = [
      'two rows of dark windows with neon tubes, a dark-glass corner shop under a dim gold door lamp.'),
     ('susukino-ramen-gate_0_0', ramen_gate, (3, 3), 'Susukino', dict(
         solid=[[0, 2], [2, 2]], walk=[[1, 2]]),
-     'Ramen alley gate: red posts, small kawara roof with snow, gold ramen kana board with bowls, a row of '
+     'Ramen alley gate: red posts, small kawara roof with snow, a gold board reading ラーメン横丁 (the '
+     'real alley gate\'s name, #529), a row of '
      'red and white paper lanterns. The alley is one cell wide. It does not glow by itself: stand a '
      'ramen-alley-lanterns post beside it.'),
     ('susukino-ramen-stall-a_0_0', lambda: ramen_stall('a'), (3, 3), 'Susukino', dict(
@@ -3020,9 +3018,10 @@ def manifest(built, out):
             "tile's own cell, so renaming a 5x7 building would light only its top-left corner. 'night_halo': true "
             'marks the keys that match: susukino-neon-lanterns_0_0 and ramen-alley-lanterns_0_0 (both 1x2 posts). '
             'Plan one in front of the neon corner, the karaoke front and the ramen gate; nothing else here glows.',
-            'All shop / sign names are look-alikes or generic words (OMIYAGE, KITA, BAR, kana for '
-            'crab / medicine / ramen / karaoke / sushi / snack / Susukino / yakitori / corn / konbini / tanuki); no real brand '
-            'artwork, but for the one board asked for by name: NIKKA and its king on the neon corner (#485), drawn by hand. The '
+            'Names on signs (docs/generators-and-checks.md): a sign that copies a famous real one reads its real '
+            'name: NIKKA and its king on the neon corner (#485), drawn by hand, and ラーメン横丁 on the ramen '
+            'alley\'s gate (#529). The rest are generic words (OMIYAGE, KITA, BAR, kana for '
+            'crab / medicine / ramen / karaoke / sushi / snack / Susukino / yakitori / corn / konbini / tanuki). The '
             "star on the station clock is a plain blue five-pointed star (the station's star clock); the KITA "
             "board, the streetcar and the Akarenga carry the red pioneer star, as the Clock Tower's gable does.",
             'A covered Tanukikoji: north row = tanukikoji-shop-* (+ end-sign at the ends), three rows of '

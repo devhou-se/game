@@ -479,6 +479,31 @@ clear; a steel housing, its lip `dae2e4` lightest, the bottom and right darkest,
 shadow on the face; a lit face in scanlines or a painted one shaded, the text on it, the sub on a band along
 the bottom.
 
+### Names on signs
+
+The owner's rule (#442, #529): *if the building, landmark or brand is a direct copy of an existing thing,
+use the real name. If it is a generic made-up brand for a generic product, made-up is fine, unless a better,
+real product can fill in* (a beer is better a known one). So:
+
+- A sign that stands in for a famous real one reads the real name, and shows the real mascot where the
+  original has one. It is lettered in the tool's own font (PixelMplus12 through `house_look.text`, or the
+  tool's 5x7 capitals) in the colours the sprite already has; a mascot is drawn by hand in the tool's
+  helpers. Nothing is imported or traced. The sprite key keeps its old word (`don-takote-*`,
+  `osaka-oni-kushikatsu`, `osaka-lucky-idol`), because `tilePalette` is positional and the maps use it.
+- A generic shop keeps a generic word (RAMEN, BAR, BOOKS, SAKE, MALT BAR, 牛タン ...), and a made-up name
+  that copies no one place stays made up (THE OLD OAK, NANIWA DINER, NANIWA MARU, BAR TAKO).
+- The ad pool (`generate_ads.py`) is generic trades in generic words, with real names where a board names a
+  chain or a drink. Konbini names stay off it: they mark the stores you can enter.
+
+Real names in the art today: 7-Eleven, Family Mart, MOS Burger, CoCo Ichibanya, Don Quijote (#442), Nikka
+(the Susukino board, #485; the Sendai kiln and still house), and from #529: ASAHIYAMA ZOO (Asahikawa's
+gate); かに道楽, 大阪王将, 金龍ラーメン, 串かつ だるま and its scowling chef, Billiken (ビリケン), HITACHI on
+Tsutenkaku's band and HEP FIVE on the wheel mall (Osaka); ラーメン横丁 (Susukino's ramen gate); 箔一
+(Kanazawa's gold-leaf shop); クリスロード (Sendai's arcade gate); STARBUCKS (Dazaifu's lattice cafe); and on
+the ad boards アサヒ, カラオケ館, ヤマダ電機, 餃子の王将, ストロング ゼロ and ニッカ. Still a stand-in on purpose:
+`osaka-sprinter-billboard` (a hurdler where the Glico runner goes), on no map; redraw it as the Glico board
+when it is placed. `tools/tests/real-names.test.js` holds the words in the tools.
+
 The sales floor of every Don Quijote (`generate_discount_art.py`, issues #373 and #430) is drawn with these
 helpers only: a floor tile, six gondola cells and a rack two cells tall, a pallet, a bargain wagon, a checkout,
 baskets, a patrol lamp and two hanging banners, each object 8 to 16 colours with none over half of it and an
@@ -558,7 +583,8 @@ lamps only, never a tube, and the night colour comes from the glow spots in `PIE
 pixels. `neon()` and `dim()` are shared with the Nakasu gate and were not changed. They are held by
 `tools/tests/fukuoka-food-night-art.test.js`.
 
-Osaka's 20 Dotonbori pieces of `tools/generate_osaka_art.py` (the four mascot fronts, the takoyaki stand, the
+Osaka's 20 Dotonbori pieces of `tools/generate_osaka_art.py` (the four mascot fronts: かに道楽's crab, 大阪王将's
+gyoza, 金龍ラーメン's dragon and the okonomiyaki pancake; the takoyaki stand, the
 billboard, the two sign towers, the pier, landing, boat, rails, quay walls and street props; #426, part of #296) are drawn in the look on the same rules: roofs seen from above under the
 mascots (a flat steel deck, the pack's tile, a ribbed sheet), each mascot built of parts lit with
 `generate_sendai_art.modelled`, dark glass in every window and door, neon as tubes on dark boards, gold for
@@ -566,8 +592,9 @@ lamps only, lettering in PixelMplus12 at 12px, and the night colour from the glo
 The helpers are local to that section (`dt_…`), because the old ones still draw the Shinsekai and station
 pieces. They are held by `tools/tests/osaka-dotonbori-art.test.js`.
 
-Osaka's Shinsekai in `tools/generate_osaka_art.py` (#427, part of #296): the five fronts (oni kushikatsu, retro
-arcade, shooting gallery, shogi parlour, tachinomi), the lucky idol, the two pufferfish, the gacha machines, the
+Osaka's Shinsekai in `tools/generate_osaka_art.py` (#427, part of #296): the five fronts (Kushikatsu Daruma and its
+chef, key `osaka-oni-kushikatsu`; retro arcade, shooting gallery, shogi parlour, tachinomi), Billiken
+(`osaka-lucky-idol`), the two pufferfish, the gacha machines, the
 lantern post and the beer crates are drawn in the look, in the section between the two #427 markers, with its
 own `SK_` colours and `sk_` helpers. Their roofs are seen from above, the glass is dark (`pane()`), lamps are
 `c6a663`, the arcade's GAME is a neon tube by #354's rule, and the night light comes from the glow spots in

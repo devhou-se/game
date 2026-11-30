@@ -9,7 +9,8 @@ palette at half size (one drawn pixel = one pixel of a 32px tile) and
 pixel-doubled, lit from the left, a 1px ink outline, all of it in deep snow.
 It is a small cold river city, not a small Sapporo: timber and glass, not
 brick; steep coloured metal roofs; a green steel bridge; penguins.
-Every name on a sign is a look-alike or a generic word; no brand artwork.
+A sign that copies a real place carries its real name (ASAHIYAMA ZOO, #529);
+every other sign is a generic word.
 
 Station front and Heiwa-dori (the pedestrian shopping street)
   asahikawa-station-front_0_0  10x5  a wide glass hall with the warm timber
@@ -59,7 +60,7 @@ Asahibashi and the riverbank
   ice-fishing-tent_0_0          2x2  an orange dome tent on the ice, a sled
 Asahiyama Zoo gate
   zoo-gate_0_0                  5x4  timber pylons, a bear and penguins on
-                                     them, a blue ASAHI ZOO board, bunting
+                                     them, a blue ASAHIYAMA ZOO board, bunting
   zoo-fence-h / -end_0_0        1x2  the zoo's mesh fence, and its end post
   zoo-ticket-booth_0_0          2x3  a kiosk under a green hipped roof
   penguin-walk-a / -b_0_0       2x1  king penguins in a line, mid-waddle
@@ -1881,7 +1882,7 @@ def small_bear(d, x, y, body=WHITE, lo=SNOW_LO):
 
 def zoo_gate():
     """The zoo's gate: two timber pylons on stone feet carrying a sky-blue
-    board (ASAHI ZOO, a look-alike name) with a penguin badge; a polar bear
+    board (ASAHIYAMA ZOO, the zoo's real name, #529); a polar bear
     and two penguins stand in the snow on top of it; bunting underneath. You
     walk through the three middle cells."""
     im, d = canvas(5, 4)                 # 160 x 128
@@ -1907,12 +1908,8 @@ def zoo_gate():
     d.rectangle([1, 23, 158, 24], fill=blue_hi); d.rectangle([1, 48, 158, 49], fill=blue_lo)
     d.rectangle([153, 25, 158, 49], fill=blue_lo)
     d.rectangle([4, 26, 155, 46], outline=WHITE)
-    text(d, 'ASAHI', 14, 29, WHITE, scale=2)
-    text(d, 'ZOO', 110, 29, LAMP, scale=2)
-    d.ellipse([82, 26, 100, 46], fill=WHITE)                             # the penguin badge
-    d.ellipse([86, 28, 96, 45], fill=PEN); d.ellipse([88, 33, 94, 45], fill=WHITE)
-    d.rectangle([89, 31, 90, 32], fill=WHITE); d.rectangle([93, 31, 94, 32], fill=WHITE)
-    d.polygon([(90, 34), (93, 34), (91, 37)], fill=ORANGE)
+    text(d, 'ASAHIYAMA', 7, 29, WHITE, scale=2)
+    text(d, 'ZOO', 118, 29, LAMP, scale=2)
     snow_slab(d, 0, 159, 19, 22, seed=6, shade_from=150)
     # the figures standing in the snow on top of it
     small_bear(d, 14, 20, body=rgb('e4cecc'), lo=rgb('be9e8c'))
@@ -2172,8 +2169,8 @@ PIECES = [
     ('zoo-gate_0_0', zoo_gate, (5, 4), 'Asahiyama Zoo gate', dict(
         solid=[[0, 3], [4, 3]], walk=[[1, 3], [2, 3], [3, 3]]),
      'The zoo gate: two timber pylons on stone feet with animal posters (a seal, a crane), a cream polar bear on '
-     'one and two king penguins on the other, a sky-blue board reading ASAHI ZOO (a look-alike name, not the '
-     'zoo\'s own) with a penguin badge, snow on top, bunting under it. Walk through the three middle cells.'),
+     'one and two king penguins on the other, a sky-blue board reading ASAHIYAMA ZOO (the '
+     'zoo\'s real name), snow on top, bunting under it. Walk through the three middle cells.'),
     ('zoo-fence-h_0_0', lambda: zoo_fence('h'), (1, 2), 'Asahiyama Zoo gate', dict(
         solid=[[0, 1]]),
      'The zoo\'s boundary, one cell wide and two tall: a timber post at its west end, green rails top and '
@@ -2349,9 +2346,10 @@ def manifest(built, out):
             'the fronts and the gate. The other spots are for a glow list if one is added.',
             'snow-fence-h, zoo-fence-h, zoo-fence-end, heiwa-lamp-post, asahikawa-ramen-lanterns are 1x2: the '
             'tile cell is the top one, the solid cell the one below (as lantern-post / ramen-alley-lanterns).',
-            'Names are look-alikes or generic words: ASAHIKAWA and its kanji (the town), SAKAGURA (sake cellar), '
-            'KAGU CRAFT (furniture), BOOKS, pan in kana (bread), ramen and miso in kana, YOKOCHO (alley), TICKET, ASAHI ZOO (not '
-            "the zoo's own name or mark). No real brand artwork.",
+            'Names on signs (docs/generators-and-checks.md, #529): the zoo gate copies the real zoo and reads '
+            'ASAHIYAMA ZOO. The rest are generic words: ASAHIKAWA and its kanji (the town), SAKAGURA (sake cellar), '
+            'KAGU CRAFT (furniture), BOOKS, pan in kana (bread), ramen and miso in kana, YOKOCHO (alley), TICKET. '
+            'Nothing is imported or traced.',
             'Steam and smoke are soft, unoutlined, part-transparent puffs inside the sprite (stovepipes, the stock '
             'pot, the counter window, chimneys); they do not animate.',
         ],

@@ -24,7 +24,9 @@ raises, naming it.
 Two spec sources:
   * The builtin pool below — ad copy, palettes and motifs designed by Claude
     at authoring time (an offline batch of the "AI generates the images"
-    plan; no konbini branding, that's reserved to mark enterable stores).
+    plan). Generic trades in generic words, with real names where a board
+    names a chain or a drink (#529; docs/generators-and-checks.md, Names on
+    signs). No konbini branding: that's reserved to mark enterable stores.
   * --claude N asks Claude (Sonnet) for N extra unique specs at run time.
     Needs ANTHROPIC_API_KEY — meant for ad-hoc bulk jobs, not the web build.
 
@@ -69,7 +71,8 @@ BAND = 13                   # the sub's band: a lit top row and the 12 rows of t
 # The builtin pool: Claude-authored ads for the crammed-street feel.
 # text renders vertically on tall signs, horizontally otherwise; sub is the
 # small second line (price, hours, a hook), on the band. A big's motif names its
-# picture (PICTURES). No konbini names — reserved.
+# picture (PICTURES). Generic trades in generic words; a board that names a chain or a
+# drink uses the real one (#529). No konbini names — reserved.
 SPECS = [
     # --- squares: one bold word, a lantern-tag feel ---
     dict(shape='square', text='酒', sub=None, pal='aka', motif='lantern'),
@@ -96,16 +99,16 @@ SPECS = [
     dict(shape='tall', text='うなぎ', sub=None, pal='kuro', motif='fish'),
     dict(shape='tall', text='ホテル', sub=None, pal='konai', motif=None),
     dict(shape='tall', text='金物屋', sub=None, pal='ao', motif=None),
-    dict(shape='tall', text='ビール', sub='¥290', pal='kiiro', motif='mug'),
+    dict(shape='tall', text='アサヒ', sub='¥290', pal='kiiro', motif='mug'),
     # --- wides: shopfront boards, prices, hooks ---
     dict(shape='wide', text='麺屋一番', sub='豚骨 ¥850', pal='aka', motif='bowl'),
     dict(shape='wide', text='回転寿司', sub='一皿 ¥100', pal='shiro', motif='fish'),
     dict(shape='wide', text='飲み放題', sub='90分 ¥980', pal='kuro', motif='mug'),
-    dict(shape='wide', text='カラオケ星', sub='歌い放題', pal='murasaki', motif='note'),
-    dict(shape='wide', text='電器のヤマ', sub='大安売り!', pal='ao', motif='bolt'),
+    dict(shape='wide', text='カラオケ館', sub='歌い放題', pal='murasaki', motif='note'),
+    dict(shape='wide', text='ヤマダ電機', sub='大安売り!', pal='ao', motif='bolt'),
     dict(shape='wide', text='喫茶ローズ', sub='モーニング', pal='pinku', motif='steam'),
     dict(shape='wide', text='うどん処', sub='かけ ¥390', pal='kiiro', motif='bowl'),
-    dict(shape='wide', text='餃子の王', sub='6個 ¥260', pal='orenji', motif='flame'),
+    dict(shape='wide', text='餃子の王将', sub='6個 ¥260', pal='orenji', motif='flame'),
     dict(shape='wide', text='たい焼き', sub='1個 ¥180', pal='shiro', motif='fish'),
     dict(shape='wide', text='サウナ富士', sub='朝風呂あり', pal='ao', motif='steam'),
     dict(shape='wide', text='ゲーセン', sub='新台入荷', pal='konai', motif='star'),
@@ -113,9 +116,9 @@ SPECS = [
     dict(shape='wide', text='古本まつり', sub='3冊 ¥500', pal='midori', motif=None),
     dict(shape='wide', text='歯科医院', sub='予約制', pal='shiro', motif='cross'),
     # --- bigs: 2x2 billboards ---
-    dict(shape='big', text='ストロング', sub='祭り開催中', pal='konai', motif='can'),
+    dict(shape='big', text='ストロング', sub='ゼロ -196', pal='konai', motif='can'),
     dict(shape='big', text='ノミカイ', sub='挑戦者求む', pal='aka', motif='lantern'),
-    dict(shape='big', text='ウイスキー', sub='バー2F', pal='kuro', motif='glass'),
+    dict(shape='big', text='ニッカ', sub='ウイスキー', pal='kuro', motif='glass'),
     dict(shape='big', text='温泉旅館', sub='日帰りOK', pal='ao', motif='onsen'),
     dict(shape='big', text='歳末セール', sub='全品半額', pal='kiiro', motif='burst'),
     dict(shape='big', text='映画祭', sub='今週末', pal='murasaki', motif='reel'),
@@ -588,8 +591,9 @@ def claude_specs(n):
         'characters; wide/big: max 5 full-width characters. sub is an optional '
         'price, hours or hook, max 5 full-width characters (on a square or tall '
         'sign 2); a half-width letter or digit counts as half. Vary business '
-        'types: food, drink, baths, games, services, sales. Never any '
-        'convenience-store brand.'
+        'types: food, drink, baths, games, services, sales. Generic words for '
+        'a generic trade; where a board names a beer, a whisky or a chain, use '
+        'a real, well-known one. Never any convenience-store brand.'
     )
     resp = client.messages.create(
         model='claude-sonnet-5', max_tokens=8000, thinking={'type': 'disabled'},

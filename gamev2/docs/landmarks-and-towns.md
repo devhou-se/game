@@ -1161,7 +1161,8 @@ pipeline has placed someone there.
   above, the gate and the counters the pack's kawara (`roof_tile`); every word is PixelMplus12 at 12px through
   `house_look`, so the corner's uprights read カラオケ / すし / スナック. The big board is the Nikka king (#485): a
   hand-set pixmap of the king on gold stained glass over NIKKA in orange-red slab capitals, between a ススキノ and a
-  やきとり upright, the one real name in Sapporo's art (asked for by name; drawn by hand, nothing traced).
+  やきとり upright (asked for by name; drawn by hand, nothing traced). The ramen alley's gate reads ラーメン横丁, the
+  real gate's name (#529; "Names on signs" in `generators-and-checks.md`).
   The station front, the Akarenga, the konbini and the streetcar are in the house look too (#289): redrawn
   from the pack ramps `S_*` and ending in `s_finish` (the snow by `form()`, the ink `0a1627`), every window
   dark glass with a slanted glare, never lit yellow, drawn with rectangles and integer tests only.
