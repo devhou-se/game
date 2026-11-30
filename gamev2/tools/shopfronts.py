@@ -118,8 +118,8 @@ FRONTS = {
     'osaka-gacha-row': dict(shut='no entrance: capsule machines standing on the pavement'),
     'osaka-gacha-single': dict(shut='no entrance: capsule machines standing on the pavement'),
     'osaka-sign-tower-a': dict(shut='a sign tower, not a shop (drawn, not placed)'),
-    # Tokyo: no door point in its prefab, so the audit cannot see it
-    'tokyo-tower': dict(shut=LANDMARK),
+    # Tokyo: Tokyo Tower, Foot Town and its lift up to the Main Deck (issue #500)
+    'tokyo-tower': dict(interior='tokyo-tower'),
     # Nara: the Great Buddha Hall, a pair of doors at the head of its steps (issue #522)
     'nara-daibutsuden': dict(interior='daibutsuden'),
     # Himeji: the pair of doors in the keep's stone base (issue #520)

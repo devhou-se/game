@@ -215,6 +215,12 @@ const Interactions = {
         { kind: 'tower-sign', group: 'flavour', pattern: /^tsutenkaku-in-sign/, footprint: true, say: 'the lift runs between the street and the golden deck, 87 metres up a tower of 103' },
         { kind: 'osaka-view', group: 'flavour', pattern: /^tsutenkaku-in-window/, footprint: true, say: 'osaka, 87 metres down, roofs all the way to the hills. somewhere under them is lunch' },
         { kind: 'billiken', group: 'flavour', pattern: /^tsutenkaku-in-billiken/, footprint: true, say: 'billiken, the god of things as they ought to be. you rub the soles of his feet. they are worn smooth' },
+        // Tokyo Tower (issue #500): the sign by the lift on both floors; in Foot Town the souvenir shelves; on the Main Deck the glass, the window in the floor, the shrine
+        { kind: 'tokyo-tower-sign', group: 'flavour', pattern: /^tokyo-tower-in-sign/, footprint: true, say: 'the lift runs between foot town and the main deck, 150 metres up a tower of 333' },
+        { kind: 'tower-gifts', group: 'flavour', pattern: /^tokyo-tower-in-wall-gifts/, footprint: true, say: 'tower-shaped everything: keyrings, biscuits, a pen with a tower afloat in it. pay at the counter' },
+        { kind: 'tokyo-view', group: 'flavour', pattern: /^tokyo-tower-in-window/, footprint: true, say: 'tokyo, 150 metres down: the palace moat, the towers of shinjuku and, on a clear day, fuji' },
+        { kind: 'skywalk', group: 'flavour', pattern: /^tokyo-tower-in-skywalk/, footprint: true, say: 'a window in the floor and shiba park straight down through it. your knees have opinions' },
+        { kind: 'tower-shrine', group: 'flavour', pattern: /^tokyo-tower-in-shrine/, footprint: true, say: 'tower daijingu, the highest shrine in tokyo. students come up here to pray for high marks' },
         // the gondola at the foot of Osaka's ferris wheel (issue #242): one turn of the wheel and the view (src/ViewRide.js)
         { kind: 'wheel', group: 'ride', pattern: /^wheel-boarding/, footprint: true },
         // inside a pagoda (issue #214): the heart pillar, the Buddhas at its foot, the sutra chests, the thousand Buddhas, the window

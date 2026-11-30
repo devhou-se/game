@@ -118,7 +118,8 @@ y  0                                                   +-----------------+
     (11..12, 19..20), (12, 21), (11..12, 22) (`occlusion.md`: colliders are not for walk-behind strips). Were
     a fade there unwanted, `shrub-large` at (11,19) and (11,21) and nine `Floor` cells re-laid as gravel would
     close it;
-  - the `LANDMARKS` standing cell is in front of the feet, (12,32), not between them, where #500's door goes;
+  - the `LANDMARKS` standing cell is in front of the feet, (12,32), not between them, where #500's door is
+    (built: `landmarks-and-towns.md`, "Tokyo Tower's Foot Town and Main Deck");
   - Palace lost the tile at (8,6) and the colliders (9..14,18), (8..9,19), (14..15,19), (8,20), (15,20);
     Park lost the tile at (8,0) and the colliders (9..14,0), (8..9,1), (14..15,1), (8,2), (15,2).
 
@@ -131,8 +132,8 @@ y  0                                                   +-----------------+
   skyline"; Park's is Shiba Park's (the tower in its round garden, gravel walks and trees, the shrine, pagoda
   and bell, the Tokyo Devhouse). `rooms.Park.name` is `Shiba Park`, and the district name with it (room key
   `Park`, district key `park` kept); Park's konbini, shrine and pagoda interiors name it.
-- #500 (doors and interiors for the Tokyo landmarks) runs after #504, since the tower's door is at its new
-  site.
+- #500 (doors and interiors for the Tokyo landmarks) ran after #504, since the tower's door is at its new
+  site; it is built (`landmarks-and-towns.md`, "Tokyo Tower's Foot Town and Main Deck").
 
 ### Each district
 

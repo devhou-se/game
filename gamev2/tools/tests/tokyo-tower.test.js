@@ -27,8 +27,13 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
         // the prefab's colliders: the waist over the legs and the feet, the cells between the legs open
         const prefab = JSON.parse(fs.readFileSync(path.join(GV2, 'tiled', 'prefabs', 'tokyo-tower.tmj'), 'utf8'));
         assert.deepStrictEqual([prefab.width, prefab.height], [8, 15]);
-        const want = [...[9, 10, 11, 12, 13, 14].map((x) => `${x},29`), '8,30', '9,30', '14,30', '15,30', '8,31', '15,31'];
+        const want = [...[9, 10, 13, 14].map((x) => `${x},29`), '8,30', '9,30', '14,30', '15,30', '8,31', '15,31'];
         for (const xy of want) assert.ok(park.has(xy), `Park ${xy} is not solid`);
+        // but for the waist's two middle cells: the tower's door into Foot Town (#500)
+        for (const x of [11, 12]) {
+            assert.ok(!park.has(`${x},29`), `Park ${x},29, the door, is solid`);
+            assert.ok(cfg.rooms.Park.transporters.some((t) => t.gridX === x && t.gridY === 29 && t.targetRoom === 'ShopPark_11_29'), `Park ${x},29 is no door`);
+        }
         for (const xy of ['10,30', '11,30', '12,30', '13,30', '9,31', '10,31', '11,31', '12,31', '13,31', '14,31']) {
             assert.ok(!park.has(xy), `Park ${xy}, between the legs, is solid`);
         }
@@ -50,8 +55,9 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
                 if (n / (xs.length * ys.length) > HIDDEN && !park.has(`${x},${y}`)) hidden.push(`${x},${y}`);
             }
         }
-        // the one-cell path and its mouth, and the two cells beside it: the tower fades there (docs/occlusion.md)
-        assert.deepStrictEqual(hidden.sort(), ['11,19', '11,20', '11,22', '12,19', '12,20', '12,21', '12,22']);
+        // the one-cell path and its mouth, and the two cells beside it: the tower fades there (docs/occlusion.md);
+        // and the two leaves of its door (#500), stood on only for the instant they take you in
+        assert.deepStrictEqual(hidden.sort(), ['11,19', '11,20', '11,22', '11,29', '12,19', '12,20', '12,21', '12,22', '12,29']);
     });
 
     test('Tokyo Tower: the plaza walk goes round the bed and the feet, and under the legs, stitched and not (#504)', () => {

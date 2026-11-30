@@ -352,6 +352,27 @@ Glows.SPRITES = {
     'tsutenkaku-entrance_0_0': [
         { x: 1, y: 1.4, r: 1.2, color: Glows.WARM, a: 0.6 },
     ],
+    // Tokyo Tower's Main Deck (issue #500, art: tools/generate_tokyo_tower_deck_art.py; `daylight`). 3x5 each: the
+    // three panes of the view north, lit where view-tokyo-tower-lights is: Shinjuku's towers in the first, the
+    // palace hall and the roofs in the second, the Skytree and Tokyo Station in the third
+    'tokyo-tower-in-window-1_0_0': [
+        { x: 1.0, y: 2.4, r: 1.2, ry: 0.9, color: Glows.WARM, a: 0.55 },
+        { x: 2.3, y: 3.4, r: 0.8, ry: 0.5, color: Glows.COOL, a: 0.45 },
+    ],
+    'tokyo-tower-in-window-2_0_0': [
+        { x: 1.4, y: 4.2, r: 0.9, ry: 0.5, color: Glows.WARM, a: 0.55 },
+        { x: 0.6, y: 3.4, r: 0.8, ry: 0.5, color: Glows.COOL, a: 0.45 },
+        { x: 2.4, y: 3.4, r: 0.7, ry: 0.5, color: Glows.WARM, a: 0.5 },
+    ],
+    'tokyo-tower-in-window-3_0_0': [
+        { x: 0.85, y: 1.8, r: 0.5, ry: 1.1, color: Glows.COOL, a: 0.5 },
+        { x: 1.7, y: 4.2, r: 1.1, ry: 0.5, color: Glows.WARM, a: 0.55 },
+        { x: 2.5, y: 3.4, r: 0.7, ry: 0.5, color: Glows.WARM, a: 0.45 },
+    ],
+    // 2x1: Foot Town's doors in the tower's waist, the canopy's bulbs and the lit hall behind the glass
+    'tokyo-tower-entrance_0_0': [
+        { x: 1, y: 0.6, r: 1.0, color: Glows.WARM, a: 0.6 },
+    ],
     // the Osaka Devhouse's roof garden (issue #69, art: tools/generate_devhouse_art.py; the one
     // floor that is `lanternLight`). 1x1: a stone lantern, its fire box lit
     'devhouse-lantern_0_0': [

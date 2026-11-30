@@ -129,7 +129,8 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
     test('nothing inside Shiba Park moved: its doors, the tower, the Devhouse, the torii and its homes (#506)', () => {
         const doors = park.transporters.filter((t) => !SIBLINGS.includes(t.targetRoom)).map((t) => [t.gridX, t.gridY, t.targetRoom]);
         assert.deepStrictEqual(doors, [[25, 7, 'KonbiniPark_25_7'], [34, 24, 'KonbiniPark_34_24'], [41, 13, 'ShrinePark_41_13'], [13, 16, 'DevhouseTokyo1F'],
-            [34, 17, 'PagodaPark_34_17'], [35, 17, 'PagodaPark_34_17']]);
+            [34, 17, 'PagodaPark_34_17'], [35, 17, 'PagodaPark_34_17'],
+            [11, 29, 'ShopPark_11_29'], [12, 29, 'ShopPark_11_29']]);    // and Tokyo Tower's two doors, after the seams (#500)
         const one = (n, key) => cells(park, n, (k) => k === key).map(([x, y]) => [x, y]);
         assert.deepStrictEqual(one('Collidables', 'tokyo-tower_0_0'), [[8, 17]]);
         assert.deepStrictEqual(one('Collidables', 'devhouse-tokyo_0_0'), [[10, 9]]);
@@ -141,7 +142,7 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
         const to = (r, rooms) => r.transporters.filter((t) => rooms.includes(t.targetRoom));
         assert.deepStrictEqual(to(park, SIBLINGS), PARK_SEAMS);
         assert.deepStrictEqual(to(palace, ['Park']), PALACE_SEAMS);
-        assert.deepStrictEqual(park.transporters.slice(-6), PARK_SEAMS, 'last in the list');
+        assert.deepStrictEqual(park.transporters.slice(-8, -2), PARK_SEAMS, 'last but the tower\'s two doors (#500)');
         assert.deepStrictEqual(palace.transporters.slice(-3), PALACE_SEAMS, 'last in the list');
         for (const [r, x, y] of [[palace, 38, 21], [palace, 39, 21], [park, 38, 0], [park, 39, 0]]) assert.ok(!doorAt(x, y, r), `${x},${y}: the torii pair is gone`);
         const near = (a, b) => Math.abs(a[0] - b[0]) <= 1 && Math.abs(a[1] - b[1]) <= 1;

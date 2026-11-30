@@ -300,6 +300,9 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         // Tsutenkaku opened (#519): out of the table, into its own interior
         assert.ok(!families.includes('osaka-tsutenkaku'), 'Tsutenkaku left the survey table');
         assert.ok(fs.readFileSync(path.join(GV2, 'tools', 'shopfronts.py'), 'utf8').includes("'osaka-tsutenkaku': dict(interior='tsutenkaku'),"));
+        // ...and Tokyo Tower (#500), into Foot Town and its deck
+        assert.ok(!families.includes('tokyo-tower'), 'Tokyo Tower left the survey table');
+        assert.ok(fs.readFileSync(path.join(GV2, 'tools', 'shopfronts.py'), 'utf8').includes("'tokyo-tower': dict(interior='tokyo-tower'),"));
         const opened = families.filter(f => !out.shut.includes(f));
         assert.deepStrictEqual(opened, [], 'every landmark in the table has a shut row in FRONTS: an opened one leaves the table');
         const nowhere = Object.keys(out.stands).filter(k => !out.stands[k]);

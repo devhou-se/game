@@ -837,19 +837,20 @@ def lobby_lift():
     return im
 
 
-def tsutenkaku_lift():
-    """Tsutenkaku's lift up to the deck (issue #519), on the lobby's wall: walked into, so its doors stand open,
-    slid back into a gold surround, the lit cabin between them; the indicator points up."""
+def tower_lift(rim):
+    """A tower's lift up to its deck, on the lobby's wall: walked into, so its doors stand open, slid back into a
+    surround in the ramp `rim` (its tones 1..3: shade, face, light), the lit cabin between them; the indicator
+    points up. Tsutenkaku's is gold (issue #519), Tokyo Tower's red (issue #500)."""
     im, d = canvas(2, 2)
     lobby_wall_frame(d, 64)
-    d.rectangle([7, 16, 50, 57], fill=GD[2])                               # the gold surround, lit top and left
-    d.line([(7, 16), (50, 16)], fill=GD[3]); d.line([(7, 16), (7, 57)], fill=GD[3])
-    d.line([(50, 17), (50, 57)], fill=GD[1]); d.line([(9, 18), (48, 18)], fill=GD[1])
+    d.rectangle([7, 16, 50, 57], fill=rim[2])                              # the surround, lit top and left
+    d.line([(7, 16), (50, 16)], fill=rim[3]); d.line([(7, 16), (7, 57)], fill=rim[3])
+    d.line([(50, 17), (50, 57)], fill=rim[1]); d.line([(9, 18), (48, 18)], fill=rim[1])
     d.rectangle([10, 19, 47, 44], fill=ST[2])                               # the cabin: its back wall, panelled
     for x in (18, 28, 38):
         d.line([(x, 20), (x, 43)], fill=ST[1])
     d.rectangle([10, 19, 47, 20], fill=GD[3])                               # the light in its ceiling
-    d.rectangle([10, 34, 47, 35], fill=GD[2]); d.line([(10, 36), (47, 36)], fill=GD[1])   # the handrail
+    d.rectangle([10, 34, 47, 35], fill=rim[2]); d.line([(10, 36), (47, 36)], fill=rim[1])   # the handrail
     d.rectangle([10, 45, 47, 57], fill=ST[5])                               # its floor, lit
     for y in (48, 52):
         d.line([(10, y), (47, y)], fill=ST[4])
@@ -863,6 +864,47 @@ def tsutenkaku_lift():
         d.line([(28 - i, 10 + i), (29 + i, 10 + i)], fill=AMBER)
     d.rectangle([54, 30, 59, 41], fill=STEEL_LO); d.rectangle([55, 31, 58, 40], fill=STEEL_HI)   # the call button
     d.rectangle([56, 33, 57, 34], fill=AMBER); d.rectangle([56, 37, 57, 38], fill=IRON_HI)
+    return im
+
+
+def tokyo_tower_gifts():
+    """Tokyo Tower's wall of souvenirs in Foot Town (issue #500), 2x2 on the lobby's panelling: a white steel
+    shelf unit of three shelves (small red-and-white tower models on top, plush toys and boxed sweets in the
+    middle, tins and paper bags below) under a red pennant. Nothing lettered."""
+    im, d = canvas(2, 2)
+    lobby_wall_frame(d, 64)
+    for i in range(7):                                                      # the pennant, its point down
+        f(im, (25 + i, 7 + i, 38 - i, 7 + i), RD[2] if i else RD[3])
+    f(im, (24, 7, 39, 7), RD[1])
+    f(im, (31, 9, 32, 10), CR[3])
+    lit(im, 5, 15, 58, 57, ST[4], ST[5], ST[3])                             # the unit: its frame, white steel
+    f(im, (7, 17, 56, 56), ST[1])                                           # its back, in shadow
+    for y in (28, 41, 54):                                                  # the three shelves
+        f(im, (6, y, 57, y + 2), ST[5])
+        f(im, (6, y + 2, 57, y + 2), ST[3])
+    for n, x in enumerate(range(9, 55, 7)):                                 # on top: tower models, red and white
+        h = 9 if n % 2 else 10
+        for r in range(h):
+            half = 2 - r * 3 // h
+            c = CR[3] if r in (h // 3, 2 * h // 3) else RD[2]
+            f(im, (x + 2 - half, 27 - r, x + 2 + half, 27 - r), c)
+        dot(im, x + 2, 27 - h, RD[3])
+        f(im, (x, 27, x + 4, 27), RD[1])
+    for x0, c in ((8, PK[2]), (17, CR[2])):                                 # the middle: two plush toys
+        lit(im, x0, 33, x0 + 7, 40, c, CR[3], PK[0] if c == PK[2] else CR[1])
+        f(im, (x0, 31, x0 + 1, 32), c); f(im, (x0 + 6, 31, x0 + 7, 32), c)  # its ears
+        dot(im, x0 + 2, 35, NT[1]); dot(im, x0 + 5, 35, NT[1])
+    for n, x in enumerate(range(28, 54, 9)):                                # and boxed sweets, red, white and navy
+        base, hi, lo, band = ((RD[2], RD[3], RD[1], CR[3]), (CR[3], CR[3], CR[2], RD[2]), (BL[1], BL[2], BL[0], CR[3]))[n % 3]
+        gift(im, x, 41 - (6 if n % 2 else 7), x + 7, 40, base, hi, lo, band)
+    for n, x in enumerate(range(8, 30, 7)):                                 # below: tins
+        base, hi, lo = ((RD[2], RD[3], RD[1]), (BL[2], BL[3], BL[1]), (GD[2], GD[3], GD[1]))[n % 3]
+        lit(im, x, 47, x + 5, 53, base, hi, lo)
+        f(im, (x, 48, x + 5, 48), ST[5])
+    for x0, c in ((36, CR[2]), (46, RD[2])):                                # and paper bags, with their handles
+        lit(im, x0, 46, x0 + 8, 53, c, CR[3], CR[1] if c == CR[2] else RD[1])
+        f(im, (x0 + 2, 44, x0 + 2, 45), NT[3]); f(im, (x0 + 6, 44, x0 + 6, 45), NT[3]); f(im, (x0 + 2, 44, x0 + 6, 44), NT[3])
+        f(im, (x0 + 2, 49, x0 + 6, 50), RD[2] if c == CR[2] else CR[3])     # a little tower printed on it
     return im
 
 
@@ -5705,7 +5747,9 @@ SPRITES = {      # key: (builder, tileNames label)
     'lobby-mat_0_0': (lobby_mat, 'lobby-mat'),
     'lobby-wall_0_0': (lobby_wall, 'lobby-wall'),
     'lobby-lift_0_0': (lobby_lift, 'lobby-lift'),
-    'tsutenkaku-in-lift_0_0': (tsutenkaku_lift, 'tsutenkaku-in-lift'),
+    'tsutenkaku-in-lift_0_0': (lambda: tower_lift(GD), 'tsutenkaku-in-lift'),
+    'tokyo-tower-in-lift_0_0': (lambda: tower_lift(RD), 'tokyo-tower-in-lift'),
+    'tokyo-tower-in-wall-gifts_0_0': (tokyo_tower_gifts, 'tokyo-tower-in-wall-gifts'),
     'lobby-directory_0_0': (lobby_directory, 'lobby-directory'),
     'lobby-desk_0_0': (lobby_desk, 'lobby-desk'),
     'lobby-sofa_0_0': (lobby_sofa(False), 'lobby-sofa'),

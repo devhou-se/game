@@ -29,6 +29,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         'lobby-floor_a': [1, 1, 'lobby-floor'], 'lobby-floor_b': [1, 1, 'lobby-floor'],
         'lobby-mat_0_0': [1, 1, 'lobby-mat'], 'lobby-wall_0_0': [1, 2, 'lobby-wall'],
         'lobby-lift_0_0': [1, 2, 'lobby-lift'], 'tsutenkaku-in-lift_0_0': [2, 2, 'tsutenkaku-in-lift'],
+        'tokyo-tower-in-lift_0_0': [2, 2, 'tokyo-tower-in-lift'], 'tokyo-tower-in-wall-gifts_0_0': [2, 2, 'tokyo-tower-in-wall-gifts'],
         'lobby-directory_0_0': [1, 2, 'lobby-directory'],
         'lobby-desk_0_0': [3, 1, 'lobby-desk'], 'lobby-sofa_0_0': [2, 1, 'lobby-sofa'],
         'lobby-sofa-back_0_0': [2, 1, 'lobby-sofa'], 'lobby-table_0_0': [2, 1, 'lobby-table'],
@@ -40,7 +41,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         'home-genkan_0_0', 'home-agari_0_0', 'home-wall-sand_0_0', 'home-wall-moss_0_0', 'home-wall-shoji_0_0',
         'home-wall-fusuma_0_0', 'home-wall-window-sand_0_0', 'home-wall-window-moss_0_0', 'home-tokonoma_0_0',
         'home-doormat_0_0', 'lobby-floor_a', 'lobby-floor_b', 'lobby-mat_0_0', 'lobby-wall_0_0', 'lobby-lift_0_0', 'tsutenkaku-in-lift_0_0',
-        'lobby-directory_0_0']);
+        'tokyo-tower-in-lift_0_0', 'tokyo-tower-in-wall-gifts_0_0', 'lobby-directory_0_0']);
     const sprite = (key) => png.decode(fs.readFileSync(path.join(SPRITES, `${key}.png`)));
 
     let sheetColours = null;
@@ -59,9 +60,9 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         return sheetColours;
     };
 
-    test('house art: the 48 home, lobby and office sprites keep their sizes, anchors and labels, pixel-doubled (#330)', () => {
+    test('house art: the 50 home, lobby and office sprites keep their sizes, anchors and labels, pixel-doubled (#330)', () => {
         const c = cfg();
-        assert.strictEqual(Object.keys(KIT).length, 48);
+        assert.strictEqual(Object.keys(KIT).length, 50);
         for (const [key, [cw, ch, label]] of Object.entries(KIT)) {
             const { width: w, height: h, data } = sprite(key);
             assert.deepStrictEqual([w, h], [cw * 64, ch * 64], key);

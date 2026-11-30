@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""generate_tower_deck.py — the observation decks up Fukuoka Tower (issue #242) and
-Tsutenkaku in Osaka (issue #519).
+"""generate_tower_deck.py — the observation decks up Fukuoka Tower (issue #242),
+Tsutenkaku in Osaka (issue #519) and Tokyo Tower (issue #500).
 
 Fukuoka Tower is one sprite on the map (`fukuoka-tower`, 4x12). Its doorway
 opens into this room, 123 m up. The sill inside returns you to the plaza in
@@ -45,9 +45,19 @@ the middle (bump him), two benches, two lamps, the sign and the lift. Its
 marker names its ride, `deck.ride` (ViewRide.liftRide): the lift up shows
 Osaka and counts to 87 m.
 
+TOKYO TOWER (issue #500) is the third row, built as Tsutenkaku's is (both
+by build_small, from a row of SMALL each): its lift, `tokyo-tower-in-lift`,
+stands on the back wall of Foot Town, the shop room `generate_houses.py
+--shops Park` builds under the tower's waist (ShopPark_11_29), and opens into
+rooms.DeckPark1, the "Main Deck" (art: tools/generate_tokyo_tower_deck_art.py):
+three panes of the view north over the palace and Shinjuku, the window in the
+floor, the deck's small shrine (Tower Daijingu), two benches, two lamps, the
+sign and the lift. Its ride is `tokyo-tower`: the lift shows Tokyo and counts
+to 150 m.
+
 Run from gamev2/:  python3 tools/generate_tower_deck.py     (--help: this text, nothing run)
-Then:  python3 tools/config_to_tiled.py DeckFukuoka1 Fukuoka DeckOsaka1 ShopOsaka_24_40
-       node tools/play.js lint DeckFukuoka1 Fukuoka DeckOsaka1 ShopOsaka_24_40
+Then:  python3 tools/config_to_tiled.py DeckFukuoka1 Fukuoka DeckOsaka1 ShopOsaka_24_40 DeckPark1 ShopPark_11_29
+       node tools/play.js lint DeckFukuoka1 Fukuoka DeckOsaka1 ShopOsaka_24_40 DeckPark1 ShopPark_11_29
 """
 import sys
 
@@ -111,38 +121,54 @@ def build_fukuoka(host, key, name, doors):
     return room, inside
 
 
-# Tsutenkaku's Golden Deck (issue #519): the Fukuoka deck's kit on a floor TW x TH, under three panes of the view
-# north over Osaka (art: tools/generate_tsutenkaku_deck_art.py). Billiken stands in the middle of the floor
+# The small decks, Tsutenkaku's Golden Deck (issue #519) and Tokyo Tower's Main Deck (issue #500): the Fukuoka
+# deck's kit on a floor TW x TH, under three panes of the view north (art: tools/generate_tsutenkaku_deck_art.py,
+# tools/generate_tokyo_tower_deck_art.py). What differs is a row of SMALL, keyed by the lift's sprite: `p` the
+# prefix of the deck's own pieces, `ride` its row of ViewRide.RIDES, `stands` what stands on the floor (piece,
+# column, foot row; 1x2), `props` what lies on it (piece, column, row, w, h; solid), `lamps` the cells under the
+# pendant lamps.
+#        0  1  2  3  4  5  6  7  8          Tokyo Tower's Main Deck
+#    0   .  .  .  .  .  .  .  .  .
+#    1   .  W  W  .  .  .  .  J  .          W the window in the floor (2x1)   J the shrine (its foot here)
+#    2   .  .  .  .  .  .  .  .  .            pendant lamps over (3,2) and (5,2)
+#    3   .  b  b  .  .  .  b  b  .          b a bench
+#    4   .  .  .  .  .  S  .  .  .          S the sign
+#   sill          L  L                      the lift; a key held up it walks on up columns 3 / 4 to the glass
 TW, TH = 9, 5
 T_OY = 6                  # room row of floor row 0 (the floor centred across the room: column 0 is room 5)
 T_PANES = 3               # of the back wall, each three cells wide
 T_DOOR_X = 3              # the lift: floor columns 3 and 4
-BILLIKEN = (4, 1)         # his plinth: the middle column
 T_BENCHES = ((1, 3), (6, 3))
 T_SIGN = (5, 4)           # beside the lift
-T_LAMPS = ((1, 2), (7, 2))
+SMALL = {'tsutenkaku-in-lift_0_0': dict(p='tsutenkaku-in-', ride='tsutenkaku', stands=[('billiken', 4, 1)],    # Billiken: the middle column
+                                        props=[], lamps=((1, 2), (7, 2))),
+         'tokyo-tower-in-lift_0_0': dict(p='tokyo-tower-in-', ride='tokyo-tower', stands=[('shrine', 7, 1)],
+                                         props=[('skywalk', 1, 1, 2, 1)], lamps=((3, 2), (5, 2)))}
 
 
-def build_tsutenkaku(host, key, name, doors):
+def build_small(host, key, name, doors, spec):
     it = Interior(TW, TH, oy=T_OY)
     d = lambda piece: f'deck-in-{piece}_0_0'
-    t = lambda piece: f'tsutenkaku-in-{piece}_0_0'
+    t = lambda piece: f"{spec['p']}{piece}_0_0"
     it.floor(lambda fx, fy: d('floor-a' if (fx + fy) % 2 == 0 else 'floor-b'))
     it.side_walls(d('side-w'), d('side-e'), WALL)
     it.front_wall(d('wall-front'), (T_DOOR_X, T_DOOR_X + 1), (d('lift-w'), d('lift-e')))
     it.put('Non-Collidables', T_DOOR_X, TH - 3, d('doorlight'))
     it.stand(t('sign'), *T_SIGN)
     it.back_wall([(n * 3, t(f'window-{n + 1}'), 3) for n in range(T_PANES)], WALL, view=True)
-    it.stand(t('billiken'), *BILLIKEN)
+    for piece, fx, foot in spec['stands']:
+        it.stand(t(piece), fx, foot)
+    for piece, fx, fy, w, h in spec['props']:
+        it.prop(t(piece), fx, fy, w, h)
     for fx, fy in T_BENCHES:
         it.prop(d('bench'), fx, fy, 2, 1)
-    for fx, fy in T_LAMPS:
+    for fx, fy in spec['lamps']:
         it.put('Tops', fx, fy - 2, d('downlight'))
     inside = it.doorway(T_DOOR_X, host, [front for _, front in doors])
     room = it.room(
         name, npcs=cfg['rooms'].get(key, {}).get('npcs', []),
         # `ride`: which of ViewRide.RIDES the lift up to it plays (Fukuoka's deck has none: RIDES.lift)
-        deck={'host': host, 'doors': [list(door) for door, _ in doors], 'ride': 'tsutenkaku'},
+        deck={'host': host, 'doors': [list(door) for door, _ in doors], 'ride': spec['ride']},
         daylight=True, shopEnabled=False)
     return room, inside
 
@@ -150,7 +176,8 @@ def build_tsutenkaku(host, key, name, doors):
 # the sprite that carries a lift's doors (roomgen.DECK_DOORS) -> the deck's name, what builds it
 # Tower Deck fits next to the countdown on a phone's one-row HUD.
 TOWERS = {'fukuoka-tower_0_0': ('Tower Deck', build_fukuoka),
-          'tsutenkaku-in-lift_0_0': ('Golden Deck', build_tsutenkaku)}
+          'tsutenkaku-in-lift_0_0': ('Golden Deck', lambda *a: build_small(*a, SMALL['tsutenkaku-in-lift_0_0'])),
+          'tokyo-tower-in-lift_0_0': ('Main Deck', lambda *a: build_small(*a, SMALL['tokyo-tower-in-lift_0_0']))}
 assert set(TOWERS) == set(rg.DECK_DOORS), 'a lift in roomgen.DECK_DOORS with no deck here, or a deck with no lift'
 
 built = set()
@@ -164,7 +191,7 @@ for sprite, (name, build) in TOWERS.items():
     assert len(hosts) == 1, f'{sprite} stands in {hosts}: one deck per lift'
     host = hosts[0]
     shop = cfg['rooms'][host].get('shop')
-    town = shop['host'] if shop else host                # Tsutenkaku's lift stands in a shop room, its lobby
+    town = shop['host'] if shop else host                # Tsutenkaku's and Tokyo Tower's lifts stand in a shop room, the lobby
     key = f'{rg.DECK_PREFIX}{town}1'
     offsets = rg.DECK_DOORS[sprite]
     doors = rg.sprite_doors(cfg, host, {sprite: offsets})

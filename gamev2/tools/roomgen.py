@@ -74,7 +74,7 @@ SHRINE_PREFIX = 'Shrine'    # rooms.Shrine<Town>_<x>_<y> (its door cell), the wo
 # shops and one ramen front, and the ramen alley's other two fronts (issue #524), and Heiwa-dori's bookshop (issue #478), and Kyu-Karuizawa Ginza's bakery, jam shop and lounge
 # (issue #261), and Osaka's crab house, kushikatsu counter, stand bar and dragon
 # ramen shop (issue #398), Shinsekai's shooting gallery (issue #474), its
-# okonomiyaki house (issue #472), its shogi parlour (issue #473), its gyoza izakaya (issue #471), the retro arcade (#470), Kanazawa's Higashi Chaya teahouses (issue #475) and its whisky bar (issue #477), and the two Nakamise halls of Asakusa, whose door is a sprite of its own in a wall of pack tiles (issue #479), and Zuihoden, Date Masamune's mausoleum in Sendai, a landmark opened into a worship room of its own (issue #515), and Tsutenkaku in Osaka, whose two cells behind the archway open into its lift lobby (issue #519), Toyama's two landmarks, the port observation tower and the Glass Art Museum (a pair of doors; issue #516), Hikone's keep on Lake Biwa, a gate in its stone base (a pair of doors; issue #523), and its black-ramen shop (issue #524), and two
+# okonomiyaki house (issue #472), its shogi parlour (issue #473), its gyoza izakaya (issue #471), the retro arcade (#470), Kanazawa's Higashi Chaya teahouses (issue #475) and its whisky bar (issue #477), and the two Nakamise halls of Asakusa, whose door is a sprite of its own in a wall of pack tiles (issue #479), and Zuihoden, Date Masamune's mausoleum in Sendai, a landmark opened into a worship room of its own (issue #515), and Tsutenkaku in Osaka, whose two cells behind the archway open into its lift lobby (issue #519), Toyama's two landmarks, the port observation tower and the Glass Art Museum (a pair of doors; issue #516), Hikone's keep on Lake Biwa, a gate in its stone base (a pair of doors; issue #523), and its black-ramen shop (issue #524), and Tokyo Tower in Park, the two middle cells of its waist open into Foot Town (issue #500), and two
 # landmarks with a pair of doors (issue #502): San Franbourne's spire, the arts centre, and Asahikawa Station's hall,
 # where no train stops (its cells are its prefab's door points), and Okayama's keep, a pair of doors up steps from its
 # landing into a display floor and a lookout (issue #521), and Sapporo's two landmarks, the Akarenga into a history
@@ -108,6 +108,7 @@ SHOP_DOORS = {'tanukikoji-shop-souvenir_0_0': [(1, 3)], 'tanukikoji-shop-crab_0_
               'shirakawa-gassho_0_0': [(2, 4)],
               'nara-daibutsuden_0_0': [(5, 7), (6, 7)],
               'osaka-tsutenkaku_0_0': [(3, 11), (4, 11)],
+              'tokyo-tower_0_0': [(3, 12), (4, 12)],
               'biwa-hikone-keep_0_0': [(2, 5), (3, 5)]}
 SHOP_PREFIX = 'Shop'        # rooms.Shop<Town>_<x>_<y>
 # The palace's audience hall (issue #215, tools/generate_palace.py): the foot of
@@ -148,9 +149,10 @@ FLINDERS_DOORS = {'sfb-clocks-station_0_0': [(5, 6), (6, 6)]}
 FLINDERS_PREFIX = 'Flinders'          # rooms.Flinders<Host><n>
 # Observation decks (tools/generate_tower_deck.py): Fukuoka Tower's sprite holds
 # one entrance at its foot (#242, #541). Tsutenkaku's lift sprite holds two
-# entrances on its lower row in the tower's lobby (#519).
+# entrances on its lower row in the tower's lobby (#519), as Tokyo Tower's (#500).
 DECK_DOORS = {'fukuoka-tower_0_0': [(2, 11)],
-              'tsutenkaku-in-lift_0_0': [(0, 1), (1, 1)]}
+              'tsutenkaku-in-lift_0_0': [(0, 1), (1, 1)],
+              'tokyo-tower-in-lift_0_0': [(0, 1), (1, 1)]}
 DECK_PREFIX = 'Deck'                  # rooms.Deck<Host><n>
 # MOS Burger in Osaka (issue #377, tools/generate_mos.py): the front's one sprite
 # -> the glass door in the middle of its bottom row.

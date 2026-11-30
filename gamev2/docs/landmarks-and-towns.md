@@ -11,7 +11,7 @@ solid at the base, walk-behind above), each wrapped in a prefab so generators ca
 
 | Landmark | Room | Sprite key | Art |
 |---|---|---|---|
-| Tokyo Tower | Park (Shiba Park, south of the palace across the avenue), 8x15 at (8,17), prefab `tokyo-tower` | `tokyo-tower_0_0` (one sprite; Park's copy of the feet, `tokyo-tower-feet`, is retired since #504) | the team's line drawing (`art-source/line-art/`) painted in the GuttyKreum house look by `tools/generate_tokyo_art.py` (#308); the team's art is still wanted (#70) |
+| Tokyo Tower | Park (Shiba Park, south of the palace across the avenue), 8x15 at (8,17), prefab `tokyo-tower`; its door is the waist's two middle cells, (11,29) and (12,29), into Foot Town and up to the Main Deck (#500) | `tokyo-tower_0_0` (one sprite; Park's copy of the feet, `tokyo-tower-feet`, is retired since #504), and the door drawn over it by `tokyo-tower-entrance_0_0` | the team's line drawing (`art-source/line-art/`) painted in the GuttyKreum house look by `tools/generate_tokyo_art.py` (#308); the team's art is still wanted (#70) |
 | Tokyo Station | Palace (Marunouchi, south-east of the palace, across the avenue from Shiba Park), 41x8 at (7,2), door (27,9); the line ends under its west wing (#506) | `tokyo-station_0_0` | the team's line drawing (`art-source/line-art/`) painted in the GuttyKreum house look by `tools/generate_tokyo_art.py` (#308); the team's art is still wanted (#70) |
 | Tsutenkaku Tower | Osaka | `osaka-tsutenkaku_0_0` (prefab `tsutenkaku`) | shaded pixel art on the placeholder's silhouette and cells, by `tools/generate_osaka_art.py` (#397); the old placeholder `tsutenkaku_0_0` (the line drawing painted by `tools/generate_tsutenkaku.py`) is still drawn but no longer placed |
 | The Shinsekai gate | Osaka | `osaka-shinsekai-arch_0_0` | `tools/generate_osaka_art.py` (#397); label `the Shinsekai gate` |
@@ -66,7 +66,8 @@ footprint, its pavilions' feet are as wide as the cells Palace keeps solid under
 footprint" below), and it is clear in its top two rows outside the turrets, the domes and the centre gable, where
 Palace's passing train runs behind the roof; the cells you walk through between Tokyo Tower's feet and under
 Tsutenkaku's archway stay see-through (the lift hall's entrance, issue #519, is its own sprite on `Over Floor`
-and shows through the arch). (The towers themselves are solid, as their drawings are: the game fades
+and shows through the arch; Tokyo Tower's door, issue #500, is in its waist above them, drawn by a sprite of its
+own over the tower, so the tower's picture is untouched). (The towers themselves are solid, as their drawings are: the game fades
 them over the player, see `occlusion.md`.)
 
 - **Tokyo Station's footprint** (issue #259): the sprite is 41x8 cells at Palace (7,2), but only its two
@@ -91,7 +92,10 @@ them over the player, see `occlusion.md`.)
   be hidden. Seven open cells are left under the upper decks, the one-cell path from the Devhouse lot and its
   mouth, (11..12, 19..20), (12, 21), (11..12, 22): the tower fades there, the game's rule for tall art
   (`occlusion.md`). The sakura at (7,31) was removed so the walk round the west foot stays open. A post about
-  the tower stands at (12,32), in front of the feet (`LANDMARKS` in `blog_to_npc.py`).
+  the tower stands at (12,32), in front of the feet (`LANDMARKS` in `blog_to_npc.py`). Since #500 the waist's
+  two middle cells, (11,29) and (12,29), are the tower's door, drawn by `tokyo-tower-entrance_0_0` laid over the
+  tower, and the Jogger, whose home was (12,30) under the east leaf, runs from (18,35) on the south walk
+  ("Tokyo Tower's Foot Town and Main Deck").
   `tools/tests/tokyo-tower.test.js` holds all of it. Until #504 the tower stood at Palace (8,6), in the road in
   front of Tokyo Station, its feet in Park's rows 0-2 as a copy the stitched city dropped.
 - **Osaka** (`tools/generate_osaka.py`, 50x46) is a generated town reached by train, and the town of the
@@ -183,7 +187,6 @@ room's own; `+(dx,dy)` is from the sprite's top-left cell and survives a town re
 |---|---|---|---|---|---|---|
 | `sapporo-tv-tower` | `Sapporo` | 6x13 at (47,17) | (49,29), (50,29) `+(2,12)`, `+(3,12)` | drawn, no door point. The blog spot `the Sapporo TV Tower` stands at (50,30), in front: move it | a lift up to an observation deck over Odori Park (as Fukuoka Tower's `Deck`), a souvenir counter | #499 |
 | `shirakawa-gassho-small` | `Shirakawago` | 4x4 at (17,15), (26,7), (28,14) | (18,18) or (19,18); (27,10) or (28,10); (29,17) or (30,17) `+(1,3)` or `+(2,3)` | drawn across the two middle cells, no door point (also a doorless building for #479's sweep) | a lived-in farmhouse: a home round an irori (`home-irori`) | #499 |
-| `tokyo-tower` | `Park` | 8x15 at (8,17) | (11,29), (12,29) `+(3,12)`, `+(4,12)`: the waist between the legs, entered from (11,30), (12,30) under it | not drawn | a lift up to the main deck and a gift room | #500 |
 
 Every door cell above is solid today and, but for the one flagged, the cell south of it can be walked to and
 carries no blog spot other than the one named.
@@ -196,7 +199,7 @@ the cell in front of its door can be walked to (`node tools/play.js reach <Room>
 **Looked at and left out:**
 
 - **Already open**: Tokyo Station, Senso-ji, the palace (its hall and shrine), every shrine and pagoda, the
-  izakaya, Don Quijote, Sapporo Station, the Susukino tenant building, Sendai's pub and kiln and Zuihoden (#515), Shirakawa-go's big gassho farmhouse by the bridge (#517), Himeji Castle's keep (#520), Nara's Great Buddha Hall (#522), Fukuoka Tower, Tsutenkaku (#519),
+  izakaya, Don Quijote, Sapporo Station, the Susukino tenant building, Sendai's pub and kiln and Zuihoden (#515), Shirakawa-go's big gassho farmhouse by the bridge (#517), Himeji Castle's keep (#520), Nara's Great Buddha Hall (#522), Fukuoka Tower, Tsutenkaku (#519), Tokyo Tower (#500, `ShopPark_11_29` and `DeckPark1`),
   Canal City, Dazaifu's hall (`ShrineFukuoka_47_48`), Hakata Station, the station with the clocks, the airport
   terminal. Fukuoka has no sealed landmark. Opened by #502: San Franbourne's pyramid (an office block,
   `LobbySanFranbourne_36_27`), its spire (the arts centre's foyer, `ShopSanFranbourne_42_27`) and Asahikawa
@@ -343,6 +346,8 @@ Part 4 of the Tokyo redesign (`tokyo-redesign.md`). `Park` (Shiba Park, 59x44) m
   (the ambient train fades there) and only the east road crosses it; the cone at (2,4) went with it. Its south
   pavement is two rows, with `fence-barriers_1_2` on `(4..58, 22)`; the south-east box is a bend; the lanterns
   at `(37,20..21)` and `(40,20..21)`, which faced Park's old torii, are gone.
+- **Tokyo Tower's door** (#500): Park (11,29) and (12,29), the waist's two middle cells, open into Foot Town;
+  their transporters come after the seams in Park's list ("Tokyo Tower's Foot Town and Main Deck").
 - **Seams** (`tools/tokyo.py`, pinned by `generate_shinjuku.py`): Palace `(0,18..20)` -> Park `(54,23..25)`,
   Park `(58,23..25)` -> Palace `(4,18..20)`, Park `(26..28,0)` -> Tokyo `(29..31,40)`, and Tokyo `(29..31,45)`
   -> Park `(26..28,3)` (#507: Tokyo's fence is open on those three cells under its zebra; the landing is Park's
@@ -1830,7 +1835,8 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
   cells of the sprite's bottom row, and it has no `FRONTS` row (`shopfronts.py` rejects a row for another kind's
   door). Landmark towers (Tokyo Tower, the Sapporo TV Tower, Tsutenkaku, castles) are not towers here: each gets an
   interior of its own, as Fukuoka Tower has (its door is a lift up to its observation deck, see "Fukuoka
-  Tower's deck") and Tsutenkaku has (a lift lobby, a shop room, and a deck: "Tsutenkaku's lobby and deck"),
+  Tower's deck") and Tsutenkaku and Tokyo Tower have (a lift lobby, a shop room, and a deck: "Tsutenkaku's lobby
+  and deck", "Tokyo Tower's Foot Town and Main Deck"),
   and the ones still shut are in "Sealed landmarks";
   the discount store has its own shop floor.
 - **A pair of doors** (the glass tower's): each door that passes the skip rules opens into the same lobby
@@ -2609,6 +2615,61 @@ leaves and a lit floor, which shows through the arch; the stamp seals the door c
   new key leaves the deck's way down stale until then; `play.js check` reports it), `config_to_tiled.py Osaka
   ShopOsaka_24_40 DeckOsaka1`, `make_worldmap.py --pil`. Tests: `views.test.js` (the Tsutenkaku block),
   `osaka.test.js`, `shopfronts.test.js`.
+
+### Tokyo Tower's Foot Town and Main Deck (issue #500)
+
+The third tower opened by Tsutenkaku's mechanism, with nothing new in it.
+
+**The door.** Tokyo Tower (`tokyo-tower_0_0`, 8x15, Park (8,17), see "Tokyo Tower's site") opens in the two
+middle cells of its waist, `+(3,12)` and `+(4,12)`: Park (11,29) and (12,29), entered from (11,30) and (12,30)
+under it. The tower's picture is the team's line drawing and its prefab is untouched; the door is drawn by a
+sprite of its own, `tokyo-tower-entrance_0_0` (2x1, opaque: a red canopy with a row of bulbs over two open glass
+leaves and the lit hall), on Park's `Collidables` at (11,29). It is not on `Over Floor` as Tsutenkaku's is,
+because these cells are behind the tower's opaque lattice: it sorts by its own feet, row 30 (300), plus its
+`depthBias` of 25, over the tower, which sorts at its feet two rows lower (320). Stepping into the door, the
+player is behind the tower for an instant and `Occlusion` starts to fade it as the room fades out, the game's
+rule for tall art. The Jogger (a `local` wanderer, #467), whose home was (12,30) under the east leaf, runs from
+(18,35) on the south walk.
+
+- **Foot Town** is a shop room (`roomgen.SHOP_DOORS` row, `FRONTS` row `interior='tokyo-tower'`, `SHOP_TYPES`
+  `('Tokyo Tower', 'souvenirs', None)`), built by `generate_houses.py --shops Park` with
+  `build_tower_lobby` (`SHOP_BUILDERS['tokyo-tower']`), which now takes its layout from a table,
+  `TOWER_LOBBIES` (the tower's family -> `TOWER_LOBBY` for Tsutenkaku, `FOOT_TOWN` for Tokyo Tower; the floor is
+  as big as the layout, centred). `FOOT_TOWN` is a 10x5 floor of the lobby's marble: the lift in the middle of
+  the back wall, a wall of tower souvenirs either side of it (`tokyo-tower-in-wall-gifts`, 2x2, bump them),
+  the sign by the lift (`tokyo-tower-in-sign`), a gift counter (`omiyage-in-counter`, already a `venue` till),
+  queue rope and four palms; the street door's two leaves are the lift's columns. Its key is `ShopPark_11_29`
+  (HUD: `Tokyo Tower · Shiba Park`). A layout that `sells` gets the front's list as its `shopMenu`: the counter
+  sells the `souvenirs` list (`Shop.VENUES`); `shopEnabled: false`. No clerk: `shop_clerk` is the 7x5 shop
+  floor's.
+- **The lift** is `tokyo-tower-in-lift_0_0` (`generate_house_art.py`: `tower_lift(RD)`, Tsutenkaku's lift with
+  its surround in red, `tower_lift(GD)` drawing Tsutenkaku's as before), a third `roomgen.DECK_DOORS` row.
+- **The deck**, `DeckPark1` (HUD: `Main Deck`), is built by `generate_tower_deck.py`: its two small decks are one
+  builder, `build_small`, with what differs in a row of `SMALL` (the deck's own pieces' prefix, its ride, what
+  stands and lies on the floor, the lamps). The Main Deck is the Golden Deck's 9x5 floor with three panes of the
+  view north over the palace and Shinjuku (`tokyo-tower-in-window-1..3`), the window in the floor
+  (`tokyo-tower-in-skywalk`, 2x1 at floor (1,1), solid), the deck's small shrine, Tower Daijingu
+  (`tokyo-tower-in-shrine`, 1x2, foot at (7,1)), two benches, two lamps over (3,2) and (5,2), the sign and the
+  lift. Marker `deck: {host: 'ShopPark_11_29', doors, ride: 'tokyo-tower'}`, `daylight`.
+- **The ride**: `ViewRide.RIDES['tokyo-tower']`, the lift's frame, window and panel with
+  `view: 'view-tokyo-tower'` and `top: 150` (the Main Deck of the 333 m tower): the counter ends at `150 m`.
+- **Five lines** (`Interactions.js`, `flavour`): `tokyo-tower-sign`, `tower-gifts`, `tokyo-view`, `skywalk`,
+  `tower-shrine`. At night the panes glow where `view-tokyo-tower-lights` is lit, and the entrance too
+  (`Glows.js`).
+- **Art**: `tools/generate_tokyo_tower_deck_art.py` (needs Pillow; `--preview out.png`; in
+  `check_generators.py`), under the Tsutenkaku tool's rules: `view-tokyo-tower-far` (sky, the hills, Mount Fuji
+  left of the axis, the plain), `-near` (Shiba Park at your feet and the tower's own legs, the avenue, roofs up
+  the axis, the Imperial Palace across its moat with Tokyo Station to its right, Shinjuku's towers and the
+  Skytree on the skyline; the palace is drawn higher than distance would put it so the panes take it in),
+  `-lights`; the panes, the sign, the shrine, the skywalk window and the entrance (registered with its
+  `depthBias`).
+- **Park is a ported map**: the Jogger's move and the entrance tile were one scripted edit of `config.json`, then
+  the build: `generate_house_art.py`, `generate_tokyo_tower_deck_art.py`, `generate_houses.py --shops Park`,
+  `generate_tower_deck.py` (always after it), `config_to_tiled.py Park ShopPark_11_29 DeckPark1`,
+  `make_worldmap.py --pil`. `stamp_prefab.py` would refuse to re-stamp the tower over its doors: shut them first
+  if it ever moves. Tests: `views.test.js` (the Tokyo Tower block), `tokyo-tower.test.js`,
+  `park-marunouchi.test.js` (the two doors come after the seams in Park's transporters), `shopfronts.test.js`,
+  `house-art.test.js`.
 
 ### Pagodas (issue #214)
 

@@ -214,7 +214,7 @@ LANDMARKS = [
     ('building-tier-red', 'the izakaya', (0, 2), {'rooms': ('Market',)}),          # the pavement west of its door (7,37), not in front of it
     ('blue-wall-gate', 'the Imperial Palace gate', (-1, 6), {'rooms': ('Tokyo',)}),   # below the gate's stone steps, west of the path
     ('moat-south', 'the palace moat', (10, 2), {'rooms': ('Tokyo',)}),             # the outer bank, south of the water
-    ('tokyo-tower_', 'Tokyo Tower', (4, 15)),          # the plaza in front of its feet, Park (12,32); not between them, where #500's door goes
+    ('tokyo-tower_', 'Tokyo Tower', (4, 15)),          # the plaza in front of its feet, Park (12,32); not between them, where the door is (#500)
     ('tokyo-station_', 'Tokyo Station', (24, 9)),      # the forecourt, east of the door
     ('osaka-tsutenkaku_', 'Tsutenkaku Tower', (5, 14)),   # the plaza in front of it (the house-look tower, #397)
     ('dotonbori-arch_', 'the Dotonbori arch', (0, 6)),  # through the arch, on the west pavement clear of the road and its signal (#106)

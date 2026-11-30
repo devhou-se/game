@@ -80,8 +80,8 @@ roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukin
 karaoke bar, seven in Asahikawa (the ramen alley's three, issue #524), Kyu-Karuizawa Ginza's three, Osaka's crab
 house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house, shogi parlour, gyoza izakaya, retro arcade,
 Kanazawa's four Higashi Chaya teahouses and its whisky bar, Asakusa's two Nakamise stall halls, Sendai's Zuihoden, Shirakawa-go's big gassho farmhouse by the bridge, Himeji Castle's keep, San Franbourne's
-arts centre, Asahikawa Station's hall (issue #502) and Toyama's port observation tower, Glass Art Museum (issue #516) and black-ramen shop (issue #524), Nara's Great Buddha Hall (issue #522), Sapporo's Akarenga and Clock Tower (issue #518)
-and Hikone's keep on Lake Biwa (issue #523)) gets a
+arts centre, Asahikawa Station's hall (issue #502) and Toyama's port observation tower, Glass Art Museum (issue #516) and black-ramen shop (issue #524), Nara's Great Buddha Hall (issue #522), Sapporo's Akarenga and Clock Tower (issue #518),
+Hikone's keep on Lake Biwa (issue #523), Tsutenkaku (issue #519) and Tokyo Tower (issue #500)) gets a
 door into a `Shop<Town>_<x>_<y>` room, by the same rules. THE SHOP FLOOR is
 one of a few layouts. SHOP, for most: a white back wall with posters, shelves
 against it, seven by five cells of floor, a counter with a till, a plant in
@@ -169,6 +169,10 @@ Shirakawa-go's big gassho farmhouse by the bridge is GASSHO (issue #517), a farm
 round a home's sunken hearth, farm tools and a straw raincoat on a wall of earth, a roped-off ladder under the
 loft's hatch (furniture, not a stair), silkworm trays and rice bales, that sells nothing, its `gassho-in-*` art
 drawn by generate_hokuriku_art.py. A front that is skipped takes no number in its room's name.
+Two towers have a lift lobby (build_tower_lobby, a layout each in TOWER_LOBBIES), whose lift on the back wall
+tools/generate_tower_deck.py opens into the tower's deck: Tsutenkaku's (issue #519, TOWER_LOBBY) sells nothing, and
+Tokyo Tower's Foot Town (issue #500, FOOT_TOWN) has two walls of tower souvenirs either side of the lift and a gift
+counter that sells the souvenirs list; both take the street door's two leaves under the lift.
 Nara's Great Buddha Hall is DAIBUTSUDEN (issue #522), on the lobby's floor under a back wall three rows deep of
 white plaster between timber posts: the Great Buddha, one 5x4 sprite whose last row, his dais on its stone
 platform, lies on the first floor row, an offering box and an incense burner (the temple's rules), four great
@@ -609,6 +613,8 @@ SHOP_TYPES = {
     'biwa-hikone-keep': ('Hikone keep', 'hikone-keep', None),   # two rooms of its own (HIKONE, HIKONE_TOP); sells nothing (#523)
     # Osaka (issue #519): Tsutenkaku's lift lobby
     'osaka-tsutenkaku': ('Tsutenkaku', 'tower', None),    # a lobby, nothing sold: no shopMenu, no shelves (TOWER_LOBBY)
+    # Tokyo (issue #500): Tokyo Tower's Foot Town
+    'tokyo-tower': ('Tokyo Tower', 'souvenirs', None),    # Foot Town: the gift counter sells the souvenirs list (FOOT_TOWN)
 }
 # who works a shop floor (issue #466): the front's sprite family -> (the name over their head, a sprite
 # set, what they say). Staff, not the cast (#492); they stand on the layout's `clerk` cell, facing the customer
@@ -847,15 +853,30 @@ DAIBUTSUDEN_FLAVOUR = ('daibutsuden-in-saisen', 'daibutsuden-in-jokoro')
 #   wall:  p panelling   Ll the lift up to the deck (2x2, stamped sealed: tools/generate_tower_deck.py opens
 #          its lower row, roomgen.DECK_DOORS, and roomgen keeps it open through a rebuild of this room)
 #   floor: . free   P a palm   S the sign by the lift (1x2, its foot here)   Q a length of queue rope
-TLW, TLH = 8, 5
+TOWER_LOBBY_FURNITURE = {'P': ('lobby-plant_0_0', 1), 'Q': ('osaka-queue-rope_0_0', 1)}
 TOWER_LOBBY = dict(wall='pppLlppp',
                    floor=['P....S.P',
                           '........',
                           'QQ....QQ',
                           '........',
                           'P......P'],
-                   door=3)
-TOWER_LOBBY_FURNITURE = {'P': 'lobby-plant_0_0', 'Q': 'osaka-queue-rope_0_0'}
+                   door=3, lift='tsutenkaku-in-lift_0_0', sign='tsutenkaku-in-sign_0_0', kit=TOWER_LOBBY_FURNITURE)
+# Tokyo Tower's Foot Town (issue #500): the tower lobby's kit on a floor ten wide, its street door two leaves wide
+# under the lift. The gift counter sells (the room's shopMenu, SHOP_TYPES); the shelves say a line.
+#   wall:  p panelling   Gg a wall of tower souvenirs (2x2)   Ll the lift up to the deck (as TOWER_LOBBY's)
+#   floor: . free   P a palm   S the sign by the lift (1x2, its foot here)   Kk the gift counter (2x1, the till)
+#          Q a length of queue rope
+FOOT_TOWN = dict(wall='pGgpLlpGgp',
+                 floor=['P.....S..P',
+                        '..........',
+                        '.Kk....QQ.',
+                        '..........',
+                        'P........P'],
+                 door=4, lift='tokyo-tower-in-lift_0_0', sign='tokyo-tower-in-sign_0_0',
+                 kit={'P': ('lobby-plant_0_0', 1), 'Q': ('osaka-queue-rope_0_0', 1), 'K': ('omiyage-in-counter_0_0', 2)},
+                 walls={'G': 'tokyo-tower-in-wall-gifts_0_0'}, sells=True)
+# a tower's front (its sprite family) -> its lobby's layout
+TOWER_LOBBIES = {'osaka-tsutenkaku': TOWER_LOBBY, 'tokyo-tower': FOOT_TOWN}
 
 # Hikone's keep on Lake Biwa (issue #523): a small hall on the shop floor (SW x SH, the same door column) and,
 # up its stair, a lookout over the lake. Nothing is sold.
@@ -1376,31 +1397,44 @@ def build_zuihoden(name, host, front, family, key=None):
 
 
 def build_tower_lobby(name, host, front, family, key=None):
-    """(room, [arrival cells]) for Tsutenkaku's lift lobby: the layout TOWER_LOBBY, on a floor of its own.
-    `front` is the cell in front of the street door, or a list of one for each leaf. The lift on the back
-    wall is stamped sealed; its two lower cells are inside the room's outline, so once tools/generate_tower_deck.py
-    opens them they are walked into. Nothing is sold."""
-    it = Interior(TLW, TLH, ox=(ROOM_W - TLW) // 2, oy=5, w=ROOM_W, h=ROOM_H)
+    """(room, [arrival cells]) for a tower's lift lobby: its layout in TOWER_LOBBIES (Tsutenkaku's TOWER_LOBBY,
+    Tokyo Tower's FOOT_TOWN), on a floor of its own as big as the layout. `front` is the cell in front of the
+    street door, or a list of one for each leaf. The lift on the back wall is stamped sealed; its two lower cells
+    are inside the room's outline, so once tools/generate_tower_deck.py opens them they are walked into. A layout
+    that `sells` sells its front's list (SHOP_TYPES) at its counter; any other sells nothing."""
+    lay = TOWER_LOBBIES[family]
+    width, height = len(lay['wall']), len(lay['floor'])
+    it = Interior(width, height, ox=(ROOM_W - width) // 2, oy=5, w=ROOM_W, h=ROOM_H)
     it.floor(lambda c, r: f"lobby-floor_{'ab'[(c + r) % 2]}")
-    assert len(TOWER_LOBBY['wall']) == TLW and len(TOWER_LOBBY['floor']) == TLH, 'the lobby does not fit its floor'
-    lift = TOWER_LOBBY['wall'].index('L')
-    it.back_wall([(c, 'lobby-wall_0_0', 1) for c, ch in enumerate(TOWER_LOBBY['wall']) if ch == 'p'], 2)
-    it.prop('tsutenkaku-in-lift_0_0', lift, -2, 2, 2)
+    assert it.ox >= 1 and it.oy + height + 1 < ROOM_H, 'the lobby does not fit its room'
+    lift, walls = lay['wall'].index('L'), lay.get('walls', {})
+    it.back_wall([(c, 'lobby-wall_0_0', 1) for c, ch in enumerate(lay['wall']) if ch == 'p'], 2)
+    for c, ch in enumerate(lay['wall']):
+        if ch in walls:
+            it.prop(walls[ch], c, -2, 2, 2)
+    it.prop(lay['lift'], lift, -2, 2, 2)
     it.view |= {it.cell(lift, -1), it.cell(lift + 1, -1)}      # not the whole wall (#481): only what is walked into
-    for r, row in enumerate(TOWER_LOBBY['floor']):
-        assert len(row) == TLW, row
+    for r, row in enumerate(lay['floor']):
+        assert len(row) == width, row
         for c, ch in enumerate(row):
-            if ch in TOWER_LOBBY_FURNITURE:
-                it.prop(TOWER_LOBBY_FURNITURE[ch], c, r)
+            if ch in lay['kit']:
+                piece, w = lay['kit'][ch]
+                it.prop(piece, c, r, w)
             elif ch == 'S':
-                it.stand('tsutenkaku-in-sign_0_0', c, r)
-    assert TOWER_LOBBY['floor'][0][lift:lift + 2] == '..', 'something stands in front of the lift'
+                it.stand(lay['sign'], c, r)
+    assert lay['floor'][0][lift:lift + 2] == '..', 'something stands in front of the lift'
+    assert lay['door'] == lift, 'the two leaves of the street door are not in the columns of the lift'
     # the way out: both leaves of the street door, each with its own mat; you arrive just inside the leaf you came by
-    inside = it.doorway(TOWER_LOBBY['door'], host, front, n=2, mat='lobby-floor_a')
-    for c in (TOWER_LOBBY['door'], TOWER_LOBBY['door'] + 1):
-        it.put('Over Floor', c, TLH, 'lobby-mat_0_0')
-    room = it.room(name, shopEnabled=False)          # nothing in it sells: no shopMenu
-    check_interior(name, it, flavour=('tsutenkaku-in-sign',), wide=())
+    inside = it.doorway(lay['door'], host, front, n=2, mat='lobby-floor_a')
+    for c in (lay['door'], lay['door'] + 1):
+        it.put('Over Floor', c, height, 'lobby-mat_0_0')
+    if lay.get('sells'):
+        room = it.room(name, shopEnabled=False, shopMenu=SHOP_TYPES[family][1])
+    else:
+        room = it.room(name, shopEnabled=False)      # nothing in it sells: no shopMenu
+    flavour = (lay['sign'].removesuffix('_0_0'), *(k.removesuffix('_0_0') for k in walls.values()))
+    check_interior(name, it, flavour=flavour + (('omiyage-in-counter',) if lay.get('sells') else ()),
+                   wide=tuple(k.removesuffix('_0_0') for k in walls.values()))
     return room, inside
 
 
@@ -1551,7 +1585,7 @@ SHOP_BUILDERS = {'bar': build_bar, 'arcade': build_arcade, 'chaya-bengara': buil
                  'concourse': build_concourse, 'zuihoden': build_zuihoden, 'glass-museum': build_museum,
                  'port-tower': build_port_tower, 'okayama-keep': build_okayama_keep, 'gassho': build_gassho,
                  'daibutsuden': build_daibutsuden, 'himeji-keep': build_himeji_keep,
-                 'tsutenkaku': build_tower_lobby, 'hikone-keep': build_hikone_keep}
+                 'tsutenkaku': build_tower_lobby, 'tokyo-tower': build_tower_lobby, 'hikone-keep': build_hikone_keep}
 
 
 # the stools a till is ordered from (src/utils/Seats.js): a counter behind one is bumped from it

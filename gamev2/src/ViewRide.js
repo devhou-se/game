@@ -400,7 +400,8 @@ class ViewRide {
  * (tools/generate_tower_deck_art.py LIFT_WIN / LIFT_PANEL, doubled).
  * Another tower's lift is another row with a `top` (liftRide: its deck's
  * `deck.ride` names it): Tsutenkaku's rides the same cabin over its own view
- * of Osaka (tools/generate_tsutenkaku_deck_art.py) to 87 m.
+ * of Osaka (tools/generate_tsutenkaku_deck_art.py) to 87 m, and Tokyo Tower's
+ * (issue #500) over Tokyo (tools/generate_tokyo_tower_deck_art.py) to 150 m.
  *
  * The wheel is a `turn`: up, over and down again (height), with the view
  * sliding up to `drift` px either way as it goes (drift) - its layers are
@@ -411,6 +412,8 @@ ViewRide.RIDES = {
     lift: { frame: 'view-lift', view: 'view-fukuoka', ms: 4500, top: 123,
         window: { x: 128, y: 128, w: 384, h: 448 }, panel: { x: 200, y: 36, w: 240, h: 64 } },
     tsutenkaku: { frame: 'view-lift', view: 'view-tsutenkaku', ms: 4500, top: 87,
+        window: { x: 128, y: 128, w: 384, h: 448 }, panel: { x: 200, y: 36, w: 240, h: 64 } },
+    'tokyo-tower': { frame: 'view-lift', view: 'view-tokyo-tower', ms: 4500, top: 150,
         window: { x: 128, y: 128, w: 384, h: 448 }, panel: { x: 200, y: 36, w: 240, h: 64 } },
     wheel: { frame: 'view-gondola', view: 'view-dotonbori', ms: 14000, turn: true, drift: 32,
         window: { x: 64, y: 224, w: 512, h: 320 } },
