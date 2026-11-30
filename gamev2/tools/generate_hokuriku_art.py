@@ -1272,6 +1272,382 @@ def gassho_in_bales():
     return im
 
 
+# ---- inside the Glass Art Museum and the port tower (issue #516; tools/generate_houses.py MUSEUM, TOWER, LOOKOUT)
+def museum_wall():
+    """The gallery's back wall: a steel head, cedar louvres over dark glass, a pale skirting.
+    Fills its box and tiles sideways (every period divides 32)."""
+    im, d = canvas(1, 2)                 # 32 x 64
+    R(im, 0, 0, 31, 2, K_STEEL[3])
+    R(im, 0, 0, 31, 0, K_STEEL[1])
+    R(im, 0, 3, 31, 55, K_GLASS)
+    for j, y in enumerate(range(3, 55, 6)):     # a course: a lit row, two of board, a shaded row, two of glass
+        for yy, c in ((y, K_TB_HI), (y + 1, K_TB), (y + 2, K_TB), (y + 3, K_TB_LO)):
+            if yy <= 55:
+                R(im, 0, yy, 31, yy, c)
+        gap = (j * 13) % 32                     # each board broken by a gap that moves along a course
+        R(im, gap, y, min(31, gap + 1), min(55, y + 3), K_GLASS)
+        if gap == 31:
+            R(im, 0, y, 0, min(55, y + 3), K_GLASS)
+    R(im, 0, 56, 31, 56, K_STEEL[0])
+    R(im, 0, 57, 31, 62, K_STEEL[1])
+    R(im, 0, 63, 31, 63, K_STEEL[3])
+    return im
+
+
+# a float's colours: lit, body, shade
+FLOATS = [(K_MGLASS[0], K_MGLASS[1], K_MGLASS[2]), (K_MGLASS[1], K_MGLASS[2], K_MGLASS[3]),
+          (K_TEAL[0], K_TEAL[1], K_TEAL[3]), (K_RED_HI, K_RED, K_RED_LO),
+          (K_GINKGO[0], K_GINKGO[2], K_GINKGO[3]), (K_SNOW[0], K_SNOW[1], K_SNOW[2])]
+
+
+def glass_float(im, d, x, y, r, k):
+    """A glass float: a disc, its shade lower right, a lit pixel upper left."""
+    lit, body, shade = FLOATS[k % len(FLOATS)]
+    ka = _ka()
+    ka.disc(d, x + 1, y + 1, r, shade)
+    ka.disc(d, x, y, r, body)
+    R(im, x - r // 2, y - r // 2, x - r // 2, y - r // 2, lit)
+
+
+def museum_boat():
+    """Chihuly's float boat: a wooden rowing boat heaped with glass floats on a black gloss dais."""
+    im, d = canvas(3, 2)                 # 96 x 64
+    R(im, 2, 22, 93, 55, K_SOOT)
+    R(im, 2, 56, 93, 61, K_BLACK)
+    R(im, 2, 22, 93, 22, K_IRON)
+    for x, y in ((8, 26), (9, 27), (78, 48), (79, 49), (85, 30), (20, 50)):     # the gloss
+        R(im, x, y, x, y, K_GLARE)
+    cy, hh = 28, 12
+
+    def span(y, inset=0):
+        dy = abs(y - cy)
+        return 10 + dy * dy // 16 + inset, 86 - dy * dy * 3 // 16 - dy - inset
+
+    for y in range(cy - hh, cy + hh + 1):           # the hull's side, under the gunwale
+        x0, x1 = span(y)
+        R(im, x0, y + 4, x1, y + 4, K_TB)
+    for y in range(cy - hh, cy + hh + 1):
+        x0, x1 = span(y)
+        R(im, x0, y, x1, y, K_TB_HI)
+    for y in range(cy - hh + 2, cy + hh - 1):
+        x0, x1 = span(y, 2)
+        if x1 > x0:
+            R(im, x0, y, x1, y, K_TB_DK)
+    k = 0
+    for y in range(cy - 8, cy + 10, 5):             # the heap, row by row
+        x0, x1 = span(y, 4)
+        for x in range(x0 + 2, x1 - 1, 6):
+            r = 2 + speck(x, y, 5) % 3
+            glass_float(im, d, x + speck(x, y, 6) % 3, y, r, k + speck(x, y, 7) % 6)
+            k += 1
+    for x, y, r, kk in ((14, 50, 3, 3), (30, 52, 2, 0), (52, 49, 4, 4), (70, 52, 3, 2), (88, 46, 2, 5)):
+        glass_float(im, d, x, y, r, kk)             # rolled onto the dais, each over its reflection
+        R(im, x, y + r + 2, x, y + r + 2, K_GLARE)
+    hl.outline(im)
+    return im
+
+
+def museum_reeds():
+    """Glass reeds rising from a cedar log in the foot cell."""
+    im, d = canvas(1, 2)                 # 32 x 64
+    R(im, 3, 48, 28, 60, K_TB)
+    R(im, 3, 48, 28, 49, K_TB_HI)
+    R(im, 3, 59, 28, 60, K_TB_LO)
+    for y in (52, 56):
+        R(im, 10, y, 27, y, K_TB_DK)
+    R(im, 3, 48, 8, 60, K_TB_HI)                    # the end grain: rings
+    R(im, 4, 50, 7, 58, K_TB_LO)
+    R(im, 5, 52, 6, 56, K_TB)
+    for i, (x, top, lean) in enumerate(((6, 18, 0), (9, 8, 1), (11, 26, 0), (13, 4, 0), (15, 14, -1),
+                                         (17, 22, 0), (19, 10, 0), (21, 28, 1), (23, 16, 0), (25, 30, -1))):
+        for y in range(top, 50):
+            xx = x + (stepped(0, top, lean, 50, y) if lean else 0)
+            c0, c1 = (K_MGLASS[0], K_MGLASS[0]) if y < top + 2 else (K_MGLASS[1], K_MGLASS[2])
+            R(im, xx, y, xx, y, c0)
+            R(im, xx + 1, y, xx + 1, y, c1)
+    hl.outline(im)
+    return im
+
+
+def plinth(im):
+    """A white plinth in the foot cell, its label card on the front."""
+    R(im, 6, 40, 25, 61, K_SNOW[1])
+    R(im, 6, 40, 25, 43, K_SNOW[0])
+    R(im, 22, 44, 25, 61, K_SNOW[2])
+    R(im, 9, 50, 17, 55, K_PAPER)
+    R(im, 10, 51, 15, 51, K_INK)
+    R(im, 10, 53, 13, 53, K_INK)
+
+
+def museum_work_a():
+    """A tall vase, amber to red, on its plinth."""
+    im, d = canvas(1, 2)                 # 32 x 64
+    plinth(im)
+    ramp = [K_GINKGO[0], K_GINKGO[2], K_GINKGO[3], K_RED_HI, K_RED, K_RED_LO, K_RED_LO]
+    cx = 16
+    for y in range(10, 41):
+        hw = 4 if y < 12 else 2 if y < 18 else min(7, 2 + (y - 17)) if y < 30 else max(3, 7 - (y - 33)) if y > 33 else 7
+        band = (y - 10) * 6 // 31
+        R(im, cx - hw, y, cx + hw - 1, y, ramp[band])
+        R(im, cx + hw // 3, y, cx + hw - 1, y, ramp[band + 1])          # its east third in shade
+        if 18 <= y <= 34:
+            R(im, cx - hw + 1, y, cx - hw + 1, y, K_SNOW[0])     # the glare down its west side
+    hl.outline(im)
+    return im
+
+
+def museum_work_b():
+    """A wide fluted sea-form bowl with a white lip, on its plinth."""
+    im, d = canvas(1, 2)                 # 32 x 64
+    plinth(im)
+    cx = 16
+    for y in range(20, 41):
+        hw = 11 - (y - 22) * 8 // 16 if y >= 22 else 11
+        hw = max(3, hw)
+        for x in range(cx - hw, cx + hw):
+            flute = ((x - cx + 16) // 3) % 2
+            if y < 24:
+                c = K_TEAL[3]                                    # the bowl's inside
+            elif x >= cx + hw - hw // 3:
+                c = K_TEAL[3] if flute else K_MGLASS[3]
+            else:
+                c = K_TEAL[1] if flute else K_MGLASS[1]
+            R(im, x, y, x, y, c)
+    for x in range(cx - 11, cx + 11):
+        R(im, x, 20 + ((x - cx + 16) // 3) % 2, x, 21, K_SNOW[0])   # the lip, wavy
+    R(im, cx - 8, 26, cx - 8, 30, K_MGLASS[0])
+    hl.outline(im)
+    return im
+
+
+def museum_desk():
+    """The reception desk from the visitors' side: a white top over cedar slats; floor guides,
+    the INFO plate and a small blue vase on it."""
+    im, d = canvas(2, 1)                 # 64 x 32
+    R(im, 22, 0, 47, 11, K_GLASS)                     # the plate, standing at the back
+    R(im, 22, 0, 47, 0, K_GLARE)
+    w, h = hl.text_size('INFO')
+    hl.text(im, 35 - w // 2, 1, 'INFO', K_STEEL[0])
+    R(im, 2, 11, 61, 15, K_SNOW[0])
+    R(im, 2, 11, 61, 11, K_SNOW[1])
+    for x in range(2, 62):
+        R(im, x, 16, x, 29, (K_TB_HI, K_TB, K_TB, K_TB_LO)[(x - 2) % 4])
+    R(im, 2, 29, 61, 29, K_TB_DK)
+    R(im, 7, 6, 18, 12, K_PAPER)                       # the floor guides, a stack
+    for y in (8, 10):
+        R(im, 7, y, 18, y, K_PAPER_LO)
+    R(im, 53, 4, 55, 5, K_MGLASS[1])                   # the vase
+    R(im, 52, 6, 56, 12, K_MGLASS[2])
+    R(im, 52, 6, 52, 11, K_MGLASS[0])
+    R(im, 56, 7, 56, 12, K_MGLASS[3])
+    hl.outline(im)
+    return im
+
+
+def tower_wall(im, w):
+    """The tower lobby's wall, `w` wide: a dark beam, the shaft's plaster, the podium's stone as a dado."""
+    ka = _ka()
+    px = im.load()
+    R(im, 0, 0, w - 1, 0, K_TB)
+    R(im, 0, 1, w - 1, 2, K_TB_LO)
+    R(im, 0, 3, w - 1, 3, K_TB_DK)
+    for y in range(4, 34):
+        for x in range(w):
+            c = K_PAPER_LO if (y - 4) % 8 == 7 else K_PAPER if speck(x % 32, y, 51) < 12 else K_PAPER_HI
+            px[x, y] = c
+    ka.stonework(im, 0, 34, w - 1, 61, 1)
+    R(im, 0, 34, w - 1, 34, ka.C_ST_HI)
+    R(im, 0, 62, w - 1, 63, ka.C_ST_DK)
+
+
+def tower_in_wall():
+    im, d = canvas(1, 2)                 # 32 x 64
+    tower_wall(im, 32)
+    return im
+
+
+def tower_board():
+    """The wall, with a framed notice of the tower: up the lift."""
+    im, d = canvas(1, 2)                 # 32 x 64
+    tower_wall(im, 32)
+    R(im, 4, 8, 27, 30, K_TB)
+    R(im, 4, 8, 27, 8, K_TB_HI)
+    R(im, 6, 10, 25, 28, K_PAPER)
+    R(im, 9, 12, 12, 14, K_IRON)                        # the tower: a dark cap, a white shaft
+    R(im, 9, 15, 12, 25, K_PAPER_HI)
+    R(im, 8, 26, 13, 26, K_STONE)
+    R(im, 18, 12, 18, 17, K_RED)                        # an up arrow
+    R(im, 17, 13, 19, 13, K_RED); R(im, 16, 14, 16, 14, K_RED); R(im, 20, 14, 20, 14, K_RED)
+    for y, x1 in ((20, 23), (23, 22), (26, 23)):
+        R(im, 16, y, x1, y, K_INK)
+    return im
+
+
+def tower_lift():
+    """The lift on the lobby's back wall, its doors open on a lit cabin."""
+    im, d = canvas(2, 2)                 # 64 x 64
+    tower_wall(im, 64)
+    R(im, 8, 6, 55, 63, K_STEEL[3])
+    R(im, 10, 12, 53, 63, K_STEEL[2])                    # the cabin's back panels
+    for x in (24, 39):
+        R(im, x, 18, x, 51, K_STEEL[3])
+    R(im, 20, 14, 43, 16, K_SNOW[0])                     # the ceiling light
+    R(im, 16, 40, 47, 40, K_STEEL[0])                    # the handrail
+    R(im, 10, 52, 53, 63, K_STEEL[0])                    # its floor
+    for x0 in (10, 48):                                  # a leaf at each side
+        R(im, x0, 12, x0 + 5, 63, K_STEEL[1])
+        R(im, x0, 12, x0, 63, K_STEEL[0])
+        R(im, x0 + 5, 12, x0 + 5, 63, K_STEEL[2])
+    R(im, 27, 7, 36, 10, K_IRON)                         # the indicator, going up
+    for x, y in ((31, 8), (32, 8), (30, 9), (33, 9)):
+        R(im, x, y, x, y, K_LAMP)
+    R(im, 58, 24, 61, 31, K_STEEL[3])                    # the call button
+    R(im, 59, 25, 60, 30, K_STEEL[1])
+    R(im, 59, 26, 60, 27, K_LAMP)
+    return im
+
+
+def tower_sill():
+    """The lift's doorway seen from inside the lookout: a grooved sill and the cabin's lit floor."""
+    im, d = canvas(2, 1)                 # 64 x 32
+    R(im, 0, 0, 63, 7, K_STEEL[2])
+    R(im, 0, 0, 63, 0, K_STEEL[0])
+    R(im, 0, 4, 63, 4, K_STEEL[3])
+    R(im, 0, 8, 63, 17, K_STEEL[0])
+    for x in range(0, 64, 2):
+        R(im, x, 18, x, 18, K_STEEL[0])
+    for x in range(1, 64, 2):
+        R(im, x, 18, x, 18, K_SNOW[0])
+    R(im, 0, 19, 63, 31, K_SNOW[0])
+    for x in range(10, 56, 9):
+        R(im, x, 12, x, 12, K_STEEL[1])
+    for x0 in (0, 59):
+        R(im, x0, 0, x0 + 4, 31, K_STEEL[2])
+        R(im, x0, 0, x0, 31, K_STEEL[1])
+        R(im, x0 + 4, 0, x0 + 4, 31, K_STEEL[3])
+    return im
+
+
+# the Tateyama range across the four panes: (x, top row), walked with `stepped`
+TATEYAMA = [(0, 30), (22, 24), (40, 27), (62, 20), (84, 25), (104, 18), (126, 22), (150, 14), (166, 19),
+            (180, 16), (198, 24), (220, 21), (240, 27), (255, 29)]
+SNOWLINE = 31                            # rows below it are rock
+# one step lighter within a colour's own ramp: the glare on the glass
+LIGHTER = {K_MGLASS[3]: K_MGLASS[2], K_MGLASS[2]: K_MGLASS[1], K_MGLASS[1]: K_MGLASS[0], K_MGLASS[0]: K_WATER,
+           K_WATER: K_SNOW[0], K_SNOW[3]: K_SNOW[2], K_SNOW[2]: K_SNOW[1], K_SNOW[1]: K_SNOW[0],
+           K_ROCK[2]: K_ROCK[1], K_ROCK[1]: K_ROCK[0], K_TEAL[3]: K_TEAL[2], K_RED_LO: K_RED, K_RED: K_RED_HI,
+           K_SOOT: K_IRON, K_IRON: K_BLACK}
+_VIEW = []
+
+
+def tower_view():
+    """The lookout's window wall, drawn once (256 x 96) and cut in four: the sky, the Tateyama range,
+    the far shore, the bay and the port, behind a beam, mullions and a plaster sill."""
+    if _VIEW:
+        return _VIEW[0]
+    im, d = canvas(8, 3)
+    px = im.load()
+    # the sky in three bands, a dithered row between each
+    for y in range(6, 40):
+        for x in range(256):
+            band = 0 if y < 14 else 1 if y < 23 else 2
+            if y in (14, 23) and x % 2:
+                band -= 1
+            px[x, y] = (K_MGLASS[1], K_MGLASS[0], K_WATER)[band]
+    for x0, x1, y in ((30, 61, 10), (170, 195, 8)):     # flat clouds
+        R(im, x0, y, x1, y + 2, K_SNOW[0])
+        R(im, x0 + 5, y - 2, x1 - 8, y - 1, K_SNOW[0])
+        R(im, x0 + 2, y + 3, x1 - 2, y + 3, K_SNOW[1])
+    # the range: snow on the west faces, shade on the east, rock below the snow line, haze at its foot
+    for (x0, y0), (x1, y1) in zip(TATEYAMA, TATEYAMA[1:]):
+        for x in range(x0, x1 + 1 if x1 == 255 else x1):
+            top = y0 + (y1 - y0) * (x - x0) // (x1 - x0)
+            east = y1 > y0                               # the slope falls to the east: a shaded face
+            for y in range(top, 40):
+                if y >= 37:
+                    c = K_SNOW[3]
+                elif y < SNOWLINE + speck(x // 3, 0, 52) % 4:
+                    c = (K_SNOW[1] if y - top < 3 else K_SNOW[2]) if east else K_SNOW[0]
+                else:
+                    c = K_ROCK[2] if east else K_ROCK[1]
+                px[x, y] = c
+    R(im, 0, 40, 255, 41, K_TEAL[2])                     # the far shore
+    R(im, 0, 42, 255, 42, K_TEAL[3])
+    for y0, y1, c in ((43, 49, K_MGLASS[0]), (50, 57, K_MGLASS[1]), (58, 67, K_MGLASS[2]), (68, 83, K_MGLASS[3])):
+        R(im, 0, y0, 255, y1, c)                         # the bay, pale to deep
+    for y in range(44, 82, 3):
+        for x in range(0, 256, 4):
+            if speck(x, y, 53) < 6:
+                R(im, x, y, x + 2, y, K_SNOW[0])         # glints
+    # pane 1: the quay and a crane
+    R(im, 0, 72, 63, 83, K_STONE)
+    R(im, 0, 72, 63, 72, K_ROCK[0])
+    R(im, 0, 82, 63, 83, K_STONE_LO)
+    R(im, 12, 40, 14, 71, K_RED)                         # the crane's mast, its jib, its cable
+    R(im, 12, 40, 12, 71, K_RED_HI)
+    R(im, 6, 40, 44, 42, K_RED)
+    R(im, 6, 40, 44, 40, K_RED_HI)
+    R(im, 38, 43, 38, 58, K_SOOT)
+    R(im, 36, 59, 40, 61, K_SOOT)
+    R(im, 14, 64, 22, 71, K_SOOT)                        # its cab
+    # pane 2: a moored freighter, a white bridge and a funnel
+    R(im, 68, 66, 124, 75, K_RED)
+    R(im, 68, 66, 124, 66, K_RED_HI)
+    R(im, 70, 74, 122, 75, K_RED_LO)
+    R(im, 70, 76, 122, 77, K_SOOT)
+    R(im, 106, 54, 118, 65, K_SNOW[0])
+    R(im, 117, 54, 118, 65, K_SNOW[1])
+    for x in range(108, 117, 3):
+        R(im, x, 57, x + 1, 58, K_IRON)
+    R(im, 100, 48, 104, 65, K_SOOT)
+    R(im, 100, 50, 104, 51, K_RED)
+    for x in range(74, 98, 8):                           # its containers
+        R(im, x, 60, x + 6, 65, K_MGLASS[2] if x % 16 else K_RED_LO)
+    # pane 3: open water and a fishing boat
+    R(im, 150, 64, 168, 67, K_SNOW[0])
+    R(im, 150, 67, 168, 67, K_SNOW[1])
+    R(im, 152, 68, 166, 68, K_SOOT)
+    R(im, 156, 58, 160, 63, K_SNOW[1])
+    R(im, 158, 50, 158, 57, K_IRON)
+    # pane 4: the breakwater and its red light
+    R(im, 192, 70, 255, 74, K_STONE)
+    R(im, 192, 70, 255, 70, K_ROCK[0])
+    R(im, 192, 74, 255, 74, K_STONE_LO)
+    R(im, 236, 54, 241, 69, K_RED)
+    R(im, 236, 54, 236, 69, K_RED_HI)
+    R(im, 241, 54, 241, 69, K_RED_LO)
+    R(im, 235, 52, 242, 53, K_SNOW[0])
+    # each pane's glass: two slanted glares
+    for n in range(4):
+        for gx, ln in ((n * 64 + 10, 14), (n * 64 + 16, 8)):
+            for t in range(ln):
+                x, y = gx + t, 70 - t * 4
+                for yy in (y, y + 1, y + 2, y + 3):
+                    if 6 <= yy <= 83 and px[x, yy][:3] in LIGHTER:
+                        px[x, yy] = LIGHTER[px[x, yy][:3]]
+    # the wall's beam, the sill, the mullions
+    R(im, 0, 0, 255, 1, K_TB)
+    R(im, 0, 2, 255, 4, K_TB_LO)
+    R(im, 0, 5, 255, 5, K_TB_DK)
+    R(im, 0, 84, 255, 85, K_PAPER_HI)
+    R(im, 0, 86, 255, 93, K_PAPER)
+    R(im, 0, 94, 255, 95, K_PAPER_LO)
+    for n in range(4):
+        R(im, n * 64, 6, n * 64, 83, K_IRON)
+        R(im, n * 64 + 1, 6, n * 64 + 1, 83, K_BLACK)
+        R(im, n * 64 + 62, 6, n * 64 + 62, 83, K_BLACK)
+        R(im, n * 64 + 63, 6, n * 64 + 63, 83, K_IRON)
+    _VIEW.append(im)
+    return im
+
+
+def tower_window(n):
+    """The builder of pane `n` (1..4) of the lookout's window wall."""
+    def build():
+        return tower_view().crop(((n - 1) * 64, 0, n * 64, 96))
+    return build
+
+
 SPRITES = {      # key: (builder, scale, tileNames label)
     'kanazawa-ishikawa-gate_0_0': (ishikawa_gate, 2, 'kanazawa-ishikawa-gate'),
     'kanazawa-kotoji_0_0': (kotoji, 2, 'kanazawa-kotoji'),
@@ -1301,6 +1677,20 @@ SPRITES = {      # key: (builder, scale, tileNames label)
     'toyama-tram-stop_0_0': (tram_stop, 2, 'toyama-tram-stop'),
     'toyama-ramen_0_0': (ramen_shop, 2, 'toyama-ramen'),
     'toyama-port-tower_0_0': (port_tower, 2, 'toyama-port-tower'),
+    'toyama-museum-in-wall_0_0': (museum_wall, 2, 'toyama-museum-in-wall'),
+    'toyama-museum-in-boat_0_0': (museum_boat, 2, 'toyama-museum-in-boat'),
+    'toyama-museum-in-reeds_0_0': (museum_reeds, 2, 'toyama-museum-in-reeds'),
+    'toyama-museum-in-work-a_0_0': (museum_work_a, 2, 'toyama-museum-in-work-a'),
+    'toyama-museum-in-work-b_0_0': (museum_work_b, 2, 'toyama-museum-in-work-b'),
+    'toyama-museum-in-desk_0_0': (museum_desk, 2, 'toyama-museum-in-desk'),
+    'toyama-tower-in-wall_0_0': (tower_in_wall, 2, 'toyama-tower-in-wall'),
+    'toyama-tower-in-board_0_0': (tower_board, 2, 'toyama-tower-in-board'),
+    'toyama-tower-in-lift_0_0': (tower_lift, 2, 'toyama-tower-in-lift'),
+    'toyama-tower-in-sill_0_0': (tower_sill, 2, 'toyama-tower-in-sill'),
+    'toyama-tower-in-window-1_0_0': (tower_window(1), 2, 'toyama-tower-in-window-1'),
+    'toyama-tower-in-window-2_0_0': (tower_window(2), 2, 'toyama-tower-in-window-2'),
+    'toyama-tower-in-window-3_0_0': (tower_window(3), 2, 'toyama-tower-in-window-3'),
+    'toyama-tower-in-window-4_0_0': (tower_window(4), 2, 'toyama-tower-in-window-4'),
 }
 
 # Flat decks you walk ON: Non-Collidables with a depth nudge that puts them over

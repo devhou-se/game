@@ -96,8 +96,8 @@ FRONTS = {
     'kanazawa-whisky-bar': dict(interior='whisky'),
     # Toyama
     'toyama-ramen': dict(shut='no interior yet (#458)'),
-    'toyama-glass-museum': dict(shut=LANDMARK),
-    'toyama-port-tower': dict(shut=LANDMARK),
+    'toyama-glass-museum': dict(interior='glass-museum'),
+    'toyama-port-tower': dict(interior='port-tower'),
     # Shirakawa-go: the big house by the bridge is a farmhouse museum (#517); its second copy cannot open, see SEALED
     'shirakawa-gassho': dict(interior='gassho'),
     # no door point in its prefab, so the audit cannot see it

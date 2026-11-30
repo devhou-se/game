@@ -181,8 +181,6 @@ room's own; `+(dx,dy)` is from the sprite's top-left cell and survives a town re
 | `sapporo-akarenga` | `Sapporo` | the red-brick government hall, 7x6 at (2,11) | (5,16) `+(3,5)` | prefab door | the hall inside: a red-carpet stair, portraits, a Hokkaido history exhibit; nothing sold | #499 |
 | `sapporo-clock-tower` | `Sapporo` | 5x8 at (37,11) | (39,18) `+(2,7)` | prefab door. The blog spot `the Sapporo Clock Tower` stands in front of it, (39,19): move the `LANDMARKS` cell `(2, 8)` aside first, or `generate_houses.py` skips the door | the clock museum: the clockwork in a case, exhibit boards, the hall's benches | #499 |
 | `sapporo-tv-tower` | `Sapporo` | 6x13 at (47,17) | (49,29), (50,29) `+(2,12)`, `+(3,12)` | drawn, no door point. The blog spot `the Sapporo TV Tower` stands at (50,30), in front: move it | a lift up to an observation deck over Odori Park (as Fukuoka Tower's `Deck`), a souvenir counter | #499 |
-| `toyama-glass-museum` | `Toyama` | 6x6 at (35,13) | (37,18), (38,18) `+(2,5)`, `+(3,5)` | prefab doors (a pair) | a gallery: a timber-louvred atrium, glass works on plinths, a reception desk | #499 |
-| `toyama-port-tower` | `Toyama` | 3x7 at (36,2) | (37,8) `+(1,6)` | prefab door | a stair up to a lookout room over the port and the Tateyama range | #499 |
 | `shirakawa-gassho-small` | `Shirakawago` | 4x4 at (17,15), (26,7), (28,14) | (18,18) or (19,18); (27,10) or (28,10); (29,17) or (30,17) `+(1,3)` or `+(2,3)` | drawn across the two middle cells, no door point (also a doorless building for #479's sweep) | a lived-in farmhouse: a home round an irori (`home-irori`) | #499 |
 | `tokyo-tower` | `Park` | 8x15 at (8,17) | (11,29), (12,29) `+(3,12)`, `+(4,12)`: the waist between the legs, entered from (11,30), (12,30) under it | not drawn | a lift up to the main deck and a gift room | #500 |
 | `osaka-tsutenkaku` | `Osaka` | 8x13 at (21,29) | (24,40), (25,40) `+(3,11)`, `+(4,11)`: the back of the archway, entered from (24,41), (25,41) under it | not drawn (the archway is see-through: `landmark-placeholders.test.js`) | a lift up to the deck, Billiken on it to bump | #501 |
@@ -471,6 +469,8 @@ station: the owner's rule is that small places are walked to from their town, no
   ridden (the room's `tramways` entry, issue #245; see "Shuttles" in `ambient-traffic.md`).
   Its three machiya on the old street can be walked into (`HouseToyama_14_14, HouseToyama_19_14, HouseToyama_24_14`, `generate_houses.py Toyama`,
   #469); the old house in the south woods stays sealed, as nobody can reach its door (see House interiors).
+  The port tower's door (37,8) opens into `Port tower · Toyama`, a lobby whose lift goes up to `Lookout · Toyama`,
+  and the museum's pair of doors (37,18), (38,18) into `Glass Art Museum · Toyama` (#516; see Shop floors).
 - **No invisible walls**: every generator ends with `Kit.dress()` (`hokuriku.py`), which gives any bare
   collider a walker can touch a shrub (what `play.js lint` reports as `stray-collision`).
 - **The Map** (a map of Japan, `hud-input-touch.md`) has a dot for each of the three: `config.places` has
@@ -482,11 +482,11 @@ station: the owner's rule is that small places are walked to from their town, no
   with no station is entered from the side nearest a station).
 - **Build order**: `generate_hokuriku_art.py`, `make_prefabs.py`, `generate_kanazawa.py`,
   `generate_shirakawago.py`, `generate_toyama.py`, `generate_konbinis.py Kanazawa`, `generate_houses.py Kanazawa Toyama`,
-  `generate_house_art.py`, `generate_houses.py --shops Kanazawa Shirakawago`,
+  `generate_house_art.py`, `generate_houses.py --shops Kanazawa Shirakawago Toyama`,
   `generate_stations.py`,
   the three maps in `../devhouse.world` (as `hokuriku.AT` places them), `config cities.HokurikuCity`,
   `sync_cities.py`, `config_to_tiled.py Kanazawa Shirakawago Toyama KanazawaStation KonbiniKanazawa_20_28 HouseKanazawa_23_18..4 HouseToyama_14_14..3
-  ShopKanazawa_5_18..5 ShopShirakawago_19_10`,
+  ShopKanazawa_5_18..5 ShopToyama_37_8 LookoutToyama_37_8 ShopToyama_37_18 ShopShirakawago_19_10`,
   `play.js lint` for those and `HokurikuCity`, `make_worldmap.py`. In `devhouse.world` the region stands
   north-west of Tokyo and west of Sapporo (its box is x -112..-2, y -100..-34 in world
   cells), east of Fukuoka's east edge - Fukuoka stays the westernmost map - and across Sendai's band of latitude.
@@ -1486,6 +1486,10 @@ and jars of rice crackers; the two stalls and the jars say a line. Market is a p
 the lattice taken off it) is a hand edit of `config.json` that no generator restores; `generate_houses.py` finds
 the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests/nakamise.test.js`.
 
+**And to Toyama** (#516): two landmarks, each a room of its own that sells nothing. The port observation tower
+(`Port tower · Toyama`) is `ShopToyama_37_8`, with its lookout `LookoutToyama_37_8` up the lift, and the Glass Art Museum
+(`Glass Art Museum · Toyama`, both its doors) is `ShopToyama_37_18`.
+
 - **A few layouts**. `SHOP`, for most: a white back wall with two posters, two shelves either side against it, seven
   by five cells of floor, a counter with a till, a plant in each front corner, the mat below the middle. `RAMEN`,
   for a front whose `tools/shopfronts.py` `FRONTS` row says `ramenya` (issues #367, #441 and #443), is a ramen bar, back to front: two rows of the
@@ -1633,15 +1637,31 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
   `generate_hokuriku_art.py` in the house look. Nothing is sold (no `shopMenu`): the hearth, the tools, the coat,
   the ladder, the trays and the bales each say a line. A further shopfront
   gets a room of its own the same way: a layout, a builder, a row in `SHOP_BUILDERS` and the
-  front's `FRONTS` row naming its key.
+  front's `FRONTS` row naming its key. A builder is called `(name, host, front, family, key)`, `key` the room's
+  key, and returns `(room, arrive)` or `(room, arrive, {key: room})` with the rooms up from it (a lookout), which
+  `apply()` writes beside it. Toyama's two landmarks (#516) are built so: `build_museum` lays `MUSEUM`, the Glass
+  Art Museum, on the lobby's 11x6 floor and chequer under two rows of cedar louvres (`toyama-museum-in-wall`,
+  inside the boundary): a boat heaped with glass floats on a black dais, two clumps of glass reeds and two works on
+  white plinths (each 1x2, walked behind), a reception desk, a `lobby-sofa-back` facing the boat and two palms.
+  `build_port_tower` lays `TOWER`, a 6x3 lobby under its own wall (plaster over the podium's stone), a notice
+  board and a lift (`toyama-tower-in-lift`, 2x2: its top row solid, its open doors walked into going north), and
+  `LOOKOUT`, an 8x4 room of boards whose back is four window panes (`toyama-tower-in-window-1..4`, one view of the
+  port, the bay and the Tateyama range cut in four), two sofas facing the glass, and the lift down as a sill
+  (`toyama-tower-in-sill`) in its front edge, walked onto going south. A held key repeats the step after the fade,
+  so each end of the lift lands on plain floor that leads away from it and nobody rides straight back. The
+  lookout is `daylight` (graded with the street). The 14 `toyama-museum-in-*` / `toyama-tower-in-*` sprites are
+  drawn by `generate_hokuriku_art.py` in the house look. The boat, reeds, works, desk, panes and board each say a
+  line (`Interactions.js`); the lobby kit's desk, lift and directory are not used, because a bump on them is the
+  job (Career) in any room, nor is the `deck` marker, which would make the door Fukuoka Tower's ride.
 - **Named by what the front sells** (`SHOP_TYPES`: sprite family -> label, list, shelves): `Souvenirs · Sapporo`,
   `Crab shop · Sapporo`, `Drugstore · Sapporo`, `Karaoke bar · Sapporo` (numbered only where a town has several
   of one type that open: a front that is skipped takes no number and is not counted, #517).
 - **It sells**: the room is `interior`, `shopEnabled: false` (not a store: no stamp, no Konbini Pilgrim, the
   shelves are only to look at) and `shopMenu: souvenirs | omiyage | crab | drugstore | bar | standbar | bakery | ramenya | lounge | kushikatsu | shateki | shogi | gyoza | teahouse | whisky`, so a bump on the counter opens that
-  row of `Shop.VENUES` - a short list (the arcade, the arts centre's foyer and Asahikawa's concourse have no `shopMenu`: nothing there is sold over a counter of the shop's own), mostly off the existing catalogue; `crab` sells four seafood foods of its own (issue #370); `omiyage` (Tanukikoji's souvenir
+  row of `Shop.VENUES` - a short list (the arcade, the arts centre's foyer, Asahikawa's concourse, Zuihoden and Toyama's museum and port tower (#516) have no `shopMenu`: nothing there is sold), mostly off the existing catalogue; `crab` sells four seafood foods of its own (issue #370); `omiyage` (Tanukikoji's souvenir
   shop, issue #371) sells three Hokkaido sweets of its own and the drugstore adds Ukon Tonic (see Shop). The room's `shop` marker is
-  `{host, door, type}`, and `doors` too for a front with a pair (#502).
+  `{host, door, type}`, plus `doors` for a front with a pair (both kept through a town rebuild, #502), and a room up
+  a lift from it is marked `{host, of, type}` (no door of its own).
 - A new shopfront elsewhere is a row in `roomgen.SHOP_DOORS`, one in `SHOP_TYPES` and one in `tools/shopfronts.py`
   `FRONTS` naming its layout key (and a `Shop.VENUES` row if it sells something else); a front that stays shut
   gets a `FRONTS` row saying why. See `generators-and-checks.md`, "Shopfronts".

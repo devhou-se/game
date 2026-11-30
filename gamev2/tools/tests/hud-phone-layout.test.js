@@ -283,8 +283,9 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         // and so do those of every town whose name is longer than Osaka's and short enough to lead (#216)
         assert.deepStrictEqual(kinds(bare[715], 'Lobby'), ['Lobby · Asakusa', 'Lobby · Fukuoka 1', 'Lobby · Fukuoka 2', 'Lobby · Fukuoka 3',
             'Lobby · Fukuoka 4', 'Lobby · Kanazawa 1', 'Lobby · Kanazawa 2', 'Lobby · Sapporo 1', 'Lobby · Sapporo 2', 'Lobby · Sapporo 3', 'Lobby · Sendai', ...SHINJUKU]);
-        // and Shinsekai's shooting gallery (#474): "Shooting gallery" (16) is a shop floor named by what it is, as long as a station's
-        const LONG_SHOPS = ['Shooting gallery · Osaka'];
+        // and Shinsekai's shooting gallery (#474): "Shooting gallery" (16) is a shop floor named by what it is, as long as a station's,
+        // and so is Toyama's "Glass Art Museum" (16, #516); its "Port tower" and "Lookout" count down
+        const LONG_SHOPS = ['Shooting gallery · Osaka', 'Glass Art Museum · Toyama'];
         assert.deepStrictEqual(notHouses(bare[744]), stations.filter(n => n.length > 13).concat('Imperial Palace', NAMED, abroad, LONG_SHOPS).sort());
         // and its shogi parlour (#473): "Shogi parlour" (13) is as long as "Sapporo house", so the date at 667x375 only
         assert.ok(bare[744].has('Kanazawa Station') && !bare[744].has('Tokyo Station'));

@@ -167,7 +167,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         for (const t of back) assert.deepStrictEqual([t.targetX, t.targetY], [into.gridX, into.gridY + 1], 'you step out in front of the station house door');
         assert.deepStrictEqual(Object.values(cfg.stations).filter((s) => ['Shirakawago', 'Toyama'].includes(s.town)), [], 'you walk to the small places');
         for (const r of ['Shirakawago', 'Toyama']) {
-            // ...or a house's: Toyama's three machiya open (#469); or a shop room's: Shirakawa-go's farmhouse museum (#517)
+            // ...or a house's: Toyama's three machiya open (#469); or a shop room's: its museum and port tower (#516), Shirakawa-go's farmhouse museum (#517)
             assert.ok(cfg.rooms[r].transporters.every((t) => DISTRICTS.includes(t.targetRoom) || /^(House|Shop)/.test(t.targetRoom)), `${r} has a door that is not a seam, a house's or a shop's`);
             assert.ok(!Object.keys(sprites[r]).some((k) => k.startsWith('train-track')), `${r} has a railway`);
         }
@@ -234,10 +234,10 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         const lobbyDoor = (room, key, y, h, cx, cy) => /^(highrise|midrise)/.test(key) && cy === y + h - 1 &&
             walkable(room, cx, cy + 1) && cfg.rooms[room].transporters.some((t) => t.hidden && t.gridX === cx && t.gridY === cy &&
                 ((cfg.rooms[t.targetRoom] || {}).lobby || {}).host === room);
-        // or a shopfront's door (#475, #477): under a Higashi Chaya teahouse's noren or on Kanazawa's whisky bar, one in
-        // from the left of its front row, or the middle of a big gassho farmhouse's (#517), a hidden door into a Shop
-        // room of this town, with the street in front of it
-        const shopDoor = (room, key, x, y, h, cx, cy) => ((/^kanazawa-(chaya|whisky-bar)/.test(key) && cx === x + 1) ||
+        // or a shopfront's door (#475, #477, #516, #517): under a Higashi Chaya teahouse's noren or on Kanazawa's whisky bar, one in
+        // from the left of its front row, or either cell of Toyama's Glass Art Museum's pair, or the middle of a big gassho
+        // farmhouse's, a hidden door into a Shop room of this town, with the street in front of it
+        const shopDoor = (room, key, x, y, h, cx, cy) => ((/^kanazawa-(chaya|whisky-bar)/.test(key) && cx === x + 1) || /^toyama-glass-museum/.test(key) ||
             (/^shirakawa-gassho_/.test(key) && cx === x + 2)) && cy === y + h - 1 &&
             walkable(room, cx, cy + 1) && cfg.rooms[room].transporters.some((t) => t.hidden && t.gridX === cx && t.gridY === cy &&
                 ((cfg.rooms[t.targetRoom] || {}).shop || {}).host === room);
@@ -257,7 +257,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         assert.deepStrictEqual(opened.sort(), ['Kanazawa highrise-yellow_0_0 15,28', 'Kanazawa kanazawa-chaya-a_0_0 13,18',
             'Kanazawa kanazawa-chaya-a_0_0 5,18', 'Kanazawa kanazawa-chaya-b_0_0 17,18', 'Kanazawa kanazawa-chaya-b_0_0 9,18',
             'Kanazawa kanazawa-whisky-bar_0_0 10,28', 'Kanazawa midrise-apartment_0_0 28,28',
-            'Shirakawago shirakawa-gassho_0_0 19,10'].sort(), 'the tower and shop doors that open');
+            'Shirakawago shirakawa-gassho_0_0 19,10', 'Toyama toyama-glass-museum_0_0 37,18', 'Toyama toyama-glass-museum_0_0 38,18'].sort(), 'the tower and shop doors that open');
         // Kanazawa is what the posts saw: a row of teahouses, a castle gate you walk THROUGH to grounds with no keep,
         // a garden pond with the Kotoji lantern on its bank, a samurai lane between earthen walls along a canal
         const K = sprites.Kanazawa;

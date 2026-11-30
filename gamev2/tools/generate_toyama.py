@@ -11,12 +11,14 @@ edge, columns 18-19).
           from the quay; its `waterways` entry gives it ambient boats), and the
           quay along it
   NE      the PORT OBSERVATION TOWER on the quay (post 587; post 611's "mountains
-          on one side, ocean on the other")
+          on one side, ocean on the other"); its door opens into a lobby whose
+          lift goes up to a lookout (generate_houses.py --shops Toyama, #516)
   N       Iwase's old street: machiya shoulder to shoulder, and at its east end
           the BLACK-RAMEN SHOP - seven stools at a counter (posts 587, 611)
   middle  the tram street: rails down the middle, the TRAM STOP (post 583: "the
           Glass Art Museum by tram"), and on its north side the GLASS ART MUSEUM
-          (posts 576, 583). The tram is not a tile: it runs the rails and can be
+          (posts 576, 583), whose pair of doors opens into its gallery
+          (generate_houses.py --shops Toyama, #516). The tram is not a tile: it runs the rails and can be
           ridden (the room's `tramways` entry, src/AmbientTrams.js, issue #245)
   west    the Sho river, coming down from Shirakawa-go to the sea
   south   cedar woods, an old house in them (the Airbnb), and the path in from
@@ -76,6 +78,7 @@ b.autotile('light-concrete-autotile',
            + rect(32, QUAY1 + 1, 33, TRAM - 1)                    # the street down past the ramen shop
            + rect(R1 + 1, TRAM - 1, EAST, TRAM - 1) + rect(R1 + 1, TRAM + 3, EAST, TRAM + 3))
 TOWER = (36, 2)                                       # its podium stands on quay rows 7-8
+# its door (37, 8) is sealed here and opened by generate_houses.py --shops Toyama (roomgen.SHOP_DOORS, #516)
 b.stamp('toyama-port-tower', *TOWER)
 for x in (13, 21, 29):
     b.stamp('lamp-blue', x, QUAY0)
@@ -105,6 +108,7 @@ RAILS = (R1 + 2, EAST - 1)                            # the rails' first and las
 for x in range(RAILS[0], RAILS[1] + 1):
     b.put('Floor', x, TRAM + 1, 'toyama-tram-rail_0_0')
 MUSEUM = (35, 13)                                     # feet on row 18, doors on columns 37-38
+# both doors are sealed here and opened by generate_houses.py --shops Toyama (roomgen.SHOP_DOORS, #516)
 k.building('toyama-glass-museum', *MUSEUM, 6)
 k.solid_rect(34, QUAY1 + 1, EAST, 12)
 k.woods(34, QUAY1 + 1, EAST, 12, ['sendai-pine'], rng)

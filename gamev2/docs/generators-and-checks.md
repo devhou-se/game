@@ -141,7 +141,8 @@ world (`shopfronts.test.js`, #479).
    front): no row.
 4. When a shut front is opened, its `shut` row is replaced in the same change (failure 3 otherwise).
 5. A landmark is a front like any other. It opens by item 1 (for a room that sells nothing, a `SHOP_BUILDERS`
-   builder that sets no `shopMenu`; its `SHOP_TYPES` list is then unused) or by a generator of its own (item
+   builder that sets no `shopMenu`; its `SHOP_TYPES` list is then unused; the builder is called
+   `(name, host, front, family, key)` and may return a third value, `{key: room}`, the rooms up from it) or by a generator of its own (item
    3, and its `FRONTS` row is taken out). Either way its row leaves the "Sealed landmarks" table of
    `landmarks-and-towns.md` in the same change.
 6. A copy of an opened front that `generate_houses.py` prints as `skipped` (nobody can stand in front of its
@@ -595,8 +596,9 @@ that replaces a material's base tone inside its bevels. `tools/generate_tokyo_ar
 (#308): `generate_sendai_art.roof_tile` as the roof's texture, bed joints every third row on the brick, a
 slanted glare on the glass; `tools/tests/landmark-placeholders.test.js` holds it to the sheets.
 
-All 28 sprites of `tools/generate_hokuriku_art.py` (Kanazawa, Shirakawa-go and Toyama; #304, part of #290;
-seven of them the inside of Shirakawa-go's gassho farmhouse, #517) are drawn by it too, the two `kanazawa-chaya` teahouses first as the model, and held to it, and the chaya
+All 42 sprites of `tools/generate_hokuriku_art.py` (Kanazawa, Shirakawa-go and Toyama; #304, part of #290;
+seven of them the inside of Shirakawa-go's gassho farmhouse, #517, and 14 the inside of Toyama's Glass Art Museum
+and port tower, #516) are drawn by it too, the two `kanazawa-chaya` teahouses first as the model, and held to it, and the chaya
 to their pixels, by `tools/tests/hokuriku-art.test.js`; it borrows #385's castle and shopfront helpers from
 `generate_kanazawa_art.py` through a lazy import, since that file imports `kawara` and `bars` from it.
 

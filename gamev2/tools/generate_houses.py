@@ -79,9 +79,8 @@ A THIRD KIND, THE SHOP (issue #219, `--shops`): a shopfront in
 roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukino's
 karaoke bar, five in Asahikawa, Kyu-Karuizawa Ginza's three, Osaka's crab
 house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house, shogi parlour, gyoza izakaya, retro arcade,
-Kanazawa's four Higashi Chaya teahouses and its whisky bar, Asakusa's two Nakamise stall halls, Sendai's
-Zuihoden, Shirakawa-go's big gassho farmhouse by the bridge, San Franbourne's
-arts centre and Asahikawa Station's hall, issue #502) gets a
+Kanazawa's four Higashi Chaya teahouses and its whisky bar, Asakusa's two Nakamise stall halls, Sendai's Zuihoden, Shirakawa-go's big gassho farmhouse by the bridge, San Franbourne's
+arts centre, Asahikawa Station's hall (issue #502) and Toyama's port observation tower and Glass Art Museum (issue #516)) gets a
 door into a `Shop<Town>_<x>_<y>` room, by the same rules. THE SHOP FLOOR is
 one of a few layouts. SHOP, for most: a white back wall with posters, shelves
 against it, seven by five cells of floor, a counter with a till, a plant in
@@ -130,7 +129,7 @@ a store: `shopEnabled: false`, so no stamp, and the shelves are only to look at.
 A clerk stands at the counter of the plain floor, the souvenir shop, the crab
 shops and the drugstore (the layout's `clerk` cell, who they are SHOP_CLERKS,
 issue #466), and of the bookshop and the shooting gallery (issue #528): a staff NPC who only greets; the counter still sells.
-Three shopfronts have a room of their own instead (SHOP_BUILDERS), and Kanazawa's teahouses a third kind: Susukino's karaoke bar is BAR (issue #372), a dark
+Some shopfronts have a room of their own instead (SHOP_BUILDERS), and Kanazawa's teahouses a third kind: Susukino's karaoke bar is BAR (issue #372), a dark
 bar on the same floor and door, its `karaoke-in-*` art drawn by generate_house_art.py; Shinsekai's retro arcade is
 ARCADE (issue #470), cabinets, crane machines and a prize counter that sell nothing, its `arcade-in-*` art drawn
 and Sendai's Zuihoden below; Asahikawa Station's hall is CONCOURSE (issue #502), on the lobby's floor in the station kit: ticket
@@ -139,6 +138,13 @@ a pair of doors records both in its marker (`shop.doors`), so a town rebuild kee
 Sendai's Zuihoden is ZUIHODEN (issue #515), a mausoleum's worship room of black lacquer and gold (the
 seated statue, the offering box, candles, a case of relics, the armour) that sells nothing, its `zuihoden-in-*` art
 drawn there as well.
+Toyama's two landmarks (issue #516) sell nothing and have rooms of their own too, their `toyama-museum-in-*` and
+`toyama-tower-in-*` art drawn by generate_hokuriku_art.py: MUSEUM, the Glass Art Museum, a gallery on the
+lobby's floor under cedar louvres, with a boat of glass floats, glass reeds, two works on plinths, a
+reception desk and a sofa (its pair of doors both kept: the marker lists them, `doors`); TOWER, the port
+tower's small lobby, whose lift on the back wall goes up to LOOKOUT, a room that is all window over the
+port and the Tateyama range, its lift down a sill in its front edge. A builder is handed the room's key
+and may return the rooms up from it (`Lookout<Town>_<x>_<y>`, marked `{host, of, type}`).
 Shirakawa-go's big gassho farmhouse by the bridge is GASSHO (issue #517), a farmhouse museum on a home's boards
 round a home's sunken hearth, farm tools and a straw raincoat on a wall of earth, a roped-off ladder under the
 loft's hatch (furniture, not a stair), silkworm trays and rice bales, that sells nothing, its `gassho-in-*` art
@@ -511,6 +517,10 @@ SHOP_TYPES = {
     # Osaka (issue #474): Shinsekai's shooting gallery
     'osaka-shooting-gallery': ('Shooting gallery', 'shateki', 'office-shelf-snacks_0_0'),    # its layout has no S
     'osaka-shogi-parlour': ('Shogi parlour', 'shogi', 'office-shelf-drinks_0_0'),    # its layout has no S (#473)
+    # Toyama's landmarks (issue #516): rooms of their own that sell nothing; the second field is the
+    # marker's `type` only, there is no Shop.VENUES row
+    'toyama-glass-museum': ('Glass Art Museum', 'glass-museum', None),
+    'toyama-port-tower': ('Port tower', 'port-tower', None),
     'osaka-retro-arcade': ('Arcade', 'arcade', None),   # a room of its own (ARCADE); sells nothing
     # Kanazawa (issue #477): Higashi Chaya's whisky bar
     'kanazawa-whisky-bar': ('Whisky bar', 'whisky', 'office-shelf-drinks_0_0'),    # its layout has no S
@@ -583,6 +593,34 @@ BAR_FURNITURE = {'C': ('karaoke-in-bar_0_0', 3), 'T': ('karaoke-in-stool_0_0', 1
 BAR_STANDS = {'K': 'karaoke-in-speaker_0_0', 'M': 'karaoke-in-mic_0_0'}
 # the microphone answers a bump too, but it stands on the floor: play.js lint (flavour-no-front) holds its front
 BAR_FLAVOUR = ('karaoke-in-bar', 'karaoke-in-wall-screen')
+# Toyama's Glass Art Museum (issue #516): a gallery on the lobby's floor (LW x LH, LX, LY) under two rows of
+# cedar louvres (toyama-museum-in-wall), nothing sold:
+#   A, B the two works on plinths   R the glass reeds (all three 1x2: they stand on this cell, their top over
+#   the row above, walked behind)   Fff the boat of glass floats (3x2; f the rest of it)   Dd the reception desk
+#   Ss a sofa from behind (a seat, facing the boat)   P a palm
+MUSEUM = dict(floor=['.A..Fff..B.',
+                     '....fff....',
+                     '..R.....R..',
+                     '...........',
+                     '.Dd....Ss..',
+                     'P.........P'],
+              door=5)
+MUSEUM_STANDS = {'A': 'toyama-museum-in-work-a_0_0', 'B': 'toyama-museum-in-work-b_0_0', 'R': 'toyama-museum-in-reeds_0_0'}
+MUSEUM_FURNITURE = {'F': ('toyama-museum-in-boat_0_0', 3, 2), 'D': ('toyama-museum-in-desk_0_0', 2, 1),
+                    'S': ('lobby-sofa-back_0_0', 2, 1), 'P': ('lobby-plant_0_0', 1, 1)}
+# Toyama's port observation tower (issue #516): a small lobby whose lift goes up to a lookout. Not the lobby
+# kit's lift (Interactions.js makes lobby-lift the job, in any room): its own wall, board and lift.
+#   wall:  p plaster over the podium's stone   B the notice board   Ll the lift (2x2: its top row solid, its
+#          lower row, the open doors, walked into going north)
+#   floor: P a palm
+# The lookout is all window (four panes, 2x3 each) with two sofas facing the glass; its lift is a sill in its
+# front edge, walked onto going south. A held key repeats the step after the fade (generate_devhouses.py), so
+# each end of the lift lands on plain floor that leads away from it, and nobody rides straight back.
+TW, TH, TY = 6, 3, 6                    # the tower's lobby: its floor, and the room row of its first floor row
+TOWER = dict(wall='pBLlpp', floor=['P....P', '......', '......'], door=3)
+TOWER_WALL = {'p': 'toyama-tower-in-wall_0_0', 'B': 'toyama-tower-in-board_0_0'}
+UW, UH, UY = 8, 4, 6                    # the lookout up its lift
+LOOKOUT = dict(floor=['........', '........', '.Ss..Ss.', '........'], lift=3, panes=4)
 # Shinsekai's retro arcade (issue #470): a room of its own on the shop's floor (SW x SH, the same door column).
 # Nothing is sold: the counter, the cabinets, the cranes and the tables say a line.
 #   wall:  Pp the shelves of prizes (2x2)   Sss the GAME marquee (3x2)   w cladding
@@ -825,9 +863,9 @@ def build_office(name, host, front, lift=OFFICE['lift']):
     return room, arrive
 
 
-def build_shop(name, host, front, family):
+def build_shop(name, host, front, family, key=None):
     """(room, arrival cell) for the shop floor behind a shopfront of `family`: the layout its row in
-    tools/shopfronts.py declares (SHOP_LAYOUTS)."""
+    tools/shopfronts.py declares (SHOP_LAYOUTS). `key`, the room's key, is not used."""
     _, menu, shelf = SHOP_TYPES[family]
     layout = SHOP_LAYOUTS[shopfronts.interior(family)]
     it = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
@@ -893,8 +931,8 @@ def build_shop(name, host, front, family):
     return room, arrive
 
 
-def build_bar(name, host, front, family):
-    """(room, arrival cell) for the karaoke bar: the layout BAR, on the shop's floor."""
+def build_bar(name, host, front, family, key=None):
+    """(room, arrival cell) for the karaoke bar: the layout BAR, on the shop's floor. `key` is not used."""
     _, menu, _ = SHOP_TYPES[family]
     it = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
     it.floor(lambda c, r: f"karaoke-in-floor-{'ab'[(c + r) % 2]}_0_0")
@@ -915,7 +953,76 @@ def build_bar(name, host, front, family):
     return room, arrive
 
 
-def build_arcade(name, host, front, family):
+def build_museum(name, host, front, family, key=None):
+    """(room, arrival cell) for Toyama's Glass Art Museum: the gallery MUSEUM, on the lobby's floor."""
+    it = Interior(LW, LH, ox=LX, oy=LY, w=ROOM_W, h=ROOM_H)
+    it.floor(lambda c, r: f"lobby-floor_{'ab'[(c + r) % 2]}")
+    assert len(MUSEUM['floor']) == LH, 'the museum does not fit its floor'
+    it.back_wall([(c, 'toyama-museum-in-wall_0_0', 1) for c in range(LW)], 2, view=True)
+    for r, row in enumerate(MUSEUM['floor']):
+        assert len(row) == LW, row
+        for c, ch in enumerate(row):
+            if ch in MUSEUM_STANDS:
+                it.stand(MUSEUM_STANDS[ch], c, r)
+            elif ch in MUSEUM_FURNITURE:
+                sprite, w, h = MUSEUM_FURNITURE[ch]
+                it.prop(sprite, c, r, w, h)
+    # the entrance, as a lobby's: one cell below the floor, the mat on it
+    (arrive,) = it.doorway(MUSEUM['door'], host, front, n=1, mat='lobby-floor_a')
+    it.put('Over Floor', MUSEUM['door'], LH, 'lobby-mat_0_0')
+    room = it.room(name, shopEnabled=False)          # nothing in it sells
+    # the boat, the reeds and the works stand on the floor: play.js lint (flavour-no-front) holds their fronts
+    check_interior(name, it, flavour=('toyama-museum-in-desk',), wide=())
+    return room, arrive
+
+
+def build_port_tower(name, host, front, family, key):
+    """(lobby, arrival cell, {'Lookout...': lookout}) for Toyama's port tower: the lobby TOWER, whose lift on the
+    back wall goes up to the lookout LOOKOUT, whose lift is a sill in its front edge (the held-key rule)."""
+    low = Interior(TW, TH, oy=TY, w=ROOM_W, h=ROOM_H)
+    high = Interior(UW, UH, oy=UY, w=ROOM_W, h=ROOM_H)
+    up = 'Lookout' + key[len(rg.SHOP_PREFIX):]       # as an office takes its lobby's: LookoutToyama_37_8
+    lift, sill = TOWER['wall'].index('L'), LOOKOUT['lift']
+    assert len(TOWER['wall']) == TW and len(TOWER['floor']) == TH, 'the tower does not fit its floor'
+    assert len(LOOKOUT['floor']) == UH and all(len(row) == UW for row in LOOKOUT['floor']), 'nor the lookout'
+    # a held key repeats the step after the fade: in front of each end of the lift, plain floor
+    assert TOWER['floor'][0][lift:lift + 2] == '..', f'{name}: something stands in front of the lift'
+    assert LOOKOUT['floor'][UH - 2][sill:sill + 2] == '..', f'{name}: something stands in front of the sill'
+    assert TOWER['floor'][TH - 1][TOWER['door']] == '.', f'{name}: something stands inside the door'
+
+    # the lobby: the lift's top row solid, its doors walked into
+    low.floor(lambda c, r: f"lobby-floor_{'ab'[(c + r) % 2]}")
+    low.back_wall([(c, TOWER_WALL[ch], 1) for c, ch in enumerate(TOWER['wall']) if ch in TOWER_WALL], 2, view=True)
+    low.prop('toyama-tower-in-lift_0_0', lift, -2, 2, 1)
+    low.view |= {low.cell(lift + i, -2) for i in (0, 1)}
+    for r, row in enumerate(TOWER['floor']):
+        for c, ch in enumerate(row):
+            if ch == 'P':
+                low.prop('lobby-plant_0_0', c, r)
+    # the street doorway first, so the room's first transporter is its mat
+    (arrive,) = low.doorway(TOWER['door'], host, front, n=1, mat='lobby-floor_a')
+    low.put('Over Floor', TOWER['door'], TH, 'lobby-mat_0_0')
+    below = low.doorway(lift, up, [high.cell(sill + i, UH - 1) for i in (0, 1)], n=2, fy=-1, inward=1,
+                        mat='lobby-floor_a')
+
+    # the lookout: boards, the window wall, two sofas facing it, the sill down
+    high.floor(lambda c, r: 'home-wood-floor_0_0')
+    high.back_wall([(n * 2, f'toyama-tower-in-window-{n + 1}_0_0', 2) for n in range(LOOKOUT['panes'])], 3, view=True)
+    for r, row in enumerate(LOOKOUT['floor']):
+        for c, ch in enumerate(row):
+            if ch == 'S':
+                high.prop('lobby-sofa-back_0_0', c, r, 2, 1)
+    above = high.doorway(sill, key, below, n=2, mat='home-wood-floor_0_0')
+    high.put('Over Floor', sill, UH, 'toyama-tower-in-sill_0_0')
+    assert above == [high.cell(sill + i, UH - 1) for i in (0, 1)], f'{name}: the lift does not meet itself'
+
+    room = low.room(name, shopEnabled=False)          # nothing in it sells
+    check_interior(name, low, flavour=('toyama-tower-in-board',), wide=())
+    lookout = high.room(interiors.named(rg._cfg, 'Lookout', host), shopEnabled=False, daylight=True)
+    return room, arrive, {up: lookout}
+
+
+def build_arcade(name, host, front, family, key=None):
     """(room, arrival cell) for Shinsekai's retro arcade: the layout ARCADE, on the shop's floor. Nothing is sold."""
     it = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
     it.floor(lambda c, r: f"arcade-in-floor-{'ab'[(c + r) % 2]}_0_0")
@@ -936,7 +1043,7 @@ def build_arcade(name, host, front, family):
     return room, arrive
 
 
-def build_chaya(name, host, front, family):
+def build_chaya(name, host, front, family, key=None):
     """(room, arrival cell) for a Higashi Chaya teahouse: its layout in CHAYA, on the shop's floor."""
     _, menu, _ = SHOP_TYPES[family]
     spec = CHAYA[shopfronts.interior(family)]
@@ -993,7 +1100,7 @@ CONCOURSE_STANDS = {'E': ('station-gate-end-w_0_0', 1), 'e': ('station-gate-end-
 CONCOURSE_FLAVOUR = ('station-gate-shut',)
 
 
-def build_concourse(name, host, front, family):
+def build_concourse(name, host, front, family, key=None):
     """(room, arrival cell) for Asahikawa Station's hall: the layout CONCOURSE, on the lobby's floor. Nothing
     but the kiosk sells, and no train stops: it is not a config.stations room."""
     it = Interior(LW, LH, ox=LX, oy=LY, w=ROOM_W, h=ROOM_H)
@@ -1026,7 +1133,7 @@ def build_concourse(name, host, front, family):
     return room, arrive
 
 
-def build_zuihoden(name, host, front, family):
+def build_zuihoden(name, host, front, family, key=None):
     """(room, arrival cell) for Zuihoden's worship room: the layout ZUIHODEN, on the shop's floor. Nothing is sold."""
     it = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
     ground = lambda c, r: f"izakaya-in-floor-{'ab'[(c + r) % 2]}_0_0"
@@ -1048,7 +1155,7 @@ def build_zuihoden(name, host, front, family):
     return room, arrive
 
 
-def build_gassho(name, host, front, family):
+def build_gassho(name, host, front, family, key=None):
     """(room, arrival cell) for the gassho farmhouse museum: the layout GASSHO, on the shop's floor. Nothing is sold."""
     it = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
     assert len(GASSHO['wall']) == SW and len(GASSHO['floor']) == SH, 'the farmhouse does not fit its floor'
@@ -1075,10 +1182,12 @@ def build_gassho(name, host, front, family):
     return room, arrive
 
 
-# a layout key with a room of its own (tools/shopfronts.py FRONTS) -> what builds it instead of build_shop
+# a layout key with a room of its own (tools/shopfronts.py FRONTS) -> what builds it instead of build_shop.
+# A builder is called (name, host, front, family, key) and returns (room, arrive), or (room, arrive, {key: room})
+# with the rooms up from it (the port tower's lookout)
 SHOP_BUILDERS = {'bar': build_bar, 'arcade': build_arcade, 'chaya-bengara': build_chaya, 'chaya-gunjo': build_chaya,
-                 'concourse': build_concourse,
-                 'zuihoden': build_zuihoden, 'gassho': build_gassho}
+                 'concourse': build_concourse, 'zuihoden': build_zuihoden, 'glass-museum': build_museum,
+                 'port-tower': build_port_tower, 'gassho': build_gassho}
 
 
 # the stools a till is ordered from (src/utils/Seats.js): a counter behind one is bumped from it
@@ -1272,11 +1381,12 @@ def apply(cfg, host, kind='house'):
             said = f"the {h['layout']} room"
         elif kind == 'shop':
             build = SHOP_BUILDERS.get(shopfronts.interior(h['family']), build_shop)
-            interior, arrive = build(h['name'], host, h['front'], h['family'])
-            interior[marker] = {'host': host, 'door': list(h['door']), 'type': SHOP_TYPES[h['family']][1]}
-            if len(h['all_doors']) > 1:         # a pair of doors (issue #502): both kept through a town rebuild
+            interior, arrive, *above = build(h['name'], host, h['front'], h['family'], h['key'])
+            kind_of = SHOP_TYPES[h['family']][1]
+            interior[marker] = {'host': host, 'door': list(h['door']), 'type': kind_of}
+            if len(h['all_doors']) > 1:                          # a pair: both are kept through a town rebuild
                 interior[marker]['doors'] = [list(d) for d in h['doors']]
-            said = f"the {SHOP_TYPES[h['family']][1]} shop floor"
+            said = f"the {kind_of} shop floor"
         else:
             upstairs = rg.OFFICE_PREFIX + h['key'][len(prefix):]
             interior, arrive = build_lobby(h['name'], host, h['front'], upstairs)
@@ -1297,6 +1407,12 @@ def apply(cfg, host, kind='house'):
             rg.open_door(room, cell, h['key'], arrive)
         built.append(h['key'])
         lines.append(f"built    {h['key']} \"{h['name']}\" - {h['family']}, door {h['door']}, {said}")
+        for up_key, up in (above[0] if kind == 'shop' and above else {}).items():
+            # a room up from the front's room: nobody's kept door, as a Devhouse's upper floors
+            up[marker] = {'host': host, 'of': h['key'], 'type': interior[marker]['type']}
+            cfg['rooms'][up_key] = up
+            built.append(up_key)
+            lines.append(f"built    {up_key} \"{up['name']}\" - up from {h['key']}")
         if kind == 'lobby':
             built.append(upstairs)
             lines.append(f"built    {upstairs} \"{floor['name']}\" - floor 2 of {h['key']}")

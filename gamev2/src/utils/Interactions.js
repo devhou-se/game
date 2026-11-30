@@ -159,6 +159,14 @@ const Interactions = {
         { kind: 'shogi-ranks', group: 'flavour', pattern: /^shogi-in-nameboard/, footprint: true, say: 'wooden name tags in order of rank. the top row has not changed in thirty years' },
         { kind: 'shogi-osho', group: 'flavour', pattern: /^shogi-in-frame/, footprint: true, say: 'osho: the king. shinsekai still sings about the man who played here' },
         { kind: 'shogi-shelf', group: 'flavour', pattern: /^shogi-in-shelf/, footprint: true, say: 'folding boards, pieces worn smooth, and a clock that ticks louder than anyone talks' },
+        // Toyama's Glass Art Museum and port tower (issue #516; tools/generate_houses.py MUSEUM, TOWER, LOOKOUT):
+        // nothing is sold, the glass, the desk, the view and the board say a line
+        { kind: 'glass-boat', group: 'flavour', pattern: /^toyama-museum-in-boat/, footprint: true, say: 'a wooden boat heaped with glass floats, every colour the bay has ever been. it is not for rowing' },
+        { kind: 'glass-reeds', group: 'flavour', pattern: /^toyama-museum-in-reeds/, footprint: true, say: 'blue glass reeds growing out of a cedar log, taller than you. they do not sway' },
+        { kind: 'glass-work', group: 'flavour', pattern: /^toyama-museum-in-work/, footprint: true, say: 'blown glass under its own small spotlight. the card says: look with your eyes' },
+        { kind: 'museum-desk', group: 'flavour', pattern: /^toyama-museum-in-desk/, footprint: true, say: 'a floor guide in four languages. the garden of glass is straight ahead, it says, and it is' },
+        { kind: 'port-view', group: 'flavour', pattern: /^toyama-tower-in-window/, footprint: true, say: 'the port below, the bay beyond it, and the tateyama range standing white across the water' },
+        { kind: 'tower-board', group: 'flavour', pattern: /^toyama-tower-in-board/, footprint: true, say: 'port observation tower. free. the lift takes its time, and so may you' },
         // Kanazawa's whisky bar (issue #477)
         { kind: 'whisky-cask', group: 'flavour', pattern: /^whisky-in-cask/, footprint: true, say: 'a sherry cask, long since emptied. lean in close and it still smells of raisins' },
         // the Nakamise stall halls of Asakusa (issue #479): the two stalls and the jars say a line
