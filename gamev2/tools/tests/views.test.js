@@ -18,6 +18,14 @@ module.exports = (helpers) => {
     const png = require(path.join(GV2, 'tools', 'png'));
     const picture = (key) => png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', key + '.png')));
     const alpha = (im, x, y) => im.data[(y * im.width + x) * 4 + 3];
+    /** Tsutenkaku in Osaka (#519): where the tower stands, its two door cells (+(3,11), +(4,11)) and the lobby behind them, found by its door. */
+    const tsutenkaku = (c) => {
+        const [tower] = I.placed(c.rooms.Osaka, c, 'osaka-tsutenkaku_0_0');
+        const doors = [[tower[0] + 3, tower[1] + 11], [tower[0] + 4, tower[1] + 11]];
+        const lobby = Object.keys(c.rooms).find((k) => c.rooms[k].shop && c.rooms[k].shop.host === 'Osaka'
+            && c.rooms[k].shop.door[0] === doors[0][0] && c.rooms[k].shop.door[1] === doors[0][1]);
+        return { tower, doors, lobby };
+    };
 
     test('Fukuoka Tower opens: the two leaves of the door in its foot lead up to the observation deck, and each cell of the lift\'s sill back down in front of its own leaf (#242)', () => {
         const c = cfg();
@@ -30,7 +38,7 @@ module.exports = (helpers) => {
         // the west leaf puts you on the west half of the lift, the east on the east: you do not swap sides
         assert.deepStrictEqual(ways.map((t) => [t.targetX, t.targetY]), mats.map((m) => [m.gridX, m.gridY - 1]));
         assert.ok(mats[0].gridX + 1 === mats[1].gridX && mats[0].gridY === mats[1].gridY);
-        assert.deepStrictEqual(Object.keys(c.rooms).filter((k) => /^Deck/.test(k)), [KEY]);
+        assert.deepStrictEqual(Object.keys(c.rooms).filter((k) => /^Deck/.test(k)).sort(), [KEY, 'DeckOsaka1'].sort(), 'and Tsutenkaku\'s (#519)');
         // all window: its light is the sky's, not a lantern's; nothing is sold; nobody lives there
         const room = c.rooms[KEY];
         assert.deepStrictEqual([room.interior, room.daylight, 'lanternLight' in room, room.shopEnabled, room.npcs], [true, true, false, false, []]);
@@ -138,7 +146,7 @@ module.exports = (helpers) => {
 
     test('the deck generator and its art tool are checked, own the doors through roomgen, and rebuild the same deck from a sealed tower (#242)', () => {
         I.plumbing({ generator: 'generate_tower_deck', art: 'generate_tower_deck_art', sprites: 20, after: 'mall-in-palm_0_0',
-            owned: "DECK_PREFIX: ('deck', DECK_DOORS)", table: "DECK_DOORS = {'fukuoka-tower_0_0': [(1, 11), (2, 11)]}" });
+            owned: "DECK_PREFIX: ('deck', DECK_DOORS)", table: "DECK_DOORS = {'fukuoka-tower_0_0': [(1, 11), (2, 11)]," });
         assert.ok(/rg\.DECK_DOORS/.test(I.tool('generate_tower_deck.py')), 'the generator has no door sprites of its own');
         // the walls are the pub's frame; the lamps are lifted by the art tool
         const art = I.tool('generate_tower_deck_art.py');
@@ -171,7 +179,11 @@ module.exports = (helpers) => {
                 else assert.strictEqual(RM.liftView(rooms, key, t.targetRoom), false, `${key} -> ${t.targetRoom}`);
             }
         }
-        assert.deepStrictEqual(lifts.sort((a, b) => a[2].localeCompare(b[2])).reverse(), [[HOST, KEY, 'up'], [HOST, KEY, 'up'], [KEY, HOST, 'down'], [KEY, HOST, 'down']]);
+        // ...Fukuoka Tower's, and Tsutenkaku's from its lift lobby (#519)
+        const { lobby } = tsutenkaku(config);
+        const byText = (a, b) => a.join().localeCompare(b.join());
+        assert.deepStrictEqual(lifts.sort(byText), [[HOST, KEY, 'up'], [HOST, KEY, 'up'], [KEY, HOST, 'down'], [KEY, HOST, 'down'],
+            [lobby, 'DeckOsaka1', 'up'], [lobby, 'DeckOsaka1', 'up'], ['DeckOsaka1', lobby, 'down'], ['DeckOsaka1', lobby, 'down']].sort(byText));
         // a tower's lift: two doors up from each lobby to its office floor, two down again, and nothing else
         const towers = Object.keys(rooms).filter((k) => rooms[k].lobby);
         const want = towers.flatMap((k) => {
@@ -753,5 +765,153 @@ module.exports = (helpers) => {
         for (let i = 0; i < data.length; i += 4) if (data[i + 3] === 255 && hex(data, i) === 'f3d890') lamp++;
         assert.ok(lamp > 0, 'the lamp inside is f3d890');
         assert.ok(!I.tool('generate_wheel_art.py').includes('(0, 0, 0, 70)'), 'no black shade');
+    });
+
+    // ---------------------------------------------------------------- Tsutenkaku (issue #519)
+    // No coordinate of Osaka is written down: the tower is where `osaka-tsutenkaku_0_0` stands, its doors +(3,11) and
+    // +(4,11), the lobby the room whose `shop` marker has that first door. The deck's checks are interiors.js'.
+    const OSAKA_LOBBY = tsutenkaku(cfg()).lobby;
+    const T = require('./interiors')(helpers, { HOST: OSAKA_LOBBY, KEY: 'DeckOsaka1', NAME: 'Golden Deck', MARK: 'deck',
+        SPRITE: 'tsutenkaku-in-lift_0_0', DOORS: [[0, 1], [1, 1]], PREFIX: 'tsutenkaku-in-' });
+    const TSUTENKAKU_KINDS = ['billiken', 'osaka-view', 'osaka-view', 'osaka-view', 'tower-sign'];
+
+    test('Tsutenkaku opens: both cells behind its archway lead into its lift lobby, each mat back out under the leaf you came in by, and the rest of the tower is as solid as it was (#519)', () => {
+        const c = cfg(), osaka = c.rooms.Osaka, solid = tiles(osaka, 'Colliders');
+        const { tower, doors, lobby } = tsutenkaku(c);
+        assert.ok(lobby, 'a room behind the door');
+        const room = c.rooms[lobby], mats = room.transporters.filter((t) => t.targetRoom === 'Osaka');
+        const ways = doors.map(([x, y]) => osaka.transporters.find((t) => t.gridX === x && t.gridY === y));
+        assert.deepStrictEqual(plain(room.shop), { host: 'Osaka', door: doors[0], doors, type: 'tower' });
+        assert.strictEqual(mats.length, 2, 'a mat under each leaf');
+        doors.forEach(([x, y], i) => {
+            const t = ways[i];
+            assert.ok(t && t.hidden && t.targetRoom === lobby && !(K(x, y) in solid) && !(K(x, y + 1) in solid), `door ${x},${y}`);
+            // you land on the cell above your own leaf's mat, and that mat puts you back under the leaf
+            const mat = mats.find((m) => m.gridX === t.targetX && m.gridY === t.targetY + 1);
+            assert.ok(mat && mat.hidden && mat.targetX === x && mat.targetY === y + 1, `the mat behind ${t.targetX},${t.targetY}`);
+        });
+        assert.notStrictEqual(ways[0].targetX, ways[1].targetX, 'the west leaf in, the west side of the lobby');
+        // the tower is as solid as its prefab, but for the two door cells (the garden's thicket behind it is solid too)
+        const prefab = JSON.parse(fs.readFileSync(path.join(GV2, 'tiled', 'prefabs', 'tsutenkaku.tmj'), 'utf8'));
+        const layer = prefab.layers.find((l) => l.name === 'Colliders');
+        const want = layer.data.map((v, i) => (v ? K(tower[0] + i % layer.width, tower[1] + Math.floor(i / layer.width)) : null)).filter(Boolean);
+        assert.ok(doors.every(([x, y]) => want.includes(K(x, y))), 'the prefab seals the door cells');
+        assert.deepStrictEqual(want.filter((k) => !(k in solid)).sort(), doors.map(([x, y]) => K(x, y)).sort(), 'only the doors are opened');
+        // the lift hall's front shows through the arch, flat, over the door cells
+        assert.deepStrictEqual(I.placed(osaka, c, 'tsutenkaku-entrance_0_0'), [[tower[0] + 3, tower[1] + 10]]);
+        assert.ok(K(tower[0] + 3, tower[1] + 10) in tiles(osaka, 'Over Floor'));
+        assert.deepStrictEqual(I.size(c, 'tsutenkaku-entrance_0_0'), [2, 2]);
+        // nobody stands on a door or in front of one, on any date, and no district's label stand is there
+        const cells = doors.flatMap(([x, y]) => [K(x, y), K(x, y + 1)]);
+        const inWay = osaka.npcs.flatMap((n) => [['base', n], ...Object.entries(n.states || {})]
+            .filter(([, st]) => cells.includes(K(st.gridX, st.gridY))).map(([date]) => `${n.name} ${date}`));
+        assert.deepStrictEqual(inWay, []);
+        for (const d of (c.districts || {}).Osaka || []) assert.ok(!cells.includes(d.stand.join(',')), d.name);
+    });
+
+    test('Tsutenkaku\'s lobby is a lift lobby, not a job\'s: its own lift up, the sign, nothing sold, no desk and no career (#519)', () => {
+        const c = cfg(), { lobby } = tsutenkaku(c), room = c.rooms[lobby];
+        assert.strictEqual(room.name, 'Tsutenkaku · Osaka');
+        assert.ok(room.interior === true && room.shopEnabled === false && !('shopMenu' in room) && !room.lobby, 'nothing is sold, and it is no tower lobby of the job');
+        assert.strictEqual(I.placed(room, c, 'tsutenkaku-in-lift_0_0').length, 1);
+        for (const k of ['lobby-lift_0_0', 'lobby-desk_0_0', 'lobby-directory_0_0']) assert.deepStrictEqual(I.placed(room, c, k), [], k);
+        if (game('typeof Career') !== 'undefined') assert.ok(!game('Career.where')(game('decodeConfig')(c)).some((w) => w.room === lobby), 'not where the job is');
+        const { world, config } = helpers.worldWith(false);
+        const ways = config.rooms.Osaka.transporters.filter((t) => t.targetRoom === lobby);
+        world.enter(lobby, ways[0].targetX, ways[0].targetY);
+        assert.deepStrictEqual(plain(world.interactions().map((i) => [i.kind, i.group])), [['tower-sign', 'flavour']]);
+        assert.ok(!/tsutenkaku|ShopOsaka/i.test(I.tool('generate_tower_deck_art.py')) && !/'deck-in-/.test(I.tool('generate_houses.py')));
+    });
+
+    test('Tsutenkaku\'s lift goes up to the Golden Deck: in by each cell of the lift, every pane, Billiken and the sign bumped, out on the cell you went in by (#519)', () => {
+        const { world, config } = helpers.worldWith(false);
+        T.walkThrough(world, config, '2025-11-16', TSUTENKAKU_KINDS, /says: "/);
+        const c = cfg(), room = c.rooms.DeckOsaka1, lobby = c.rooms[OSAKA_LOBBY];
+        T.named(c, 'Golden Deck (in Osaka)');
+        const lift = T.outside(c);
+        assert.deepStrictEqual(plain(room.deck), { host: OSAKA_LOBBY, doors: lift.doors, ride: 'tsutenkaku' });
+        assert.ok(room.interior === true && room.daylight === true && room.shopEnabled === false && !('shopMenu' in room));
+        assert.deepStrictEqual([room.worldWidth / 64, room.worldHeight / 64], [20, 15]);
+        // three panes across the back wall, Billiken on the middle column, two benches that are seats
+        assert.deepStrictEqual([1, 2, 3].map((n) => T.one(room, c, `window-${n}`)), [[5, 1], [8, 1], [11, 1]]);
+        assert.deepStrictEqual([1, 2, 3].map((n) => T.size(c, `tsutenkaku-in-window-${n}_0_0`)), [[3, 5], [3, 5], [3, 5]]);
+        const xs = room.boundary.map(([x]) => x);
+        const [bx] = T.one(room, c, 'billiken');
+        assert.strictEqual(bx, (Math.min(...xs) + Math.max(...xs) - 1) / 2, 'Billiken in the middle');
+        const benches = I.placed(room, c, 'deck-in-bench_0_0');
+        assert.strictEqual(benches.length, 2);
+        world.enter('DeckOsaka1', benches[0][0], benches[0][1] + 1);
+        const sit = world.step('n');
+        assert.ok(sit.moved && sit.seat && sit.seat.kind === 'bench', 'a bench is a seat');
+        // the lift: up from the lobby, down from the deck, and the street door is no lift
+        const rooms = config.rooms;
+        assert.deepStrictEqual([RM.liftFor(rooms, OSAKA_LOBBY, 'DeckOsaka1'), RM.liftFor(rooms, 'DeckOsaka1', OSAKA_LOBBY), RM.liftFor(rooms, 'Osaka', OSAKA_LOBBY),
+            RM.liftView(rooms, OSAKA_LOBBY, 'DeckOsaka1')], ['up', 'down', null, true]);
+        // a key held through it does not ride it again: north of where you arrive on the deck is floor, south of
+        // where you arrive in the lobby is no door
+        const is = (r, x, y) => (r.transporters || []).some((t) => t.gridX === x && t.gridY === y);
+        for (const t of lobby.transporters.filter((x) => x.targetRoom === 'DeckOsaka1')) {
+            assert.ok(!is(room, t.targetX, t.targetY - 1) && !(K(t.targetX, t.targetY - 1) in tiles(room, 'Colliders')), `north of ${t.targetX},${t.targetY}`);
+        }
+        for (const t of room.transporters) assert.ok(!is(lobby, t.targetX, t.targetY + 1), `south of ${t.targetX},${t.targetY}`);
+        // at night the town below the glass is lit: every pane has its lights, on the view and not on the sill
+        for (let n = 1; n <= 3; n++) T.glow(c, `window-${n}`).forEach((sp) => assert.ok(sp.x >= 0 && sp.x <= 3 && sp.y >= 1 && sp.y <= 4.6, `pane ${n}`));
+        if (!game('typeof Glows !== "undefined"')) vm.runInContext(src('utils/Glows.js'), helpers.ctx, { filename: 'Glows.js' });
+        assert.ok(plain(game('Glows').spotsFor('tsutenkaku-entrance_0_0', c.spriteMetadata['tsutenkaku-entrance_0_0'])).length >= 1, 'the entrance glows');
+    });
+
+    test('the lift up Tsutenkaku rides over Osaka to 87 m: the deck names its ride, and any other deck rides Fukuoka\'s (#519)', () => {
+        const c = cfg(), R = V.RIDES;
+        assert.strictEqual(V.liftRide(c.rooms.DeckOsaka1), R.tsutenkaku);
+        for (const deck of [c.rooms.DeckFukuoka1, { deck: { ride: 'wheel' } }, { deck: { ride: 'nope' } }, { deck: {} }, {}, null, undefined]) {
+            assert.strictEqual(V.liftRide(deck), R.lift, JSON.stringify(deck));
+        }
+        assert.deepStrictEqual(plain([R.tsutenkaku.top, R.tsutenkaku.view, R.tsutenkaku.frame, R.tsutenkaku.window, R.tsutenkaku.panel, R.tsutenkaku.ms]),
+            plain([87, 'view-tsutenkaku', R.lift.frame, R.lift.window, R.lift.panel, R.lift.ms]));
+        assert.deepStrictEqual([V.metres(R.tsutenkaku, 0), V.metres(R.tsutenkaku, 1)], [0, 87]);
+        // the game asks the deck it rides to (going up) or from (going down), and plays what liftRide says
+        const ride = src('ViewRide.js');
+        assert.ok(ride.includes("[dir === 'up' ? trans.targetRoom : rooms.currentRoom]") && ride.includes('this.run(ViewRide.liftRide(deck), dir,'));
+        assert.ok(!/tsutenkaku-in-|DeckOsaka|ShopOsaka/.test(ride), 'the room is data');
+        // the three lines: the table's voice, and the two facts
+        const Rules = game('Interactions'), deck = { interior: true, daylight: true, shopEnabled: false };
+        const says = {};
+        for (const key of ['tsutenkaku-in-sign_0_0', 'tsutenkaku-in-window-2_0_0', 'tsutenkaku-in-billiken_0_0']) {
+            const rule = plain(Rules.match(key, deck, game('Shop.VENUES')));
+            assert.ok(rule && rule.group === 'flavour' && rule.footprint && rule.say === rule.say.toLowerCase() && rule.say.length <= 100, key);
+            says[rule.kind] = rule.say;
+        }
+        assert.deepStrictEqual(Object.keys(says).sort(), ['billiken', 'osaka-view', 'tower-sign']);
+        assert.ok(/87 metres/.test(says['tower-sign']) && /87 metres/.test(says['osaka-view']));
+        for (const kind of Object.keys(says)) assert.strictEqual(Rules.RULES.filter((r) => r.kind === kind).length, 1, kind);
+        for (const key of ['tsutenkaku-in-lift_0_0', 'tsutenkaku-entrance_0_0']) assert.strictEqual(Rules.match(key, deck), null, key);
+    });
+
+    test('Tsutenkaku\'s art: the view north, the panes, Billiken, the sign, the entrance and the lift are their sizes, sheet colours only, lit in lamp and board colours, and drawn with rectangles, lines and points (#519)', () => {
+        const sizes = { 'view-tsutenkaku-far': [576, 480], 'view-tsutenkaku-near': [576, 800], 'view-tsutenkaku-lights': [576, 800],
+            'tsutenkaku-in-window-1_0_0': [192, 320], 'tsutenkaku-in-window-2_0_0': [192, 320], 'tsutenkaku-in-window-3_0_0': [192, 320],
+            'tsutenkaku-in-sign_0_0': [64, 128], 'tsutenkaku-in-billiken_0_0': [64, 128], 'tsutenkaku-entrance_0_0': [128, 128],
+            'tsutenkaku-in-lift_0_0': [128, 128] };
+        for (const [key, wh] of Object.entries(sizes)) {
+            const im = picture(key);
+            assert.deepStrictEqual([im.width, im.height], wh, key);
+            if (/^view-/.test(key)) continue;
+            // the sprites: clear or opaque, but for the one shade the house look throws on the floor (2a3151 at 90)
+            for (let i = 0; i < im.data.length; i += 4) {
+                const a = im.data[i + 3];
+                assert.ok(a === 0 || a === 255 || (a === 90 && hex(im.data, i) === '2a3151'), `${key}: alpha ${a} in ${hex(im.data, i)}`);
+            }
+        }
+        const known = sheetColours();
+        if (known) for (const key of Object.keys(sizes)) assert.deepStrictEqual(offSheet(key, known), [], `${key}: colours in no GuttyKreum sheet`);
+        else console.log('    (sheet colours skipped: art-source/GuttyKreum is not here)');
+        const { data } = picture('view-tsutenkaku-lights'), used = new Set();
+        for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 0) used.add(hex(data, i));
+        const lamps = ['c6a663', 'f3d890', 'd1e2eb', 'd16b56'], boards = ['f3da98', 'e77f6a', '5a86de', '93c297', 'fafcfd', 'ff9b92', '2c2d51'];
+        assert.deepStrictEqual([...used].filter((h) => !lamps.includes(h) && !boards.includes(h)), [], 'only lamp and board colours');
+        const art = I.tool('generate_tsutenkaku_deck_art.py');
+        for (const call of ['ellipse(', 'polygon(', 'arc(', 'chord(', 'pieslice(', 'rounded_rectangle(', 'mix(', "'deck-in-"]) assert.ok(!art.includes(call), call);
+        assert.ok(/far_layer\(\)\.transpose\(Image\.FLIP_LEFT_RIGHT\)/.test(art), 'the wheel\'s far layer, turned round');
+        assert.ok(/ART_TOOLS \+= \['generate_tsutenkaku_deck_art'\]/.test(I.tool('check_generators.py')));
     });
 };

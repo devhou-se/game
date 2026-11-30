@@ -192,6 +192,10 @@ const Interactions = {
         { kind: 'compass', group: 'flavour', pattern: /^deck-in-compass/, footprint: true, say: 'a brass map of the bay with an arrow for north. you are the dot in the middle' },
         { kind: 'padlocks', group: 'flavour', pattern: /^deck-in-locks/, footprint: true, say: 'padlocks in the shape of a heart, each with two names on it. nobody has come back for a key' },
         { kind: 'lift-sign', group: 'flavour', pattern: /^deck-in-lift-sign/, footprint: true, say: 'you are 123 metres up a tower of 234. the other 111 are aerial' },
+        // Tsutenkaku in Osaka (issue #519): the sign by the lift on both floors; on the deck, the glass and Billiken
+        { kind: 'tower-sign', group: 'flavour', pattern: /^tsutenkaku-in-sign/, footprint: true, say: 'the lift runs between the street and the golden deck, 87 metres up a tower of 103' },
+        { kind: 'osaka-view', group: 'flavour', pattern: /^tsutenkaku-in-window/, footprint: true, say: 'osaka, 87 metres down, roofs all the way to the hills. somewhere under them is lunch' },
+        { kind: 'billiken', group: 'flavour', pattern: /^tsutenkaku-in-billiken/, footprint: true, say: 'billiken, the god of things as they ought to be. you rub the soles of his feet. they are worn smooth' },
         // the gondola at the foot of Osaka's ferris wheel (issue #242): one turn of the wheel and the view (src/ViewRide.js)
         { kind: 'wheel', group: 'ride', pattern: /^wheel-boarding/, footprint: true },
         // inside a pagoda (issue #214): the heart pillar, the Buddhas at its foot, the sutra chests, the thousand Buddhas, the window

@@ -815,7 +815,7 @@ async function liftFoot(page) {
                 if (!__t.open(n.x, n.y) || !__t.quiet(n.x, n.y, 1)) continue;
                 return { key, host: n.room, n: { x: n.x, y: n.y }, dx: at.x - n.x, dy: at.y - n.y, to: { x: t.targetX, y: t.targetY },
                     sill: sill && { x: sill.gridX, y: sill.gridY }, up: RoomManager.liftFor(rooms, n.room, key), down: RoomManager.liftFor(rooms, key, n.room),
-                    ride: ViewRide.RIDES.lift, skipAfter: ViewRide.SKIP_AFTER, name: __t.roomName(key), street: __t.roomName(n.room) };
+                    ride: ViewRide.liftRide(rooms[key]), skipAfter: ViewRide.SKIP_AFTER, name: __t.roomName(key), street: __t.roomName(n.room) };
             }
         }
         return null;

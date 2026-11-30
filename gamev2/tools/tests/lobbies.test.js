@@ -88,7 +88,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun, require
             assert.deepStrictEqual([mat.targetRoom, mat.targetX, mat.targetY], [room.lobby.host, doors[0][0], doors[0][1] + 1], key);
             for (const t of ways) assert.deepStrictEqual([t.targetX, t.targetY], [mat.gridX, mat.gridY - 1], `${key}: arrival is above the mat`);
         }
-        // Osaka: the office block is the town's one tower since #396 (Shinsekai's went with its ground); Tsutenkaku stays sealed
+        // Osaka: the office block is the town's one tower since #396 (Shinsekai's went with its ground); Tsutenkaku opens into a lift lobby of its own, a shop room (#519)
         const osaka = c.rooms.Osaka;
         assert.deepStrictEqual(lobbies(c).filter(([k]) => /Osaka/.test(k)).map(([, r]) => [r.name, towerAt(c, osaka, ...r.lobby.door), r.lobby.doors]),
             [['Lobby · Osaka', 'highrise-blue_0_0', [[5, 17]]]]);

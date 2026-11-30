@@ -182,7 +182,8 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         for (const f of out.fronts) {
             const row = out.rows[f.family];
             if (!row || !row.interior) continue;
-            assert.ok(f.leads.length === 1 && list.includes('`' + f.leads[0] + '`'), `${f.family}: the list names ${f.leads}`);
+            // (a front with a pair of doors, Tsutenkaku's, leads into one room by both)
+            assert.ok(new Set(f.leads).size === 1 && list.includes('`' + f.leads[0] + '`'), `${f.family}: the list names ${f.leads}`);
         }
         // landmarks have no door to audit: the survey table lists them, this list says so in prose
         for (const key of Object.keys(out.rows)) if (out.rows[key].shut !== out.landmark) assert.ok(list.includes('`' + key + '`'), `the list names ${key}`);
@@ -290,6 +291,9 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         ].join('\n'));
         const missing = out.landmarks.filter(f => !families.includes(f));
         assert.deepStrictEqual(missing, [], 'every shut=LANDMARK row of FRONTS is in the survey table');
+        // Tsutenkaku opened (#519): out of the table, into its own interior
+        assert.ok(!families.includes('osaka-tsutenkaku'), 'Tsutenkaku left the survey table');
+        assert.ok(fs.readFileSync(path.join(GV2, 'tools', 'shopfronts.py'), 'utf8').includes("'osaka-tsutenkaku': dict(interior='tsutenkaku'),"));
         const opened = families.filter(f => !out.shut.includes(f));
         assert.deepStrictEqual(opened, [], 'every landmark in the table has a shut row in FRONTS: an opened one leaves the table');
         const nowhere = Object.keys(out.stands).filter(k => !out.stands[k]);

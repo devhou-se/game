@@ -805,6 +805,35 @@ def lobby_lift():
     return im
 
 
+def tsutenkaku_lift():
+    """Tsutenkaku's lift up to the deck (issue #519), on the lobby's wall: walked into, so its doors stand open,
+    slid back into a gold surround, the lit cabin between them; the indicator points up."""
+    im, d = canvas(2, 2)
+    lobby_wall_frame(d, 64)
+    d.rectangle([7, 16, 50, 57], fill=GD[2])                               # the gold surround, lit top and left
+    d.line([(7, 16), (50, 16)], fill=GD[3]); d.line([(7, 16), (7, 57)], fill=GD[3])
+    d.line([(50, 17), (50, 57)], fill=GD[1]); d.line([(9, 18), (48, 18)], fill=GD[1])
+    d.rectangle([10, 19, 47, 44], fill=ST[2])                               # the cabin: its back wall, panelled
+    for x in (18, 28, 38):
+        d.line([(x, 20), (x, 43)], fill=ST[1])
+    d.rectangle([10, 19, 47, 20], fill=GD[3])                               # the light in its ceiling
+    d.rectangle([10, 34, 47, 35], fill=GD[2]); d.line([(10, 36), (47, 36)], fill=GD[1])   # the handrail
+    d.rectangle([10, 45, 47, 57], fill=ST[5])                               # its floor, lit
+    for y in (48, 52):
+        d.line([(10, y), (47, y)], fill=ST[4])
+    d.line([(10, 45), (47, 45)], fill=ST[3])
+    for x0 in (10, 44):                                                     # the two leaves, slid back
+        d.rectangle([x0, 19, x0 + 3, 57], fill=STEEL)
+        d.line([(x0, 19), (x0, 57)], fill=STEEL_HI); d.line([(x0 + 3, 19), (x0 + 3, 57)], fill=STEEL_LO)
+    d.rectangle([7, 56, 50, 57], fill=ST[3])                                # the sill
+    d.rectangle([20, 8, 37, 14], fill=IRON)                                 # the indicator: going up
+    for i in range(4):
+        d.line([(28 - i, 10 + i), (29 + i, 10 + i)], fill=AMBER)
+    d.rectangle([54, 30, 59, 41], fill=STEEL_LO); d.rectangle([55, 31, 58, 40], fill=STEEL_HI)   # the call button
+    d.rectangle([56, 33, 57, 34], fill=AMBER); d.rectangle([56, 37, 57, 38], fill=IRON_HI)
+    return im
+
+
 def lobby_directory():
     im, d = canvas(1, 2)
     lobby_wall_frame(d)
@@ -4649,6 +4678,7 @@ SPRITES = {      # key: (builder, tileNames label)
     'lobby-mat_0_0': (lobby_mat, 'lobby-mat'),
     'lobby-wall_0_0': (lobby_wall, 'lobby-wall'),
     'lobby-lift_0_0': (lobby_lift, 'lobby-lift'),
+    'tsutenkaku-in-lift_0_0': (tsutenkaku_lift, 'tsutenkaku-in-lift'),
     'lobby-directory_0_0': (lobby_directory, 'lobby-directory'),
     'lobby-desk_0_0': (lobby_desk, 'lobby-desk'),
     'lobby-sofa_0_0': (lobby_sofa(False), 'lobby-sofa'),

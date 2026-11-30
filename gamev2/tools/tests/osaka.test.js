@@ -49,6 +49,16 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         return m && m.host === 'Osaka' && m.door[0] === ARCADE[1] && m.door[1] === ARCADE[2];
     });
     const OPEN = [...Object.values(SHOPS), ARCADE].map(([, x, y]) => `${x},${y}`);
+    // and Tsutenkaku's lift lobby (#519), found by its door: the back of the tower's archway, +(3,11) of where it stands
+    const towerKey = (cfg) => {
+        const tiles = cfg.rooms.Osaka.layers.find((l) => l.name === 'Collidables').tiles;
+        const at = (xy) => (typeof tiles[xy] === 'number' ? cfg.tilePalette[tiles[xy]] : tiles[xy]);
+        const [x, y] = Object.keys(tiles).find((xy) => at(xy) === 'osaka-tsutenkaku_0_0').split(',').map(Number);
+        return Object.keys(cfg.rooms).find((k) => {
+            const m = cfg.rooms[k].shop;
+            return m && m.host === 'Osaka' && m.door[0] === x + 3 && m.door[1] === y + 11;
+        });
+    };
 
     test('Osaka: no road but the avenue, no sakura, no house or pruned piece, and the house-look Tsutenkaku (#397)', () => {
         const { cfg, name, layer } = osaka();
@@ -143,7 +153,9 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         const keys = (re) => Object.keys(cfg.rooms).filter((k) => re.test(k)).sort();
         const arcade = arcadeKey(cfg);
         assert.ok(arcade, 'the arcade has a room');
-        assert.deepStrictEqual(keys(/^ShopOsaka/), [...Object.keys(SHOPS), arcade].sort());
+        const tower = towerKey(cfg);
+        assert.ok(tower, 'Tsutenkaku has a lobby');
+        assert.deepStrictEqual(keys(/^ShopOsaka/), [...Object.keys(SHOPS), arcade, tower].sort());
         assert.deepStrictEqual(keys(/^(House|Lobby|Konbini|Shrine)Osaka/), ['KonbiniOsaka_12_32', 'LobbyOsaka_5_17'], 'one lobby, no house (#396), and the Family Mart (#374)');
         const stood = new Set(cfg.rooms.Osaka.npcs.flatMap((n) => [n, ...Object.values(n.states || {})].map((st) => `${st.gridX},${st.gridY}`)));
         for (const [key, [, x, y, title, menu, till]] of Object.entries(SHOPS)) {

@@ -28,7 +28,8 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         'home-shoes-b_0_0': [1, 1, 'home-shoes'], 'home-doormat_0_0': [1, 1, 'home-doormat'],
         'lobby-floor_a': [1, 1, 'lobby-floor'], 'lobby-floor_b': [1, 1, 'lobby-floor'],
         'lobby-mat_0_0': [1, 1, 'lobby-mat'], 'lobby-wall_0_0': [1, 2, 'lobby-wall'],
-        'lobby-lift_0_0': [2, 2, 'lobby-lift'], 'lobby-directory_0_0': [1, 2, 'lobby-directory'],
+        'lobby-lift_0_0': [2, 2, 'lobby-lift'], 'tsutenkaku-in-lift_0_0': [2, 2, 'tsutenkaku-in-lift'],
+        'lobby-directory_0_0': [1, 2, 'lobby-directory'],
         'lobby-desk_0_0': [3, 1, 'lobby-desk'], 'lobby-sofa_0_0': [2, 1, 'lobby-sofa'],
         'lobby-sofa-back_0_0': [2, 1, 'lobby-sofa'], 'lobby-table_0_0': [2, 1, 'lobby-table'],
         'lobby-plant_0_0': [1, 1, 'lobby-plant'],
@@ -38,7 +39,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
     const UNEDGED = new Set(['home-tatami-green_w', 'home-tatami-green_e', 'home-tatami-gold_w', 'home-tatami-gold_e',
         'home-genkan_0_0', 'home-agari_0_0', 'home-wall-sand_0_0', 'home-wall-moss_0_0', 'home-wall-shoji_0_0',
         'home-wall-fusuma_0_0', 'home-wall-window-sand_0_0', 'home-wall-window-moss_0_0', 'home-tokonoma_0_0',
-        'home-doormat_0_0', 'lobby-floor_a', 'lobby-floor_b', 'lobby-mat_0_0', 'lobby-wall_0_0', 'lobby-lift_0_0',
+        'home-doormat_0_0', 'lobby-floor_a', 'lobby-floor_b', 'lobby-mat_0_0', 'lobby-wall_0_0', 'lobby-lift_0_0', 'tsutenkaku-in-lift_0_0',
         'lobby-directory_0_0']);
     const sprite = (key) => png.decode(fs.readFileSync(path.join(SPRITES, `${key}.png`)));
 
@@ -58,9 +59,9 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         return sheetColours;
     };
 
-    test('house art: the 47 home, lobby and office sprites keep their sizes, anchors and labels, pixel-doubled (#330)', () => {
+    test('house art: the 48 home, lobby and office sprites keep their sizes, anchors and labels, pixel-doubled (#330)', () => {
         const c = cfg();
-        assert.strictEqual(Object.keys(KIT).length, 47);
+        assert.strictEqual(Object.keys(KIT).length, 48);
         for (const [key, [cw, ch, label]] of Object.entries(KIT)) {
             const { width: w, height: h, data } = sprite(key);
             assert.deepStrictEqual([w, h], [cw * 64, ch * 64], key);

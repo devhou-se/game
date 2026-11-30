@@ -114,11 +114,10 @@ FRONTS = {
     'osaka-shogi-parlour': dict(interior='shogi'),
     'osaka-gyoza-izakaya': dict(interior='izakaya'),
     'osaka-retro-arcade': dict(interior='arcade'),
+    'osaka-tsutenkaku': dict(interior='tsutenkaku'),      # its lift lobby (issue #519)
     'osaka-gacha-row': dict(shut='no entrance: capsule machines standing on the pavement'),
     'osaka-gacha-single': dict(shut='no entrance: capsule machines standing on the pavement'),
     'osaka-sign-tower-a': dict(shut='a sign tower, not a shop (drawn, not placed)'),
-    # no door point in its prefab, so the audit cannot see it
-    'osaka-tsutenkaku': dict(shut=LANDMARK),
     # Tokyo: no door point in its prefab, so the audit cannot see it
     'tokyo-tower': dict(shut=LANDMARK),
     # Kansai: no door point in their prefabs, so the audit cannot see them

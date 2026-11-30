@@ -322,6 +322,27 @@ Glows.SPRITES = {
         { x: 1.9, y: 3.2, r: 1.3, ry: 0.7, color: Glows.WARM, a: 0.55 },
         { x: 0.6, y: 4.1, r: 0.8, ry: 0.5, color: Glows.COOL, a: 0.45 },
     ],
+    // Tsutenkaku's Golden Deck in Osaka (issue #519, art: tools/generate_tsutenkaku_deck_art.py; `daylight`).
+    // 3x5 each: the three panes of the view north, lit where view-tsutenkaku-lights is: the roofs over the
+    // canal and the street up the middle, and the ferris wheel's rim in the third
+    'tsutenkaku-in-window-1_0_0': [
+        { x: 0.8, y: 4.2, r: 0.9, ry: 0.5, color: Glows.WARM, a: 0.55 },
+        { x: 2.3, y: 3.6, r: 0.8, ry: 0.5, color: Glows.COOL, a: 0.45 },
+    ],
+    'tsutenkaku-in-window-2_0_0': [
+        { x: 0.8, y: 4.2, r: 0.9, ry: 0.5, color: Glows.WARM, a: 0.55 },
+        { x: 1.6, y: 3.3, r: 0.7, ry: 0.5, color: Glows.COOL, a: 0.45 },
+        { x: 2.6, y: 4.3, r: 0.7, ry: 0.5, color: Glows.WARM, a: 0.5 },
+    ],
+    'tsutenkaku-in-window-3_0_0': [
+        { x: 0.6, y: 2.5, r: 0.8, color: Glows.WARM, a: 0.5 },
+        { x: 1.8, y: 4.2, r: 0.9, ry: 0.5, color: Glows.WARM, a: 0.55 },
+        { x: 2.7, y: 3.4, r: 0.7, ry: 0.5, color: Glows.COOL, a: 0.45 },
+    ],
+    // 2x2: the lift hall's doorway at the back of the tower's archway, lit inside
+    'tsutenkaku-entrance_0_0': [
+        { x: 1, y: 1.4, r: 1.2, color: Glows.WARM, a: 0.6 },
+    ],
     // the Osaka Devhouse's roof garden (issue #69, art: tools/generate_devhouse_art.py; the one
     // floor that is `lanternLight`). 1x1: a stone lantern, its fire box lit
     'devhouse-lantern_0_0': [

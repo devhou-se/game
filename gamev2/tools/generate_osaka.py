@@ -48,7 +48,8 @@ traffic. The ground is in bands: grey brick to row 16, boardwalk on rows 17-19
 and the one-row quay on row 23, retro paving on rows 29-43.
 
   south   Shinsekai, through the SHINSEKAI GATE at the foot of the crossing:
-          TSUTENKAKU TOWER on the street's axis, a row of fronts either side
+          TSUTENKAKU TOWER on the street's axis (the back of its archway is the
+          door into its lift lobby and up to its deck, issue #519), a row of fronts either side
           of it with feet on row 37 (kushikatsu, shogi, gyoza, arcade,
           shooting gallery, standing bar, ramen) over a plaza lit by paper
           lanterns (issue #397), and a FAMILY MART at the top of it, its back to
@@ -70,6 +71,7 @@ Run from gamev2/:
     python3 tools/extract_dotonbori.py
     python3 tools/extract_city.py                 # high-rises + discount store
     python3 tools/generate_tsutenkaku.py
+    python3 tools/generate_tsutenkaku_deck_art.py # the entrance seen through Tsutenkaku's archway (issue #519)
     python3 tools/extract_street.py               # traffic light, crossing, kerb props
     python3 tools/make_road_tiles.py              # lane + corner road pieces, no longer placed here
     python3 tools/make_bridge_tiles.py            # the bridge's parapet + shadow (Pillow)
@@ -187,7 +189,8 @@ store_door = b.stamp('discount-store', 13, 9, seal=False)[0]
 # Osaka's own fronts (issue #397; art by tools/generate_osaka_art.py): a pole of neon
 # signs either side of the Devhouse, the okonomiyaki front between the store and the
 # arch. Every front's door is sealed here; nine are opened, and kept through a
-# rebuild, by `generate_houses.py --shops Osaka` (issues #398, #470, #471, #472, #473, #474): the okonomiyaki
+# rebuild, by `generate_houses.py --shops Osaka` (issues #398, #470, #471, #472, #473, #474), and so is
+# Tsutenkaku's (issue #519, below): the okonomiyaki
 # house (ShopOsaka_19_16), the crab house (ShopOsaka_30_16), the kushikatsu counter, the shogi parlour, the gyoza izakaya, the retro arcade, the
 # shooting gallery, the stand bar and the dragon ramen shop (ShopOsaka_6_37, ShopOsaka_10_37, ShopOsaka_15_37, ShopOsaka_34_37, ShopOsaka_39_37, ShopOsaka_41_37, ShopOsaka_45_37, in Shinsekai). The others stay shut.
 for x in (8, 12):
@@ -257,6 +260,10 @@ b.stamp('lantern-red', DECK_X0 - 1, CANAL_Y1); b.stamp('lantern-red', DECK_X1 + 
 # ---- Shinsekai: Tsutenkaku on the axis of the street, on open paving ---------
 TOWER = (21, 23 + S)
 b.stamp('tsutenkaku', *TOWER)
+# the lift hall's front, flat, seen through the archway (art: tools/generate_tsutenkaku_deck_art.py). The two
+# door cells under it, the archway's back row, are opened by `generate_houses.py --shops Osaka` into the
+# tower's lift lobby (issue #519); the stamp seals them and roomgen keeps them open through a rebuild
+b.put('Over Floor', TOWER[0] + 3, TOWER[1] + 10, 'tsutenkaku-entrance_0_0')
 # The tower garden: the tower is 13 cells tall and stands on the street's axis,
 # so without this the main street would run BEHIND it and hide the player for
 # ten cells. A thicket fills the ground behind the shaft and deck; the street

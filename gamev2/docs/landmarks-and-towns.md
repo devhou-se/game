@@ -65,7 +65,8 @@ shrub gardens, lamp posts and a vending machine stand inside its
 footprint, its pavilions' feet are as wide as the cells Palace keeps solid under them (see "Tokyo Station's
 footprint" below), and it is clear in its top two rows outside the turrets, the domes and the centre gable, where
 Palace's passing train runs behind the roof; the cells you walk through between Tokyo Tower's feet and under
-Tsutenkaku's archway stay see-through. (The towers themselves are solid, as their drawings are: the game fades
+Tsutenkaku's archway stay see-through (the lift hall's entrance, issue #519, is its own sprite on `Over Floor`
+and shows through the arch). (The towers themselves are solid, as their drawings are: the game fades
 them over the player, see `occlusion.md`.)
 
 - **Tokyo Station's footprint** (issue #259): the sprite is 41x8 cells at Palace (7,2), but only its two
@@ -115,7 +116,8 @@ them over the player, see `occlusion.md`.)
   `ShopOsaka_19_16`, the crab house (30,16) into `ShopOsaka_30_16`, and in Shinsekai the kushikatsu counter (6,37), the
   shogi parlour (10,37), the gyoza izakaya (15,37), the retro arcade (34,37) into `Arcade · Osaka` (a room of its own: cabinets, crane
   machines and a prize counter, nothing sold), the shooting gallery (39,37), the tachinomi (41,37) and the dragon
-  ramen shop (45,37) into `ShopOsaka_6_37, ShopOsaka_10_37, ShopOsaka_15_37, ShopOsaka_34_37, ShopOsaka_39_37, ShopOsaka_41_37, ShopOsaka_45_37`; sign tower A and the gacha fronts stay shut (see "Osaka's shopfronts" below). No takoyaki stand (the wheel's box can spare no cell), and the
+  ramen shop (45,37) into `ShopOsaka_6_37, ShopOsaka_10_37, ShopOsaka_15_37, ShopOsaka_34_37, ShopOsaka_39_37, ShopOsaka_41_37, ShopOsaka_45_37`; Tsutenkaku's archway (24..25,40) opens into its lift lobby `ShopOsaka_24_40`
+  and up to `DeckOsaka1` (#519, see "Tsutenkaku's lobby and deck"); sign tower A and the gacha fronts stay shut (see "Osaka's shopfronts" below). No takoyaki stand (the wheel's box can spare no cell), and the
   sprinter billboard, sign tower B and the wheel mall are drawn but not placed. Two districts, split at rows
   28/29 where the paving changes: `dotonbori` (2,9)-(47,28), its label stand (31,18), and `shinsekai`
   (2,29)-(47,44), stand (20,40); the boat pier's label stands at (14,18) and the gate's at (20,29), in
@@ -144,14 +146,15 @@ them over the player, see `occlusion.md`.)
     retro arcade (`osaka-retro-arcade`, 34,37) into `ShopOsaka_34_37` (`arcade`, #473), the shooting gallery
     (`osaka-shooting-gallery`, 39,37) into `ShopOsaka_39_37` (`shateki`, #474), the tachinomi (`osaka-tachinomi`,
     41,37) into `ShopOsaka_41_37` (`generic`) and the dragon ramen shop (`osaka-dragon-ramen`, 45,37) into
-    `ShopOsaka_45_37` (`ramenya`).
+    `ShopOsaka_45_37` (`ramenya`); and Tsutenkaku (`osaka-tsutenkaku`, both leaves of 24,40 and 25,40, behind its
+    archway) into its lift lobby `ShopOsaka_24_40` (`tsutenkaku`, #519), whose lift goes up to `DeckOsaka1`.
 
   Shut, and why:
   - the two gacha fronts, `osaka-gacha-row` (12,36) and `osaka-gacha-single` (36,36): capsule machines standing
     on the pavement, with no entrance (no door is drawn, so the audit lists them as `no door drawn`);
   - sign tower A (`osaka-sign-tower-a`): a sign tower, not a shop, and drawn but not placed (`stands nowhere`);
-  - the landmarks, Tsutenkaku and the Shinsekai gate (and the boat pier and the wheel on the bank): looked at,
-    not entered; they draw no door, so they are not fronts and the audit does not list them.
+  - the Shinsekai gate (and the boat pier and the wheel on the bank): looked at, not entered; they draw no
+    door, so they are not fronts and the audit does not list them.
 - **Adding a landmark**: put a cell-aligned PNG in `assets/sprites/` (register `spriteMetadata` with
   `anchorX = 32/width`, `anchorY = 32/height`, plus `tileNames`), add a prefab spec to
   `tools/make_prefabs.py` (colliders = the base cells only), stamp it from the room generator, and add it to
@@ -183,7 +186,6 @@ room's own; `+(dx,dy)` is from the sprite's top-left cell and survives a town re
 | `sapporo-tv-tower` | `Sapporo` | 6x13 at (47,17) | (49,29), (50,29) `+(2,12)`, `+(3,12)` | drawn, no door point. The blog spot `the Sapporo TV Tower` stands at (50,30), in front: move it | a lift up to an observation deck over Odori Park (as Fukuoka Tower's `Deck`), a souvenir counter | #499 |
 | `shirakawa-gassho-small` | `Shirakawago` | 4x4 at (17,15), (26,7), (28,14) | (18,18) or (19,18); (27,10) or (28,10); (29,17) or (30,17) `+(1,3)` or `+(2,3)` | drawn across the two middle cells, no door point (also a doorless building for #479's sweep) | a lived-in farmhouse: a home round an irori (`home-irori`) | #499 |
 | `tokyo-tower` | `Park` | 8x15 at (8,17) | (11,29), (12,29) `+(3,12)`, `+(4,12)`: the waist between the legs, entered from (11,30), (12,30) under it | not drawn | a lift up to the main deck and a gift room | #500 |
-| `osaka-tsutenkaku` | `Osaka` | 8x13 at (21,29) | (24,40), (25,40) `+(3,11)`, `+(4,11)`: the back of the archway, entered from (24,41), (25,41) under it | not drawn (the archway is see-through: `landmark-placeholders.test.js`) | a lift up to the deck, Billiken on it to bump | #501 |
 | `himeji-keep` | `Himeji` | 10x8 at (8,0) | (13,7), (14,7) `+(5,7)`, `+(6,7)`, under the main keep | not drawn (the stone base) | the keep's ground floor: a dark timber hall, armour and weapon racks, a stair to a lookout | #501 |
 | `nara-daibutsuden` | `Nara` | 12x8 at (31,2) | (36,9), (37,9) `+(5,7)`, `+(6,7)`, at the head of the steps | drawn (three doors), no door point | the Great Buddha on his dais, an incense burner, the pillar with the hole, an offering box | #501 |
 | `biwa-hikone-keep` | `LakeBiwa` | 6x6 at (33,6) | (35,11), (36,11) `+(2,5)`, `+(3,5)`, above the steps | not drawn | a small keep: bare boards under curved beams, the Ii clan's red armour, a stair to a lookout over the lake | #501 |
@@ -199,7 +201,7 @@ the cell in front of its door can be walked to (`node tools/play.js reach <Room>
 **Looked at and left out:**
 
 - **Already open**: Tokyo Station, Senso-ji, the palace (its hall and shrine), every shrine and pagoda, the
-  izakaya, Don Quijote, Sapporo Station, the Susukino tenant building, Sendai's pub and kiln and Zuihoden (#515), Shirakawa-go's big gassho farmhouse by the bridge (#517), Fukuoka Tower,
+  izakaya, Don Quijote, Sapporo Station, the Susukino tenant building, Sendai's pub and kiln and Zuihoden (#515), Shirakawa-go's big gassho farmhouse by the bridge (#517), Fukuoka Tower, Tsutenkaku (#519),
   Canal City, Dazaifu's hall (`ShrineFukuoka_47_48`), Hakata Station, the station with the clocks, the airport
   terminal. Fukuoka has no sealed landmark. Opened by #502: San Franbourne's pyramid (an office block,
   `LobbySanFranbourne_36_27`), its spire (the arts centre's foyer, `ShopSanFranbourne_42_27`) and Asahikawa
@@ -1767,7 +1769,8 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
   cells of the sprite's bottom row, and it has no `FRONTS` row (`shopfronts.py` rejects a row for another kind's
   door). Landmark towers (Tokyo Tower, the Sapporo TV Tower, Tsutenkaku, castles) are not towers here: each gets an
   interior of its own, as Fukuoka Tower has (its door is a lift up to its observation deck, see "Fukuoka
-  Tower's deck"), and the ones still shut are in "Sealed landmarks";
+  Tower's deck") and Tsutenkaku has (a lift lobby, a shop room, and a deck: "Tsutenkaku's lobby and deck"),
+  and the ones still shut are in "Sealed landmarks";
   the discount store has its own shop floor.
 - **A pair of doors** (the glass tower's): each door that passes the skip rules opens into the same lobby
   and the way out is the cell in front of the first; one that does not stays shut, and the tower is skipped
@@ -2370,7 +2373,8 @@ the mall's are; if the tower moves, run `generate_tower_deck.py` then `config_to
 - **The door is a lift.** A transporter into a room that carries the `deck` marker, or out of one, is a lift:
   `RoomManager.liftFor(config.rooms, from, to)` answers `'up'`, `'down'` or `null`, and
   `RoomManager.checkTransporter` hands such a door to `ViewRide.lift(dir, transporter)` instead of fading the
-  room. Nothing names the tower: another deck needs only the marker. `liftFor` also answers for a tower's
+  room. Nothing names the tower: another deck needs only the marker, and names its ride with `deck.ride` (a
+  row of `ViewRide.RIDES`, `ViewRide.liftRide`; none is Fukuoka's, `RIDES.lift`). `liftFor` also answers for a tower's
   office lift (`RoomManager.floorOf`: a lobby is floor 1, an office floor says its own), but only a lift
   to or from a deck has a view (`RoomManager.liftView`): a tower's lift is handed to `Career.board`, which
   asks which floor (#452), and the floor picked fades like any door.
@@ -2495,6 +2499,56 @@ wheel where the blog pipeline stands the wheel's visitors.
   cells it is bumped from, free and reachable on every surveyed date; the turn, the drift, one ride per bump;
   the pictures) and `roads-waterways.test.js` (the wheel's solid cells: its legs and the gondola); the browser
   regression rides it (`wheel-ride`).
+
+### Tsutenkaku's lobby and deck (issue #519)
+
+**The door.** Tsutenkaku (`osaka-tsutenkaku_0_0`, 8x13, `generate_osaka.py` `TOWER`, `Osaka` 21,29 as the town
+stands) had no door: its archway was see-through and only paving showed behind it. The archway's back row,
+`+(3,11)` and `+(4,11)` (`Osaka` 24,40 and 25,40), is now the two leaves of a door, entered from the cells
+under the arch (24,41) and (25,41). `generate_osaka.py` lays `tsutenkaku-entrance_0_0` (2x2, flat, on
+`Over Floor`) at `TOWER` + (3,10): the lift hall's front, a red fascia with a gold arrow up over two open glass
+leaves and a lit floor, which shows through the arch; the stamp seals the door cells, as it seals every front.
+
+- **The lobby** is a shop room (`roomgen.SHOP_DOORS` row, `FRONTS` row `interior='tsutenkaku'`,
+  `SHOP_TYPES` `('Tsutenkaku', 'tower', None)`), built by `generate_houses.py --shops Osaka` with its own
+  builder, `build_tower_lobby` (`SHOP_BUILDERS['tsutenkaku']`, layout `TOWER_LOBBY`): an 8x5 floor of the tower
+  lobby's marble under its panelling, two palms either end, queue rope either side, the sign by the lift
+  (`tsutenkaku-in-sign`, bump it) and the lift up on the back wall. Its key is by door cell, `ShopOsaka_24_40`
+  (HUD: `Tsutenkaku · Osaka`); nothing is sold (`shopEnabled: false`, no `shopMenu`), and it is not a tower
+  lobby of the job's kind (no `lobby-lift`, desk or directory, no career interaction). Both leaves open, each
+  with its own mat: `apply()` hands a front with a pair of doors a cell in front of each leaf and wires door
+  `i` to arrival cell `i`, and the marker carries `doors` beside `door` so `roomgen.owned_door` keeps both
+  through a rebuild of Osaka. Every other shop has one door and its room and marker are as they were.
+- **The lift** is `tsutenkaku-in-lift_0_0` (2x2, `generate_house_art.py`: `lobby_lift`'s wall with its doors
+  standing open in a gold surround, the lit cabin between them, the indicator pointing up). The lobby builder
+  stamps it sealed, and its two lower cells are inside the room's outline. It is a `roomgen.DECK_DOORS` row
+  (`[(0, 1), (1, 1)]`), so `generate_tower_deck.py` finds it by sprite and opens it into the deck, and
+  `roomgen.keep_house_doors` puts it back whenever `generate_houses.py` rebuilds the lobby, exactly as a town
+  keeps Fukuoka Tower's doors: the first deck door that stands in a shop room rather than on a street.
+- **The deck**, `DeckOsaka1` (HUD: `Golden Deck`), is built by `generate_tower_deck.py`, now a table of two
+  towers (`TOWERS`: the lift's sprite -> the deck's name and builder; a deck whose lift is gone is removed). It
+  is Fukuoka's kit on a 9x5 floor: three panes of the view north over Osaka (`tsutenkaku-in-window-1..3`, 3x5,
+  `view=True`) on the back wall, Billiken on his plinth in the middle of the floor (`tsutenkaku-in-billiken`,
+  1x2), two benches (seats), two pendant lamps, the sign by the lift, and the lift's sill in the front wall. Its
+  marker is `deck: {host: 'ShopOsaka_24_40', doors, ride: 'tsutenkaku'}`, `daylight` as Fukuoka's.
+- **The ride** is the lift's (see "Fukuoka Tower's deck") in the same cabin, over Osaka: the deck names it with
+  `deck.ride`, and `ViewRide.liftRide(deck)` returns that row of `ViewRide.RIDES` when it has a `top`, else
+  `RIDES.lift`. `RIDES.tsutenkaku` is the lift's frame, window and panel with `view: 'view-tsutenkaku'` and
+  `top: 87` (the fifth-floor deck of the 103 m tower): the counter ends at `87 m`.
+- **Something to do.** Bump the glass, Billiken or the sign for a line (`flavour` rules `osaka-view`,
+  `billiken`, `tower-sign` in `Interactions.js`); sit on a bench. At night the panes glow where
+  `view-tsutenkaku-lights` is lit, and the entrance under the arch glows too (`Glows.js`).
+- **Art**: `tools/generate_tsutenkaku_deck_art.py` (needs Pillow; `--preview out.png`; in `check_generators.py`)
+  draws the view north from the tower as three canvases 288 px wide as drawn (`view-tsutenkaku-far`, the
+  wheel's far layer turned round; `-near`, Shinsekai at your feet, the gate and the avenue, roofs up the
+  street's axis, the canal and its bridge, the ferris wheel on the skyline; `-lights`), the three panes cut
+  from them as the lift shows them at the top, Billiken, the sign (`lift_sign` under its own key) and the
+  entrance. Same rules as the wheel's tool: sheet colours only, rectangles, level and upright lines and points.
+- **Build order**: `generate_house_art.py`, `generate_tsutenkaku_deck_art.py`, `generate_osaka.py`,
+  `generate_houses.py --shops Osaka`, then `generate_tower_deck.py` (always after it: a lobby rebuilt under a
+  new key leaves the deck's way down stale until then; `play.js check` reports it), `config_to_tiled.py Osaka
+  ShopOsaka_24_40 DeckOsaka1`, `make_worldmap.py --pil`. Tests: `views.test.js` (the Tsutenkaku block),
+  `osaka.test.js`, `shopfronts.test.js`.
 
 ### Pagodas (issue #214)
 

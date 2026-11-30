@@ -543,6 +543,8 @@ SHOP_TYPES = {
     'okayama-keep': ('Castle', 'okayama-keep', None),   # two rooms of its own (KEEP, KEEP_TOP); sells nothing
     # Shirakawa-go (issue #517): the big gassho farmhouse by the bridge, kept as a museum
     'shirakawa-gassho': ('Farmhouse', 'gassho', None),   # a room of its own (GASSHO); sells nothing
+    # Osaka (issue #519): Tsutenkaku's lift lobby
+    'osaka-tsutenkaku': ('Tsutenkaku', 'tower', None),    # a lobby, nothing sold: no shopMenu, no shelves (TOWER_LOBBY)
 }
 # who works a shop floor (issue #466): the front's sprite family -> (the name over their head, a sprite
 # set, what they say). Staff, not the cast (#492); they stand on the layout's `clerk` cell, facing the customer
@@ -731,6 +733,20 @@ GASSHO_STANDS = {'S': 'gassho-in-trays_0_0', 'L': 'gassho-in-ladder_0_0'}
 # the hearth and the bales answer a bump too, but stand on the floor: play.js lint (flavour-no-front) holds their fronts
 GASSHO_FLAVOUR = ('gassho-in-wall-tools', 'gassho-in-wall-mino', 'gassho-in-ladder', 'gassho-in-trays')
 assert GASSHO['wall'][GASSHO['floor'][0].index('L')] == 'H', 'the ladder does not stand under the hatch'
+# Tsutenkaku's lift lobby (issue #519): a room of its own on a floor TW x TH cells, its street door two leaves wide.
+# Nothing is sold; the sign by the lift says a line, and the lift goes up to the deck.
+#   wall:  p panelling   Ll the lift up to the deck (2x2, stamped sealed: tools/generate_tower_deck.py opens
+#          its lower row, roomgen.DECK_DOORS, and roomgen keeps it open through a rebuild of this room)
+#   floor: . free   P a palm   S the sign by the lift (1x2, its foot here)   Q a length of queue rope
+TLW, TLH = 8, 5
+TOWER_LOBBY = dict(wall='pppLlppp',
+                   floor=['P....S.P',
+                          '........',
+                          'QQ....QQ',
+                          '........',
+                          'P......P'],
+                   door=3)
+TOWER_LOBBY_FURNITURE = {'P': 'lobby-plant_0_0', 'Q': 'osaka-queue-rope_0_0'}
 
 # The kinds of building this generator opens: the room-key prefix, the key
 # on the interior that marks it (and holds its host and door), the sprites that
@@ -1183,6 +1199,35 @@ def build_zuihoden(name, host, front, family, key=None):
     return room, arrive
 
 
+def build_tower_lobby(name, host, front, family, key=None):
+    """(room, [arrival cells]) for Tsutenkaku's lift lobby: the layout TOWER_LOBBY, on a floor of its own.
+    `front` is the cell in front of the street door, or a list of one for each leaf. The lift on the back
+    wall is stamped sealed; its two lower cells are inside the room's outline, so once tools/generate_tower_deck.py
+    opens them they are walked into. Nothing is sold."""
+    it = Interior(TLW, TLH, ox=(ROOM_W - TLW) // 2, oy=5, w=ROOM_W, h=ROOM_H)
+    it.floor(lambda c, r: f"lobby-floor_{'ab'[(c + r) % 2]}")
+    assert len(TOWER_LOBBY['wall']) == TLW and len(TOWER_LOBBY['floor']) == TLH, 'the lobby does not fit its floor'
+    lift = TOWER_LOBBY['wall'].index('L')
+    it.back_wall([(c, 'lobby-wall_0_0', 1) for c, ch in enumerate(TOWER_LOBBY['wall']) if ch == 'p'], 2)
+    it.prop('tsutenkaku-in-lift_0_0', lift, -2, 2, 2)
+    it.view |= {it.cell(lift, -1), it.cell(lift + 1, -1)}      # not the whole wall (#481): only what is walked into
+    for r, row in enumerate(TOWER_LOBBY['floor']):
+        assert len(row) == TLW, row
+        for c, ch in enumerate(row):
+            if ch in TOWER_LOBBY_FURNITURE:
+                it.prop(TOWER_LOBBY_FURNITURE[ch], c, r)
+            elif ch == 'S':
+                it.stand('tsutenkaku-in-sign_0_0', c, r)
+    assert TOWER_LOBBY['floor'][0][lift:lift + 2] == '..', 'something stands in front of the lift'
+    # the way out: both leaves of the street door, each with its own mat; you arrive just inside the leaf you came by
+    inside = it.doorway(TOWER_LOBBY['door'], host, front, n=2, mat='lobby-floor_a')
+    for c in (TOWER_LOBBY['door'], TOWER_LOBBY['door'] + 1):
+        it.put('Over Floor', c, TLH, 'lobby-mat_0_0')
+    room = it.room(name, shopEnabled=False)          # nothing in it sells: no shopMenu
+    check_interior(name, it, flavour=('tsutenkaku-in-sign',), wide=())
+    return room, inside
+
+
 def build_okayama_keep(name, host, front, family, key):
     """(room, arrival cell, {key + 'Up': the lookout}) for Okayama Castle's keep: the display floor KEEP on the
     shop's rows, and the lookout KEEP_TOP up the stair in its back wall. Nothing is sold."""
@@ -1258,7 +1303,8 @@ def build_gassho(name, host, front, family, key=None):
 # with the rooms up from it (the port tower's lookout)
 SHOP_BUILDERS = {'bar': build_bar, 'arcade': build_arcade, 'chaya-bengara': build_chaya, 'chaya-gunjo': build_chaya,
                  'concourse': build_concourse, 'zuihoden': build_zuihoden, 'glass-museum': build_museum,
-                 'port-tower': build_port_tower, 'okayama-keep': build_okayama_keep, 'gassho': build_gassho}
+                 'port-tower': build_port_tower, 'okayama-keep': build_okayama_keep, 'gassho': build_gassho,
+                 'tsutenkaku': build_tower_lobby}
 
 
 # the stools a till is ordered from (src/utils/Seats.js): a counter behind one is bumped from it
@@ -1452,10 +1498,13 @@ def apply(cfg, host, kind='house'):
             said = f"the {h['layout']} room"
         elif kind == 'shop':
             build = SHOP_BUILDERS.get(shopfronts.interior(h['family']), build_shop)
-            interior, arrive, *above = build(h['name'], host, h['front'], h['family'], h['key'])
+            # a front with a pair of doors (Tsutenkaku's) is given a cell in front of each leaf when both open
+            pair = len(h['all_doors']) > 1
+            front = [(x, y + 1) for x, y in h['doors']] if build is build_tower_lobby and len(h['doors']) > 1 else h['front']
+            interior, arrive, *above = build(h['name'], host, front, h['family'], h['key'])
             kind_of = SHOP_TYPES[h['family']][1]
             interior[marker] = {'host': host, 'door': list(h['door']), 'type': kind_of}
-            if len(h['all_doors']) > 1:                          # a pair: both are kept through a town rebuild
+            if pair:                                             # a pair: both are kept through a town rebuild
                 interior[marker]['doors'] = [list(d) for d in h['doors']]
             said = f"the {kind_of} shop floor"
         else:
@@ -1472,10 +1521,11 @@ def apply(cfg, host, kind='house'):
         for cell in h['all_doors']:                          # a door of a pair that may not open stays shut
             if cell not in h['doors']:
                 rg.shut_door(room, cell, prefix)
-        for cell in h['doors']:
+        for i, cell in enumerate(h['doors']):
             # unseal the doorway and wire it in, replacing the door's transporter where it already sits
-            # (append only a new one): a re-run on an unchanged world leaves config.json byte-identical
-            rg.open_door(room, cell, h['key'], arrive)
+            # (append only a new one): a re-run on an unchanged world leaves config.json byte-identical.
+            # A builder that returns a list of arrival cells (a pair of doors) is given door i -> cell i
+            rg.open_door(room, cell, h['key'], arrive[i] if isinstance(arrive, list) else arrive)
         built.append(h['key'])
         lines.append(f"built    {h['key']} \"{h['name']}\" - {h['family']}, door {h['door']}, {said}")
         for up_key, up in (above[0] if kind == 'shop' and above else {}).items():

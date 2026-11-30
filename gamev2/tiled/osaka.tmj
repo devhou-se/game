@@ -9,8 +9,8 @@
  "tilewidth": 64,
  "tileheight": 64,
  "infinite": false,
- "nextlayerid": 12,
- "nextobjectid": 113,
+ "nextlayerid": 13,
+ "nextobjectid": 116,
  "properties": [
   {
    "name": "gv2room",
@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 128,
+   "tilecount": 129,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -810,6 +810,12 @@
      "image": "../assets/sprites/flat-grey-brick-autotile_inner-nw.png",
      "imagewidth": 64,
      "imageheight": 64
+    },
+    {
+     "id": 175,
+     "image": "../assets/sprites/tsutenkaku-entrance_0_0.png",
+     "imagewidth": 128,
+     "imageheight": 128
     }
    ],
    "wangsets": [
@@ -6352,8 +6358,47 @@
    ]
   },
   {
-   "type": "tilelayer",
+   "type": "objectgroup",
    "id": 3,
+   "name": "Over Floor \u00b7obj",
+   "x": 0,
+   "y": 0,
+   "opacity": 1,
+   "visible": true,
+   "draworder": "index",
+   "objects": [
+    {
+     "id": 1,
+     "gid": 176,
+     "name": "tsutenkaku-entrance_0_0",
+     "x": 1536,
+     "y": 2496,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    }
+   ],
+   "properties": [
+    {
+     "name": "gv2layer",
+     "type": "string",
+     "value": "Over Floor"
+    },
+    {
+     "name": "z",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collision",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "type": "tilelayer",
+   "id": 4,
    "name": "Water",
    "width": 50,
    "height": 46,
@@ -8683,7 +8728,7 @@
   },
   {
    "type": "tilelayer",
-   "id": 4,
+   "id": 5,
    "name": "Non-Collidables",
    "width": 50,
    "height": 46,
@@ -11013,7 +11058,7 @@
   },
   {
    "type": "tilelayer",
-   "id": 5,
+   "id": 6,
    "name": "Collidables",
    "width": 50,
    "height": 46,
@@ -13343,7 +13388,7 @@
   },
   {
    "type": "objectgroup",
-   "id": 6,
+   "id": 7,
    "name": "Collidables \u00b7obj",
    "x": 0,
    "y": 0,
@@ -13352,21 +13397,11 @@
    "draworder": "index",
    "objects": [
     {
-     "id": 1,
-     "gid": 98,
-     "name": "shrub-large-circle_0_0",
-     "x": 0,
-     "y": 640,
-     "width": 128,
-     "height": 128,
-     "visible": true
-    },
-    {
      "id": 2,
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 768,
+     "y": 640,
      "width": 128,
      "height": 128,
      "visible": true
@@ -13376,7 +13411,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 896,
+     "y": 768,
      "width": 128,
      "height": 128,
      "visible": true
@@ -13386,7 +13421,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 1024,
+     "y": 896,
      "width": 128,
      "height": 128,
      "visible": true
@@ -13396,7 +13431,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 1152,
+     "y": 1024,
      "width": 128,
      "height": 128,
      "visible": true
@@ -13406,7 +13441,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 1920,
+     "y": 1152,
      "width": 128,
      "height": 128,
      "visible": true
@@ -13416,7 +13451,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 2048,
+     "y": 1920,
      "width": 128,
      "height": 128,
      "visible": true
@@ -13426,7 +13461,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 2176,
+     "y": 2048,
      "width": 128,
      "height": 128,
      "visible": true
@@ -13436,7 +13471,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 2304,
+     "y": 2176,
      "width": 128,
      "height": 128,
      "visible": true
@@ -13446,7 +13481,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 2432,
+     "y": 2304,
      "width": 128,
      "height": 128,
      "visible": true
@@ -13456,7 +13491,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 2560,
+     "y": 2432,
      "width": 128,
      "height": 128,
      "visible": true
@@ -13466,7 +13501,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 2688,
+     "y": 2560,
      "width": 128,
      "height": 128,
      "visible": true
@@ -13476,13 +13511,23 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 512,
+     "y": 2688,
      "width": 128,
      "height": 128,
      "visible": true
     },
     {
      "id": 14,
+     "gid": 98,
+     "name": "shrub-large-circle_0_0",
+     "x": 0,
+     "y": 512,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 15,
      "gid": 164,
      "name": "osaka-shinsekai-lanterns_0_0",
      "x": 640,
@@ -13492,7 +13537,7 @@
      "visible": true
     },
     {
-     "id": 15,
+     "id": 16,
      "gid": 156,
      "name": "osaka-lucky-idol_0_0",
      "x": 640,
@@ -13502,7 +13547,7 @@
      "visible": true
     },
     {
-     "id": 16,
+     "id": 17,
      "gid": 146,
      "name": "osaka-boat-pier_0_0",
      "x": 704,
@@ -13512,7 +13557,7 @@
      "visible": true
     },
     {
-     "id": 17,
+     "id": 18,
      "gid": 173,
      "name": "family-mart_0_0",
      "x": 704,
@@ -13522,7 +13567,7 @@
      "visible": true
     },
     {
-     "id": 18,
+     "id": 19,
      "gid": 158,
      "name": "osaka-neon-lanterns_0_0",
      "x": 768,
@@ -13532,7 +13577,7 @@
      "visible": true
     },
     {
-     "id": 19,
+     "id": 20,
      "gid": 153,
      "name": "osaka-gacha-row_0_0",
      "x": 768,
@@ -13542,7 +13587,7 @@
      "visible": true
     },
     {
-     "id": 20,
+     "id": 21,
      "gid": 164,
      "name": "osaka-shinsekai-lanterns_0_0",
      "x": 832,
@@ -13552,7 +13597,7 @@
      "visible": true
     },
     {
-     "id": 21,
+     "id": 22,
      "gid": 25,
      "name": "discount-store_0_0",
      "x": 832,
@@ -13562,7 +13607,7 @@
      "visible": true
     },
     {
-     "id": 22,
+     "id": 23,
      "gid": 155,
      "name": "osaka-gyoza-izakaya_0_0",
      "x": 896,
@@ -13572,7 +13617,7 @@
      "visible": true
     },
     {
-     "id": 23,
+     "id": 24,
      "gid": 159,
      "name": "osaka-okonomiyaki-front_0_0",
      "x": 1152,
@@ -13582,7 +13627,7 @@
      "visible": true
     },
     {
-     "id": 24,
+     "id": 25,
      "gid": 164,
      "name": "osaka-shinsekai-lanterns_0_0",
      "x": 1152,
@@ -13592,7 +13637,7 @@
      "visible": true
     },
     {
-     "id": 25,
+     "id": 26,
      "gid": 164,
      "name": "osaka-shinsekai-lanterns_0_0",
      "x": 1216,
@@ -13602,7 +13647,7 @@
      "visible": true
     },
     {
-     "id": 26,
+     "id": 27,
      "gid": 122,
      "name": "kansai-fingerpost_0_0",
      "x": 128,
@@ -13612,7 +13657,7 @@
      "visible": true
     },
     {
-     "id": 27,
+     "id": 28,
      "gid": 26,
      "name": "dotonbori-arch_0_0",
      "x": 1344,
@@ -13622,7 +13667,7 @@
      "visible": true
     },
     {
-     "id": 28,
+     "id": 29,
      "gid": 169,
      "name": "osaka-tsutenkaku_0_0",
      "x": 1344,
@@ -13632,7 +13677,7 @@
      "visible": true
     },
     {
-     "id": 29,
+     "id": 30,
      "gid": 100,
      "name": "traffic-light_0_0",
      "x": 1408,
@@ -13642,7 +13687,7 @@
      "visible": true
     },
     {
-     "id": 30,
+     "id": 31,
      "gid": 163,
      "name": "osaka-shinsekai-arch_0_0",
      "x": 1408,
@@ -13652,21 +13697,11 @@
      "visible": true
     },
     {
-     "id": 31,
-     "gid": 98,
-     "name": "shrub-large-circle_0_0",
-     "x": 1408,
-     "y": 1920,
-     "width": 128,
-     "height": 128,
-     "visible": true
-    },
-    {
      "id": 32,
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 1408,
-     "y": 2048,
+     "y": 1920,
      "width": 128,
      "height": 128,
      "visible": true
@@ -13676,7 +13711,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 1408,
-     "y": 2176,
+     "y": 2048,
      "width": 128,
      "height": 128,
      "visible": true
@@ -13686,13 +13721,23 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 1408,
-     "y": 2304,
+     "y": 2176,
      "width": 128,
      "height": 128,
      "visible": true
     },
     {
      "id": 35,
+     "gid": 98,
+     "name": "shrub-large-circle_0_0",
+     "x": 1408,
+     "y": 2304,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 36,
      "gid": 16,
      "name": "building-rafter-blue_0_0",
      "x": 1472,
@@ -13702,7 +13747,7 @@
      "visible": true
     },
     {
-     "id": 36,
+     "id": 37,
      "gid": 20,
      "name": "building-tier-blue_0_0",
      "x": 1472,
@@ -13712,7 +13757,7 @@
      "visible": true
     },
     {
-     "id": 37,
+     "id": 38,
      "gid": 13,
      "name": "building-entrance-1_0_0",
      "x": 1472,
@@ -13722,21 +13767,11 @@
      "visible": true
     },
     {
-     "id": 38,
-     "gid": 98,
-     "name": "shrub-large-circle_0_0",
-     "x": 1536,
-     "y": 1920,
-     "width": 128,
-     "height": 128,
-     "visible": true
-    },
-    {
      "id": 39,
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 1536,
-     "y": 2048,
+     "y": 1920,
      "width": 128,
      "height": 128,
      "visible": true
@@ -13746,7 +13781,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 1536,
-     "y": 2176,
+     "y": 2048,
      "width": 128,
      "height": 128,
      "visible": true
@@ -13756,7 +13791,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 1536,
-     "y": 2304,
+     "y": 2176,
      "width": 128,
      "height": 128,
      "visible": true
@@ -13765,8 +13800,8 @@
      "id": 42,
      "gid": 98,
      "name": "shrub-large-circle_0_0",
-     "x": 1664,
-     "y": 1920,
+     "x": 1536,
+     "y": 2304,
      "width": 128,
      "height": 128,
      "visible": true
@@ -13776,7 +13811,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 1664,
-     "y": 2048,
+     "y": 1920,
      "width": 128,
      "height": 128,
      "visible": true
@@ -13786,7 +13821,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 1664,
-     "y": 2176,
+     "y": 2048,
      "width": 128,
      "height": 128,
      "visible": true
@@ -13796,13 +13831,23 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 1664,
-     "y": 2304,
+     "y": 2176,
      "width": 128,
      "height": 128,
      "visible": true
     },
     {
      "id": 46,
+     "gid": 98,
+     "name": "shrub-large-circle_0_0",
+     "x": 1664,
+     "y": 2304,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 47,
      "gid": 100,
      "name": "traffic-light_0_0",
      "x": 1728,
@@ -13812,7 +13857,7 @@
      "visible": true
     },
     {
-     "id": 47,
+     "id": 48,
      "gid": 149,
      "name": "osaka-crab-restaurant_0_0",
      "x": 1856,
@@ -13822,7 +13867,7 @@
      "visible": true
     },
     {
-     "id": 48,
+     "id": 49,
      "gid": 63,
      "name": "highrise-blue_0_0",
      "x": 192,
@@ -13832,7 +13877,7 @@
      "visible": true
     },
     {
-     "id": 49,
+     "id": 50,
      "gid": 164,
      "name": "osaka-shinsekai-lanterns_0_0",
      "x": 1920,
@@ -13842,7 +13887,7 @@
      "visible": true
     },
     {
-     "id": 50,
+     "id": 51,
      "gid": 171,
      "name": "coco-ichibanya_0_0",
      "x": 1920,
@@ -13852,7 +13897,7 @@
      "visible": true
     },
     {
-     "id": 51,
+     "id": 52,
      "gid": 164,
      "name": "osaka-shinsekai-lanterns_0_0",
      "x": 1984,
@@ -13862,7 +13907,7 @@
      "visible": true
     },
     {
-     "id": 52,
+     "id": 53,
      "gid": 162,
      "name": "osaka-retro-arcade_0_0",
      "x": 2048,
@@ -13872,7 +13917,7 @@
      "visible": true
     },
     {
-     "id": 53,
+     "id": 54,
      "gid": 121,
      "name": "wheel-boarding_0_0",
      "x": 2112,
@@ -13882,7 +13927,7 @@
      "visible": true
     },
     {
-     "id": 54,
+     "id": 55,
      "gid": 27,
      "name": "dotonbori-wheel_0_0",
      "x": 2112,
@@ -13892,7 +13937,7 @@
      "visible": true
     },
     {
-     "id": 55,
+     "id": 56,
      "gid": 154,
      "name": "osaka-gacha-single_0_0",
      "x": 2304,
@@ -13902,7 +13947,7 @@
      "visible": true
     },
     {
-     "id": 56,
+     "id": 57,
      "gid": 164,
      "name": "osaka-shinsekai-lanterns_0_0",
      "x": 2304,
@@ -13912,7 +13957,7 @@
      "visible": true
     },
     {
-     "id": 57,
+     "id": 58,
      "gid": 166,
      "name": "osaka-shooting-gallery_0_0",
      "x": 2368,
@@ -13922,7 +13967,7 @@
      "visible": true
     },
     {
-     "id": 58,
+     "id": 59,
      "gid": 151,
      "name": "osaka-fugu-lantern_0_0",
      "x": 2432,
@@ -13932,7 +13977,7 @@
      "visible": true
     },
     {
-     "id": 59,
+     "id": 60,
      "gid": 164,
      "name": "osaka-shinsekai-lanterns_0_0",
      "x": 2496,
@@ -13942,7 +13987,7 @@
      "visible": true
     },
     {
-     "id": 60,
+     "id": 61,
      "gid": 160,
      "name": "osaka-oni-kushikatsu_0_0",
      "x": 256,
@@ -13952,7 +13997,7 @@
      "visible": true
     },
     {
-     "id": 61,
+     "id": 62,
      "gid": 168,
      "name": "osaka-tachinomi_0_0",
      "x": 2560,
@@ -13962,7 +14007,7 @@
      "visible": true
     },
     {
-     "id": 62,
+     "id": 63,
      "gid": 164,
      "name": "osaka-shinsekai-lanterns_0_0",
      "x": 2624,
@@ -13972,7 +14017,7 @@
      "visible": true
     },
     {
-     "id": 63,
+     "id": 64,
      "gid": 150,
      "name": "osaka-dragon-ramen_0_0",
      "x": 2816,
@@ -13982,7 +14027,7 @@
      "visible": true
     },
     {
-     "id": 64,
+     "id": 65,
      "gid": 170,
      "name": "mos-front_0_0",
      "x": 2880,
@@ -13992,7 +14037,7 @@
      "visible": true
     },
     {
-     "id": 65,
+     "id": 66,
      "gid": 123,
      "name": "nara-fingerpost_0_0",
      "x": 3008,
@@ -14002,21 +14047,11 @@
      "visible": true
     },
     {
-     "id": 66,
-     "gid": 98,
-     "name": "shrub-large-circle_0_0",
-     "x": 3072,
-     "y": 640,
-     "width": 128,
-     "height": 128,
-     "visible": true
-    },
-    {
      "id": 67,
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 3072,
-     "y": 768,
+     "y": 640,
      "width": 128,
      "height": 128,
      "visible": true
@@ -14026,7 +14061,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 3072,
-     "y": 896,
+     "y": 768,
      "width": 128,
      "height": 128,
      "visible": true
@@ -14036,7 +14071,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 3072,
-     "y": 1024,
+     "y": 896,
      "width": 128,
      "height": 128,
      "visible": true
@@ -14046,7 +14081,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 3072,
-     "y": 1152,
+     "y": 1024,
      "width": 128,
      "height": 128,
      "visible": true
@@ -14056,7 +14091,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 3072,
-     "y": 1920,
+     "y": 1152,
      "width": 128,
      "height": 128,
      "visible": true
@@ -14066,7 +14101,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 3072,
-     "y": 2048,
+     "y": 1920,
      "width": 128,
      "height": 128,
      "visible": true
@@ -14076,7 +14111,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 3072,
-     "y": 2176,
+     "y": 2048,
      "width": 128,
      "height": 128,
      "visible": true
@@ -14086,7 +14121,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 3072,
-     "y": 2304,
+     "y": 2176,
      "width": 128,
      "height": 128,
      "visible": true
@@ -14096,7 +14131,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 3072,
-     "y": 2432,
+     "y": 2304,
      "width": 128,
      "height": 128,
      "visible": true
@@ -14106,7 +14141,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 3072,
-     "y": 2560,
+     "y": 2432,
      "width": 128,
      "height": 128,
      "visible": true
@@ -14116,7 +14151,7 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 3072,
-     "y": 2688,
+     "y": 2560,
      "width": 128,
      "height": 128,
      "visible": true
@@ -14126,13 +14161,23 @@
      "gid": 98,
      "name": "shrub-large-circle_0_0",
      "x": 3072,
-     "y": 512,
+     "y": 2688,
      "width": 128,
      "height": 128,
      "visible": true
     },
     {
      "id": 79,
+     "gid": 98,
+     "name": "shrub-large-circle_0_0",
+     "x": 3072,
+     "y": 512,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 80,
      "gid": 158,
      "name": "osaka-neon-lanterns_0_0",
      "x": 512,
@@ -14142,7 +14187,7 @@
      "visible": true
     },
     {
-     "id": 80,
+     "id": 81,
      "gid": 164,
      "name": "osaka-shinsekai-lanterns_0_0",
      "x": 512,
@@ -14152,7 +14197,7 @@
      "visible": true
     },
     {
-     "id": 81,
+     "id": 82,
      "gid": 120,
      "name": "devhouse-osaka_0_0",
      "x": 576,
@@ -14162,7 +14207,7 @@
      "visible": true
     },
     {
-     "id": 82,
+     "id": 83,
      "gid": 165,
      "name": "osaka-shogi-parlour_0_0",
      "x": 576,
@@ -14192,7 +14237,7 @@
   },
   {
    "type": "tilelayer",
-   "id": 7,
+   "id": 8,
    "name": "Other",
    "width": 50,
    "height": 46,
@@ -16522,7 +16567,7 @@
   },
   {
    "type": "tilelayer",
-   "id": 8,
+   "id": 9,
    "name": "Tops",
    "width": 50,
    "height": 46,
@@ -18852,7 +18897,7 @@
   },
   {
    "type": "objectgroup",
-   "id": 9,
+   "id": 10,
    "name": "Tops \u00b7obj",
    "x": 0,
    "y": 0,
@@ -18861,7 +18906,7 @@
    "draworder": "index",
    "objects": [
     {
-     "id": 83,
+     "id": 84,
      "gid": 172,
      "name": "family-mart-sign_0_0",
      "x": 896,
@@ -18871,7 +18916,7 @@
      "visible": true
     },
     {
-     "id": 84,
+     "id": 85,
      "gid": 18,
      "name": "building-roof-blue_0_0",
      "x": 1472,
@@ -18881,7 +18926,7 @@
      "visible": true
     },
     {
-     "id": 85,
+     "id": 86,
      "gid": 152,
      "name": "osaka-fugu-sign_0_0",
      "x": 2688,
@@ -18911,7 +18956,7 @@
   },
   {
    "type": "tilelayer",
-   "id": 10,
+   "id": 11,
    "name": "Colliders",
    "width": 50,
    "height": 46,
@@ -20944,8 +20989,8 @@
     0,
     38,
     38,
-    38,
-    38,
+    0,
+    0,
     38,
     38,
     0,
@@ -21241,7 +21286,7 @@
   },
   {
    "type": "objectgroup",
-   "id": 11,
+   "id": 12,
    "name": "Meta",
    "x": 0,
    "y": 0,
@@ -21250,7 +21295,7 @@
    "draworder": "index",
    "objects": [
     {
-     "id": 86,
+     "id": 87,
      "name": "transporter",
      "point": true,
      "x": 1568.0,
@@ -21287,7 +21332,7 @@
      ]
     },
     {
-     "id": 87,
+     "id": 88,
      "name": "transporter",
      "point": true,
      "x": 992.0,
@@ -21324,7 +21369,7 @@
      ]
     },
     {
-     "id": 88,
+     "id": 89,
      "name": "transporter",
      "point": true,
      "x": 352.0,
@@ -21361,7 +21406,7 @@
      ]
     },
     {
-     "id": 89,
+     "id": 90,
      "name": "transporter",
      "point": true,
      "x": 672.0,
@@ -21398,7 +21443,7 @@
      ]
     },
     {
-     "id": 90,
+     "id": 91,
      "name": "transporter",
      "point": true,
      "x": 32.0,
@@ -21426,43 +21471,6 @@
        "name": "targetY",
        "type": "int",
        "value": 18
-      },
-      {
-       "name": "hidden",
-       "type": "bool",
-       "value": true
-      }
-     ]
-    },
-    {
-     "id": 91,
-     "name": "transporter",
-     "point": true,
-     "x": 32.0,
-     "y": 1632.0,
-     "width": 0,
-     "height": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "kind",
-       "type": "string",
-       "value": "transporter"
-      },
-      {
-       "name": "targetRoom",
-       "type": "string",
-       "value": "Himeji"
-      },
-      {
-       "name": "targetX",
-       "type": "int",
-       "value": 40
-      },
-      {
-       "name": "targetY",
-       "type": "int",
-       "value": 19
       },
       {
        "name": "hidden",
@@ -21476,6 +21484,43 @@
      "name": "transporter",
      "point": true,
      "x": 32.0,
+     "y": 1632.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "Himeji"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 40
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 19
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 93,
+     "name": "transporter",
+     "point": true,
+     "x": 32.0,
      "y": 1696.0,
      "width": 0,
      "height": 0,
@@ -21509,7 +21554,7 @@
      ]
     },
     {
-     "id": 93,
+     "id": 94,
      "name": "transporter",
      "point": true,
      "x": 32.0,
@@ -21546,7 +21591,7 @@
      ]
     },
     {
-     "id": 94,
+     "id": 95,
      "name": "transporter",
      "point": true,
      "x": 32.0,
@@ -21583,7 +21628,7 @@
      ]
     },
     {
-     "id": 95,
+     "id": 96,
      "name": "transporter",
      "point": true,
      "x": 3168.0,
@@ -21620,7 +21665,7 @@
      ]
     },
     {
-     "id": 96,
+     "id": 97,
      "name": "transporter",
      "point": true,
      "x": 3168.0,
@@ -21657,7 +21702,7 @@
      ]
     },
     {
-     "id": 97,
+     "id": 98,
      "name": "transporter",
      "point": true,
      "x": 3168.0,
@@ -21694,7 +21739,7 @@
      ]
     },
     {
-     "id": 98,
+     "id": 99,
      "name": "transporter",
      "point": true,
      "x": 3168.0,
@@ -21731,7 +21776,7 @@
      ]
     },
     {
-     "id": 99,
+     "id": 100,
      "name": "transporter",
      "point": true,
      "x": 3168.0,
@@ -21768,7 +21813,7 @@
      ]
     },
     {
-     "id": 100,
+     "id": 101,
      "name": "transporter",
      "point": true,
      "x": 2976.0,
@@ -21805,7 +21850,7 @@
      ]
     },
     {
-     "id": 101,
+     "id": 102,
      "name": "transporter",
      "point": true,
      "x": 2016.0,
@@ -21842,7 +21887,7 @@
      ]
     },
     {
-     "id": 102,
+     "id": 103,
      "name": "transporter",
      "point": true,
      "x": 1952.0,
@@ -21879,7 +21924,7 @@
      ]
     },
     {
-     "id": 103,
+     "id": 104,
      "name": "transporter",
      "point": true,
      "x": 416.0,
@@ -21916,7 +21961,7 @@
      ]
     },
     {
-     "id": 104,
+     "id": 105,
      "name": "transporter",
      "point": true,
      "x": 2656.0,
@@ -21953,7 +21998,7 @@
      ]
     },
     {
-     "id": 105,
+     "id": 106,
      "name": "transporter",
      "point": true,
      "x": 2912.0,
@@ -21990,7 +22035,7 @@
      ]
     },
     {
-     "id": 106,
+     "id": 107,
      "name": "transporter",
      "point": true,
      "x": 800.0,
@@ -22027,7 +22072,7 @@
      ]
     },
     {
-     "id": 107,
+     "id": 108,
      "name": "transporter",
      "point": true,
      "x": 2528.0,
@@ -22064,7 +22109,7 @@
      ]
     },
     {
-     "id": 108,
+     "id": 109,
      "name": "transporter",
      "point": true,
      "x": 1248.0,
@@ -22101,7 +22146,7 @@
      ]
     },
     {
-     "id": 109,
+     "id": 110,
      "name": "transporter",
      "point": true,
      "x": 672.0,
@@ -22138,7 +22183,7 @@
      ]
     },
     {
-     "id": 110,
+     "id": 111,
      "name": "transporter",
      "point": true,
      "x": 992.0,
@@ -22175,7 +22220,7 @@
      ]
     },
     {
-     "id": 111,
+     "id": 112,
      "name": "transporter",
      "point": true,
      "x": 2208.0,
@@ -22212,7 +22257,81 @@
      ]
     },
     {
-     "id": 112,
+     "id": 113,
+     "name": "transporter",
+     "point": true,
+     "x": 1568.0,
+     "y": 2592.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "ShopOsaka_24_40"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 114,
+     "name": "transporter",
+     "point": true,
+     "x": 1632.0,
+     "y": 2592.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "ShopOsaka_24_40"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 10
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 115,
      "name": "boundary",
      "x": 0,
      "y": 0,

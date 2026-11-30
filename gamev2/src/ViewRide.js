@@ -1,6 +1,6 @@
 /**
- * ViewRide — a ride with a view (issue #242): the lift up Fukuoka Tower, and
- * a turn on the Dotonbori wheel.
+ * ViewRide — a ride with a view (issue #242): the lift up Fukuoka Tower (and
+ * the one up Tsutenkaku, issue #519), and a turn on the Dotonbori wheel.
  *
  * A door into a room that is an observation deck is a lift
  * (RoomManager.liftFor): walking onto it runs lift(): the screen fades, the
@@ -158,10 +158,21 @@ class ViewRide {
         return { k, left, top, bottom: top + frameH * k, hintY: top + frameH * k + room / 2 };
     }
 
+    /**
+     * Which ride a lift up to `deckRoom` (config's room, carrying `deck`) plays: the row of RIDES its
+     * `deck.ride` names (Tsutenkaku's, issue #519), else Fukuoka Tower's, RIDES.lift. A row with no `top`
+     * is not a lift (the wheel), and is not taken.
+     */
+    static liftRide(deckRoom) {
+        const ride = ViewRide.RIDES[deckRoom && deckRoom.deck && deckRoom.deck.ride];
+        return ride && ride.top ? ride : ViewRide.RIDES.lift;
+    }
+
     /** The lift, the picture and the swap: called by RoomManager.checkTransporter with the door stepped on. */
     lift(dir, trans) {
         const rooms = this.scene.roomManager;
-        this.run(ViewRide.RIDES.lift, dir, () => rooms.switchRoomInstant(trans.targetRoom, trans.targetX, trans.targetY));
+        const deck = (this.scene.config.rooms || {})[dir === 'up' ? trans.targetRoom : rooms.currentRoom];
+        this.run(ViewRide.liftRide(deck), dir, () => rooms.switchRoomInstant(trans.targetRoom, trans.targetX, trans.targetY));
     }
 
     /**
@@ -387,6 +398,9 @@ class ViewRide {
  * top (and what has the tower's beams pass the glass) and `panel` the plain
  * plate the counter is drawn on, as `window` is given
  * (tools/generate_tower_deck_art.py LIFT_WIN / LIFT_PANEL, doubled).
+ * Another tower's lift is another row with a `top` (liftRide: its deck's
+ * `deck.ride` names it): Tsutenkaku's rides the same cabin over its own view
+ * of Osaka (tools/generate_tsutenkaku_deck_art.py) to 87 m.
  *
  * The wheel is a `turn`: up, over and down again (height), with the view
  * sliding up to `drift` px either way as it goes (drift) - its layers are
@@ -395,6 +409,8 @@ class ViewRide {
  */
 ViewRide.RIDES = {
     lift: { frame: 'view-lift', view: 'view-fukuoka', ms: 4500, top: 123,
+        window: { x: 128, y: 128, w: 384, h: 448 }, panel: { x: 200, y: 36, w: 240, h: 64 } },
+    tsutenkaku: { frame: 'view-lift', view: 'view-tsutenkaku', ms: 4500, top: 87,
         window: { x: 128, y: 128, w: 384, h: 448 }, panel: { x: 200, y: 36, w: 240, h: 64 } },
     wheel: { frame: 'view-gondola', view: 'view-dotonbori', ms: 14000, turn: true, drift: 32,
         window: { x: 64, y: 224, w: 512, h: 320 } },

@@ -10,7 +10,7 @@ A "see X" in the text names a section; if it is not in this file, the index in [
 committed world: it runs each one in a scratch copy and fails, naming the rooms and cells, if `config.json`
 would change (issue #107, see "Generated rooms stay regenerable"). It also re-seeds every room with
 `config_to_tiled.py` and fails if a committed `tiled/*.tmj` would change (a config edit whose map was not
-re-seeded), and runs the art / prefab tools (`make_prefabs`, `generate_hokkaido`, `_sendai_art`, `_fukuoka_art`, `_hokuriku_art`, `_sapporo_art`, `_sanfranbourne_art`, `_tsutenkaku`, `_tokyo_art`,
+re-seeded), and runs the art / prefab tools (`make_prefabs`, `generate_hokkaido`, `_sendai_art`, `_fukuoka_art`, `_hokuriku_art`, `_sapporo_art`, `_sanfranbourne_art`, `_tsutenkaku`, `_tsutenkaku_deck_art`, `_tokyo_art`,
 `_discount_art`, `_cooler_art`, `_office_art`, `_konbini_art`, `_seven_eleven_art`, `_station_art`, `_house_art`, `_ramen_bar_art`, `_shrine_art`, `make_snow_tiles`, `make_road_tiles`, `make_bridge_tiles`, `generate_ads`, `generate_cast`, the
 `extract_*.py` scripts, `extract_station` among them) and fails if `assets/sprites`, `assets/ads`, `assets/map`, `tiled/prefabs` or `config.json` would
 change (issues #186, #193). Last it runs `make_worldmap.py --pil` and fails if `assets/map/world-map.png` or
@@ -519,7 +519,10 @@ ink outline, doubled, held by `tools/tests/izakaya.test.js`. The wheel's boardin
 (`wheel-boarding_0_0`, `generate_wheel_art.py`) is not on the 2x2 grid on purpose: it is cut from the pack
 wheel, whose gondolas are drawn 4 px to the pixel, and it hangs under three of them, so a finer one would be
 the odd one out. Only what the tool adds is brought to the recipe (the lamp `f3d890`, the shade `2a3151` at
-alpha 90), held by `tools/tests/views.test.js`. The Dotonbori arch and wheel are pack art
+alpha 90), held by `tools/tests/views.test.js`. `generate_tsutenkaku_deck_art.py` (#519) draws Tsutenkaku's
+deck, its view north over Osaka and the lift hall's entrance under the arch on the wheel tool's recipe and the
+tower deck tool's helpers (its far layer is the wheel's turned round), held to the sheets by the same test file.
+The Dotonbori arch and wheel are pack art
 (`extract_dotonbori.py`) and the doormat was redrawn with the house kit (#330).
 
 Sendai's distillery-yard pieces in `tools/generate_sendai_town_art.py` (the still house, the cask rack, the red
