@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 123,
+   "tilecount": 125,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -780,6 +780,18 @@
      "image": "../assets/sprites/gravel-autotile_inner-se.png",
      "imagewidth": 64,
      "imageheight": 64
+    },
+    {
+     "id": 124,
+     "image": "../assets/sprites/gravel-autotile_inner-nw.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 125,
+     "image": "../assets/sprites/gravel-autotile_inner-sw.png",
+     "imagewidth": 64,
+     "imageheight": 64
     }
    ],
    "wangsets": [
@@ -1240,6 +1252,32 @@
         0,
         1,
         1,
+        1,
+        1
+       ]
+      },
+      {
+       "tileid": 124,
+       "wangid": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+       ]
+      },
+      {
+       "tileid": 125,
+       "wangid": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
         1,
         1
        ]
@@ -2309,8 +2347,8 @@
     51,
     54,
     54,
-    54,
-    54,
+    126,
+    124,
     54,
     54,
     54,
@@ -2369,8 +2407,8 @@
     46,
     46,
     46,
-    47,
-    47,
+    55,
+    52,
     46,
     46,
     46,
@@ -2609,8 +2647,8 @@
     46,
     46,
     46,
-    49,
-    48,
+    55,
+    52,
     46,
     46,
     46,
@@ -4146,8 +4184,8 @@
     46,
     46,
     49,
-    53,
-    53,
+    125,
+    123,
     53,
     53,
     53,

@@ -157,8 +157,9 @@ for x, y in rect(2, 23, MAIN - 2, 28):                # the gaps between and beh
 
 # ---- Kanazawa Castle (north-east): the Ishikawa gate and the empty grounds --------
 GATE = (40, 14)                                       # gateway on columns 43-44
-b.autotile('gravel-autotile', rect(40, 8, 57, 13))
-k.paved(rect(43, 14, 44, 17), 'gravel-autotile')
+# the court, the way through the gate and Kenrokuen's path below it are one ground, so no rim crosses the way
+b.autotile('gravel-autotile', rect(40, 8, 57, 13) + rect(43, 14, 44, 28) + rect(45, 20, 56, 22))
+k.paved(rect(43, 15, 44, 17), 'gravel-autotile')      # between the gate's posts
 b.stamp('kanazawa-ishikawa-gate', *GATE)
 for x in list(range(38, 40)) + list(range(48, 58)):   # the castle wall either side of it
     b.wall_stone(x, 16)
@@ -181,7 +182,6 @@ for y in range(7, 29, 2):                             # ...and down the east edg
     b.stamp('shrub-large', 58, y)
 
 # ---- Kenrokuen: between the gate and the avenue --------------------------------------
-b.autotile('gravel-autotile', rect(43, 18, 44, 28) + rect(45, 20, 56, 22))
 POND = (47, 23)
 b.pond(POND[0], POND[1], 54)
 KOTOJI = (49, 21)
@@ -215,8 +215,8 @@ b.stamp('kanazawa-canal-bridge', *BRIDGE)
 k.wall(2, 18, 42); k.wall(23, 33, 42)
 SAMURAI_GATE = (19, 41)
 b.stamp('sendai-gate', *SAMURAI_GATE)
-b.autotile('gravel-autotile', rect(19, 44, 28, 50))
-k.paved(rect(20, 42, 21, 43), 'gravel-autotile')
+b.autotile('gravel-autotile', rect(19, 44, 28, 50) + rect(20, 42, 21, 43))   # the court and the gateway: one ground
+k.paved(rect(20, 42, 21, 43), 'gravel-autotile')      # between the gate's posts
 k.house('black', 24, 44)                              # feet on row 49
 k.trees('sendai-pine', [(19, 47)])
 k.trees('hokuriku-ginkgo', [(27, 50)])
