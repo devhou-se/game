@@ -1077,7 +1077,7 @@ pipeline has placed someone there.
   runs out on top of the path (below); the path (`dirt-snow-autotile`) carries on three wide to its first
   bend, north up columns 7-8, east along rows 20-21 beside a snow fence, south down columns 20-21 and out on
   rows 28-29 as Asahikawa's path. Off the first leg a lay-by with two vending machines and a bench; inside
-  the bends a frozen pond with a fishing tent, reached from the north. A marker (`route12-sign`, the blue
+  the bends a frozen pond with a fishing tent, reached from the north down a one-cell track. A marker (`route12-sign`, the blue
   shield of a national road, drawn by `generate_hokkaido.py`) stands on the verge at each end and says where
   the road goes (an `Interactions` flavour rule); six of Odori Park's lamp posts light it by night; two
   locals wander the pond's clearing (#467). Everything that is not the way, its one-cell verge, the lay-by or

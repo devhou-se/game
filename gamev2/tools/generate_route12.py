@@ -18,7 +18,7 @@ other. It has no station, no building and no door.
   middle  the path bends north, east along a snow fence, and south again. Off
           its first bend a lay-by with two vending machines and a bench; in
           the pocket inside the bends a frozen pond with a fishing tent on it,
-          reached from the north
+          reached from the north down a one-cell track
   east    the path leaves on rows 28-29, past a second marker, and is
           Asahikawa's own path on to Asahibashi; Asahikawa's frozen river
           runs in on rows 17-19 and ends among the trees
@@ -28,8 +28,12 @@ clearing is wood, solid throughout: nobody gets lost behind a tree, and the
 only ways out are the two seams. A tree is planted only where its crown stays
 off the path.
 
-Art: the marker is tools/generate_hokkaido.py's `route12-sign`; everything
-else is Sapporo's and Asahikawa's kit. Deterministic and idempotent: rebuilds
+The path, the pond and the river are painted (Builder.paint, tools/terrain.py):
+this file says which cells they are and never names a piece.
+
+Art: the marker and the road's last cells are tools/generate_hokkaido.py's
+(`route12-sign`, `road-path-snow`); everything else is Sapporo's and
+Asahikawa's kit. Deterministic and idempotent: rebuilds
 rooms.Route12 from scratch each run, keeping any NPCs the blog pipeline has
 placed there.
 
@@ -62,10 +66,7 @@ rng = random.Random(12)
 b.fill('snow-autotile')
 
 # ---- rail corridor across the north: the same rows as both neighbours, no end either side ----
-b.autotile('gravel-snow-autotile', rect(0, 3, W - 1, 5))
-for x in (0, W - 1):
-    for y, role in zip(hk.RAIL, ('edge-n', 'center', 'edge-s')):
-        b.put('Floor', x, y, 'gravel-snow-autotile_' + role)
+b.paint('gravel-snow', rect(0, hk.RAIL[0], W - 1, hk.RAIL[-1]), joined=[(x, y) for x in (-1, W) for y in hk.RAIL])
 for x in range(W):
     b.put('Over Floor', x, 4, 'train-track_0_0')
     b.fence(x, 2, x)
@@ -81,11 +82,9 @@ STUB, JOIN = 6, 4                                     # Minami-Odori's cells out
 ROADWAY = set(rect(0, R0, STUB - 1, R1))
 PATH = set(rect(STUB, R0, WX + 1, R1) + rect(WX, TOP, WX + 1, R1)
            + rect(WX, TOP, EX + 1, TOP + 1) + rect(EX, TOP, EX + 1, P1) + rect(EX, P0, W - 1, P1))
-b.autotile('dirt-snow-autotile', PATH)
-for x, rows in ((STUB, hk.ROAD), (W - 1, hk.PATH)):   # square against the road's end, and on over the east seam
-    for y in rows:
-        role = 'edge-n' if y == rows[0] else 'edge-s' if y == rows[-1] else 'center'
-        b.put('Floor', x, y, 'dirt-snow-autotile_' + role)
+SPUR = set(rect(14, TOP + 2, 14, 24))                 # a one-cell track off the top stretch, down to the pond
+# it runs on over the east seam and from under the road's end: no rim on either
+b.paint('dirt-snow', PATH | SPUR, joined={(STUB - 1, y) for y in hk.ROAD} | {(W, y) for y in hk.PATH})
 for x in range(STUB):                                 # the road, on from Sapporo's; over its last cells the asphalt
     c = x - (STUB - JOIN)                             # runs out on top of the path (road-path-snow)
     for r, (y, piece) in enumerate(zip(hk.ROAD, ('edge-top', 'div-horizontal', 'edge-bottom'))):
@@ -122,23 +121,15 @@ b.stamp('odori-bench', 3, 25)
 
 # ---- the frozen pond, and somebody's fishing tent on it -----------------------------------------
 x0, y0, x1, y1 = POND
-for x, y in rect(*POND):
-    role = {(True, True): 'corner-nw', (True, False): 'corner-sw'}.get((x == x0, y == y0)) if x == x0 and y in (y0, y1) \
-        else {(True, True): 'corner-ne', (True, False): 'corner-se'}.get((x == x1, y == y0)) if x == x1 and y in (y0, y1) \
-        else 'edge-n' if y == y0 else 'edge-s' if y == y1 else 'edge-w' if x == x0 else 'edge-e' if x == x1 else 'center'
-    b.put('Water', x, y, f'ice-pond-autotile_{role}')
-    b.solid(x, y)
+b.paint('ice-pond', rect(*POND))
 b.stamp('ice-fishing-tent', x0, y0)
 b.put('Non-Collidables', x1, y1 - 1, 'ice-fishing-hole_0_0')
 b.put('Non-Collidables', x0 + 1, y1, 'ice-crack-a_0_0')
 
 # ---- Asahikawa's frozen river runs in from the east and ends in the wood ---------------------------
 RIVER = (24, 17, W - 1, 19)
-for x, y in rect(*RIVER):
-    head = x == RIVER[0]
-    role = {17: 'corner-nw' if head else 'edge-n', 18: 'edge-w' if head else 'center', 19: 'corner-sw' if head else 'edge-s'}[y]
-    b.put('Water', x, y, f'ice-pond-autotile_{role}')
-    b.solid(x, y)
+b.paint('ice-pond', rect(*RIVER), joined={(W, y) for y in range(RIVER[1], RIVER[3] + 1)})
+b.lay_painted()                                       # before the wood: a tree is never planted on ice
 b.put('Non-Collidables', W - 2, 18, 'ice-crack-b_0_0')
 
 # ---- the wood: every other cell south of the line, solid --------------------------------------

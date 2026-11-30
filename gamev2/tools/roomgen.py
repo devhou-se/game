@@ -22,6 +22,7 @@ the game reads the .tmj!), then play.js lint MyRoom.
 import json, os, struct, sys
 import chikagai as _chikagai
 import prefab as _prefab
+import terrain as _terrain
 
 LAYER_NAMES = ['Floor', 'Over Floor', 'Water', 'Non-Collidables', 'Collidables', 'Other', 'Tops', 'Colliders']
 FULL9 = {'center', 'edge-n', 'edge-e', 'edge-s', 'edge-w', 'corner-nw', 'corner-ne', 'corner-sw', 'corner-se'}
@@ -449,6 +450,7 @@ class Builder:
         assert w >= 20 and h >= 15, 'room must be at least 20x15 cells (1280x960 camera viewport)'
         self.W, self.H = w, h
         self.L = {n: {} for n in LAYER_NAMES}
+        self.painted = {}               # terrain name -> (cells, joined), laid at finish()
 
     def put(self, layer, x, y, key, replace=False):
         """One tile per cell per layer. A big sprite lives only on its top-left
@@ -517,22 +519,38 @@ class Builder:
                 self.put('Floor', x, y, f'{fam}_center')
 
     def autotile(self, fam, cells, roles=FULL9):
-        """Paint a terrain region with correct edge/corner pieces (9-piece sets;
-        inner corners fall back to center, so keep regions chunky)."""
-        cells = set(cells)
-        for (x, y) in cells:
-            n, e, s, w = (x, y-1) in cells, (x+1, y) in cells, (x, y+1) in cells, (x-1, y) in cells
-            role = 'center'
-            if not n and not w and e and s: role = 'corner-nw'
-            elif not n and not e and w and s: role = 'corner-ne'
-            elif not s and not w and e and n: role = 'corner-sw'
-            elif not s and not e and w and n: role = 'corner-se'
-            elif not n and e and w and s: role = 'edge-n'
-            elif not s and e and w and n: role = 'edge-s'
-            elif not w and n and s and e: role = 'edge-w'
-            elif not e and n and s and w: role = 'edge-e'
-            if role not in roles: role = 'center'
-            self.put('Floor', x, y, f'{fam}_{role}')
+        """The older way to lay a terrain, kept for the generators not yet moved to paint():
+        the same rule (tools/terrain.py) laid at once, but a cell that needs a piece outside
+        `roles` - a strip, an end - is laid as `center`, so keep regions chunky."""
+        for (x, y), role in _terrain.pieces(cells).items():
+            self.put('Floor', x, y, f'{fam}_{role if role in roles else "center"}')
+
+    def paint(self, name, cells, joined=(), ford=()):
+        """Paint a terrain (tools/terrain.py): say which cells are `name` ('dirt-snow',
+        'ice-pond', ...) and every piece is worked out at finish() - edges, corners, the
+        strip of a one-cell path, the rounded end where it stops. Painting the same terrain
+        again adds to it. `joined` are cells it runs on into with no rim: across a seam
+        (outside the room), or a road or another ground it meets square. Water is laid on
+        the Water layer and made solid, but for the cells of `ford`: a bridge's deck lies
+        over those and they are walked on."""
+        cells = [tuple(c) for c in cells]
+        assert all(0 <= x < self.W and 0 <= y < self.H for x, y in cells), f'{name}: painted outside the room'
+        got = self.painted.setdefault(name, (set(), set(), set()))
+        got[0].update(cells); got[1].update(tuple(c) for c in joined); got[2].update(tuple(c) for c in ford)
+
+    def lay_painted(self):
+        """Lay every painted terrain's pieces (called by finish(); in the order first painted)."""
+        for name, (cells, joined, ford) in self.painted.items():
+            layer = 'Water' if name in _terrain.WATER else 'Floor'
+            for (x, y), role in sorted(_terrain.pieces(cells, joined).items()):
+                if role in _terrain.COMPOSED and name not in _terrain.THIN:
+                    raise ValueError(f'{name} at ({x}, {y}) needs the piece {role}: this family has no composed '
+                                     f'pieces, so paint it two cells wide or more (or add it to terrain.THIN '
+                                     f'and run tools/make_terrain_tiles.py, if its rim composes)')
+                self.put(layer, x, y, _terrain.key(name, role), replace=True)
+                if layer == 'Water' and (x, y) not in ford:
+                    self.solid(x, y)
+        self.painted = {}
 
     def pond(self, x0, y0, x1, fam='pond-autotile'):
         """A pond exactly two rows tall (the pond set has no edge-w piece).
@@ -584,6 +602,7 @@ class Builder:
         room. Call it last, once everything is placed; a town generator that
         does is complete on its own and a re-run of it on an unchanged world
         leaves config.json byte-identical (tools/check_generators.py)."""
+        self.lay_painted()
         picket_fences(self.L)
         seal_tracks(self.L)
 

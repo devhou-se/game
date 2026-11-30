@@ -121799,10 +121799,10 @@
             "14,19": 315,
             "14,2": 315,
             "14,20": 349,
-            "14,21": 346,
-            "14,22": 315,
-            "14,23": 315,
-            "14,24": 315,
+            "14,21": 347,
+            "14,22": 1301,
+            "14,23": 1301,
+            "14,24": 1302,
             "14,25": 315,
             "14,26": 315,
             "14,27": 315,
@@ -183982,6 +183982,41 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "dirt-snow-autotile_end-e": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_end-n": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_end-s": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_end-w": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_single": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_strip-h": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "dirt-snow-autotile_strip-v": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "discount-store_0_0": {
       "anchorX": 0.1,
       "anchorY": 0.0625,
@@ -191531,6 +191566,13 @@
     "dirt-snow-autotile_edge-n": "dirt-snow-autotile",
     "dirt-snow-autotile_edge-s": "dirt-snow-autotile",
     "dirt-snow-autotile_edge-w": "dirt-snow-autotile",
+    "dirt-snow-autotile_end-e": "dirt-snow-autotile",
+    "dirt-snow-autotile_end-n": "dirt-snow-autotile",
+    "dirt-snow-autotile_end-s": "dirt-snow-autotile",
+    "dirt-snow-autotile_end-w": "dirt-snow-autotile",
+    "dirt-snow-autotile_single": "dirt-snow-autotile",
+    "dirt-snow-autotile_strip-h": "dirt-snow-autotile",
+    "dirt-snow-autotile_strip-v": "dirt-snow-autotile",
     "discount-store_0_0": "discount-store",
     "distillery-in-cask_0_0": "distillery-in-cask",
     "distillery-in-counter_0_0": "distillery-in-counter",
@@ -193879,7 +193921,9 @@
     "zuihoden-in-shokudai_0_0",
     "zuihoden-in-saisen_0_0",
     "zuihoden-in-case_0_0",
-    "zuihoden-in-armour_0_0"
+    "zuihoden-in-armour_0_0",
+    "dirt-snow-autotile_strip-v",
+    "dirt-snow-autotile_end-s"
   ],
   "trips": [
     {

@@ -321,6 +321,38 @@ rooms the next town will ask for (a konbini's plan is dealt from its door). Befo
 primitive, build rooms from made-up inputs with the old code (`build_interior` of the konbinis, discount
 stores, houses and shrines takes any door or seed), keep their digests, and compare after.
 
+## Painted terrain (`terrain.py`)
+
+A ground that has a family of pieces (`<name>-autotile`: paths, gravel, pavings, snow, water) is **painted**,
+not placed: a generator says which cells are the terrain and never names a piece.
+
+```python
+b.paint('dirt-snow', cells)                       # any shape: one cell wide, a spur, a lone cell
+b.paint('gravel-snow', cells, joined=[(W, y) ...])   # it runs on over the east seam: no rim there
+b.paint('ice-pond', cells, ford=bridge_cells)     # water is solid, but for the cells a deck lies over
+```
+
+- **The rule** is `terrain.pieces(cells, joined)`: a cell's piece names the sides on which its neighbour is not
+  the terrain. Sixteen roles: `center`, the four `edge-*`, the four outer `corner-*` (the nine every family
+  draws), and `strip-h` / `strip-v` (open on two opposite sides), `end-n|e|s|w` (open on three: the rounded
+  end, named for the way it faces) and `single`. An inner corner has no piece: the neighbours' rims meet on
+  the corner point and the cell is `center`.
+- **`joined`** cells are not the terrain but it runs on into them with no rim: the next district over a seam
+  (cells outside the room), a road it meets square, another ground at the same level.
+- **The seven pieces nobody draws** are composed by `tools/make_terrain_tiles.py` (Pillow; in
+  `check_generators.py`) for each family in `terrain.THIN`, a 32px quarter at a time from the drawn piece
+  with the right rim in that quarter (`terrain.quadrants`). A family is added to `THIN` when its rim
+  composes: look at the seven pieces before committing them. The pond families' rock rim is larger than a
+  quarter and does not, so water is painted two cells wide or more; a thinner shape is an error that names
+  the cell.
+- **Pieces are laid at `Builder.finish()`**, in the order the terrains were first painted; call
+  `b.lay_painted()` earlier when something placed afterwards must see them (a wood that is never planted on
+  ice). Painting the same terrain twice adds to it.
+- **Painted so far**: the three Hokkaido rooms' gravel, paths and ice (their output is what the hand-placed
+  code laid, cell for cell, plus Route 12's one-cell track to its pond). `Builder.autotile` and the hand
+  overrides round it remain in the other generators until each is moved over; a road is not a terrain yet.
+  `tools/tests/terrain.test.js` holds the rule, the composed pieces and the painted rooms.
+
 ## The world map
 
 - **The world map shows the stitched city** (issue #146): after the rooms are drawn, `tools/make_worldmap.py`

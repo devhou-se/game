@@ -25,8 +25,8 @@ town, with a zoo.
           GATE with its ticket booth, fence, penguins and seal; the wood
           behind the gate is closed (the gate's porch is one cell deep)
 
-The river is laid by hand (ice edge-n / center / edge-s rows) because
-Builder.pond is two rows tall and rock-rimmed at both ends; the deck is a
+The river, the path and the gravel are painted (Builder.paint, tools/terrain.py);
+the river's cells under the bridge are a ford: not solid. The deck is a
 flat sprite over the ice whose cells are left open (see 'asahibashi-deck' in
 tools/make_prefabs.py). The art is generate_asahikawa_art.py's.
 Doors: the houses, the shops (the bookshop, sake, bakery, woodcraft, the shoyu
@@ -57,9 +57,8 @@ b = rg.Builder(W, H)
 b.fill('snow-autotile')
 
 # ---- rail corridor across the north (ambient trains run along the track) ------
-b.autotile('gravel-snow-autotile', rect(0, 3, W - 1, 5))   # gravel with a snow bank, not a grass fringe
-for y, role in zip(hk.RAIL, ('edge-n', 'center', 'edge-s')):   # the west end runs on from Route 12 (tools/hokkaido.py)
-    b.put('Floor', 0, y, 'gravel-snow-autotile_' + role)
+# gravel with a snow bank, not a grass fringe; the west end runs on from Route 12 (tools/hokkaido.py)
+b.paint('gravel-snow', rect(0, hk.RAIL[0], W - 1, hk.RAIL[-1]), joined=[(-1, y) for y in hk.RAIL])
 for x in range(W):
     b.put('Over Floor', x, 4, 'train-track_0_0')
 for x in range(0, W - 1):
@@ -96,9 +95,7 @@ street('heiwa-paving-autotile', PAVING)
 street('ramen-alley-autotile', ALLEY)
 # the trodden path south of the river (dirt-snow: the dirt path with a snow bank),
 # west through the hedge and over the seam, where it is Route 12's path to Sapporo (tools/hokkaido.py)
-b.autotile('dirt-snow-autotile', rect(0, hk.PATH[0], 37, hk.PATH[1]) + rect(20, 21, 21, 27))
-b.put('Floor', 0, hk.PATH[0], 'dirt-snow-autotile_edge-n')
-b.put('Floor', 0, hk.PATH[1], 'dirt-snow-autotile_edge-s')
+b.paint('dirt-snow', rect(0, hk.PATH[0], 37, hk.PATH[1]) + rect(20, 21, 21, 27), joined=[(-1, y) for y in hk.PATH])
 
 # ---- Asahikawa Station: its glass hall, doors shut (the train is retired, #446) --
 STATION = (28, 5)
@@ -142,11 +139,9 @@ for y in (7, 8, 9):
     b.stamp('shrub-small-snow', 11, y)
 
 # ---- the frozen river, bank to bank, and Asahibashi ------------------------------
-for x in range(W):
-    for y, role in ((17, 'edge-n'), (18, 'center'), (19, 'edge-s')):
-        b.put('Water', x, y, f'ice-pond-autotile_{role}')
-        if x not in (BRIDGE[0], BRIDGE[0] + 1):
-            b.solid(x, y)
+RIVER = (17, 19)                                      # it runs on off both edges: into Route 12's wood, and east
+b.paint('ice-pond', rect(0, RIVER[0], W - 1, RIVER[1]), joined=[(x, y) for x in (-1, W) for y in range(RIVER[0], RIVER[1] + 1)],
+        ford=rect(BRIDGE[0], RIVER[0], BRIDGE[0] + 1, RIVER[1]))
 b.stamp('asahibashi-deck', *BRIDGE)                   # rows 16-20, walked on
 b.stamp('asahibashi-arch-w', BRIDGE[0] - 1, BRIDGE[1])
 b.stamp('asahibashi-arch-e', BRIDGE[0] + 2, BRIDGE[1])
