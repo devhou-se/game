@@ -225,7 +225,7 @@ LANDMARKS = [
     ('osaka-shinsekai-arch_', 'the Shinsekai gate', (-2, 4), {'rooms': ('Osaka',)}),  # Shinsekai's paving, west of the gate's post
     ('osaka-crab-restaurant_', 'the crab sign', (0, 5), {'rooms': ('Osaka',)}),       # the boardwalk beside its door front, not on it
     # Hokkaido (issue #43)
-    ('sapporo-clock-tower_', 'the Sapporo Clock Tower', (2, 8)),   # the pavement at its porch
+    ('sapporo-clock-tower_', 'the Sapporo Clock Tower', (1, 8)),   # the pavement west of its door, not in front of it (#518)
     ('sapporo-tv-tower_', 'the Sapporo TV Tower', (3, 13)),        # in front of the entrance
     # Odori Park (issue #219, stage 2). The park itself is the hot-drinks tent's
     # (there is one): its visitor stands on the plaza beside the fountain, on

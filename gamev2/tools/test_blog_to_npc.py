@@ -543,6 +543,10 @@ def test_spots(cfg):
     assert 'the Nagamachi samurai lane' in by_room['Kanazawa']
     assert [r for r in by_room if 'the Nagamachi samurai lane' in by_room[r]] == ['Kanazawa']
     assert 'ramen alley' in by_room['Asahikawa']
+    # the Clock Tower's spot stands beside its door, not on the cell in front of it (#518)
+    assert spots['Sapporo · the Sapporo Clock Tower'] == ('Sapporo', 38, 19), spots['Sapporo · the Sapporo Clock Tower']
+    sapporo_doors = {(t['gridX'], t['gridY']) for t in cfg['rooms']['Sapporo']['transporters']}
+    assert not {(38, 19), (38, 18)} & sapporo_doors, 'the Clock Tower spot is on or under a door'
     for prefix, label, _, options in map(b.landmark_fields, b.LANDMARKS):
         for room_key in options.get('rooms', ()):
             assert room_key in cfg['rooms'], f'{label}: no room {room_key!r}'

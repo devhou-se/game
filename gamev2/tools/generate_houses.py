@@ -80,7 +80,7 @@ roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukin
 karaoke bar, seven in Asahikawa (the ramen alley's three, issue #524), Kyu-Karuizawa Ginza's three, Osaka's crab
 house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house, shogi parlour, gyoza izakaya, retro arcade,
 Kanazawa's four Higashi Chaya teahouses and its whisky bar, Asakusa's two Nakamise stall halls, Sendai's Zuihoden, Shirakawa-go's big gassho farmhouse by the bridge, Himeji Castle's keep, San Franbourne's
-arts centre, Asahikawa Station's hall (issue #502) and Toyama's port observation tower, Glass Art Museum (issue #516) and black-ramen shop (issue #524), Nara's Great Buddha Hall (issue #522)
+arts centre, Asahikawa Station's hall (issue #502) and Toyama's port observation tower, Glass Art Museum (issue #516) and black-ramen shop (issue #524), Nara's Great Buddha Hall (issue #522), Sapporo's Akarenga and Clock Tower (issue #518)
 and Hikone's keep on Lake Biwa (issue #523)) gets a
 door into a `Shop<Town>_<x>_<y>` room, by the same rules. THE SHOP FLOOR is
 one of a few layouts. SHOP, for most: a white back wall with posters, shelves
@@ -121,7 +121,12 @@ Heiwa-dori's bookshop in Asahikawa (issue #478), on a sage carpet under a back w
 bookshelves, with two free-standing stacks, a reading table and its stool, the till counter and a box of
 paperbacks (the shelves, the table and the box say a line); FOYER, San Franbourne's arts centre (issue #502), the lobby's floor
 with a red carpet up the middle under a plum wall with the box office, the theatre's doors and two posters (they say a
-line), a rope for the queue, a sofa and two palms, and nothing sold (`sells=False`). The room is
+line), a rope for the queue, a sofa and two palms, and nothing sold (`sells=False`); AKARENGA, Sapporo's old
+government hall (issue #518), a history hall on a home's boards under plaster over red brick, a red runner up
+the middle to a roped-off stair (furniture, not a way up), two portraits, a case with an old map and a model of
+the hall under glass, and nothing sold; TOKEIDAI, Sapporo's Clock Tower (issue #518), the clock's hall under
+white weatherboards and a green wainscot, the movement behind glass, a window onto the pendulum, two exhibit
+boards and four of the station's benches from behind (seats), and nothing sold. The room is
 named by what the front sells (SHOP_TYPES: 'Souvenirs · Sapporo'), its shelves
 are that type's, and a bump on the counter opens the shop list of that type
 (`shopMenu`, a row of Shop.VENUES: a short list of things it sells, or the crab
@@ -501,11 +506,46 @@ FOYER = dict(wall='BbDddPQ',          # two rows: the box office, the doors to t
              kit={'B': ('foyer-in-wall-boxoffice_0_0', 2, 2), 'D': ('foyer-in-wall-doors_0_0', 3, 2),
                   'P': ('foyer-in-wall-poster-a_0_0', 1, 2), 'Q': ('foyer-in-wall-poster-b_0_0', 1, 2),
                   'R': ('foyer-in-rope_0_0', 2), 'S': ('lobby-sofa_0_0', 2), 'L': ('lobby-plant_0_0', 1)})
+# Sapporo's Akarenga, the old Hokkaido government hall (issue #518): a history hall. Nothing is sold: the stair,
+# the portraits, the case and the model say a line. A red runner up the middle to the stair, roped off at its foot
+#   wall:  w plaster over red brick   P Q two portraits   Sss the stair (3x2)
+#   floor: Ee a case with an old map   M the model of the hall (1x2: it stands on this cell, its glass box over
+#          the row above, walked behind)   L a palm in each front corner
+AKARENGA = dict(wall='wPSssQw',
+                floor=['.......',
+                       '.......',
+                       '.Ee..M.',
+                       '.......',
+                       'L.....L'],
+                door=3, sells=False, back='akarenga-in-wall_0_0',
+                ground=lambda c, r: 'akarenga-in-carpet_0_0' if c == 3 else 'home-wood-floor_0_0',
+                kit={'P': ('akarenga-in-wall-portrait-a_0_0', 1, 2), 'Q': ('akarenga-in-wall-portrait-b_0_0', 1, 2),
+                     'S': ('akarenga-in-wall-stair_0_0', 3, 2), 'E': ('akarenga-in-case_0_0', 2),
+                     'M': ('akarenga-in-model_0_0', 1, 2), 'L': ('lobby-plant_0_0', 1)})
+assert AKARENGA['wall'][AKARENGA['door'] - 1:AKARENGA['door'] + 2] == 'Sss', 'the runner does not lead to the stair'
+# Sapporo's Clock Tower (issue #518): the clock's hall. Nothing is sold: the movement, the window and the boards
+# say a line. Four of the station's benches, from behind, face the movement
+#   wall:  w weatherboards over a green wainscot   B D two exhibit boards   Mmm the movement behind glass (3x2)
+#          V a window onto the pendulum
+#   floor: Hh a bench from behind (2x2: its foot row here, solid; its seat over the row above, a seat by
+#          Seats.js station-bench-back)
+TOKEIDAI = dict(wall='BwMmmVD',
+                floor=['.......',
+                       '.......',
+                       '.Hh.Hh.',
+                       '.......',
+                       '.Hh.Hh.'],
+                door=3, sells=False, back='tokeidai-in-wall_0_0',
+                ground=lambda c, r: 'home-wood-floor_0_0',
+                kit={'B': ('tokeidai-in-wall-board-a_0_0', 1, 2), 'D': ('tokeidai-in-wall-board-b_0_0', 1, 2),
+                     'M': ('tokeidai-in-wall-works_0_0', 3, 2), 'V': ('tokeidai-in-wall-window_0_0', 1, 2),
+                     'H': ('station-bench-back_0_0', 2, 2)})
 # a layout key (the `interior` of the front's row in tools/shopfronts.py FRONTS) -> its layout. `generic` is
 # today's eight fronts on the plain SHOP floor only, never a new front (#448)
 SHOP_LAYOUTS = {'generic': SHOP, 'ramenya': RAMEN, 'omiyage': OMIYAGE, 'drugstore': DRUGSTORE, 'crab': CRAB,
                 'okonomiyaki': OKONOMIYAKI, 'shateki': GALLERY, 'shogi': SHOGI,
-                'izakaya': IZAKAYA, 'whisky': WHISKY, 'books': BOOKS, 'nakamise': NAKAMISE, 'foyer': FOYER}
+                'izakaya': IZAKAYA, 'whisky': WHISKY, 'books': BOOKS, 'nakamise': NAKAMISE, 'foyer': FOYER,
+                'akarenga': AKARENGA, 'tokeidai': TOKEIDAI}
 # what a shopfront sells: the sprite family -> (room label, Shop.VENUES id, its shelves)
 SHOP_TYPES = {
     'tanukikoji-shop-souvenir': ('Souvenirs', 'omiyage', 'office-shelf-snacks_0_0'),    # its layout has no S
@@ -561,6 +601,9 @@ SHOP_TYPES = {
     'okayama-keep': ('Castle', 'okayama-keep', None),   # two rooms of its own (KEEP, KEEP_TOP); sells nothing
     # Shirakawa-go (issue #517): the big gassho farmhouse by the bridge, kept as a museum
     'shirakawa-gassho': ('Farmhouse', 'gassho', None),   # a room of its own (GASSHO); sells nothing
+    # Sapporo's two landmarks (issue #518): they sell nothing; the second field is the marker's `type` only
+    'sapporo-akarenga': ('Akarenga', 'akarenga', None),
+    'sapporo-clock-tower': ('Clock Tower', 'tokeidai', None),
     # Nara (issue #522): the Great Buddha Hall of Todaiji
     'nara-daibutsuden': ('Daibutsuden', 'daibutsuden', None),   # a room of its own (DAIBUTSUDEN); sells nothing
     'biwa-hikone-keep': ('Hikone keep', 'hikone-keep', None),   # two rooms of its own (HIKONE, HIKONE_TOP); sells nothing (#523)
@@ -604,7 +647,9 @@ SHOP_FLAVOUR = ('office-counter2', 'ramenya-in-counter', 'omiyage-in-counter', '
                 'okonomiyaki-in-counter', 'shateki-in-counter', 'shogi-in-desk', 'shogi-in-board', 'shogi-in-shelf',
                 'gyoza-in-counter', 'whisky-in-counter', 'nakamise-in-counter', 'nakamise-in-stall',
                 'bookshop-in-counter', 'bookshop-in-table', 'bookshop-in-shelf',
-                'foyer-in-wall-boxoffice', 'foyer-in-wall-doors', 'foyer-in-wall-poster')   # every till is reached from below
+                'foyer-in-wall-boxoffice', 'foyer-in-wall-doors', 'foyer-in-wall-poster',
+                'akarenga-in-wall-stair', 'akarenga-in-wall-portrait', 'akarenga-in-case',
+                'tokeidai-in-wall-works', 'tokeidai-in-wall-window', 'tokeidai-in-wall-board')   # every till is reached from below
 # Susukino's karaoke bar (issue #372): a room of its own on the shop's floor (SW x SH, the same door column):
 #   wall:  Bbb the wall of bottles (3x2)   Ss the karaoke screen (2x2)   w padded wall
 #   floor: . free   Ccc the bar (3x1: tap, glasses, the till)   T a stool (a seat)   M the microphone stand   K a speaker

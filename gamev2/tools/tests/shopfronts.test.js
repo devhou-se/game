@@ -82,7 +82,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         const out = python([
             'out["audit"] = sf.audit(".")',
             'cfg = json.load(open("config.json"))',
-            'rows = {k: v for k, v in sf.FRONTS.items() if k != "sapporo-clock-tower"}',
+            'rows = {k: v for k, v in sf.FRONTS.items() if k != "shirakawa-gassho"}',    // the Clock Tower until it opened (#518); this is shut still
             'out["missing"] = sf.problems(cfg, sf.door_sprites(), rows)',
             'doors = sf.door_sprites()',
             'out["house"] = doors["building-entrance-1_0_0"]',
@@ -95,7 +95,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         ].join('\n'));
         assert.deepStrictEqual(out.audit, []);
         assert.strictEqual(out.missing.length, 1, out.missing.join('\n'));
-        assert.ok(has(out.missing[0], 'Sapporo', 'sapporo-clock-tower', '(39, 18)'), out.missing[0]);
+        assert.ok(has(out.missing[0], 'Shirakawago', 'shirakawa-gassho', '(20, 27)'), out.missing[0]);
         assert.deepStrictEqual(out.house, [[1, 0]], 'the townhouse prefabs\' door is HOUSE_DOORS\'');
         assert.deepStrictEqual(out.jam, [[1, 3]]);
         assert.deepStrictEqual(out.shrine, [[1, 4]]);
@@ -121,7 +121,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
             '        sf.interior(family)',
             '    except AssertionError as e:',
             '        return str(e)',
-            'out["shut"] = raises("sapporo-clock-tower")',
+            'out["shut"] = raises("sapporo-tv-tower")',
             'out["nothing"] = raises("nothing")',
             'out["bad"] = sf.table_problems({"a": {}, "b": {"interior": "crab", "shut": "x"}, "c": {"shut": " "}})',
         ].join('\n'));
@@ -133,7 +133,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         // a front leaves this list when it gets a floor of its own; none joins it (#448)
         assert.deepStrictEqual(out.onGeneric, ['heiwa-shop-bakery', 'heiwa-shop-sake', 'heiwa-shop-woodcraft',
             'karuizawa-shop-bakery', 'karuizawa-shop-jam', 'karuizawa-shop-lounge', 'osaka-oni-kushikatsu', 'osaka-tachinomi']);
-        assert.ok(out.shut && out.shut.includes('sapporo-clock-tower'), 'a front declared shut has no interior');
+        assert.ok(out.shut && out.shut.includes('sapporo-tv-tower'), 'a front declared shut has no interior');
         assert.ok(out.nothing && out.nothing.includes('nothing'), 'a front with no row has no interior');
         assert.ok(['a:', 'b:', 'c:'].every(p => out.bad.some(l => l.startsWith(p))), out.bad.join('\n'));
     });

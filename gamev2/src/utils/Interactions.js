@@ -185,6 +185,15 @@ const Interactions = {
         { kind: 'museum-desk', group: 'flavour', pattern: /^toyama-museum-in-desk/, footprint: true, say: 'a floor guide in four languages. the garden of glass is straight ahead, it says, and it is' },
         { kind: 'port-view', group: 'flavour', pattern: /^toyama-tower-in-window/, footprint: true, say: 'the port below, the bay beyond it, and the tateyama range standing white across the water' },
         { kind: 'tower-board', group: 'flavour', pattern: /^toyama-tower-in-board/, footprint: true, say: 'port observation tower. free. the lift takes its time, and so may you' },
+        // Sapporo's Akarenga and Clock Tower (issue #518; tools/generate_houses.py AKARENGA, TOKEIDAI): nothing is
+        // sold, the stair, the portraits, the case, the model, the movement, the window and the boards say a line
+        { kind: 'akarenga-stair', group: 'flavour', pattern: /^akarenga-in-wall-stair/, footprint: true, say: "the red carpet runs up to the governor's old office. the rope across it says not today" },
+        { kind: 'akarenga-portrait', group: 'flavour', pattern: /^akarenga-in-wall-portrait/, footprint: true, say: 'a governor of hokkaido in oils and a gilt frame. the moustache alone took a week to paint' },
+        { kind: 'akarenga-case', group: 'flavour', pattern: /^akarenga-in-case/, footprint: true, say: 'a map of hokkaido from 1869, the year it got the name. the coast is right. the middle is a guess' },
+        { kind: 'akarenga-model', group: 'flavour', pattern: /^akarenga-in-model/, footprint: true, say: 'the hall in miniature, under glass. the real one took two and a half million red bricks' },
+        { kind: 'tokeidai-works', group: 'flavour', pattern: /^tokeidai-in-wall-works/, footprint: true, say: 'brass wheels behind glass, turning since 1881. the weights are wound by hand, twice a week' },
+        { kind: 'tokeidai-pendulum', group: 'flavour', pattern: /^tokeidai-in-wall-window/, footprint: true, say: 'through the little window: the pendulum, swinging since 1881. it has never once hurried' },
+        { kind: 'tokeidai-board', group: 'flavour', pattern: /^tokeidai-in-wall-board/, footprint: true, say: "built in 1878 as the farm college's drill hall. the clock was added three years later" },
         // Kanazawa's whisky bar (issue #477)
         { kind: 'whisky-cask', group: 'flavour', pattern: /^whisky-in-cask/, footprint: true, say: 'a sherry cask, long since emptied. lean in close and it still smells of raisins' },
         // the Nakamise stall halls of Asakusa (issue #479): the two stalls and the jars say a line

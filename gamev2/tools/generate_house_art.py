@@ -163,6 +163,17 @@ a colour of this file's sprites in SWAP, not in the constant.
     zuihoden-in-shokudai_0_0    1x2  a candle on a tall lacquer stand
     zuihoden-in-case_0_0        2x1  a glass case of relics: a sword, a writing box, a pipe, a pencil
     zuihoden-in-armour_0_0      1x2  the armour with the crescent helmet, seated on its chest
+  Sapporo's Akarenga and Clock Tower (issue #518; tools/generate_houses.py AKARENGA, TOKEIDAI), in the house look
+    akarenga-in-wall_0_0             1x2  white plaster in moulded panels over a dado of red brick (solid)
+    akarenga-in-wall-portrait-a_0_0  1x2  the same wall with a governor in oils in a gilt frame (and -b, the other)
+    akarenga-in-wall-stair_0_0       3x2  the grand stair, the red runner up it, newels, rails and a cord across its foot
+    akarenga-in-carpet_0_0           1x1  the runner on the floor, red with gold stripes
+    akarenga-in-case_0_0             2x1  a glass case: an old map of Hokkaido, a compass and a pen
+    akarenga-in-model_0_0            1x2  the hall in miniature under a glass box on a plinth
+    tokeidai-in-wall_0_0             1x2  white weatherboards over a green wainscot (solid)
+    tokeidai-in-wall-works_0_0       3x2  the clock's movement behind glass: wheels, pendulum, weights
+    tokeidai-in-wall-window_0_0      1x2  a small window onto the swinging pendulum
+    tokeidai-in-wall-board-a_0_0     1x2  an exhibit board, an old photograph of the hall (and -b, a drawing of the dial)
   Himeji Castle's keep (issue #520; tools/generate_houses.py HIMEJI_KEEP, HIMEJI_KEEP_TOP), in the house look:
   dark timber under white plaster, the courses shared by the wall pieces (himeji_courses)
     himeji-keep-in-wall_0_0         1x2  a beam, white plaster, a peg rail, dark boards, a skirting, a post (solid)
@@ -4659,6 +4670,234 @@ def keep_window(n):
     return build
 
 
+# ---- inside Sapporo's Akarenga and Clock Tower (issue #518; tools/generate_houses.py AKARENGA, TOKEIDAI) ----
+# As the foyer's: rectangles and single pixels, tones of house_look.RAMPS, TIMBER and GLARE, lit from the upper
+# left, the case and the model edged in ink, the wall pieces and the carpet filling their cells. The Akarenga's
+# wall is white plaster over a dado of red brick; the Clock Tower's white weatherboards over a green wainscot.
+def akarenga_wall_on(im, w):
+    """The Akarenga's wall across a canvas `w` px wide, 64 tall: the foyer's cornice, white plaster in moulded
+    panels, a timber rail, a dado of red brick, the skirting."""
+    W = TIMBER
+    f(im, (0, 0, w - 1, 3), W[1])               # the cornice
+    f(im, (0, 0, w - 1, 0), W[3])
+    f(im, (0, 3, w - 1, 3), W[0])
+    f(im, (0, 4, w - 1, 37), CR[3])             # the plaster
+    f(im, (0, 4, w - 1, 4), CR[2])              # in the cornice's shadow
+    for x in range(0, w, 16):                   # its moulded panels
+        f(im, (x + 2, 8, x + 13, 8), CR[2])
+        f(im, (x + 2, 33, x + 13, 33), CR[2])
+        f(im, (x + 2, 8, x + 2, 33), CR[2])
+        f(im, (x + 13, 8, x + 13, 33), CR[2])
+    f(im, (0, 38, w - 1, 38), W[3])             # the rail
+    f(im, (0, 39, w - 1, 39), W[1])
+    for i, y in enumerate(range(40, 61, 4)):    # the brick, in courses of four rows
+        f(im, (0, y, w - 1, min(y + 2, 60)), RD[1])
+        f(im, (0, y, w - 1, y), RD[2])
+        if y + 3 <= 60:
+            f(im, (0, y + 3, w - 1, y + 3), OR[0])
+        for x in range(i % 2 * 4, w, 8):        # the upright joints, shifted on alternate courses
+            f(im, (x, y, x, min(y + 2, 60)), OR[0])
+    f(im, (0, 61, w - 1, 61), W[1])             # the skirting
+    f(im, (0, 62, w - 1, 63), W[0])
+
+
+def akarenga_wall():
+    """1x2, the back wall; tiles sideways and fills its cells."""
+    im = hl.canvas(32, 64)
+    akarenga_wall_on(im, 32)
+    return im
+
+
+# the two governors in oils, 20x26: an official in a navy uniform with gold epaulettes on dark brown; a
+# white-bearded man in a black frock coat on dark green
+OFFICIAL = hl.pixmap(['bbbbbbbbbbbbbbbbbbbb',
+                      'bbbbbbbbbbbbbbbbbbbb',
+                      'bbbbbbbhhhhhhbbbbbbb',
+                      'bbbbbbhhhhhhhhbbbbbb',
+                      'bbbbbbhffffffhbbbbbb',
+                      'bbbbbbffffffffbbbbbb',
+                      'bbbbbbfkffffkfbbbbbb',
+                      'bbbbbbffffffssbbbbbb',
+                      'bbbbbmmmmffmmmmbbbbb',
+                      'bbbbbbbfmmmmfsbbbbbb',
+                      'bbbbbbbffffffsbbbbbb',
+                      'bbbbbbbbffffsbbbbbbb',
+                      'bbbbbbbbbsssbbbbbbbb',
+                      'bbbbbbbnggggnbbbbbbb',
+                      'bbbbgggnllllnngggbbb',
+                      'bbbggggllllllnnggggb',
+                      'bbbnnllllgllnnnnnnnb',
+                      'bbnnllllllnnnnnnnnnb',
+                      'bnnlllllllgnnnnnnnnn',
+                      'bnnllllllllnnnnnnnnn',
+                      'nnllllllllgnnnnnnnnn',
+                      'nnllllllllnnnnnnnnnn',
+                      'nllllllllllgnnnnnnnn',
+                      'nlllllllllnnnnnnnnnn',
+                      'nlllllllllnnnnnnnnnn',
+                      'llllllllllgnnnnnnnnn'],
+                     {'b': TIMBER[1], 'h': NT[2], 'f': CR[2], 's': CR[1], 'k': NT[1], 'm': NT[2],
+                      'n': BL[0], 'l': BL[1], 'g': GD[2]})
+ELDER = hl.pixmap(['gggggggggggggggggggg',
+                   'gggggggggggggggggggg',
+                   'gggggggwwwwwwggggggg',
+                   'ggggggwwwwwwwwgggggg',
+                   'ggggggwffffffvgggggg',
+                   'ggggggffffffffgggggg',
+                   'ggggggfkffffkfgggggg',
+                   'ggggggffffffssgggggg',
+                   'ggggggwffffffvgggggg',
+                   'gggggwwwwffwwwvggggg',
+                   'gggggwwwwwwwwwvggggg',
+                   'gggggwwwwwwwwvvggggg',
+                   'ggggggwwwwwwwvgggggg',
+                   'gggggggwwwwwvggggggg',
+                   'ggggeeeewwwvoooogggg',
+                   'gggeeeeeewvooooooggg',
+                   'ggeeeeeeccoooooooogg',
+                   'ggeeeeeeccoooooooogg',
+                   'geeeeeeeccooooooooog',
+                   'geeeeeeeccooooooooog',
+                   'eeeeeeeecoooooooooog',
+                   'eeeeeeeecoooooooooog',
+                   'eeeeeeeeeoooooooooog',
+                   'eeeeeeeeeooooooooooo',
+                   'eeeeeeeeeooooooooooo',
+                   'eeeeeeeeeooooooooooo'],
+                  {'g': GN[1], 'w': CR[3], 'v': CR[2], 'f': CR[2], 's': CR[1], 'k': NT[1],
+                   'e': ST[1], 'o': ST[0], 'c': CR[3]})
+
+
+def akarenga_portrait(picture):
+    def draw():
+        """1x2: the wall with a portrait in oils in a gilt frame."""
+        im = hl.canvas(32, 64)
+        akarenga_wall_on(im, 32)
+        lit(im, 4, 6, 27, 35, GD[2], GD[3], GD[0])  # the frame
+        hl.stamp(im, picture, 6, 8)
+        f(im, (6, 8, 25, 8), GD[1])             # the frame's shadow on the canvas
+        f(im, (5, 36, 26, 36), CR[2])           # and on the plaster under it
+        return im
+    return draw
+
+
+def akarenga_stair():
+    """3x2: the wall with the grand stair: a timber surround, treads going up into the dark, the red runner up
+    the middle, a newel post and handrail each side, and a cream cord across its foot with a card on it."""
+    im = hl.canvas(96, 64)
+    akarenga_wall_on(im, 96)
+    W = TIMBER
+    lit(im, 10, 6, 85, 63, W[3], W[4], W[1])    # the surround
+    f(im, (14, 10, 81, 63), NT[2])              # the stairwell, the landing in the dark at its top
+    f(im, (14, 10, 81, 11), NT[1])
+    for i in range(8):                          # the treads: lit lip, tread, riser; darker going up
+        y = 63 - 5 * i
+        lip, tread, riser = (W[5], W[4], W[2]) if i < 4 else (W[4], W[3], W[1])
+        x0, x1 = 18 + i, 77 - i
+        f(im, (x0, y - 4, x1, y - 4), lip)
+        f(im, (x0, y - 3, x1, y - 2), tread)
+        f(im, (x0, y - 1, x1, y), riser)
+        r0, r1 = 33 + i, 62 - i                 # the runner, on the middle cell
+        rl, rt, rr = (RD[2], RD[1], RD[0]) if i < 4 else (RD[1], RD[0], RD[0])
+        f(im, (r0, y - 4, r1, y - 4), rl)
+        f(im, (r0, y - 3, r1, y - 2), rt)
+        f(im, (r0, y - 1, r1, y), rr)
+        f(im, (r0 + 2, y - 4, r0 + 2, y), GD[1])    # its gold stripes, as on the carpet below
+        f(im, (r1 - 2, y - 4, r1 - 2, y), GD[1])
+    for y in range(14, 34):                     # the handrails, stepping up and in from the newels
+        s = (34 - y) // 5
+        for x0, d in ((14, s), (78, -s)):
+            f(im, (x0 + d, y, x0 + 3 + d, y), W[4])
+            dot(im, x0 + 3 + d if d >= 0 else x0 + d, y, W[1])
+        if y % 4 == 0:                          # balusters, hinted under the rail
+            f(im, (18 + s, y, 18 + s, y + 2), W[2])
+            f(im, (77 - s, y, 77 - s, y + 2), W[2])
+    for x0 in (12, 78):                         # the newel posts and their ball caps
+        lit(im, x0, 34, x0 + 5, 63, W[3], W[4], W[1])
+        f(im, (x0 + 1, 30, x0 + 4, 33), W[3])
+        f(im, (x0 + 1, 30, x0 + 3, 30), W[4])
+        dot(im, x0 + 4, 33, W[1])
+    for x in range(18, 78):                     # the cord, sagging
+        sag = (x - 18) * (77 - x) // 220
+        dot(im, x, 40 + sag, CR[2])
+        dot(im, x, 41 + sag, CR[1])
+    f(im, (44, 45, 51, 50), CR[3])              # the card on it
+    f(im, (47, 44, 48, 44), CR[1])
+    f(im, (45, 47, 50, 47), ST[2])
+    f(im, (45, 49, 49, 49), ST[2])
+    f(im, (44, 50, 51, 50), CR[1])
+    return im
+
+
+def akarenga_carpet():
+    """1x1 floor: the runner, red with the foyer carpet's figure, a dark border and a gold stripe each side;
+    fills its cell and runs on up and down."""
+    im = hl.canvas(32, 32)
+    f(im, (0, 0, 31, 31), RD[1])
+    for y in range(0, 32, 8):
+        for x in range((y // 8) % 2 * 8, 32, 16):
+            dot(im, x + 3, y + 3, RD[0])
+            dot(im, x + 4, y + 4, RD[2])
+            dot(im, x + 2, y + 4, RD[0])
+            dot(im, x + 3, y + 5, RD[0])
+    f(im, (0, 0, 1, 31), RD[0])
+    f(im, (30, 0, 31, 31), RD[0])
+    f(im, (3, 0, 3, 31), GD[1])
+    f(im, (28, 0, 28, 31), GD[1])
+    return im
+
+
+# Hokkaido on the old map, 14x10: the northern tip, Shiretoko and Nemuro to the east, the peninsula to the
+# south-west; Sapporo a red dot at the peninsula's root
+HOKKAIDO = hl.pixmap(['...g..........',
+                      '...gg.........',
+                      '...ggg......g.',
+                      '..ggggg...ggg.',
+                      '..gggggggggggd',
+                      '.ggggggggggdd.',
+                      '..grgggggd....',
+                      '..gg..gdd.....',
+                      '.gd...........',
+                      'gd............'],
+                     {'g': GN[3], 'd': GN[2], 'r': RD[2]})
+
+
+def akarenga_case():
+    """2x1: a glass case seen from above and in front: under glass an old map of Hokkaido, a brass compass and a
+    pen on a cream lining; a steel frame, a timber body with a brass edge and a label card, short legs."""
+    im = hl.canvas(64, 32)
+    f(im, (3, 4, 60, 17), ST[3])                # the frame
+    f(im, (3, 4, 60, 4), ST[4])
+    f(im, (4, 5, 59, 16), CR[2])                # the lining
+    f(im, (4, 5, 59, 5), CR[1])
+    f(im, (7, 6, 26, 16), CR[3])                # the map's sheet
+    f(im, (26, 7, 26, 16), CR[1])
+    hl.stamp(im, HOKKAIDO, 10, 6)
+    for y in range(7, 16):                      # the compass
+        for x in range(34, 45):
+            d = (x - 39) ** 2 + (y - 11) ** 2
+            if d <= 20:
+                dot(im, x, y, GD[2] if d > 9 else CR[3])
+                if d > 9 and x + y > 50:
+                    dot(im, x, y, GD[1])
+    f(im, (39, 8, 39, 11), RD[2])
+    f(im, (39, 12, 39, 14), hl.INK)
+    f(im, (47, 14, 55, 14), TIMBER[0])          # the pen
+    f(im, (56, 14, 57, 14), GD[2])
+    for i in range(5):                          # the glare, slanted
+        dot(im, 48 + i, 12 - i, NT[4]); dot(im, 51 + i, 12 - i, NT[4])
+    f(im, (3, 17, 60, 17), ST[2])
+    lit(im, 3, 18, 60, 27, TIMBER[2], TIMBER[4], TIMBER[0])     # the body
+    f(im, (3, 18, 60, 18), GD[2])               # its brass edge
+    f(im, (26, 21, 37, 24), CR[2])              # the label card
+    f(im, (28, 22, 35, 22), CR[0])
+    f(im, (28, 23, 33, 23), CR[1])
+    for x in (5, 56):                           # the legs
+        f(im, (x, 28, x + 2, 29), TIMBER[0])
+    hl.outline(im)
+    return im
+
+
 # ---- the Great Buddha Hall of Todaiji, Nara (issue #522; tools/generate_houses.py DAIBUTSUDEN) ----
 # The house look: ramp tones, TIMBER and the ink, rectangles and single pixels, lit from the upper left. The
 # outside's white plaster between brown posts seen from inside, under a head beam, a band of bracket blocks and a
@@ -4914,6 +5153,42 @@ def daibutsuden_saisen():
     return im
 
 
+def akarenga_model():
+    """1x2: the hall in miniature under a glass box on a timber plinth: a stone base, the red-brick body with two
+    rows of windows, a slate roof, the centre gable and the green dome on its drum."""
+    im = hl.canvas(32, 64)
+    f(im, (4, 14, 27, 43), BL[5])               # the glass box
+    f(im, (4, 14, 27, 14), ST[4])
+    f(im, (4, 14, 4, 43), ST[4])
+    f(im, (27, 14, 27, 43), ST[4])
+    f(im, (4, 43, 27, 43), ST[3])
+    f(im, (7, 39, 24, 42), ST[3])               # the stone base
+    f(im, (7, 39, 24, 39), ST[4])
+    f(im, (8, 29, 23, 38), RD[1])               # the brick body, lit on its left
+    f(im, (8, 29, 9, 38), RD[2])
+    for y in (31, 35):                          # two rows of windows
+        for x in range(10, 23, 3):
+            f(im, (x, y, x, y + 1), CR[3])
+    f(im, (7, 26, 24, 28), ST[1])               # the slate roof
+    f(im, (7, 26, 24, 26), ST[2])
+    for i in range(4):                          # the centre gable
+        f(im, (13 + i // 2, 25 - i, 18 - i // 2, 25 - i), RD[1])
+        dot(im, 13 + i // 2, 25 - i, RD[2])
+    f(im, (14, 19, 17, 21), ST[2])              # the drum
+    f(im, (13, 17, 18, 18), GN[2])              # the dome
+    f(im, (14, 16, 17, 16), GN[3])
+    f(im, (13, 17, 14, 17), GN[3])
+    dot(im, 15, 15, GD[2])                      # its finial
+    for x, y0 in ((6, 20), (21, 16)):           # the glare on the glass
+        for i in range(4):
+            dot(im, x + i, y0 + 6 - 2 * i, CR[3])
+    lit(im, 5, 44, 26, 61, TIMBER[2], TIMBER[4], TIMBER[0])     # the plinth
+    f(im, (11, 50, 20, 54), CR[2])              # its label card
+    f(im, (12, 52, 19, 52), CR[0])
+    hl.outline(im)
+    return im
+
+
 def daibutsuden_jokoro():
     """1x1: the incense burner: a bronze bowl on three legs, ash across its top, five sticks burning in it."""
     im = hl.canvas(32, 32)
@@ -4933,6 +5208,171 @@ def daibutsuden_jokoro():
         dot(im, x, 23, GN[2])
     hl.outline(im)
     return im
+
+
+def tokeidai_wall_on(im, w):
+    """The Clock Tower's wall across a canvas `w` px wide, 64 tall: the foyer's cornice, white weatherboards, a
+    green rail, a painted green wainscot of upright boards, the skirting."""
+    W = TIMBER
+    f(im, (0, 0, w - 1, 3), W[1])               # the cornice
+    f(im, (0, 0, w - 1, 0), W[3])
+    f(im, (0, 3, w - 1, 3), W[0])
+    f(im, (0, 4, w - 1, 39), CR[3])             # the weatherboards
+    f(im, (0, 4, w - 1, 4), CR[2])
+    for y in range(10, 40, 6):                  # the lap under each board
+        f(im, (0, y, w - 1, y), CR[2])
+    f(im, (0, 40, w - 1, 40), GN[2])            # the rail
+    f(im, (0, 41, w - 1, 41), GN[0])
+    f(im, (0, 42, w - 1, 60), GN[2])            # the wainscot
+    for x in range(0, w, 4):
+        f(im, (x, 42, x, 60), GN[1])
+        f(im, (x + 1, 42, x + 1, 60), GN[3])
+    f(im, (0, 61, w - 1, 61), W[1])             # the skirting
+    f(im, (0, 62, w - 1, 63), W[0])
+
+
+def tokeidai_wall():
+    """1x2, the back wall; tiles sideways and fills its cells."""
+    im = hl.canvas(32, 64)
+    tokeidai_wall_on(im, 32)
+    return im
+
+
+def wheel(im, cx, cy, r):
+    """A brass wheel of the movement: a 2 px rim shaded to the lower right, teeth, a cross of spokes, a hub."""
+    for y in range(cy - r, cy + r + 1):
+        for x in range(cx - r, cx + r + 1):
+            d = (x - cx) ** 2 + (y - cy) ** 2
+            if (r - 2) ** 2 < d <= r * r:
+                if d > (r - 1) ** 2 and (x + y) % 2:
+                    continue                    # the teeth
+                dot(im, x, y, GD[1] if (x - cx) + (y - cy) > 0 else GD[2])
+    f(im, (cx - r + 2, cy, cx + r - 2, cy), GD[1])
+    f(im, (cx, cy - r + 2, cx, cy + r - 2), GD[1])
+    f(im, (cx - 1, cy - 1, cx, cy), GD[2])
+
+
+def tokeidai_works():
+    """3x2: the wall with the clock's movement in a glazed bay: an iron bed on A-legs, three brass wheels, the
+    escape wheel and a setting dial, the pendulum below, two weights on their cables, glazing bars and glare."""
+    im = hl.canvas(96, 64)
+    tokeidai_wall_on(im, 96)
+    lit(im, 6, 5, 89, 60, TIMBER[3], TIMBER[4], TIMBER[1])      # the frame
+    f(im, (9, 8, 86, 31), NT[3])                # the bay, in two tones of dark
+    f(im, (9, 32, 86, 57), NT[2])
+    for cx in (28, 67):                         # the A-legs
+        for y in range(33, 57):
+            s = (y - 33) // 3
+            dot(im, cx - s, y, ST[2]); dot(im, cx - s - 1, y, ST[2])
+            dot(im, cx + s, y, ST[1]); dot(im, cx + s + 1, y, ST[1])
+    f(im, (20, 30, 75, 32), ST[3])              # the bed plate
+    f(im, (20, 30, 75, 30), ST[4])
+    f(im, (20, 32, 75, 32), ST[2])
+    wheel(im, 30, 22, 8)
+    wheel(im, 47, 20, 10)
+    wheel(im, 64, 23, 7)
+    wheel(im, 56, 11, 3)                        # the escape wheel
+    for y in range(10, 19):                     # the setting dial
+        for x in range(14, 23):
+            if (x - 18) ** 2 + (y - 14) ** 2 <= 16:
+                dot(im, x, y, CR[3])
+    f(im, (18, 11, 18, 14), hl.INK)
+    f(im, (18, 14, 20, 14), hl.INK)
+    f(im, (47, 33, 48, 50), GD[1])              # the pendulum
+    for y in range(48, 57):
+        for x in range(43, 53):
+            d = (x - 47.5) ** 2 + (y - 52) ** 2
+            if d <= 16:
+                dot(im, x, y, GD[1] if x + y > 101 else GD[2])
+    dot(im, 46, 50, CR[3])
+    for x, y1 in ((78, 40), (82, 46)):          # the weights on their cables
+        f(im, (x, 9, x, y1), ST[3])
+        f(im, (x - 1, y1 + 1, x + 1, y1 + 8), ST[2])
+        dot(im, x - 1, y1 + 1, ST[3])
+    for x in (34, 60):                          # the glazing bars
+        f(im, (x, 8, x + 1, 57), TIMBER[3])
+    for x0, y0 in ((12, 30), (64, 56)):         # the glare, slanted
+        for i in range(14):
+            for g in (0, 1):
+                x, y = x0 + i + g, y0 - i
+                if 9 <= x <= 86 and 8 <= y <= 57:
+                    dot(im, x, y, GLARE)
+    return im
+
+
+def tokeidai_window():
+    """1x2: the wall with a small window onto the pendulum's shaft, the pendulum in mid-swing, a timber sill."""
+    im = hl.canvas(32, 64)
+    tokeidai_wall_on(im, 32)
+    lit(im, 5, 9, 26, 37, TIMBER[3], TIMBER[4], TIMBER[1])      # the frame
+    f(im, (8, 12, 23, 34), NT[2])               # the shaft
+    for y in range(12, 28):                     # the rod, swung east
+        x = 15 + (y - 12) // 4
+        f(im, (x, y, x + 1, y), GD[1])
+    for y in range(27, 34):                     # the bob
+        for x in range(17, 24):
+            d = (x - 20) ** 2 + (y - 30) ** 2
+            if d <= 9:
+                dot(im, x, y, GD[1] if x + y > 50 else GD[2])
+    dot(im, 19, 29, CR[3])
+    for i in range(5):                          # the glare
+        dot(im, 9 + i, 17 - i, GLARE); dot(im, 10 + i, 17 - i, GLARE)
+    f(im, (3, 38, 28, 38), TIMBER[4])           # the sill
+    f(im, (3, 39, 28, 39), TIMBER[1])
+    return im
+
+
+# the two notices' pictures, 18x14: an old photograph of the hall and its tower; a drawing of the dial
+PHOTO = hl.pixmap(['ssssssssssssssssss',
+                   'sssssssssssssdssss',
+                   'ssssssssssssdddsss',
+                   'sssssssssssdddddss',
+                   'ssssssssssssdwdsss',
+                   'sssssssssssdwwwdss',
+                   'ssssssssssssdwdsss',
+                   'ssssdssssssdddddss',
+                   'sssdddsssssdcdcdss',
+                   'ssdddddddddddddddd',
+                   'sddddddddddddddddd',
+                   'sdcdcdcdcdcdcdcdcd',
+                   'sddddddddddddddddd',
+                   'pppppppppppppppppp'],
+                  {'s': CR[1], 'd': CR[0], 'w': CR[3], 'c': TIMBER[1], 'p': TIMBER[1]})
+
+
+def tokeidai_dial(im, x0, y0):
+    """The drawing of the dial into the 18x14 box at (x0, y0): a ring, twelve ticks, the hands at ten past ten."""
+    cx, cy = x0 + 9, y0 + 7
+    for y in range(y0, y0 + 14):
+        for x in range(x0, x0 + 18):
+            d = (x - cx) ** 2 + (y - cy) ** 2
+            if d <= 36:
+                dot(im, x, y, hl.INK if d > 25 else CR[3])
+    for dx, dy in ((0, -4), (2, -4), (4, -2), (4, 0), (4, 2), (2, 4), (0, 4), (-2, 4), (-4, 2), (-4, 0),
+                   (-4, -2), (-2, -4)):
+        dot(im, cx + dx, cy + dy, hl.INK)
+    for i in range(4):                          # the minute hand, to two
+        dot(im, cx + i, cy - i // 2, hl.INK)
+    for i in range(3):                          # the hour hand, to ten
+        dot(im, cx - i, cy - i // 2, hl.INK)
+
+
+def tokeidai_board(picture):
+    def draw():
+        """1x2: the wall with an exhibit board in a thin timber frame: a picture, a red heading, three lines."""
+        im = hl.canvas(32, 64)
+        tokeidai_wall_on(im, 32)
+        f(im, (4, 7, 27, 37), TIMBER[2])        # the frame
+        f(im, (5, 8, 26, 36), CR[2])            # the sheet
+        if picture is None:
+            tokeidai_dial(im, 7, 10)
+        else:
+            hl.stamp(im, picture, 7, 10)
+        f(im, (7, 26, 20, 26), RD[1])           # the heading
+        for y, x1 in ((29, 24), (31, 22), (33, 18)):
+            f(im, (7, y, x1, y), ST[2])
+        return im
+    return draw
 
 
 def daibutsuden_floor():
@@ -5412,6 +5852,18 @@ SPRITES = {      # key: (builder, tileNames label)
     'okayama-keep-in-window-2_0_0': (keep_window(2), 'okayama-keep-in-window-2'),
     'okayama-keep-in-window-3_0_0': (keep_window(3), 'okayama-keep-in-window-3'),
     'okayama-keep-in-window-4_0_0': (keep_window(4), 'okayama-keep-in-window-4'),
+    'akarenga-in-wall_0_0': (akarenga_wall, 'akarenga-in-wall'),
+    'akarenga-in-wall-portrait-a_0_0': (akarenga_portrait(OFFICIAL), 'akarenga-in-wall-portrait'),
+    'akarenga-in-wall-portrait-b_0_0': (akarenga_portrait(ELDER), 'akarenga-in-wall-portrait'),
+    'akarenga-in-wall-stair_0_0': (akarenga_stair, 'akarenga-in-wall-stair'),
+    'akarenga-in-carpet_0_0': (akarenga_carpet, 'akarenga-in-carpet'),
+    'akarenga-in-case_0_0': (akarenga_case, 'akarenga-in-case'),
+    'akarenga-in-model_0_0': (akarenga_model, 'akarenga-in-model'),
+    'tokeidai-in-wall_0_0': (tokeidai_wall, 'tokeidai-in-wall'),
+    'tokeidai-in-wall-works_0_0': (tokeidai_works, 'tokeidai-in-wall-works'),
+    'tokeidai-in-wall-window_0_0': (tokeidai_window, 'tokeidai-in-wall-window'),
+    'tokeidai-in-wall-board-a_0_0': (tokeidai_board(PHOTO), 'tokeidai-in-wall-board'),
+    'tokeidai-in-wall-board-b_0_0': (tokeidai_board(None), 'tokeidai-in-wall-board'),
     'daibutsuden-in-wall_0_0': (daibutsuden_wall, 'daibutsuden-in-wall'),
     'daibutsuden-in-buddha_0_0': (daibutsuden_buddha, 'daibutsuden-in-buddha'),
     'daibutsuden-in-pillar_0_0': (daibutsu_pillar(), 'daibutsuden-in-pillar'),

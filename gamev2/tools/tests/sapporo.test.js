@@ -1,5 +1,5 @@
 // Sapporo's rebuild (issue #219). Stage 1 is the north of the town: the Sapporo Station front and the
-// Clock Tower block. Stage 2 is Odori Park. Stage 3 is Tanukikoji, the covered arcade. Stage 4 is Susukino and
+// Clock Tower block (the government hall and the Clock Tower open into rooms of their own, #518). Stage 2 is Odori Park. Stage 3 is Tanukikoji, the covered arcade. Stage 4 is Susukino and
 // the streetcar, in eight rows the room grew by. All of it is data the
 // generators write (tools/generate_sapporo.py, generate_sapporo_art.py, make_prefabs.py, generate_stations.py,
 // generate_konbinis.py, generate_houses.py --lobbies / --shops).
@@ -79,8 +79,9 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
             for (let y = top; y <= 40; y++) for (let x = x0; x < x0 + 3; x++) assert.ok(road(x, y), `${x},${y}`);
             assert.ok(!road(x0 - 1, 25) && !road(x0 + 3, 25), `the street at column ${x0} is three cells wide`);
         }
-        // the government hall is a landmark: sealed, no way in
-        assert.ok(solid(5, 16) && !doorAt(5, 16));
+        // the government hall opens into its history hall (#518), the room whose marker door is 5,16
+        const hall = Object.keys(cfg.rooms).find((k) => cfg.rooms[k].shop && cfg.rooms[k].shop.host === 'Sapporo' && String(cfg.rooms[k].shop.door) === '5,16');
+        assert.ok(hall && !solid(5, 16) && doorAt(5, 16).targetRoom === hall);
         // the way in to the other interiors of the north is untouched
         assert.strictEqual(doorAt(18, 18).targetRoom, 'DonTakoteSapporo_18_18');
         // every door of the town is one of: the station's pair, the konbini, the store, a lobby, a shop - no house is
@@ -395,7 +396,9 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
         const shops = { ShopSapporo_19_37: [19, 37, 'Souvenirs · Sapporo', 'omiyage'], ShopSapporo_26_37: [26, 37, 'Crab shop · Sapporo', 'crab'],
             ShopSapporo_36_37: [36, 37, 'Drugstore · Sapporo', 'drugstore'] };
         // (ShopSapporo_40_46 is Susukino's karaoke bar, stage 4: tested with Susukino below)
-        assert.deepStrictEqual(Object.keys(cfg.rooms).filter((k) => /^ShopSapporo/.test(k)).sort(), [...Object.keys(shops), 'ShopSapporo_40_46']);
+        // (ShopSapporo_39_18 and ShopSapporo_5_16 are the Clock Tower and the Akarenga, #518: sapporo-landmarks.test.js)
+        assert.deepStrictEqual(Object.keys(cfg.rooms).filter((k) => /^ShopSapporo/.test(k)).sort(),
+            [...Object.keys(shops), 'ShopSapporo_39_18', 'ShopSapporo_40_46', 'ShopSapporo_5_16'].sort());
         const ctx = require('vm').createContext({ window: {} });
         require('vm').runInContext(fs.readFileSync(path.join(GV2, 'src', 'utils', 'Interactions.js'), 'utf8') + '\nthis.Interactions = Interactions;', ctx);
         const src = fs.readFileSync(path.join(GV2, 'src', 'Shop.js'), 'utf8');
@@ -645,9 +648,10 @@ module.exports = ({ test, assert, fs, path, GV2, game }) => {
         const energy = fs.readFileSync(path.join(GV2, 'src', 'Energy.js'), 'utf8');
         assert.ok(energy.includes("return kind === 'vending' && room ? 'vending:' + room : null;"));
         // the only doors of the town: the station's pair, the konbini, the store, three lobbies, four shops, the
-        // underground arcade's four stairs, two cells each, and the three hidden seam cells onto Route 12 (#444)
-        assert.strictEqual(room.transporters.filter((t) => t.targetRoom !== 'ChikagaiSapporo').length, 14);
-        assert.strictEqual(room.transporters.length, 22);
+        // Akarenga and the Clock Tower (#518), the underground arcade's four stairs, two cells each, and the three
+        // hidden seam cells onto Route 12 (#444)
+        assert.strictEqual(room.transporters.filter((t) => t.targetRoom !== 'ChikagaiSapporo').length, 16);
+        assert.strictEqual(room.transporters.length, 24);
     });
 
     test('Susukino: the streetcar is declared on its rails, with a stop outside the ramen alley (#219)', () => {

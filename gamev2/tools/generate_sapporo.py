@@ -16,11 +16,12 @@ districts with ground and buildings of their own:
           the arcade's red brick until stage 3 gave that to Tanukikoji alone).
           The station front with the star clock stands across the rail line; its
           plaza runs down to Kita-Odori west of the avenue. West of the plaza,
-          on the same slabs, the red-brick government hall (Akarenga, sealed:
-          a landmark) and the glass KITA office block, then the discount store.
+          on the same slabs, the red-brick government hall (Akarenga; its door opens into a history
+          hall, issue #518) and the glass KITA office block, then the discount store.
   CLOCK TOWER BLOCK       dark setts (flat-grey-brick-autotile), east of the
-          avenue: the SAPPORO CLOCK TOWER where it always stood and the
-          red-brick office block in the north-east corner.
+          avenue: the SAPPORO CLOCK TOWER where it always stood (its door opens
+          into the clock's hall, issue #518) and the red-brick office block in
+          the north-east corner.
   ODORI PARK              the snow festival on a packed-snow path (stage 2).
   TANUKIKOJI              the covered shopping arcade south of Minami-Odori, on
           red basket-weave brick (arcade-brick-autotile, its alone): two
@@ -87,7 +88,7 @@ Run from gamev2/:
     python3 tools/generate_discount_stores.py Sapporo   # DonTakoteSapporo_18_18 (door wired here)
     python3 tools/generate_stations.py            # builds SapporoStation + registry
     python3 tools/generate_houses.py Sapporo            # removes the House interiors of townhouses that are gone
-    python3 tools/generate_houses.py --shops Sapporo    # ShopSapporo_<x>_<y> (Tanukikoji's three shops, the karaoke bar)
+    python3 tools/generate_houses.py --shops Sapporo    # ShopSapporo_<x>_<y> (Tanukikoji's three shops, the karaoke bar, the Akarenga, the Clock Tower)
     python3 tools/generate_houses.py --lobbies Sapporo  # LobbySapporo_<x>_<y> (the two office blocks, the neon corner)
     python3 tools/generate_chikagai.py Sapporo          # ChikagaiSapporo (the underground arcade) + its four entrances
     node tools/play.js lint Sapporo            (and SapporoStation, KonbiniSapporo_39_37)
@@ -199,7 +200,8 @@ for x in range(W):
     b.put('Floor', x, RAIL + 1, 'road-edge-bottom_0_0')
 
 # ---- west of the plaza, still Station front: the red-brick government hall
-#      (a landmark: sealed) and the glass KITA office block (its lobby is opened
+#      (its door, the prefab's, is opened into Akarenga · Sapporo by
+#      generate_houses.py --shops: roomgen.SHOP_DOORS, issue #518) and the glass KITA office block (its lobby is opened
 #      by generate_houses.py --lobbies), feet on row 16 behind a brick forecourt;
 #      then the discount store, which opens into DonTakoteSapporo_18_18 (issue #91;
 #      tools/generate_discount_stores.py builds the shop floor). A shrub closes
@@ -223,8 +225,10 @@ b.stamp('tree-snow', 26, 13)
 b.stamp('vending-white', 24, 11); b.stamp('vending-red', 25, 11)
 b.stamp('lantern-red', 23, 17); b.stamp('lantern-red', 29, 17)
 
-# ---- east of the avenue, the Clock Tower block: the Clock Tower, the konbini and
-#      the red-brick office block (a lobby, as the glass one) --------------------
+# ---- east of the avenue, the Clock Tower block: the Clock Tower (its door, the
+#      prefab's, opened into Clock Tower · Sapporo by generate_houses.py --shops:
+#      roomgen.SHOP_DOORS, issue #518), the konbini and the red-brick office block
+#      (a lobby, as the glass one) ------------------------------------------------
 CLOCK = (37, 11)
 b.stamp('sapporo-clock-tower', *CLOCK)
 b.stamp('lantern-red', 36, 17); b.stamp('lantern-red', 42, 17)

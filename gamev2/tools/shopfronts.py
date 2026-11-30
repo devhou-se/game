@@ -60,13 +60,13 @@ LANDMARK = 'no interior yet: a landmark, interior due in #436'
 BACK_WALL = "no door drawn: the back wall of the next street's shops, which open on Susukino; the strip it faces cannot be walked to"
 
 FRONTS = {
-    # Sapporo: Tanukikoji's three, Susukino's karaoke bar, the two landmarks
+    # Sapporo: Tanukikoji's three, Susukino's karaoke bar, the two landmarks that open (#518), the TV Tower
     'tanukikoji-shop-souvenir': dict(interior='omiyage'),
     'tanukikoji-shop-crab': dict(interior='crab'),
     'tanukikoji-shop-drug': dict(interior='drugstore'),
     'susukino-karaoke': dict(interior='bar'),
-    'sapporo-akarenga': dict(shut=LANDMARK),
-    'sapporo-clock-tower': dict(shut=LANDMARK),
+    'sapporo-akarenga': dict(interior='akarenga'),        # a history hall (issue #518)
+    'sapporo-clock-tower': dict(interior='tokeidai'),     # the clock's hall (issue #518)
     # no door point in its prefab, so the audit cannot see it
     'sapporo-tv-tower': dict(shut=LANDMARK),
     # no door drawn: the back of the next street's shops, whose fronts are Susukino's (issue #479)

@@ -679,6 +679,13 @@ The eleven `okayama-keep-in-*` sprites of Okayama Castle's keep (issue #521: the
 up, drawn from one set of courses, `keep_courses`, so they join; the hatch down, the armour, the roof fish, the
 palanquin and four windows cut from one view of Korakuen, `keep_view`) are `generate_house_art.py`'s too, held by
 `tools/tests/okayama-keep.test.js`.
+The twelve sprites of Sapporo's Akarenga and Clock Tower (issue #518: `akarenga-in-*`, a plaster-over-brick wall, two
+portraits, the grand stair with its runner, the carpet, a map case and a model of the hall; `tokeidai-in-*`, a
+weatherboard-over-wainscot wall, the movement behind glass, the pendulum's window and two exhibit boards) are
+`generate_house_art.py`'s too: each town's wall pieces drawn on one wall (`akarenga_wall_on`, `tokeidai_wall_on`)
+so they join, ramp tones, `TIMBER` and the glare only, at most 24 colours a sprite (16 the plain walls, 8 the
+carpet), `f3d890` under 3%, no colour on over half a sprite but the carpet; held by
+`tools/tests/sapporo-landmarks.test.js`.
 The ten `himeji-keep-in-*` sprites of Himeji Castle's keep (issue #520: the wall, the wall with a weapon rack, the
 stair up, the hatch down, a suit of armour, the model of the keep and the lookout's four windows, one view south cut
 in four) are drawn in the look by `generate_house_art.py`, the wall, the rack and the stair from one set of courses

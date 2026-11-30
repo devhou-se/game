@@ -181,14 +181,12 @@ room's own; `+(dx,dy)` is from the sprite's top-left cell and survives a town re
 
 | Sprite | Room | Building, at | Door cells | Door today | Proposed interior | Part |
 |---|---|---|---|---|---|---|
-| `sapporo-akarenga` | `Sapporo` | the red-brick government hall, 7x6 at (2,11) | (5,16) `+(3,5)` | prefab door | the hall inside: a red-carpet stair, portraits, a Hokkaido history exhibit; nothing sold | #499 |
-| `sapporo-clock-tower` | `Sapporo` | 5x8 at (37,11) | (39,18) `+(2,7)` | prefab door. The blog spot `the Sapporo Clock Tower` stands in front of it, (39,19): move the `LANDMARKS` cell `(2, 8)` aside first, or `generate_houses.py` skips the door | the clock museum: the clockwork in a case, exhibit boards, the hall's benches | #499 |
 | `sapporo-tv-tower` | `Sapporo` | 6x13 at (47,17) | (49,29), (50,29) `+(2,12)`, `+(3,12)` | drawn, no door point. The blog spot `the Sapporo TV Tower` stands at (50,30), in front: move it | a lift up to an observation deck over Odori Park (as Fukuoka Tower's `Deck`), a souvenir counter | #499 |
 | `shirakawa-gassho-small` | `Shirakawago` | 4x4 at (17,15), (26,7), (28,14) | (18,18) or (19,18); (27,10) or (28,10); (29,17) or (30,17) `+(1,3)` or `+(2,3)` | drawn across the two middle cells, no door point (also a doorless building for #479's sweep) | a lived-in farmhouse: a home round an irori (`home-irori`) | #499 |
 | `tokyo-tower` | `Park` | 8x15 at (8,17) | (11,29), (12,29) `+(3,12)`, `+(4,12)`: the waist between the legs, entered from (11,30), (12,30) under it | not drawn | a lift up to the main deck and a gift room | #500 |
 
 Every door cell above is solid today and, but for the one flagged, the cell south of it can be walked to and
-carries no blog spot other than the two named.
+carries no blog spot other than the one named.
 
 **How it was made** (re-run it when a town moves): the `shut=LANDMARK` rows of `python3 tools/shopfronts.py`;
 every `LANDMARKS` row of `tools/blog_to_npc.py`, by what its sprite is; and, for every outdoor room, every
@@ -203,8 +201,9 @@ the cell in front of its door can be walked to (`node tools/play.js reach <Room>
   terminal. Fukuoka has no sealed landmark. Opened by #502: San Franbourne's pyramid (an office block,
   `LobbySanFranbourne_36_27`), its spire (the arts centre's foyer, `ShopSanFranbourne_42_27`) and Asahikawa
   Station's hall (a concourse with no platform, `ShopAsahikawa_32_9`). Opened by #521: Okayama Castle (a landing
-  on the river, a display floor `ShopOkayama_17_18` and its lookout `ShopOkayama_17_18Up`). Opened by #523: Hikone's
-  keep on Lake Biwa (a hall and a lookout, `ShopLakeBiwa_35_11`).
+  on the river, a display floor `ShopOkayama_17_18` and its lookout `ShopOkayama_17_18Up`). Opened by #518:
+  Sapporo's Akarenga (a history hall, `ShopSapporo_5_16`) and Clock Tower (the clock's hall, `ShopSapporo_39_18`).
+  Opened by #523: Hikone's keep on Lake Biwa (a hall and a lookout, `ShopLakeBiwa_35_11`).
 - **Gateways you walk through, not buildings**: the Kaminarimon (Market), the Imperial Palace gate, the
   Dotonbori arch, the Shinsekai gate, the Tanukikoji and ramen-alley gates, the Nagamachi gate
   (`sendai-gate`), Kanazawa's Ishikawa gate, Himeji's gatehouse and Koko-en gate, the Nandaimon, the Biwa
@@ -963,10 +962,10 @@ pipeline has placed someone there.
   **Sapporo Station front** (grey stone slabs, `brown-brick-autotile`; stage 1 had borrowed the arcade's red brick, which stage 3 gave back to Tanukikoji alone): the station front with the
   star clock (`sapporo-station-front`, 10x7 at (24,4), across the rail line; its pair of doors (28,10) and
   (29,10) both lead into `SapporoStation`, and you come out on (28,11)), the plaza below it, and west of
-  the plaza on the same slabs the red-brick government hall (`sapporo-akarenga` at (2,11), a landmark:
-  sealed), the glass KITA office block (`sapporo-office-glass`) and the discount store. **Clock Tower
+  the plaza on the same slabs the red-brick government hall (`sapporo-akarenga` at (2,11); its door (5,16)
+  opens into `Akarenga · Sapporo`, #518, see Shop floors), the glass KITA office block (`sapporo-office-glass`) and the discount store. **Clock Tower
   block** (dark setts, `flat-grey-brick-autotile`, east of the avenue): the **Clock Tower** where it always
-  stood, and the red-brick office block (`sapporo-office-brick` at (49,9), door (51,15)); the konbini moved
+  stood (its door (39,18) opens into `Clock Tower · Sapporo`, #518, see Shop floors), and the red-brick office block (`sapporo-office-brick` at (49,9), door (51,15)); the konbini moved
   to the arcade with stage 3. The two
   office blocks open into lobbies (`LobbySapporo_51_15`, `LobbySapporo_12_16`, see Tower lobbies); no generic
   townhouse and no Osaka high-rise stands north of Kita-Odori. **Odori Park** (rows 23-30 between the two
@@ -1226,7 +1225,7 @@ pipeline has placed someone there.
   and the House / Lobby rooms
   (it takes any number of rooms and fails, writing nothing, on a name that is not a room - #102) and
   `node tools/play.js lint <Room>` (lint reads the Tiled map).
-- Blog NPCs can be sent to `the Sapporo Clock Tower`, `the Sapporo TV Tower`, Odori Park's `Odori Park`
+- Blog NPCs can be sent to `the Sapporo Clock Tower` (beside its door, (38,19), #518), `the Sapporo TV Tower`, Odori Park's `Odori Park`
   (the plaza beside the fountain), `the snow castle`, `the snow tanuki`, `the snow bear`, `the snow festival
   stalls` and `the Odori fountain` (all scoped to Sapporo), `the bridge over the frozen river` and `ramen
   alley` (`LANDMARKS` in `tools/blog_to_npc.py`), besides the generic shrine / torii / 7-Eleven / vending
@@ -1473,7 +1472,9 @@ A machiya's doorway is the one cell of its footprint you can step onto (`sendai.
 A third row of the same generator's `KINDS` table: `tools/generate_houses.py --shops <Town> [<Town> ...]` gives
 every shopfront in `roomgen.SHOP_DOORS` a `Shop<Town>_<x>_<y>` room, found, skipped, sealed,
 re-run and kept through a town rebuild exactly as a house or a lobby is. **Applied to Sapporo**: Tanukikoji's
-souvenir shop, crab shop and drugstore are `ShopSapporo_19_37, ShopSapporo_26_37, ShopSapporo_36_37`, and Susukino's karaoke bar is `ShopSapporo_40_46`.
+souvenir shop, crab shop and drugstore are `ShopSapporo_19_37, ShopSapporo_26_37, ShopSapporo_36_37`, and Susukino's karaoke bar is `ShopSapporo_40_46`;
+the Akarenga (`Akarenga · Sapporo`, the AKARENGA floor, no list; #518) is `ShopSapporo_5_16`, and the Clock Tower
+(`Clock Tower · Sapporo`, the TOKEIDAI floor, no list; #518) is `ShopSapporo_39_18`.
 **And to Asahikawa** (stage B): Heiwa-dori's second-hand bookshop (`Bookshop · Asahikawa`, list `books`, the
 BOOKS floor, issue #478) is `ShopAsahikawa_17_9`, its sake shop (`Sake bar · Asahikawa`, list `standbar`), bakery
 (`bakery`) and woodcraft shop (`Woodcraft · Asahikawa`, list `souvenirs`) are `ShopAsahikawa_19_9, ShopAsahikawa_22_9, ShopAsahikawa_27_9`, and ramen
@@ -1618,6 +1619,19 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
   lit at night as Flinders Street's concourse (no `lanternLight`) and has no clerk (staff on a new floor wait on
   #528). Both fronts have a pair of doors: `apply` records both in the marker (`shop: {host, door, doors,
   type}`), so `roomgen.owned_door` keeps both through a town rebuild, as a lobby's pair.
+- **Sapporo's two landmarks** (#518), two layouts that sell nothing (`sells=False`), built by `build_shop` as
+  `FOYER` is. `AKARENGA`, the old government hall (`Akarenga · Sapporo`): a home's boards (`home-wood-floor`) with
+  a red runner up the door's column (`akarenga-in-carpet`) to the grand stair in the back wall
+  (`akarenga-in-wall-stair`, 3x2: furniture roped off at its foot, not a way up), two governors in oils either
+  side (`akarenga-in-wall-portrait-a` / `-b`), white plaster over red brick (`akarenga-in-wall`), a case with an
+  old map of Hokkaido (`akarenga-in-case`, 2x1), a model of the hall under glass (`akarenga-in-model`, 1x2,
+  walked behind) and a palm in each front corner. `TOKEIDAI`, the Clock Tower (`Clock Tower · Sapporo`): white
+  weatherboards over a green wainscot (`tokeidai-in-wall`), the movement behind glass over the door's column
+  (`tokeidai-in-wall-works`, 3x2), a window onto the pendulum (`tokeidai-in-wall-window`), an exhibit board at
+  each end (`tokeidai-in-wall-board-a` / `-b`), and four of the station's benches from behind
+  (`station-bench-back`, 2x2 stood on its foot row: its top row is the open seat, `Seats.js`), facing the
+  movement. The twelve sprites are `generate_house_art.py`'s, in the house look; the stair, the portraits, the
+  case, the model, the movement, the window and the boards say seven lines (`Interactions.js`).
 - **A clerk at the counter** (issues #466, #528). Fourteen shop floors have one: the eight on the plain `SHOP` floor, the
   souvenir shop (`OMIYAGE`), the two crab shops (`CRAB`), the drugstore (`DRUGSTORE`), and, since #528, the
   bookshop (`BOOKS`) and the shooting gallery (`GALLERY`). Where they stand is the
@@ -1750,7 +1764,7 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
   of one type that open: a front that is skipped takes no number and is not counted, #517).
 - **It sells**: the room is `interior`, `shopEnabled: false` (not a store: no stamp, no Konbini Pilgrim, the
   shelves are only to look at) and `shopMenu: souvenirs | omiyage | crab | drugstore | bar | standbar | bakery | ramenya | lounge | kushikatsu | shateki | shogi | gyoza | teahouse | whisky`, so a bump on the counter opens that
-  row of `Shop.VENUES` - a short list (the arcade, the arts centre's foyer, Asahikawa's concourse, Zuihoden, Toyama's museum and port tower (#516) and Hikone's keep (#523) have no `shopMenu`: nothing there is sold), mostly off the existing catalogue; `crab` sells four seafood foods of its own (issue #370); `omiyage` (Tanukikoji's souvenir
+  row of `Shop.VENUES` - a short list (the arcade, the arts centre's foyer, Asahikawa's concourse, Zuihoden, Toyama's museum and port tower (#516), Hikone's keep (#523) and Sapporo's Akarenga and Clock Tower (#518) have no `shopMenu`: nothing there is sold), mostly off the existing catalogue; `crab` sells four seafood foods of its own (issue #370); `omiyage` (Tanukikoji's souvenir
   shop, issue #371) sells three Hokkaido sweets of its own and the drugstore adds Ukon Tonic (see Shop). The room's `shop` marker is
   `{host, door, type}`, plus `doors` for a front with a pair (both kept through a town rebuild, #502), and a room up
   a lift or stair from it is marked `{host, of, type}` (no door of its own).
