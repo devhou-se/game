@@ -132,9 +132,7 @@ async function load(source) {
     for (const room of Object.values(draft.roomManager.rooms)) {
         for (const layer of room.layers || []) for (const key of Object.values(layer.tiles || {})) sprites.add(key);
     }
-    for (const room of Object.values(config.rooms)) {
-        for (const npc of room.npcs || []) sprites.add(npc.sprite + '_frame_0');
-    }
+    for (const key of WorldModel.npcImages(config)) sprites.add(key);
     for (const room of Object.values(config.rooms)) {
         for (const line of room.tramways || []) for (const key of [].concat(line.sprite)) sprites.add(key);
     }
@@ -158,9 +156,7 @@ async function load(source) {
     S.dateIndex = S.dates.indexOf(today);
     $('scrub').max = S.dates.length - 1;
 
-    const cast = new Set([baseOf(config.player.sprite)]);
-    for (const room of Object.values(config.rooms)) for (const npc of room.npcs || []) cast.add(baseOf(npc.sprite));
-    $('as').replaceChildren(...[...cast].map(name => el('option', { value: name, textContent: 'as ' + name })));
+    $('as').replaceChildren(...WorldModel.playable(config).map(name => el('option', { value: name, textContent: 'as ' + name })));
     $('as').value = S.model.as;
 
     const cities = config.cities && Object.keys(config.cities).length;

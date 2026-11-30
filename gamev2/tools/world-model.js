@@ -522,6 +522,25 @@ class WorldModel {
         return out;
     }
 
+    // Who the Studio can play as: the player and the travelling cast (Trips.isCast), each by sprite
+    // base, the player first. Staff and townsfolk stand wherever they work whoever is played.
+    static playable(config) {
+        const cast = new Set([baseOf(config.player.sprite)]);
+        for (const room of Object.values(config.rooms)) for (const npc of room.npcs || []) if (Trips.isCast(npc)) cast.add(baseOf(npc.sprite));
+        return [...cast];
+    }
+
+    // The image each NPC's sprite stands in, as the game loads it (SpriteSystem): a sprite of more
+    // than one frame is <key>_frame_0, a single-frame one (a staff sprite cut from a sheet) is <key>.
+    static npcImages(config) {
+        const meta = config.spriteMetadata || {};
+        const keys = new Set();
+        for (const room of Object.values(config.rooms)) {
+            for (const npc of room.npcs || []) keys.add(((meta[npc.sprite] || {}).frameCount || 1) > 1 ? npc.sprite + '_frame_0' : npc.sprite);
+        }
+        return [...keys];
+    }
+
     // Which of the cells stacked at one spot (bottom first, as stackOrder lists their rooms) a click
     // picks: the top one, or, when the cell already selected is one of them, the next one down (wrapping
     // back to the top) - so a covered district's cells, its seam transporters among them, can be reached.

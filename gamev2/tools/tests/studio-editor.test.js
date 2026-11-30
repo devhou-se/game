@@ -99,6 +99,28 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
         assert.ok(/addEventListener\('keydown', \(e\) => \{\n        if \(document\.body\.inert\) return;/.test(js), 'keys do nothing under the veil');
     });
 
+    test('studio plays as the cast only, and asks for each NPC sprite\'s image under the name the game loads it by', () => {
+        const playable = game('WorldModel.playable'), npcImages = game('WorldModel.npcImages');
+        const made = {
+            player: { sprite: 'james_front' },
+            spriteMetadata: { bailey_front: { frameCount: 4 }, 'konbini-clerk_0_0': { frameCount: 1 } },
+            rooms: {
+                A: { npcs: [{ sprite: 'bailey_front' }, { sprite: 'konbini-clerk_0_0', staff: true }, { sprite: 'sam_front', local: true }] },
+                B: { npcs: [{ sprite: 'bailey_front' }, { sprite: 'damian_front', drinkingGameOpponent: true }] },
+                C: {},
+            },
+        };
+        assert.deepStrictEqual([...playable(made)], ['james', 'bailey'], 'the player first, then the cast once each; no staff, townsfolk or opponent');
+        assert.deepStrictEqual([...npcImages(made)].sort(), ['bailey_front_frame_0', 'damian_front', 'konbini-clerk_0_0', 'sam_front'],
+            'a sprite of frames by its first, any other by its own key');
+        // the real world: no staff in the list, and every image asked for is on disk
+        const config = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
+        const staff = new Set(Object.values(config.rooms).flatMap((r) => (r.npcs || []).filter((n) => n.staff).map((n) => n.sprite)));
+        assert.ok(staff.has('konbini-clerk_0_0') && staff.has('mos-in-crew_0_0'));
+        for (const name of playable(config)) assert.ok(!/_\d+_\d+$/.test(name) && !staff.has(name), `${name} is not one of the cast`);
+        for (const key of npcImages(config)) assert.ok(fs.existsSync(path.join(GV2, 'assets', 'sprites', key + '.png')), `assets/sprites/${key}.png`);
+    });
+
     test('studio: a second click on the selected cell picks the district underneath', () => {
         const stackPick = game('WorldModel.stackPick');
         const palace = { room: 'Palace', x: 38, y: 21 }, park = { room: 'Park', x: 38, y: 3 };
