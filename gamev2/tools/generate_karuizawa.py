@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """generate_karuizawa.py — "Karuizawa", the mountain resort at the end of Shinjuku's avenue, out of its west
 gate (issues #68, #256; #260 built the room and the gate, #261 the Ginza, #262 the falls, the
-bus stop, the corn stall and the larches; #505 moved the gate to Shinjuku's west edge).
+bus stop, the corn stall and the larches; #505 moved the gate to Shinjuku's west edge; #508
+named Shinjuku on the fingerpost and kerbed the gate's brick).
 
 devhouse 2's Damian and Julia were here on 1-2 November 2025. It is the fifth
 district of the stitched `TokyoCity`, west of the `Shinjuku` room at world
 cell (-48, 8), with NO station and no `train-track*` tile: you walk in through
 Shinjuku's west gate, at the end of the avenue out of Tokyo.
 
-  gate    the east edge, rows 34-35: the same brick as Shinjuku's gate end,
-          turning to a packed-dirt road. It is Shinjuku's west gate
+  gate    the east edge, rows 34-35: the kerbed west end of Shinjuku's brick
+          pavement, turning to a packed-dirt road. It is Shinjuku's west gate
           (Shinjuku x=0, rows 41-42; tools/tokyo.py has the seams)
-  post    the fingerpost on the verge just inside the gate: Tokyo one way, the
-          road the other (src/utils/Interactions.js has its line)
+  post    the fingerpost on the verge just inside the gate: Shinjuku and Tokyo
+          one way, the road the other (src/utils/Interactions.js has its line)
   road    packed dirt, two cells wide: west from the gate to column 14, then
           north up columns 14-15 to row 10
   ginza   Kyu-Karuizawa Ginza, where the road in turns north: three 3x4
@@ -76,7 +77,7 @@ import tokyo as tk
 
 W, H = tk.SIZE['Karuizawa']
 GATE = tk.K_GATE                  # Karuizawa: the rows of the gate, at x = 47 (Shinjuku x=0, rows 41-42)
-BRICK = 'flat-grey-brick-autotile_center'
+BRICK = 'flat-grey-brick-autotile'
 POST = (44, 33)                   # the fingerpost's foot, on the verge north of the road
 LARCH = ['karuizawa-larch', 'karuizawa-larch', 'karuizawa-larch-tall']
 RX0, RX1 = 14, 15                 # the columns of the road north
@@ -103,8 +104,8 @@ b.autotile('dirt-outside-autotile', sorted(set(rect(RX0, GATE[0], W - 2, GATE[1]
                                                + rect(RX1 + 1, GATE[0] - 1, GINZA[-1][1] + 3, GATE[0] - 1))))
 b.put('Floor', W - 2, GATE[0], 'dirt-outside-autotile_edge-n')    # open to the brick, not a closed end
 b.put('Floor', W - 2, GATE[1], 'dirt-outside-autotile_edge-s')
-for y in GATE:
-    b.put('Floor', W - 1, y, BRICK)                               # the same brick as Shinjuku's gate end
+for y, piece in zip(GATE, ('corner-nw', 'corner-sw')):          # the west end of Shinjuku's pavement:
+    b.put('Floor', W - 1, y, f'{BRICK}_{piece}')                  # kerbed on the sides that are not brick (#508)
 b.stand('karuizawa-fingerpost_0_0', *POST)
 
 # ---- the head of the road: Shiraito Falls over its pool, the corn stall, the bus stop --

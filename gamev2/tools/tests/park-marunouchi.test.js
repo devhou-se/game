@@ -179,6 +179,7 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
         for (const x of [57, 58]) ROAD.forEach((r, y) => { want[`${x},${y}`] = r; });
         assert.deepStrictEqual(patch, want);
         assert.deepStrictEqual(Object.keys(cfg.cities.TokyoCity.patch), ['Park']);
+        assert.deepStrictEqual(Object.keys(cfg.cities.TokyoCity.backdrop).sort(), ['edges', 'floor', 'shrub', 'tree'], 'no extend*: no line reaches the wood (#508)');
         const { world } = worldWith(true);
         const city = world.roomManager.rooms.TokyoCity;
         const tiles = {};

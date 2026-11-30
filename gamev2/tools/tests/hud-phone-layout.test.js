@@ -299,7 +299,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         assert.strictEqual(bar(744, 'Shiba Park', '¥5,000', '2027-02-10'), 'Shiba Park | devhouse 3 in 8d | ¥5,000');
         assert.strictEqual(bar(715, 'Shiba Park', '¥5,000', '2027-02-10'), 'Shiba Park | devhouse 3 in 8d | ¥5,000');
         assert.deepStrictEqual(['Tokyo', 'Market', 'Palace', 'Park'].map((k) => config.rooms[k].name), ['Imperial Palace', 'Asakusa', 'Marunouchi', 'Shiba Park']);
-        // the fifth district (#94) has a short name: it counts down on both phones, as Asakusa does
+        // Shinjuku (#94) has a short name: it counts down on both phones, as Asakusa does
         assert.strictEqual(config.rooms.Shinjuku.name, 'Shinjuku');
         assert.strictEqual(bar(744, 'Shinjuku', '¥5,000', '2027-02-10'), 'Shinjuku | devhouse 3 in 8 days | ¥5,000');
         assert.strictEqual(bar(715, 'Shinjuku', '¥5,000', '2027-02-10'), 'Shinjuku | devhouse 3 in 8d | ¥5,000');

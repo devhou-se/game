@@ -209,8 +209,8 @@ const Interactions = {
         { kind: 'sea-lions', group: 'flavour', pattern: /^sfb-sea-lions/, footprint: true, say: 'the sea lions bark at you. one of them is eating somebody\'s chips' },
         // Route 12's marker, at both ends of the path between Sapporo and Asahikawa
         { kind: 'route-sign', group: 'flavour', pattern: /^route12-sign/, footprint: true, say: 'route 12. west: sapporo, the clock tower and susukino. east: asahikawa, ramen and the zoo' },
-        // the fingerpost inside Karuizawa's gate, out of Tokyo's west gate (issue #260)
-        { kind: 'fingerpost', group: 'flavour', pattern: /^karuizawa-fingerpost/, footprint: true, say: 'east, through the gate: Tokyo. west, up the road through the larches: Karuizawa' },
+        // the fingerpost inside Karuizawa's gate, at the end of Shinjuku's avenue (#260; #508 names Shinjuku)
+        { kind: 'fingerpost', group: 'flavour', pattern: /^karuizawa-fingerpost/, footprint: true, say: 'east, through the gate: Shinjuku, then Tokyo. west, up the road through the larches: Karuizawa' },
         // ...and at the head of its road (issue #262): Shiraito Falls (its rock arms, either side of the pool, which fishes) and the corn stall
         { kind: 'waterfall', group: 'flavour', pattern: /^karuizawa-falls/, footprint: true, say: 'hundreds of white threads slip out of the rock itself. no river above: the mountain just leaks' },
         { kind: 'corn-stall', group: 'flavour', pattern: /^karuizawa-corn-stall/, footprint: true, say: 'corn off the charcoal, brushed with soy sauce. next bus in forty minutes, which is about right' },

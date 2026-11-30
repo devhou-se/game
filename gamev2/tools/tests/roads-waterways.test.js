@@ -292,7 +292,7 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, worldWith }) => {
         assert.deepStrictEqual([one.from, one.to, one.band0, one.band1], [moat.from, river.to, canal.band0, canal.band1]);
     });
 
-    test("Tokyo's west gate leads to Karuizawa: the fence e3cb4d0d ran across it is open again, two cells wide (#68, #260, #505)", () => {
+    test("Tokyo's own west gate leads onto Shinjuku's avenue, and the city's gate to Karuizawa is Shinjuku's: two cells wide between the fence (#68, #260, #505)", () => {
         // #147 paved a two-cell gate here for the lane from Machi; with that town gone #68 fenced the gap, and
         // #260 opened it again for the road to Karuizawa. Since #505 Shinjuku's avenue lies between them: Tokyo's
         // own map keeps its gate, whose seams lead onto the avenue (tools/generate_shinjuku.py pins them), and the

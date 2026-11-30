@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """generate_karuizawa_art.py — draw Karuizawa's sprites (issues #68, #256).
 
-Karuizawa is the fifth district of the stitched `TokyoCity`, out of Tokyo's
+Karuizawa is the fifth district of the stitched `TokyoCity`, out of Shinjuku's
 west gate (tools/generate_karuizawa.py). No asset pack has its art, so it is
 drawn here in the house look (docs/generators-and-checks.md, issue #317): the
 GuttyKreum sheets' colours only, at half size and pixel-doubled, with a 1px ink
@@ -9,7 +9,8 @@ outline in the pack's navy.
 
   karuizawa-fingerpost_0_0     1x2  the fingerpost inside the gate: a wooden
                                     post on a stone foot, one cream arm pointing
-                                    east (Tokyo), one west (up the road)
+                                    east (Shinjuku, then Tokyo), one west (up
+                                    the road)
   karuizawa-larch_0_0          2x3  a larch in November: a narrow cone of
                                     drooping boughs, ragged gold clumps shading
                                     through green and teal into blue and
@@ -117,7 +118,7 @@ def fingerpost():
     d.rectangle([13, 4, 18, 6], fill=WOOD_LO); d.line([(13, 4), (18, 4)], fill=WOOD)     # the cap
     d.rectangle([11, 59, 20, 62], fill=STONE_LO); d.line([(11, 59), (20, 59)], fill=STONE)
     # the arms: a board with a pointed end, a line of lettering, its lower edge in shadow
-    for y, tip, back in ((10, 29, 9), (21, 2, 22)):         # east (Tokyo) above, west (the road) below
+    for y, tip, back in ((10, 29, 9), (21, 2, 22)):         # east (Shinjuku, Tokyo) above, west (the road) below
         x0, x1 = sorted((back, tip + (-4 if tip > back else 4)))
         d.rectangle([x0, y, x1, y + 7], fill=CREAM)
         d.polygon([(tip, y + 3), (tip, y + 4), (x1 if tip > back else x0, y + 7),

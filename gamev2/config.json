@@ -167,9 +167,6 @@
             "tile": "road-corner-sw_0_0"
           }
         ],
-        "extend": "^train-track",
-        "extendClear": 4,
-        "extendStop": 5,
         "floor": "grass-autotile_center",
         "shrub": "shrub-small-circle_0_0",
         "tree": {
@@ -632,7 +629,7 @@
           46,
           36
         ],
-        "description": "the packed-dirt road in from Tokyo's west gate, through golden larch woods to Shiraito Falls, where the bus stops and a stall grills corn",
+        "description": "the packed-dirt road in from the gate at the end of Shinjuku's avenue, through golden larch woods to Shiraito Falls, where the bus stops and a stall grills corn",
         "key": "larch-road",
         "name": "Larch road",
         "spots": [
@@ -52315,8 +52312,8 @@
             "47,31": 68,
             "47,32": 68,
             "47,33": 68,
-            "47,34": 152,
-            "47,35": 152,
+            "47,34": 148,
+            "47,35": 150,
             "47,36": 68,
             "47,37": 68,
             "47,38": 68,

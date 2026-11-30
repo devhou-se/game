@@ -14,7 +14,7 @@ are only a fallback (`?maps=config`, or any room whose `.tmj` fails to load).
 
 1. Open **`devhouse.world` at the repo root** (`open -a Tiled devhouse.world`) —
    it shows every outdoor map in one view (interiors are not in it): Tokyo's
-   five districts in their true overworld positions (roads line up across the
+   six districts in their true overworld positions (roads line up across the
    map seams), the other towns around them. Click a room to edit it.
    Individual maps also open directly (e.g. `tiled/tokyo.tmj`), and
    `devhouse.tiled-project` at the root gives a project sidebar.

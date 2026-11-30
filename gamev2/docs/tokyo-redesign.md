@@ -1,14 +1,15 @@
-# Tokyo: the redesign plan (#484; plan #503, built by #504-#508)
+# Tokyo: the redesign plan (#484; plan #503, built by #504-#508; done)
 
 Where every district of the Tokyo region goes, where Tokyo Tower and Tokyo Station stand, the links between
 the districts, the path-safety rules and the order the tickets run in.
 
 A "see X" in the text names a section; if it is not in this file, the index in [`../CLAUDE.md`](../CLAUDE.md) says which file has it.
 
-**This is a plan, not what is built**: `stitched-city.md` and `landmarks-and-towns.md` describe the rooms as
-they are. **Fixed** means a ticket may not change it. A **target** is the cell the plan was drawn with: the
-ticket's own design may shift it, but not change what it is or which side of what it stands on. Each ticket
-rewrites the docs for what it built and marks its part here done.
+**Built** (#504-#508): the region is as planned. `stitched-city.md` and `landmarks-and-towns.md` describe the
+rooms as they are and win where they differ; this file is kept for why the region is laid out so and for the
+path-safety rules later Tokyo work holds to. **Fixed** meant a ticket might not change it. A **target** was
+the cell the plan was drawn with: the ticket's own design might shift it, but not change what it is or which
+side of what it stands on. Each ticket rewrote the docs for what it built and marked its part here done.
 
 Coordinates are a district's own cells unless they say **city** (the stitched room `TokyoCity`, top-left 0,0)
 or **world** (`devhouse.world` pixels / 64). Room keys are not display names: the key **`Tokyo` is the
@@ -184,16 +185,19 @@ y  0                                                   +-----------------+
   The layout and seams are `tools/tokyo.py`; `generate_shinjuku.py` pins Tokyo's seams (the gate's two, and the
   palace crossing's three, #507), and Park's and Palace's (#506).
 - **`Karuizawa`** - the map is kept. `generate_karuizawa.py` stopped writing Tokyo's two gate cells and points
-  its own gate at Shinjuku (#505, built); the fingerpost, the gate's dressing, `karuizawa.test.js` and the docs
-  follow in #508. World y stays 8, so its rows 34-35 are Shinjuku's rows 41-42.
+  its own gate at Shinjuku (#505, built). World y stays 8, so its rows 34-35 are Shinjuku's rows 41-42. Built
+  (#508): the fingerpost says "east, through the gate: Shinjuku, then Tokyo"; the gate's two brick cells
+  `(47,34..35)` are the kerbed west end of Shinjuku's pavement (`flat-grey-brick-autotile_corner-nw` over
+  `_corner-sw`); the larch road's description names Shinjuku's avenue; `karuizawa.test.js` and the docs
+  follow the built city.
 - **`TokyoCity`** - key kept, `rooms` order kept. `drop` removed (#504); `patch` rewritten for Park's new
   neighbours (#506, built: 16 cells, above); `backdrop.edges` kept (Park's west kerb south of city row 46 is still drawn by it);
-  `backdrop.extend*` unused once the line ends at the station, removed in #508.
+  `backdrop.extend*` unused once the line ends at the station, removed (#508, built).
 
 ### Links
 
-What the player walks, and the hidden seam transporters `?stitch=0` needs (targets until their ticket is
-built; both sides of a seam change in the same ticket). The #505 and #506 rows are built as listed:
+What the player walks, and the hidden seam transporters `?stitch=0` needs (both sides of a seam changed in
+the same ticket). Every row is built as listed:
 
 | Between | Stitched | Seam, each way | Ticket |
 |---|---|---|---|
@@ -237,7 +241,8 @@ What every ticket in the series holds to:
 - At the end of every ticket: `play.js check`, `play.js wanderers`, `play.js lint TokyoCity` (a sprite
   anchored in an overlapped cell disappears whole: check that nothing but fences, lanterns, a cone and
   signals goes), the five no-browser checks and the browser regression.
-- Other Tokyo map work does not land between these tickets (map data is serial).
+- Other Tokyo map work did not land between these tickets (map data is serial). The series is over (#508):
+  later Tokyo work holds to the rules above, one ticket per district at a time.
 
 ### Order
 
@@ -258,7 +263,9 @@ One at a time, each leaving a playable world:
    neighbours; `districts.py` bounds; the four homes if `wanderers` says so.
 5. **#508** - Karuizawa's side of the gate (fingerpost wording, dressing, tests); `backdrop.extend*` removed;
    `stitched-city.md`, `landmarks-and-towns.md`, `ambient-traffic.md`, `CLAUDE.md` and the tests brought to
-   the built city; this file marked built.
+   the built city; this file marked built. Built: the fingerpost names Shinjuku, then Tokyo; the apron's two
+   cells are kerbed (`_corner-nw`, `_corner-sw`); the larch road's description names Shinjuku's avenue; the
+   three `extend*` keys deleted (the stitched city is tile for tile the same without them).
 
 | Ticket | Status |
 |---|---|
@@ -266,4 +273,4 @@ One at a time, each leaving a playable world:
 | #505 | built |
 | #506 | built |
 | #507 | built |
-| #508 | not built |
+| #508 | built |

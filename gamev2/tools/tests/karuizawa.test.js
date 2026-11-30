@@ -5,10 +5,11 @@
 // floor behind its door (tools/generate_houses.py --shops Karuizawa).
 // #262 is part 3: Shiraito Falls over its pool, the bus stop, the corn stall and the larch woods.
 // #263 is part 4: the two posts about the place are told there, and Bailey starts 2 November beside Julia.
+// #508 (the end of the Tokyo redesign, #484): the fingerpost names Shinjuku, then Tokyo, and the gate's brick is kerbed.
 module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWith }) => {
     const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
     const name = (t) => (typeof t === 'number' ? cfg.tilePalette[t] : t) || '';
-    const KEY = 'Karuizawa', HOST = 'Tokyo', GATE_HOST = 'Shinjuku', BRICK = 'flat-grey-brick-autotile_center';
+    const KEY = 'Karuizawa', HOST = 'Tokyo', GATE_HOST = 'Shinjuku', BRICK = 'flat-grey-brick-autotile_';
     const W = 48, H = 40;
     const layer = (room, n) => ((cfg.rooms[room].layers || []).find((l) => l.name === n) || {}).tiles || {};
     const solid = (room, x, y) => `${x},${y}` in layer(room, 'Colliders');
@@ -54,7 +55,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.ok(/GENERATORS \+= \['generate_karuizawa'\]/.test(py) && /ART_TOOLS \+= \['generate_karuizawa_art'\]/.test(py));
     });
 
-    test('Karuizawa: the gate is Shinjuku\'s west gate, open both ways on the same brick, and the only open cells on the room\'s edge (#260, #505)', () => {
+    test('Karuizawa: the gate is Shinjuku\'s west gate, open both ways on the same brick, kerbed at its end, and the only open cells on the room\'s edge (#260, #505, #508)', () => {
         const gate = cfg.rooms[KEY].transporters.filter((t) => t.targetRoom === GATE_HOST);
         assert.deepStrictEqual(gate, [seam(W - 1, 34, GATE_HOST, 3, 41), seam(W - 1, 35, GATE_HOST, 3, 42)]);
         assert.deepStrictEqual(cfg.rooms[GATE_HOST].transporters.filter((t) => t.targetRoom === KEY),
@@ -68,10 +69,13 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
                 const nx = t.gridX + offset[room].x + dx - offset[other].x, ny = t.gridY + offset[room].y - offset[other].y;
                 const back = cfg.rooms[other].transporters.find((b) => b.gridX === nx && b.gridY === ny);
                 assert.ok(back && back.targetRoom === room, `${room} ${t.gridX},${t.gridY}: no transporter back from ${other} ${nx},${ny}`);
-                assert.deepStrictEqual([floor(room, t.gridX, t.gridY), floor(other, nx, ny)], [BRICK, BRICK], 'the same brick either side of the gate');
+                assert.ok([floor(room, t.gridX, t.gridY), floor(other, nx, ny)].every((f) => f.startsWith(BRICK)), 'the same brick either side of the gate');
                 assert.deepStrictEqual([t.targetX, t.targetY], [nx + dx * 3, ny], 'a seam lands three cells in from the neighbour\'s edge');
             }
         }
+        // Shinjuku's pavement runs on through the gate; its two cells on Karuizawa's side are its kerbed west end (#508)
+        assert.deepStrictEqual([floor(GATE_HOST, 0, 41), floor(GATE_HOST, 0, 42)], [BRICK + 'center', BRICK + 'center']);
+        assert.deepStrictEqual([floor(KEY, W - 1, 34), floor(KEY, W - 1, 35)], [BRICK + 'corner-nw', BRICK + 'corner-sw']);
         // the brick turns to the packed-dirt road, which runs west and then north
         for (const [x, y] of [[46, 34], [46, 35], [30, 34], [14, 35], [14, 20], [15, 10]]) {
             assert.ok(floor(KEY, x, y).startsWith('dirt-outside-autotile_'), `no road at ${x},${y}`);
@@ -140,7 +144,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         }
     });
 
-    test('Karuizawa: the fingerpost stands inside the gate and says what lies each way when bumped (#260)', () => {
+    test('Karuizawa: the fingerpost stands inside the gate and says what lies each way when bumped (#260, #508)', () => {
         const posts = tilesOf(KEY).filter(([k]) => /fingerpost/.test(k));
         assert.deepStrictEqual(posts, [['karuizawa-fingerpost_0_0', '44,32', 'Collidables']], 'one fingerpost, the room\'s own');
         // its foot is on the verge beside the cell the gate lands you on: bumped from the road
@@ -152,7 +156,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
             world.enter(KEY, 44, 34);
             const bump = world.step('n');
             assert.deepStrictEqual(plain([bump.moved, bump.interaction.kind, bump.interaction.group]), [false, 'fingerpost', 'flavour']);
-            assert.ok(/Tokyo/.test(bump.interaction.say) && /Karuizawa/.test(bump.interaction.say) && bump.interaction.say.length <= 100, bump.interaction.say);
+            assert.ok(/Shinjuku.*Tokyo.*Karuizawa/.test(bump.interaction.say) && bump.interaction.say.length <= 100, bump.interaction.say);
             assert.deepStrictEqual([world.player.gridX, world.player.gridY], [at.x, at.y], 'the bump does not move you');
         }
         // no other town's sign is borrowed (the bus stop at the head of the road is the one eleven rooms share, #262),
@@ -287,6 +291,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.ok(py.includes("('karuizawa-corn-stall_', 'the corn stall', (2, 2), {'rooms': ('Karuizawa',)})"));
         assert.deepStrictEqual(cfg.districts[KEY].map((d) => [d.key, d.spots]), [['larch-road', SPOTS]]);
         assert.ok(/Shiraito Falls/.test(cfg.districts[KEY][0].description) && /corn/.test(cfg.districts[KEY][0].description));
+        assert.ok(/Shinjuku/.test(cfg.districts[KEY][0].description) && !/Tokyo's west gate/.test(cfg.districts[KEY][0].description), 'the road comes in from Shinjuku\'s avenue (#508)');
         // where those rows put them: the tile cell plus the offset, an open cell inside the district that is not the road
         const seen = onFoot();
         const [bx0, by0, bx1, by1] = cfg.districts[KEY][0].bounds;

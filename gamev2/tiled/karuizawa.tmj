@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 35,
+   "tilecount": 36,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -88,12 +88,6 @@
     {
      "id": 7,
      "image": "../assets/sprites/dirt-outside-autotile_edge-w.png",
-     "imagewidth": 64,
-     "imageheight": 64
-    },
-    {
-     "id": 8,
-     "image": "../assets/sprites/flat-grey-brick-autotile_center.png",
      "imagewidth": 64,
      "imageheight": 64
     },
@@ -250,6 +244,18 @@
     {
      "id": 36,
      "image": "../assets/sprites/dirt-outside-autotile_inner-sw.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 37,
+     "image": "../assets/sprites/flat-grey-brick-autotile_corner-nw.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 38,
+     "image": "../assets/sprites/flat-grey-brick-autotile_corner-sw.png",
      "imagewidth": 64,
      "imageheight": 64
     }
@@ -440,16 +446,29 @@
      ],
      "wangtiles": [
       {
-       "tileid": 8,
+       "tileid": 37,
+       "wangid": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "tileid": 38,
        "wangid": [
         1,
         1,
         1,
-        1,
-        1,
-        1,
-        1,
-        1
+        0,
+        0,
+        0,
+        0,
+        0
        ]
       }
      ]
@@ -2269,7 +2288,7 @@
     6,
     6,
     6,
-    9,
+    38,
     11,
     11,
     11,
@@ -2317,7 +2336,7 @@
     7,
     7,
     7,
-    9,
+    39,
     11,
     11,
     11,

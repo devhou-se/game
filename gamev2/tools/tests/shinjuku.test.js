@@ -111,10 +111,9 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
         for (const [x, y] of feet) assert.ok(solid(x, y) && brick(x, y), `${x},${y}`);
         for (let x = 2; x <= KERB; x++) assert.ok(open(x, 44), `row 44 is blocked at ${x}`);
         for (const x of [22, 23]) for (let y = 39; y <= 44; y++) assert.ok(open(x, y), `${x},${y}`);
-        // no track tile (the backdrop would run a railway out of it) and no bin
-        const extend = new RegExp(cfg.cities.TokyoCity.backdrop.extend);
+        // no track tile (the city's train runs the topmost track row) and no bin
         for (const l of room.layers) for (const [xy, t] of Object.entries(l.tiles)) {
-            assert.ok(!extend.test(name(t)) && !/^train-track/.test(name(t)), `${name(t)} at ${xy}`);
+            assert.ok(!/^train-track/.test(name(t)), `${name(t)} at ${xy}`);
             assert.ok(!/rubbish-bin/.test(name(t)), `a rubbish bin at ${xy}`);
         }
     });

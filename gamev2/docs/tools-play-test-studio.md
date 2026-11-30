@@ -84,9 +84,9 @@ and photo, and the `play.js` command that puts you there. Maps are still edited 
 Rooms are laid out by where their towns are in Japan (`config.json` `places`, through `WorldModel.geoOf`):
 Hokkaido top right, Fukuoka bottom left, a station or an interior beside its town. The links still decide
 what sits next to what, and SanFranbourne sits where the in-game Map draws it, off the south-east.
-Tokyo is drawn as the one stitched city the game plays (woodland included, the five districts outlined and
+Tokyo is drawn as the one stitched city the game plays (woodland included, the six districts outlined and
 named inside it; the inspector gives the district's own cell and the city cell, the owning district where two
-overlap); the **Stitched** button, or `/studio/?stitch=0`, shows the five rooms joined by seam teleports instead.
+overlap); the **Stitched** button, or `/studio/?stitch=0`, shows the six rooms joined by seam teleports instead.
 In that separate-rooms view, where a city's districts overlap on the map (Park lies over Tokyo's last five rows and
 Market's and Palace's first four columns) the later
 district in the city's `rooms` list is drawn on top and takes the click, as in the stitched city

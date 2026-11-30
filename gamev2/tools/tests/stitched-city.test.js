@@ -67,7 +67,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         assert.ok(world.npcsIn('TokyoCity').every(n => n.homeRoom && rm.checkBoundary(n.gridX, n.gridY, 'TokyoCity')));
         assert.strictEqual(world.npcsIn('TokyoCity').length, rm.cities.TokyoCity.members.reduce((n, m) => n + world.npcsIn(m.key).length, 0));
 
-        // --stitch=0: the five rooms, joined by seam teleports, as ?stitch=0 plays them
+        // --stitch=0: the six rooms, joined by seam teleports, as ?stitch=0 plays them
         const legacy = worldWith(false).world;
         assert.strictEqual(legacy.roomManager.currentRoom, 'Tokyo');
         assert.strictEqual(legacy.here().city, null);

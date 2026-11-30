@@ -6,7 +6,7 @@ A "see X" in the text names a section; if it is not in this file, the index in [
 
 ### Stitched cities: one continuous Tokyo (issues #40 / #41)
 
-The region is being rebuilt to the plan in [`tokyo-redesign.md`](tokyo-redesign.md) (#484); this file describes what is built today.
+The region was rebuilt to the plan in [`tokyo-redesign.md`](tokyo-redesign.md) (#484, built by #504-#508); this file describes it as built, and wins where the two differ.
 
 Tokyo, Market, Palace, Park, Shinjuku and Karuizawa (room KEYS: the player reads their display names, "Imperial Palace",
 "Asakusa", "Marunouchi", "Shiba Park", "Karuizawa", issue #219 — see `name` in `maps-and-rooms.md`; Shinjuku's name is its key) are still six Tiled maps and six room keys in `config.json` — but at
@@ -53,9 +53,10 @@ block and no reload, and the next district is on screen before you reach it. (Fo
   district covers is filled by `CityStitcher.buildBackdrop` from config `backdrop`: grass, unevenly spaced
   trees, shrubs, and the missing kerb of Shiba Park's west road (`edges`: city column 84, rows 47-82, and
   the `road-corner-sw` at row 83). Since #506 no line is carried into the wood: Marunouchi's railway ends
-  under Tokyo Station's west wing, inside its own map, so `extend` (a railway that reaches a district's edge
-  carried on through a cutting, stopping `extendStop` cells short of another district) has nothing to carry
-  in Tokyo and is removed in #508. It is scenery: `RoomManager.checkBoundary` only admits
+  under Tokyo Station's west wing, inside its own map, so Tokyo's backdrop has had no `extend`,
+  `extendClear` or `extendStop` since #508 (those carry a railway that reaches a district's edge on through a
+  cutting `extendClear` cells wide, stopping `extendStop` cells short of another district; Hokuriku, Kansai
+  and Hokkaido use them). It is scenery: `RoomManager.checkBoundary` only admits
   district cells. Backdrop layers are named `Backdrop ...`, never `Floor`.
 - **Depth** — Y-sorted depth is 10 per row, and 86 rows would climb past the name labels (900) and the HUD
   (1000), so a city has a `depthScale` (0.97). Anything Y-sorted must go through **`roomManager.yDepth()`**
@@ -114,7 +115,7 @@ block and no reload, and the next district is on screen before you reach it. (Fo
   `tools/blog_to_npc.py` has no node at hand, so it carries a ten-line port of "who sits where, later room
   owns the overlap" (`city_districts` / `city_reachable`); `tools/test_blog_to_npc.py` pins it to
   `play.js reach` for every cell of every room.
-- **The west gate leads to Karuizawa** (issues #147, #68, #260, #505): a two-cell gate in the city's west
+- **The west gate leads to Karuizawa** (issues #147, #68, #260, #505, #508): a two-cell gate in the city's west
   fence. #147 paved it in Tokyo's west fence (Tokyo cells `(0, 41..42)`, a brick apron between a lantern pair)
   for the dirt path from Machi; #68 deleted that town and fenced the gap; #260 opened it again for the road to
   `Karuizawa`, the 48x40 district at world cell `(-48, 8)`. #505 rebuilt Shinjuku between them, so the gate is
@@ -125,8 +126,10 @@ block and no reload, and the next district is on screen before you reach it. (Fo
   gate as it was (plain brick at `(0, 41..42)`, the fence at `(0,40)` and `(0,43)`, the junction box with
   `road-corner-sw` at `(2,43)`); its two transporters now lead onto Shinjuku's avenue, `(33, 41..42)`, and
   are pinned by `generate_shinjuku.py`; nothing else of Tokyo's ported map is written, and
-  `generate_karuizawa.py` writes nothing outside Karuizawa. The city is 199x86 (to Shiba Park's south edge): Karuizawa's column 0 is the
-  west edge, Shinjuku's column 0 is merged column 48, Tokyo's column 0 is 82. Karuizawa has no `train-track*`
+  `generate_karuizawa.py` writes nothing outside Karuizawa. Karuizawa's two gate cells are the kerbed west
+  end of the same brick (`flat-grey-brick-autotile_corner-nw` over `_corner-sw`, #508), where it turns to the
+  dirt road, and the fingerpost inside, at `(44,32)`, says "east, through the gate: Shinjuku, then Tokyo".
+  The city is 199x86 (to Shiba Park's south edge): Karuizawa's column 0 is the west edge, Shinjuku's column 0 is merged column 48, Tokyo's column 0 is 82. Karuizawa has no `train-track*`
   tile and must not get one above world row 50: the ambient train runs on the topmost track row of the whole
   city room. It is a place of its own on the Map (`places.Karuizawa`, `minor`; see Karuizawa in
   `landmarks-and-towns.md`).

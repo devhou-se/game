@@ -246,7 +246,7 @@ Every town is made of named areas, and the data says so: config `districts`, key
   or on a station's platform (`test_shipped_coverage`, #383); `UNCOVERED` in `districts.py` lists the
   exceptions, each with the ticket that ends it.
 - **What it is for today**: the blog pipeline (`blog-pipeline.md`, "Districts"). The game does not read
-  `districts`; the HUD names the ROOM (`hudRoomName`), which for Tokyo's five rooms is the district.
+  `districts`; the HUD names the ROOM (`hudRoomName`), which for Tokyo's six rooms is the district.
 - **Names are the redesign plan's, bounds are today's map.** A district the plan names that is not built yet
   has NO entry: Shirakawa-go's ryokan, Osaka's station front (a
   threshold, not a district: so Osaka does not offer `the vending machines`, whose first pair stands there,
@@ -432,8 +432,8 @@ station: the owner's rule is that small places are walked to from their town, no
   leaves its north edge (columns 24-25) and is Toyama's path in (columns 18-19); the **Sho river** runs down
   Shirakawa-go (columns 10-15) and on through Toyama (columns 4-9) to the sea. Toyama and Kanazawa do not
   touch - six columns of wood lie between them - and no district overlaps another. The gaps of the union are
-  filled by the stitcher's woodland (`cities.HokurikuCity.backdrop`, the same spec as Tokyo's; it also carries
-  Kanazawa's railway on into the wood). The city is 110x66, so its `depthScale` is 1.
+  filled by the stitcher's woodland (`cities.HokurikuCity.backdrop`, Tokyo's wood and kerb rules plus `extend`, which
+  carries Kanazawa's railway on into the wood). The city is 110x66, so its `depthScale` is 1.
 - **Seams**: every seam cell (three road cells, two path cells, each way) carries a hidden transporter
   landing three cells in from the neighbour's edge (`hokuriku.seams`), which is what `?stitch=0` plays; the
   only cells open on a shared edge are those, so nothing can be walked across stitched that cannot be
@@ -854,7 +854,7 @@ design may shift it by blockout, but not change what it is or which side of what
   | Approach | a hairpin climb through the courts | a level stroll along the bank | one straight flight of stone steps, 2 wide and 5 rows long, up through the pines from a spur of the cycle path |
   | Water | a moat under a white wall | the river, the keep's stone base on its bank | none of its own: the open lake, below and west of the cycle path; no moat, bridge or bank |
 
-### Karuizawa: out of the west gate, on foot (issues #68, #256; parts #260, #261, #262, #263)
+### Karuizawa: out of the west gate, on foot (issues #68, #256; parts #260, #261, #262, #263; #505, #508)
 
 The mountain resort devhouse 2's Damian and Julia went to on 1-2 November 2025. A small place with NO
 station, walked to from its town like Shirakawa-go and Toyama: it is the **fifth district of `TokyoCity`**, a
@@ -863,11 +863,13 @@ station, walked to from its town like Shirakawa-go and Toyama: it is the **fifth
 #505 rebuilt between Karuizawa and the `Tokyo` room; see The west gate in `stitched-city.md`).
 
 - **What is there now** (part 1: the room and the gate; part 2: the Ginza; room cells): the gate on the east edge, `(47, 34..35)`,
-  on the same brick as Shinjuku's gate end; a two-cell packed-dirt road (`dirt-outside-autotile`) west from it along rows 34-35 to
+  the kerbed west end of Shinjuku's brick pavement (`flat-grey-brick-autotile_corner-nw` over `_corner-sw`,
+  #508; Shinjuku's own gate cells are `_center`); a two-cell packed-dirt road (`dirt-outside-autotile`) west from it along rows 34-35 to
   column 14, then north up columns 14-15 to row 10 (the bay at its head is below). The **fingerpost**
   (`karuizawa-fingerpost_0_0`, 1x2) stands on the verge inside the gate, foot at `(44, 33)`, beside the cell
-  the gate lands you on with `?stitch=0`; bumping it reads which way is Tokyo and which Karuizawa
-  (`Interactions.js`, kind `fingerpost`).
+  the gate lands you on with `?stitch=0`; bumping it reads "east, through the gate: Shinjuku, then Tokyo.
+  west, up the road through the larches: Karuizawa" (`Interactions.js`, kind `fingerpost`; #508 named
+  Shinjuku).
 - **Kyu-Karuizawa Ginza** (part 2, issue #261): three shopfronts side by side on the north side of the road
   in, where it turns north, each 3x4 with its top-left on row 29 and its door in the middle of its bottom
   row. Every shopfront in the game has its door in its bottom row, so they face south onto the road in, not
@@ -923,7 +925,8 @@ station, walked to from its town like Shirakawa-go and Toyama: it is the **fifth
 - **Blog pipeline**: one district, `larch-road` (`tools/districts.py`), and three named spots, each
   `rooms:`-scoped in `LANDMARKS` (`tools/blog_to_npc.py`): `Shiraito Falls` (`(13, 8)`, the bank at the
   pool's south-west corner), `the corn stall` (`(21, 8)`, the east end of its counter) and `the road from
-  Tokyo` (beside the fingerpost).
+  Tokyo` (beside the fingerpost; the road does come from Tokyo, and shipped placements may hold the label).
+  The district's description names the gate at the end of Shinjuku's avenue (#508).
 - **The two posts told here** (part 4, issue #263; moved with `--rehome`, see Re-homing a placement in
   `blog-pipeline.md`): Damian's day at the falls (post 544, 1 November 2025) stands at `Shiraito Falls`,
   `(13, 8)`, and Julia's corn from the bus stop vendor (572, 2 November) at `the corn stall`, `(21, 8)`;
@@ -940,9 +943,9 @@ station, walked to from its town like Shirakawa-go and Toyama: it is the **fifth
 - **Build order**: `generate_karuizawa_art.py`, `make_prefabs.py` (the larches, the falls and the stall are
   stamped), `generate_karuizawa.py`,
   `generate_houses.py --shops Karuizawa`, `districts.py`,
-  `config_to_tiled.py Karuizawa Tokyo ShopKaruizawa_18_32 ShopKaruizawa_22_32 ShopKaruizawa_26_32`, `sync_cities.py`,
-  `make_worldmap.py`, then `play.js lint Karuizawa Tokyo TokyoCity ShopKaruizawa_18_32 ShopKaruizawa_22_32
-  ShopKaruizawa_26_32`. Both tools are in `check_generators.py`, and so is `generate_houses.py`, which rebuilds
+  `config_to_tiled.py Karuizawa ShopKaruizawa_18_32 ShopKaruizawa_22_32 ShopKaruizawa_26_32`, `sync_cities.py`,
+  `make_worldmap.py`, then `play.js lint Karuizawa Shinjuku TokyoCity ShopKaruizawa_18_32 ShopKaruizawa_22_32
+  ShopKaruizawa_26_32` (the generator writes nothing outside Karuizawa since #505). Both tools are in `check_generators.py`, and so is `generate_houses.py`, which rebuilds
   the three shop floors.
 
 ### Hokkaido: Sapporo, with Asahikawa on foot (issues #43, #444, #446)
