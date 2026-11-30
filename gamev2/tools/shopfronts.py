@@ -124,8 +124,8 @@ FRONTS = {
     'nara-daibutsuden': dict(interior='daibutsuden'),
     # Himeji: the pair of doors in the keep's stone base (issue #520)
     'himeji-keep': dict(interior='himeji-keep'),
-    # Kansai: no door point in the prefab, so the audit cannot see it
-    'biwa-hikone-keep': dict(shut=LANDMARK),
+    # Lake Biwa: Hikone's keep, a gate in its stone base (issue #523)
+    'biwa-hikone-keep': dict(interior='hikone-keep'),
     # Okayama: the keep, a pair of doors up steps from its landing (issue #521)
     'okayama-keep': dict(interior='okayama-keep'),
     # San Franbourne: the spire is the arts centre's foyer (#502); the pyramid is a tower (roomgen.TOWER_DOORS,

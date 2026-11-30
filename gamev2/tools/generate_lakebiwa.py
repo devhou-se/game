@@ -29,10 +29,13 @@ bump into it. Its north-west corner is `edge-n` under a heap of the rim's stones
 (`okayama-bank-rock`), as Nara's river does it: `corner-nw` is what the blog
 pipeline reads as a pond of its own. Heaps lie over the two inside corners too.
 
-Nobody gets lost behind anything: the keep is solid over all 36 cells, the
-woods round the district and the slope under the hill's rail are solid
-throughout, and the tunnel is twelve solid cells. There is no building here and
-no train track; the bins rule holds.
+Nobody gets lost behind anything: the keep is solid over all 36 cells but its
+two door cells, (35,11) and (36,11), the gate in its base, which
+`generate_houses.py --shops LakeBiwa` opens (roomgen.SHOP_DOORS, issue #523) and
+which a rebuild of this room keeps open; the woods round the district and the
+slope under the hill's rail are solid throughout, and the tunnel is twelve solid
+cells. The keep is the one building here, its pair of doors the room's only
+door, and there is no train track; the bins rule holds.
 
 Art is drawn by tools/generate_lakebiwa_art.py. Deterministic and idempotent:
 rebuilds rooms.LakeBiwa from scratch each run, keeping any NPCs the blog
@@ -40,6 +43,7 @@ pipeline has placed there. The build order for the whole region is in
 docs/landmarks-and-towns.md ("Kansai").
 
 Run from gamev2/:  python3 tools/generate_lakebiwa.py
+                   python3 tools/generate_houses.py --shops LakeBiwa   (the keep's two rooms, #523)
 """
 import random
 import roomgen as rg
@@ -113,7 +117,7 @@ b.stamp('biwa-torii', 9, 8)
 
 # ---- Hikone Castle: the keep on its knoll, the apron, one flight of steps ----------------
 b.stamp('biwa-hikone-keep', *KEEP)
-k.solid_rect(33, 6, 38, 11)                           # its roof rows too: nobody walks in behind it
+k.solid_rect(33, 6, 38, 11)                           # its roof rows too: nobody walks in behind it (save_config reopens the gate's two door cells, #523)
 k.paved(rect(34, 12, 37, 12) + rect(AX0, 13, AX1, 17))
 for x, y in rect(AX0, 13, AX1, 17):
     b.stairs(x, y)

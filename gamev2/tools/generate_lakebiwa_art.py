@@ -4,12 +4,13 @@
 The room is tools/generate_lakebiwa.py's, a district of the stitched KansaiCity.
 Every sprite is drawn with tools/house_look.py by the recipe in
 docs/generators-and-checks.md ("House look: GuttyKreum"): colours of the
-GuttyKreum sheets only (house_look.RAMPS), a 1px ink silhouette, light from the
+GuttyKreum sheets only (house_look.RAMPS and the Izakaya's timber), a 1px ink silhouette, light from the
 upper left, rectangles and pixels only, at half size (32px a cell) and doubled.
 
   biwa-hikone-keep_0_0    6x6  Hikone's keep: a coursed stone base, three white tiers
                                under dark tiled roofs, gables on the middle tier,
-                               bell-shaped windows, gilt ridge ends. Looked up at
+                               bell-shaped windows, gilt ridge ends, a timber
+                               gate in the base, its pair of doors. Looked up at
   biwa-torii_0_0          2x3  Shirahige's torii, standing in the lake: vermilion
                                posts and two lintels under a dark cap, wet at the foot
   biwa-tunnel_0_0         4x3  a concrete portal in a wooded hillside, the mouth on
@@ -19,6 +20,18 @@ upper left, rectangles and pixels only, at half size (32px a cell) and doubled.
   biwa-paddy_0_0          1x1  harvested stubble in rows: ground, opaque, tiles seamlessly
   biwa-station-sign_0_0   2x2  Takashima's nameboard, たかしま over a blue band, on two posts
   biwa-fingerpost_0_0     1x2  a wooden post with two arms, at the seam with Nara
+
+inside the keep (issue #523; tools/generate_houses.py HIKONE, HIKONE_TOP):
+
+  biwa-keep-in-wall_0_0           1x2  the hall's wall: a head beam, white plaster between posts,
+                                       a tie rail, a skirting (keep_courses: the pieces join)
+  biwa-keep-in-wall-loophole_0_0  1x2  the same with a square gun port
+  biwa-keep-in-wall-beam_0_0      3x2  the same with a bent pine beam in front of it
+  biwa-keep-in-stair-up_0_0       1x2  a steep stair going up into the dark: walked into
+  biwa-keep-in-stair-down_0_0     1x1  its hatch in the lookout's floor, seen from above
+  biwa-keep-in-armour_0_0         1x2  the Ii clan's red armour on its box, two tall gold horns
+  biwa-keep-in-banner_0_0         1x2  the Ii banner, a gold well-curb on red, on a stand
+  biwa-keep-in-window-1..3_0_0    2x2  three bell windows, one view west over the lake
 
 Nothing is random and the only text is set in the game's own font
 (fonts/PixelMplus12-Grid.ttf), so a re-run draws the same pixels.
@@ -39,6 +52,10 @@ C = 32                                  # a cell, at half size
 
 def T(ramp, i):
     return tone(ramp, i)
+
+
+# the Izakaya's timber, dark to light (generate_house_art.py TIMBER): every tone a sheet colour
+TIMBER = [hl.rgb(t) for t in '3f210f 5a3827 71412a 7f513b aa775f bb8971'.split()]
 
 
 # ---- Hikone's keep --------------------------------------------------------------------
@@ -129,6 +146,23 @@ def hikone_keep():
     im = hl.canvas(6 * C, 6 * C)
     cx = 96
     stone_base(im, cx, 146, 190, 64, 74)
+    # the gate in the base (issue #523): the door roomgen.SHOP_DOORS opens, cells +(2,5) and +(3,5),
+    # x 64..127 of rows 160..191. A lintel on two posts, its leaves folded back inside them
+    fill(im, (cx - 23, 162, cx + 22, 166), TIMBER[2])                   # the lintel
+    fill(im, (cx - 23, 162, cx + 22, 162), TIMBER[4])
+    fill(im, (cx - 23, 166, cx + 22, 166), TIMBER[0])
+    for x0, lit in ((cx - 21, TIMBER[4]), (cx + 18, TIMBER[1])):        # the posts: the west lit, the east in shade
+        fill(im, (x0, 167, x0 + 2, 190), TIMBER[3])
+        fill(im, (x0, 167, x0, 190), TIMBER[4] if x0 < cx else TIMBER[3])
+        fill(im, (x0 + 2, 167, x0 + 2, 190), TIMBER[1] if x0 > cx else TIMBER[3])
+    fill(im, (cx - 18, 167, cx + 17, 190), T('night', 2))               # the way in
+    fill(im, (cx - 18, 167, cx + 17, 167), T('night', 0))
+    for x0, stile in ((cx - 18, cx - 14), (cx + 13, cx + 13)):          # the leaves, folded back
+        fill(im, (x0, 168, x0 + 4, 190), TIMBER[1])
+        fill(im, (stile, 168, stile, 190), TIMBER[2])
+        for y in range(170, 190, 6):
+            fill(im, (x0 + 2, y, x0 + 2, y), T('steel', 3))             # the studs
+    fill(im, (cx - 13, 190, cx + 12, 190), T('steel', 5))               # the stone sill
     # the first tier: square windows, then its roof
     wall(im, cx, 122, 145, 60)
     for x in range(cx - 52, cx + 52, 12):
@@ -379,6 +413,279 @@ def fingerpost():
     return im
 
 
+# ---- inside the keep (issue #523; tools/generate_houses.py HIKONE, HIKONE_TOP) -------------
+def keep_courses(im):
+    """What the hall's wall pieces share, so they join (any width, 64 rows): a head beam, white
+    plaster, a tie rail, plaster in shade and a skirting, a post at the start of every cell."""
+    w = im.width - 1
+    for y, c in ((0, TIMBER[4]), (1, TIMBER[3]), (2, TIMBER[3]), (3, TIMBER[3]), (4, TIMBER[1]), (5, TIMBER[1])):
+        fill(im, (0, y, w, y), c)                                       # the head beam
+    fill(im, (0, 6, w, 43), T('cream', 3))                              # white plaster
+    fill(im, (0, 6, w, 6), T('cream', 2))
+    for y, c in ((44, TIMBER[4]), (45, TIMBER[3]), (46, TIMBER[1])):
+        fill(im, (0, y, w, y), c)                                       # the tie rail
+    fill(im, (0, 47, w, 57), T('cream', 2))                             # plaster in its shade
+    fill(im, (0, 58, w, 63), TIMBER[3])                                 # the skirting
+    fill(im, (0, 58, w, 58), TIMBER[4])
+    fill(im, (0, 63, w, 63), TIMBER[0])
+    for x in range(0, im.width, C):                                     # the posts
+        fill(im, (x, 6, x + 3, 57), TIMBER[3])
+        fill(im, (x, 6, x, 57), TIMBER[4])
+        fill(im, (x + 3, 6, x + 3, 57), TIMBER[1])
+    return im
+
+
+def keep_wall():
+    return keep_courses(hl.canvas(C, 2 * C))
+
+
+def keep_loophole():
+    im = keep_courses(hl.canvas(C, 2 * C))
+    fill(im, (12, 22, 21, 31), TIMBER[2])                               # the frame, lit top and west
+    fill(im, (12, 22, 21, 22), TIMBER[4])
+    fill(im, (12, 22, 12, 31), TIMBER[4])
+    fill(im, (14, 24, 19, 29), T('night', 2))                           # the recess
+    fill(im, (15, 25, 18, 28), T('cream', 1))                           # the plaster plug at its back
+    return im
+
+
+BEAM = [(4, 36), (20, 27), (36, 20), (48, 18), (62, 21), (78, 29), (95, 34)]
+
+
+def beam_y(x):
+    """The bent beam's centre line at x: straight between the points of BEAM."""
+    for (x0, y0), (x1, y1) in zip(BEAM, BEAM[1:]):
+        if x0 <= x <= x1:
+            return y0 + (y1 - y0) * (x - x0) // (x1 - x0)
+    return BEAM[0][1] if x < BEAM[0][0] else BEAM[-1][1]
+
+
+def keep_beam():
+    """A pine trunk used as it grew, in front of the white band: 8px thick, struts up to the head beam."""
+    im = keep_courses(hl.canvas(3 * C, 2 * C))
+    for sx in (30, 64):                                                 # the struts
+        fill(im, (sx, 6, sx + 2, beam_y(sx + 1) - 4), TIMBER[3])
+        fill(im, (sx, 6, sx, beam_y(sx + 1) - 4), TIMBER[4])
+    for x in range(BEAM[0][0], 96):
+        yc = beam_y(x)
+        fill(im, (x, yc + 5, x, yc + 5), T('cream', 2))                 # its shadow on the plaster
+        fill(im, (x, yc - 4, x, yc - 4), TIMBER[5])
+        fill(im, (x, yc - 3, x, yc - 3), TIMBER[4])
+        fill(im, (x, yc - 2, x, yc), TIMBER[3])
+        fill(im, (x, yc + 1, x, yc + 2), TIMBER[2])
+        fill(im, (x, yc + 3, x, yc + 3), TIMBER[0])
+        if x % 9 == 4:
+            fill(im, (x, yc - 1, x, yc - 1), TIMBER[4])                 # the adze's ticks
+    for kx in (25, 70):                                                 # two knots
+        fill(im, (kx, beam_y(kx), kx + 1, beam_y(kx) + 1), TIMBER[1])
+    return im
+
+
+def keep_stair_up():
+    """A steep stair seen from in front, going up into the dark: walked into from the hall."""
+    im = keep_courses(hl.canvas(C, 2 * C))
+    fill(im, (4, 14, 27, 63), T('night', 2))
+    fill(im, (4, 14, 27, 15), T('night', 1))
+    for i in range(9):
+        yb = 63 - 5 * i
+        x0, x1 = 5 + i, 26 - i
+        lip, body, riser = (TIMBER[5], TIMBER[4], TIMBER[2]) if i < 6 else (TIMBER[3], TIMBER[1], TIMBER[0])
+        fill(im, (x0, yb - 3, x1, yb - 3), lip)
+        fill(im, (x0, yb - 2, x1, yb - 1), body)
+        fill(im, (x0, yb, x1, yb), riser)
+        if x1 + 1 <= 27:
+            fill(im, (x1 + 1, yb - 2, x1 + 1, yb - 2), T('cream', 1))   # the rope rail
+    return im
+
+
+def keep_stair_down():
+    """The hatch from above: a timber frame, treads going down to the south into the dark."""
+    im = hl.canvas(C, C)
+    fill(im, (0, 0, 31, 31), TIMBER[2])
+    fill(im, (3, 3, 28, 3), TIMBER[4])
+    fill(im, (3, 3, 3, 28), TIMBER[4])
+    for i, c in enumerate((TIMBER[4], TIMBER[3], TIMBER[2], TIMBER[1], T('night', 2))):
+        y0 = 4 + i * 5
+        fill(im, (4, y0, 28, min(28, y0 + 4)), c)
+        if i < 4:
+            fill(im, (4, y0 + 4, 28, y0 + 4), TIMBER[0])                # each tread's edge
+    return im
+
+
+def keep_armour():
+    """The Ii clan's red armour seated on its box, the two tall gold horns that make it Hikone's."""
+    im = hl.canvas(C, 2 * C)
+    red = lambda i: T('red', i)
+    for x0, lean in ((8, -1), (21, 1)):                                 # the horns, flat gold blades
+        for y in range(2, 19):
+            x = x0 + lean * ((18 - y) // 6)
+            fill(im, (x, y, x + 2, y), T('gold', 2))
+            fill(im, (x, y, x, y), T('gold', 3))
+            fill(im, (x + 2, y, x + 2, y), T('gold', 1))
+    fill(im, (5, 44, 26, 61), red(1))                                   # the box
+    fill(im, (5, 44, 26, 44), red(2))
+    fill(im, (26, 44, 26, 61), red(0))
+    fill(im, (5, 61, 26, 61), red(0))
+    for x, y in ((5, 44), (25, 44), (5, 60), (25, 60)):
+        fill(im, (x, y, x + 1, y + 1), T('gold', 2))                    # its fittings
+    for x in (13, 18):                                                  # 井, the Ii well-curb
+        fill(im, (x, 48, x, 57), T('gold', 2))
+    for y in (51, 54):
+        fill(im, (10, y, 21, y), T('gold', 2))
+    for y in range(36, 44):                                             # the skirt, then the cuirass
+        fill(im, (7, y, 24, y), red(2) if y % 2 else red(1))
+    for y in range(26, 36):
+        fill(im, (9, y, 22, y), red(2) if y % 2 else red(1))
+    fill(im, (11, 26, 11, 43), red(3))                                  # its sheen
+    for x0 in (4, 22):                                                  # the shoulder guards, laced gold
+        for y in range(22, 31):
+            fill(im, (x0, y, x0 + 5, y), red(2) if y % 2 else red(1))
+        for y in (24, 28):
+            fill(im, (x0, y, x0 + 5, y), T('gold', 1))
+    fill(im, (4, 22, 4, 30), red(3))
+    fill(im, (12, 20, 19, 25), T('night', 3))                           # the mask
+    fill(im, (13, 22, 14, 22), T('night', 1))
+    fill(im, (17, 22, 18, 22), T('night', 1))
+    for x in range(9, 23):                                              # the ribbed helmet bowl
+        fill(im, (x, 15, x, 19), red(2) if x % 2 else red(1))
+    fill(im, (10, 14, 21, 14), red(3))
+    fill(im, (8, 19, 23, 20), red(0))                                   # its neck guard's edge
+    fill(im, (15, 12, 16, 13), T('gold', 2))                            # the peak
+    hl.outline(im)
+    return im
+
+
+def keep_banner():
+    """The Ii banner on its stand: a gold well-curb on red."""
+    im = hl.canvas(C, 2 * C)
+    red = lambda i: T('red', i)
+    fill(im, (10, 56, 21, 61), TIMBER[3])                               # the foot
+    fill(im, (10, 56, 21, 56), TIMBER[4])
+    fill(im, (10, 61, 21, 61), TIMBER[1])
+    fill(im, (15, 4, 16, 55), TIMBER[3])                                # the pole
+    fill(im, (15, 4, 15, 55), TIMBER[4])
+    fill(im, (6, 5, 25, 6), TIMBER[3])                                  # the cross-bar
+    fill(im, (6, 5, 25, 5), TIMBER[4])
+    fill(im, (7, 8, 24, 46), red(2))                                    # the cloth
+    for x in (12, 19):
+        fill(im, (x, 8, x, 45), red(1))
+    fill(im, (8, 8, 8, 45), red(3))
+    fill(im, (7, 46, 24, 46), red(0))
+    for x in (12, 18):                                                  # 井, 2px strokes
+        fill(im, (x, 12, x + 1, 25), T('gold', 2))
+        fill(im, (x + 1, 12, x + 1, 25), T('gold', 1))
+    for y in (15, 21):
+        fill(im, (10, y, 21, y + 1), T('gold', 2))
+        fill(im, (10, y + 1, 21, y + 1), T('gold', 1))
+    hl.outline(im)
+    return im
+
+
+# the bell window's half width from its point (row 8) down to where its sides run straight (row 22)
+BELL_HW = [1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 19, 20, 21, 22]
+HIRA = [(0, 25), (14, 22), (30, 24), (52, 20), (70, 23), (88, 21), (104, 24), (126, 20), (146, 23), (164, 21),
+        (180, 24), (191, 23)]
+_VIEW = []
+
+
+def bell(y):
+    """(x0, x1) of a pane's bell opening on row y, or None."""
+    if 8 <= y < 22:
+        hw = BELL_HW[y - 8]
+    elif 22 <= y <= 50:
+        hw = 22
+    else:
+        return None
+    return 32 - hw, 31 + hw
+
+
+def keep_view():
+    """The lookout's window wall, drawn once (192 x 64) and cut in three: looking west over the lake,
+    south on the left, through three bell windows in the hall's plaster."""
+    if _VIEW:
+        return _VIEW[0]
+    im = hl.canvas(6 * C, 2 * C)
+    px = im.load()
+    fill(im, (0, 0, 191, 63), T('blue', 5))                             # the sky
+    fill(im, (0, 0, 191, 13), T('blue', 4))
+    for x in range(0, 192, 2):
+        px[x, 14] = T('blue', 4)
+    for x0, x1, y in ((18, 40, 10), (98, 118, 7), (150, 170, 12)):      # flat clouds
+        fill(im, (x0, y, x1, y + 1), T('cream', 3))
+        fill(im, (x0 + 4, y - 1, x1 - 6, y - 1), T('cream', 3))
+    for (x0, y0), (x1, y1) in zip(HIRA, HIRA[1:]):                      # the Hira range
+        for x in range(x0, x1 + 1):
+            top = y0 + (y1 - y0) * (x - x0) // max(1, x1 - x0)
+            fill(im, (x, top, x, 27), T('steel', 3))
+            if y1 > y0:
+                fill(im, (x, top, x, min(27, top + 2)), T('steel', 4))  # the faces lit from the west
+    fill(im, (0, 28, 191, 28), T('green', 2))                           # the far shore
+    fill(im, (0, 29, 191, 31), T('blue', 3))                            # the lake
+    fill(im, (0, 32, 191, 43), T('blue', 2))
+    for i, y in enumerate(range(33, 43, 3)):
+        for x in range((i * 11) % 17, 192, 23):
+            fill(im, (x, y, x + 3, y), T('blue', 4))                    # glints
+    fill(im, (0, 44, 191, 50), T('green', 3))                           # the near shore
+    fill(im, (0, 45, 191, 46), T('cream', 1))                           # the Biwaichi's gravel
+    fill(im, (0, 47, 191, 47), T('cream', 2))
+    for x0, x1 in ((4, 16), (60, 70), (120, 130), (176, 188)):           # pine tops
+        for x in range(x0, x1 + 1):
+            top = 40 + abs(x - (x0 + x1) // 2) // 2
+            fill(im, (x, top, x, 50), T('green', 1))
+            fill(im, (x, top, x, top), T('green', 0) if x > (x0 + x1) // 2 else T('green', 1))
+    fill(im, (20, 34, 31, 35), T('cream', 3))                           # pane 1: a white lake boat
+    fill(im, (23, 33, 27, 33), T('cream', 3))
+    fill(im, (21, 36, 30, 36), T('steel', 4))
+    fill(im, (32, 36, 44, 36), T('blue', 4))                            # and its wake
+    for x in (94, 99):                                                  # pane 2: a cyclist on the path
+        fill(im, (x, 46, x + 1, 46), T('night', 2))
+    fill(im, (96, 43, 97, 45), T('red', 2))
+    fill(im, (96, 41, 97, 42), T('cream', 1))
+    fill(im, (150, 27, 156, 27), T('red', 2))                           # pane 3: the torii in the water
+    fill(im, (151, 29, 155, 29), T('red', 2))
+    for x in (151, 155):
+        fill(im, (x, 28, x, 32), T('red', 2))
+    fill(im, (148, 33, 158, 33), T('blue', 5))
+    fill(im, (170, 28, 182, 29), T('green', 1))                         # a wooded island
+    fill(im, (172, 26, 180, 27), T('green', 1))
+    # the wall the windows are cut in: plaster, the head beam, half posts, the skirting, the bell frames
+    for n in range(3):
+        ox = n * 64
+        for y in range(64):
+            span = bell(y)
+            for x in range(64):
+                inside = span and span[0] <= x <= span[1]
+                near = any(b and b[0] - 2 <= x <= b[1] + 2 for b in (bell(y + d) for d in (-2, -1, 0, 1, 2)))
+                if inside:
+                    if (x == span[0] or not bell(y - 1) or not (bell(y - 1)[0] <= x <= bell(y - 1)[1])):
+                        px[ox + x, y] = T('steel', 1)                   # the sheen inside its top and west
+                    continue
+                if near and 6 <= y <= 52:
+                    px[ox + x, y] = T('night', 2)                       # the frame
+                else:
+                    px[ox + x, y] = T('cream', 3) if y < 44 else T('cream', 2)
+        fill(im, (ox, 0, ox + 63, 0), TIMBER[4])                        # the head beam
+        fill(im, (ox, 1, ox + 63, 3), TIMBER[3])
+        fill(im, (ox + 8, 51, ox + 55, 53), TIMBER[3])                  # the sill
+        fill(im, (ox + 8, 51, ox + 55, 51), TIMBER[4])
+        fill(im, (ox, 58, ox + 63, 63), TIMBER[3])                      # the skirting
+        fill(im, (ox, 58, ox + 63, 58), TIMBER[4])
+        fill(im, (ox, 63, ox + 63, 63), TIMBER[0])
+        fill(im, (ox, 4, ox + 1, 57), TIMBER[1])                        # half a post each side
+        fill(im, (ox, 4, ox, 57), TIMBER[3])
+        fill(im, (ox + 62, 4, ox + 63, 57), TIMBER[3])
+        fill(im, (ox + 63, 4, ox + 63, 57), TIMBER[4])
+    _VIEW.append(im)
+    return im
+
+
+def keep_window(n):
+    """The builder of pane `n` (1..3) of the lookout's window wall."""
+    def build():
+        return keep_view().crop(((n - 1) * 64, 0, n * 64, 64))
+    return build
+
+
 SPRITES = {
     'biwa-hikone-keep_0_0': hikone_keep,
     'biwa-torii_0_0': torii,
@@ -388,6 +695,16 @@ SPRITES = {
     'biwa-paddy_0_0': paddy,
     'biwa-station-sign_0_0': station_sign,
     'biwa-fingerpost_0_0': fingerpost,
+    'biwa-keep-in-wall_0_0': keep_wall,
+    'biwa-keep-in-wall-loophole_0_0': keep_loophole,
+    'biwa-keep-in-wall-beam_0_0': keep_beam,
+    'biwa-keep-in-stair-up_0_0': keep_stair_up,
+    'biwa-keep-in-stair-down_0_0': keep_stair_down,
+    'biwa-keep-in-armour_0_0': keep_armour,
+    'biwa-keep-in-banner_0_0': keep_banner,
+    'biwa-keep-in-window-1_0_0': keep_window(1),
+    'biwa-keep-in-window-2_0_0': keep_window(2),
+    'biwa-keep-in-window-3_0_0': keep_window(3),
 }
 # worth looking up at (config game.lookUp.sprites: family -> 0 for a one-sprite landmark)
 LOOK_UP = {'biwa-hikone-keep': 0}

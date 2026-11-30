@@ -680,9 +680,11 @@ hand-set `PICTURES` its spec names in `motif`. `--claude N` asks for more specs 
 not fit. The file names are numbered per shape in `SPECS` order, which `generate_izakaya.py`'s pinned
 boards depend on: append, do not reorder.
 
-`tools/generate_lakebiwa_art.py [--preview out.png]` draws Lake Biwa's eight `biwa-*` sprites (issue #380:
-the keep, the torii, the tunnel, a monkey, the Biwaichi sign, the paddy, Takashima's nameboard, the fingerpost)
-with `house_look.py` alone: its ramps, an ink outline, rectangles and pixels, at half size and doubled. The one
+`tools/generate_lakebiwa_art.py [--preview out.png]` draws Lake Biwa's eighteen `biwa-*` sprites: the eight
+outdoors (issue #380: the keep, with the timber gate of #523 in its base, the torii, the tunnel, a monkey, the
+Biwaichi sign, the paddy, Takashima's nameboard, the fingerpost) and the ten `biwa-keep-in-*` inside the keep
+(#523: its hall's wall pieces, stair, armour and banner, and the lookout's three windows), with `house_look.py`
+alone and the Izakaya's timber (`TIMBER`, the six tones `generate_house_art.py` uses): its ramps, an ink outline, rectangles and pixels, at half size and doubled. The one
 text, たかしま, is set in the game's own PixelMplus12, so it runs, and is checked, on any machine with Pillow.
 It registers the sprites (`art_register.register`) and puts `biwa-hikone-keep` in `game.lookUp.sprites`.
 `tools/tests/lakebiwa-art.test.js` holds every colour of the room, its own art and every other sprite it uses,

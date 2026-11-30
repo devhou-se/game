@@ -186,7 +186,6 @@ room's own; `+(dx,dy)` is from the sprite's top-left cell and survives a town re
 | `sapporo-tv-tower` | `Sapporo` | 6x13 at (47,17) | (49,29), (50,29) `+(2,12)`, `+(3,12)` | drawn, no door point. The blog spot `the Sapporo TV Tower` stands at (50,30), in front: move it | a lift up to an observation deck over Odori Park (as Fukuoka Tower's `Deck`), a souvenir counter | #499 |
 | `shirakawa-gassho-small` | `Shirakawago` | 4x4 at (17,15), (26,7), (28,14) | (18,18) or (19,18); (27,10) or (28,10); (29,17) or (30,17) `+(1,3)` or `+(2,3)` | drawn across the two middle cells, no door point (also a doorless building for #479's sweep) | a lived-in farmhouse: a home round an irori (`home-irori`) | #499 |
 | `tokyo-tower` | `Park` | 8x15 at (8,17) | (11,29), (12,29) `+(3,12)`, `+(4,12)`: the waist between the legs, entered from (11,30), (12,30) under it | not drawn | a lift up to the main deck and a gift room | #500 |
-| `biwa-hikone-keep` | `LakeBiwa` | 6x6 at (33,6) | (35,11), (36,11) `+(2,5)`, `+(3,5)`, above the steps | not drawn | a small keep: bare boards under curved beams, the Ii clan's red armour, a stair to a lookout over the lake | #501 |
 
 Every door cell above is solid today and, but for the one flagged, the cell south of it can be walked to and
 carries no blog spot other than the two named.
@@ -204,7 +203,8 @@ the cell in front of its door can be walked to (`node tools/play.js reach <Room>
   terminal. Fukuoka has no sealed landmark. Opened by #502: San Franbourne's pyramid (an office block,
   `LobbySanFranbourne_36_27`), its spire (the arts centre's foyer, `ShopSanFranbourne_42_27`) and Asahikawa
   Station's hall (a concourse with no platform, `ShopAsahikawa_32_9`). Opened by #521: Okayama Castle (a landing
-  on the river, a display floor `ShopOkayama_17_18` and its lookout `ShopOkayama_17_18Up`).
+  on the river, a display floor `ShopOkayama_17_18` and its lookout `ShopOkayama_17_18Up`). Opened by #523: Hikone's
+  keep on Lake Biwa (a hall and a lookout, `ShopLakeBiwa_35_11`).
 - **Gateways you walk through, not buildings**: the Kaminarimon (Market), the Imperial Palace gate, the
   Dotonbori arch, the Shinsekai gate, the Tanukikoji and ramen-alley gates, the Nagamachi gate
   (`sendai-gate`), Kanazawa's Ishikawa gate, Himeji's gatehouse and Koko-en gate, the Nandaimon, the Biwa
@@ -674,7 +674,9 @@ Himeji and Okayama" below.
   shore (rows 4-5), with two spurs inland:
   - **Hikone Castle**: the white keep (`biwa-hikone-keep`, 6x6 at (33,6): a coursed stone base, three white
     tiers under dark tiled roofs, gables on the middle tier, bell windows, gilt ridge ends; all 36 cells
-    solid; `game.lookUp.sprites` has it) on a **wooded knoll**, reached from the spur on rows 18-19 up ONE
+    solid but the two of the timber gate drawn in its base, (35,11) and (36,11), its pair of doors (#523) into
+    `Hikone keep · Lake Biwa` (`ShopLakeBiwa_35_11`) and, up its stair, `Lookout · Lake Biwa`
+    (`LookoutLakeBiwa_35_11`); `game.lookUp.sprites` has it) on a **wooded knoll**, reached from the spur on rows 18-19 up ONE
     flight of stone steps (35..36, 13..17) through the pines to a small paved apron (34..37, 12). No wall
     sprite, no terrace, no moat (see "Later districts" below for how it differs from Himeji and Okayama).
     From the apron the camera looks up and the whole keep is in view on desktop.
@@ -690,8 +692,8 @@ Himeji and Okayama" below.
   The keep, the tunnel, the monkeys, the two signs and the fingerpost answer a bump (`flavour` rows in
   `Interactions.js`); the torii has no line, because no cell beside it can be stood on. The only open edge
   cells are the towpath's two, (9,35) and (10,35), each a hidden seam to Nara (23|24, 3); Nara's (23|24, 0)
-  land on (9|10, 32). No station, no railway, no door, no bin, no building: everything standing is `biwa-`
-  art, a tree, a shrub or the rail. On the Map it is a small place of its own (`config.places.LakeBiwa`,
+  land on (9|10, 32). No station, no railway and no bin; one building, the keep, whose pair of doors is the
+  room's only door (#523): everything standing is `biwa-` art, a tree, a shrub or the rail. On the Map it is a small place of its own (`config.places.LakeBiwa`,
   `[136.10, 35.30]`, `"minor": true`, issue #381): the north basin between Takashima and Hikone, clear of
   Nara's and Osaka's dots. Debug map-click travel lands on (9,32), the towpath three cells in from Nara.
   On a landscape phone its dot takes the spot Shirakawa-go's label had, so on the two Karuizawa days
@@ -736,13 +738,6 @@ Himeji and Okayama" below.
   `trips-and-dates.md`); `kansai.test.js` pins the placements, the walk to each and the starts.
 - **Build order** (art tools with a Pillow python): `extract_street.py` (the deer), `generate_kansai_art.py`,
   `generate_lakebiwa_art.py`, `generate_house_art.py` (the keep's rooms), `make_prefabs.py`, `generate_okayama.py`,
-  `generate_houses.py --shops Okayama` (the keep's two rooms, #521), `generate_himeji.py`, `generate_houses.py --shops Himeji`,
-  `generate_lakebiwa.py`, `generate_nara.py`, `generate_osaka.py`,
-  `generate_shrines.py Nara`, the maps in `../devhouse.world` (as `kansai.AT` places them: the city's (0,0)
-  is world cell (-258,31), which is Okayama's corner now) and `config cities.KansaiCity`, `sync_cities.py`,
-  `districts.py`, `config_to_tiled.py Osaka Himeji Okayama Nara LakeBiwa ShrineNara_44_30 ShopOkayama_17_18
-  ShopOkayama_17_18Up ShopHimeji_13_7 ShopHimeji_13_7Up`, `play.js lint` for `Osaka`, `Himeji`, `Okayama`, `Nara`, `LakeBiwa`, `ShrineNara_44_30`,
-  `ShopOkayama_17_18`, `ShopOkayama_17_18Up`, `ShopHimeji_13_7`, `ShopHimeji_13_7Up` and `KansaiCity`,
   `make_worldmap.py`, `check_distinct.py` (its row is `Kansai`). Every planned district is built; a new
   one would add its generator, add the district to `AT`, `SIZE`, `JOINS`, `BUILT` and
   `cities.KansaiCity.rooms`, re-run the neighbours' generators (their edge opens) and drop its stub from
@@ -1737,12 +1732,24 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
   drawn by `generate_hokuriku_art.py` in the house look. The boat, reeds, works, desk, panes and board each say a
   line (`Interactions.js`); the lobby kit's desk, lift and directory are not used, because a bump on them is the
   job (Career) in any room, nor is the `deck` marker, which would make the door Fukuoka Tower's ride.
+  Hikone's keep on Lake Biwa (#523) is built the same way by `build_hikone_keep`: `HIKONE`, a small hall on the
+  shop floor's 7x5 shell, of pale bare boards (`home-wood-floor`) under a back wall of white plaster between
+  posts (`biwa-keep-in-wall`, the same with a gun port, `-wall-loophole`, and one great bent pine beam,
+  `-wall-beam`, 3x2), the Ii clan's red armour with its two tall gold horns on the door's axis
+  (`-armour`, 1x2) and their banner (`-banner`, 1x2), and a steep stair (`-stair-up`: its top cell solid, its
+  lower cell walked into going north) up to `HIKONE_TOP`, a 6x3 lookout of the same boards whose back is three
+  bell windows (`-window-1..3`, one view west over the lake to the Hira range cut in three), its way down a
+  hatch (`-stair-down`) in its front edge, walked onto going south. The stair is on a column of its own and the
+  armour stands on the door's, so a held key stops at the armour from the street, at the window up the stair,
+  walks the hall's free column down it and walks on down the castle steps out of the door. The lookout is
+  `daylight`; the hall is not. The ten `biwa-keep-in-*` sprites are drawn by `generate_lakebiwa_art.py`, which
+  also draws the gate in the keep's base; the armour, banner, beam, gun port and windows each say a line.
 - **Named by what the front sells** (`SHOP_TYPES`: sprite family -> label, list, shelves): `Souvenirs · Sapporo`,
   `Crab shop · Sapporo`, `Drugstore · Sapporo`, `Karaoke bar · Sapporo` (numbered only where a town has several
   of one type that open: a front that is skipped takes no number and is not counted, #517).
 - **It sells**: the room is `interior`, `shopEnabled: false` (not a store: no stamp, no Konbini Pilgrim, the
   shelves are only to look at) and `shopMenu: souvenirs | omiyage | crab | drugstore | bar | standbar | bakery | ramenya | lounge | kushikatsu | shateki | shogi | gyoza | teahouse | whisky`, so a bump on the counter opens that
-  row of `Shop.VENUES` - a short list (the arcade, the arts centre's foyer, Asahikawa's concourse, Zuihoden and Toyama's museum and port tower (#516) have no `shopMenu`: nothing there is sold), mostly off the existing catalogue; `crab` sells four seafood foods of its own (issue #370); `omiyage` (Tanukikoji's souvenir
+  row of `Shop.VENUES` - a short list (the arcade, the arts centre's foyer, Asahikawa's concourse, Zuihoden, Toyama's museum and port tower (#516) and Hikone's keep (#523) have no `shopMenu`: nothing there is sold), mostly off the existing catalogue; `crab` sells four seafood foods of its own (issue #370); `omiyage` (Tanukikoji's souvenir
   shop, issue #371) sells three Hokkaido sweets of its own and the drugstore adds Ukon Tonic (see Shop). The room's `shop` marker is
   `{host, door, type}`, plus `doors` for a front with a pair (both kept through a town rebuild, #502), and a room up
   a lift or stair from it is marked `{host, of, type}` (no door of its own).

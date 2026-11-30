@@ -254,6 +254,12 @@ const Interactions = {
         { kind: 'monkey', group: 'flavour', pattern: /^biwa-monkey/, footprint: true, say: 'a monkey. it looks at your bag, then at you, then at your bag' },
         { kind: 'cycle-sign', group: 'flavour', pattern: /^biwa-cycle-sign/, footprint: true, say: 'biwaichi: once round the lake, 200 kilometres. keep the water on your left' },
         { kind: 'station-sign', group: 'flavour', pattern: /^biwa-station-sign/, footprint: true, say: 'omi-takashima. the next train is in fifty minutes. there is no bicycle shop' },
+        // inside Hikone's keep (issue #523; tools/generate_houses.py HIKONE, HIKONE_TOP): nothing is sold
+        { kind: 'hikone-armour', group: 'flavour', pattern: /^biwa-keep-in-armour/, footprint: true, say: "red lacquer from horns to shins: the ii clan's armour. the red devils of hikone, all dressed alike" },
+        { kind: 'hikone-banner', group: 'flavour', pattern: /^biwa-keep-in-banner/, footprint: true, say: 'the ii banner: a gold well-curb on red. it went first into the fight at sekigahara' },
+        { kind: 'hikone-beam', group: 'flavour', pattern: /^biwa-keep-in-wall-beam/, footprint: true, say: 'a pine trunk used as it grew, bend and all. no two beams in this keep are the same shape' },
+        { kind: 'hikone-loophole', group: 'flavour', pattern: /^biwa-keep-in-wall-loophole/, footprint: true, say: 'a gun port, plastered over on the outside. from the foot of the hill the wall looks blind' },
+        { kind: 'lake-view', group: 'flavour', pattern: /^biwa-keep-in-window/, footprint: true, say: 'lake biwa, shore to shore. the hira range beyond the water, and a red torii standing in it' },
         // ...and the people folded double at the waist on its pavements: one line each
         // an underground arcade's other fronts and furniture
         { kind: 'bookshop', group: 'flavour', pattern: /^chika-shop-books/, footprint: true, say: 'this week\'s manga, tied shut with string. everyone is reading them standing up anyway' },

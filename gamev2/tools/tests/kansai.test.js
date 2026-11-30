@@ -871,12 +871,18 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
     };
     const BIWA = 'LakeBiwa';
 
-    test('Lake Biwa: a room of the lake, walked into from Nara alone - closed on its far edges, no railway, no station, no bin, no building, no borrowed art (#380)', () => {
+    test('Lake Biwa: a room of the lake, walked into from Nara alone - closed on its far edges, no railway, no station, no bin, one building, the keep, no borrowed art (#380, #523)', () => {
         const room = cfg.rooms[BIWA], walkable = toBiwa();
         assert.deepStrictEqual(size(BIWA), [46, 36]);
         assert.strictEqual(room.name, 'Lake Biwa');
         assert.strictEqual(room.sentenceName, 'Shiga, by Lake Biwa');
-        assert.ok(room.transporters.length === 2 && room.transporters.every((t) => t.hidden && t.targetRoom === 'Nara'), 'Lake Biwa has a door that is not a seam into Nara');
+        // the two hidden seams into Nara, and the keep's pair of doors (#523) into its hall: nothing else
+        const seams = room.transporters.filter((t) => t.targetRoom === 'Nara');
+        const hall = Object.keys(cfg.rooms).find((k) => cfg.rooms[k].shop && cfg.rooms[k].shop.host === BIWA && cfg.rooms[k].shop.door);
+        const doors = room.transporters.filter((t) => t.targetRoom === hall);
+        assert.ok(seams.length === 2 && seams.every((t) => t.hidden), 'Lake Biwa has a seam into Nara that is not hidden');
+        assert.deepStrictEqual(doors.map((t) => [t.gridX, t.gridY, !!t.hidden]), [[35, 11, true], [36, 11, true]], "the keep's doors");
+        assert.strictEqual(room.transporters.length, 4, 'Lake Biwa has a door that is not a seam into Nara or the keep\'s');
         // the west, north and east edges are closed until a neighbour exists: kansai.py has no join there
         const [w, h] = size(BIWA);
         for (let x = 0; x < w; x++) assert.ok(!walkable(x, 0), `Lake Biwa ${x},0 is open on its north edge`);
@@ -921,7 +927,14 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.deepStrictEqual([kx, ky], [33, 6]);
         const png = fs.readFileSync(path.join(GV2, 'assets', 'sprites', 'biwa-hikone-keep_0_0.png'));
         assert.deepStrictEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [384, 384]);
-        for (let x = kx; x < kx + 6; x++) for (let y = ky; y < ky + 6; y++) assert.ok(solid(BIWA, x, y) && !walkable(x, y), `the keep can be walked onto at ${x},${y}`);
+        // every cell of it solid and not walked onto, but the gate's two cells, which carry its doors (#523)
+        for (let x = kx; x < kx + 6; x++) for (let y = ky; y < ky + 6; y++) {
+            if (y === 11 && (x === 35 || x === 36)) {
+                assert.ok(!solid(BIWA, x, y) && cfg.rooms[BIWA].transporters.some((t) => t.gridX === x && t.gridY === y), `the keep's door at ${x},${y}`);
+                continue;
+            }
+            assert.ok(solid(BIWA, x, y) && !walkable(x, y), `the keep can be walked onto at ${x},${y}`);
+        }
         assert.deepStrictEqual(Object.keys(sprites[BIWA]).filter((k) => /wall/.test(k)), [], 'Hikone is not a third terrace above a wall');
         // the apron: four cells under the keep, closed at either end
         for (let x = 34; x <= 37; x++) assert.ok(walkable(x, 12), `the apron at ${x},12`);

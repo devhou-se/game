@@ -10,7 +10,7 @@
  "tileheight": 64,
  "infinite": false,
  "nextlayerid": 9,
- "nextobjectid": 93,
+ "nextobjectid": 95,
  "properties": [
   {
    "name": "gv2room",
@@ -9055,8 +9055,8 @@
     22,
     22,
     22,
-    22,
-    22,
+    0,
+    0,
     22,
     22,
     22,
@@ -10275,6 +10275,80 @@
     },
     {
      "id": 92,
+     "name": "transporter",
+     "point": true,
+     "x": 2272.0,
+     "y": 736.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "ShopLakeBiwa_35_11"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 93,
+     "name": "transporter",
+     "point": true,
+     "x": 2336.0,
+     "y": 736.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "ShopLakeBiwa_35_11"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 9
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 94,
      "name": "boundary",
      "x": 0,
      "y": 0,

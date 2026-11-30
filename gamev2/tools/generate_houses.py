@@ -80,7 +80,8 @@ roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukin
 karaoke bar, seven in Asahikawa (the ramen alley's three, issue #524), Kyu-Karuizawa Ginza's three, Osaka's crab
 house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house, shogi parlour, gyoza izakaya, retro arcade,
 Kanazawa's four Higashi Chaya teahouses and its whisky bar, Asakusa's two Nakamise stall halls, Sendai's Zuihoden, Shirakawa-go's big gassho farmhouse by the bridge, Himeji Castle's keep, San Franbourne's
-arts centre, Asahikawa Station's hall (issue #502) and Toyama's port observation tower, Glass Art Museum (issue #516) and black-ramen shop (issue #524), Nara's Great Buddha Hall (issue #522)) gets a
+arts centre, Asahikawa Station's hall (issue #502) and Toyama's port observation tower, Glass Art Museum (issue #516) and black-ramen shop (issue #524), Nara's Great Buddha Hall (issue #522)
+and Hikone's keep on Lake Biwa (issue #523)) gets a
 door into a `Shop<Town>_<x>_<y>` room, by the same rules. THE SHOP FLOOR is
 one of a few layouts. SHOP, for most: a white back wall with posters, shelves
 against it, seven by five cells of floor, a counter with a till, a plant in
@@ -154,6 +155,11 @@ reception desk and a sofa (its pair of doors both kept: the marker lists them, `
 tower's small lobby, whose lift on the back wall goes up to LOOKOUT, a room that is all window over the
 port and the Tateyama range, its lift down a sill in its front edge. A builder is handed the room's key
 and may return the rooms up from it (`Lookout<Town>_<x>_<y>`, marked `{host, of, type}`).
+Hikone's keep on Lake Biwa (issue #523), opened by a pair of doors in a gate in its stone base, sells nothing
+and has two rooms of its own the same way, their `biwa-keep-in-*` art drawn by generate_lakebiwa_art.py:
+HIKONE, a small hall on the shop floor's shell, bare boards under white plaster and a bent beam, the Ii clan's
+red armour, their banner, a gun port and a steep stair up to HIKONE_TOP, a lookout of three bell windows over
+the lake, whose way down is a hatch in its front edge.
 Shirakawa-go's big gassho farmhouse by the bridge is GASSHO (issue #517), a farmhouse museum on a home's boards
 round a home's sunken hearth, farm tools and a straw raincoat on a wall of earth, a roped-off ladder under the
 loft's hatch (furniture, not a stair), silkworm trays and rice bales, that sells nothing, its `gassho-in-*` art
@@ -557,6 +563,7 @@ SHOP_TYPES = {
     'shirakawa-gassho': ('Farmhouse', 'gassho', None),   # a room of its own (GASSHO); sells nothing
     # Nara (issue #522): the Great Buddha Hall of Todaiji
     'nara-daibutsuden': ('Daibutsuden', 'daibutsuden', None),   # a room of its own (DAIBUTSUDEN); sells nothing
+    'biwa-hikone-keep': ('Hikone keep', 'hikone-keep', None),   # two rooms of its own (HIKONE, HIKONE_TOP); sells nothing (#523)
     # Osaka (issue #519): Tsutenkaku's lift lobby
     'osaka-tsutenkaku': ('Tsutenkaku', 'tower', None),    # a lobby, nothing sold: no shopMenu, no shelves (TOWER_LOBBY)
 }
@@ -804,6 +811,27 @@ TOWER_LOBBY = dict(wall='pppLlppp',
                           'P......P'],
                    door=3)
 TOWER_LOBBY_FURNITURE = {'P': 'lobby-plant_0_0', 'Q': 'osaka-queue-rope_0_0'}
+
+# Hikone's keep on Lake Biwa (issue #523): a small hall on the shop floor (SW x SH, the same door column) and,
+# up its stair, a lookout over the lake. Nothing is sold.
+#   wall:  w white plaster between posts   L the same with a gun port   Bbb the bent beam (3x2)
+#          U the stair (1x2): its top cell solid, its lower cell walked into going north
+#   floor: N the Ii banner   A the red armour: each 1x2, standing on this cell, its top over the wall
+# The armour stands on the door's axis, so a held key from the street stops at it; the stair is on a
+# column of its own, and its way down is a hatch in the lookout's front edge, walked onto going south:
+# a held key (generate_devhouses.py, THE HELD-KEY RULE) never lands on another exit.
+HIKONE = dict(wall='LwBbbUw',
+              floor=['.N.A...',
+                     '.......',
+                     '.......',
+                     '.......',
+                     '.......'],
+              door=3)
+HIKONE_WALL = {'w': ('biwa-keep-in-wall_0_0', 1), 'L': ('biwa-keep-in-wall-loophole_0_0', 1),
+               'B': ('biwa-keep-in-wall-beam_0_0', 3)}
+HIKONE_STANDS = {'A': 'biwa-keep-in-armour_0_0', 'N': 'biwa-keep-in-banner_0_0'}
+HIKONE_FLAVOUR = ('biwa-keep-in-wall-beam', 'biwa-keep-in-wall-loophole', 'biwa-keep-in-armour', 'biwa-keep-in-banner')
+HIKONE_TOP = dict(size=(6, 3), hatch=4, panes=3)      # the lookout up its stair
 
 # The kinds of building this generator opens: the room-key prefix, the key
 # on the interior that marks it (and holds its host and door), the sprites that
@@ -1122,6 +1150,53 @@ def build_port_tower(name, host, front, family, key):
     return room, arrive, {up: lookout}
 
 
+def build_hikone_keep(name, host, front, family, key):
+    """(hall, arrival cell, {'Lookout...': lookout}) for Hikone's keep: the hall HIKONE, on the shop's floor,
+    whose stair on the back wall goes up to the lookout HIKONE_TOP, whose way down is a hatch in its front edge."""
+    low = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
+    uw, uh = HIKONE_TOP['size']
+    high = Interior(uw, uh, oy=SY, w=ROOM_W, h=ROOM_H)
+    up = 'Lookout' + key[len(rg.SHOP_PREFIX):]       # as the port tower's: LookoutLakeBiwa_35_11
+    stair, hatch, door = HIKONE['wall'].index('U'), HIKONE_TOP['hatch'], HIKONE['door']
+    boards = 'home-wood-floor_0_0'
+    assert len(HIKONE['wall']) == SW and len(HIKONE['floor']) == SH, 'the keep does not fit its floor'
+    assert all(len(row) == SW for row in HIKONE['floor']), 'nor its rows'
+    # a held key repeats the step after the fade: the stair's column and the door's are plain floor
+    assert stair != door, f'{name}: the stair is in line with the door'
+    assert all(row[stair] == '.' for row in HIKONE['floor']), f'{name}: something stands in the stair\'s column'
+    assert all(row[door] == '.' for row in HIKONE['floor'][1:]), f'{name}: something stands inside the door'
+    assert low.cell(stair, 0)[0] == high.cell(hatch, 0)[0], f'{name}: the stair and the hatch are not one stairwell'
+
+    # the hall: boards, the wall, the stair's top cell solid and its foot walked into, the armour and banner
+    low.floor(lambda c, r: boards)
+    low.back_wall([(c, *HIKONE_WALL[ch]) for c, ch in enumerate(HIKONE['wall']) if ch in HIKONE_WALL], 2, view=True)
+    low.prop('biwa-keep-in-stair-up_0_0', stair, -2, 1, 1)
+    low.view.add(low.cell(stair, -2))
+    for r, row in enumerate(HIKONE['floor']):
+        for c, ch in enumerate(row):
+            if ch in HIKONE_STANDS:
+                assert r == 0, f'{name}: {ch} stands off the back wall'
+                low.stand(HIKONE_STANDS[ch], c, r)
+    # the street doorway first, so the room's first transporter is its mat
+    (arrive,) = low.doorway(door, host, front, n=1, mat=boards)
+    low.put('Over Floor', door, SH, 'lobby-mat_0_0')
+    (below,) = low.doorway(stair, up, [high.cell(hatch, uh - 1)], n=1, fy=-1, inward=1, mat=boards)
+
+    # the lookout: the same boards, three bell windows, the hatch down
+    high.floor(lambda c, r: boards)
+    high.back_wall([(n * 2, f'biwa-keep-in-window-{n + 1}_0_0', 2) for n in range(HIKONE_TOP['panes'])], 2, view=True)
+    (above,) = high.doorway(hatch, key, [below], n=1, mat=boards)
+    high.put('Over Floor', hatch, uh, 'biwa-keep-in-stair-down_0_0')
+    assert above == high.cell(hatch, uh - 1), f'{name}: the stair does not meet itself'
+
+    room = low.room(name, shopEnabled=False)          # nothing in it sells
+    # not `wide`: the beam's middle cell has the armour in front of it
+    check_interior(name, low, flavour=HIKONE_FLAVOUR, wide=())
+    lookout = high.room(interiors.named(rg._cfg, 'Lookout', host), shopEnabled=False, daylight=True)
+    check_interior(lookout['name'], high, flavour=('biwa-keep-in-window',), wide=('biwa-keep-in-window',))
+    return room, arrive, {up: lookout}
+
+
 def build_arcade(name, host, front, family, key=None):
     """(room, arrival cell) for Shinsekai's retro arcade: the layout ARCADE, on the shop's floor. Nothing is sold."""
     it = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
@@ -1431,7 +1506,7 @@ SHOP_BUILDERS = {'bar': build_bar, 'arcade': build_arcade, 'chaya-bengara': buil
                  'concourse': build_concourse, 'zuihoden': build_zuihoden, 'glass-museum': build_museum,
                  'port-tower': build_port_tower, 'okayama-keep': build_okayama_keep, 'gassho': build_gassho,
                  'daibutsuden': build_daibutsuden, 'himeji-keep': build_himeji_keep,
-                 'tsutenkaku': build_tower_lobby}
+                 'tsutenkaku': build_tower_lobby, 'hikone-keep': build_hikone_keep}
 
 
 # the stools a till is ordered from (src/utils/Seats.js): a counter behind one is bumped from it

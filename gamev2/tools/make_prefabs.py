@@ -594,7 +594,8 @@ PREFABS = {
     'nara-fingerpost':        dict(w=1, h=2, sprites=[('Collidables', 0, 0, 'nara-fingerpost_0_0')],
                                    colliders=[(0, 1)], doors=[]),
     # Lake Biwa (issue #380; art from tools/generate_lakebiwa_art.py). Hikone's keep: solid from
-    # the third row down; generate_lakebiwa.py closes the two roof rows above as well
+    # the third row down; generate_lakebiwa.py closes the two roof rows above as well. Its doors, the gate's
+    # two cells, are roomgen.SHOP_DOORS' (issue #523), not a door point
     'biwa-hikone-keep':       dict(w=6, h=6, sprites=[('Collidables', 0, 0, 'biwa-hikone-keep_0_0')],
                                    colliders=[(x, y) for x in range(6) for y in range(2, 6)], doors=[]),
     # the torii standing in the lake: its posts' feet
