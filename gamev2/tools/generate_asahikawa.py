@@ -10,8 +10,8 @@ the way in, through an AsahikawaStation interior, is retired (issue #446). Snowi
 quieter than Sapporo: a small cold river city of timber and glass, a ramen
 town, with a zoo.
 
-  north   the rail line; under it ASAHIKAWA STATION's glass hall (looked at:
-          its doors are shut, no train stops) and HEIWA-DORI, the pedestrian shopping
+  north   the rail line; under it ASAHIKAWA STATION's glass hall (no train
+          stops, #446; its doors open into a concourse, #502) and HEIWA-DORI, the pedestrian shopping
           street on its own granite setts: a 7-Eleven, a bookshop, a sake shop,
           a bakery and a woodcraft shop in one row with the station, ice
           sculptures, benches and the street's own lamps
@@ -97,7 +97,8 @@ street('ramen-alley-autotile', ALLEY)
 # west through the hedge and over the seam, where it is Route 12's path to Sapporo (tools/hokkaido.py)
 b.paint('dirt-snow', rect(0, hk.PATH[0], 37, hk.PATH[1]) + rect(20, 21, 21, 27), joined=[(-1, y) for y in hk.PATH])
 
-# ---- Asahikawa Station: its glass hall, doors shut (the train is retired, #446) --
+# ---- Asahikawa Station: its glass hall (the train is retired, #446); its doors are opened by
+# `generate_houses.py --shops Asahikawa` into a concourse with no platform (#502) and kept through this rebuild --
 STATION = (28, 5)
 b.stamp('asahikawa-station-front', *STATION)
 b.stamp('tree-snow', 38, 6)                           # closes the corner behind the hall's east end

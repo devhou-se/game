@@ -1,7 +1,7 @@
 // Tower lobbies (issue #216): the second kind of building tools/generate_houses.py opens (`--lobbies`),
 // the door keeping in tools/roomgen.py, the directory's line and the job's desk and lifts (#226) in
 // src/utils/Interactions.js and the lint that holds a lobby to a home's rules.
-module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
+module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun, require }) => {
     const { spawnSync } = require('child_process');
     const os = require('os');
     const cfg = () => JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
@@ -13,7 +13,10 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         'highrise-apartment_0_0': [[2, 7]], 'midrise-apartment_0_0': [[2, 5]],
         'sapporo-office-brick_0_0': [[2, 6]], 'sapporo-office-glass_0_0': [[2, 5]],     // Sapporo's own (#219)
         'susukino-neon-corner_0_0': [[2, 6]],       // Susukino's tenant building (#219, stage 4)
+        'sfb-pyramid_0_0': [[1, 11], [2, 11]],      // San Franbourne's pyramid, the one landmark that is offices (#502)
     };
+    // the towers with no prefab: their doors are the two middle cells of the sprite's bottom row
+    const UNPREFABBED = ['sfb-pyramid_0_0'];
     const python = (args, cwd) => spawnSync('python3', args, { cwd: cwd || GV2, encoding: 'utf8', maxBuffer: 1 << 26 });
     const scratch = (fn) => {
         const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gamev2-lobbies-'));
@@ -37,11 +40,17 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
     test('the tower table is the prefabs\' own doors, and no landmark tower is in it (#216)', () => {
         const src = fs.readFileSync(path.join(GV2, 'tools', 'roomgen.py'), 'utf8');
         for (const [key, doors] of Object.entries(TOWERS)) {
+            const row = new RegExp(`'${key}': \\[${doors.map(([x, y]) => `\\(${x}, ${y}\\)`).join(', ')}\\]`);
+            assert.ok(row.test(src), `roomgen.TOWER_DOORS has no ${key} with those doors`);
+            if (UNPREFABBED.includes(key)) {
+                const png = require('./png').decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', key + '.png')));
+                const [w, h] = [png.width / 64, png.height / 64];
+                assert.deepStrictEqual(doors, [[w / 2 - 1, h - 1], [w / 2, h - 1]], key);
+                continue;
+            }
             const prefab = JSON.parse(fs.readFileSync(path.join(GV2, 'tiled', 'prefabs', key.replace('_0_0', '') + '.tmj'), 'utf8'));
             const points = prefab.layers.find((l) => l.name === 'Meta').objects.map((o) => [Math.floor(o.x / 64), Math.floor(o.y / 64)]);
             assert.deepStrictEqual(points, doors, key);
-            const row = new RegExp(`'${key}': \\[${doors.map(([x, y]) => `\\(${x}, ${y}\\)`).join(', ')}\\]`);
-            assert.ok(row.test(src), `roomgen.TOWER_DOORS has no ${key} with those doors`);
         }
         const table = src.slice(src.indexOf('TOWER_DOORS = {'), src.indexOf('LOBBY_PREFIX ='));
         assert.ok(!/tower|tsutenkaku|castle|discount|shrine|pagoda/.test(table), 'a landmark is listed as a tower');
@@ -100,7 +109,9 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
             Sendai: [['LobbySendai_23_20', 'Lobby · Sendai', 'highrise-yellow_0_0', [[23, 20]]]],
             Kanazawa: [['LobbyKanazawa_15_28', 'Lobby · Kanazawa 1', 'highrise-yellow_0_0', [[15, 28]]],
                 ['LobbyKanazawa_28_28', 'Lobby · Kanazawa 2', 'midrise-apartment_0_0', [[28, 28]]]],
-            SanFranbourne: [['LobbySanFranbourne_47_27', 'Lobby · San Franbourne', 'highrise-glass_0_0', [[47, 27], [48, 27]]]],
+            // the pyramid first, in door order (#502)
+            SanFranbourne: [['LobbySanFranbourne_36_27', 'Lobby · San Franbourne 1', 'sfb-pyramid_0_0', [[36, 27], [37, 27]]],
+                ['LobbySanFranbourne_47_27', 'Lobby · San Franbourne 2', 'highrise-glass_0_0', [[47, 27], [48, 27]]]],
             // the skyscraper district (#94, rebuilt by #505): four towers on the promenade, five on the avenue
             Shinjuku: [['LobbyShinjuku_9_20', 'Lobby · Shinjuku 1', 'highrise-apartment_0_0', [[9, 20]]],
                 ['LobbyShinjuku_15_20', 'Lobby · Shinjuku 2', 'highrise-glass_0_0', [[15, 20], [16, 20]]],
@@ -141,7 +152,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         // every town with a tower, and every lobby there is
         assert.deepStrictEqual([...new Set(lobbies(c).map(([, r]) => r.lobby.host))].sort(),
             ['Fukuoka', 'Kanazawa', 'Market', 'Osaka', 'Palace', 'SanFranbourne', 'Sapporo', 'Sendai', 'Shinjuku']);
-        assert.strictEqual(lobbies(c).length, 24);
+        assert.strictEqual(lobbies(c).length, 25);
         const towered = Object.keys(c.rooms).filter((k) => !c.rooms[k].interior && Object.values(tiles(c.rooms[k], 'Collidables')).some((t) => c.tilePalette[t] in TOWERS));
         assert.deepStrictEqual(towered.sort(), ['Fukuoka', 'Kanazawa', 'Market', 'Osaka', 'Palace', 'SanFranbourne', 'Sapporo', 'Sendai', 'Shinjuku'], 'a town has a tower and no lobby');
     });
@@ -164,7 +175,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         // no other town's roll-out skips or excludes a tower
         const rest = python(['tools/generate_houses.py', '--dry-run', '--lobbies', 'Fukuoka', 'Kanazawa', 'Market', 'Osaka', 'Palace', 'SanFranbourne', 'Sapporo', 'Shinjuku']);
         assert.strictEqual(rest.status, 0, rest.stderr);
-        assert.ok(!/skipped|not a tower/.test(rest.stdout) && /dry run: 46 interior\(s\)/.test(rest.stdout), rest.stdout);
+        assert.ok(!/skipped|not a tower/.test(rest.stdout) && /dry run: 48 interior\(s\)/.test(rest.stdout), rest.stdout);
         // a 7-Eleven beside a tower, not across its door, does not make it the store's: take Sendai's away from the
         // door's row and the flats are a tower again (skipped there: the store's own ground is in front of the door)
         scratch((tmp, read) => {

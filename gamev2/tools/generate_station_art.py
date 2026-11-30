@@ -20,6 +20,8 @@ byte-identical on any machine.
   station-gate, -gate-end-w/-e   a ticket gate you walk through (1x2, feet on
                                  the gate row) and the cabinet halves that end
                                  a row of them
+  station-gate-shut              a gate that is shut, its lamps red, its flaps
+                                 out (issue #502: a hall with no train)
   station-ticket-machines        3x2 bank of ticket machines under a fare map
   station-kiosk                  4x3 7-Eleven kiosk: its counter sells
                                  (src/utils/Interactions.js)
@@ -27,14 +29,16 @@ byte-identical on any machine.
   station-lamp-post              1x2 platform lamp (lit at night: DayNight
                                  puts a halo on every *lamp-post* tile)
   station-clock, -departures, -exit-sign, -platform-sign
-                                 hanging signs (Tops layer)
+                                 hanging signs (Tops layer); -departures-none
+                                 says 運休 NO SERVICE (issue #502)
   station-door-mark              where the train's doors stop (Over Floor)
   station-lockers                2x2 coin lockers
   station-name-<town>            3x1 name board for EVERY station in
                                  generate_stations.py's STATIONS table, with
                                  the Japanese name from STATION_JA when it has
                                  one — a new station gets its board by
-                                 re-running this tool
+                                 re-running this tool; and Asahikawa's, which
+                                 is not one any more (issue #502)
 
 Run from gamev2/:  python3 tools/generate_station_art.py [--preview out.png]
 Needs Pillow. Registers the sprites in config.json spriteMetadata + tileNames.
@@ -253,8 +257,8 @@ def concourse():
 
 # ---- ticket gates --------------------------------------------------------------
 
-def _cabinet(d, x0, x1):
-    """One gate cabinet between x0..x1 (canvas columns, may run off the tile)."""
+def _cabinet(d, x0, x1, lamp=(GO, GO_HI)):
+    """One gate cabinet between x0..x1 (canvas columns, may run off the tile); `lamp` its light, (base, lit)."""
     R(d, x0 + 1, 61, x1 + 1, 61, SHADE)                                 # its shadow on the floor
     block(d, x0, 26, x1, 47, METAL, METAL_HI, METAL_LO)                 # top
     R(d, x0 + 2, 30, x1 - 2, 33, EDGE)                                  # ticket slot
@@ -266,8 +270,8 @@ def _cabinet(d, x0, x1):
     block(d, x0, 47, x1, 60, METAL_LO, METAL, METAL_DK)                 # front
     R(d, x0 + 1, 57, x1 - 1, 59, METAL_DK)
     R(d, x0 + 3, 50, x1 - 3, 54, EDGE)                                  # go light
-    R(d, x0 + 4, 51, x1 - 4, 53, GO)
-    R(d, x0 + 4, 51, x1 - 4, 51, GO_HI)
+    R(d, x0 + 4, 51, x1 - 4, 53, lamp[0])
+    R(d, x0 + 4, 51, x1 - 4, 51, lamp[1])
 
 
 def gate():
@@ -282,6 +286,23 @@ def gate():
         R(d, x0 + 1, 37, x0 + 1, 44, SKY_HI)
         R(d, x0 + 1, 37, x1 - 1, 37, TILE_HI)
         R(d, x0 + 1, 44, x1 - 1, 44, NAVY)
+    return im
+
+
+def gate_shut():
+    """A ticket gate that is shut (issue #502: a hall where no train stops): the gate's cabinets with their lamps
+    red, and the two flaps drawn out across the walk-through to meet in the middle."""
+    im, d = new(C, 2 * C)
+    stop = (RUST, RUST_HI)
+    _cabinet(d, -7, 6, stop)
+    _cabinet(d, 25, 38, stop)
+    for x0, x1 in ((7, 16), (15, 24)):                                  # the flaps, out and meeting
+        R(d, x0, 36, x1, 45, EDGE)
+        R(d, x0 + 1, 37, x1 - 1, 44, SKY)
+        R(d, x0 + 1, 37, x1 - 1, 37, TILE_HI)
+        R(d, x0 + 1, 44, x1 - 1, 44, NAVY)
+    R(d, 15, 36, 16, 45, EDGE)                                          # where they meet
+    R(d, 8, 40, 23, 41, RUST)                                           # the red band across them
     return im
 
 
@@ -515,6 +536,25 @@ def departures():
     return im
 
 
+def departures_none():
+    """The departures board of a hall where no train stops (issue #502): line one as departures(), line two
+    運休 NO SERVICE, dim, and no arrows."""
+    im, d = new(4 * C, C)
+    hangers(d, (10, 117), 3)
+    block(d, 0, 3, 127, 31, METAL_DK, METAL, IRON_LO)
+    R(d, 2, 5, 125, 29, EDGE)
+    R(d, 3, 6, 124, 28, PANEL)
+    for k in (40, 86):                                                  # a glare across the glass
+        for t in range(23):
+            d.point((k + t, 28 - t), fill=GLASS)
+    text(d, 5, 7, '発車', kana(), GOLD)
+    text(d, 33, 9, 'DEPARTURES', latin(), GOLD)
+    R(d, 4, 18, 123, 18, PANEL_HI)
+    text(d, 5, 19, '運休', kana(), RUST_LO)
+    text(d, 33, 21, 'NO SERVICE', latin(), RUST_LO)
+    return im
+
+
 def exit_sign():
     im, d = new(2 * C, C)
     hangers(d, (8, 54), 6)
@@ -638,6 +678,7 @@ def sprites():
         'station-wall-front': wall_front,
         'station-concourse': concourse,
         'station-gate': gate,
+        'station-gate-shut': gate_shut,
         'station-gate-end-w': gate_end('w'),
         'station-gate-end-e': gate_end('e'),
         'station-ticket-machines': ticket_machines,
@@ -646,6 +687,7 @@ def sprites():
         'station-lamp-post': lamp_post,
         'station-clock': clock,
         'station-departures': departures,
+        'station-departures-none': departures_none,
         'station-exit-sign': exit_sign,
         'station-platform-sign': platform_sign,
         'station-door-mark': door_mark,
@@ -655,6 +697,9 @@ def sprites():
     for key, st in stations.items():
         out[name_key(key)] = name_board(short_label(st['label']), st.get('ja') or ja.get(key),
                                         st.get('train', 'train-orange'))
+    # Asahikawa Station's hall (issue #502), where no train stops: its board is no longer a STATIONS row (#446),
+    # and the concourse behind the hall's doors hangs it (generate_houses.py CONCOURSE)
+    out['station-name-asahikawa'] = name_board('Asahikawa', '旭川', 'train-green')
     return out
 
 

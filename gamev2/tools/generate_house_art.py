@@ -78,6 +78,13 @@ a colour of this file's sprites in SWAP, not in the constant.
     shateki-in-prizes_0_0       2x1  on the wall: stepped shelves of boxed prizes and soft toys
     shateki-in-rack_0_0         2x1  on the wall: four cork rifles on a timber board
     shateki-in-counter_0_0      6x1  the counter (the till): rifles, corks, a price card, the cash tin
+  the arts centre's foyer in San Franbourne, the spire (issue #502; tools/generate_houses.py FOYER), the house look
+    foyer-in-wall_0_0               1x2  a timber cornice, plum wallpaper, an unlit brass rail, a timber dado (solid)
+    foyer-in-wall-doors_0_0         3x2  that wall with the theatre's padded red doors, a porthole in each
+    foyer-in-wall-boxoffice_0_0     2x2  that wall with the box office's arched window and brass grille
+    foyer-in-wall-poster-a / -b_0_0 1x2  that wall with a framed show poster: an opera, a ballet of swans
+    foyer-in-carpet_0_0             1x1  the red carpet up the middle of the foyer
+    foyer-in-rope_0_0               2x1  two brass posts and a red rope: the queue's lane
     shateki-in-crate_0_0        1x1  a crate of spare prizes
 
   the okonomiyaki house of Osaka (issue #472; tools/generate_houses.py OKONOMIYAKI), in the house look in
@@ -2258,6 +2265,209 @@ def shateki_crate():
     return im
 
 
+# ---- the arts centre's foyer, San Franbourne's spire (issue #502; tools/generate_houses.py FOYER) ----
+# As the shooting gallery's: rectangles and single pixels, tones of house_look.RAMPS and TIMBER, lit from the upper
+# left, every piece but the wall and the carpet edged in ink. The spire's colours: plum, red velvet, brass.
+def foyer_wall_on(im, w):
+    """The foyer's wall across a canvas `w` px wide, 64 tall: a timber cornice, plum wallpaper with a small
+    diamond figure, an unlit brass rail, a timber dado in panels, the skirting."""
+    W = TIMBER
+    f(im, (0, 0, w - 1, 3), W[1])               # the cornice
+    f(im, (0, 0, w - 1, 0), W[3])
+    f(im, (0, 3, w - 1, 3), W[0])
+    f(im, (0, 4, w - 1, 37), PU[2])             # the paper
+    f(im, (0, 4, w - 1, 4), PU[1])              # in the cornice's shadow
+    for y in range(8, 36, 8):                   # the figure
+        for x in range((y // 8) % 2 * 4 + 2, w, 8):
+            dot(im, x, y, PU[3])
+            dot(im, x - 1, y + 1, PU[1])
+            dot(im, x + 1, y + 1, PU[1])
+            dot(im, x, y + 2, PU[3])
+    f(im, (0, 38, w - 1, 38), GD[1])            # the brass rail, unlit
+    f(im, (0, 39, w - 1, 39), GD[0])
+    f(im, (0, 40, w - 1, 60), W[2])             # the dado
+    f(im, (0, 40, w - 1, 40), W[3])
+    for x in range(0, w, 16):                   # its panels
+        f(im, (x + 3, 44, x + 12, 56), W[1])
+        f(im, (x + 3, 44, x + 12, 44), W[0])
+        f(im, (x + 3, 56, x + 12, 56), W[3])
+    f(im, (0, 61, w - 1, 61), W[1])             # the skirting
+    f(im, (0, 62, w - 1, 63), W[0])
+
+
+def foyer_wall():
+    """1x2, the back wall; tiles sideways and fills its cells."""
+    im = hl.canvas(32, 64)
+    foyer_wall_on(im, 32)
+    return im
+
+
+def foyer_doors():
+    """3x2: the wall with a pair of padded red doors in a timber frame, brass push plates, a dark porthole in each,
+    and a small brass plate over them."""
+    im = hl.canvas(96, 64)
+    foyer_wall_on(im, 96)
+    W = TIMBER
+    f(im, (34, 4, 61, 8), GD[2])                # the plate over the doors
+    f(im, (34, 4, 61, 4), GD[3])
+    f(im, (34, 8, 61, 8), GD[0])
+    for x in (38, 44, 50, 56):
+        f(im, (x, 6, x + 3, 6), GD[0])
+    lit(im, 16, 10, 79, 61, W[3], W[4], W[1])   # the frame
+    for x0 in (19, 48):                         # the two leaves
+        f(im, (x0, 13, x0 + 28, 61), RD[1])
+        f(im, (x0, 13, x0 + 28, 13), RD[2])
+        f(im, (x0, 13, x0, 61), RD[2])
+        for y in range(20, 60, 8):              # the buttons of the padding
+            for x in range(x0 + 4, x0 + 27, 8):
+                xx = x + (4 if (y // 8) % 2 else 0)
+                if xx < x0 + 27:
+                    dot(im, xx, y, RD[0])
+                    dot(im, xx - 1, y - 1, RD[2])
+        glass(im, x0 + 9, 18, x0 + 19, 27)      # the porthole, in a brass ring
+        f(im, (x0 + 8, 17, x0 + 20, 17), GD[2])
+        f(im, (x0 + 8, 28, x0 + 20, 28), GD[0])
+        f(im, (x0 + 8, 17, x0 + 8, 28), GD[2])
+        f(im, (x0 + 20, 17, x0 + 20, 28), GD[0])
+    f(im, (47, 13, 47, 61), W[0])               # where the leaves meet
+    f(im, (42, 36, 45, 44), GD[2])              # the push plates
+    f(im, (50, 36, 53, 44), GD[2])
+    f(im, (42, 36, 45, 36), GD[3])
+    f(im, (50, 36, 53, 36), GD[3])
+    return im
+
+
+def foyer_boxoffice():
+    """2x2: the wall with the box office: an arched window of dark glass in a timber surround, a brass grille,
+    the sill and its slot, and BOX OFFICE on a small brass plate."""
+    im = hl.canvas(64, 64)
+    foyer_wall_on(im, 64)
+    W = TIMBER
+    lit(im, 8, 10, 55, 44, W[3], W[4], W[1])    # the surround
+    f(im, (8, 10, 13, 12), PU[2])               # the arch: its shoulders are the wall's
+    f(im, (50, 10, 55, 12), PU[2])
+    f(im, (8, 13, 9, 14), PU[2])
+    f(im, (54, 13, 55, 14), PU[2])
+    f(im, (14, 10, 49, 10), W[4])
+    glass(im, 12, 15, 51, 38)                   # the window
+    f(im, (16, 13, 47, 14), NT[3])
+    for x in range(16, 50, 5):                  # the grille
+        f(im, (x, 15, x, 38), GD[1])
+    f(im, (12, 26, 51, 26), GD[1])
+    f(im, (6, 39, 57, 42), W[4])                # the sill
+    f(im, (6, 39, 57, 39), W[5])
+    f(im, (6, 42, 57, 42), W[2])
+    f(im, (26, 38, 37, 38), NT[1])              # the slot under the glass
+    f(im, (22, 48, 41, 53), GD[2])              # the plate
+    f(im, (22, 48, 41, 48), GD[3])
+    f(im, (22, 53, 41, 53), GD[0])
+    for x in (25, 29, 33, 37):
+        f(im, (x, 50, x + 1, 51), GD[0])
+    return im
+
+
+# the two show posters, 20x26: an opera (a singer in red under a moon), a ballet (a swan on dark water)
+OPERA = hl.pixmap(['cccccccccccccccccccc',
+                   'cccccccccccccccmmccc',
+                   'ccccccccccccccmmmmcc',
+                   'cccccccccccccccmmccc',
+                   'ccccccckkccccccccccc',
+                   'cccccckkkkcccccccccc',
+                   'ccccccckkccccccccccc',
+                   'cccccccrrccccccccccc',
+                   'ccccccrrrrrcccccrccc',
+                   'cccccrrrrrrrrrrrrccc',
+                   'ccccrrrrrrcccccccccc',
+                   'ccccrrrrrrcccccccccc',
+                   'cccrrrrrrrrccccccccc',
+                   'cccrrrrrrrrccccccccc',
+                   'ccrrrrrrrrrrcccccccc',
+                   'ccrrrrrrrrrrcccccccc',
+                   'crrrrrrrrrrrrccccccc',
+                   'rrrrrrrrrrrrrrcccccc',
+                   'gggggggggggggggggggg',
+                   'cccccccccccccccccccc',
+                   'ccttttttttttttttttcc',
+                   'cccccccccccccccccccc',
+                   'ccccttttttttttttcccc',
+                   'cccccccccccccccccccc',
+                   'cccccccccccccccccccc',
+                   'cccccccccccccccccccc'],
+                  {'c': PU[1], 'm': CR[3], 'k': CR[2], 'r': RD[2], 'g': GD[2], 't': CR[2]})
+SWAN = hl.pixmap(['bbbbbbbbbbbbbbbbbbbb',
+                  'bbbbbbbbbbbbbbbbbbbb',
+                  'bbbbbbbbbbbbbbbbbbbb',
+                  'bbbbbbbbbbwwbbbbbbbb',
+                  'bbbbbbbbbwwwwbbbbbbb',
+                  'bbbbbbbbbwbbobbbbbbb',
+                  'bbbbbbbbbwbbbbbbbbbb',
+                  'bbbbbbbbbwbbbbbbbbbb',
+                  'bbbbbbbbbbwbbbbbbbbb',
+                  'bbbbbbbbbbwbbbbbbbbb',
+                  'bbbbbbwbbbwwbbbbbbbb',
+                  'bbbbbwwwwwwwwbbbbbbb',
+                  'bbbbwwwwwwwwwwbbbbbb',
+                  'bbbwwwwwwwwwwwwbbbbb',
+                  'bbbbwwwwwwwwwwbbbbbb',
+                  'llllllllllllllllllll',
+                  'bblllllbbbbllllllbbb',
+                  'bbbbbbbbbbbbbbbbbbbb',
+                  'gggggggggggggggggggg',
+                  'bbbbbbbbbbbbbbbbbbbb',
+                  'bbttttttttttttttttbb',
+                  'bbbbbbbbbbbbbbbbbbbb',
+                  'bbbbttttttttttttbbbb',
+                  'bbbbbbbbbbbbbbbbbbbb',
+                  'bbbbbbbbbbbbbbbbbbbb',
+                  'bbbbbbbbbbbbbbbbbbbb'],
+                 {'b': BL[0], 'w': CR[3], 'o': OR[2], 'l': BL[2], 'g': GD[2], 't': CR[2]})
+
+
+def foyer_poster(picture):
+    def draw():
+        """1x2: the wall with a show poster in a gilt frame."""
+        im = hl.canvas(32, 64)
+        foyer_wall_on(im, 32)
+        lit(im, 4, 6, 27, 35, GD[2], GD[3], GD[0])  # the frame
+        hl.stamp(im, picture, 6, 8)
+        f(im, (6, 8, 25, 8), GD[1])             # the frame's shadow on the paper
+        return im
+    return draw
+
+
+def foyer_carpet():
+    """1x1 floor: red carpet with a faint figure; fills its cell and runs on in every direction."""
+    im = hl.canvas(32, 32)
+    f(im, (0, 0, 31, 31), RD[1])
+    for y in range(0, 32, 8):
+        for x in range((y // 8) % 2 * 8, 32, 16):
+            dot(im, x + 3, y + 3, RD[0])
+            dot(im, x + 4, y + 4, RD[2])
+            dot(im, x + 2, y + 4, RD[0])
+            dot(im, x + 3, y + 5, RD[0])
+    return im
+
+
+def foyer_rope():
+    """2x1: a red rope sagging between two brass posts on round feet."""
+    im = hl.canvas(64, 32)
+    for x in (6, 54):
+        f(im, (x - 3, 26, x + 6, 29), GD[1])    # the foot
+        f(im, (x - 3, 26, x + 6, 26), GD[2])
+        f(im, (x, 8, x + 3, 25), GD[2])         # the post, lit on its left
+        f(im, (x, 8, x, 25), GD[3])
+        f(im, (x + 3, 8, x + 3, 25), GD[0])
+        f(im, (x - 1, 5, x + 4, 8), GD[3])      # its knob
+        f(im, (x + 4, 6, x + 4, 8), GD[1])
+    for x in range(10, 54):                     # the rope
+        sag = (x - 10) * (53 - x) // 160
+        f(im, (x, 11 + sag, x, 13 + sag), RD[2])
+        dot(im, x, 11 + sag, RD[3])
+        dot(im, x, 13 + sag, RD[0])
+    hl.outline(im)
+    return im
+
+
 # ---- the okonomiyaki house of Osaka (issue #472) ----------------------------------------
 # The #371 section's helpers and TIMBER, sheet colours only, rectangles and single pixels, the sign's
 # お好み焼 in PixelMplus12; the ink outline (hl.INK) on every piece but the wall tile.
@@ -4180,6 +4390,13 @@ SPRITES = {      # key: (builder, tileNames label)
     'shateki-in-rack_0_0': (shateki_rack, 'shateki-in-rack'),
     'shateki-in-counter_0_0': (shateki_counter, 'shateki-in-counter'),
     'shateki-in-crate_0_0': (shateki_crate, 'shateki-in-crate'),
+    'foyer-in-wall_0_0': (foyer_wall, 'foyer-in-wall'),
+    'foyer-in-wall-doors_0_0': (foyer_doors, 'foyer-in-wall-doors'),
+    'foyer-in-wall-boxoffice_0_0': (foyer_boxoffice, 'foyer-in-wall-boxoffice'),
+    'foyer-in-wall-poster-a_0_0': (foyer_poster(OPERA), 'foyer-in-wall-poster'),
+    'foyer-in-wall-poster-b_0_0': (foyer_poster(SWAN), 'foyer-in-wall-poster'),
+    'foyer-in-carpet_0_0': (foyer_carpet, 'foyer-in-carpet'),
+    'foyer-in-rope_0_0': (foyer_rope, 'foyer-in-rope'),
     'okonomiyaki-in-wall_0_0': (okonomi_wall, 'okonomiyaki-in-wall'),
     'okonomiyaki-in-sign_0_0': (okonomi_sign, 'okonomiyaki-in-sign'),
     'okonomiyaki-in-hood_0_0': (okonomi_hood, 'okonomiyaki-in-hood'),

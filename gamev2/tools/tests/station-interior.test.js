@@ -270,7 +270,9 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, realConfig }) => {
             'station-concourse': [1, 1], 'station-gate': [1, 2], 'station-gate-end-w': [1, 2], 'station-gate-end-e': [1, 2],
             'station-ticket-machines': [3, 2], 'station-kiosk': [4, 3], 'station-pillar': [1, 2], 'station-lamp-post': [1, 2],
             'station-clock': [1, 1], 'station-departures': [4, 1], 'station-exit-sign': [2, 1], 'station-platform-sign': [2, 1],
-            'station-door-mark': [1, 1], 'station-lockers': [2, 2] };
+            'station-door-mark': [1, 1], 'station-lockers': [2, 2],
+            // a hall where no train stops (#502): a shut gate, a board with no service, the town's board
+            'station-gate-shut': [1, 2], 'station-departures-none': [4, 1], 'station-name-asahikawa': [3, 1] };
         for (const key of Object.keys(cfg.stations)) SIZES['station-name-' + key.replace(/Station$/, '').toLowerCase()] = [3, 1];
         const PALETTE = new Set(('172459 080d16 0a1627 d4c9f4 fafcfd dae2e4 bcc7cc a4b0b5 e4cecc d7b6ab be9e8c '
             + 'ecfaff adb2c2 848295 646e86 78768a 5f6177 47485d f3d890 c6a663 a7843b 7db9fa 588cc6 425faa 314b8e '
@@ -301,6 +303,9 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, realConfig }) => {
         assert.ok(exit.count.c6a663 > exit.width * exit.height / 4, 'the exit sign is not the pack\'s dim gold');
         assert.ok(img['station-lamp-post'].count.c6a663, 'the lamp is not the pack\'s dim gold');
         for (const hex of ['1b1e2a', 'c6a663', '83af6f']) assert.ok(img['station-departures'].count[hex], `the departures board has no ${hex}`);
+        // the shut gate's lamps are the tool's red, not the go light's green, and the no-service board has no green either (#502)
+        for (const name of ['station-gate-shut', 'station-departures-none']) assert.ok(!img[name].count['83af6f'], `${name} shows a go light`);
+        assert.ok(img['station-gate-shut'].count.d16b56 && img['station-departures-none'].count.aa4d31);
         // the gate ends carry the pack railing's rails, on its rows
         const px = (im, x, y) => im.data.toString('hex', (y * im.width + x) * 4, (y * im.width + x) * 4 + 4);
         const rail = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', 'station-railing-mid_0_0.png')));

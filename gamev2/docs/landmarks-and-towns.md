@@ -172,8 +172,8 @@ them over the player, see `occlusion.md`.)
 
 The rule changed (#436): a landmark opens too, each into an interior that fits it. This table is every
 landmark building still shut, and what #499-#502 work from. A row leaves the table in the change that opens
-its landmark; `FRONTS` in `tools/shopfronts.py` holds the same list (`shut=LANDMARK`, and Asahikawa Station's
-hall under #446's reason), and `tools/tests/shopfronts.test.js` holds the two together. Coordinates are the
+its landmark; `FRONTS` in `tools/shopfronts.py` holds the same list (`shut=LANDMARK`), and
+`tools/tests/shopfronts.test.js` holds the two together. Coordinates are the
 room's own; `+(dx,dy)` is from the sprite's top-left cell and survives a town rebuild.
 
 | Sprite | Room | Building, at | Door cells | Door today | Proposed interior | Part |
@@ -185,15 +185,12 @@ room's own; `+(dx,dy)` is from the sprite's top-left cell and survives a town re
 | `toyama-port-tower` | `Toyama` | 3x7 at (36,2) | (37,8) `+(1,6)` | prefab door | a stair up to a lookout room over the port and the Tateyama range | #499 |
 | `shirakawa-gassho` | `Shirakawago` | 5x5 at (17,6) and (18,23) | (19,10); (20,27) `+(2,4)` | prefab door. The second has no cell in front: (20,28) is a maple of the south border, so it needs a town edit or stays the one house that is only looked at | a farmhouse museum: an irori hearth on boards, farm tools, the ladder to the silkworm loft | #499 |
 | `shirakawa-gassho-small` | `Shirakawago` | 4x4 at (17,15), (26,7), (28,14) | (18,18) or (19,18); (27,10) or (28,10); (29,17) or (30,17) `+(1,3)` or `+(2,3)` | drawn across the two middle cells, no door point (also a doorless building for #479's sweep) | a lived-in farmhouse: a home round an irori (`home-irori`) | #499 |
-| `asahikawa-station-front` | `Asahikawa` | the glass hall, 10x5 at (28,5) | (32,9), (33,9) `+(4,4)`, `+(5,4)` | prefab doors (a pair). Its `FRONTS` reason is #446's (no train stops), not `LANDMARK` | a concourse with no platform: benches, a shut ticket gate, a kiosk, a board with no departures | #502 |
 | `tokyo-tower` | `Park` | 8x15 at (8,17) | (11,29), (12,29) `+(3,12)`, `+(4,12)`: the waist between the legs, entered from (11,30), (12,30) under it | not drawn | a lift up to the main deck and a gift room | #500 |
 | `osaka-tsutenkaku` | `Osaka` | 8x13 at (21,29) | (24,40), (25,40) `+(3,11)`, `+(4,11)`: the back of the archway, entered from (24,41), (25,41) under it | not drawn (the archway is see-through: `landmark-placeholders.test.js`) | a lift up to the deck, Billiken on it to bump | #501 |
 | `himeji-keep` | `Himeji` | 10x8 at (8,0) | (13,7), (14,7) `+(5,7)`, `+(6,7)`, under the main keep | not drawn (the stone base) | the keep's ground floor: a dark timber hall, armour and weapon racks, a stair to a lookout | #501 |
 | `okayama-keep` | `Okayama` | 8x7 at (14,12) | (17,18), (18,18) `+(3,6)`, `+(4,6)` | drawn across the two, no door point. No cell in front: row 19 is the moat's bank (solid, a fishing cell), the court is east of the keep, (22..23, 14..20): it needs a landing or a town edit | a display floor (armour, a palanquin) and a stair to a lookout over Korakuen | #501 |
 | `nara-daibutsuden` | `Nara` | 12x8 at (31,2) | (36,9), (37,9) `+(5,7)`, `+(6,7)`, at the head of the steps | drawn (three doors), no door point | the Great Buddha on his dais, an incense burner, the pillar with the hole, an offering box | #501 |
 | `biwa-hikone-keep` | `LakeBiwa` | 6x6 at (33,6) | (35,11), (36,11) `+(2,5)`, `+(3,5)`, above the steps | not drawn | a small keep: bare boards under curved beams, the Ii clan's red armour, a stair to a lookout over the lake | #501 |
-| `sfb-pyramid` | `SanFranbourne` | 4x12 at (35,16) | (36,27), (37,27) `+(1,11)`, `+(2,11)` | not drawn | an office tower's lobby (the Tower lobbies kind fits: a `TOWER_DOORS` row) | #502 |
-| `sfb-spire` | `SanFranbourne` | 4x11 at (41,17) | (42,27), (43,27) `+(1,10)`, `+(2,10)` | drawn, no door point | the arts centre's foyer: posters, a box office, the doors to a theatre | #502 |
 
 Every door cell above is solid today and, but for the two flagged, the cell south of it can be walked to and
 carries no blog spot other than the two named.
@@ -208,7 +205,9 @@ the cell in front of its door can be walked to (`node tools/play.js reach <Room>
 - **Already open**: Tokyo Station, Senso-ji, the palace (its hall and shrine), every shrine and pagoda, the
   izakaya, Don Quijote, Sapporo Station, the Susukino tenant building, Sendai's pub and kiln and Zuihoden (#515), Fukuoka Tower,
   Canal City, Dazaifu's hall (`ShrineFukuoka_47_48`), Hakata Station, the station with the clocks, the airport
-  terminal. Fukuoka has no sealed landmark.
+  terminal. Fukuoka has no sealed landmark. Opened by #502: San Franbourne's pyramid (an office block,
+  `LobbySanFranbourne_36_27`), its spire (the arts centre's foyer, `ShopSanFranbourne_42_27`) and Asahikawa
+  Station's hall (a concourse with no platform, `ShopAsahikawa_32_9`).
 - **Gateways you walk through, not buildings**: the Kaminarimon (Market), the Imperial Palace gate, the
   Dotonbori arch, the Shinsekai gate, the Tanukikoji and ramen-alley gates, the Nagamachi gate
   (`sendai-gate`), Kanazawa's Ishikawa gate, Himeji's gatehouse and Koko-en gate, the Nandaimon, the Biwa
@@ -1012,8 +1011,13 @@ pipeline has placed someone there.
   49-50 and you pass it on the north pavement. Nobody is fully hidden behind either landmark (on the pavement at (49-50,19) the foot of the mast covers half the player).
 - **Asahikawa** (`tools/generate_asahikawa.py`, 42x32) is the small river town east of Sapporo, rebuilt from its own art
   (issue #219, stage B; `tools/generate_asahikawa_art.py`): a small cold river city of timber and glass.
-  - **The station** is `asahikawa-station-front` (10x5 at (28,5)) on the old station house's door cell, shut
-    (issue #446: the `AsahikawaStation` interior went with its train; `RETIRED` in `generate_stations.py`). The platform
+  - **The station** is `asahikawa-station-front` (10x5 at (28,5)) on the old station house's door cell. No train
+    stops (issue #446: the `AsahikawaStation` interior went with its train; `RETIRED` in `generate_stations.py`),
+    but the hall is open (#502): its pair of doors (32,9) and (33,9) lead into `ShopAsahikawa_32_9`, "Station ·
+    Asahikawa", a concourse with no platform (`CONCOURSE`, see Shop floors): the town's name board at each end of
+    a green-banded wall, a departures board that says 運休 NO SERVICE over a line of gates that are shut (a bump says
+    so), the ticket machines, the 7-Eleven kiosk (which sells, as every station's), two benches and two planters.
+    It is not a `config.stations` room and nothing there is a stop. The platform
     strip is gone; the rail corridor is fenced off (the row-6 fence runs only where no building's top row
     stands on it).
   - **Heiwa-dori** is the pedestrian street on `heiwa-paving-autotile` (rows 10-12 from the alley gate to the
@@ -1311,9 +1315,20 @@ and the blog pipeline never offers it (`"blog": false` on the room, see `blog-pi
 - **The two townhouses on the south row** (4,45) and (8,45) open into `HouseSanFranbourne_4_45, HouseSanFranbourne_8_45` (see House
   interiors; `generate_houses.py SanFranbourne`, #469), and there are no rubbish bins. The glass tower's pair of doors (47,27) and (48,27) open into `LobbySanFranbourne_47_27` (see Tower
   lobbies; `generate_houses.py --lobbies SanFranbourne`, kept through a rebuild of the town).
+- **The pyramid and the spire open** (#502). The pyramid is an office block: its pair of doors (36,27) and
+  (37,27), the two middle cells of its bottom row, open into `LobbySanFranbourne_36_27`, "Lobby · San
+  Franbourne 1", with the receptionist, the job and `OfficeSanFranbourne_36_27` up its lift, as every tower's
+  (`roomgen.TOWER_DOORS`; see Tower lobbies). It comes first in door order, so the glass tower's lobby is
+  "Lobby · San Franbourne 2". The spire is the arts centre: its pair of doors (42,27) and (43,27) open into
+  its foyer, `ShopSanFranbourne_42_27`, "Theatre · San Franbourne" (`FOYER`, see Shop floors): a plum wall
+  with the box office's arched window, the padded red doors to the theatre and two show posters, a red carpet
+  up the middle of the lobby's marble, a rope for the queue at the box office, a sofa and two palms. Nothing
+  is sold; the box office, the doors and the posters each say a line (`Interactions.RULES`). ("Arts centre ·
+  San Franbourne" is half a character too long for the desktop HUD bar on a countdown day.)
 - **Built by** `generate_sanfranbourne_art.py` -> `generate_airports.py` -> `generate_sanfranbourne.py` ->
   `generate_konbinis.py SanFranbourne` -> `generate_stations.py` (the Haneda stop) ->
-  `generate_houses.py SanFranbourne` -> `config_to_tiled.py` ->
+  `generate_houses.py SanFranbourne` -> `generate_houses.py --lobbies SanFranbourne` ->
+  `generate_houses.py --shops SanFranbourne` -> `config_to_tiled.py` ->
   `make_worldmap.py`. `devhouse.world` has it far to the south-east of every Japan map.
 - **On the Map** it is the one `overseas` place: a little plane in the sea south-east of Honshu on a dashed
   course off the corner of the picture (config `places.SanFranbourne`: `overseas: true`, and a `geo` that is a
@@ -1429,7 +1444,10 @@ souvenir shop, crab shop and drugstore are `ShopSapporo_19_37, ShopSapporo_26_37
 **And to Asahikawa** (stage B): Heiwa-dori's second-hand bookshop (`Bookshop · Asahikawa`, list `books`, the
 BOOKS floor, issue #478) is `ShopAsahikawa_17_9`, its sake shop (`Sake bar · Asahikawa`, list `standbar`), bakery
 (`bakery`) and woodcraft shop (`Woodcraft · Asahikawa`, list `souvenirs`) are `ShopAsahikawa_19_9, ShopAsahikawa_22_9, ShopAsahikawa_27_9`, and ramen
-alley's shoyu counter (`Ramen · Asahikawa`, list `ramenya`) is `ShopAsahikawa_5_13`.
+alley's shoyu counter (`Ramen · Asahikawa`, list `ramenya`) is `ShopAsahikawa_5_13`, and the station hall
+(`Station · Asahikawa`, the CONCOURSE room, no list; #502) is `ShopAsahikawa_32_9`.
+**And to San Franbourne** (#502): the spire, the arts centre (`Theatre · San Franbourne`, the FOYER floor, no list),
+is `ShopSanFranbourne_42_27`.
 **And to Karuizawa** (issue #261): Kyu-Karuizawa Ginza's bakery (`Bakery · Karuizawa`, list `bakery`), jam
 shop (`Souvenirs · Karuizawa`, list `souvenirs`) and cocktail lounge (`Lounge · Karuizawa`, list `lounge`)
 are `ShopKaruizawa_18_32, ShopKaruizawa_22_32, ShopKaruizawa_26_32` (see Karuizawa).
@@ -1526,6 +1544,24 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
   `bookshop-in-*` sprites are in the house look. The twelve sprites (`omiyage-in-*`, `drugstore-in-*`) are
   `tools/generate_house_art.py`'s, in the house look; their counters open the list, and the sign, racks, boxes,
   shelves and baskets say a line (`Interactions.js`).
+- **Two landmarks** (#502). `FOYER`, San Franbourne's arts centre (the spire), is a layout that sells nothing:
+  `sells=False` (a layout key) leaves `shopMenu` off the room, so no bump opens a list. It is the lobby's
+  marble (`lobby-floor`) with a red carpet up columns 2-4 (`foyer-in-carpet`) and onto the mat, under a plum
+  wall (`foyer-in-wall`) with the box office (`foyer-in-wall-boxoffice`, 2x2), the padded doors to the theatre
+  (`foyer-in-wall-doors`, 3x2, over the door's column) and two show posters (`foyer-in-wall-poster-a` / `-b`),
+  each a length of the wall as deep as it (`kit` entries with rows); a rope (`foyer-in-rope`) makes the queue's
+  lane at the box office, a lobby sofa (a seat) and a palm in each front corner. The box office, the doors and
+  the posters each say a line. Its seven `foyer-in-*` sprites are `generate_house_art.py`'s, in the house look.
+  Asahikawa Station's hall is `CONCOURSE`, a room of its own (`SHOP_BUILDERS['concourse']`, `build_concourse`)
+  on the lobby's floor (11x6) in the station kit (`generate_station_art.py`): a green-banded wall with the
+  town's name board at each end and `station-departures-none` (運休 NO SERVICE) on `Tops`; on the first row, the
+  ticket machines, a line of gates that is solid from end to end (`station-gate-end-w`, two `station-gate-shut`,
+  `station-gate-end-e`: a shut gate says a line, and no rule of a station's open gate matches it) and the
+  7-Eleven kiosk (`station-kiosk`, the `counter` rule: the konbini's list, and no stamp, since the room is
+  `shopEnabled: false`); a tactile path from the door to the gates, two benches (seats) and two planters. It is
+  lit at night as Flinders Street's concourse (no `lanternLight`) and has no clerk (staff on a new floor wait on
+  #528). Both fronts have a pair of doors: `apply` records both in the marker (`shop: {host, door, doors,
+  type}`), so `roomgen.owned_door` keeps both through a town rebuild, as a lobby's pair.
 - **A clerk at the counter** (issues #466, #528). Fourteen shop floors have one: the eight on the plain `SHOP` floor, the
   souvenir shop (`OMIYAGE`), the two crab shops (`CRAB`), the drugstore (`DRUGSTORE`), and, since #528, the
   bookshop (`BOOKS`) and the shooting gallery (`GALLERY`). Where they stand is the
@@ -1587,9 +1623,9 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
   of one type).
 - **It sells**: the room is `interior`, `shopEnabled: false` (not a store: no stamp, no Konbini Pilgrim, the
   shelves are only to look at) and `shopMenu: souvenirs | omiyage | crab | drugstore | bar | standbar | bakery | ramenya | lounge | kushikatsu | shateki | shogi | gyoza | teahouse | whisky`, so a bump on the counter opens that
-  row of `Shop.VENUES` - a short list (the arcade alone has no `shopMenu`: nothing there is sold), mostly off the existing catalogue; `crab` sells four seafood foods of its own (issue #370); `omiyage` (Tanukikoji's souvenir
+  row of `Shop.VENUES` - a short list (the arcade, the arts centre's foyer and Asahikawa's concourse have no `shopMenu`: nothing there is sold over a counter of the shop's own), mostly off the existing catalogue; `crab` sells four seafood foods of its own (issue #370); `omiyage` (Tanukikoji's souvenir
   shop, issue #371) sells three Hokkaido sweets of its own and the drugstore adds Ukon Tonic (see Shop). The room's `shop` marker is
-  `{host, door, type}`.
+  `{host, door, type}`, and `doors` too for a front with a pair (#502).
 - A new shopfront elsewhere is a row in `roomgen.SHOP_DOORS`, one in `SHOP_TYPES` and one in `tools/shopfronts.py`
   `FRONTS` naming its layout key (and a `Shop.VENUES` row if it sells something else); a front that stays shut
   gets a `FRONTS` row saying why. See `generators-and-checks.md`, "Shopfronts".
@@ -1606,7 +1642,7 @@ The same generator opens a second kind of building: `tools/generate_houses.py --
 gives every high-rise, office tower and block of flats a `Lobby<Town>_<x>_<y>` room (`Lobby · Sapporo 2`). It is
 the house code with another row in its `KINDS` table, so everything above holds - found in the town's map
 data, keyed by its door cell, skipped and sealed by the same rules, a no-op on a re-run, kept through a
-town rebuild by `roomgen.save_config`. **Applied to every town that has a tower**: twenty-four lobbies in nine
+town rebuild by `roomgen.save_config`. **Applied to every town that has a tower**: twenty-five lobbies in nine
 towns, no tower skipped. Asahikawa, Tokyo, Park, Shirakawa-go and Toyama have no towers.
 
 | Town (display name) | Rooms | Tower and its door cell(s) in the town |
@@ -1619,7 +1655,7 @@ towns, no tower skipped. Asahikawa, Tokyo, Park, Shirakawa-go and Toyama have no
 | Fukuoka | `LobbyFukuoka_17_18..4` "Lobby · Fukuoka 1..4" | highrise-glass (17,18)+(18,18); -blue (22,18); -yellow (26,18); midrise-apartment (38,18) |
 | Sendai | `LobbySendai_23_20` "Lobby · Sendai" | highrise-yellow (23,20) |
 | Kanazawa | `LobbyKanazawa_15_28..2` "Lobby · Kanazawa 1..2" | highrise-yellow (15,28); midrise-apartment (28,28) |
-| SanFranbourne | `LobbySanFranbourne_47_27` "Lobby · San Franbourne" | highrise-glass (47,27)+(48,27) |
+| SanFranbourne | `LobbySanFranbourne_36_27`, `LobbySanFranbourne_47_27` "Lobby · San Franbourne 1..2" | the pyramid, `sfb-pyramid` (36,27)+(37,27) (#502); highrise-glass (47,27)+(48,27) |
 
 A town's only lobby has no number. The way out of each is the cell below its (first) door.
 
@@ -1638,8 +1674,8 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
 - **On a phone's HUD bar** a lobby's short form is its town's, "Osaka lobby", as a house's and a shrine's
   (`hudBrief`, `src/utils/NpcStates.js`). A town whose name makes that longer than 15 characters
   (`HUD_BRIEF_MAX`: what one row holds with the short date, its year and the starting wallet at 667x375) keeps
-  the kind and its number instead: Marunouchi's read "Lobby 1" and "Lobby 2" ("Marunouchi lobby" is 16) and
-  San Franbourne's only one "Lobby", and so count down on a lead-in day on both phones. The rule is the same
+  the kind and its number instead: Marunouchi's read "Lobby 1" and "Lobby 2" ("Marunouchi lobby" is 16), and
+  so do San Franbourne's two (#502), and so count down on a lead-in day on both phones. The rule is the same
   for a house or a shrine of a long-named town ("House 3", "Shrine"): Asahikawa's worship hall (#212; gone
   with its shrine in #219) read "Shrine", because "Asahikawa shrine" is 16 and cost the bar its year at 667x375. The whole name still shows
   wherever the bar has room for it. A town-led form can still be too long for the countdown, as a house's can: "Kanazawa
@@ -1647,8 +1683,10 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
 
 - **What is a tower** (`roomgen.TOWER_DOORS`): the five generic building sprites `highrise-yellow`,
   `-blue`, `-glass`, `-apartment` and `midrise-apartment` and Sapporo's `sapporo-office-brick` and
-  `sapporo-office-glass`, with the door cells of their prefabs. Landmark
-  towers (Tokyo Tower, the Sapporo TV Tower, Tsutenkaku, castles) are not towers here: each gets an
+  `sapporo-office-glass`, with the door cells of their prefabs, and San Franbourne's pyramid (`sfb-pyramid`,
+  #502), the one landmark that is an office block: its prefab has no door point, so its row is the two middle
+  cells of the sprite's bottom row, and it has no `FRONTS` row (`shopfronts.py` rejects a row for another kind's
+  door). Landmark towers (Tokyo Tower, the Sapporo TV Tower, Tsutenkaku, castles) are not towers here: each gets an
   interior of its own, as Fukuoka Tower has (its door is a lift up to its observation deck, see "Fukuoka
   Tower's deck"), and the ones still shut are in "Sealed landmarks";
   the discount store has its own shop floor.

@@ -38,8 +38,10 @@ rooms.SanFranbourne.name, and the Map label, the flights board and the footer
 all read it from there (config `places` / `airports` carry no copy).
 
 Houses stay sealed (tools/generate_houses.py is not run for this town here);
-its glass tower's lobby comes from `generate_houses.py --lobbies SanFranbourne`,
-which opens the tower's pair of doors, kept through a rebuild of the town.
+its glass tower's lobby and the pyramid's (an office block, #502) come from
+`generate_houses.py --lobbies SanFranbourne`, and the spire's foyer (the arts
+centre, #502) from `generate_houses.py --shops SanFranbourne`; each opens its
+building's pair of doors, kept through a rebuild of the town.
 Nobody is placed here by a trip, and `blog: false` keeps the blog pipeline out
 (tools/blog_to_npc.py overworld_rooms). Deterministic and idempotent; keeps any
 NPCs and the konbini door generate_konbinis.py wired (sealed until that runs).
@@ -49,6 +51,8 @@ Run from gamev2/:
     python3 tools/generate_airports.py
     python3 tools/generate_sanfranbourne.py
     python3 tools/generate_konbinis.py SanFranbourne  # KonbiniSanFranbourne_53_27 + its door
+    python3 tools/generate_houses.py --lobbies SanFranbourne   # the pyramid's and the glass tower's lobbies
+    python3 tools/generate_houses.py --shops SanFranbourne     # the spire's foyer
     python3 tools/config_to_tiled.py SanFranbourne SanFranbourneAirport KonbiniSanFranbourne_53_27
     node tools/play.js lint SanFranbourne
 """

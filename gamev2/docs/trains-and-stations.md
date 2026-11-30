@@ -105,7 +105,11 @@ row in `STATIONS` gets the whole station. Top to bottom:
   and **one name board per station** (`station-name-<town>`, read from `STATIONS` / `STATION_JA` without
   running the generator) - text in the game's own fonts (`PressStart2P`, `PixelMplus12` at its native
   12px), so no system font is needed and a re-run is byte-identical. Both are in `check_generators.py`'s
-  art list; `--preview out.png` writes a contact sheet.
+  art list; `--preview out.png` writes a contact sheet. For a hall where no train stops (Asahikawa Station's
+  concourse, #502, `CONCOURSE` in `generate_houses.py`) it also draws a gate that is shut
+  (`station-gate-shut`: its lamps red, its flaps out; solid, and a bump says so), a departures board with no
+  service (`station-departures-none`, 運休 NO SERVICE) and Asahikawa's name board, which is no `STATIONS` row any
+  more (#446).
 - **Tests**: `tools/tests/station-interior.test.js` checks every station of the registry (size, gates as
   the only way to the platform, the door / entry / exit cells both ways, the kiosk, the blog cells, the
   signs); `trains-stations.test.js` holds `exitDoor`; `tools/browser/regress.js` `train-ride` rides between

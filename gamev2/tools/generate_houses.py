@@ -53,7 +53,8 @@ and re-run by the same code as a house (KINDS). A tower with a pair of doors
 (the glass tower) opens each door that passes the rules, and is skipped only
 when none does. Landmark towers (Tokyo Tower, the TV tower, Fukuoka Tower,
 castles) are not towers here: each gets an interior of its own
-(tools/shopfronts.py), and neither is a block whose
+(tools/shopfronts.py), but for San Franbourne's pyramid, which is an office
+block (issue #502); and neither is a block whose
 ground floor is a store (STOREFRONTS: Sendai's flats, with the town's
 7-Eleven standing across their door) - it is in use, entered through the
 store. THE LOBBY is one design,
@@ -78,7 +79,8 @@ A THIRD KIND, THE SHOP (issue #219, `--shops`): a shopfront in
 roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukino's
 karaoke bar, five in Asahikawa, Kyu-Karuizawa Ginza's three, Osaka's crab
 house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house, shogi parlour, gyoza izakaya, retro arcade,
-Kanazawa's four Higashi Chaya teahouses and its whisky bar, Asakusa's two Nakamise stall halls) gets a
+Kanazawa's four Higashi Chaya teahouses and its whisky bar, Asakusa's two Nakamise stall halls, San Franbourne's
+arts centre and Asahikawa Station's hall, issue #502) gets a
 door into a `Shop<Town>_<x>_<y>` room, by the same rules. THE SHOP FLOOR is
 one of a few layouts. SHOP, for most: a white back wall with posters, shelves
 against it, seven by five cells of floor, a counter with a till, a plant in
@@ -116,7 +118,9 @@ front of it open at its east end, five stools that are seats, three casks that s
 `hung` over the bar, and the room `lanternLight` (`flags`): at night it dims and the lamps glow; BOOKS,
 Heiwa-dori's bookshop in Asahikawa (issue #478), on a sage carpet under a back wall that is itself the
 bookshelves, with two free-standing stacks, a reading table and its stool, the till counter and a box of
-paperbacks (the shelves, the table and the box say a line). The room is
+paperbacks (the shelves, the table and the box say a line); FOYER, San Franbourne's arts centre (issue #502), the lobby's floor
+with a red carpet up the middle under a plum wall with the box office, the theatre's doors and two posters (they say a
+line), a rope for the queue, a sofa and two palms, and nothing sold (`sells=False`). The room is
 named by what the front sells (SHOP_TYPES: 'Souvenirs · Sapporo'), its shelves
 are that type's, and a bump on the counter opens the shop list of that type
 (`shopMenu`, a row of Shop.VENUES: a short list of things it sells, or the crab
@@ -125,10 +129,13 @@ a store: `shopEnabled: false`, so no stamp, and the shelves are only to look at.
 A clerk stands at the counter of the plain floor, the souvenir shop, the crab
 shops and the drugstore (the layout's `clerk` cell, who they are SHOP_CLERKS,
 issue #466), and of the bookshop and the shooting gallery (issue #528): a staff NPC who only greets; the counter still sells.
-Two shopfronts have a room of their own instead (SHOP_BUILDERS), and Kanazawa's teahouses a third kind: Susukino's karaoke bar is BAR (issue #372), a dark
+Three shopfronts have a room of their own instead (SHOP_BUILDERS), and Kanazawa's teahouses a third kind: Susukino's karaoke bar is BAR (issue #372), a dark
 bar on the same floor and door, its `karaoke-in-*` art drawn by generate_house_art.py; Shinsekai's retro arcade is
 ARCADE (issue #470), cabinets, crane machines and a prize counter that sell nothing, its `arcade-in-*` art drawn
-there too; Sendai's Zuihoden is ZUIHODEN (issue #515), a mausoleum's worship room of black lacquer and gold (the
+and Sendai's Zuihoden below; Asahikawa Station's hall is CONCOURSE (issue #502), on the lobby's floor in the station kit: ticket
+machines, a gate line that is shut, the 7-Eleven kiosk (which sells), benches and planters, and no train. A front with
+a pair of doors records both in its marker (`shop.doors`), so a town rebuild keeps both.
+Sendai's Zuihoden is ZUIHODEN (issue #515), a mausoleum's worship room of black lacquer and gold (the
 seated statue, the offering box, candles, a case of relics, the armour) that sells nothing, its `zuihoden-in-*` art
 drawn there as well.
 Kanazawa's teahouses are CHAYA (issue #475): a tatami room with a low table, cushions, a hearth and a gold
@@ -306,7 +313,8 @@ for _layout in (LOBBY, OFFICE):
 # nothing solid: a lamp), and `flags`, room flags on top of shopEnabled / shopMenu (lanternLight); and `clerk`
 # (issue #466), (column, row, the counter's letters): the free cell the shop's clerk stands on, behind the counter
 # (the row above it) or, where the counter stands against the wall, at its end on its row; never in the door's
-# column (who they are is the front's row in SHOP_CLERKS). A
+# column (who they are is the front's row in SHOP_CLERKS); and `sells=False` (issue #502) for a floor where nothing is
+# sold: no `shopMenu`, its counters only say a line. A
 # lower-case letter only shows the cells a wide piece covers and places nothing.
 SW, SH = 7, 5
 SX, SY = (ROOM_W - SW) // 2, 5
@@ -454,11 +462,24 @@ NAKAMISE = dict(wall='wwNnnww',
                 kit={'N': ('nakamise-in-sign_0_0', 3), 'F': ('nakamise-in-stall-fans_0_0', 2),
                      'M': ('nakamise-in-stall-cats_0_0', 2), 'K': ('nakamise-in-counter_0_0', 2),
                      'J': ('nakamise-in-senbei_0_0', 1)})
+# San Franbourne's arts centre, the spire (issue #502): its foyer. Nothing is sold: the box office, the doors to the
+# theatre and the posters say a line. The floor and the furniture are the lobby's, a red carpet up the middle
+FOYER = dict(wall='BbDddPQ',          # two rows: the box office, the doors to the theatre, two posters
+             floor=['.......',       # the row the wall is bumped from; its west end is the queue's lane
+                    'Rr.....',       # the rope that makes the lane
+                    '.....Ss',       # a sofa to wait on (a seat: Seats.js lobby-sofa)
+                    '.......',
+                    'L.....L'],      # a palm in each front corner
+             door=3, sells=False, back='foyer-in-wall_0_0',
+             ground=lambda c, r: 'foyer-in-carpet_0_0' if 2 <= c <= 4 else f"lobby-floor_{'ab'[(c + r) % 2]}",
+             kit={'B': ('foyer-in-wall-boxoffice_0_0', 2, 2), 'D': ('foyer-in-wall-doors_0_0', 3, 2),
+                  'P': ('foyer-in-wall-poster-a_0_0', 1, 2), 'Q': ('foyer-in-wall-poster-b_0_0', 1, 2),
+                  'R': ('foyer-in-rope_0_0', 2), 'S': ('lobby-sofa_0_0', 2), 'L': ('lobby-plant_0_0', 1)})
 # a layout key (the `interior` of the front's row in tools/shopfronts.py FRONTS) -> its layout. `generic` is
 # today's eight fronts on the plain SHOP floor only, never a new front (#448)
 SHOP_LAYOUTS = {'generic': SHOP, 'ramenya': RAMEN, 'omiyage': OMIYAGE, 'drugstore': DRUGSTORE, 'crab': CRAB,
                 'okonomiyaki': OKONOMIYAKI, 'shateki': GALLERY, 'shogi': SHOGI,
-                'izakaya': IZAKAYA, 'whisky': WHISKY, 'books': BOOKS, 'nakamise': NAKAMISE}
+                'izakaya': IZAKAYA, 'whisky': WHISKY, 'books': BOOKS, 'nakamise': NAKAMISE, 'foyer': FOYER}
 # what a shopfront sells: the sprite family -> (room label, Shop.VENUES id, its shelves)
 SHOP_TYPES = {
     'tanukikoji-shop-souvenir': ('Souvenirs', 'omiyage', 'office-shelf-snacks_0_0'),    # its layout has no S
@@ -493,6 +514,10 @@ SHOP_TYPES = {
     'kanazawa-chaya-b': ('Teahouse', 'teahouse', 'office-shelf-drinks_0_0'),
     # Asakusa (issue #479): the two stall halls of Nakamise
     'nakamise-door': ('Nakamise', 'souvenirs', 'office-shelf-snacks_0_0'),    # its layout has no S
+    # two landmarks (issue #502): San Franbourne's arts centre (FOYER: sells nothing), and Asahikawa Station's
+    # hall, a room of its own (CONCOURSE: its kiosk sells, by the station kit's own rule) where no train stops
+    'sfb-spire': ('Theatre', 'foyer', None),       # 'Arts centre · San Franbourne' is too long for the HUD bar
+    'asahikawa-station-front': ('Station', 'concourse', None),
     # Sendai (issue #515): Zuihoden, Date Masamune's mausoleum
     'sendai-zuihoden': ('Zuihoden', 'zuihoden', None),   # a room of its own (ZUIHODEN); sells nothing
 }
@@ -532,7 +557,8 @@ SHOP_CLERKS = {
 SHOP_FLAVOUR = ('office-counter2', 'ramenya-in-counter', 'omiyage-in-counter', 'drugstore-in-counter', 'crabshop-counter', 'crabshop-tank', 'crabshop-ice',
                 'okonomiyaki-in-counter', 'shateki-in-counter', 'shogi-in-desk', 'shogi-in-board', 'shogi-in-shelf',
                 'gyoza-in-counter', 'whisky-in-counter', 'nakamise-in-counter', 'nakamise-in-stall',
-                'bookshop-in-counter', 'bookshop-in-table', 'bookshop-in-shelf')   # every till is reached from below
+                'bookshop-in-counter', 'bookshop-in-table', 'bookshop-in-shelf',
+                'foyer-in-wall-boxoffice', 'foyer-in-wall-doors', 'foyer-in-wall-poster')   # every till is reached from below
 # Susukino's karaoke bar (issue #372): a room of its own on the shop's floor (SW x SH, the same door column):
 #   wall:  Bbb the wall of bottles (3x2)   Ss the karaoke screen (2x2)   w padded wall
 #   floor: . free   Ccc the bar (3x1: tap, glasses, the till)   T a stool (a seat)   M the microphone stand   K a speaker
@@ -830,7 +856,8 @@ def build_shop(name, host, front, family):
     staff = shop_clerk(name, layout, family, it.cell)
     room = it.room(name, npcs=staff,
                    shopEnabled=False,                # not a store: no stamp, and the shelves are only to look at...
-                   shopMenu=menu,                    # ...but the counter sells this type's short list (Shop.VENUES)
+                   # ...but the counter sells this type's short list (Shop.VENUES), unless nothing here is sold
+                   **({'shopMenu': menu} if layout.get('sells', True) else {}),
                    **layout.get('flags', {}))
     stand_clear(name, it, staff)
     check_interior(name, it, flavour=SHOP_FLAVOUR, wide=())
@@ -917,6 +944,59 @@ def build_chaya(name, host, front, family):
     return room, arrive
 
 
+# Asahikawa Station's hall (issue #502): a concourse with no platform, on the lobby's floor (LW x LH), in the
+# station kit (tools/generate_station_art.py). No train stops (#446): the gates are shut, the board says no service.
+#   floor: . free   Mmm the ticket machines (3x2)   E e the cabinets that end the gate line (1x2, standing on this
+#          cell)   G a shut gate (1x2, solid)   Kkkk the 7-Eleven kiosk (4x3: its counter sells)   B a bench (2x2,
+#          standing on this cell; a seat)   P Q a planter (2x2, standing on this cell)   : the tactile path
+#   a lower-case letter only shows the cells a wide piece covers
+CONCOURSE = dict(floor=['MmmEGGeKkkk',     # the gate line, every cell solid
+                        'mmm..:.kkkk',
+                        '.....:.kkkk',
+                        'bb...:.....',     # the kiosk's front
+                        'Bb.pp:qq.bb',
+                        '...Pp:Qq.Bb'],
+                 door=5, names=(0, 8), departures=3)
+CONCOURSE_FURNITURE = {'M': ('station-ticket-machines_0_0', 3, 2), 'K': ('station-kiosk_0_0', 4, 3)}
+CONCOURSE_STANDS = {'E': ('station-gate-end-w_0_0', 1), 'e': ('station-gate-end-e_0_0', 1),
+                    'G': ('station-gate-shut_0_0', 1), 'B': ('station-bench_0_0', 2),
+                    'P': ('station-planter-a_0_0', 2), 'Q': ('station-planter-b_0_0', 2)}
+CONCOURSE_FLAVOUR = ('station-gate-shut',)
+
+
+def build_concourse(name, host, front, family):
+    """(room, arrival cell) for Asahikawa Station's hall: the layout CONCOURSE, on the lobby's floor. Nothing
+    but the kiosk sells, and no train stops: it is not a config.stations room."""
+    it = Interior(LW, LH, ox=LX, oy=LY, w=ROOM_W, h=ROOM_H)
+    assert len(CONCOURSE['floor']) == LH, 'the concourse does not fit its floor'
+    it.floor(lambda c, r: 'station-floor_0_0' if r == 0 else 'station-concourse_0_0')
+    # the back wall, two rows of the branch line's green, the town's name board at each end, the board over the gates
+    it.back_wall([(c, 'station-wall-green_0_0', 1) for c in range(LW)], 2, view=True)
+    for c in CONCOURSE['names']:
+        it.put('Other', c, -1, 'station-name-asahikawa_0_0')
+    it.put('Tops', CONCOURSE['departures'], -2, 'station-departures-none_0_0')
+    for r, row in enumerate(CONCOURSE['floor']):
+        assert len(row) == LW, row
+        for c, ch in enumerate(row):
+            if ch in CONCOURSE_FURNITURE:
+                key, w, h = CONCOURSE_FURNITURE[ch]
+                it.prop(key, c, r, w, h)
+            elif ch in CONCOURSE_STANDS:
+                key, w = CONCOURSE_STANDS[ch]
+                it.stand(key, c, r, w)
+            elif ch == ':':
+                it.put('Over Floor', c, r, 'station-tactile-stop_0_0' if r in (1, LH - 1) else 'station-tactile-v_0_0')
+    assert all(ch not in '.:' for ch in CONCOURSE['floor'][0]), 'a way through the gate line: no train stops here'
+    (arrive,) = it.doorway(CONCOURSE['door'], host, front, n=1, mat='station-concourse_0_0')
+    it.put('Over Floor', CONCOURSE['door'], LH, 'lobby-mat_0_0')
+    # no lanternLight: a concourse is lit at night, as Flinders Street's
+    room = it.room(name, shopEnabled=False)
+    check_interior(name, it, flavour=CONCOURSE_FLAVOUR, wide=())
+    kiosk = CONCOURSE['floor'][0].index('K')
+    assert all(it.cell(kiosk + dx, 3) in it.reached for dx in range(4)), f'{name}: the kiosk cannot be walked up to'
+    return room, arrive
+
+
 def build_zuihoden(name, host, front, family):
     """(room, arrival cell) for Zuihoden's worship room: the layout ZUIHODEN, on the shop's floor. Nothing is sold."""
     it = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
@@ -941,6 +1021,7 @@ def build_zuihoden(name, host, front, family):
 
 # a layout key with a room of its own (tools/shopfronts.py FRONTS) -> what builds it instead of build_shop
 SHOP_BUILDERS = {'bar': build_bar, 'arcade': build_arcade, 'chaya-bengara': build_chaya, 'chaya-gunjo': build_chaya,
+                 'concourse': build_concourse,
                  'zuihoden': build_zuihoden}
 
 
@@ -1136,6 +1217,8 @@ def apply(cfg, host, kind='house'):
             build = SHOP_BUILDERS.get(shopfronts.interior(h['family']), build_shop)
             interior, arrive = build(h['name'], host, h['front'], h['family'])
             interior[marker] = {'host': host, 'door': list(h['door']), 'type': SHOP_TYPES[h['family']][1]}
+            if len(h['all_doors']) > 1:         # a pair of doors (issue #502): both kept through a town rebuild
+                interior[marker]['doors'] = [list(d) for d in h['doors']]
             said = f"the {SHOP_TYPES[h['family']][1]} shop floor"
         else:
             upstairs = rg.OFFICE_PREFIX + h['key'][len(prefix):]

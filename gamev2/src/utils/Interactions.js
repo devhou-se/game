@@ -141,6 +141,12 @@ const Interactions = {
         { kind: 'shateki-prizes', group: 'flavour', pattern: /^shateki-in-prizes/, footprint: true, say: 'the big prizes stand at the back and a cork has never moved one. the caramels fall easily' },
         { kind: 'shateki-rack', group: 'flavour', pattern: /^shateki-in-rack/, footprint: true, say: 'cork rifles, each bent a little its own way. that, you are told, is the game' },
         { kind: 'shateki-crate', group: 'flavour', pattern: /^shateki-in-crate/, footprint: true, say: 'spare prizes in a crate: caramels, a soft toy, more caramels' },
+        // San Franbourne's arts centre foyer (issue #502): it sells nothing; the box office, the doors and the posters say a line
+        { kind: 'box-office', group: 'flavour', pattern: /^foyer-in-wall-boxoffice/, footprint: true, say: 'tonight is sold out. so is tomorrow. the man behind the glass suggests the year after next' },
+        { kind: 'theatre-doors', group: 'flavour', pattern: /^foyer-in-wall-doors/, footprint: true, say: 'through the doors an orchestra is tuning up. it has been tuning up for some time' },
+        { kind: 'show-poster', group: 'flavour', pattern: /^foyer-in-wall-poster/, footprint: true, say: 'coming soon: an opera four hours long, a ballet about swans, a man with a ukulele' },
+        // Asahikawa Station's hall (issue #502): a concourse where no train stops (#446)
+        { kind: 'shut-gate', group: 'flavour', pattern: /^station-gate-shut/, footprint: true, say: 'the gates are shut and the board over them says no service. sapporo is a pleasant walk west' },
         // Shinsekai's shogi parlour (issue #473): the boards, the name tags, the frame and the shelf say a line
         { kind: 'shogi-board', group: 'flavour', pattern: /^shogi-in-board/, footprint: true, say: 'a game left mid-move. the rook is in trouble, and it is somebody else\'s turn' },
         { kind: 'shogi-ranks', group: 'flavour', pattern: /^shogi-in-nameboard/, footprint: true, say: 'wooden name tags in order of rank. the top row has not changed in thirty years' },

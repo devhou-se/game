@@ -76,7 +76,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, rerun, worldWith }) => {
 
     test('office: every tower has its office floor, Office<Town><n>, marked with its lobby and floor 2, and nothing else leads into one (#464)', () => {
         const c = cfg(), keys = towers(c);
-        assert.strictEqual(keys.length, 24);
+        assert.strictEqual(keys.length, 25);
         const looks = new Set();
         for (const key of keys) {
             const lobby = c.rooms[key], up = officeOf(key), room = c.rooms[up];
@@ -236,7 +236,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, rerun, worldWith }) => {
                 assert.strictEqual(held.height, y1, roomKey);
             }
         }
-        assert.strictEqual(lifts, 24 * 4);
+        assert.strictEqual(lifts, 25 * 4);
     });
 
     test('office: liftFor, floorOf and liftView on made-up rooms - a tower\'s floors are a lift, only a deck has a view (#464)', () => {

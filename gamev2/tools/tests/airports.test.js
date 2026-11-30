@@ -90,8 +90,9 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
             [[HANEDA, ...config.airports[HANEDA].entry], [HANEDA, ...config.airports[HANEDA].entry]]);
         assert.ok(config.rooms[HANEDA].transporters.every((t) => t.targetRoom === 'HanedaStation'), 'Haneda leads nowhere but its station');
         // the only doors into the city are its own airport's, its own konbini's, its glass tower's lobby's (#216),
-        // the station with the clocks' (#246) and its two houses' (#469)
-        const own = [HOME, 'KonbiniSanFranbourne_53_27', 'LobbySanFranbourne_47_27', 'FlindersSanFranbourne1', 'HouseSanFranbourne_4_45', 'HouseSanFranbourne_8_45'];
+        // the station with the clocks' (#246), its two houses' (#469), and the pyramid's lobby and the spire's foyer (#502)
+        const own = [HOME, 'KonbiniSanFranbourne_53_27', 'LobbySanFranbourne_47_27', 'FlindersSanFranbourne1', 'HouseSanFranbourne_4_45', 'HouseSanFranbourne_8_45',
+            'LobbySanFranbourne_36_27', 'ShopSanFranbourne_42_27'];
         for (const [key, room] of Object.entries(config.rooms)) {
             for (const t of room.transporters || []) {
                 if (t.targetRoom === CITY) assert.ok(own.includes(key), `${key} has a door into the home city`);
@@ -378,11 +379,11 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         assert.ok(lit.length >= 30 && lit.some(([, , k]) => /^sfb-oval-lamp-post/.test(k)), `${lit.length} lamps`);
         assert.ok(!room.interior, 'the city has a day and a night');
         // no bins, and the konbini is the usual interior; the two townhouses open into houses (#469), the glass
-        // tower's pair of doors into its lobby (#216) and the station's into its concourse (#246), the only other
-        // ways off the street
+        // tower's pair of doors into its lobby (#216), the station's into its concourse (#246), and the pyramid's
+        // into its lobby and the spire's into the arts centre's foyer (#502), the only other ways off the street
         assert.deepStrictEqual(Object.keys(config.rooms).filter((k) => k.startsWith('House' + CITY)).sort(), ['HouseSanFranbourne_4_45', 'HouseSanFranbourne_8_45']);
         assert.ok(room.transporters.every((t) => [HOME, 'KonbiniSanFranbourne_53_27', 'LobbySanFranbourne_47_27', 'FlindersSanFranbourne1',
-            'HouseSanFranbourne_4_45', 'HouseSanFranbourne_8_45'].includes(t.targetRoom)));
+            'HouseSanFranbourne_4_45', 'HouseSanFranbourne_8_45', 'LobbySanFranbourne_36_27', 'ShopSanFranbourne_42_27'].includes(t.targetRoom)));
         const [glass] = where(room, /^highrise-glass_/);
         assert.deepStrictEqual(plain(room.transporters.filter((t) => t.targetRoom === 'LobbySanFranbourne_47_27').map((t) => [t.gridX, t.gridY, t.hidden])),
             [[glass[0] + 1, glass[1] + 9, true], [glass[0] + 2, glass[1] + 9, true]]);

@@ -16,6 +16,7 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
 | the till in a konbini: a 7-Eleven's or a Family Mart's `konbini-counter*` (any cell of the counter nook, the clerk drawn into it) | `counter` — every vending + counter item (the Fishing Rod and the Bicycle among them) |
 | the 7-Eleven kiosk inside a station (`station-kiosk*`, any cell of the booth; see "The station interior") | `counter` — the same list |
 | the 7-Eleven kiosk in an airport hall (the same booth and rule) | `counter` — the same list; no stamp |
+| the 7-Eleven kiosk in Asahikawa Station's hall, where no train stops (`ShopAsahikawa_32_9`, the same booth and rule; #502) | `counter` — the same list; no stamp |
 | the pub's bar in an airport lounge (`airport-bar*`, issue #218) | `pub` — the izakaya's drinks and food, titled AIRPORT PUB; buys no fish, no stamp |
 | the bar of the pub in Sendai (`pub-in-bar*`, any cell of it, bumped from the stools' side; `tools/generate_pub.py`, issue #217) | `taproom` — THE PUB: Highball, Nama Beer, Edamame, Karaage (the izakaya's list); buys no fish, no stamp. `pub` is the airport's bar, so each keeps its own title |
 | the tasting counter of the Nikka distillery in Sendai (`distillery-in-counter*`, any cell of it, bumped from the stools' side; `tools/generate_distillery.py`, issue #217) | `tasting` — TASTING BAR: a Highball and nothing else; buys no fish, no stamp |

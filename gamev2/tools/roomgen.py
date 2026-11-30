@@ -49,13 +49,15 @@ HOUSE_PREFIX = 'House'      # rooms.House<Town>_<x>_<y>, the interiors generate_
 # to the sprite's top-left cell (the bottom row, as building() in
 # make_prefabs.py puts them; the glass tower's doors are a pair; the last row
 # is Sapporo's two office blocks, issue #219). A landmark tower (Tokyo Tower,
-# the TV tower, a castle) is not in here; Fukuoka Tower has a table of its own,
+# the TV tower, a castle) is not in here, but for San Franbourne's pyramid,
+# which is offices (issue #502); Fukuoka Tower has a table of its own,
 # DECK_DOORS.
 TOWER_DOORS = {
     'highrise-yellow_0_0': [(1, 7)], 'highrise-blue_0_0': [(2, 10)], 'highrise-glass_0_0': [(1, 9), (2, 9)],
     'highrise-apartment_0_0': [(2, 7)], 'midrise-apartment_0_0': [(2, 5)],
     'sapporo-office-brick_0_0': [(2, 6)], 'sapporo-office-glass_0_0': [(2, 5)],
     'susukino-neon-corner_0_0': [(2, 6)],       # Susukino's tenant building (issue #219, stage 4)
+    'sfb-pyramid_0_0': [(1, 11), (2, 11)],      # San Franbourne's pyramid, an office block (issue #502)
 }
 LOBBY_PREFIX = 'Lobby'      # rooms.Lobby<Town>_<x>_<y>
 # rooms.Office<Town>_<x>_<y>, the floor up the tower of Lobby<Town>_<x>_<y> (issue #464): reached by the lift only, so
@@ -72,7 +74,9 @@ SHRINE_PREFIX = 'Shrine'    # rooms.Shrine<Town>_<x>_<y> (its door cell), the wo
 # shops and one ramen front, and Heiwa-dori's bookshop (issue #478), and Kyu-Karuizawa Ginza's bakery, jam shop and lounge
 # (issue #261), and Osaka's crab house, kushikatsu counter, stand bar and dragon
 # ramen shop (issue #398), Shinsekai's shooting gallery (issue #474), its
-# okonomiyaki house (issue #472), its shogi parlour (issue #473), its gyoza izakaya (issue #471), the retro arcade (#470), Kanazawa's Higashi Chaya teahouses (issue #475) and its whisky bar (issue #477), and the two Nakamise halls of Asakusa, whose door is a sprite of its own in a wall of pack tiles (issue #479), and Zuihoden, Date Masamune's mausoleum in Sendai, a landmark opened into a worship room of its own (issue #515). A front with no row here keeps a solid door cell,
+# okonomiyaki house (issue #472), its shogi parlour (issue #473), its gyoza izakaya (issue #471), the retro arcade (#470), Kanazawa's Higashi Chaya teahouses (issue #475) and its whisky bar (issue #477), and the two Nakamise halls of Asakusa, whose door is a sprite of its own in a wall of pack tiles (issue #479), and Zuihoden, Date Masamune's mausoleum in Sendai, a landmark opened into a worship room of its own (issue #515), and two
+# landmarks with a pair of doors (issue #502): San Franbourne's spire, the arts centre, and Asahikawa Station's hall,
+# where no train stops (its cells are its prefab's door points). A front with no row here keeps a solid door cell,
 # and tools/shopfronts.py (FRONTS) says why; every row here has an `interior` row there.
 SHOP_DOORS = {'tanukikoji-shop-souvenir_0_0': [(1, 3)], 'tanukikoji-shop-crab_0_0': [(1, 3)],
               'tanukikoji-shop-drug_0_0': [(1, 3)], 'susukino-karaoke_0_0': [(1, 4)],
@@ -91,6 +95,7 @@ SHOP_DOORS = {'tanukikoji-shop-souvenir_0_0': [(1, 3)], 'tanukikoji-shop-crab_0_
               'osaka-gyoza-izakaya_0_0': [(1, 4)],
               'osaka-retro-arcade_0_0': [(2, 4)],
               'nakamise-door_0_0': [(0, 0)],
+              'sfb-spire_0_0': [(1, 10), (2, 10)], 'asahikawa-station-front_0_0': [(4, 4), (5, 4)],
               'sendai-zuihoden_0_0': [(3, 4)]}
 SHOP_PREFIX = 'Shop'        # rooms.Shop<Town>_<x>_<y>
 # The palace's audience hall (issue #215, tools/generate_palace.py): the foot of

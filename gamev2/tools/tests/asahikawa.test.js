@@ -1,4 +1,5 @@
-// Asahikawa rebuilt from its own art (issue #219, stage B): the glass station front (shut since its train was retired, #446),
+// Asahikawa rebuilt from its own art (issue #219, stage B): the glass station front (no train since #446; its doors open
+// into a concourse with no platform, #502),
 // Heiwa-dori and its shops, ramen alley two cells wide behind its gate, Asahibashi's flat deck over the
 // frozen river, three Hokkaido houses and the Asahiyama Zoo gate. All of it is data the generators write
 // (tools/generate_asahikawa.py, generate_asahikawa_art.py, art_register.py, make_prefabs.py,
@@ -31,7 +32,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
     };
     const reach = walk();
 
-    test('Asahikawa: the glass station front stands on the old door cell, shut: its day-trip train is retired (#219, #446)', () => {
+    test('Asahikawa: the glass station front stands on the old door cell, its doors into a concourse; its day-trip train is retired (#219, #446, #502)', () => {
         assert.deepStrictEqual([W, H], [42, 32]);
         assert.deepStrictEqual(at('asahikawa-station-front_0_0'), [[28, 5]]);
         assert.deepStrictEqual(at('building-entrance-1_0_0').concat(at('building-entrance-2_0_0'), at('building-entrance-3_0_0')), [], 'the station house is gone');
@@ -41,13 +42,19 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         for (const [key, r] of Object.entries(cfg.rooms)) {
             assert.ok(!(r.transporters || []).some((t) => t.targetRoom === 'AsahikawaStation'), `${key} leads into AsahikawaStation`);
         }
+        // its pair of doors leads into the concourse (#502), which is not a station: no train, no stop
+        const hall = cfg.rooms.ShopAsahikawa_32_9;
         for (const x of [32, 33]) {
-            assert.ok(!doorAt(x, 9), `no door at ${x},9`);
+            const d = doorAt(x, 9);
+            assert.ok(d && d.hidden && d.targetRoom === 'ShopAsahikawa_32_9' && !solid(x, 9), `the door at ${x},9`);
             assert.ok(reach.has(`${x},10`) && fam(x, 10) === 'heiwa-paving-autotile', `the paving in front of ${x},9`);
         }
-        // the whole hall is sealed, feet, glass and doors alike
+        assert.deepStrictEqual(hall.transporters.map((t) => [t.targetRoom, t.targetX, t.targetY]), [['Asahikawa', 32, 10]]);
+        assert.deepStrictEqual(hall.shop, { host: 'Asahikawa', door: [32, 9], doors: [[32, 9], [33, 9]], type: 'concourse' });
+        assert.ok(!('shopMenu' in hall) && hall.shopEnabled === false && !('ShopAsahikawa_32_9' in cfg.stations), 'the concourse is no station');
+        // the rest of the hall is sealed, feet and glass alike
         for (let x = 28; x <= 37; x++) {
-            for (let y = 7; y <= 9; y++) assert.ok(solid(x, y), `${x},${y}`);
+            for (let y = 7; y <= 9; y++) if (y !== 9 || (x !== 32 && x !== 33)) assert.ok(solid(x, y), `${x},${y}`);
         }
         // a stay that starts here stands on the paving south of the doors
         assert.ok(reach.has('31,12') && fam(31, 12) === 'heiwa-paving-autotile');
@@ -68,7 +75,8 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         const shops = { ShopAsahikawa_17_9: [17, 9, 'Bookshop · Asahikawa', 'books'], ShopAsahikawa_19_9: [19, 9, 'Sake bar · Asahikawa', 'standbar'],
             ShopAsahikawa_22_9: [22, 9, 'Bakery · Asahikawa', 'bakery'], ShopAsahikawa_27_9: [27, 9, 'Woodcraft · Asahikawa', 'souvenirs'],
             ShopAsahikawa_5_13: [5, 13, 'Ramen · Asahikawa', 'ramenya'] };
-        assert.deepStrictEqual(Object.keys(cfg.rooms).filter((k) => /^ShopAsahikawa/.test(k)).sort(), Object.keys(shops));
+        // and the station hall's concourse (#502), which sells nothing over a counter of its own
+        assert.deepStrictEqual(Object.keys(cfg.rooms).filter((k) => /^ShopAsahikawa/.test(k)).sort(), [...Object.keys(shops), 'ShopAsahikawa_32_9'].sort());
         for (const [key, [x, y, title, menu]] of Object.entries(shops)) {
             const r = cfg.rooms[key], d = doorAt(x, y);
             assert.ok(d && d.targetRoom === key && !solid(x, y), `${key}: its door at ${x},${y}`);

@@ -74,7 +74,8 @@ FRONTS = {
     'ramen-shoyu-front': dict(interior='ramenya'),
     'ramen-narrow-front': dict(shut='no interior yet: one ramen counter is open on the alley, the shoyu one (#458)'),
     'ramen-miso-front': dict(shut='no interior yet: one ramen counter is open on the alley, the shoyu one (#458)'),
-    'asahikawa-station-front': dict(shut='no train stops: Asahikawa is walked to from Sapporo, its day trip is retired (#446)'),
+    # the station hall: a concourse with no platform (#502); no train stops, its day trip is retired (#446)
+    'asahikawa-station-front': dict(interior='concourse'),
     # no door drawn: the zoo's ticket booth beside its gate (issue #479)
     'zoo-ticket-booth': dict(shut='no door drawn: a ticket window, served through the glass'),
     # Sendai
@@ -119,9 +120,9 @@ FRONTS = {
     'okayama-keep': dict(shut=LANDMARK),
     'nara-daibutsuden': dict(shut=LANDMARK),
     'biwa-hikone-keep': dict(shut=LANDMARK),
-    # San Franbourne: no door point in their prefabs, so the audit cannot see them
-    'sfb-pyramid': dict(shut=LANDMARK),
-    'sfb-spire': dict(shut=LANDMARK),
+    # San Franbourne: the spire is the arts centre's foyer (#502); the pyramid is a tower (roomgen.TOWER_DOORS,
+    # its lobby and offices), so it has no row
+    'sfb-spire': dict(interior='foyer'),
 }
 
 # the door sprites of every other kind of interior: their own generator opens them, or says why not

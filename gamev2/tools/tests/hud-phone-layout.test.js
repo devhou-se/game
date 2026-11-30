@@ -266,10 +266,11 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         assert.strictEqual(bar(744, hudName('Lobby · Marunouchi 1'), '¥5,000', '2027-02-10'), 'Lobby 1 | devhouse 3 in 8 days | ¥5,000');
         assert.strictEqual(bar(715, hudName('Lobby · Marunouchi 2'), '¥5,000', '2027-02-10'), 'Lobby 2 | devhouse 3 in 8d | ¥5,000');
         assert.strictEqual(bar(715, hudName('Lobby · Marunouchi 2'), '¥999,999', '2027-01-19'), 'Lobby 2 | devhouse 3 in 30d | ¥999,999');
-        // San Franbourne's one lobby has no number to keep: the kind alone ("San Franbourne lobby" is 20)
-        assert.strictEqual(config.rooms.LobbySanFranbourne_47_27.name, 'Lobby · San Franbourne');
-        assert.strictEqual(bar(744, hudName('Lobby · San Franbourne'), '¥5,000', '2027-02-10'), 'Lobby | devhouse 3 in 8 days | ¥5,000');
-        assert.strictEqual(bar(715, hudName('Lobby · San Franbourne'), '¥5,000', '2027-02-10'), 'Lobby | devhouse 3 in 8 days | ¥5,000');
+        // San Franbourne's two lobbies, the pyramid's and the glass tower's (#502), read as Marunouchi's do
+        // ("San Franbourne lobby" is 20)
+        assert.deepStrictEqual(['LobbySanFranbourne_36_27', 'LobbySanFranbourne_47_27'].map((k) => config.rooms[k].name), ['Lobby · San Franbourne 1', 'Lobby · San Franbourne 2']);
+        assert.strictEqual(bar(744, hudName('Lobby · San Franbourne 1'), '¥5,000', '2027-02-10'), 'Lobby 1 | devhouse 3 in 8 days | ¥5,000');
+        assert.strictEqual(bar(715, hudName('Lobby · San Franbourne 2'), '¥5,000', '2027-02-10'), 'Lobby 2 | devhouse 3 in 8d | ¥5,000');
         // and so would a house or a shrine of a long-named town (none stands yet): never the date for want of room
         assert.strictEqual(bar(715, hudName('House · Marunouchi 3'), '¥5,000', '2027-02-10'), 'House 3 | devhouse 3 in 8d | ¥5,000');
         assert.strictEqual(bar(715, hudName('Shrine · Imperial Palace'), '¥5,000', '2027-02-10'), 'Shrine | devhouse 3 in 8 days | ¥5,000');
@@ -422,8 +423,9 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
             if (brief !== led) tooLong.push(`${def.name} -> ${brief}`);
             for (const width of [744, 715]) assert.ok(10 + 16 * `${brief} | Feb 10 2027 | ¥5,000`.length + 10 + 64 + 10 <= width, `${brief} at ${width}`);
         }
-        // the rooms it is too long for today: Marunouchi's lobbies, San Franbourne's and Shiba Park's shrine (#504)
-        assert.deepStrictEqual(tooLong.sort(), ['Lobby · Marunouchi 1 -> Lobby 1', 'Lobby · Marunouchi 2 -> Lobby 2', 'Lobby · San Franbourne -> Lobby', 'Shrine · Shiba Park -> Shrine']);
+        // the rooms it is too long for today: Marunouchi's lobbies, San Franbourne's two (#502) and Shiba Park's shrine (#504)
+        assert.deepStrictEqual(tooLong.sort(), ['Lobby · Marunouchi 1 -> Lobby 1', 'Lobby · Marunouchi 2 -> Lobby 2', 'Lobby · San Franbourne 1 -> Lobby 1',
+            'Lobby · San Franbourne 2 -> Lobby 2', 'Shrine · Shiba Park -> Shrine']);
         // and every house: its town leads too, but San Franbourne's keep their number instead (#469)
         const tooLongHouses = [];
         for (const def of Object.values(config.rooms).filter((r) => r.house)) {
