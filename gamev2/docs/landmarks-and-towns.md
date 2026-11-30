@@ -1056,18 +1056,22 @@ pipeline has placed someone there.
     ShopAsahikawa_9_13`, `Ramen · Asahikawa 1..3`, list `ramenya`: a ramen bar, a kitchen behind a bar with six
     stools, and Shoyu Ramen, issues #367, #441 and #524; none is sealed), feet on row
     13, behind `asahikawa-ramen-gate` (11,11) - through its middle cell (12,13) off Heiwa-dori, or round the
-    alley's open east end. Somebody stood on row 15 is walked round along row 14 or along the bank (row 16), so
+    alley's open east end. The asphalt reaches column 1 and turns along the river on row 16 through column 8.
+    Somebody stood on row 15 is walked round along row 14 or along the bank (row 16), so
     **no prop's foot on row 14 stands within two columns of a bank shrub of row 16, and no single free cell is
     left between two feet**: anyone can be stood on any cell of row 15 (the old alley was one cell wide and the
     pipeline refused its stand cell). The
-    yard behind the fronts is closed (the fronts are solid all over, a hedge on column 11).
+    grove behind the fronts lies between the shops and the rail fence. The shoyu shop's crates and a ploughed
+    heap close its west end, and a hedge closes the east end on column 11.
   - **The frozen river** runs bank to bank (laid by hand: `ice-pond-autotile` edge-n / center / edge-s rows,
     solid, because `Builder.pond` is two rows tall) and **Asahibashi**, the green steel arch, is the only way
     over: `asahibashi-deck` (2x5 at (20,16), flat: `Non-Collidables` + `depthBias: -200`, its cells left out of
     the colliders), a rib each side (`-arch-w` / `-arch-e`, solid) and `-brace` on `Tops` over the deck's middle
     row. A fishing tent, holes and cracks are on the ice (`Non-Collidables`, over the Water layer).
   - **The south bank**: three Hokkaido houses (`hokkaido-house-red` / `-blue`, doors (5,26), (10,26), (15,26):
-    `HouseAsahikawa_5_26, HouseAsahikawa_10_26, HouseAsahikawa_15_26`) behind a snow fence, with the trodden path in from Route 12 in front of them (rows 28-29), and the **Asahiyama Zoo gate** (`zoo-gate` at (29,22)) with its
+    `HouseAsahikawa_5_26, HouseAsahikawa_10_26, HouseAsahikawa_15_26`). Route 12's path (rows 28–29)
+    widens to their doorsteps on row 27. At the lamp, a two-cell lane turns north and follows the river
+    behind the houses' snow fence to Asahibashi. Farther east stands the **Asahiyama Zoo gate** (`zoo-gate` at (29,22)) with its
     ticket booth, fence, penguins and seal. The drawn gate has no back: its prefab seals the row behind the
     arch, so the arch is a porch one cell deep, and the wood behind it is closed (a hedge on column 26, the
     fence, the booth). The shrine, its foxes and the torii that stood there are gone, and `ShrineAsahikawa1`
@@ -1090,9 +1094,9 @@ pipeline has placed someone there.
   so it is one line across the top of the city, the passing train crosses it all, and both fences run
   straight through both seams. Minami-Odori (rows 31-33) runs out of Sapporo's east edge with no cap;
   Asahikawa's trodden path comes in through its west edge on rows 28-29. Each seam cell carries a hidden
-  transporter for `?stitch=0` that lands three cells inside the neighbour. Neither town has a hedge on the
-  side that faces the route: each ends in a line of `tree-snow` and small shrubs, the wood's own, so the town
-  runs out into the wood. Asahikawa's frozen river (rows 17-19) runs on over the seam and ends among the
+  transporter for `?stitch=0` that lands three cells inside the neighbour. Snow trees and shrubs line
+  Sapporo's edge. At Asahikawa, low ploughed banks border the wood and leave the house street visible
+  from Route 12's marker. Asahikawa's frozen river (rows 17-19) runs on over the seam and ends among the
   trees. The joined streets of #494 and #513 (Minami-Odori turned north into Asahikawa, the ramen alley run
   into the Clock Tower block) are gone: the towns do not touch. The backdrop is a snow wood south of Route 12
   and Asahikawa, and its `extend` carries Susukino's tram street (rows 47-49) through it to the city's east

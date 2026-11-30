@@ -106,7 +106,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         assert.strictEqual(at('heiwa-lamp-post_0_0').length, 3);
         for (const x of [13, 19, 22, 27, 32, 33]) assert.ok(reach.has(`${x},10`), `the door front ${x},10`);
         // the yard behind the ramen shops is closed: nobody walks in behind the fronts
-        for (let x = 2; x <= 10; x++) for (let y = 7; y <= 9; y++) assert.ok(!reach.has(`${x},${y}`), `the yard at ${x},${y}`);
+        for (let x = 0; x <= 10; x++) for (let y = 7; y <= 9; y++) assert.ok(!reach.has(`${x},${y}`), `the yard at ${x},${y}`);
     });
 
     test('Asahikawa: ramen alley is two cells wide behind its gate, and anyone can be stood on any cell of its south row (#219)', () => {
@@ -117,7 +117,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         assert.ok(solid(11, 13) && solid(13, 13) && reach.has('12,13') && reach.has('12,12') && reach.has('12,14'));
         // ... and round its open east end: the gate is not the only way in
         assert.ok(walk(new Set(['12,13'])).has('8,15'), 'the alley with the gate stood in');
-        for (let x = 2; x <= 16; x++) {
+        for (let x = 1; x <= 18; x++) {
             for (const y of [14, 15]) assert.strictEqual(fam(x, y), 'ramen-alley-autotile', `${x},${y}`);
             // the pipeline's rule (blog_to_npc.walls_in): with someone on the cell, everything else is still walked to
             assert.ok(reach.has(`${x},15`), `${x},15`);
@@ -128,8 +128,10 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         const shrubs = at('shrub-small-circle-snow_0_0').filter(([, y]) => y === 16).map(([x]) => x);
         assert.deepStrictEqual(shrubs.filter((x) => x <= 16).sort((a, b) => a - b), [13, 16]);
         for (const x of shrubs.filter((s) => s <= 16)) for (let dx = -2; dx <= 2; dx++) assert.ok(!solid(x + dx, 14), `a prop's foot at ${x + dx},14 by the shrub at ${x}`);
+        for (let x = 1; x <= 8; x++) assert.ok(fam(x, 16) === 'ramen-alley-autotile' && reach.has(`${x},16`), `the asphalt corner at ${x},16`);
         // all three ramen counters have a door with a clear front (#524)
         for (const x of [5, 7, 9]) assert.ok(reach.has(`${x},14`) && !solid(x, 13) && doorAt(x, 13), `the ramen door at ${x},13`);
+
     });
 
     test('Asahikawa: Asahibashi is a flat deck you walk on, the only way over the frozen river (#219)', () => {
@@ -187,6 +189,13 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         // Julia's line follows the town
         const julia = room.npcs.find((n) => n.name === 'Julia');
         assert.ok(julia.dialogue.some((l) => /zoo gate/.test(l)) && !julia.dialogue.some((l) => /shrine/.test(l)));
+    });
+
+    test('Asahikawa: Route 12 connects to the house block and its riverside walk to Asahibashi', () => {
+        const street = (x, y) => assert.ok(reach.has(`${x},${y}`) && fam(x, y) === 'dirt-snow-autotile', `the walk at ${x},${y}`);
+        for (const y of [28, 29]) for (let x = 0; x <= 16; x++) street(x, y);
+        for (let y = 21; y <= 27; y++) for (const x of [2, 3]) street(x, y);
+        for (let x = 4; x <= 21; x++) street(x, 21);
     });
 
     test('Asahikawa: its landmarks and districts, each with a cell to stand on that is no door front (#219)', () => {

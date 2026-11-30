@@ -1,8 +1,7 @@
 // Hokkaido (issue #444; part 1 of #439): Sapporo, Route 12 and Asahikawa, stitched into a fourth city,
 // HokkaidoCity (tools/hokkaido.py). Route 12 lies between the two towns with all three tops level: one railway
 // runs across them, Minami-Odori runs out of Sapporo's east edge and gives out into the route's path, and that
-// path leaves the route's east edge as Asahikawa's trodden path. Neither town has a hedge on that side: each ends
-// in a line of the wood's own trees, and Asahikawa's frozen river runs on into the wood.
+// path leaves the route's east edge as Asahikawa's house street. Its frozen river runs on into the wood.
 module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
     const cfg = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
     const name = (t) => (typeof t === 'number' ? cfg.tilePalette[t] : t) || '';
@@ -100,11 +99,17 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
             const known = new Set([...colours(ROAD[r]), ...colours(PATHS[r]), ...colours('dirt-snow-autotile_edge-n')]);
             for (let c = 0; c < 4; c++) for (const col of colours(`road-path-snow_${c}_${r}`)) assert.ok(known.has(col), `road-path-snow_${c}_${r}: a colour of neither tile`);
         }
-        // no hedge between a town and the wood: the facing edges are tree-snow trunks and small shrubs
+        // Sapporo ends in trees. At Asahikawa the view opens from the marker to the houses.
         const hedge = (room, x) => Object.entries(layer(room, 'Collidables')).filter(([xy, t]) => Number(xy.split(',')[0]) === x && name(t) === 'shrub-large-circle-snow_0_0').length;
         assert.deepStrictEqual([hedge('Sapporo', sw - 2), hedge('Asahikawa', 0)], [0, 0]);
         const trunks = (room, x) => Object.entries(layer(room, 'Collidables')).filter(([xy, t]) => Number(xy.split(',')[0]) === x && name(t) === 'tree-3-base-shadow-snow_0_0').length;
-        assert.ok(trunks('Sapporo', sw - 2) >= 14 && trunks('Asahikawa', 0) >= 8, 'the towns\' facing edges are not tree lines');
+        assert.ok(trunks('Sapporo', sw - 2) >= 14, 'the wood at Sapporo’s edge');
+        for (let x = 0; x <= 3; x++) {
+            for (let y = 20; y <= 29; y++) assert.ok(!tile('Asahikawa', 'Tops', x, y), `a crown on the approach at ${x},${y}`);
+            for (const y of [28, 29]) assert.ok(!tile('Asahikawa', 'Collidables', x, y) && !solid('Asahikawa', x, y), `the crossing at ${x},${y}`);
+        }
+        assert.strictEqual(tile('Asahikawa', 'Collidables', 1, 26), 'odori-lamp-post_0_0');
+        for (let x = 2; x <= 16; x++) assert.ok(floorAt('Asahikawa', x, 27).startsWith('dirt-snow-autotile_') && !solid('Asahikawa', x, 27), `the house frontage at ${x},27`);
         // Asahikawa's frozen river runs on over the seam and ends in the wood
         for (const [y, want] of [[17, 'edge-n'], [18, 'center'], [19, 'edge-s']]) {
             assert.strictEqual(name(layer('Asahikawa', 'Water')[`0,${y}`]), `ice-pond-autotile_${want}`);

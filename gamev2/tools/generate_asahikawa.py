@@ -76,7 +76,7 @@ for y in (3, 4, 5):                                   # snowy caps at the corrid
 #      where the snow is, never between them ---------------------------------------
 BRIDGE = (20, 16)
 PAVING = set(rect(11, 10, 38, 12)) | set(rect(19, 13, 22, 15))
-ALLEY = set(rect(2, 14, 18, 15)) | {(12, 13)}          # (12,13): the cell under the gate
+ALLEY = set(rect(1, 14, 18, 15)) | set(rect(1, 16, 8, 16)) | {(12, 13)}  # under the gate
 STREET = PAVING | ALLEY
 
 
@@ -93,9 +93,12 @@ def street(fam, cells):
 
 street('heiwa-paving-autotile', PAVING)
 street('ramen-alley-autotile', ALLEY)
-# the trodden path south of the river (dirt-snow: the dirt path with a snow bank),
-# west through the hedge and over the seam, where it is Route 12's path to Sapporo (tools/hokkaido.py)
-b.paint('dirt-snow', rect(0, hk.PATH[0], 37, hk.PATH[1]) + rect(20, 21, 21, 27), joined=[(-1, y) for y in hk.PATH])
+# Route 12's path widens to the house doors. The side lane loops behind their
+# snow fence and rejoins the bridge approach at the south bank.
+b.paint('dirt-snow', rect(0, hk.PATH[0], 37, hk.PATH[1]) + rect(2, 27, 16, 27)
+        + rect(2, 21, 3, 26) + rect(4, 21, 19, 21) + rect(20, 21, 21, 27),
+        joined=[(-1, y) for y in hk.PATH])
+b.stamp('odori-lamp', 1, 26)
 
 # ---- Asahikawa Station: its glass hall (the train is retired, #446); its doors are opened by
 # `generate_houses.py --shops Asahikawa` into a concourse with no platform (#502) and kept through this rebuild --
@@ -128,12 +131,14 @@ b.stamp('asahikawa-ramen-gate', *RAMEN_GATE)          # through its middle cell,
 # against the fronts, feet on row 14. Somebody stood on row 15 is walked round
 # along row 14 or along the bank, row 16: so no foot within two columns of a bank
 # shrub (13, 16), and no single free cell between two feet
-b.stamp('ramen-crates', 2, 13)
 b.stamp('ramen-stockpot', 3, 13)
 b.stamp('asahikawa-ramen-lanterns', 6, 13); b.stamp('asahikawa-ramen-lanterns', 10, 13)
 b.stamp('asahikawa-ramen-lanterns', 14, 12)           # east of the gate, foot on the snow of row 13
-# the yard behind the alley: snow trees, and a hedge on column 11 so nobody
-# wanders in behind the shops from Heiwa-dori
+# The fenced rail line backs the grove. The crates and a ploughed heap close
+# the gap west of the shoyu shop while leaving the turn on row 14 clear.
+b.stamp('tree-snow', 0, 7)
+b.stamp('snowbank-pile', 0, 13)
+b.stamp('ramen-crates', 1, 12)                        # foot on row 13
 for x in (3, 8):
     b.stamp('tree-snow', x, 6)
 for y in (7, 8, 9):
@@ -163,7 +168,6 @@ for x, colour in ((4, 'red'), (9, 'blue'), (14, 'red')):
 b.stamp('vending-white', 7, 25)
 for x in list(range(4, 9)) + list(range(10, 14)):
     b.stamp('snow-fence-h', x, 21)
-b.stamp('tree-snow', 16, 20)
 b.stamp('lantern-red', 18, 26); b.stamp('lantern-red', 23, 26)   # either side of the path
 
 # ---- south bank, east: the Asahiyama Zoo gate. The gate has no back, so the
@@ -184,15 +188,16 @@ for x in (27, 30, 33, 37):                            # the wood
 b.stamp('zoo-seal-statue', 25, 26)
 b.stamp('penguin-walk-a', 35, 26); b.stamp('penguin-walk-b', 37, 26)
 
-# ---- borders: snowy hedges west / east (the river itself closes rows 17-19),
-#      the west one open for the path onto Route 12, a fence along the south -----
+# ---- borders: low banks between the streets and Route 12's wood. The river
+#      closes rows 17-19 and the two path cells stay open to the route. -----
+for y in (14, 15, 21, 22, 23, 25, 26):
+    b.stamp('snowbank-v', 0, y)
+for y in (16, 20, 24, 27, 30):
+    b.stamp('snowbank-pile', 0, y)
+# The snowy hedge at the east edge and the south fence.
 for y in list(range(7, 17, 2)) + list(range(20, 30, 2)):
-    if y != hk.PATH[0]:                               # the west edge is the wood's last trees, not a hedge:
-        b.stamp('tree-snow', 0, y - 1)                # Route 12's wood runs on into the town (trunk on row y + 1)
-        for x in (0, 1):
-            b.stamp('shrub-small-snow', x, y)
     b.stamp('shrub-large-snow', W - 2, y)
-for x in (0, 1, W - 2, W - 1):
+for x in (W - 2, W - 1):
     b.stamp('shrub-small-snow', x, 30)
 for x in (0, W - 1):
     b.stamp('shrub-small-snow', x, 31)
