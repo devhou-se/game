@@ -1636,7 +1636,9 @@ async function desktop(shared) {
                 need(job && job.lift, { noLiftToBump: job });
                 await page.evaluate(c => __t.place(__t.rm.currentRoom, c.x, c.y), job.lift);
                 await idle(page);
-                need(await press(page, keyFor(job.lift.dx, job.lift.dy), '__t.s.career.state === "ready"'), 'the lift did not open the Designer\'s shift');
+                // no shift starts at a lift: the office computer opens the ready screen (#454); until then it is clockOn()
+                await page.evaluate('__t.s.career.clockOn()');
+                need(await until(page, '__t.s.career.state === "ready"', 1500), 'clockOn did not open the Designer\'s shift');
                 const shown = () => page.evaluate(() => {
                     const c = __t.s.career, L = c.layout, cam = __t.s.cameras.main, texts = c.objs.filter(o => o.type === 'Text' && o.visible);
                     return { state: c.state, merged: c.merged, hint: c.hintText.text, money: __t.s.shop.money, clock: c.clockMs,
@@ -1793,7 +1795,9 @@ async function desktop(shared) {
                 need(job && job.lift, { noLiftToBump: job });
                 await page.evaluate(c => __t.place(__t.rm.currentRoom, c.x, c.y), job.lift);
                 await idle(page);
-                need(await press(page, keyFor(job.lift.dx, job.lift.dy), '__t.s.career.state === "ready"'), 'the lift did not open the architect\'s shift');
+                // no shift starts at a lift: the office computer opens the ready screen (#454); until then it is clockOn()
+                await page.evaluate('__t.s.career.clockOn()');
+                need(await until(page, '__t.s.career.state === "ready"', 1500), 'clockOn did not open the architect\'s shift');
                 const shown = () => page.evaluate(() => {
                     const c = __t.s.career, cam = __t.s.cameras.main, texts = c.objs.filter(o => o.type === 'Text' && o.visible);
                     return { state: c.state, merged: c.merged, board: c.board, hint: c.hintText.text, texts: texts.map(o => o.text), money: __t.s.shop.money,
@@ -2935,10 +2939,10 @@ async function phones() {
                 const at = (dir) => { const a = pad.arrows.find(q => q.label === GLYPH[dir]); return { x: a.x, y: a.y }; };
                 const lifted = () => until(page, '!Object.values(__t.s.touchControls.state).some(Boolean) && __t.keysUp()', 1500);
                 const work = () => page.evaluate('(c => ({ state: c.state, merged: c.merged, hint: c.hintText ? c.hintText.text : null, layout: c.layout && { x: c.layout.x, y: c.layout.y, done: c.layout.done }, solve: c.layout ? DesignerLayout.solve(c.layout) : [], misaligned: __t.flashed["MISALIGNED"] || 0 }))(__t.s.career)');
-                await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at(NAME[`${job.dx},${job.dy}`])] });
+                // no shift starts at a lift: until the office computer (#454) the ready screen is clockOn()
+                await page.evaluate('__t.s.career.clockOn()');
                 const opened = await until(page, '__t.s.career.state === "ready"', 2000);
-                await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-                need(opened && await lifted(), { dpadBumpDidNotOpenTheDesignersShift: await work() });
+                need(opened && await lifted(), { clockOnDidNotOpenTheDesignersShift: await work() });
                 need(await tap(page, pad.a, '__t.s.career.state === "playing"'), 'a tap on A did not start the Designer\'s shift');
                 await page.evaluate('__t.flashed = {}');
                 const start = await work();
@@ -3062,10 +3066,10 @@ async function phones() {
                 need(job, 'no lift with a free cell in front of it in the first tower lobby');
                 await idle(page);
                 const work = () => page.evaluate('(c => ({ state: c.state, merged: c.merged, board: c.board, hint: c.hintText ? c.hintText.text : null, money: __t.s.shop.money, overlays: __t.overlays(), menu: __t.s.menuManager.isVisible(), texts: c.objs.filter(o => o.type === "Text" && o.visible).map(o => o.text) }))(__t.s.career)');
-                await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [arrow(NAME[`${job.dx},${job.dy}`])] });
+                // no shift starts at a lift: until the office computer (#454) the ready screen is clockOn()
+                await page.evaluate('__t.s.career.clockOn()');
                 const opened = await until(page, '__t.s.career.state === "ready"', 2000);
-                await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-                need(opened && await lifted(), { dpadBumpDidNotOpenTheShift: await work() });
+                need(opened && await lifted(), { clockOnDidNotOpenTheShift: await work() });
                 need(await tap(page, st.a, '__t.s.career.state === "playing"'), 'a tap on A did not start the shift');
                 const start = await work();
                 need(start.hint === 'd-pad to move    A or tap two boxes to link or cut    B to clock off', { playingHint: start });
