@@ -1,4 +1,4 @@
-"""tokyo.py — where the Tokyo districts meet (issues #505 and #506; parts 3 and 4 of #484).
+"""tokyo.py — where the Tokyo districts meet (issues #505, #506 and #507; parts 3 to 5 of #484).
 
 The six districts of the stitched `TokyoCity` (config `cities`,
 src/systems/CityStitcher.js) are separate rooms; Shinjuku and Karuizawa have
@@ -39,8 +39,11 @@ also how they sit in ../devhouse.world relative to each other:
     Marunouchi, where Marunouchi's south street (Palace rows 18-20, Park's
     23-25) ends in a T. Tokyo's fence, zebra and signal there, and a lantern
     each of Market and Palace, drop out of the city. Park and Palace are
-    ported maps: generate_shinjuku.py pins their seams too. Tokyo's side of
-    the palace crossing (Tokyo -> Park) is #507's.
+    ported maps: generate_shinjuku.py pins their seams too.
+    Tokyo's side of the palace crossing (#507): Tokyo's fence is open on the
+    three cells under its zebra (29-31, row 45, Park's row 4), and they lead
+    to Park's row 3, the pavement at the zebra's foot. Not row 4 or 5: Park
+    (26, 4..6) is the 7-Eleven's wall.
 
 Every seam cell carries a hidden transporter to a cell IN inside the
 neighbour (past an overlap, the first cell beyond it), which is what
@@ -63,7 +66,7 @@ STREET = (18, 19, 20)         # Palace: the rows of Marunouchi's south street (P
 
 def seams(district):
     """The hidden seam transporters of a district (for ?stitch=0). Shinjuku: the avenue's three into
-    Tokyo, then the gate's two into Karuizawa. Tokyo: its gate's two into Shinjuku. Karuizawa: its
+    Tokyo, then the gate's two into Karuizawa. Tokyo: its gate's two into Shinjuku, then the palace crossing's three into Park. Karuizawa: its
     gate's two into Shinjuku. Park: the palace crossing's three into Tokyo, then Marunouchi's south
     street's three into Palace. Palace: the south street's three into Park."""
     t, sw = rg.transporter, SIZE['Shinjuku'][0]
@@ -74,7 +77,8 @@ def seams(district):
         return ([t(sw - 1, y, 'Tokyo', OVERLAP, y, hidden=True) for y in AVENUE]
                 + [t(0, y, 'Karuizawa', kw - 1 - IN, ky, hidden=True) for y, ky in zip(GATE, K_GATE)])
     if district == 'Tokyo':
-        return [t(0, y, 'Shinjuku', sw - 1 - OVERLAP, y, hidden=True) for y in GATE]
+        return ([t(0, y, 'Shinjuku', sw - 1 - OVERLAP, y, hidden=True) for y in GATE]
+                + [t(x + dx, SIZE['Tokyo'][1] - 1, 'Park', x, IN, hidden=True) for x in CROSSING])
     if district == 'Karuizawa':
         return [t(kw - 1, ky, 'Shinjuku', IN, y, hidden=True) for y, ky in zip(GATE, K_GATE)]
     if district == 'Park':

@@ -32,7 +32,8 @@ road, the pavement and the wood are what the rest of the city is made of.
 Deterministic and idempotent: rebuilds rooms.Shinjuku from scratch each run,
 keeping any NPCs the blog pipeline has placed there. It also pins the seams
 of the ported districts that tools/tokyo.py lists, for `?stitch=0`: Tokyo's
-side of the avenue (its two gate cells' hidden transporters), Park's six
+five (its two gate cells onto the avenue, and the three under the palace
+crossing into Park, #507), Park's six
 (the palace crossing into Tokyo, Marunouchi's south street into Palace) and
 Palace's three (the south street into Park); nothing else of those ported
 maps is touched (#506). It also adds the

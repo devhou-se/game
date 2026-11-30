@@ -137,10 +137,13 @@ y  0                                                   +-----------------+
 
 - **`Tokyo`** (Imperial Palace) - keep. Its own map changes only for `?stitch=0`: the two gate cells
   `(0,41..42)` lead to Shinjuku instead of Karuizawa (#505), and three fence cells `(29..31,45)` open below
-  the south crossing as the seam to Park (#507). Stitched, its columns 0-2 are Shinjuku's and its rows 41-45
-  Park's.
-- **`Market`** (Asakusa) - keep, no edit expected. #507 confirms its south-west corner reads right against
-  Park.
+  the south crossing as the seam to Park (#507, built: they lead to Park `(26..28,3)`, the pavement at the
+  zebra's foot, because Park `(26,4..6)` is the 7-Eleven's wall). devhouse 2's four homes moved from the
+  avenue's centre line to the pavement, `(16|21|24|26, 40)` (#507). Stitched, its columns 0-2 are Shinjuku's
+  and its rows 41-45 Park's.
+- **`Market`** (Asakusa) - kept, not edited. #507 checked both crossroads on the avenue and the pavement where
+  Market, Palace and Park meet, cell by cell in the stitched city: they read right, and
+  `tools/tests/tokyo-links.test.js` pins them.
 - **`Palace`** (Marunouchi, #506, built) - 59x23. The track and its colliders are removed from columns 0-6,
   the cone at (2,4) with them, so the line (columns 7-58 of row 3) ends under the station's west wing and the
   east end still runs off the city's edge; only the east road crosses it. Row 22 is added: the south street
@@ -178,8 +181,8 @@ y  0                                                   +-----------------+
   (columns 2-3) joining the promenade to the avenue, so the avenue's towers stand in a ringed block; the
   turning box on columns 2-4 with the bus bay at (4,40); the zebra on columns 22-23 and two signals on the
   avenue; Tokyo's lantern pair at the gate and its barrier down column 0 and along row 45; wood elsewhere.
-  The layout and seams are `tools/tokyo.py`; `generate_shinjuku.py` pins Tokyo's two gate seams, and Park's
-  and Palace's (#506).
+  The layout and seams are `tools/tokyo.py`; `generate_shinjuku.py` pins Tokyo's seams (the gate's two, and the
+  palace crossing's three, #507), and Park's and Palace's (#506).
 - **`Karuizawa`** - the map is kept. `generate_karuizawa.py` stopped writing Tokyo's two gate cells and points
   its own gate at Shinjuku (#505, built); the fingerpost, the gate's dressing, `karuizawa.test.js` and the docs
   follow in #508. World y stays 8, so its rows 34-35 are Shinjuku's rows 41-42.
@@ -196,7 +199,7 @@ built; both sides of a seam change in the same ticket). The #505 and #506 rows a
 |---|---|---|---|
 | Karuizawa - Shinjuku | the two-cell gate | Karuizawa `(47,34..35)` -> Shinjuku `(3,41..42)`; Shinjuku `(0,41..42)` -> Karuizawa `(44,34..35)` | #505 |
 | Shinjuku - Tokyo | the avenue, three cells; and the whole west road, with Tokyo's zebra `(2..4,22..23)` landing on Shinjuku's pavement | Shinjuku `(36,41..43)` -> Tokyo `(3,41..43)`; Tokyo `(0,41..42)` -> Shinjuku `(33,41..42)` | #505 |
-| Tokyo - Park | the avenue along Tokyo's whole south side; the palace crossing | Tokyo `(29..31,45)` -> Park `(26..28,3)`; Park `(26..28,0)` -> Tokyo `(29..31,40)` | Park's side #506, Tokyo's #507 |
+| Tokyo - Park | the avenue along Tokyo's whole south side; the palace crossing | Tokyo `(29..31,45)` -> Park `(26..28,3)`; Park `(26..28,0)` -> Tokyo `(29..31,40)` | #506, #507 (built both ways) |
 | Park - Palace | the avenue between them; Park's east zebra `(54..56,20..21)` to the station forecourt; Marunouchi's south street | Palace `(0,18..20)` -> Park `(54,23..25)` (the road beside the seam, not the far pavement: the step is one cell); Park `(58,23..25)` -> Palace `(4,18..20)` | #506 |
 | Tokyo - Market | unchanged | unchanged (`Tokyo (58,22..23)`, `Market (0,23..24)`) | - |
 | Market - Palace | unchanged | unchanged | - |
@@ -216,15 +219,16 @@ What every ticket in the series holds to:
   seams are not transporters, so `NPCManager.doorway` does not guard them: `node tools/play.js wanderers`
   must pass, stitched and `--stitch=0`.
 - Today's stands survive by coordinate, because five of the six maps keep their cells: Tokyo (35,39),
-  (34,39), (30,22), (32,21) and homes (16|20|24|28, 42); Market (26,17), (6,38), (49,30), home (10,20);
+  (34,39), (30,22), (32,21) and homes (16|21|24|26, 40) (#507); Market (26,17), (6,38), (49,30), home (10,20);
   Palace home (21,13); Park (33,10), homes (23,3), (23,4); Karuizawa (13,8), (21,8). Shinjuku has none, so
   its rebuild moves nobody. `tools/wanderers_known.json` keeps `Tokyo 32,21` and `Market 26,17`.
-- Tokyo's four homes on row 42 stand on the avenue's centre line, which becomes the through road. If
-  `wanderers` reports them, #507 moves them to free cells of Tokyo row 40 (the pavement by the palace lawn).
+- Tokyo's four homes stood on row 42, the avenue's centre line, which became the through road (Park's cells in
+  the city). #507 moved them to free cells of Tokyo row 40, the pavement by the palace lawn: `(20,40)` is the bus
+  stop, `(27,40)` the vending machine's front, `(28,40)` the signal's foot and `(29..31,40)` Park's landing
+  cells, and Damian and Julia stay within `Trips.NEAR` of the trip home `(29,38)`, so the start does not move.
 - Wander boxes are cut to the NPC's district rectangle, which still includes its overlapped rows: no change.
 - `districts.py` bounds are trimmed to cells the district still owns: Tokyo `(6,5,54,40)` and Palace from
-  column 4 (both trimmed in #506; the four Tokyo homes on row 42 are in `districts.UNCOVERED` until #507
-  moves them), Shinjuku new; Park's `(4,3,52,37)` stands. `LANDMARKS` moved the tower's standing cell (#504).
+  column 4 (both trimmed in #506; `districts.UNCOVERED` is empty since #507 moved the four Tokyo homes), Shinjuku new; Park's `(4,3,52,37)` stands. `LANDMARKS` moved the tower's standing cell (#504).
 - Saves hold district and cell: only Shinjuku's cells change meaning, so #505 checks that a save inside the
   old Shinjuku lands on a walkable cell. Achievement paint on Tokyo rows 41-45 and columns 0-2 counts for
   Park and Shinjuku afterwards.
@@ -261,5 +265,5 @@ One at a time, each leaving a playable world:
 | #504 | built |
 | #505 | built |
 | #506 | built |
-| #507 | not built |
+| #507 | built |
 | #508 | not built |

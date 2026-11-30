@@ -89,7 +89,7 @@ by one agent per town at a time.
 - **Room generators are the source of truth for generated rooms.** Edit the generator and re-run it, or
   make a surgical edit and mirror it in the generator; never leave `check_generators.py` failing. Ported
   rooms (Tokyo, Market, Park, Palace) have no generator; their map is the source of truth (the seam
-  transporters on Tokyo's west gate cells, and Park's and Palace's seams, are pinned by `generate_shinjuku.py`).
+  transporters of Tokyo, to Shinjuku and Park, and Park's and Palace's seams, are pinned by `generate_shinjuku.py`).
 - **Everything authored stays district-local.** The six Tokyo districts (the four ported ones, and
   Shinjuku and Karuizawa, which are generated) are stitched into one runtime room; coordinates in config,
   tools and docs are the district's own.

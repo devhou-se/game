@@ -35,7 +35,7 @@ block and no reload, and the next district is on screen before you reach it. (Fo
   `tools/play.js` and `tools/blog_to_npc.py` read the district data and never see a patch.
 - **Merge** — `src/systems/CityStitcher.js` (`build`): layers, objects, signage and door transporters are
   translated into merged cells (the union's top-left is 0,0 — Karuizawa is at 0,8, Shinjuku at 48,1, Tokyo at
-  82,1, Market at 140,0, Palace at 140,47, Park at 85,42); the 32 hidden seam transporters (target = a sibling district) are dropped; `RoomManager.rooms`
+  82,1, Market at 140,0, Palace at 140,47, Park at 85,42); the 35 hidden seam transporters (target = a sibling district) are dropped; `RoomManager.rooms`
   gets the city next to its districts, which stay as data and are never entered. **`config.rooms` is not
   touched** — it still has exactly the authored rooms, so `tools/blog_to_npc.py`, the world map, the
   generators and the seam transporters themselves are unchanged.
@@ -110,7 +110,7 @@ block and no reload, and the next district is on screen before you reach it. (Fo
   colliders lost to an overlap, a `patch` gone wrong; `Backdrop ...` layers are scenery and are not linted
   as objects), `lint <District>` is unchanged, `render TokyoCity out.png` draws the city with its woods,
   and `reach` prints the walkable cells of every room as JSON. `--stitch=0` (play.js) / `?stitch=0`
-  (studio) give the six rooms joined by the 32 seam transporters, i.e. what the game's `?stitch=0` plays.
+  (studio) give the six rooms joined by the 35 seam transporters, i.e. what the game's `?stitch=0` plays.
   `tools/blog_to_npc.py` has no node at hand, so it carries a ten-line port of "who sits where, later room
   owns the overlap" (`city_districts` / `city_reachable`); `tools/test_blog_to_npc.py` pins it to
   `play.js reach` for every cell of every room.
@@ -176,13 +176,14 @@ block and no reload, and the next district is on screen before you reach it. (Fo
     on Shinjuku's promenade.
   - **The seams** (`tools/tokyo.py` `seams`): `Shinjuku` `(36,41..43)` to `Tokyo` `(3,41..43)`, the first
     cell east of the overlap; `Tokyo` `(0,41..42)` to `Shinjuku` `(33,41..42)`, the first cell west of it;
-    and the gate's two each way with Karuizawa (above). Tokyo is a ported map, so its two are pinned by
-    the generator (`roomgen.pin`). With `?stitch=0` Shinjuku is a room of its own; the avenue's three
+    and the gate's two each way with Karuizawa (above). Tokyo is a ported map, so its seams (these two, and
+    the three into Park, below) are pinned by the generator (`roomgen.pin`). With `?stitch=0` Shinjuku is a room of its own; the avenue's three
     cells at its east edge are the way to Tokyo, the gate the way to Karuizawa. Tokyo's west zebra has no
     seam: unstitched, Tokyo's fence is there.
   - **Shiba Park** (#506) sits directly south of Tokyo, its north road the avenue, its west road Tokyo's west
-    road carried south past Shinjuku's kerb cells `(36,44..45)`. Its seams with Tokyo and Palace are in
-    `tools/tokyo.py` too and pinned by `generate_shinjuku.py` ("Shiba Park and Marunouchi" in
+    road carried south past Shinjuku's kerb cells `(36,44..45)`. The palace crossing has a seam each way:
+    Park `(26..28,0)` -> Tokyo `(29..31,40)`, and Tokyo's fence gap `(29..31,45)` -> Park `(26..28,3)` (#507).
+    Its seams with Tokyo and Palace are in `tools/tokyo.py` too and pinned by `generate_shinjuku.py` ("Shiba Park and Marunouchi" in
     `landmarks-and-towns.md`).
 - **`?stitch=0`** is the safety valve: no cities, the districts are separate rooms joined by the fade
   transporters exactly as before. `?cull=0` keeps stitching but creates every sprite (for measuring).

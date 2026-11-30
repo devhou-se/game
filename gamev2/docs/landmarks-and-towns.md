@@ -345,12 +345,13 @@ Part 4 of the Tokyo redesign (`tokyo-redesign.md`). `Park` (Shiba Park, 59x44) m
   pavement is two rows, with `fence-barriers_1_2` on `(4..58, 22)`; the south-east box is a bend; the lanterns
   at `(37,20..21)` and `(40,20..21)`, which faced Park's old torii, are gone.
 - **Seams** (`tools/tokyo.py`, pinned by `generate_shinjuku.py`): Palace `(0,18..20)` -> Park `(54,23..25)`,
-  Park `(58,23..25)` -> Palace `(4,18..20)`, Park `(26..28,0)` -> Tokyo `(29..31,40)`. The old torii pair
-  (Palace `(38..39,21)`, Park `(38..39,0)`) is gone. Tokyo's side of the palace crossing is #507's, so
-  `?stitch=0` walks Park -> Tokyo there and Tokyo -> Park by way of Market and Marunouchi until then.
+  Park `(58,23..25)` -> Palace `(4,18..20)`, Park `(26..28,0)` -> Tokyo `(29..31,40)`, and Tokyo `(29..31,45)`
+  -> Park `(26..28,3)` (#507: Tokyo's fence is open on those three cells under its zebra; the landing is Park's
+  pavement at the zebra's foot, since Park `(26,4..6)` is the 7-Eleven's wall). The old torii pair
+  (Palace `(38..39,21)`, Park `(38..39,0)`) is gone.
 - **Districts**: Tokyo's bounds end at row 40 and Marunouchi's start at column 4 (Park owns the rest). The four
-  devhouse 2 homes on Tokyo's row 42 stand on Park's cells in the city and are listed in
-  `districts.UNCOVERED` until #507 moves them.
+  devhouse 2 homes, which stood on Tokyo's row 42 (Park's cells in the city), are on Tokyo's pavement,
+  `(16|21|24|26, 40)`, since #507; two stay within `Trips.NEAR` of the trip home, so the start is unchanged.
 - **No fence down Park's east pavement** where it faces the wood south of Marunouchi (`(58, 28..42)`): the
   barrier set has no piece for an east edge.
 - **How it was built**, from `gamev2/`, once: `devhouse.world` by hand (Park's `x`/`y`, Palace's `height`); a
@@ -358,11 +359,14 @@ Part 4 of the Tokyo redesign (`tokyo-redesign.md`). `Park` (Shiba Park, 59x44) m
   `square_junctions.py`; `stamp_prefab.py Palace --remove traffic-cone 2 4 --remove lantern-red 37 20 --remove
   lantern-red 40 20`; `stamp_prefab.py Park --add crossing-h 26 0 --add crossing-h 27 0 --add crossing-h 28 0
   --add traffic-light 29 1`; `sync_cities.py`; `generate_shinjuku.py` (pins the seams, after the zebra);
-  `districts.py`; `config_to_tiled.py Palace Park`; `make_worldmap.py --pil`.
+  `districts.py`; `config_to_tiled.py Palace Park`; `make_worldmap.py --pil`. #507 then, once: a throwaway
+  script for Tokyo's three fence cells and the four homes, the new seams in `tools/tokyo.py` placed before the
+  hall's doors, `generate_shinjuku.py`, `districts.py`, `config_to_tiled.py Tokyo`.
 - **Checks**: `tools/tests/park-marunouchi.test.js` (where they sit, the crossing, the T, Marunouchi's line and
   south edge, Park's insides unmoved, the seams, the patch and the line's end, walking from Tokyo to every door
   and district, what the overlaps drop, the districts' bounds), with the junction tests in
-  `roads-waterways.test.js`.
+  `roads-waterways.test.js`; `tokyo-links.test.js` (#507: the fence gap and the crossing's seams both ways,
+  every link of the six districts, both crossroads cell by cell, the walks, the four homes).
 
 ### Sendai, the samurai town (issue #66)
 

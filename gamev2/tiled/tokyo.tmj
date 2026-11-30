@@ -10,7 +10,7 @@
  "tileheight": 64,
  "infinite": false,
  "nextlayerid": 14,
- "nextobjectid": 357,
+ "nextobjectid": 360,
  "properties": [
   {
    "name": "gv2room",
@@ -13603,9 +13603,9 @@
     38,
     38,
     38,
-    38,
-    38,
-    38,
+    0,
+    0,
+    0,
     38,
     38,
     38,
@@ -24242,9 +24242,9 @@
     51,
     51,
     51,
-    51,
-    51,
-    51,
+    0,
+    0,
+    0,
     51,
     51,
     51,
@@ -24490,6 +24490,117 @@
      "id": 354,
      "name": "transporter",
      "point": true,
+     "x": 1888.0,
+     "y": 2912.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "Park"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 26
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 3
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 355,
+     "name": "transporter",
+     "point": true,
+     "x": 1952.0,
+     "y": 2912.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "Park"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 27
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 3
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 356,
+     "name": "transporter",
+     "point": true,
+     "x": 2016.0,
+     "y": 2912.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "Park"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 28
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 3
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 357,
+     "name": "transporter",
+     "point": true,
      "x": 1248.0,
      "y": 1440.0,
      "width": 0,
@@ -24524,7 +24635,7 @@
      ]
     },
     {
-     "id": 355,
+     "id": 358,
      "name": "transporter",
      "point": true,
      "x": 2656.0,
@@ -24561,7 +24672,7 @@
      ]
     },
     {
-     "id": 356,
+     "id": 359,
      "name": "boundary",
      "x": 0,
      "y": 0,

@@ -342,15 +342,15 @@ module.exports = ({ test, assert, ctx, game, realConfig, bootOn }) => {
     test('devhouse 2 starts with all four in Tokyo, and the Osaka posts are in Osaka (#68 stage 0)', () => {
         const config = realConfig(), byRoom = game('Trips.membersByRoom');
         const where = (date) => Object.fromEntries(byRoom(config, date, {}).flatMap(g => g.members.map(m => [m.name, `${g.room} ${m.x},${m.y}`])));
-        // the base cast: one row by the road, Dylan beside the other three (he once stood alone in a made-up town)
+        // the base cast: one row on the pavement by the road (#507), Dylan beside the other three (he once stood alone in a made-up town)
         const base = config.rooms.Tokyo.npcs.filter(n => n.trip === 'devhouse2');
-        assert.strictEqual(base.map(n => `${n.name} ${n.gridX},${n.gridY}`).sort().join(' | '), 'Bailey 20,42 | Damian 24,42 | Dylan 16,42 | Julia 28,42');
+        assert.strictEqual(base.map(n => `${n.name} ${n.gridX},${n.gridY}`).sort().join(' | '), 'Bailey 21,40 | Damian 24,40 | Dylan 16,40 | Julia 26,40');
         for (const [key, room] of Object.entries(config.rooms)) {
             if (key !== 'Tokyo') assert.strictEqual((room.npcs || []).filter(n => n.trip === 'devhouse2').map(n => n.name).join(), '', `${key} holds no devhouse 2 base NPC`);
         }
         // before anyone has written a word, and on the days of the four test / pre-trip posts, nobody is outside Tokyo
-        assert.deepStrictEqual(where('2025-10-02'), { Bailey: 'Tokyo 35,39', Damian: 'Tokyo 24,42', Dylan: 'Tokyo 16,42', Julia: 'Tokyo 28,42' });
-        assert.deepStrictEqual(where('2025-10-07'), { Bailey: 'Tokyo 35,39', Damian: 'Tokyo 34,39', Dylan: 'Tokyo 16,42', Julia: 'Tokyo 28,42' });
+        assert.deepStrictEqual(where('2025-10-02'), { Bailey: 'Tokyo 35,39', Damian: 'Tokyo 24,40', Dylan: 'Tokyo 16,40', Julia: 'Tokyo 26,40' });
+        assert.deepStrictEqual(where('2025-10-07'), { Bailey: 'Tokyo 35,39', Damian: 'Tokyo 34,39', Dylan: 'Tokyo 16,40', Julia: 'Tokyo 26,40' });
         assert.deepStrictEqual({ ...game('Trips.startFor')(config, '2025-10-02', {}) }, { room: 'Tokyo', x: 29, y: 38 }, 'the player opens on the trip home, beside them');
         // Dylan leaves the row with his first post and is never in two places
         for (const date of [...game('contentChangeDates')(config)].filter(d => d < '2027')) {

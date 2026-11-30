@@ -226,7 +226,8 @@ crossings, traffic lights, track) counts neither for nor against a city.
   NPCs, the signage and the stitched city's gate colliders, and resurrected the legacy `Konbini` room.)
   Ported rooms (Tokyo, Market, Park, Palace) have no generator; their map is the source of truth. A generator
   may still own a few cells of one, and re-makes that edit every run: `generate_palace.py` its doors in Tokyo,
-  `generate_shinjuku.py` the seam transporters on Tokyo's two west gate cells `(0, 41..42)` (issue #505;
+  `generate_shinjuku.py` the seam transporters of Tokyo (five: its west gate cells `(0, 41..42)` and the palace
+  crossing's `(29..31, 45)`), Park and Palace that `tools/tokyo.py` lists (issues #505-#507;
   `generate_karuizawa.py` wrote those cells until then, and now writes nothing outside Karuizawa).
 - `tools/generate_stations.py` keeps an existing station room's NPCs (the blog pipeline parks dated NPC
   states there), and `tools/seal_tracks.py` takes room names; a track cell with a road under it (Palace's level
