@@ -138,6 +138,10 @@ a pair of doors records both in its marker (`shop.doors`), so a town rebuild kee
 Sendai's Zuihoden is ZUIHODEN (issue #515), a mausoleum's worship room of black lacquer and gold (the
 seated statue, the offering box, candles, a case of relics, the armour) that sells nothing, its `zuihoden-in-*` art
 drawn there as well.
+Okayama Castle's keep is two rooms (issue #521): KEEP, a display floor of black boards and plaster (a rack of spears,
+the armour, a gilded roof fish, a palanquin), and up the stair in its back wall KEEP_TOP, a lookout of four open
+windows over Korakuen; nothing is sold, its `okayama-keep-in-*` art drawn there too. A builder is handed the
+room's key and may return the rooms up from it ({key: room}); each is marked `shop.of`, the room it is up from.
 Toyama's two landmarks (issue #516) sell nothing and have rooms of their own too, their `toyama-museum-in-*` and
 `toyama-tower-in-*` art drawn by generate_hokuriku_art.py: MUSEUM, the Glass Art Museum, a gallery on the
 lobby's floor under cedar louvres, with a boat of glass floats, glass reeds, two works on plinths, a
@@ -535,6 +539,8 @@ SHOP_TYPES = {
     'asahikawa-station-front': ('Station', 'concourse', None),
     # Sendai (issue #515): Zuihoden, Date Masamune's mausoleum
     'sendai-zuihoden': ('Zuihoden', 'zuihoden', None),   # a room of its own (ZUIHODEN); sells nothing
+    # Okayama (issue #521): the castle's keep
+    'okayama-keep': ('Castle', 'okayama-keep', None),   # two rooms of its own (KEEP, KEEP_TOP); sells nothing
     # Shirakawa-go (issue #517): the big gassho farmhouse by the bridge, kept as a museum
     'shirakawa-gassho': ('Farmhouse', 'gassho', None),   # a room of its own (GASSHO); sells nothing
 }
@@ -681,6 +687,28 @@ ZUIHODEN_FURNITURE = {'S': ('zuihoden-in-saisen_0_0', 1), 'R': ('zuihoden-in-cas
 ZUIHODEN_STANDS = {'L': 'zuihoden-in-shokudai_0_0', 'K': 'zuihoden-in-armour_0_0'}
 # the armour answers a bump too, but it stands on the floor: play.js lint (flavour-no-front) holds its front
 ZUIHODEN_FLAVOUR = ('zuihoden-in-shrine', 'zuihoden-in-saisen', 'zuihoden-in-case')
+# Okayama Castle's keep (issue #521): two rooms of its own. Up the steps from the landing, a display floor two
+# columns wider than the shop's (KEEP); up a stair in its back wall, a lookout (KEEP_TOP) whose wall is four open
+# windows over Korakuen. Nothing is sold. A room change does not let go of a held key: held from the street you
+# stop at the palanquin, held up the stair you walk on to the window (its line), held down it you walk down the
+# hall's free stair column, and held out of the door you stop on the quay (its boat steps carry no water).
+#   wall:  w black boards under white plaster   Rr the rack of spears and matchlocks (2x2)   U the stair up (1x2:
+#          its top cell solid, its lower cell walked into going north)
+#   floor: . free   A the armour   S the gilded roof fish (1x2 each: foot here, top over the row above)
+#          Nnn the palanquin (3x2: foot here, its top over the row above)
+KW, KH = 9, 5                           # the display floor: the shop floor's rows, two columns wider
+KEEP = dict(wall='wRrwwwUww',
+            floor=['.........',
+                   'A..Nnn..S',
+                   '.........',
+                   '.........',
+                   '.........'],
+            door=4)
+KEEP_WALL = {'w': ('okayama-keep-in-wall_0_0', 1), 'R': ('okayama-keep-in-wall-rack_0_0', 2)}
+KEEP_STANDS = {'A': ('okayama-keep-in-armour_0_0', 1), 'S': ('okayama-keep-in-shachi_0_0', 1),
+               'N': ('okayama-keep-in-palanquin_0_0', 3)}
+KUW, KUH = 8, 3                           # the lookout up its stair
+KEEP_TOP = dict(floor=['........', '........', '........'], stair=5, panes=4)
 # The big gassho farmhouse of Shirakawa-go, kept as a museum (issue #517): a room of its own on the shop's
 # floor (SW x SH, the same door column). Nothing is sold: the hearth, the tools, the straw coat, the ladder,
 # the silkworm trays and the rice bales say a line.
@@ -1155,6 +1183,49 @@ def build_zuihoden(name, host, front, family, key=None):
     return room, arrive
 
 
+def build_okayama_keep(name, host, front, family, key):
+    """(room, arrival cell, {key + 'Up': the lookout}) for Okayama Castle's keep: the display floor KEEP on the
+    shop's rows, and the lookout KEEP_TOP up the stair in its back wall. Nothing is sold."""
+    low = Interior(KW, KH, oy=SY, w=ROOM_W, h=ROOM_H)
+    high = Interior(KUW, KUH, oy=SY, w=ROOM_W, h=ROOM_H)
+    stair, hatch, up = KEEP['wall'].index('U'), KEEP_TOP['stair'], f'{key}Up'
+    ground = lambda c, r: f"izakaya-in-floor-{'ab'[(c + r) % 2]}_0_0"
+    assert len(KEEP['wall']) == KW and len(KEEP['floor']) == KH and all(len(row) == KW for row in KEEP['floor'])
+    assert len(KEEP_TOP['floor']) == KUH and all(len(row) == KUW for row in KEEP_TOP['floor'])
+    assert stair != KEEP['door'] and all(row[stair] == '.' for row in KEEP['floor']), 'the stair has its own free column'
+    assert KEEP['floor'][KH - 1][KEEP['door']] == '.' and KEEP_TOP['floor'][KUH - 2][hatch] == '.'
+    assert low.cell(stair, 0)[0] == high.cell(hatch, 0)[0], 'the stair and the hatch are one stairwell'
+
+    # the hall: the back wall two rows high, the stair in it built as the lobby's lift is (its top row solid,
+    # its lower row a way out going north)
+    low.floor(ground)
+    low.back_wall([(c, *KEEP_WALL[ch]) for c, ch in enumerate(KEEP['wall']) if ch in KEEP_WALL], 2, view=True)
+    low.prop('okayama-keep-in-stair-up_0_0', stair, -2, 1, 1)
+    low.view.add(low.cell(stair, -2))
+    for r, row in enumerate(KEEP['floor']):
+        for c, ch in enumerate(row):
+            if ch in KEEP_STANDS:
+                piece, w = KEEP_STANDS[ch]
+                low.stand(piece, c, r, w)
+    # the street doorway first (the mat is the first transporter: the tests and regress.js read it so)
+    (arrive,) = low.doorway(KEEP['door'], host, front, n=1, mat=ground)
+    low.put('Over Floor', KEEP['door'], KH, 'lobby-mat_0_0')
+    (below,) = low.doorway(stair, up, [high.cell(hatch, KUH - 1)], n=1, fy=-1, inward=1)
+
+    # the lookout: the four windows its wall, the hatch down in its front edge
+    high.floor(ground)
+    high.back_wall([(n * 2, f'okayama-keep-in-window-{n + 1}_0_0', 2) for n in range(KEEP_TOP['panes'])], 2, view=True)
+    (above,) = high.doorway(hatch, key, [below], n=1, mat=ground)
+    high.put('Over Floor', hatch, KUH, 'okayama-keep-in-stair-down_0_0')
+    assert above == high.cell(hatch, KUH - 1)
+
+    room = low.room(name, shopEnabled=False)
+    check_interior(name, low, flavour=('okayama-keep-in-wall-rack',), wide=('okayama-keep-in-wall-rack',))
+    lookout = high.room(interiors.named(rg._cfg, 'Lookout', host), shopEnabled=False, daylight=True)
+    check_interior(lookout['name'], high, flavour=('okayama-keep-in-window',), wide=('okayama-keep-in-window',))
+    return room, arrive, {up: lookout}
+
+
 def build_gassho(name, host, front, family, key=None):
     """(room, arrival cell) for the gassho farmhouse museum: the layout GASSHO, on the shop's floor. Nothing is sold."""
     it = Interior(SW, SH, ox=SX, oy=SY, w=ROOM_W, h=ROOM_H)
@@ -1187,7 +1258,7 @@ def build_gassho(name, host, front, family, key=None):
 # with the rooms up from it (the port tower's lookout)
 SHOP_BUILDERS = {'bar': build_bar, 'arcade': build_arcade, 'chaya-bengara': build_chaya, 'chaya-gunjo': build_chaya,
                  'concourse': build_concourse, 'zuihoden': build_zuihoden, 'glass-museum': build_museum,
-                 'port-tower': build_port_tower, 'gassho': build_gassho}
+                 'port-tower': build_port_tower, 'okayama-keep': build_okayama_keep, 'gassho': build_gassho}
 
 
 # the stools a till is ordered from (src/utils/Seats.js): a counter behind one is bumped from it

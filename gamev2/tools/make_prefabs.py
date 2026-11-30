@@ -551,6 +551,11 @@ PREFABS = {
     # walked on or lying on the bank (Non-Collidables + depthBias)
     'okayama-bridge':         dict(w=2, h=4, sprites=[('Non-Collidables', 0, 0, 'okayama-bridge_0_0')],
                                    colliders=[], doors=[]),
+    # the keep's landing (issue #521): the quay under its door, flat and walked on, and the boat steps
+    # below it, flat too, whose two cells are solid
+    'okayama-landing':        dict(w=5, h=2, sprites=[('Non-Collidables', 0, 0, 'okayama-landing_0_0'),
+                                                      ('Non-Collidables', 0, 1, 'okayama-landing-steps_0_0')],
+                                   colliders=[(0, 1), (1, 1)], doors=[]),
     'okayama-bank-rock':      dict(w=2, h=2, sprites=[('Non-Collidables', 0, 0, 'okayama-bank-rock_0_0')],
                                    colliders=[], doors=[]),
     'okayama-crane':          dict(w=1, h=2, sprites=[('Collidables', 0, 0, 'okayama-crane_0_0')],

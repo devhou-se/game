@@ -482,7 +482,9 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.deepStrictEqual([kx, ky], [14, 12]);
         const png = fs.readFileSync(path.join(GV2, 'assets', 'sprites', 'okayama-keep_0_0.png'));
         assert.deepStrictEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [512, 448]);
-        for (let x = kx; x < kx + 8; x++) for (let y = ky; y < ky + 7; y++) assert.ok(!walkable(x, y), `the keep can be walked onto at ${x},${y}`);
+        // ...but for its two door cells, the steps up from its landing (#521)
+        const door = (x, y) => y === ky + 6 && (x === kx + 3 || x === kx + 4);
+        for (let x = kx; x < kx + 8; x++) for (let y = ky; y < ky + 7; y++) assert.strictEqual(walkable(x, y), door(x, y), `the keep can be walked onto at ${x},${y}`);
         for (let x = kx; x < kx + 8; x++) assert.ok(/^pond-autotile_/.test(name(layer('Okayama', 'Water')[`${x},${ky + 7}`])), `the keep is not at the water at ${x}`);
         // nobody gets behind it or west of it: the wood is solid down to the river
         for (let x = 0; x < SIZE.Okayama[0]; x++) for (let y = 0; y < ky; y++) assert.ok(!walkable(x, y), `the wood behind the keep can be walked into at ${x},${y}`);
@@ -540,10 +542,12 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         const inside = ([x0, y0, x1, y1], x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
         const water = Object.entries(layer('Okayama', 'Water')).map(([xy, t]) => [xy.split(',').map(Number), name(t)]);
         const river = water.filter(([[x, y]]) => !inside(POND, x, y));
-        assert.strictEqual(river.length, 33 * 3 + 4 * 18, 'the river is not the two reaches');
+        assert.strictEqual(river.length, 33 * 3 + 4 * 18 - 2, 'the river is not the two reaches, less the keep landing\'s boat steps (#521)');
         assert.ok(river.every(([[x, y], t]) => /^pond-autotile_/.test(t) && (inside(REACH, x, y) || inside(BEND, x, y))), 'water outside the river\'s reaches');
         const open = river.filter(([[x, y]]) => !solid('Okayama', x, y)).map(([xy]) => xy.join());
-        assert.strictEqual(open.sort().join(' '), '22,19 22,20 22,21 23,19 23,20 23,21', 'the river is crossed by its bridge alone');
+        // the keep's quay (#521) lies on the north row: it crosses nothing, the bridge is still the only way over
+        assert.strictEqual(open.sort().join(' '), '17,19 18,19 19,19 20,19 21,19 22,19 22,20 22,21 23,19 23,20 23,21', 'the river is crossed by its bridge alone');
+        for (let x = 17; x <= 21; x++) assert.ok(solid('Okayama', x, 20), `the river can be walked into from the quay at ${x},20`);
         const role = (x, y) => name(layer('Okayama', 'Water')[`${x},${y}`]);
         assert.deepStrictEqual([[0, 19], [32, 19], [32, 30], [10, 21], [29, 30], [30, 21], [29, 21]].map(([x, y]) => role(x, y)),
             ['edge-n', 'corner-ne', 'edge-e', 'edge-s', 'edge-w', 'center', 'center'].map((r) => `pond-autotile_${r}`));
@@ -669,12 +673,15 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         // Himeji, nothing borrowed from Hokuriku's own art, no ordinary sealed building, no bin
         assert.deepStrictEqual(Object.values(cfg.stations).filter((s) => s.town === 'Okayama'), [], 'you walk to Okayama');
         assert.ok(!Object.keys(cfg.rooms).some((k) => /^Okayama./.test(k)), 'Okayama has a station or an interior');
-        assert.ok(cfg.rooms.Okayama.transporters.length === 5 && cfg.rooms.Okayama.transporters.every((t) => t.targetRoom === 'Himeji' && t.hidden), 'Okayama has a door that is not a seam');
+        // ...but the keep's pair of doors (#521), into a room of its own
+        const [seams, doors] = [cfg.rooms.Okayama.transporters.slice(0, 5), cfg.rooms.Okayama.transporters.slice(5)];
+        assert.ok(seams.every((t) => t.targetRoom === 'Himeji' && t.hidden), 'Okayama has a door that is not a seam');
+        assert.ok(doors.length === 2 && doors.every((t) => t.hidden && (cfg.rooms[t.targetRoom].shop || {}).host === 'Okayama'), 'Okayama has a door that is not a seam or the keep\'s');
         assert.ok(!Object.keys(sprites.Okayama).some((k) => /^train-track/.test(k)), 'Okayama has a railway');
         assert.deepStrictEqual(Object.keys(sprites.Okayama).filter((k) => /^(hokuriku|kanazawa|shirakawa|toyama)-/.test(k)), [], 'Okayama wears another town\'s art');
         assert.deepStrictEqual(Object.keys(sprites.Okayama).filter((k) => /rubbish-bin/.test(k)), []);
         assert.deepStrictEqual(Object.keys(sprites.Okayama).filter((k) => /^(house-|building-|machiya|highrise|seven-eleven|himeji-)/.test(k)), [], 'Okayama has a building that is not one of its own places');
-        for (const k of ['okayama-keep', 'okayama-bridge', 'okayama-bank-rock', 'okayama-crane', 'okayama-mound', 'okayama-momotaro', 'okayama-bizen-stall', 'okayama-fingerpost']) {
+        for (const k of ['okayama-keep', 'okayama-bridge', 'okayama-landing', 'okayama-landing-steps', 'okayama-bank-rock', 'okayama-crane', 'okayama-mound', 'okayama-momotaro', 'okayama-bizen-stall', 'okayama-fingerpost']) {
             assert.ok(sprites.Okayama[`${k}_0_0`] && `${k}_0_0` in cfg.spriteMetadata, `Okayama has no ${k}`);
         }
         // on the Map it is a small place of its own, where it is in Japan: west of Himeji, on Honshu

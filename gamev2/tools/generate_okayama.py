@@ -15,7 +15,9 @@ Himeji and stops at a plaza on a river that bends through the room.
           bank: the bronze MOMOTARO with his dog, monkey and pheasant, and a
           stall of BIZEN WARE. A fingerpost stands by the seam
   north   OKAYAMA CASTLE, the black "crow castle", stands low at the water on
-          the north bank, beside a small gravel court that opens onto the plaza
+          the north bank, beside a small gravel court that opens onto the plaza.
+          A stone quay runs at its foot from the bridge's first cell to steps
+          cut in its base, up to its door (#521)
   south   KORAKUEN is the inside of the bend, reached only over the TSUKIMI
           BRIDGE beside the keep: open lawn, one cranked gravel path, the hill
           Yuishinzan, a pond, two red-crowned cranes, and the castle across the
@@ -23,16 +25,20 @@ Himeji and stops at a plaza on a river that bends through the room.
 
 The river is one bend of `pond-autotile`: in at the west edge on rows 19-21,
 east to columns 29-32, then south out of the bottom edge. It is solid but for
-the bridge's two columns. The set has no inner-corner piece, so a heap of the
+the bridge's two columns and the quay (`okayama-landing`, flat, at (17..21,19):
+its cells keep their water). The quay's boat steps, (17..18,20), are solid and
+carry no water: you leave the keep walking south with the key held, and a bump
+on a water cell casts a fishing line. The set has no inner-corner piece, so a heap of the
 rim's own stones (`okayama-bank-rock`) lies over the bend's one inner corner, at
 the garden's tip. The river has no `corner-nw`: the garden pond's is the room's
 only one. Nothing sails it, so it is not a `waterways` run.
 
 Nobody gets lost behind anything: the keep and the hill are solid over their
 whole footprints, roof rows and all, and the woods round the district are solid
-throughout. There is no building with a door here: the keep is looked at from
-the garden's bank across the river and is still shut (#436, see "Sealed
-landmarks" in docs/landmarks-and-towns.md), and the stall is an open counter.
+throughout. The keep's pair of doors, (17,18) and (18,18), is opened by
+`generate_houses.py --shops Okayama` (roomgen.SHOP_DOORS, #521: the castle's
+display floor and its lookout) and kept through a rebuild; the stall is an
+open counter.
 
 Art is drawn by tools/generate_kansai_art.py. Deterministic and idempotent:
 rebuilds rooms.Okayama from scratch each run, keeping any NPCs the blog
@@ -40,6 +46,7 @@ pipeline has placed there. The build order for the whole region is in
 docs/landmarks-and-towns.md ("Kansai").
 
 Run from gamev2/:  python3 tools/generate_okayama.py
+                   python3 tools/generate_houses.py --shops Okayama   (the keep's rooms)
 """
 import random
 import roomgen as rg
@@ -60,6 +67,8 @@ BEND = (29, 22, 32, H - 1)                        # ...and south out of the bott
 KEEP = (14, 12)                                   # 8x7: its stone base stands on the north bank, row 18
 COURT = (22, 14, 33, 18)                          # the gravel court beside it
 BRIDGE = (22, REACH[1])                           # 2x4: the Tsukimi bridge, beside the keep, landing on row 22
+LANDING = (17, REACH[1])                          # 5x2: the quay (17..21, 19) under the keep's door, boat steps (17..18, 20)
+assert LANDING[0] == KEEP[0] + 3 and LANDING[0] + 5 == BRIDGE[0], 'the quay runs from under the door to the bridge'
 GARDEN = (3, 22, 28, 37)                          # Korakuen: the inside of the bend
 MOUND = (4, 25)                                   # 5x4: Yuishinzan
 POND = (6, 32, 13, 35)                            # the garden's pond
@@ -77,9 +86,12 @@ b.stamp('okayama-momotaro', 35, 16)                               # feet on (35.
 b.stamp('okayama-bizen-stall', 37, 14)                            # bumped from the plaza, row 17
 k.solid_rect(37, 14, 39, 14)                                      # its awning's row: nobody walks in behind it
 
-# ---- the river: one bend of water, solid but for the bridge's two columns ---------------
+# ---- the river: one bend of water, solid but for the bridge's two columns and the quay -----
 rx0, ry0, rx1, ry1 = REACH
 bx0, by0, bx1, by1 = BEND
+QUAY = rect(LANDING[0], ry0, LANDING[0] + 4, ry0)                 # walked on: the water stays under it, as the bridge's
+STEPS = rect(LANDING[0], ry0 + 1, LANDING[0] + 1, ry0 + 1)        # solid, and no water: you leave the keep walking south
+                                                                  # with the key held, and a bump on water casts a line
 
 
 def bank(x, y):
@@ -98,8 +110,10 @@ def bank(x, y):
 
 
 for x, y in rect(*REACH) + rect(*BEND):
+    if (x, y) in STEPS:
+        continue                                                  # the landing's steps: solid, from its prefab
     b.put('Water', x, y, f'pond-autotile_{bank(x, y)}')
-    if x not in (BRIDGE[0], BRIDGE[0] + 1) or y > ry1:
+    if (x not in (BRIDGE[0], BRIDGE[0] + 1) or y > ry1) and (x, y) not in QUAY:
         b.solid(x, y)                                             # the bridge is the only way over
 b.stamp('okayama-bank-rock', bx0 - 1, ry1)                        # 2x2, over the inner corner at the garden's tip
 
@@ -108,6 +122,7 @@ b.stamp('okayama-bank-rock', bx0 - 1, ry1)                        # 2x2, over th
 b.autotile('gravel-autotile', rect(*COURT) + rect(BRIDGE[0], ry0, BRIDGE[0] + 1, ry1) + PATH)
 b.stamp('okayama-keep', *KEEP)
 k.solid_rect(KEEP[0], KEEP[1], KEEP[0] + 7, KEEP[1] + 6)          # its roof rows too: nobody walks in behind it
+b.stamp('okayama-landing', *LANDING)                              # its door cells are opened by generate_houses.py
 b.stamp('okayama-bridge', *BRIDGE)
 k.trees('sendai-pine', [(31, 15)])                                # the court's one pine
 

@@ -76,7 +76,8 @@ SHRINE_PREFIX = 'Shrine'    # rooms.Shrine<Town>_<x>_<y> (its door cell), the wo
 # ramen shop (issue #398), Shinsekai's shooting gallery (issue #474), its
 # okonomiyaki house (issue #472), its shogi parlour (issue #473), its gyoza izakaya (issue #471), the retro arcade (#470), Kanazawa's Higashi Chaya teahouses (issue #475) and its whisky bar (issue #477), and the two Nakamise halls of Asakusa, whose door is a sprite of its own in a wall of pack tiles (issue #479), and Zuihoden, Date Masamune's mausoleum in Sendai, a landmark opened into a worship room of its own (issue #515), Toyama's two landmarks, the port observation tower and the Glass Art Museum (a pair of doors; issue #516), and two
 # landmarks with a pair of doors (issue #502): San Franbourne's spire, the arts centre, and Asahikawa Station's hall,
-# where no train stops (its cells are its prefab's door points). A front with no row here keeps a solid door cell,
+# where no train stops (its cells are its prefab's door points), and Okayama's keep, a pair of doors up steps from its
+# landing into a display floor and a lookout (issue #521). A front with no row here keeps a solid door cell,
 # and tools/shopfronts.py (FRONTS) says why; every row here has an `interior` row there.
 SHOP_DOORS = {'tanukikoji-shop-souvenir_0_0': [(1, 3)], 'tanukikoji-shop-crab_0_0': [(1, 3)],
               'tanukikoji-shop-drug_0_0': [(1, 3)], 'susukino-karaoke_0_0': [(1, 4)],
@@ -97,6 +98,7 @@ SHOP_DOORS = {'tanukikoji-shop-souvenir_0_0': [(1, 3)], 'tanukikoji-shop-crab_0_
               'nakamise-door_0_0': [(0, 0)],
               'sfb-spire_0_0': [(1, 10), (2, 10)], 'asahikawa-station-front_0_0': [(4, 4), (5, 4)],
               'sendai-zuihoden_0_0': [(3, 4)],
+              'okayama-keep_0_0': [(3, 6), (4, 6)],
               'toyama-port-tower_0_0': [(1, 6)], 'toyama-glass-museum_0_0': [(2, 5), (3, 5)],
               'shirakawa-gassho_0_0': [(2, 4)]}
 SHOP_PREFIX = 'Shop'        # rooms.Shop<Town>_<x>_<y>

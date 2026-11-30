@@ -603,8 +603,8 @@ and port tower, #516) are drawn by it too, the two `kanazawa-chaya` teahouses fi
 to their pixels, by `tools/tests/hokuriku-art.test.js`; it borrows #385's castle and shopfront helpers from
 `generate_kanazawa_art.py` through a lazy import, since that file imports `kawara` and `bars` from it.
 
-All 25 sprites of `tools/generate_kansai_art.py` (Himeji, Okayama, Nara and the district fingerposts; #425,
-part of #296) are drawn in the look. The keeps, the gatehouses, the hall and the Nandaimon are built from
+All 27 sprites of `tools/generate_kansai_art.py` (Himeji, Okayama, Nara and the district fingerposts; #425,
+part of #296, and the two of Okayama Castle's landing, #521) are drawn in the look. The keeps, the gatehouses, the hall and the Nandaimon are built from
 Kanazawa's castle helpers (`lead_hip`, `lead_band`, which now takes a `pal` as `lead_hip` does, `plaster`,
 `musha`, `iron_post`): roofs hipped and seen from above, a keep's lower roofs skirts under the storey drawn
 over them, gables stepped into the front falls in rows of whole numbers. Three roof palettes keep the towns
@@ -613,7 +613,7 @@ tones) and `NARA` (Todaiji's grey-green). The stone is the file's own `stonework
 courses in greys only. Openings are dark and barred, never lit; gold is the dim `c6a663`. The Koko-en gate's
 wings and wall end keep Sendai's `coping` / `plaster` / `footing`. `okayama-bank-rock` is left as it was: it
 is the pond rim's own stone (`pebble`, the only Pillow polygons left in the tool). `tools/tests/kansai-art.test.js`
-holds the 25 to the recipe and pins the four gateways clear, the wall and Koko-en wall seams, the Koko-en
+holds the 27 to the recipe and pins the four gateways clear, the wall and Koko-en wall seams, the Koko-en
 gate's wings against `sendai-earthen-wall`, the two decks, the three fingerposts as one drawing and the bank
 rock's pixels. Kansai's PNGs depend on Sendai's and Kanazawa's helpers: a change there shows as
 `DRIFT generate_kansai_art.py`, fixed by re-running it and `make_worldmap.py --pil`.
@@ -639,6 +639,10 @@ The seven `zuihoden-in-*` sprites of Sendai's Zuihoden (issue #515: two lacquer 
 altar with the seated statue, the offering box, the candle stand, the case of relics and the armour) are drawn in
 the look by `generate_house_art.py`, the three wall pieces from one set of courses so they join, and held by
 `tools/tests/zuihoden.test.js`.
+The eleven `okayama-keep-in-*` sprites of Okayama Castle's keep (issue #521: the wall, the weapon rack and the stair
+up, drawn from one set of courses, `keep_courses`, so they join; the hatch down, the armour, the roof fish, the
+palanquin and four windows cut from one view of Korakuen, `keep_view`) are `generate_house_art.py`'s too, held by
+`tools/tests/okayama-keep.test.js`.
 
 ## Asset Generation
 

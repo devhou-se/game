@@ -41,10 +41,17 @@ Okayama
   okayama-keep_0_0         8x7   the "crow castle": black weatherboards under a
                                  band of white plaster at each storey, darker
                                  tiles, gold shachi on the ridge, a low stone
-                                 base. Broader and lower than Himeji's, and
-                                 exactly its footprint
+                                 base with steps cut in it to its door (#521).
+                                 Broader and lower than Himeji's, and exactly
+                                 its footprint
   okayama-bridge_0_0       2x4   the Tsukimi bridge: a grey steel footbridge
-                                 walked north-south (flat, as himeji-bridge)
+                                 walked north-south (flat, as himeji-bridge),
+                                 its north cell open to the west (the quay)
+  okayama-landing_0_0      5x1   the keep's quay under its door (#521): fitted
+                                 flags and a kerb, flat, walked on
+  okayama-landing-steps_0_0  2x1  boat steps down from the quay into the river,
+                                 the pond's flat water painted under them (flat;
+                                 its cells are solid and carry no Water tile)
   okayama-bank-rock_0_0    2x2   a heap of the pond rim's white stones, centred
                                  where its four cells meet (flat): the rim has
                                  no inner-corner piece, and this covers the
@@ -518,6 +525,15 @@ def crow_keep():
     rect(im, cx - 6, 181, cx - 6, 196, BOARD_HI); rect(im, cx, 181, cx, 196, BOARD_LO)
     for y in (185, 191):
         rect(im, cx - 6, y, cx + 5, y, GILT_LO)
+    # steps cut in the base under the door (issue #521): the two door cells, climbed from the landing below
+    rect(im, cx - 14, 197, cx - 13, 222, ST_JOINT); rect(im, cx + 12, 197, cx + 13, 222, ST_JOINT)   # the cheeks
+    for i in range(6):                                            # six treads of four rows, a lit lip, a riser
+        y = 197 + 4 * i
+        rect(im, cx - 12, y, cx + 11, y, ST_HI)
+        rect(im, cx - 12, y + 1, cx + 11, y + 2, ST[2])
+        rect(im, cx - 12, y + 3, cx + 11, y + 3, ST_LO)
+    rect(im, cx - 12, 221, cx + 11, 222, ST[1])                   # the slab at their foot
+    rect(im, cx + 11, 197, cx + 11, 222, ST_LO)                   # the east cheek's shade
     # gold on the tile ends of the corners: the castle was "the golden crow"
     for y1, out in ((30, 46), (74, 68), (122, 92), (172, 118)):
         rect(im, cx - out, y1 - 2, cx - out + 1, y1 - 2, GILT)
@@ -531,7 +547,7 @@ def tsukimi_bridge():
     px = im.load()
     for y in range(2, 126):                                       # the deck's plates, a joint between each
         r, plate = (y - 2) % 16, (y - 2) // 16
-        for x in range(5, 59):
+        for x in range(0 if y < 36 else 5, 59):                # the north-west corner open to the quay (#521)
             c = STEEL[4] if (plate + (x >= 32)) % 2 else ST[0]
             if r == 0:
                 c = STEEL[3]
@@ -544,15 +560,51 @@ def tsukimi_bridge():
             px[x, y] = c
     rect(im, 31, 2, 31, 125, STEEL[3]); rect(im, 32, 2, 32, 125, STEEL[5])   # the deck's spine
     for x0 in (2, 56):                                            # the rails: a girder, riveted, a post every cell
-        rect(im, x0, 1, x0 + 5, 126, STEEL[2])
-        rect(im, x0, 1, x0, 126, STEEL[4]); rect(im, x0 + 4, 1, x0 + 5, 126, STEEL[1])
+        top = 36 if x0 == 2 else 1                                # the west one starts a cell down: the quay joins its first
+        rect(im, x0, top, x0 + 5, 126, STEEL[2])
+        rect(im, x0, top, x0, 126, STEEL[4]); rect(im, x0 + 4, top, x0 + 5, 126, STEEL[1])
         for y in range(6, 126, 8):
-            rect(im, x0 + 2, y, x0 + 2, y, STEEL[5])
-        for y in range(4, 126, 32):
+            if y > top:
+                rect(im, x0 + 2, y, x0 + 2, y, STEEL[5])
+        for y in range(4 if top == 1 else top, 126, 32):
             rect(im, x0 - 1, y, x0 + 6, y + 5, STEEL[3])
             rect(im, x0 - 1, y, x0 + 6, y, STEEL[5]); rect(im, x0 + 6, y + 1, x0 + 6, y + 5, STEEL[1])
             rect(im, x0 + 1, y + 2, x0 + 4, y + 3, STEEL[1])
     hl.outline(im)
+    return im
+
+
+def landing():
+    """The keep's quay (issue #521), 5x1 under its door: fitted flags seen from above, a kerb along the river,
+    its face in shade. Fills its box; its west end inked against the bank's stones."""
+    im, d = canvas(5, 1)                 # 160 x 32
+    stonework(im, 1, 0, 159, 26, 4, ch=9)
+    rect(im, 1, 27, 159, 27, ST_HI); rect(im, 1, 28, 159, 28, ST_LO)          # the kerb
+    rect(im, 1, 29, 159, 29, ST_JOINT); rect(im, 1, 30, 159, 30, ST_DK)       # its face, in shade
+    rect(im, 1, 31, 159, 31, STEEL[1])
+    rect(im, 0, 0, 0, 31, INK)
+    return im
+
+
+def landing_steps():
+    """Boat steps down from the quay into the river (issue #521), 2x1: three wet treads going down, the river's
+    flat water (the pond's 425faa) under them. Fills its box."""
+    im, d = canvas(2, 1)                 # 64 x 32
+    px = im.load()
+    for i, tread in enumerate((ST[0], ST[1], ST_LO)):
+        y = 6 * i
+        rect(im, 0, y, 63, y, ST_HI if i < 2 else ST[1])                     # the lit lip
+        rect(im, 0, y + 1, 63, y + 4, tread)
+        rect(im, 0, y + 5, 63, y + 5, ST_DK)                                  # the riser
+        for x in range(5 + 7 * i, 63, 11):
+            px[x, y + 2] = ST_JOINT                                            # wet: a dark fleck or two
+    rect(im, 0, 0, 0, 17, INK); rect(im, 63, 0, 63, 17, INK)                  # the cheeks
+    rect(im, 0, 18, 63, 31, rgb('425faa'))                                     # the river
+    for x in range(0, 64):
+        if (x // 3) % 3 != 2:
+            px[x, 18] = rgb('8ec2fa')                                          # it laps at the last tread
+    for x in range(4, 60, 9):
+        rect(im, x, 19, x + 2, 19, STEEL[1])                                  # the tread's shadow in the water
     return im
 
 
@@ -1074,6 +1126,8 @@ SPRITES = {      # key: (builder, scale, tileNames label)
     'kansai-fingerpost_0_0': (fingerpost, 2, 'kansai-fingerpost'),
     'okayama-keep_0_0': (crow_keep, 2, 'okayama-keep'),
     'okayama-bridge_0_0': (tsukimi_bridge, 2, 'okayama-bridge'),
+    'okayama-landing_0_0': (landing, 2, 'okayama-landing'),
+    'okayama-landing-steps_0_0': (landing_steps, 2, 'okayama-landing-steps'),
     'okayama-bank-rock_0_0': (bank_rock, 2, 'okayama-bank-rock'),
     'okayama-crane_0_0': (crane, 2, 'okayama-crane'),
     'okayama-momotaro_0_0': (momotaro, 2, 'okayama-momotaro'),
@@ -1092,7 +1146,8 @@ SPRITES = {      # key: (builder, scale, tileNames label)
 # Flat decks you walk ON: Non-Collidables with a depth nudge that puts them over
 # the Water layer and under everyone standing on them (the asahikawa-bridge
 # recipe, see generate_hokkaido.FLAT).
-FLAT = {'himeji-bridge_0_0': -200, 'okayama-bridge_0_0': -200, 'okayama-bank-rock_0_0': -200}
+FLAT = {'himeji-bridge_0_0': -200, 'okayama-bridge_0_0': -200, 'okayama-bank-rock_0_0': -200,
+        'okayama-landing_0_0': -200, 'okayama-landing-steps_0_0': -200}
 # Worth looking up at (config game.lookUp.sprites: family -> 0 for a one-sprite landmark)
 LOOK_UP = {'himeji-keep': 0, 'okayama-keep': 0, 'nara-daibutsuden': 0}
 

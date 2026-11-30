@@ -116,6 +116,12 @@ const Interactions = {
         { kind: 'masamune-statue', group: 'flavour', pattern: /^zuihoden-in-shrine/, footprint: true, say: 'date masamune, seated in court dress. the one-eyed dragon, carved with two eyes: he asked for that' },
         { kind: 'zuihoden-relics', group: 'flavour', pattern: /^zuihoden-in-case/, footprint: true, say: 'from his grave: a sword, a writing box, a pipe, and one of the oldest pencils in japan' },
         { kind: 'zuihoden-armour', group: 'flavour', pattern: /^zuihoden-in-armour/, footprint: true, say: 'black lacquer, five plates, a gold crescent on the helmet. you would know him a battlefield away' },
+        // Okayama Castle's keep (issue #521; tools/generate_houses.py KEEP, KEEP_TOP): nothing is sold
+        { kind: 'keep-palanquin', group: 'flavour', pattern: /^okayama-keep-in-palanquin/, footprint: true, say: "a lord's palanquin, black lacquer and gold. four bearers, one passenger, no legroom" },
+        { kind: 'keep-armour', group: 'flavour', pattern: /^okayama-keep-in-armour/, footprint: true, say: 'a suit of armour on its box, laced in dark blue. it has outlasted everyone who wore it' },
+        { kind: 'keep-shachi', group: 'flavour', pattern: /^okayama-keep-in-shachi/, footprint: true, say: 'a gilded roof fish, tail in the air. gold on a black keep: they called it the golden crow' },
+        { kind: 'keep-rack', group: 'flavour', pattern: /^okayama-keep-in-wall-rack/, footprint: true, say: 'spears and matchlocks, tagged and dusted. the order to take them down never came' },
+        { kind: 'keep-view', group: 'flavour', pattern: /^okayama-keep-in-window/, footprint: true, say: 'korakuen across the river: the lawn, the pond, the little hill. laid out to be seen from here' },
         // the gassho farmhouse museum of Shirakawa-go (issue #517, tools/generate_houses.py GASSHO): nothing is
         // sold; the hearth is a home's and says its line
         { kind: 'farm-tools', group: 'flavour', pattern: /^gassho-in-wall-tools/, footprint: true, say: 'a hoe, a sickle, a two-man saw and snowshoes, hung where the last hands left them' },

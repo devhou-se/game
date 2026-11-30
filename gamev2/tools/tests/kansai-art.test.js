@@ -1,8 +1,9 @@
-// Issue #425 (part 1 of #296): the 25 sprites of tools/generate_kansai_art.py (Himeji, Okayama, Nara and the
+// Issue #425 (part 1 of #296): the 27 sprites of tools/generate_kansai_art.py (Himeji, Okayama, Nara and the
 // district fingerposts) are drawn in the GuttyKreum house look (docs/generators-and-checks.md): pixel-doubled,
 // only the sheets' colours, an ink silhouette, rectangles and pixels only, 2a3151 at alpha 90 the one
 // translucent colour (the ground shade of the standing props). The gateways, the wall seams, the bridge decks
-// and the three fingerposts are pinned, and okayama-bank-rock (the pond rim's own stones) is left as it was.
+// and the three fingerposts are pinned (with Okayama's keep landing, #521: two more sprites, the steps in the keep's
+// base and the bridge's open north-west corner), and okayama-bank-rock (the pond rim's own stones) is left as it was.
 // check_generators.py already rebuilds the PNGs, so no rebuild test is added here.
 module.exports = ({ test, assert, fs, path, GV2 }) => {
     const png = require(path.join(GV2, 'tools', 'png'));
@@ -14,13 +15,14 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         'himeji-kokoen-wall-v_0_0': [1, 1], 'himeji-kokoen-wall-v-top_0_0': [1, 1],
         'himeji-kokoen-wall-v-end_0_0': [1, 2], 'kansai-fingerpost_0_0': [1, 2],
         'okayama-keep_0_0': [8, 7], 'okayama-bridge_0_0': [2, 4], 'okayama-bank-rock_0_0': [2, 2],
+        'okayama-landing_0_0': [5, 1], 'okayama-landing-steps_0_0': [2, 1],
         'okayama-crane_0_0': [1, 2], 'okayama-momotaro_0_0': [2, 3], 'okayama-bizen-stall_0_0': [3, 3],
         'okayama-mound_0_0': [5, 4], 'okayama-fingerpost_0_0': [1, 2],
         'nara-daibutsuden_0_0': [12, 8], 'nara-nandaimon_0_0': [6, 4], 'nara-kasuga-torii_0_0': [4, 4],
         'nara-deer-bow_0_0': [1, 1], 'nara-senbei-stall_0_0': [2, 2], 'nara-stone-lantern_0_0': [1, 2],
         'nara-fingerpost_0_0': [1, 2],
     };
-    const FLAT = ['himeji-bridge_0_0', 'okayama-bridge_0_0', 'okayama-bank-rock_0_0'];
+    const FLAT = ['himeji-bridge_0_0', 'okayama-bridge_0_0', 'okayama-bank-rock_0_0', 'okayama-landing_0_0', 'okayama-landing-steps_0_0'];
     const SHADED = ['okayama-crane_0_0', 'nara-deer-bow_0_0', 'okayama-bizen-stall_0_0', 'nara-senbei-stall_0_0'];
     const hex = (d, i) => [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
     const cache = new Map();
@@ -48,7 +50,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         return sheetColours;
     };
 
-    test('kansai art: the 25 keep their sizes and anchors, pixel-doubled, alpha 0 or 255 but the props\' shade (#425)', () => {
+    test('kansai art: the 27 keep their sizes and anchors, pixel-doubled, alpha 0 or 255 but the props\' shade (#425, #521)', () => {
         const meta = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8')).spriteMetadata;
         for (const [key, [cw, ch]] of Object.entries(ALL)) {
             const { width: w, height: h, data } = load(key);
@@ -68,7 +70,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         }
     });
 
-    test('kansai art: the 25 use sheet colours only, none on half, nothing lit (#425)', () => {
+    test('kansai art: the 27 use sheet colours only, none on half, nothing lit (#425, #521)', () => {
         const known = sheets();
         for (const [key, [cw]] of Object.entries(ALL)) {
             const { data } = load(key);
@@ -89,7 +91,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         }
     });
 
-    test('kansai art: the 25 are edged in ink (#425)', () => {
+    test('kansai art: the 27 are edged in ink (#425, #521)', () => {
         for (const key of Object.keys(ALL)) {
             const { width: w, height: h, data } = load(key);
             const clear = (x, y) => data[(y * w + x) * 4 + 3] === 0;
@@ -105,7 +107,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         }
     });
 
-    test('kansai art: the gateways stay clear and the decks are whole (#425)', () => {
+    test('kansai art: the gateways stay clear and the decks are whole (#425, #521)', () => {
         const clearBox = (key, x0, y0, x1, y1) => {
             const img = load(key);
             for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
@@ -116,6 +118,12 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         clearBox('himeji-kokoen-gate_0_0', 36, 52, 91, 95);
         clearBox('nara-nandaimon_0_0', 72, 66, 119, 127);
         clearBox('nara-kasuga-torii_0_0', 32, 32, 95, 127);
+        // the keep's steps under its door, and the bridge's north cell open to the quay (#521)
+        const keep = load('okayama-keep_0_0'), bridge = load('okayama-bridge_0_0');
+        for (let x = 120; x <= 135; x++) assert.strictEqual(px(keep, x, 197), 'fafcfd255', `the keep's top step at ${x}`);
+        assert.notStrictEqual(px(keep, 128, 199), '0a1627255', 'the keep\'s steps are inked over');
+        for (let x = 0; x <= 4; x++) assert.strictEqual(alpha(bridge, x, 10), 255, `the bridge's north-west corner at ${x} is not deck`);
+        assert.strictEqual(px(bridge, 3, 50), '575f79255', 'the bridge\'s west girder is gone below its north cell');
         for (const key of ['himeji-bridge_0_0', 'okayama-bridge_0_0']) {
             const img = load(key);
             for (let y = 2; y <= 125; y++) for (let x = 3; x <= 60; x++) {

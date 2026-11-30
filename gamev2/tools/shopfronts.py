@@ -123,9 +123,10 @@ FRONTS = {
     'tokyo-tower': dict(shut=LANDMARK),
     # Kansai: no door point in their prefabs, so the audit cannot see them
     'himeji-keep': dict(shut=LANDMARK),
-    'okayama-keep': dict(shut=LANDMARK),
     'nara-daibutsuden': dict(shut=LANDMARK),
     'biwa-hikone-keep': dict(shut=LANDMARK),
+    # Okayama: the keep, a pair of doors up steps from its landing (issue #521)
+    'okayama-keep': dict(interior='okayama-keep'),
     # San Franbourne: the spire is the arts centre's foyer (#502); the pyramid is a tower (roomgen.TOWER_DOORS,
     # its lobby and offices), so it has no row
     'sfb-spire': dict(interior='foyer'),

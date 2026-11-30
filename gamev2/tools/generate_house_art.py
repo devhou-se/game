@@ -4298,6 +4298,317 @@ def zuihoden_armour():
     return im
 
 
+# ---- inside Okayama Castle's keep (issue #521; tools/generate_houses.py KEEP, KEEP_TOP) ----
+# Zuihoden's rules: ramp tones, TIMBER and the ink, rectangles and single pixels, lit from the upper left, gold
+# GD[0..2] with CR[3] glints. The keep's black boards inside are its outside's: ST[0] and NT[2] in alternate rows,
+# an ST[1] lip every fourth. The wall, the rack and the stair share their courses (keep_courses), so they join.
+def keep_boards(im, x0, x1, y0=20, y1=57):
+    for y in range(y0, y1 + 1):
+        f(im, (x0, y, x1, y), ST[1] if (y - y0) % 4 == 0 else ST[0] if y % 2 else NT[2])
+
+
+def keep_courses(im):
+    """What every wall piece shares: a timber beam, a band of white plaster, black boards, a skirting, and a
+    post every 32px."""
+    w = im.width
+    f(im, (0, 0, w - 1, 0), TIMBER[1])          # the beam
+    f(im, (0, 1, w - 1, 2), TIMBER[2])
+    f(im, (0, 3, w - 1, 3), TIMBER[0])
+    f(im, (0, 4, w - 1, 19), CR[3])             # the plaster
+    f(im, (0, 4, w - 1, 4), CR[2])
+    f(im, (0, 19, w - 1, 19), CR[2])
+    keep_boards(im, 0, w - 1)
+    f(im, (0, 58, w - 1, 60), TIMBER[2])        # the skirting
+    f(im, (0, 61, w - 1, 62), TIMBER[1])
+    f(im, (0, 63, w - 1, 63), TIMBER[0])
+    for x in range(0, w, 32):                   # the posts
+        f(im, (x, 4, x + 1, 57), TIMBER[3])
+        f(im, (x + 2, 4, x + 3, 57), TIMBER[2])
+
+
+def keep_wall():
+    """1x2: the hall's wall. Fills, tiles sideways."""
+    im = hl.canvas(32, 64)
+    keep_courses(im)
+    return im
+
+
+def keep_rack():
+    """2x2: the wall with a rack on its boards: two rails holding three spears upright and two matchlocks
+    slanted across."""
+    im = hl.canvas(64, 64)
+    keep_courses(im)
+    for y in (26, 46):                          # the rails, pegged to the posts
+        f(im, (6, y, 61, y + 1), TIMBER[2])
+        f(im, (6, y, 61, y), TIMBER[4])
+        f(im, (6, y + 2, 61, y + 2), NT[0])
+    for x in (12, 22, 52):                      # the spears: a blade, a red tassel, the shaft to the skirting
+        f(im, (x, 21, x, 27), ST[5])
+        f(im, (x + 1, 22, x + 1, 27), ST[4])
+        dot(im, x, 21, CR[3])
+        f(im, (x - 1, 28, x + 2, 29), GD[1])
+        f(im, (x - 1, 30, x + 2, 32), RD[1])
+        dot(im, x - 1, 30, RD[2])
+        f(im, (x, 33, x + 1, 56), TIMBER[4])
+        f(im, (x + 1, 33, x + 1, 56), TIMBER[3])
+        f(im, (x, 57, x + 1, 57), ST[3])        # the butt
+    for i, (x0, y0) in enumerate(((27, 31), (31, 37))):    # the two matchlocks, slanted down to the east
+        for j in range(18):
+            x, y = x0 + j, y0 + j // 3
+            f(im, (x, y, x, y), ST[4] if j < 11 else TIMBER[4])          # the barrel, then the stock
+            dot(im, x, y + 1, ST[2] if j < 11 else TIMBER[2])
+            dot(im, x, y + 2, NT[0])
+        f(im, (x0 + 10, y0 + 3, x0 + 11, y0 + 4), GD[1])                 # the brass lock
+        dot(im, x0, y0, ST[4])
+    return im
+
+
+def keep_stair_up():
+    """1x2: the stair up in the back wall: a dark opening between posts, a steep timber stair seen from in
+    front, its upper treads going into the dark."""
+    im = hl.canvas(32, 64)
+    keep_courses(im)
+    f(im, (4, 20, 27, 63), NT[2])               # the opening
+    f(im, (4, 20, 27, 22), NT[1])
+    f(im, (28, 20, 29, 63), TIMBER[3])          # its east post
+    f(im, (30, 20, 31, 63), TIMBER[2])
+    f(im, (0, 58, 3, 63), TIMBER[2])            # the west post down to the floor
+    f(im, (6, 24, 7, 63), TIMBER[1])            # the stringers
+    f(im, (24, 24, 25, 63), TIMBER[1])
+    for i, y in enumerate(range(63, 25, -5)):   # the treads, lit lip, tread, riser; darker going up
+        lip, tread, riser = ((TIMBER[5], TIMBER[4], TIMBER[2]) if i < 4 else
+                             (TIMBER[4], TIMBER[3], TIMBER[1]) if i < 6 else (TIMBER[3], TIMBER[1], TIMBER[0]))
+        f(im, (8, y - 4, 23, y - 4), lip)
+        f(im, (8, y - 3, 23, y - 2), tread)
+        f(im, (8, y - 1, 23, y), riser)
+    return im
+
+
+def keep_stair_down():
+    """1x1: the hatch in the lookout's floor from above: a timber frame, treads going down to the south."""
+    im = hl.canvas(32, 32)
+    f(im, (0, 0, 31, 31), TIMBER[2])            # the frame
+    f(im, (0, 0, 31, 1), TIMBER[4])
+    f(im, (0, 0, 1, 31), TIMBER[4])
+    f(im, (30, 2, 31, 31), TIMBER[1])
+    for i, (tread, riser) in enumerate(((TIMBER[4], TIMBER[3]), (TIMBER[3], TIMBER[2]), (TIMBER[2], TIMBER[1]),
+                                        (TIMBER[1], TIMBER[0]), (NT[2], NT[1]))):
+        y = 3 + 6 * i
+        f(im, (3, y, 28, y + 3), tread)
+        f(im, (3, y + 4, 28, y + 5), riser)
+        dot(im, 3, y, TIMBER[5] if i < 2 else tread)
+    f(im, (3, 3, 4, 31), TIMBER[0])             # the stringers
+    f(im, (27, 3, 28, 31), TIMBER[0])
+    return im
+
+
+def keep_armour():
+    """1x2: a suit of armour seated on its box: gold horns on a ribbed black helmet, a dark mask, a cuirass and
+    a skirt laced in dark blue, shoulder guards; a plain timber box with iron corners."""
+    im = hl.canvas(32, 64)
+    for i in range(7):                          # the horns, a V of gold
+        f(im, (9 + i // 2, 4 + i, 10 + i // 2, 4 + i), GD[2])
+        f(im, (21 - i // 2, 4 + i, 22 - i // 2, 4 + i), GD[1])
+    f(im, (13, 10, 18, 12), GD[0])              # the crest plate
+    dot(im, 14, 10, CR[3])
+    f(im, (10, 13, 21, 19), ST[0])              # the bowl, ribbed
+    f(im, (11, 12, 20, 12), ST[0])
+    for x in range(11, 21, 2):
+        f(im, (x, 13, x, 18), ST[1] if x < 16 else NT[2])
+    for i, y in enumerate(range(20, 24)):       # the neck guard, laced
+        f(im, (8 - i // 2, y, 23 + i // 2, y), BL[1] if y % 2 else ST[0])
+    f(im, (13, 20, 18, 24), NT[3])              # the mask
+    dot(im, 14, 21, RD[2]); dot(im, 17, 21, RD[2])
+    f(im, (14, 23, 17, 23), ST[2])
+    f(im, (10, 25, 21, 35), ST[0])              # the cuirass, laced in rows
+    for y in range(26, 36, 2):
+        f(im, (11, y, 20, y), BL[1])
+    for x in range(12, 20, 3):
+        f(im, (x, 26, x, 35), BL[0])
+    f(im, (10, 25, 10, 35), ST[1])
+    for x0 in (5, 22):                          # the shoulder guards
+        f(im, (x0, 25, x0 + 4, 35), ST[0])
+        for y in (27, 30, 33):
+            f(im, (x0, y, x0 + 4, y), BL[1])
+        f(im, (x0, 25, x0 + 4, 25), ST[1])
+    for x0 in (8, 13, 18):                      # the skirt of lames
+        f(im, (x0, 36, x0 + 4, 42), ST[0])
+        for y in (37, 39, 41):
+            f(im, (x0, y, x0 + 4, y), BL[1])
+        dot(im, x0, 36, ST[1])
+    f(im, (4, 43, 27, 59), TIMBER[3])           # the box
+    f(im, (4, 43, 27, 44), TIMBER[4])
+    f(im, (4, 45, 4, 59), TIMBER[4])
+    f(im, (27, 45, 27, 59), TIMBER[2])
+    f(im, (5, 52, 26, 52), TIMBER[2])
+    for x, y in ((4, 43), (25, 43), (4, 57), (25, 57)):     # iron corners
+        f(im, (x, y, x + 2, y + 2), ST[2])
+    f(im, (14, 49, 17, 50), ST[2])              # the hasp
+    hl.outline(im)
+    return im
+
+
+def keep_shachi():
+    """1x2: a gilded roof fish on a stone plinth: head down, body arched, the tail fin spread at the top."""
+    im = hl.canvas(32, 64)
+    f(im, (6, 40, 25, 61), ST[3])               # the plinth
+    f(im, (6, 40, 25, 43), ST[4])
+    f(im, (6, 44, 6, 61), ST[4])
+    f(im, (25, 44, 25, 61), ST[2])
+    f(im, (11, 50, 20, 54), CR[2])              # its label card
+    f(im, (12, 51, 19, 51), CR[1])
+    f(im, (12, 53, 17, 53), CR[1])
+    for x0, x1 in ((8, 13), (18, 23)):          # the tail fin, spread
+        f(im, (x0, 6, x1, 9), GD[2])
+        f(im, (x0, 10, x1, 12), GD[1])
+        f(im, (x0, 6, x1, 6), GD[1])
+    f(im, (13, 9, 18, 13), GD[1])
+    body = [(12, 19, 13), (11, 19, 16), (10, 19, 20), (10, 20, 24), (10, 21, 28), (11, 22, 32), (12, 21, 36), (12, 20, 39)]
+    y = 13
+    for x0, x1, y1 in body:                     # the body, arched, lit down its west side
+        f(im, (x0, y, x1, y1), GD[1])
+        f(im, (x0, y, x0 + 1, y1), GD[2])
+        f(im, (x1 - 1, y, x1, y1), GD[0])
+        y = y1 + 1
+    for yy in range(16, 37, 3):                 # the scales
+        for xx in range(13 + (yy // 3) % 2, 19, 3):
+            dot(im, xx, yy, GD[0])
+    for x0, y0 in ((8, 22), (22, 26)):          # the fins
+        f(im, (x0, y0, x0 + 2, y0 + 4), GD[2])
+    f(im, (13, 37, 19, 39), GD[2])              # the head on the plinth, its mouth open
+    dot(im, 14, 34, NT[1]); dot(im, 18, 34, NT[1])
+    dot(im, 12, 17, CR[3])                      # the glint
+    hl.outline(im)
+    return im
+
+
+def keep_palanquin():
+    """3x2: a lord's palanquin on a low dais: the carrying pole across the top, the black lacquer cabin hung
+    under it, a curved roof edged in gold, its door slid half open on a red cushion, a bamboo blind."""
+    im = hl.canvas(96, 64)
+    f(im, (2, 50, 93, 61), TIMBER[2])           # the dais
+    f(im, (2, 50, 93, 51), TIMBER[4])
+    f(im, (2, 52, 2, 61), TIMBER[4])
+    f(im, (2, 58, 93, 61), TIMBER[1])
+    for x in range(12, 90, 16):
+        f(im, (x, 52, x, 57), TIMBER[1])
+    f(im, (2, 12, 93, 15), ST[0])               # the pole
+    f(im, (2, 12, 93, 12), ST[1])
+    f(im, (2, 15, 93, 15), NT[2])
+    for x0 in (2, 89):                          # its gilt caps
+        f(im, (x0, 12, x0 + 4, 15), GD[1])
+        f(im, (x0, 12, x0 + 4, 12), GD[2])
+    for x in (36, 59):                          # the hangers
+        f(im, (x, 16, x + 1, 19), GD[0])
+    # the roof, curved, edged in gold
+    f(im, (28, 17, 67, 18), ST[0])
+    f(im, (24, 19, 71, 21), ST[1])
+    f(im, (22, 22, 73, 23), GD[1])
+    f(im, (22, 22, 73, 22), GD[2])
+    dot(im, 22, 21, GD[2]); dot(im, 73, 21, GD[0])
+    f(im, (46, 15, 49, 16), GD[2])              # the finial
+    # the cabin, black lacquer in two tones
+    hl.scanlines(im, (26, 24, 69, 49), ST[0], NT[2])
+    f(im, (26, 24, 26, 49), ST[1])
+    f(im, (27, 25, 27, 48), ST[1])
+    f(im, (26, 24, 69, 24), NT[1])
+    for x, y in ((26, 24), (66, 24), (26, 46), (66, 46)):   # gilt corner fittings
+        f(im, (x, y, x + 3, y + 3), GD[1])
+        dot(im, x, y, GD[2])
+    f(im, (30, 28, 41, 37), TIMBER[4])          # the window's bamboo blind
+    for y in range(29, 38, 2):
+        f(im, (30, y, 41, y), GD[0])
+    f(im, (30, 28, 41, 28), TIMBER[5])
+    f(im, (34, 40, 37, 43), GD[1])              # a gold roundel
+    dot(im, 34, 40, GD[2]); dot(im, 36, 42, GD[0])
+    f(im, (46, 27, 65, 47), RD[1])              # the doorway, slid half open: a red cushion inside
+    f(im, (46, 27, 65, 30), NT[2])
+    f(im, (48, 38, 65, 45), RD[2])
+    f(im, (48, 38, 65, 38), RD[3])
+    f(im, (57, 27, 65, 47), ST[0])              # the sliding door
+    f(im, (57, 27, 57, 47), ST[1])
+    f(im, (60, 36, 61, 38), GD[2])              # its pull
+    f(im, (26, 48, 69, 49), GD[0])              # the sill
+    for x in (30, 63):                          # its feet on the dais
+        f(im, (x, 50, x + 3, 51), ST[0])
+    hl.outline(im)
+    return im
+
+
+def keep_view():
+    """256x64: the four windows' view, south over the river to Korakuen (east on the left), drawn once."""
+    im = hl.canvas(256, 64)
+    f(im, (0, 4, 255, 9), BL[5])                # the sky
+    f(im, (0, 10, 255, 13), BL[4])
+    f(im, (150, 6, 181, 7), CR[3]); f(im, (158, 5, 173, 5), CR[3]); f(im, (146, 8, 175, 8), BL[4])   # a cloud
+    f(im, (0, 14, 255, 19), GN[1])              # the far wood, in autumn
+    for x in range(0, 256, 7):
+        f(im, (x, 14, x + 3, 15), GN[2])
+    for x in range(3, 256, 19):
+        f(im, (x, 15, x + 5, 18), RD[1] if (x // 19) % 2 else OR[2])
+    f(im, (0, 20, 255, 43), GN[3])              # the lawn
+    for x0, y0, x1, y1 in ((10, 22, 30, 27), (70, 30, 100, 35), (130, 22, 150, 25), (200, 36, 230, 40),
+                           (180, 24, 196, 28), (40, 38, 60, 41)):
+        f(im, (x0, y0, x1, y1), GN[4])
+    f(im, (0, 44, 255, 53), BL[2])              # the river, the bank's white stones along it
+    f(im, (0, 44, 255, 44), CR[3])
+    for x in range(2, 256, 6):
+        dot(im, x, 44, ST[4])
+    for x in range(5, 256, 13):
+        f(im, (x, 48 + (x // 13) % 4, x + 3, 48 + (x // 13) % 4), BL[3])
+    # pane 1: the Tsukimi bridge over the river, the river's bend running away south
+    f(im, (10, 20, 17, 43), BL[2]); f(im, (12, 20, 15, 20), BL[3])
+    f(im, (10, 21, 10, 43), CR[3]); f(im, (17, 21, 17, 43), CR[3])
+    f(im, (40, 43, 49, 53), ST[4])
+    f(im, (40, 43, 40, 53), ST[3]); f(im, (49, 43, 49, 53), ST[3])
+    for y in range(45, 53, 3):
+        f(im, (41, y, 48, y), ST[3])
+    # panes 2-3: the cranked gravel path from the bridge, two cranes, maples
+    for x0, y0, x1, y1 in ((42, 38, 47, 42), (42, 38, 100, 40), (96, 30, 100, 40), (96, 30, 150, 32), (146, 26, 150, 32)):
+        f(im, (x0, y0, x1, y1), CR[1])
+    for x0, y0, x1, y1 in ((42, 38, 100, 38), (96, 30, 150, 30)):
+        f(im, (x0, y0, x1, y1), CR[2])
+    for x, y in ((80, 28), (120, 36)):          # the cranes
+        f(im, (x, y, x + 3, y + 2), CR[3])
+        f(im, (x + 3, y - 3, x + 3, y), CR[3])
+        dot(im, x + 3, y - 3, RD[2])
+        dot(im, x, y + 3, ST[1]); dot(im, x + 2, y + 3, ST[1])
+    for x, y in ((66, 22), (112, 24), (160, 34)):    # maples
+        f(im, (x, y, x + 6, y + 4), RD[1])
+        f(im, (x + 1, y, x + 4, y), RD[2])
+        dot(im, x + 3, y + 5, TIMBER[1])
+    # panes 3-4: the garden's pond far off
+    f(im, (170, 37, 199, 41), BL[2])
+    f(im, (170, 36, 199, 36), BL[4]); f(im, (170, 42, 199, 42), BL[4])
+    dot(im, 180, 39, BL[3])
+    # pane 4: Yuishinzan, a bell of turf with a pale path up it
+    for i, y in enumerate(range(24, 36)):
+        half = 4 + i * 1 + (i // 3)
+        f(im, (226 - half, y, 226 + half, y), GN[4] if i < 4 else GN[2] if y % 3 == 0 else GN[4])
+    for i in range(9):
+        dot(im, 226 + (i % 3) - 1, 27 + i, CR[2])
+    f(im, (225, 23, 227, 23), ST[4])            # the stone on top
+    return im
+
+
+def keep_window(n):
+    """2x2: pane `n` of four: keep_view's quarter between the beam, a sill and half a post each side."""
+    def build():
+        im = hl.canvas(64, 64)
+        im.paste(keep_view().crop((64 * (n - 1), 0, 64 * n, 64)), (0, 0))
+        f(im, (0, 0, 63, 0), TIMBER[1])         # the beam
+        f(im, (0, 1, 63, 2), TIMBER[2])
+        f(im, (0, 3, 63, 3), TIMBER[0])
+        f(im, (0, 54, 63, 54), TIMBER[4])       # the sill over the boards
+        f(im, (0, 55, 63, 56), TIMBER[2])
+        f(im, (0, 57, 63, 57), TIMBER[1])
+        keep_boards(im, 0, 63, 58, 63)
+        f(im, (0, 4, 2, 57), TIMBER[3])         # half a post either side
+        f(im, (61, 4, 63, 57), TIMBER[2])
+        return im
+    return build
+
+
 SPRITES = {      # key: (builder, tileNames label)
     'home-tatami-green_w': (tatami('green', 'w'), 'home-tatami'),
     'home-tatami-green_e': (tatami('green', 'e'), 'home-tatami'),
@@ -4463,6 +4774,17 @@ SPRITES = {      # key: (builder, tileNames label)
     'zuihoden-in-shokudai_0_0': (zuihoden_shokudai, 'zuihoden-in-shokudai'),
     'zuihoden-in-case_0_0': (zuihoden_case, 'zuihoden-in-case'),
     'zuihoden-in-armour_0_0': (zuihoden_armour, 'zuihoden-in-armour'),
+    'okayama-keep-in-wall_0_0': (keep_wall, 'okayama-keep-in-wall'),
+    'okayama-keep-in-wall-rack_0_0': (keep_rack, 'okayama-keep-in-wall-rack'),
+    'okayama-keep-in-stair-up_0_0': (keep_stair_up, 'okayama-keep-in-stair-up'),
+    'okayama-keep-in-stair-down_0_0': (keep_stair_down, 'okayama-keep-in-stair-down'),
+    'okayama-keep-in-armour_0_0': (keep_armour, 'okayama-keep-in-armour'),
+    'okayama-keep-in-shachi_0_0': (keep_shachi, 'okayama-keep-in-shachi'),
+    'okayama-keep-in-palanquin_0_0': (keep_palanquin, 'okayama-keep-in-palanquin'),
+    'okayama-keep-in-window-1_0_0': (keep_window(1), 'okayama-keep-in-window-1'),
+    'okayama-keep-in-window-2_0_0': (keep_window(2), 'okayama-keep-in-window-2'),
+    'okayama-keep-in-window-3_0_0': (keep_window(3), 'okayama-keep-in-window-3'),
+    'okayama-keep-in-window-4_0_0': (keep_window(4), 'okayama-keep-in-window-4'),
 }
 
 

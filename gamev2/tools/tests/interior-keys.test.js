@@ -12,6 +12,12 @@ module.exports = ({ test, assert, path, GV2, realConfig }) => {
                 const m = room[marker];
                 if (!m || !key.startsWith(prefix)) continue;
                 seen++;
+                // a room up from a front's room (Okayama's lookout, #521) is reached from that room alone: no door
+                if (m.of && !m.door) {
+                    assert.strictEqual(key, m.of + 'Up', key);
+                    assert.strictEqual(c.rooms[m.of][marker].host, m.host, key);
+                    continue;
+                }
                 const found = new RegExp(`^${prefix}${m.host}_(\\d+)_(\\d+)$`).exec(key);
                 assert.ok(found, `${key}: not ${prefix}${m.host}_<x>_<y>`);
                 const [x, y] = [Number(found[1]), Number(found[2])];
