@@ -27,9 +27,20 @@ const TOOLS = [['select', 'Select'], ['solid', 'Solid'], ['terrain', 'Terrain'],
 let STITCH = new URLSearchParams(location.search).get('stitch') !== '0';
 
 const bust = Date.now();
+// On the deployed site the page has already asked for the game's two packs (window.GAME_PACKS, index.html): the
+// maps and the sprites come from those, and anything they lack, or everything without them, from its own file.
+let packs = null;
 const web = {
+    open: async () => {
+        const [data, images] = await Promise.all(window.GAME_PACKS || []);
+        packs = data && images ? { json: data.json, images: data.images, blob: images } : null;
+    },
+    json: (p) => (packs && packs.json[p]) || null,
     text: (p) => fetch(`../${p}?t=${bust}`).then(r => r.ok ? r.text() : null).catch(() => null),
-    image: async (key) => `../assets/sprites/${key}.png`,
+    image: async (key) => {
+        const path = `assets/sprites/${key}.png`, at = packs && packs.images[path];
+        return at ? URL.createObjectURL(packs.blob.slice(at[0], at[0] + at[1], 'image/png')) : '../' + path;
+    },
 };
 function folder(dir) {
     const file = async (p) => {
@@ -81,7 +92,10 @@ const el = (tag, props, ...kids) => {
 };
 
 function world() {
-    const config = decodeConfig(structuredClone(S.files['config.json'].doc));
+    // a room with a Tiled map takes its layers from it (applyTiled), so config's copy of them is not cloned or decoded
+    const doc = S.files['config.json'].doc, rooms = {};
+    for (const [k, room] of Object.entries(doc.rooms)) rooms[k] = S.files[tmjPath(k)] ? { ...room, layers: [] } : room;
+    const config = decodeConfig(structuredClone({ ...doc, rooms }));
     WorldModel.applyTiled(config, (k) => S.files[tmjPath(k)] && S.files[tmjPath(k)].doc);
     return config;
 }
@@ -90,15 +104,19 @@ async function load(source) {
     S.source = source;
     S.files = {};
     S.images = {};
+    if (source.open) await source.open();
+    const packed = (p) => (source.json && source.json(p)) || null;
     const open = async (p, indent) => {
-        const text = await source.text(p);
-        if (text !== null) S.files[p] = { doc: Edit.parse(text), indent };
+        const doc = packed(p);
+        const text = doc ? null : await source.text(p);
+        if (doc || text !== null) S.files[p] = { doc: doc || Edit.parse(text), indent };
     };
+    const worldMap = packed('assets/map/world-map.json') ? null : source.text('assets/map/world-map.json');
     await open('config.json', 2);
     if (!S.files['config.json']) throw new Error('config.json is missing');
     const keys = Object.keys(S.files['config.json'].doc.rooms);
     await Promise.all(keys.map(k => open(tmjPath(k), 1)));
-    S.worldMap = JSON.parse(await source.text('assets/map/world-map.json') || '{"rooms":{}}');
+    S.worldMap = packed('assets/map/world-map.json') || JSON.parse(await worldMap || '{"rooms":{}}');
 
     S.prefabs = [];
     if (source.list) {

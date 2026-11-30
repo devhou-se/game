@@ -191,6 +191,7 @@ to install) writes the published site to `dist/` at the repository root, which i
 | `pack/photos.<hash>.bin` | the NPC photos, fetched once the game is up (a new post changes only this pack and the data pack) |
 | `index.html` | the script list replaced by the bundle and `window.GAME_BUILD = { commit, data, images, photos }`; preload hints for the two packs the boot waits for |
 | everything else | a copy of `gamev2/` (no dotfiles, `node_modules` or `__pycache__`): the fallback files, `/studio/`, `/editor/` |
+| `studio/index.html` | the copy, told the same packs: `window.GAME_BUILD` in place of its `build:head` marker ("Studio" in `tools-play-test-studio.md`) |
 
 `<hash>` is the first 12 hex digits of the file's SHA-256, so the same sources give the same names and bytes.
 `firebase.json` serves `/pack/**` as `immutable` for a year and `index.html` as `no-cache`: a returning

@@ -202,6 +202,11 @@ function build({ out, commit = 'dev', copy = true } = {}) {
         html.slice(end))
         .replace(MARK.head, `${hint(files.data)}\n    ${hint(files.images)}`);
 
+    // the Studio reads the same two packs: its page is told their names
+    const studioHtml = fs.readFileSync(path.join(GV2, 'studio', 'index.html'), 'utf8');
+    once(studioHtml, MARK.head);
+    const studio = studioHtml.replace(MARK.head, `<script>window.GAME_BUILD = ${JSON.stringify(game)};</script>`);
+
     fs.rmSync(out, { recursive: true, force: true });
     fs.mkdirSync(out, { recursive: true });
     if (copy) {
@@ -214,6 +219,7 @@ function build({ out, commit = 'dev', copy = true } = {}) {
     fs.writeFileSync(path.join(out, files.images), images.buffer);
     fs.writeFileSync(path.join(out, files.photos), photos.buffer);
     fs.writeFileSync(path.join(out, 'index.html'), index);
+    if (copy) fs.writeFileSync(path.join(out, 'studio', 'index.html'), studio);
     return { out, commit, files, scripts, loads };
 }
 

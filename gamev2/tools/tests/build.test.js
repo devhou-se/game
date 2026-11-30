@@ -233,9 +233,14 @@ module.exports = ({ test, assert, fs, path, vm, GV2, require }) => {
             const skipped = (n) => n.startsWith('.') || n === 'node_modules' || n === '__pycache__';
             assert.deepStrictEqual(fs.readdirSync(out).sort(), fs.readdirSync(GV2).filter((n) => !skipped(n)).concat('pack').sort());
             // the loose files are still there: the game falls back to them, and /studio/ and /editor/ read them
-            for (const f of ['config.json', 'src/GameScene.js', 'assets/sprites/james_front_frame_0.png', 'tiled/tokyo.tmj', 'studio/index.html', 'editor/index.html']) {
+            for (const f of ['config.json', 'src/GameScene.js', 'assets/sprites/james_front_frame_0.png', 'tiled/tokyo.tmj', 'studio/studio.js', 'editor/index.html']) {
                 assert.ok(fs.readFileSync(path.join(out, f)).equals(fs.readFileSync(path.join(GV2, f))), f);
             }
+            // the Studio's page is told the same packs, and is otherwise the file as it is
+            const studio = fs.readFileSync(path.join(out, 'studio', 'index.html'), 'utf8'), source = fs.readFileSync(path.join(GV2, 'studio', 'index.html'), 'utf8');
+            const told = `<script>window.GAME_BUILD = ${JSON.stringify({ commit: 'abc123', data: result.files.data, images: result.files.images, photos: result.files.photos })};</script>`;
+            assert.strictEqual(studio, source.replace('<!-- build:head -->', told));
+            assert.strictEqual(source.split('<!-- build:head -->').length, 2, 'studio/index.html has one build:head marker');
             assert.strictEqual(fs.readFileSync(path.join(out, 'index.html'), 'utf8'), built().index);
             assert.deepStrictEqual(result.files, built().result.files);
             const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? [e.name, ...walk(path.join(dir, e.name))] : [e.name]));

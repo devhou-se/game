@@ -117,6 +117,16 @@ tap on empty ground shuts it. Edit is not offered. The gesture arithmetic is `Wo
 Room names never lie over each other, on any screen: the largest rooms are named first and a name that would
 cover one already drawn is left out until the map is zoomed in far enough for both (`WorldModel.tagsShown`).
 
+**Loading.** Unbuilt, the Studio fetches `config.json`, every `tiled/*.tmj` and each sprite it draws as its own
+file (about 1,570 requests), which is fine from a local server. Deployed, it reads the game's two packs instead
+("Loading and the deploy build" in `architecture.md`): `tools/build_dist.js` writes `window.GAME_BUILD` into
+`studio/index.html` at its `build:head` marker, the page's first script asks for the data and images packs at once
+(`window.GAME_PACKS`), and the `web` source in `studio.js` takes a JSON file or a sprite from them and falls back
+to the file itself for anything they lack, or for everything if a pack cannot be had. The packs are the game's,
+content-hashed and cached for good, so a visit after playing downloads nothing but the page and its scripts. Edit
+mode reads the picked folder and never the packs. `world()` does not clone or decode `config.json`'s copy of a
+room's layers when the room has a Tiled map, which replaces them.
+
 It has no logic of its own: `tools/world-model.js` (rooms, collision, NPC dates, interactions, the
 problem survey) is shared with `tools/play.js`, so the page and the terminal tool always agree.
 

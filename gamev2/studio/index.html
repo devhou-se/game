@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>studio (game.devhou.se)</title>
 <link rel="icon" href="data:,">
+<!-- build:head -->
+<script>
+    // the deployed page is told the game's packs here (tools/build_dist.js): they are asked for before the scripts are
+    if (window.GAME_BUILD) {
+        window.GAME_PACKS = [fetch('../' + GAME_BUILD.data).then(r => r.json()).catch(() => null), fetch('../' + GAME_BUILD.images).then(r => r.blob()).catch(() => null)];
+    }
+</script>
 <style>
 @font-face { font-family: 'Pixel'; src: url('../fonts/PixelOperatorMono.ttf'); }
 @font-face { font-family: 'Pixel'; src: url('../fonts/PixelOperatorMono-Bold.ttf'); font-weight: bold; }
