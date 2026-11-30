@@ -140,12 +140,10 @@ MALL_PREFIX = 'Mall'                  # rooms.Mall<Host><n>
 # the station's one sprite -> the two door cells under its clocks.
 FLINDERS_DOORS = {'sfb-clocks-station_0_0': [(5, 6), (6, 6)]}
 FLINDERS_PREFIX = 'Flinders'          # rooms.Flinders<Host><n>
-# Fukuoka Tower's observation deck (issue #242, tools/generate_tower_deck.py): the
-# tower's one sprite -> the two leaves of the door in its foot. The lift between
-# them is the game's (RoomManager.liftFor): a door into a room carrying `deck`.
-# Tsutenkaku's lift (issue #519) stands in its lobby, a shop room, not on the
-# street: the lift's sprite -> its lower row, the two cells walked into.
-DECK_DOORS = {'fukuoka-tower_0_0': [(1, 11), (2, 11)],
+# Observation decks (tools/generate_tower_deck.py): Fukuoka Tower's sprite holds
+# one entrance at its foot (#242, #541). Tsutenkaku's lift sprite holds two
+# entrances on its lower row in the tower's lobby (#519).
+DECK_DOORS = {'fukuoka-tower_0_0': [(2, 11)],
               'tsutenkaku-in-lift_0_0': [(0, 1), (1, 1)]}
 DECK_PREFIX = 'Deck'                  # rooms.Deck<Host><n>
 # MOS Burger in Osaka (issue #377, tools/generate_mos.py): the front's one sprite

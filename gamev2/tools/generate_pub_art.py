@@ -212,11 +212,11 @@ def threshold(pal, side):
     return draw
 
 
-def doorlight():
-    """Daylight falling in through a door: 2x3, on the floor, strongest at the sill."""
-    im, d = new(2 * C, 3 * C)
+def doorlight(width=2):
+    """Light falling across three rows of floor, as wide as the doorway at the sill."""
+    im, d = new(width * C, 3 * C)
     for y0, y1, inset, a in ((28, 47, 9, 28), (48, 67, 6, 56), (68, 83, 3, 84), (84, 95, 0, 112)):
-        d.rectangle([inset, y0, 63 - inset, y1], fill=CREAM + (a,))
+        d.rectangle([inset, y0, im.width - 1 - inset, y1], fill=CREAM + (a,))
     return im
 
 

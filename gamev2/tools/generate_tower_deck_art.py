@@ -46,8 +46,10 @@ Sprites, all `deck-in-<piece>`:
   floor-a / floor-b       dark carpet tiles
   side-w / side-e         the side walls seen along their length
   wall-front              the front wall's head from inside
-  lift-w / lift-e         the lift's sill, the doorway's two cells; doorlight:
+  lift-w / lift-e         the two halves of a wide lift sill; doorlight:
                           the cabin's light on the carpet (2x3, flat)
+  lift-sill               both posts on one tile; doorlight-single:
+                          the cabin's light on one column of carpet (1x3, flat)
   window-1 .. window-6    3x5 a pane of the back wall, floor to ceiling (bump one)
   binoculars              1x2 a coin-operated viewer on its post (bump it)
   compass                 2x1 a plinth with a brass map of what is where (bump it)
@@ -896,8 +898,8 @@ def carpet(alt):
     return draw
 
 
-def lift_sill(side):
-    """Half of the lift's open doorway: its steel sill, the cabin's lit floor beyond, a door post."""
+def lift_sill(posts):
+    """A tile of the open lift: its steel sill, lit cabin floor and one or both door posts."""
     def draw():
         im, d = new(C, C)
         for y0, y1, fill in ((0, 17, STEEL_HI), (18, 26, rgb('ecfaff')), (27, 31, WHITE)):   # the cabin's floor, lit
@@ -911,10 +913,10 @@ def lift_sill(side):
         bar(d, -1, 0, 32, 9, STEEL, STEEL_HI, STEEL_DK)             # the sill, grooved for the doors
         d.line([0, 4, 31, 4], fill=STEEL_DK)
         d.line([0, 6, 31, 6], fill=INK)
-        x0 = 0 if side == 'w' else 26                               # the door post
-        post(d, x0, -1, x0 + 5, 32, DECK['post'], DECK['post_hi'], DECK['post_dk'])
-        d.rectangle([x0 + 1, 12, x0 + 4, 14], fill=GLOW)             # its light curtain
-        d.rectangle([x0 + 2, 13, x0 + 3, 13], fill=GLOW_HI)
+        for x0 in posts:
+            post(d, x0, -1, x0 + 5, 32, DECK['post'], DECK['post_hi'], DECK['post_dk'])
+            d.rectangle([x0 + 1, 12, x0 + 4, 14], fill=GLOW)             # its light curtain
+            d.rectangle([x0 + 2, 13, x0 + 3, 13], fill=GLOW_HI)
         return im
     return draw
 
@@ -1102,8 +1104,9 @@ def sprites(view):
         p + 'floor-a': carpet(0), p + 'floor-b': carpet(1),
         p + 'side-w': wall_side(DECK, 'w'), p + 'side-e': wall_side(DECK, 'e'),
         p + 'wall-front': wall_front(DECK),
-        p + 'lift-w': lift_sill('w'), p + 'lift-e': lift_sill('e'),
-        p + 'doorlight': doorlight,
+        p + 'lift-w': lift_sill((0,)), p + 'lift-e': lift_sill((26,)),
+        p + 'lift-sill': lift_sill((0, 26)),
+        p + 'doorlight': doorlight, p + 'doorlight-single': lambda: doorlight(1),
         p + 'binoculars': binoculars, p + 'compass': compass, p + 'locks': locks, p + 'bench': bench,
         p + 'lift-sign': lift_sign, p + 'downlight': downlight,
     }
@@ -1114,7 +1117,7 @@ def sprites(view):
 
 # The pendant lamps are Tops under four rows tall: lifted in front of whatever taller
 # thing stands behind them. The light out of the lift lies on the carpet.
-DEPTH_BIAS = {'deck-in-downlight': 10, 'deck-in-doorlight': -40}
+DEPTH_BIAS = {'deck-in-downlight': 10, 'deck-in-doorlight': -40, 'deck-in-doorlight-single': -40}
 
 
 def main(argv):

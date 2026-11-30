@@ -10,7 +10,7 @@ module.exports = (helpers) => {
     }
     const HOST = 'Fukuoka', KEY = 'DeckFukuoka1', NAME = 'Tower Deck';
     // BEHIND: of the tower's twelve rows only the base, the last two, was ever solid from side to side
-    const I = require('./interiors')(helpers, { HOST, KEY, NAME, MARK: 'deck', SPRITE: 'fukuoka-tower_0_0', DOORS: [[1, 11], [2, 11]], STAND: [0, 12], PREFIX: 'deck-in-', BEHIND: 10 });
+    const I = require('./interiors')(helpers, { HOST, KEY, NAME, MARK: 'deck', SPRITE: 'fukuoka-tower_0_0', DOORS: [[2, 11]], STAND: [0, 12], PREFIX: 'deck-in-', BEHIND: 10 });
     const { cfg, tiles, plain, src, K } = I;
     const V = game('ViewRide'), DN = game('DayNight'), RM = game('RoomManager');
     const KINDS = ['binoculars', 'binoculars', 'binoculars', 'compass', 'deck-window', 'deck-window', 'deck-window', 'deck-window', 'deck-window', 'deck-window', 'lift-sign', 'padlocks'];
@@ -27,17 +27,12 @@ module.exports = (helpers) => {
         return { tower, doors, lobby };
     };
 
-    test('Fukuoka Tower opens: the two leaves of the door in its foot lead up to the observation deck, and each cell of the lift\'s sill back down in front of its own leaf (#242)', () => {
+    test('Fukuoka Tower has one lift threshold on the plaza and one matching sill on the deck (#541)', () => {
         const c = cfg();
         const { doors, mats, ways } = I.doorsOpen(c);
-        assert.strictEqual(doors.length, 2);
-        assert.strictEqual(mats.length, 2, 'a cell of the sill for each leaf');
-        // the doors are the middle two cells of the tower's last row
-        const { sprite } = I.outside(c), [w, h] = I.size(c, 'fukuoka-tower_0_0');
-        assert.deepStrictEqual(doors, [[sprite[0] + w / 2 - 1, sprite[1] + h - 1], [sprite[0] + w / 2, sprite[1] + h - 1]]);
-        // the west leaf puts you on the west half of the lift, the east on the east: you do not swap sides
-        assert.deepStrictEqual(ways.map((t) => [t.targetX, t.targetY]), mats.map((m) => [m.gridX, m.gridY - 1]));
-        assert.ok(mats[0].gridX + 1 === mats[1].gridX && mats[0].gridY === mats[1].gridY);
+        assert.strictEqual(doors.length, 1);
+        assert.strictEqual(mats.length, 1);
+        assert.deepStrictEqual([ways[0].targetX, ways[0].targetY], [mats[0].gridX, mats[0].gridY - 1]);
         assert.deepStrictEqual(Object.keys(c.rooms).filter((k) => /^Deck/.test(k)).sort(), [KEY, 'DeckOsaka1'].sort(), 'and Tsutenkaku\'s (#519)');
         // all window: its light is the sky's, not a lantern's; nothing is sold; nobody lives there
         const room = c.rooms[KEY];
@@ -75,12 +70,17 @@ module.exports = (helpers) => {
         const [cx, cy] = I.one(room, c, 'compass'), benches = I.at(room, c, 'bench');
         assert.strictEqual(benches.length, 2);
         for (const [x, y] of benches.concat([[cx, cy]])) assert.ok(K(x, y) in solid && K(x + 1, y) in solid && y > floorY, `${x},${y}`);
-        // the lift is the doorway, in the front wall; nothing stands in its two columns, and the sign is beside it
-        const mats = room.transporters.map((t) => t.gridX).sort((a, b) => a - b), sill = room.transporters[0].gridY;
-        assert.deepStrictEqual([I.one(room, c, 'lift-w'), I.one(room, c, 'lift-e')], [[mats[0], sill], [mats[1], sill]]);
-        for (const x of mats) for (let y = floorY; y < sill; y++) assert.ok(!(K(x, y) in solid), `the way to the lift ${x},${y}`);
+        // Both jambs fit on the sill, and the cabin light falls on its one clear approach.
+        const { gridX: x, gridY: sill } = room.transporters[0];
+        assert.deepStrictEqual(I.one(room, c, 'lift-sill'), [x, sill]);
+        assert.deepStrictEqual(I.one(room, c, 'doorlight-single'), [x, sill - 3]);
+        for (const [piece, height] of [['lift-sill', 64], ['doorlight-single', 192]]) {
+            const im = picture(`deck-in-${piece}_0_0`);
+            assert.deepStrictEqual([im.width, im.height], [64, height], piece);
+        }
+        for (let y = floorY; y < sill; y++) assert.ok(!(K(x, y) in solid), `the way to the lift ${x},${y}`);
         const [sx, sy] = I.one(room, c, 'lift-sign');
-        assert.ok(sx === mats[1] + 1 && sy + 2 === sill && K(sx, sy + 1) in solid);
+        assert.ok(sx === x + 1 && sy + 2 === sill && K(sx, sy + 1) in solid);
         // the lamps hang over the floor, in nobody's way, lifted in front of what stands behind them
         const lamps = I.at(room, c, 'downlight');
         assert.ok(lamps.length >= 4 && lamps.every(([x, y]) => K(x, y) in tiles(room, 'Tops') && !(K(x, y + 1) in solid)));
@@ -100,7 +100,7 @@ module.exports = (helpers) => {
         for (let n = 1; n <= 6; n++) I.glow(c, `window-${n}`).forEach((s) => assert.ok(s.x >= 0 && s.x <= 3 && s.y >= 1 && s.y <= 4.6, `pane ${n}: a light in the view, not on the sill`));
     });
 
-    test('you walk in at the foot of Fukuoka Tower, ride up, bump every pane of the view and everything that stands on the deck, and ride down by the leaf you came in by (#242)', () => {
+    test('you walk in at the foot of Fukuoka Tower, ride up, bump every pane of the view and everything that stands on the deck, and ride down to the same spot on the plaza (#242)', () => {
         const { world, config } = helpers.worldWith(false);
         I.walkThrough(world, config, '2025-11-10', KINDS, /says: "/);
         // a bench is somewhere to sit (Seats): in the way of everything but your own step onto it, where you
@@ -132,7 +132,7 @@ module.exports = (helpers) => {
         const used = [...new Set(room.layers.filter((l) => l.name !== 'Colliders').flatMap((l) => Object.values(l.tiles)).map((id) => c.tilePalette[id]))];
         const speaking = used.filter((key) => hit(key));
         assert.deepStrictEqual(speaking.sort(), ['binoculars', 'compass', 'lift-sign', 'locks', 'window-1', 'window-2', 'window-3', 'window-4', 'window-5', 'window-6'].map((p) => `deck-in-${p}_0_0`));
-        for (const piece of ['bench', 'downlight', 'floor-a', 'lift-w', 'lift-e', 'doorlight', 'wall-front', 'side-w']) assert.strictEqual(hit(`deck-in-${piece}_0_0`), null, piece);
+        for (const piece of ['bench', 'downlight', 'floor-a', 'lift-sill', 'doorlight-single', 'wall-front', 'side-w']) assert.strictEqual(hit(`deck-in-${piece}_0_0`), null, piece);
         // the lift is not a thing you bump (the sill says nothing, above): it is the door, and the ride is
         // the room pair's (RoomManager.liftFor). The job's lift in a tower lobby is another table row
         assert.deepStrictEqual(plain(Rules.RULES.filter((r) => r.kind === 'lift').map((r) => r.group)), ['career']);
@@ -145,8 +145,8 @@ module.exports = (helpers) => {
     });
 
     test('the deck generator and its art tool are checked, own the doors through roomgen, and rebuild the same deck from a sealed tower (#242)', () => {
-        I.plumbing({ generator: 'generate_tower_deck', art: 'generate_tower_deck_art', sprites: 20, after: 'mall-in-palm_0_0',
-            owned: "DECK_PREFIX: ('deck', DECK_DOORS)", table: "DECK_DOORS = {'fukuoka-tower_0_0': [(1, 11), (2, 11)]," });
+        I.plumbing({ generator: 'generate_tower_deck', art: 'generate_tower_deck_art', sprites: 22, after: 'mall-in-palm_0_0',
+            owned: "DECK_PREFIX: ('deck', DECK_DOORS)", table: "DECK_DOORS = {'fukuoka-tower_0_0': [(2, 11)]," });
         assert.ok(/rg\.DECK_DOORS/.test(I.tool('generate_tower_deck.py')), 'the generator has no door sprites of its own');
         // the walls are the pub's frame; the lamps are lifted by the art tool
         const art = I.tool('generate_tower_deck_art.py');
@@ -182,13 +182,13 @@ module.exports = (helpers) => {
         // ...Fukuoka Tower's, and Tsutenkaku's from its lift lobby (#519)
         const { lobby } = tsutenkaku(config);
         const byText = (a, b) => a.join().localeCompare(b.join());
-        assert.deepStrictEqual(lifts.sort(byText), [[HOST, KEY, 'up'], [HOST, KEY, 'up'], [KEY, HOST, 'down'], [KEY, HOST, 'down'],
+        assert.deepStrictEqual(lifts.sort(byText), [[HOST, KEY, 'up'], [KEY, HOST, 'down'],
             [lobby, 'DeckOsaka1', 'up'], [lobby, 'DeckOsaka1', 'up'], ['DeckOsaka1', lobby, 'down'], ['DeckOsaka1', lobby, 'down']].sort(byText));
-        // a tower's lift: two doors up from each lobby to its office floor, two down again, and nothing else
+        // a tower's lift: one door up from each lobby to its office floor, one down again
         const towers = Object.keys(rooms).filter((k) => rooms[k].lobby);
         const want = towers.flatMap((k) => {
             const up = 'Office' + k.slice('Lobby'.length);
-            return [[k, up, 'up'], [k, up, 'up'], [up, k, 'down'], [up, k, 'down']];
+            return [[k, up, 'up'], [up, k, 'down']];
         });
         const order = (a, b) => a.join().localeCompare(b.join());
         assert.ok(towers.length >= 24);
@@ -214,10 +214,14 @@ module.exports = (helpers) => {
         assert.ok(fs.readFileSync(path.join(GV2, 'index.html'), 'utf8').includes("'src/ViewRide.js',"));
     });
 
-    test('the terminal game says which way the lift goes: a step onto a leaf of the tower\'s door is transported up, a step onto the sill down, any other door neither (#242)', () => {
+    test('the terminal game says which way the lift goes: a step onto the tower\'s door is transported up, a step onto the sill down, any other door neither (#242)', () => {
         const { world, config } = helpers.worldWith(false);
         const ways = config.rooms[HOST].transporters.filter((t) => t.targetRoom === KEY);
         world.date = '2025-11-10';
+        for (const [room, door, dy, dir] of [[HOST, ways[0], 1, 'n'], [KEY, config.rooms[KEY].transporters[0], -1, 's']]) {
+            world.enter(room, door.gridX - 1, door.gridY + dy);
+            assert.ok(world.step(dir).bumped, `${room}: the former entrance must block entry`);
+        }
         world.enter(HOST, ways[0].gridX, ways[0].gridY + 1);
         const up = world.step('n');
         assert.deepStrictEqual(plain(up.transported), { from: HOST, to: KEY, lift: 'up' });
@@ -476,14 +480,15 @@ module.exports = (helpers) => {
         for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 0 && !known.has(hex(data, i))) off.add(hex(data, i));
         return [...off];
     };
-    const DECK_ART = ['floor-a', 'floor-b', 'side-w', 'side-e', 'wall-front', 'lift-w', 'lift-e', 'doorlight', 'binoculars', 'compass', 'locks',
+    const DECK_ART = ['floor-a', 'floor-b', 'side-w', 'side-e', 'wall-front', 'lift-w', 'lift-e', 'lift-sill',
+        'doorlight', 'doorlight-single', 'binoculars', 'compass', 'locks',
         'bench', 'lift-sign', 'downlight', 'window-1', 'window-2', 'window-3', 'window-4', 'window-5', 'window-6']
         .map((p) => `deck-in-${p}_0_0`).concat(['view-lift', 'view-fukuoka-near', 'view-fukuoka-far', 'view-fukuoka-lights']);
 
-    test('the deck\'s 20 sprites and the lift\'s four pictures are drawn in GuttyKreum sheet colours only (#321)', () => {
+    test('the deck\'s 22 sprites and the lift\'s four pictures are drawn in GuttyKreum sheet colours only (#321)', () => {
         const known = sheetColours();
         if (!known) { console.log('    (skipped: art-source/GuttyKreum is not here)'); return; }
-        assert.strictEqual(DECK_ART.length, 24);
+        assert.strictEqual(DECK_ART.length, 26);
         for (const key of DECK_ART) assert.deepStrictEqual(offSheet(key, known), [], `${key}: colours in no GuttyKreum sheet`);
     });
 
@@ -830,6 +835,10 @@ module.exports = (helpers) => {
         T.named(c, 'Golden Deck (in Osaka)');
         const lift = T.outside(c);
         assert.deepStrictEqual(plain(room.deck), { host: OSAKA_LOBBY, doors: lift.doors, ride: 'tsutenkaku' });
+        const [{ gridX: x, gridY: y }] = room.transporters;
+        assert.deepStrictEqual([I.one(room, c, 'lift-w'), I.one(room, c, 'lift-e')], [[x, y], [x + 1, y]]);
+        assert.deepStrictEqual(I.one(room, c, 'doorlight'), [x, y - 3]);
+        assert.deepStrictEqual(I.size(c, 'deck-in-doorlight_0_0'), [2, 3]);
         assert.ok(room.interior === true && room.daylight === true && room.shopEnabled === false && !('shopMenu' in room));
         assert.deepStrictEqual([room.worldWidth / 64, room.worldHeight / 64], [20, 15]);
         // three panes across the back wall, Billiken on the middle column, two benches that are seats

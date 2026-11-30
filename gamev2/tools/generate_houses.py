@@ -70,8 +70,8 @@ with its lobby: `Office<Town>_<x>_<y>` above `Lobby<Town>_<x>_<y>`, marked
 desks with a computer on each and an office chair in front of every desk (a
 seat), two palms, and a lift on the back wall that is the only way in and out
 (OFFICE). It is the same shaft as the lobby's left-hand lift (LOBBY['up']),
-which is walked into the same way: each room's two lift doors lead to one
-cell of the other, beside the doors (lift_exit). The lobby's other lift, on
+which is walked into the same way: each threshold leads to the cell beside
+the lift on the other floor (lift_exit). The lobby's other lift, on
 the street door's column, stays solid: it is the job's. `--office` builds one
 floor in memory.
 
@@ -259,22 +259,22 @@ FLAVOUR = ('home-kotatsu', 'home-irori', 'home-stove', 'home-tv', 'home-bookshel
 
 # The lobby of a tower (issue #216): one design. Read like a house layout, on
 # a floor LW x LH cells:
-#   wall:  p panelling   Ll a lift (2 wide)   D the directory board
-#   up:    the floor column of the lift that is walked into, up to the office floor (its left cell); the other
+#   wall:  p panelling   L a lift   D the directory board
+#   up:    the floor column of the lift that is walked into, up to the office floor; the other
 #          lift, on the street door's column, is the job's (Career.js) and solid
 #   floor: . free   P a palm   Rrr the reception desk (3x1)   Ss a sofa   Bb a sofa seen from
 #          behind   Tt the glass table between them (2x1 each)
 LW, LH = 11, 6
 LX, LY = (ROOM_W - LW) // 2, 4
-LOBBY = dict(wall='pLlpLlppDpp',
+LOBBY = dict(wall='ppLppLppDpp',
              floor=['P.........P',
                     '...........',
                     '.Rrr...Ss..',
                     '.......Tt..',
                     '.......Bb..',
                     'P.........P'],
-             door=5, up=1)
-LOBBY_WALL = {'p': ('lobby-wall_0_0', 1), 'L': ('lobby-lift_0_0', 2), 'D': ('lobby-directory_0_0', 1)}
+             door=5, up=2)
+LOBBY_WALL = {'p': ('lobby-wall_0_0', 1), 'L': ('lobby-lift_0_0', 1), 'D': ('lobby-directory_0_0', 1)}
 LOBBY_FURNITURE = {'P': ('lobby-plant_0_0', 1), 'R': ('lobby-desk_0_0', 3), 'S': ('lobby-sofa_0_0', 2),
                    'B': ('lobby-sofa-back_0_0', 2), 'T': ('lobby-table_0_0', 2)}
 LOBBY_FLAVOUR = ('lobby-directory', 'lobby-lift')
@@ -296,26 +296,21 @@ OFFICE = dict(wall='ppppppppppp',
                      '...........',
                      '.DD.D.D.DD.',
                      '.cc.c.c.cc.'],
-              lift=1)
+              lift=2)
 OFFICE_FURNITURE = {'D': ('office-desk-computer_0_0', 1), 'c': ('office-chair_0_0', 1), 'P': ('lobby-plant_0_0', 1)}
 OFFICE_WALL = {'p': ('lobby-wall_0_0', 1)}
 
 
 def lift_exit(lift):
-    """The room cell both doors of the lift at floor column `lift` lead to in the other room of the tower:
-    beside the doors on the floor's first row, not in front of them. A room change does not let go of a held
-    key (the Devhouses' rule, generate_devhouses.py): the step north that took you through a lift door is taken
-    again from where you arrive, and in front of the doors it would ride straight back."""
-    return (LX + lift + 2, LY)
+    """Step out to the right of the lift under plain panelling, so holding north cannot board again."""
+    return (LX + lift + 1, LY)
 
 
-# one shaft: the lobby's way up and the office's lift stand on the same cells, so a door's cell names the same
-# place in both rooms; it is off the street door's line, so a key held from the street ends at the job's lift
+# The walk-in lift serves the same column on both floors. The street mat faces the job lift.
 assert LOBBY['up'] == OFFICE['lift'] and LOBBY['wall'][LOBBY['up']] == 'L'
-assert LOBBY['door'] not in (LOBBY['up'], LOBBY['up'] + 1), 'a key held from the street would ride the lift up'
+assert LOBBY['door'] != LOBBY['up'] and LOBBY['wall'][LOBBY['door']] == 'L'
 for _layout in (LOBBY, OFFICE):
-    # you step out on free floor under plain panelling, which says nothing when bumped
-    assert _layout['floor'][0][LOBBY['up'] + 2] == '.' and _layout['wall'][LOBBY['up'] + 2] == 'p'
+    assert _layout['floor'][0][LOBBY['up'] + 1] == '.' and _layout['wall'][LOBBY['up'] + 1] == 'p'
 
 # The shop floor behind a shopfront (issue #219): a layout, on a floor SW x SH cells:
 #   wall:  w white wall   p a poster on it
@@ -882,8 +877,8 @@ def build_lobby(name, host, front, office):
     # the back wall, two rows of it; the lift that goes up is built as build_office builds its own: only its
     # top row is solid, and its lower row, the lift's doors, is a way out
     up = LOBBY['up']
-    it.back_wall([(c, *LOBBY_WALL[ch]) for c, ch in enumerate(LOBBY['wall']) if ch in LOBBY_WALL and c != up], 2)
-    it.prop('lobby-lift_0_0', up, -2, 2, 1)
+    it.back_wall([(c, *LOBBY_WALL[ch]) for c, ch in enumerate(LOBBY['wall']) if c != up], 2)
+    it.prop('lobby-lift_0_0', up, -2)
     for r, row in enumerate(LOBBY['floor']):
         assert len(row) == LW, row
         for c, ch in enumerate(row):
@@ -895,32 +890,31 @@ def build_lobby(name, host, front, office):
     (arrive,) = it.doorway(LOBBY['door'], host, front, n=1, mat='lobby-floor_a')
     it.put('Over Floor', LOBBY['door'], LH, 'lobby-mat_0_0')
     # the way up, after the mat (the mat is the first transporter: the tests and regress.js read it so)
-    it.doorway(up, office, lift_exit(up), n=2, fy=-1, inward=1)
+    it.doorway(up, office, lift_exit(up), n=1, fy=-1, inward=1)
     fx, fy = RECEPTIONIST['at']
     assert LOBBY['floor'][fy][fx] == '.' and LOBBY['floor'][fy + 1][fx] in 'Rr', 'the receptionist is not behind the desk'
     desk = rg.make_npc(RECEPTIONIST['name'], RECEPTIONIST['sprite'], *it.cell(fx, fy), RECEPTIONIST['dialogue'],
                        staff=True, stationary=True)
     room = it.room(name, npcs=[desk], shopEnabled=False)          # nothing in it sells
-    check_interior(name, it, flavour=LOBBY_FLAVOUR, wide=('lobby-lift',))
+    check_interior(name, it, flavour=LOBBY_FLAVOUR, wide=())
     return room, arrive
 
 
 def build_office(name, host, front, lift=OFFICE['lift']):
-    """(room, arrival cell) for an office floor, OFFICE, with its lift on the back wall at floor column `lift`
-    (its left cell). The lift is the only way in and out: each of its two cells on the wall's lower row leads
-    down to `front` in `host` (one cell for both, or a list of two), and you arrive on the floor below it.
+    """(room, arrival cell) for an office floor, OFFICE, with its lift on the back wall at floor column `lift`.
+    Its threshold on the lower row leads down to `front` in `host`.
     `host` is the lobby's key and `front` the cell you step out on there (lift_exit).
     The back wall is inside the room's outline (view=True): on a landscape phone the room is then too tall
     to be held, and the camera follows you up to the lift instead of leaving it off the top of the screen."""
     it = Interior(LW, LH, ox=LX, oy=LY, w=ROOM_W, h=ROOM_H)
     it.floor(lambda c, r: f"lobby-floor_{'ab'[(c + r) % 2]}")
     assert len(OFFICE['wall']) == LW and len(OFFICE['floor']) == LH, 'the office does not fit its floor'
-    assert 0 <= lift < LW - 1, f'{name}: no room on the wall for a lift at {lift}'
+    assert 0 <= lift < LW, f'{name}: no room on the wall for a lift at {lift}'
     # the back wall, two rows of it, but where the lift stands: only its top row is solid, and its lower
     # row, the lift's doors, is the way out
     it.back_wall([(c, *OFFICE_WALL[ch]) for c, ch in enumerate(OFFICE['wall'])
-                  if ch in OFFICE_WALL and c not in (lift, lift + 1)], 2, view=True)
-    it.prop('lobby-lift_0_0', lift, -2, 2, 1)
+                  if c != lift], 2, view=True)
+    it.prop('lobby-lift_0_0', lift, -2)
     for r, row in enumerate(OFFICE['floor']):
         assert len(row) == LW, row
         for c, ch in enumerate(row):
@@ -928,11 +922,11 @@ def build_office(name, host, front, lift=OFFICE['lift']):
                 key, w = OFFICE_FURNITURE[ch]
                 it.prop(key, c, r, w)
 
-    # the way down: no mat, the lift's doors are the exit cells; you arrive on the floor in front of them
-    arrive, _ = it.doorway(lift, host, front, n=2, fy=-1, inward=1)
+    # the way down: no mat, the lift's threshold is the exit
+    (arrive,) = it.doorway(lift, host, front, n=1, fy=-1, inward=1)
     assert OFFICE['floor'][0][lift] == '.', f'{name}: a piece of furniture stands in front of the lift'
     room = it.room(name, shopEnabled=False)          # nothing in it sells
-    check_interior(name, it, flavour=('lobby-lift',), wide=('lobby-lift',))
+    check_interior(name, it, flavour=('lobby-lift',), wide=())
     return room, arrive
 
 

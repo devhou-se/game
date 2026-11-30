@@ -163,18 +163,20 @@ def tower():
     d.rectangle([8, 372, 119, 379], fill=STONE_LO)
     d.line([(119, 330), (119, 379)], fill=STONE_LO)
     for x in range(14, 112, 14):
-        if 48 <= x <= 70:
+        if 70 <= x <= 84:
             continue
         d.rectangle([x, 340, x + 9, 362], fill=GLASS_DK)
         d.rectangle([x + 1, 341, x + 8, 361], fill=GLASS)
         d.line([(x + 1, 341), (x + 8, 341)], fill=GLASS_HI)
         d.line([(x + 1, 351), (x + 8, 351)], fill=GLASS_DK)
-    d.rectangle([48, 338, 79, 379], fill=STONE_DK)
-    d.rectangle([50, 346, 63, 379], fill=GLASS); d.rectangle([65, 346, 77, 379], fill=GLASS)
-    d.line([(50, 346), (63, 346)], fill=GLASS_HI); d.line([(65, 346), (77, 346)], fill=GLASS_HI)
-    d.rectangle([44, 336, 83, 341], fill=GLASS_HI)                # the glass canopy
-    d.line([(44, 341), (83, 341)], fill=GLASS)
-    for x in (22, 36, 92, 106):                                   # planters by the wall
+    # The lift opens on column 2. Both leaves share that tile, with the seam at its centre.
+    d.rectangle([66, 338, 93, 379], fill=STONE_DK)
+    for x in (68, 81):
+        d.rectangle([x, 346, x + 10, 379], fill=GLASS)
+        d.line([(x, 346), (x + 10, 346)], fill=GLASS_HI)
+    d.rectangle([64, 336, 95, 341], fill=GLASS_HI)                # the glass canopy
+    d.line([(64, 341), (95, 341)], fill=GLASS)
+    for x in (22, 36, 56, 106):                                   # planters by the wall
         d.rectangle([x - 3, 366, x + 3, 371], fill=LEAF); d.point((x - 1, 366), fill=LEAF_HI)
     glaze(im, 332)
 

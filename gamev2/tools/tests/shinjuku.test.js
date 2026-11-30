@@ -179,9 +179,9 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
                 assert.ok(t && t.targetRoom === lobby && t.hidden && !solid(x, y), `${lobby}: no way in at ${x},${y}`);
                 assert.ok(brick(x, y + 1) && open(x, y + 1) && !doorAt(x, y + 1), `${lobby}: no pavement in front of ${x},${y}`);
             }
-            // the way out is the pavement cell below the first door; the other two are the lift up to the office floor (#464)
-            assert.strictEqual(inside.transporters.length, 3, lobby);
-            assert.ok(inside.transporters.slice(1).every((t) => t.targetRoom === 'Office' + lobby.slice('Lobby'.length)), lobby);
+            // the way out is the pavement cell below the first door; the other exit is the lift up to the office floor (#464)
+            assert.strictEqual(inside.transporters.length, 2, lobby);
+            assert.strictEqual(inside.transporters[1].targetRoom, 'Office' + lobby.slice('Lobby'.length), lobby);
             const mat = inside.transporters[0];
             assert.deepStrictEqual([mat.targetRoom, mat.targetX, mat.targetY], ['Shinjuku', doors[0][0], doors[0][1] + 1], lobby);
         }

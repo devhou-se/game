@@ -81,10 +81,10 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun, require
             }
             for (const t of ways) assert.strictEqual(t.hidden, true, key);
             // the way out: one mat, onto the pavement outside the first door, and you arrive a cell above it;
-            // the other two are the lift's doors up to the office floor (#464, office-floor.test.js)
-            assert.strictEqual(room.transporters.length, 3, key);
+            // the second is the lift threshold up to the office floor (#464, office-floor.test.js)
+            assert.strictEqual(room.transporters.length, 2, key);
             const mat = room.transporters[0];
-            assert.deepStrictEqual(room.transporters.slice(1).map((t) => t.targetRoom), ['Office' + key.slice('Lobby'.length), 'Office' + key.slice('Lobby'.length)], key);
+            assert.deepStrictEqual(room.transporters.slice(1).map((t) => t.targetRoom), ['Office' + key.slice('Lobby'.length)], key);
             assert.deepStrictEqual([mat.targetRoom, mat.targetX, mat.targetY], [room.lobby.host, doors[0][0], doors[0][1] + 1], key);
             for (const t of ways) assert.deepStrictEqual([t.targetX, t.targetY], [mat.gridX, mat.gridY - 1], `${key}: arrival is above the mat`);
         }

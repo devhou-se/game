@@ -10,7 +10,7 @@
  "tileheight": 64,
  "infinite": false,
  "nextlayerid": 13,
- "nextobjectid": 158,
+ "nextobjectid": 157,
  "properties": [
   {
    "name": "gv2room",
@@ -31819,7 +31819,7 @@
     0,
     60,
     60,
-    0,
+    60,
     0,
     60,
     0,
@@ -35198,43 +35198,6 @@
      "id": 155,
      "name": "transporter",
      "point": true,
-     "x": 736.0,
-     "y": 1184.0,
-     "width": 0,
-     "height": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "kind",
-       "type": "string",
-       "value": "transporter"
-      },
-      {
-       "name": "targetRoom",
-       "type": "string",
-       "value": "DeckFukuoka1"
-      },
-      {
-       "name": "targetX",
-       "type": "int",
-       "value": 9
-      },
-      {
-       "name": "targetY",
-       "type": "int",
-       "value": 11
-      },
-      {
-       "name": "hidden",
-       "type": "bool",
-       "value": true
-      }
-     ]
-    },
-    {
-     "id": 156,
-     "name": "transporter",
-     "point": true,
      "x": 800.0,
      "y": 1184.0,
      "width": 0,
@@ -35269,7 +35232,7 @@
      ]
     },
     {
-     "id": 157,
+     "id": 156,
      "name": "boundary",
      "x": 0,
      "y": 0,

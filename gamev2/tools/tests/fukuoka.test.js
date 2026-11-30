@@ -60,11 +60,11 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         // door (#208): hidden, on the doorway of a house that stands there, into a House room of this town -
         // or a tower's, into its lobby (#216): the glass tower's pair, the blue and the yellow one, the flats.
         // Tochoji's pagoda has a pair of doors into its one interior (#214, pagodas.test.js), and Fukuoka
-        // Tower the two leaves of its door, up to its observation deck (#242, views.test.js)
+        // Tower one doorway, up to its observation deck (#242, views.test.js)
         const isHouse = (t) => ((cfg.rooms[t.targetRoom] || {}).house || {}).host === 'Fukuoka';
         const isLobby = (t) => ((cfg.rooms[t.targetRoom] || {}).lobby || {}).host === 'Fukuoka';
         assert.deepStrictEqual(room.transporters.filter((t) => !isHouse(t) && !isLobby(t)).map((t) => t.targetRoom).sort(),
-            ['DeckFukuoka1', 'DeckFukuoka1', 'FukuokaStation', 'KonbiniFukuoka_50_18', 'MallFukuoka1', 'MallFukuoka1', 'PagodaFukuoka_57_31', 'PagodaFukuoka_57_31', 'ShrineFukuoka_38_30', 'ShrineFukuoka_47_48']);
+            ['DeckFukuoka1', 'FukuokaStation', 'KonbiniFukuoka_50_18', 'MallFukuoka1', 'MallFukuoka1', 'PagodaFukuoka_57_31', 'PagodaFukuoka_57_31', 'ShrineFukuoka_38_30', 'ShrineFukuoka_47_48']);
         const towers = { 'highrise-glass_0_0': [[1, 9], [2, 9]], 'highrise-blue_0_0': [[2, 10]], 'highrise-yellow_0_0': [[1, 7]], 'midrise-apartment_0_0': [[2, 5]] };
         const lobbyDoors = room.transporters.filter(isLobby);
         assert.deepStrictEqual(lobbyDoors.map((t) => [t.gridX, t.gridY, t.targetRoom]).sort(),
@@ -178,7 +178,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         assert.ok(shore.length > 40 && shore.every(([x, y]) => solid(x, y)), 'a waterline down the west side');
         assert.ok(tx - shore[0][0] <= 6 && ty + 12 < river.row, 'the tower is on the shore, north of the river');
         assert.ok(where(/^sand-autotile_/).length > 100, 'Momochi beach is sand');
-        assert.ok(reachable(tx, ty + 12) && reachable(tx + 1, ty + 12), 'you can stand at its foot');
+        assert.ok(reachable(tx, ty + 12) && reachable(tx + 2, ty + 12), 'you can stand at its foot');
         assert.strictEqual(cfg.game.lookUp.sprites['fukuoka-tower'], 0, 'the camera looks up at it');
         // Canal City and Kushida shrine between the street and the stalls
         const [cx, cy] = one(/^canal-city_/), [kx, ky] = one(/^hakata-yamakasa_/);

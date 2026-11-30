@@ -47,7 +47,7 @@ a colour of this file's sprites in SWAP, not in the constant.
     lobby-floor_a / _b          1x1  polished stone, laid as a chequer
     lobby-mat_0_0               1x1, flat: the entrance mat you leave by
     lobby-wall_0_0              1x2  panelled stone under a cornice (solid)
-    lobby-lift_0_0              2x2  a lift: steel doors, the floor indicator, the call button
+    lobby-lift_0_0              1x2  a lift: steel doors, the floor indicator, the call button
     lobby-directory_0_0         1x2  the building directory on the wall
     lobby-desk_0_0              3x1  the reception desk: a bell, a screen, the visitors' book
     lobby-sofa_0_0 / lobby-sofa-back_0_0   2x1  a sofa from the front, and from behind
@@ -796,22 +796,22 @@ def lobby_wall():
 
 
 def lobby_lift():
-    im, d = canvas(2, 2)
-    lobby_wall_frame(d, 64)
-    d.rectangle([7, 16, 50, 57], fill=SLATE_LO)                             # the frame
-    d.rectangle([9, 18, 48, 57], fill=STEEL)                                # two brushed-steel doors
-    for x0 in (9, 29):
-        d.rectangle([x0, 18, x0 + 19, 57], fill=STEEL)
-        d.line([(x0 + 1, 19), (x0 + 1, 56)], fill=STEEL_HI); d.line([(x0 + 18, 19), (x0 + 18, 56)], fill=STEEL_LO)
+    im, d = canvas(1, 2)
+    lobby_wall_frame(d)
+    d.rectangle([3, 16, 28, 57], fill=SLATE_LO)                            # frame and centre seam
+    for x in (5, 17):
+        d.rectangle([x, 18, x + 9, 57], fill=STEEL)
+        d.line([(x, 19), (x, 56)], fill=STEEL_HI)
+        d.line([(x + 9, 19), (x + 9, 56)], fill=STEEL_LO)
         for y in range(22, 56, 6):
-            d.line([(x0 + 4, y), (x0 + 15, y)], fill=rgb('aab6c2'))
-    d.line([(28, 18), (28, 57)], fill=SLATE_LO); d.line([(29, 18), (29, 57)], fill=SLATE_LO)
-    d.rectangle([20, 8, 37, 14], fill=IRON)                                 # the indicator: it is on the 7th floor
-    for x, y in ((24, 10), (25, 10), (26, 10), (26, 11), (25, 12), (25, 13)):
+            d.line([(x + 2, y), (x + 7, y)], fill=rgb('aab6c2'))
+    d.rectangle([9, 8, 22, 14], fill=IRON)                                 # floor indicator
+    for x, y in ((11, 10), (12, 10), (13, 10), (13, 11), (12, 12), (12, 13)):
         d.point((x, y), fill=AMBER)
-    d.polygon([(31, 12), (33, 9), (35, 12)], fill=AMBER)
-    d.rectangle([54, 30, 59, 41], fill=STEEL_LO); d.rectangle([55, 31, 58, 40], fill=STEEL_HI)   # the call button
-    d.rectangle([56, 33, 57, 34], fill=AMBER); d.rectangle([56, 37, 57, 38], fill=IRON_HI)
+    d.polygon([(16, 12), (18, 9), (20, 12)], fill=AMBER)
+    d.rectangle([29, 30, 31, 40], fill=STEEL_LO)                           # call buttons
+    d.line([(30, 32), (30, 33)], fill=AMBER)
+    d.line([(30, 36), (30, 37)], fill=IRON_HI)
     return im
 
 

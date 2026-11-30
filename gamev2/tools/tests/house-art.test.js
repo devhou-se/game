@@ -28,7 +28,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         'home-shoes-b_0_0': [1, 1, 'home-shoes'], 'home-doormat_0_0': [1, 1, 'home-doormat'],
         'lobby-floor_a': [1, 1, 'lobby-floor'], 'lobby-floor_b': [1, 1, 'lobby-floor'],
         'lobby-mat_0_0': [1, 1, 'lobby-mat'], 'lobby-wall_0_0': [1, 2, 'lobby-wall'],
-        'lobby-lift_0_0': [2, 2, 'lobby-lift'], 'tsutenkaku-in-lift_0_0': [2, 2, 'tsutenkaku-in-lift'],
+        'lobby-lift_0_0': [1, 2, 'lobby-lift'], 'tsutenkaku-in-lift_0_0': [2, 2, 'tsutenkaku-in-lift'],
         'lobby-directory_0_0': [1, 2, 'lobby-directory'],
         'lobby-desk_0_0': [3, 1, 'lobby-desk'], 'lobby-sofa_0_0': [2, 1, 'lobby-sofa'],
         'lobby-sofa-back_0_0': [2, 1, 'lobby-sofa'], 'lobby-table_0_0': [2, 1, 'lobby-table'],
@@ -74,6 +74,19 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
             }
             for (let i = 3; i < data.length; i += 4) assert.ok(data[i] === 0 || data[i] === 255, `${key}: a half-clear pixel`);
         }
+    });
+
+    test('house art: the lobby lift leaves meet at the centre of the approach tile (#541)', () => {
+        const { width, height, data } = sprite('lobby-lift_0_0');
+        const middle = width / 2;
+        const pixel = (x) => data.readUInt32BE((width * (height / 2) + x) * 4);
+        const seam = pixel(middle);
+        // The seam spans the centreline, with a door leaf on either side.
+        let left = middle, right = middle;
+        while (left > 0 && pixel(left - 1) === seam) left--;
+        while (right < width - 1 && pixel(right + 1) === seam) right++;
+        assert.strictEqual(left + right, width - 1);
+        assert.ok(right - left + 1 <= width / 8, 'the two steel leaves are separated by a narrow seam');
     });
 
     test('house art: every colour is a sheet colour and none is lit yellow (#330)', () => {

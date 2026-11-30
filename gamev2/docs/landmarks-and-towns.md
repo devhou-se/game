@@ -29,7 +29,7 @@ solid at the base, walk-behind above), each wrapped in a prefab so generators ca
 | The pub (HUB) | Sendai | `sendai-pub_0_0` | shaded pixel art drawn by `tools/generate_sendai_art.py`; its door opens into `PubSendai1` (see "The Sendai pub") |
 | Nikka distillery kiln house | Sendai | `sendai-kiln_0_0` | shaded pixel art drawn by `tools/generate_sendai_art.py`; its door opens into `DistillerySendai1` (see "The Nikka distillery's tasting bar") |
 | Matsushima sightseeing boat, pier, islets | Sendai | `matsushima-*_0_0` | drawn by `tools/generate_sendai_art.py` in the house look (#329): grey-white faceted rock in the shore boulders' tones under ragged pines, the boat in three-quarter view, the pier's boards and posts in plan |
-| Fukuoka Tower | Fukuoka | `fukuoka-tower_0_0` | shaded pixel art drawn by `tools/generate_fukuoka_art.py`; the two door leaves in its foot are a lift up to `DeckFukuoka1` (see "Fukuoka Tower's deck") |
+| Fukuoka Tower | Fukuoka | `fukuoka-tower_0_0` | shaded pixel art drawn by `tools/generate_fukuoka_art.py`; the doorway in its foot is a lift up to `DeckFukuoka1` (see "Fukuoka Tower's deck") |
 | Yatai stalls (ramen, yakitori, oden) and their lantern posts | Fukuoka | `yatai-ramen_0_0`, `yatai-yakitori_0_0`, `yatai-oden_0_0`, `yatai-lanterns_0_0` | shaded pixel art drawn by `tools/generate_fukuoka_art.py` |
 | Canal City and its fountain | Fukuoka | `canal-city_0_0`, `canal-fountain_0_0` | shaded pixel art drawn by `tools/generate_fukuoka_art.py`; the mall's two door leaves open into `MallFukuoka1` (see "Canal City's atrium") |
 | Kushida shrine's Yamakasa float | Fukuoka | `hakata-yamakasa_0_0` (beside a `shrine-red` hall) | shaded pixel art drawn by `tools/generate_fukuoka_art.py` |
@@ -1802,7 +1802,8 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
   building directory, eleven by six cells of chequered polished floor, the reception desk, a sofa either
   side of a glass table, a palm in each corner, and the entrance mat one cell below the middle of the
   floor. You arrive just above the mat. **The left lift is walked into** and goes up to the tower's office
-  floor (issue #464, below: `LOBBY['up']`): only its top row is solid, and its two door cells are hidden exits.
+  floor (issue #464, `LOBBY['up']`). Both steel leaves fit within one column. The top cell is solid and
+  the lower cell holds the hidden exit.
   **The right lift is the job's**: it is on the street door's column, so a key held from the street still
   ends against it and never rides up past the desk. **The lobby is where the job is** (issue #226, `src/Career.js`,
   see "Career" in `shop-and-economy.md`): a bump on the reception desk asks which of three jobs you want
@@ -1810,7 +1811,7 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
   floor** (#452): the left is still walked into and the right still bumped, and either opens the floor list
   (`Career.callLift`) once you hold the pass; without it, a line pointing at the desk. The office's lift
   asks too, pass or not. The floor picked is a door fade to its **lift stop** (`RoomManager.liftStop`: the
-  cell the other floor's lift doors lead to, `lift_exit`). **The shift is upstairs** (#454): sit on an office chair and bump the desk's
+  cell the other floor's lift threshold leads to, `lift_exit`). **The shift is upstairs** (#454): sit on an office chair and bump the desk's
   computer (kind `computer`) for the ready screen. All three are rules in `Interactions.js`, group `career`; the directory is still a `flavour`
   line and says three teams are hiring. Every lobby has the job, and one built later has it without an edit.
 - **A receptionist** (issue #468, `RECEPTIONIST` in the generator) stands behind the middle of the desk, on the floor row above it, so
@@ -1821,19 +1822,17 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
   ("Office · Osaka", "Office · Fukuoka 2"), marked `office: {host, lobby, floor: 2}`, built with its lobby by
   every `--lobbies` run (and pruned with it: a tower that is skipped or gone loses both rooms and both maps).
   It has no town door and no world cell: the lift is the only way to it. Its lift is the same shaft as the
-  lobby's left one (`OFFICE['lift'] == LOBBY['up']`, the same cells in both rooms), and both doors of either
-  lead to one cell of the other room, `lift_exit`: (7,4), beside the doors rather than in front of them,
-  because a room change does not let go of a held key (the Devhouses' held-key rule) and in front of the
-  doors a held Up would ride straight back. Its back wall is inside its outline (`view=True`), so on a
-  landscape phone both rooms (8 rows each) are followed by the camera and the lifts come on screen.
+  lobby's left one (`OFFICE['lift'] == LOBBY['up']`, the same column on both floors). Each threshold leads to
+  `lift_exit` at (7,4), one tile to the right of the lift approach. Holding Up on arrival bumps the panelling.
+  Its back wall is inside its outline (`view=True`), so on a landscape phone both rooms (8 rows each) are
+  followed by the camera and the lifts come on screen.
   `OFFICE` and `build_office(name, host, front, lift)` are
   in the same generator, on the lobby's eleven by six floor and panelling: two rows of desks
   (`office-desk-computer`, the computer is the desk's own sprite, and the job's shift: a `career` rule of kind
   `computer`, answered from the chair, #454) with an office chair, a seat facing up, on the cell in front of
-  every desk, and a palm in each back corner. A lift on the back wall at column `lift`
-  is the only way in and out: its two door cells, on the wall's lower row, are hidden exits down to `front`
-  in `host`, and you arrive on the floor below them; there is no mat. `generate_houses.py --office` builds the
-  first tower's in memory and prints it as JSON. Tests: `tools/tests/office-floor.test.js`.
+  every desk, and a palm in each back corner. The lift's lower cell holds the only exit, down to `front` in
+  `host`. The generator's `--office` option prints the first tower's office as JSON. The layout and lift are
+  checked in `tools/tests/office-floor.test.js`.
 - **Art**: the eleven `lobby-*` sprites are drawn by `tools/generate_house_art.py`, in the same style.
 - **Lint**: a lobby, and an office floor, is held to a home's two rules under the same names (`house-sealed-floor`,
   `flavour-no-front`; the desk and the lifts are furniture you bump as well, and are held to the second).
@@ -2382,11 +2381,11 @@ rest of the building still bumps its line from the street. Like the pub's, the d
 ### Fukuoka Tower's deck (issue #242)
 
 **What the tower is on the map.** One sprite, `fukuoka-tower_0_0` (4x12), on its plaza by the beach in
-`Fukuoka`: the `Fukuoka Tower` landmark. It was sealed. The two leaves of the door in its foot (the sprite's
-cell + (1,11) and + (2,11); `Fukuoka` 11,18 and 12,18 as the town stands) each carry a hidden transporter into
-`DeckFukuoka1` (HUD: `Tower Deck`), the observation deck 123 m up, and each cell of the lift's sill inside puts
-you back on the plaza in front of the leaf above it. The doors are found by sprite (`roomgen.DECK_DOORS`), as
-the mall's are; if the tower moves, run `generate_tower_deck.py` then `config_to_tiled.py DeckFukuoka1 Fukuoka`.
+`Fukuoka`: the `Fukuoka Tower` landmark. The entrance occupies one tile at sprite offset (2,11), currently
+(12,18) in Fukuoka. Its hidden transporter leads to `DeckFukuoka1` (HUD: `Tower Deck`), the observation deck
+123 m up. Stepping onto the sill inside returns you to the plaza directly in front of the entrance.
+`roomgen.DECK_DOORS` locates the entrance by sprite. If the tower moves, run `generate_tower_deck.py`
+then `config_to_tiled.py DeckFukuoka1 Fukuoka`.
 
 - **The door is a lift.** A transporter into a room that carries the `deck` marker, or out of one, is a lift:
   `RoomManager.liftFor(config.rooms, from, to)` answers `'up'`, `'down'` or `null`, and
@@ -2421,11 +2420,11 @@ the mall's are; if the tower moves, run `generate_tower_deck.py` then `config_to
   than the frame: the window and the counter's panel keep to the frame's middle `ViewRide.SAFE_W` (560) columns,
   which is `Viewport.MIN_VISIBLE`. The counter is part of the picture (it is sized with it and stays on its
   panel); the picture is a cover the size of the view to `UIScale`, drawn 1:1 like the plane's cabin.
-- **`tools/generate_tower_deck.py`** owns the room and the two door cells, exactly as `generate_mall.py` does
+- **`tools/generate_tower_deck.py`** owns the room and its plaza entrance, exactly as `generate_mall.py` does
   the mall's (`interiors.Interior`, `roomgen.sprite_doors`, `roomgen.open_door`); `generate_fukuoka.py` is not
   edited. A re-run is a no-op, and from a sealed tower it rebuilds the same world (`views.test.js`).
 - **Door keeping.** The room carries `deck: {host, doors}` and `'Deck'` is a row of `roomgen.OWNED_DOORS`
-  (`DECK_DOORS`), so a re-run of `generate_fukuoka.py` keeps both doors.
+  (`DECK_DOORS`), so a re-run of `generate_fukuoka.py` keeps the entrance open.
 - **What is inside** (20x15; the floor is 18x6), one long room in dark carpet and steel:
   - the back wall, five rows tall, is glass from the floor up: six panes (`window-1..6`, 3x5) of one view north
     over Hakata Bay - the same canvases the lift shows, as they stand at the top - inside the room's boundary
@@ -2435,8 +2434,8 @@ the mall's are; if the tower moves, run `generate_tower_deck.py` then `config_to
   - two benches facing the glass (`bench`, 2x1). They are seats (`Seats.RULES`, see Sitting on furniture in
     `architecture.md`): walk into one and you sit with your back to the room, its front drawn over your legs;
   - four pendant lamps over the floor (`downlight`, 1x2 on `Tops`);
-  - the lift in the front wall: its sill (`lift-w`, `lift-e`) is the doorway, two cells wide, with the cabin's
-    light on the carpet in front of it (`doorlight`).
+  - the lift in the front wall, with both jambs on a single sill tile (`lift-sill`) and cabin light on the
+    carpet directly ahead (`doorlight-single`).
 - **Daylight.** `interior` (never offered to the blog pipeline) and `daylight`: the room's light is the sky's,
   so `DayNight.gradeFor` grades it by the hour exactly as it does the street (a `lanternLight` room dims only
   at night; every other interior is never graded). At dusk and at night the lamps glow and so do the lights of
@@ -2445,12 +2444,12 @@ the mall's are; if the tower moves, run `generate_tower_deck.py` then `config_to
 - **Something to do.** Bump a pane, the binoculars, the brass map, the padlocks or the sign for a line
   (`flavour` rules `deck-window`, `binoculars`, `compass`, `padlocks`, `lift-sign` in `Interactions.js`); sit
   on a bench and look out. Nothing is sold (`shopEnabled: false`); no venue, no stamp.
-- **Art**: `tools/generate_tower_deck_art.py` (needs Pillow; `--preview out.png`) draws the 20 sprites
+- **Art**: `tools/generate_tower_deck_art.py` (needs Pillow; `--preview out.png`) draws the 19 sprites
   (`deck-in-<piece>`, registered as tiles) and the four pictures of the ride (`view-lift`, `view-fukuoka-near`,
   `-far`, `-lights`: whole images in `spriteMetadata`, no tile name). The view is drawn once, as three canvases
   as wide as the deck's wall; the panes and the ride's pictures are cut from them. The frame is the pub art
   tool's. It and the generator are in `check_generators.py`. The art is in the house look (#321): every pixel
-  is a GuttyKreum sheet colour (`views.test.js` checks the 24 files), roofs show from above, glass is dark with
+  is a GuttyKreum sheet colour (`views.test.js` checks the sprites and ride pictures), roofs show from above, glass is dark with
   a slanted glare, and a helper makes a colour it was not given only through `tint()`/`settle()`, which move it
   to the nearest colour of a closed sheet list. The `rnd` calls are the view's layout: a redraw keeps their
   number and order (and the lengths of what `rnd.choice` picks from), or the lit windows of `view-fukuoka-lights`

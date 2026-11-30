@@ -855,9 +855,12 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
                 }
             }
             const right = found['lobby-lift_0_0'].reduce((a, b) => (b[0] > a[0] ? b : a));
+            world.enter(key, right[0] - 1, right[1] + 2);
+            const wall = world.step('n');
+            assert.ok(wall.bumped && !wall.interaction, `${key}: plain wall beside the job lift`);
             assert.deepStrictEqual([...bumped], [right.join(',')], `${key}: the lifts bumped`);
-            assert.strictEqual(right[0] + 1, mat.gridX, `${key}: the job's lift is on the street door's column`);
-            assert.ok(kinds['career/desk'].length >= 2 && kinds['career/lift'].length >= 4, `${key}: ${JSON.stringify(kinds)}`);
+            assert.strictEqual(right[0], mat.gridX, `${key}: the job's lift is on the street door's column`);
+            assert.ok(kinds['career/desk'].length >= 2 && kinds['career/lift'].length === 4, `${key}: ${JSON.stringify(kinds)}`);
             assert.strictEqual(world.describe(world.interactionAt(...kinds['career/desk'][0])),
                 'the reception desk: asks which of three jobs you want (free; each job keeps its own record)');
             assert.strictEqual(world.describe(world.interactionAt(...kinds['career/lift'][0])),
