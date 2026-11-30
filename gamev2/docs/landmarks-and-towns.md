@@ -1886,22 +1886,33 @@ A town's only lobby has no number. The way out of each is the cell below its (fi
   see `maps-and-rooms.md`) in Sam's sprite with a two-line greeting, never counted as the cast. They tend the
   desk (`tends`, its first cell, #540): a bump on them or on the desk is one thing, their line in the toast and
   the desk's choice of jobs.
-- **An office floor in every tower** (issues #463, #464): `Office<Town>_<x>_<y>` above `Lobby<Town>_<x>_<y>`
+- **An office floor in every tower** (issues #463, #464, #551): `Office<Town>_<x>_<y>` above `Lobby<Town>_<x>_<y>`
   ("Office · Osaka", "Office · Fukuoka 2"), marked `office: {host, lobby, floor: 2}`, built with its lobby by
   every `--lobbies` run (and pruned with it: a tower that is skipped or gone loses both rooms and both maps).
   It has no town door and no world cell: the lift is the only way to it. Its lift is the same shaft as the
-  lobby's left one (`OFFICE['lift'] == LOBBY['up']`, the same column on both floors). Each threshold leads to
-  `lift_exit` at (7,4), one tile to the right of the lift approach. Holding Up on arrival bumps the panelling.
-  Its back wall is inside its outline (`view=True`), so on a landscape phone both rooms (8 rows each) are
-  followed by the camera and the lifts come on screen.
-  `OFFICE` and `build_office(name, host, front, lift)` are
-  in the same generator, on the lobby's eleven by six floor and panelling: two rows of desks
-  (`office-desk-computer`, the computer is the desk's own sprite, and the job's shift: a `career` rule of kind
-  `computer`, answered from the chair, #454) with an office chair, a seat facing up, on the cell in front of
-  every desk, and a palm in each back corner. The lift's lower cell holds the only exit, down to `front` in
-  `host`. The generator's `--office` option prints the first tower's office as JSON. The layout and lift are
-  checked in `tools/tests/office-floor.test.js`.
-- **Art**: the eleven `lobby-*` sprites are drawn by `tools/generate_house_art.py`, in the same style.
+  lobby's left one (`OX + OFFICE['lift'] == LX + LOBBY['up']`, `OY == LY`: the same room column and row on both
+  floors). Each threshold leads to `lift_exit` at (7,4), one tile to the right of the lift approach. Holding Up
+  on arrival bumps the panelling. Its back wall is inside its outline (`view=True`), so on a landscape phone both
+  rooms (8 rows each) are followed by the camera and the lifts come on screen.
+  `OFFICE` and `build_office(name, host, front)` are in the same generator: **an open-plan floor** (#551) of
+  timber boards (`home-wood-floor`), `OW` x `OH` = 16 x 7 at (`OX`, `OY`) = (2, 4), wider than the lobby's, in
+  the same 20x15 map. The back wall is six columns of the lobby's panelling round the lift, then ten of glass:
+  five panes of one view of the towers across the avenue (`openplan-window-1`..`-5`), which join the panelling
+  with no step. Three zones, left to right: **kitchen and play** by the lift (a beer fridge and the home kit's
+  kitchenette standing against the wall, the shop kit's `office-watercooler`, a ping-pong table); **the desks**,
+  two benches of five (`office-desk-computer`, the computer is the desk's own sprite, and the job's shift: a
+  `career` rule of kind `computer`, answered from the chair, #454) with an office chair, a seat facing up, on the
+  cell in front of every desk, facing the glass, and a palm at the end of each bench; **the lounge** on a rug
+  (`openplan-rug`, `OFFICE['rug']`), the lobby's two sofas and glass table with a beanbag at each end of it
+  (seats). Rules in `Interactions.js` with `room: 'office'` (a room with an `office` marker) or keys of their
+  own: the cooler pours the konbini's free cup of water (`water`); the fridge, the kitchenette, a pane and the
+  table each say a line. Nothing is sold or given away. The room is not graded by the hour, so the panes show a
+  day view at any time. The lift's lower cell holds the only exit, down to `front` in `host`. The generator's
+  `--office` option prints the first tower's office as JSON (its own `size` and `origin`). The layout and lift
+  are checked in `tools/tests/office-floor.test.js`, the bumps, seats and art in `open-plan-office.test.js`.
+- **Art**: the eleven `lobby-*` sprites are drawn by `tools/generate_house_art.py`, in the same style, and so is the
+  office floors' `openplan-*` kit (#551): the five panes, the beer fridge (the konbini cooler's cabinet,
+  `generate_cooler_art.draw`, restocked), two beanbags, the ping-pong table and the rug.
 - **Lint**: a lobby, and an office floor, is held to a home's two rules under the same names (`house-sealed-floor`,
   `flavour-no-front`; the desk and the lifts are furniture you bump as well, and are held to the second).
   Tests: `tools/tests/lobbies.test.js`, and `tools/tests/career.test.js` for the job.

@@ -19,11 +19,16 @@ module.exports = ({ test, assert, fs, path, GV2, game, rerun, worldWith }) => {
     };
     const tiles = (room, layer) => (room.layers.find((l) => l.name === layer) || { tiles: {} }).tiles;
 
-    test('office: the layout fits the lobby\'s LW x LH floor, and every desk has one chair in front of it (#463)', () => {
-        const { layout, size: [LW, LH] } = office();
-        assert.strictEqual(layout.wall.length, LW);
-        assert.strictEqual(layout.floor.length, LH);
-        for (const row of layout.floor) assert.strictEqual(row.length, LW, row);
+    test('office: the open-plan layout fits its OW x OH floor over the lobby\'s shaft, and every desk has one chair in front of it (#463, #551)', () => {
+        const { layout, size: [OW, OH], origin: [OX, OY] } = office();
+        assert.deepStrictEqual([OW, OH], [16, 7]);
+        assert.strictEqual(layout.wall.length, OW);
+        assert.strictEqual(layout.floor.length, OH);
+        for (const row of layout.floor) assert.strictEqual(row.length, OW, row);
+        // the lift is the lobby's: its column and floor row, read from a lobby's way up
+        const c = cfg(), lobby = c.rooms[towers(c)[0]], up = lobby.transporters[1];
+        assert.deepStrictEqual([OX + layout.lift, OY], [up.gridX, up.gridY + 1]);
+        assert.deepStrictEqual([layout.wall[layout.lift - 1], layout.wall[layout.lift], layout.wall[layout.lift + 1]], ['p', 'L', 'p']);
         const at = (c, r) => (layout.floor[r] || '')[c];
         let desks = 0;
         layout.floor.forEach((row, r) => [...row].forEach((ch, c) => {
@@ -37,35 +42,60 @@ module.exports = ({ test, assert, fs, path, GV2, game, rerun, worldWith }) => {
                 assert.strictEqual(at(c, r - 1), 'D', `the chair at ${c},${r} has no desk in front of it`);
                 // got on by a straight step from a free cell beside or below it
                 assert.ok([[c - 1, r], [c + 1, r], [c, r + 1]].some(([x, y]) => at(x, y) === '.'), `the chair at ${c},${r} cannot be got on`);
+            } else if ('SBGH'.includes(ch)) {
+                // a sofa or a beanbag is a seat: one beside a desk would be taken for sitting at the computer
+                const near = [[c - 1, r], [c + 1, r], [c, r - 1], [c, r + 1], [c + 2, r]].filter(([x, y]) => at(x, y) === 'D');
+                assert.deepStrictEqual(near, [], `the seat at ${c},${r} touches a desk`);
             } else {
-                assert.ok('.P'.includes(ch), `${ch} at ${c},${r}`);
+                assert.ok('.PFKkCNnTtsb'.includes(ch), `${ch} at ${c},${r}`);
             }
         }));
-        assert.ok(desks >= 6, 'an office of a few desks');
+        assert.strictEqual(desks, 10, 'two benches of five desks');
+        // the walk along the glass: row 0 is free under every pane
+        [...layout.wall].forEach((ch, c) => { if ('Ww'.includes(ch)) assert.strictEqual(at(c, 0), '.', `the pane over ${c},0`); });
+        assert.strictEqual([...layout.wall].filter((ch) => ch === 'W').length, 5);
     });
 
-    test('office: build_office lays a desk and its chair on every D and c, and the lift is the only way out (#463)', () => {
+    test('office: build_office lays every piece of the open plan, the panes in order, and the lift is the only way out (#463, #551)', () => {
         const { tilePalette: pal, room, arrive, lobby, layout, origin: [LX, LY] } = office();
         const things = tiles(room, 'Collidables');
+        const FLOOR = { D: 'office-desk-computer_0_0', c: 'office-chair_0_0', P: 'lobby-plant_0_0', C: 'office-watercooler_0_0',
+            S: 'lobby-sofa_0_0', B: 'lobby-sofa-back_0_0', T: 'lobby-table_0_0', G: 'openplan-beanbag-w_0_0',
+            H: 'openplan-beanbag-e_0_0', N: 'openplan-pingpong_0_0' };
+        // against the wall, standing on row 0 with its top over the wall's lower row: drawn one row up
+        const WALL = { F: 'openplan-beer-fridge_0_0', K: 'home-kitchen_0_0' };
         layout.floor.forEach((row, r) => [...row].forEach((ch, c) => {
-            const want = { D: 'office-desk-computer_0_0', c: 'office-chair_0_0', P: 'lobby-plant_0_0' }[ch];
-            assert.strictEqual(pal[things[`${LX + c},${LY + r}`]], want, `${ch} at ${c},${r}`);
+            if (WALL[ch]) assert.strictEqual(pal[things[`${LX + c},${LY + r - 1}`]], WALL[ch], `${ch} at ${c},${r}`);
+            else assert.strictEqual(pal[things[`${LX + c},${LY + r}`]], FLOOR[ch], `${ch} at ${c},${r}`);
         }));
-        // the computer is the desk sprite itself: nothing else stands on a desk
+        // the back wall: panelling, the lift, and the n-th W pane n
+        let pane = 0;
+        [...layout.wall].forEach((ch, c) => {
+            if (ch === 'W') pane++;
+            const want = { p: 'lobby-wall_0_0', L: 'lobby-lift_0_0', W: `openplan-window-${pane}_0_0` }[ch];
+            if (want) assert.strictEqual(pal[things[`${LX + c},${LY - 2}`]], want, `${ch} at wall ${c}`);
+            else assert.strictEqual(things[`${LX + c},${LY - 2}`], undefined, `${ch} at wall ${c}`);
+        });
+        // nothing stands on a desk
         assert.ok(!Object.values(tiles(room, 'Tops')).length);
         // the lift on the back wall: its threshold leads down to the lobby, and you arrive on the floor in front
         const lift = layout.lift;
-        assert.strictEqual(pal[things[`${LX + lift},${LY - 2}`]], 'lobby-lift_0_0');
         assert.deepStrictEqual(room.transporters.map((t) => [t.gridX, t.gridY, t.targetRoom]),
             [[LX + lift, LY - 1, lobby]]);
         assert.ok(room.transporters.every((t) => t.hidden));
         assert.deepStrictEqual(arrive, [LX + lift, LY]);
         assert.ok(!(`${LX + lift},${LY - 1}` in tiles(room, 'Colliders')), 'the lift\'s doors are walked onto');
-        // no doorway mat: nothing below the floor
-        assert.ok(!Object.values(tiles(room, 'Over Floor')).some((i) => pal[i] === 'lobby-mat_0_0'));
-        const laid = Object.entries(tiles(room, 'Floor')).filter(([, i]) => pal[i].startsWith('lobby-floor')).map(([xy]) => xy.split(',').map(Number));
-        assert.strictEqual(laid.length, layout.wall.length * layout.floor.length);
+        // timber boards on every floor cell and nowhere else; the rug over the lounge
+        const laid = Object.entries(tiles(room, 'Floor')).filter(([, i]) => pal[i] === 'home-wood-floor_0_0').map(([xy]) => xy.split(',').map(Number));
+        assert.strictEqual(laid.length, 112);
         assert.ok(laid.every(([x, y]) => y >= LY && y < LY + layout.floor.length && x >= LX && x < LX + layout.wall.length), 'floor laid outside the office');
+        const [rc, rr, rw, rh] = layout.rug;
+        const rug = Object.entries(tiles(room, 'Over Floor')).filter(([, i]) => pal[i] === 'openplan-rug_0_0').map(([xy]) => xy).sort();
+        const want = [];
+        for (let c = rc; c < rc + rw; c++) for (let r = rr; r < rr + rh; r++) want.push(`${LX + c},${LY + r}`);
+        assert.deepStrictEqual(rug, want.sort());
+        assert.strictEqual(rug.length, 12);
+        assert.ok(!Object.values(tiles(room, 'Over Floor')).some((i) => pal[i] === 'lobby-mat_0_0'), 'no doorway mat');
         assert.strictEqual(room.interior, true);
         assert.strictEqual(room.shopEnabled, false);
         // every chair is a seat facing its desk

@@ -21,6 +21,10 @@ half size and pixel-doubled, with rectangles and points only. The art is
 fully procedural - no source image, no font - so a re-run draws the same
 pixels. Needs Pillow.
 
+draw() is the cabinet at half size, stocked with any shelves under any plate:
+tools/generate_house_art.py restocks it with beer for the office floors'
+beer fridge (openplan-beer-fridge_0_0, issue #551).
+
 Run from anywhere (paths are resolved from this file):
   python3 tools/generate_cooler_art.py [--preview out.png]
 """
@@ -68,7 +72,19 @@ SHELVES = [
 ]
 
 
-def cooler():
+def name_plate(d):
+    """The konbini's plate: blue, with a white wordmark of dashes."""
+    box = lambda x0, y0, x1, y1, c: d.rectangle([x0, y0, x1, y1], fill=c)
+    box(3, 9, W - 4, 11, BLUE)
+    box(3, 9, W - 4, 9, BLUE_HI)
+    box(3, 11, W - 4, 11, BLUE_LO)
+    for x in (6, 7, 9, 10, 11, 13, 14, 16, 17, 18, 20, 22, 23, 24):
+        d.point((x, 10), WHITE)
+
+
+def draw(shelves=SHELVES, plate=name_plate):
+    """The cabinet at half size (W x H), stocked with `shelves` (SHELVES' shape) under `plate(d)`, which paints
+    the header between x 3..W-4 and y 9..11."""
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     box = lambda x0, y0, x1, y1, c: d.rectangle([x0, y0, x1, y1], fill=c)
@@ -82,13 +98,9 @@ def cooler():
     box(2, 6, W - 2, 6, STEEL_LO)
     box(W - 2, 2, W - 2, 6, STEEL_LO)
 
-    # header: a blue name plate with a white wordmark of dashes
+    # header: the name plate
     box(1, 8, W - 2, 12, STEEL_LO)
-    box(3, 9, W - 4, 11, BLUE)
-    box(3, 9, W - 4, 9, BLUE_HI)
-    box(3, 11, W - 4, 11, BLUE_LO)
-    for x in (6, 7, 9, 10, 11, 13, 14, 16, 17, 18, 20, 22, 23, 24):
-        d.point((x, 10), WHITE)
+    plate(d)
 
     # door: steel frame around the glass, handle down the left stile
     top, bottom = 14, 56
@@ -105,7 +117,7 @@ def cooler():
     box(3, 30, 3, 41, STEEL_HI)
 
     # four shelves of drinks, bottoms 10 rows apart
-    for i, (tall, row) in enumerate(SHELVES):
+    for i, (tall, row) in enumerate(shelves):
         base = gy0 + 10 + i * 10                          # the shelf board's row
         box(gx0, base, gx1, base, SHELF)
         for n, ((lit, shade), cap, label) in enumerate(row):
@@ -127,7 +139,12 @@ def cooler():
     box(1, bottom + 2, W - 2, bottom + 2, STEEL)
     for x in range(4, W - 4, 2):
         box(x, bottom + 3, x, H - 4, SLATE_LO)
-    return im.resize((W * 2, H * 2), Image.NEAREST)
+    return im
+
+
+def cooler():
+    """The konbini's cooler, doubled: office-fridge_0_0."""
+    return draw().resize((W * 2, H * 2), Image.NEAREST)
 
 
 def main():

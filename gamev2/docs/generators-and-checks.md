@@ -747,7 +747,8 @@ ink. Not drawn there: `office-fridge` (`generate_cooler_art.py`), `office-void-a
 the temple's walls are painted to meet its `0c0c11`), and `office-clock` / `office-poster-chart`, placed by
 nothing: redraw one before placing it again. Since the Don Quijote stores got their own floor (issue #430),
 `office-plant-b`, `office-freezer`, `office-cabinet`, both piles of cartons and `office-floor-autotile` are
-drawn and placed by no room, with `office-counter` and `office-watercooler`. `office-art.test.js` holds all of it and fails on any other
+drawn and placed by no room, with `office-counter`; `office-watercooler` stands on the office floors up the
+towers since issue #551. `office-art.test.js` holds all of it and fails on any other
 `office-*` PNG.
 
 `tools/generate_konbini_art.py [--preview out.png]` draws the rest of a konbini's interior, the 28

@@ -16,7 +16,7 @@ game's 2x2 grid in the house look (issues #301 and #415).
   office-counter_0_0        the same table in a canvas a cell wider (placed by nothing)
   office-boxes-small_0_0    cartons of stock, 2x2 cells (unplaced since #430)
   office-boxes-large_0_0    cartons of stock, 3x2 cells (unplaced since #430)
-  office-watercooler_0_0    a water cooler (placed by nothing)
+  office-watercooler_0_0    a water cooler (the office floors', generate_houses.py OFFICE, #551)
   office-wall-white_0_0     the shop floors' back wall: a tile
   office-floor-autotile_center   cool vinyl: a tile (unplaced since #430)
   office-warm-autotile_center    the shop floors' floor, warm vinyl: a tile

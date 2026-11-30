@@ -95,6 +95,12 @@ const Interactions = {
         { kind: 'desk', group: 'career', pattern: /^lobby-desk/, footprint: true },
         { kind: 'lift', group: 'career', pattern: /^lobby-lift/, footprint: true },
         { kind: 'computer', group: 'career', pattern: /^office-desk-computer/, footprint: true },
+        // an office floor (issue #551): the cooler pours the konbini's cup of water; the rest say a line
+        { kind: 'water', group: 'water', pattern: /^office-watercooler/, footprint: true, room: 'office' },
+        { kind: 'kitchenette', group: 'flavour', pattern: /^home-kitchen/, footprint: true, room: 'office', say: 'one clean mug on the rack and a sink full of the other kind. the kettle is still warm' },
+        { kind: 'beer-fridge', group: 'flavour', pattern: /^openplan-beer-fridge/, footprint: true, say: 'the beer fridge. a note on the door says not before five. nobody has signed it' },
+        { kind: 'office-view', group: 'flavour', pattern: /^openplan-window/, footprint: true, say: 'the towers across the avenue, glass to the top. on one floor somebody is looking back at you' },
+        { kind: 'ping-pong', group: 'flavour', pattern: /^openplan-pingpong/, footprint: true, say: 'the ping-pong table. bats down, ball gone. the stand-up must have started' },
         // the palace's audience hall (issue #215): the armour, the swords, the guard's post
         { kind: 'armour', group: 'flavour', pattern: /^palace-in-armour/, footprint: true, say: 'the armour has not been worn in two hundred years. it still looks ready before you do' },
         { kind: 'swords', group: 'flavour', pattern: /^palace-in-swords/, footprint: true, say: 'three swords on a rack, peace-knotted. the sign you cannot read says do not touch' },
@@ -316,6 +322,7 @@ const Interactions = {
         for (const rule of Interactions.RULES) {
             if (rule.room === 'konbini' && !konbini) continue;
             if (rule.room === 'venue' && !venue) continue;
+            if (rule.room === 'office' && !roomConfig.office) continue;
             if (!rule.pattern.test(key)) continue;
             const hit = { kind: rule.room === 'venue' ? venue : rule.kind, group: rule.group, footprint: !!rule.footprint };
             if (rule.say) hit.say = rule.say;

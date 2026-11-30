@@ -64,12 +64,18 @@ reception desk, a sofa either side of a glass table, a palm in each corner,
 and the entrance mat below the middle of the floor. A bump on the directory
 or on a lift says one line. A receptionist stands behind the desk (RECEPTIONIST, issue #468).
 
-AN OFFICE FLOOR (issues #463 and #464, build_office) is up every tower, built
-with its lobby: `Office<Town>_<x>_<y>` above `Lobby<Town>_<x>_<y>`, marked
-`office: {host, lobby, floor: 2}`. The lobby's floor and panelling, rows of
-desks with a computer on each and an office chair in front of every desk (a
-seat), two palms, and a lift on the back wall that is the only way in and out
-(OFFICE). It is the same shaft as the lobby's left-hand lift (LOBBY['up']),
+AN OFFICE FLOOR (issues #463, #464 and #551, build_office) is up every tower,
+built with its lobby: `Office<Town>_<x>_<y>` above `Lobby<Town>_<x>_<y>`, marked
+`office: {host, lobby, floor: 2}`. An open-plan floor of timber boards, OW x OH,
+wider than the lobby's: the lobby's panelling round the lift, then five panes
+of one view of the towers across the avenue; a beer fridge, a kitchenette, a
+water cooler and a ping-pong table by the lift; two benches of five desks with
+a computer on each and an office chair in front of every desk (a seat), facing
+the glass; a lounge on a rug, the lobby's sofas and table and two beanbags;
+and a lift on the back wall that is the only way in and out (OFFICE). The
+cooler pours the konbini's cup of water and the fridge, the kitchenette, the
+panes and the table each say a line (Interactions.js, room: 'office'). It is
+the same shaft as the lobby's left-hand lift (LOBBY['up']), at OX + lift,
 which is walked into the same way: each threshold leads to the cell beside
 the lift on the other floor (lift_exit). The lobby's other lift, on
 the street door's column, stays solid: it is the job's. `--office` builds one
@@ -305,21 +311,38 @@ RECEPTIONIST = dict(name='Receptionist', sprite='sam', at=(2, 1),
                     dialogue=['Welcome in! Looking for work?',
                               'Three teams are hiring. Take your pick.'])
 
-# An office floor up a tower (issue #463), reached by its lift only: the lobby's size and kit, read the same way:
-#   wall:  p panelling (the lift is put on it at the column build_office is given)
-#   floor: . free   D a desk with its computer   c an office chair (a seat, src/utils/Seats.js) in front of the
-#          desk above it, facing it   P a palm
-# Every desk has its chair on the row below, and every chair a free cell beside or below it to get on from.
-OFFICE = dict(wall='ppppppppppp',
-              floor=['P.........P',
-                     '.DDD...DDD.',
-                     '.ccc...ccc.',
-                     '...........',
-                     '.DD.D.D.DD.',
-                     '.cc.c.c.cc.'],
-              lift=2)
-OFFICE_FURNITURE = {'D': ('office-desk-computer_0_0', 1), 'c': ('office-chair_0_0', 1), 'P': ('lobby-plant_0_0', 1)}
-OFFICE_WALL = {'p': ('lobby-wall_0_0', 1)}
+# An office floor up a tower (issues #463, #551), reached by its lift only: an open-plan floor OW x OH, wider than
+# the lobby's, whose lift is the lobby's shaft (OX + lift is the lobby's LX + up, on the same row). Read like the
+# lobby:
+#   wall:  p panelling   L the lift (put by build_office: its lower row is the way out)   W a window, two cells
+#          wide (the n-th W is pane n of openplan-window)   w the right half of a window (nothing placed)
+#   floor: . free   on row 0 against the wall, standing over its lower row: F the beer fridge   Kk the kitchenette
+#          (2 wide); on the floor: C the water cooler   Nnn the ping-pong table (3x2: n also on the row below)
+#          D a desk with its computer   c an office chair (a seat, src/utils/Seats.js) in front of the desk above it,
+#          facing it   P a palm   Ss a sofa   Bb a sofa seen from behind   Tt the glass table between them
+#          G H a beanbag west and east of the table (seats)
+#   rug:   the rug under the lounge: its floor column, row, cells wide and rows tall
+# Every desk has its chair on the row below and nothing else beside it, every chair a free cell below it to get on
+# from, and no sofa or beanbag touches a desk (Career.computer takes any seat as sat down). Row 0 stays free
+# under every pane (the walk along the glass) and either side of the lift.
+OW, OH = 16, 7
+OFFICE = dict(wall='ppppLpWwWwWwWwWw',
+              floor=['FKk.............',
+                     '......DDDDDP....',
+                     'C.....ccccc..Ss.',
+                     '.Nnn........GTtH',
+                     '.nnn..DDDDDP.Bb.',
+                     '......ccccc.....',
+                     'P..............P'],
+              lift=4, rug=(12, 2, 4, 3))
+OX, OY = LX + LOBBY['up'] - OFFICE['lift'], LY    # (2, 4): the lobby's shaft, the same room column on both floors
+OFFICE_WALL = {'p': ('lobby-wall_0_0', 1)}        # and W, the panes, numbered as they come
+OFFICE_AT_WALL = {'F': ('openplan-beer-fridge_0_0', 1), 'K': ('home-kitchen_0_0', 2)}
+OFFICE_FURNITURE = {'D': ('office-desk-computer_0_0', 1, 1), 'c': ('office-chair_0_0', 1, 1), 'P': ('lobby-plant_0_0', 1, 1),
+                    'C': ('office-watercooler_0_0', 1, 1), 'S': ('lobby-sofa_0_0', 2, 1), 'B': ('lobby-sofa-back_0_0', 2, 1),
+                    'T': ('lobby-table_0_0', 2, 1), 'G': ('openplan-beanbag-w_0_0', 1, 1), 'H': ('openplan-beanbag-e_0_0', 1, 1),
+                    'N': ('openplan-pingpong_0_0', 3, 2)}
+OFFICE_FLAVOUR = ('lobby-lift', 'openplan-window', 'openplan-beer-fridge', 'home-kitchen', 'office-watercooler')
 
 
 def lift_exit(lift):
@@ -328,10 +351,13 @@ def lift_exit(lift):
 
 
 # The walk-in lift serves the same column on both floors. The street mat faces the job lift.
-assert LOBBY['up'] == OFFICE['lift'] and LOBBY['wall'][LOBBY['up']] == 'L'
+assert LOBBY['wall'][LOBBY['up']] == 'L' and LOBBY['floor'][0][LOBBY['up'] + 1] == '.' and LOBBY['wall'][LOBBY['up'] + 1] == 'p'
 assert LOBBY['door'] != LOBBY['up'] and LOBBY['wall'][LOBBY['door']] == 'L'
-for _layout in (LOBBY, OFFICE):
-    assert _layout['floor'][0][LOBBY['up'] + 1] == '.' and _layout['wall'][LOBBY['up'] + 1] == 'p'
+_lift = OFFICE['lift']
+assert OX + _lift == LX + LOBBY['up'] and OY == LY, 'the office lift is not the lobby\'s shaft'
+assert OFFICE['wall'][_lift] == 'L' and OFFICE['wall'][_lift - 1] == OFFICE['wall'][_lift + 1] == 'p'
+assert OFFICE['floor'][0][_lift - 1:_lift + 2] == '...', 'the office lift is not free to walk to and step out of'
+assert all(OFFICE['floor'][0][c] == '.' for c, ch in enumerate(OFFICE['wall']) if ch in 'Ww'), 'the glass is not free to walk along'
 
 # The shop floor behind a shopfront (issue #219): a layout, on a floor SW x SH cells:
 #   wall:  w white wall   p a poster on it
@@ -1054,33 +1080,47 @@ def build_lobby(name, host, front, office):
     return room, arrive
 
 
-def build_office(name, host, front, lift=OFFICE['lift']):
-    """(room, arrival cell) for an office floor, OFFICE, with its lift on the back wall at floor column `lift`.
-    Its threshold on the lower row leads down to `front` in `host`.
+def build_office(name, host, front):
+    """(room, arrival cell) for an office floor, OFFICE, OW x OH at (OX, OY), with its lift on the back wall at floor
+    column OFFICE['lift']. Its threshold on the lower row leads down to `front` in `host`.
     `host` is the lobby's key and `front` the cell you step out on there (lift_exit).
     The back wall is inside the room's outline (view=True): on a landscape phone the room is then too tall
     to be held, and the camera follows you up to the lift instead of leaving it off the top of the screen."""
-    it = Interior(LW, LH, ox=LX, oy=LY, w=ROOM_W, h=ROOM_H)
-    it.floor(lambda c, r: f"lobby-floor_{'ab'[(c + r) % 2]}")
-    assert len(OFFICE['wall']) == LW and len(OFFICE['floor']) == LH, 'the office does not fit its floor'
-    assert 0 <= lift < LW, f'{name}: no room on the wall for a lift at {lift}'
-    # the back wall, two rows of it, but where the lift stands: only its top row is solid, and its lower
-    # row, the lift's doors, is the way out
-    it.back_wall([(c, *OFFICE_WALL[ch]) for c, ch in enumerate(OFFICE['wall'])
-                  if c != lift], 2, view=True)
+    lift = OFFICE['lift']
+    it = Interior(OW, OH, ox=OX, oy=OY, w=ROOM_W, h=ROOM_H)
+    it.floor(lambda c, r: 'home-wood-floor_0_0')
+    assert len(OFFICE['wall']) == OW and len(OFFICE['floor']) == OH, 'the office does not fit its floor'
+    rc, rr, rw, rh = OFFICE['rug']
+    for c in range(rc, rc + rw):
+        for r in range(rr, rr + rh):
+            it.put('Over Floor', c, r, 'openplan-rug_0_0')
+    # the back wall, two rows of it: panelling, the panes, and where the lift stands only its top row is solid,
+    # its lower row, the lift's doors, being the way out
+    pieces, panes = [], 0
+    for c, ch in enumerate(OFFICE['wall']):
+        if ch == 'W':
+            panes += 1
+            pieces.append((c, f'openplan-window-{panes}_0_0', 2))
+        elif ch in OFFICE_WALL:
+            pieces.append((c, *OFFICE_WALL[ch]))
+    it.back_wall(pieces, 2, view=True)
     it.prop('lobby-lift_0_0', lift, -2)
     for r, row in enumerate(OFFICE['floor']):
-        assert len(row) == LW, row
+        assert len(row) == OW, row
         for c, ch in enumerate(row):
-            if ch in OFFICE_FURNITURE:
-                key, w = OFFICE_FURNITURE[ch]
-                it.prop(key, c, r, w)
+            if ch in OFFICE_AT_WALL:
+                assert r == 0, f'{name}: {ch} stands against the wall, on row 0'
+                key, w = OFFICE_AT_WALL[ch]
+                it.stand(key, c, 0, w)
+            elif ch in OFFICE_FURNITURE:
+                key, w, h = OFFICE_FURNITURE[ch]
+                it.prop(key, c, r, w, h)
 
     # the way down: no mat, the lift's threshold is the exit
     (arrive,) = it.doorway(lift, host, front, n=1, fy=-1, inward=1)
-    assert OFFICE['floor'][0][lift] == '.', f'{name}: a piece of furniture stands in front of the lift'
     room = it.room(name, shopEnabled=False)          # nothing in it sells
-    check_interior(name, it, flavour=('lobby-lift',), wide=())
+    # the ping-pong table is not in `flavour`: check_interior knows no 3x2 piece (play.js lint holds it)
+    check_interior(name, it, flavour=OFFICE_FLAVOUR, wide=('openplan-window', 'home-kitchen'))
     return room, arrive
 
 
@@ -1866,7 +1906,7 @@ def apply(cfg, host, kind='house'):
         cfg['rooms'][h['key']] = interior
         if kind == 'lobby':
             # the office floor up its lift, reached by that lift only
-            floor, _ = build_office('Office' + h['name'][len(K['label']):], h['key'], lift_exit(LOBBY['up']), LOBBY['up'])
+            floor, _ = build_office('Office' + h['name'][len(K['label']):], h['key'], lift_exit(LOBBY['up']))
             floor['office'] = {'host': host, 'lobby': h['key'], 'floor': 2}
             cfg['rooms'][upstairs] = floor
         for cell in h['all_doors']:                          # a door of a pair that may not open stays shut
@@ -1916,8 +1956,8 @@ def office(cfg):
     to the lobby's lift_exit - in memory, for the tests and for a look at it (nothing is written)."""
     lobby = next(k for k, r in cfg['rooms'].items() if r.get('lobby'))
     room, arrive = build_office(interiors.named(cfg, 'Office', cfg['rooms'][lobby]['lobby']['host']), lobby,
-                                lift_exit(LOBBY['up']), LOBBY['up'])
-    return {'lobby': lobby, 'room': room, 'arrive': list(arrive), 'layout': OFFICE, 'size': [LW, LH], 'origin': [LX, LY]}
+                                lift_exit(LOBBY['up']))
+    return {'lobby': lobby, 'room': room, 'arrive': list(arrive), 'layout': OFFICE, 'size': [OW, OH], 'origin': [OX, OY]}
 
 
 def main(argv):

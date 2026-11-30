@@ -34,6 +34,7 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
 | a 7-Eleven's drinks coolers (`office-fridge`) and coffee machine (`konbini-coffee`) | `drinks` — the drinks only |
 | a 7-Eleven's open chillers (`konbini-chiller-a` / `-b`) and its snack, noodle and bread shelf blocks (`konbini-gondola-snacks` / `-noodles` / `-bread`) | `snacks` — the food only |
 | the rest of a 7-Eleven, or of a Family Mart: the same kit (issues #221, #374) | the dispenser on the back wall (`konbini-water`) pours a cup of water; the wall clock (`konbini-wall-clock`, bumped from the floor under it) opens Time Travel; the cash machine, the copier, the magazine rack, the ice-cream chest and the sundries shelf block (`konbini-gondola-daily`) say a line; the baskets and the plain wall do nothing |
+| an office floor up a tower (`Office<Town>_<x>_<y>`, issue #551) | the water cooler (`office-watercooler`) pours a cup of water; the beer fridge (`openplan-beer-fridge`), the kitchenette (`home-kitchen`, only here: silent in the homes), a window (`openplan-window-*`) and the ping-pong table (`openplan-pingpong`) say a line; the desks' computers are the job (Career); nothing is sold |
 | `izakaya-in-bar` (the bar, any cell of it, bumped from between the stools) in a room with `"shopMenu": "izakaya"` | `izakaya` — items with `where: 'izakaya'` |
 | the rest of the Izakaya (issue #286) | the wall clock (`izakaya-in-wall-clock`, bumped from the floor under it) opens Time Travel; the menu strips (`izakaya-in-wall-menu`) say a line; the back bar, the tables, the lanterns and the casks do nothing |
 
@@ -665,7 +666,8 @@ draws the meter and pays the rewards; tests are `tools/tests/energy.test.js`.
   breaks. See [hud-input-touch.md](hud-input-touch.md).
 - **The safety net** (a player cannot be left unable to eat): an empty meter costs only the sprint;
   a 7-Eleven's **water dispenser** (`konbini-water`, the `water` rule in `Interactions.js`; every
-  7-Eleven has one on its back wall, issue #221) gives a free cup on a bump, `+Energy.WATER` (20)
+  7-Eleven has one on its back wall, issue #221), and the water cooler on every tower's office floor
+  (`office-watercooler`, the `water` rule with `room: 'office'`, issue #551), gives a free cup on a bump, `+Energy.WATER` (20)
   up to `Energy.WATER_CAP` (40) - enough to sprint again, never enough to be well fed; the
   cheapest thing sold is a ¥160 Green Tea; and money comes back from the stamp card, a friendly
   nomikai round (¥100, no stake) and selling fish.

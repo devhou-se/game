@@ -34,7 +34,7 @@ A "see X" in the text names a section; if it is not in this file, the index in [
 - `src/utils/Interactions.js` - The one table of what a bump opens (shops, ponds, clocks, a home's flavour lines, the drinking
   table, a shrine's offering box and fortune stand, the palace's dais and visitors' book, a temple's incense burner, offering box and fortune drawers, a pagoda's offering box and fittings, a tower lobby's reception desk and lifts, an office floor's computers). `Shop`, `Fishing`, `DrinkingGame`, `ShrineVisit`, `PalaceVisit`, `TempleVisit`, `Career`, `GameScene` and `tools/play.js` all read it; add a rule here
   rather than a tile-name check in a feature file
-- `src/utils/Seats.js` - The one table of furniture the player can get on (chairs, stools, sofas, benches, beds, futons, the bunk,
+- `src/utils/Seats.js` - The one table of furniture the player can get on (chairs, stools, sofas, beanbags, benches, beds, futons, the bunk,
   the bath) and the pose on each: the lift, the facing, the piece of its sprite drawn over the player (see Sitting on furniture)
 - `src/systems/Seating.js` - Draws the player on that furniture every frame: the lift, the facing, the sort, the cover
   (see Sitting on furniture)
@@ -105,7 +105,7 @@ All intermediate cells in movement path are checked for:
   (`tools/world-model.js`, the unit tests)
 
 ### Sitting on furniture (issue #227)
-Chairs, stools, sofas, benches, beds, futons, the bunk, the bath and the toilet can be got onto. There is no
+Chairs, stools, sofas, beanbags (the office floors' lounge, #551), benches, beds, futons, the bunk, the bath and the toilet can be got onto. There is no
 sitting animation and no new art: the player stands on the furniture's cell and is drawn to look as if they
 were on it. Which furniture, and how, is one table, `Seats.RULES` in `src/utils/Seats.js` (pure, no Phaser).
 

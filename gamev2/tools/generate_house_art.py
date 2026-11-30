@@ -195,6 +195,14 @@ a colour of this file's sprites in SWAP, not in the constant.
     daibutsuden-in-jokoro_0_0       1x1  the bronze incense burner, five sticks burning in its ash
     daibutsuden-in-floor_0_0        1x1  stone flags, darker than Nakamise's
 
+  the open-plan office floor up every tower (issue #551; tools/generate_houses.py OFFICE), in the house look
+    openplan-window-1.._5_0_0       2x2  the floor's five windows: one view of the towers across the avenue, cut in
+                                         five, under the lobby wall's cornice and over its skirting
+    openplan-beer-fridge_0_0        1x2  the konbini cooler (generate_cooler_art.draw) stocked with beer, a gold plate
+    openplan-beanbag-w / -e_0_0     1x1  a beanbag, red west of the lounge's table, green east of it (its mirror)
+    openplan-pingpong_0_0           3x2  a table-tennis table, its net, two bats and a ball
+    openplan-rug_0_0                1x1  a woven rug in muted blue, tiling both ways
+
 
 Deterministic and idempotent (no source image): rewrites the PNGs in
   the karaoke bar (issue #372): house_look.py's helpers and ink outline, sheet
@@ -5707,6 +5715,169 @@ def himeji_window(n):
     return build
 
 
+# ---- the open-plan office floor up every tower (issue #551; tools/generate_houses.py OFFICE) ----------------
+# The house look: house_look.RAMPS tones, the Izakaya's TIMBER and the ink, rectangles and single pixels, lit from
+# the upper left, nothing lit yellow. The panes and the rug fill their cells; the rest is edged in ink. The beer
+# fridge is the konbini cooler (tools/generate_cooler_art.py draw) restocked.
+# The towers across the avenue: (left x, top y, width, front ramp, its tones (shade, face, light), window dot tone)
+OP_TOWERS = [(4, -2, 30, ST, (2, 3, 4), BL[5]), (40, 14, 18, ST, (1, 2, 3), BL[4]), (66, 4, 26, BL, (2, 3, 4), BL[5]),
+             (100, 22, 22, ST, (3, 4, 5), ST[2]), (128, -2, 34, BL, (1, 2, 3), BL[4]), (170, 10, 20, ST, (2, 3, 4), BL[5]),
+             (196, 26, 16, CR, (1, 2, 3), ST[2]), (218, 2, 28, ST, (1, 2, 3), BL[4]), (254, 16, 22, BL, (2, 3, 4), BL[5]),
+             (284, -2, 32, ST, (2, 3, 4), BL[5])]
+# the lower roofs between them: (left x, top y, right x)
+OP_ROOFS = [(30, 34, 46), (56, 38, 70), (88, 32, 104), (120, 36, 132), (160, 30, 174), (186, 38, 222), (244, 34, 258), (274, 38, 290)]
+
+
+def openplan_view():
+    """320x64: the five panes' view, the towers across the avenue from the second floor, drawn once. Rows 7..57 show;
+    the rest is under the cornice and the skirting."""
+    im = hl.canvas(320, 64)
+    f(im, (0, 0, 319, 22), BL[4])               # the sky, paler down to the roofs
+    f(im, (0, 23, 319, 63), BL[5])
+    for x0, y0, n in ((50, 11, 22), (176, 16, 16), (262, 9, 18)):    # a cloud or two
+        f(im, (x0, y0, x0 + n, y0 + 2), CR[3])
+        f(im, (x0 + 4, y0 - 2, x0 + n - 6, y0 - 1), CR[3])
+        f(im, (x0 + 1, y0 + 3, x0 + n - 1, y0 + 3), BL[5])
+    for x0, y0, x1 in OP_ROOFS:                 # the low blocks behind
+        lit(im, x0, y0, x1, 51, ST[3], ST[4], ST[2])
+        f(im, (x0, y0, x1, y0 + 1), ST[1])      # a parapet
+        for y in range(y0 + 5, 50, 5):
+            for x in range(x0 + 3, x1 - 1, 4):
+                f(im, (x, y, x + 1, y + 1), NT[3])
+    for x0, y0, w, ramp, (lo, mid, hi), lights in OP_TOWERS:
+        x1 = x0 + w - 1
+        lit(im, x0, max(y0, 0), x1, 51, ramp[mid], ramp[hi], ramp[lo])
+        if y0 > 0:                              # its crown: a dark band, a mast on the tallest
+            f(im, (x0, y0, x1, y0 + 1), ramp[lo])
+        for y in range(max(y0, 0) + 4, 50, 4):  # rows of window dots, the glass catching the sky
+            for x in range(x0 + 3, x1 - 2, 3):
+                dot(im, x, y, lights)
+                dot(im, x, y + 1, ramp[lo])
+        f(im, (x1 - 1, max(y0, 0), x1, 51), ramp[lo])    # its shaded side
+    f(im, (0, 50, 319, 51), ST[2])              # the far kerb
+    for x in range(0, 320, 8):                  # the crowns of the street trees along the avenue
+        h = 4 + (x * 7) % 3
+        f(im, (x, 57 - h, x + 7, 57), GN[3])
+        f(im, (x + 1, 56 - h, x + 6, 56 - h), GN[3])
+        f(im, (x + 1, 57 - h, x + 4, 57 - h), GN[4])
+        f(im, (x + 1, 58 - h, x + 2, 59 - h), GN[4])
+        f(im, (x + 7, 57 - h, x + 7, 57), GN[2])
+        dot(im, x + 5, 59 - h, GN[2])
+    return im
+
+
+def openplan_window(n):
+    """2x2: pane `n` of five, openplan_view's fifth under the lobby wall's cornice, over its skirting, so a pane joins
+    lobby-wall with no step, half a steel mullion each side and the glare slanting across the glass."""
+    def build():
+        im, d = canvas(2, 2)
+        lobby_wall_frame(d, 64)
+        im.paste(openplan_view().crop((64 * (n - 1), 7, 64 * n, 58)), (0, 7))
+        for i in range(8, 44):                  # the glare: a slant across the glass, broken where it fades
+            if i % 9 < 6:
+                dot(im, 16 + i, 57 - i, BL[5])
+                dot(im, 17 + i, 57 - i, BL[5])
+        f(im, (0, 7, 63, 7), ST[1])             # the head of the frame, the sill
+        f(im, (0, 56, 63, 57), ST[3]); f(im, (0, 56, 63, 56), ST[4])
+        f(im, (0, 7, 1, 57), ST[1]); f(im, (0, 7, 0, 57), ST[2])    # half a mullion either side, lit on the left
+        f(im, (62, 7, 63, 57), ST[1]); f(im, (63, 7, 63, 57), ST[0])
+        return im
+    return build
+
+
+# the beer fridge's shelves, as generate_cooler_art.SHELVES: brown and green bottles, gold cans, a few colas
+_BROWN, _GREENB, _CAN = (TIMBER[3], TIMBER[1]), (GN[3], GN[2]), (GD[2], GD[1])
+OP_BEER = [
+    (7, [(_BROWN, GD[1], (CR[3], CR[2]))] * 4 + [(_GREENB, GD[1], (GD[2], GD[1]))] * 4),
+    (5, [(_CAN, None, (RD[2], RD[1]))] * 5 + [(_CAN, None, (CR[3], CR[2]))] * 3),
+    (7, [(_GREENB, GD[1], (CR[3], CR[2]))] * 3 + [(_BROWN, GD[1], (RD[2], RD[1]))] * 5),
+    (5, [(_CAN, None, (BL[3], BL[2]))] * 3 + [(_BROWN, None, (CR[3], CR[2]))] * 2 + [(_CAN, None, (RD[2], RD[1]))] * 3),
+]
+
+
+def openplan_plate(d):
+    """The fridge's plate: gold, a white wordmark of dashes."""
+    d.rectangle([3, 9, 28, 11], fill=GD[2])
+    d.line([(3, 9), (28, 9)], fill=hl.rgb('e3c587')); d.line([(3, 11), (28, 11)], fill=GD[1])   # the cooler's gold, not lit yellow
+    for x in (7, 8, 10, 11, 12, 14, 15, 17, 18, 19, 21, 22, 24):
+        d.point((x, 10), CR[3])
+
+
+def openplan_beer_fridge():
+    """1x2: the konbini cooler's cabinet stocked with beer under a gold plate."""
+    import generate_cooler_art
+    return generate_cooler_art.draw(OP_BEER, openplan_plate)
+
+
+def openplan_beanbag(ramp, east):
+    """1x1: a beanbag slumped on the floor, its back humped up on the west side and the dent where you sit to the
+    east of it, lit from the upper left; east=True draws its mirror, the one east of the table."""
+    def build():
+        im = hl.canvas(32, 32)
+        # (centre x, centre y, half width, half height): the heap, the hump of its back, the dent
+        heap, hump, dent = (16, 20, 13.5, 9.5), (10, 13, 7.5, 8), (19, 17, 6, 4)
+        inside = lambda e, x, y: ((x - e[0]) / e[2]) ** 2 + ((y - e[1]) / e[3]) ** 2 <= 1
+        for y in range(32):
+            for x in range(32):
+                on = [e for e in (hump, heap) if inside(e, x + 0.5, y + 0.5)]
+                if not on:
+                    continue
+                e = on[0]                       # the hump stands in front of the heap's back
+                slope = (x + 0.5 - e[0]) / e[2] + (y + 0.5 - e[1]) / e[3]
+                c = ramp[3] if slope < -1.0 else ramp[1] if slope > 0.9 else ramp[2]
+                if e is heap and inside(dent, x + 0.5, y + 0.5):
+                    lip = (x + 0.5 - dent[0]) / dent[2] + (y + 0.5 - dent[1]) / dent[3]
+                    c = ramp[0] if lip < -0.6 else ramp[1] if lip < 0.9 else ramp[2]
+                dot(im, x, y, c)
+        for x, y in ((8, 8), (9, 8), (7, 9)):   # a shine on the hump
+            dot(im, x, y, CR[3] if ramp is not RD else PK[3])
+        hl.outline(im)
+        return im.transpose(Image.FLIP_LEFT_RIGHT) if east else im
+    return build
+
+
+def openplan_pingpong():
+    """3x2: a table-tennis table seen from the front: a blue top with its white edge and centre lines, the net across
+    its middle, two bats and a ball on it, the end of the top in shade, steel legs."""
+    im = hl.canvas(96, 64)
+    lit(im, 4, 14, 91, 45, BL[2], BL[3], BL[1])  # the top
+    f(im, (4, 14, 91, 14), ST[5]); f(im, (4, 45, 91, 45), ST[5])            # the white edge lines
+    f(im, (4, 14, 4, 45), ST[5]); f(im, (91, 14, 91, 45), ST[5])
+    f(im, (5, 29, 90, 29), ST[5])                # the centre line, end to end
+    f(im, (4, 46, 91, 49), BL[1]); f(im, (4, 49, 91, 49), BL[0])             # the end of the top
+    f(im, (47, 8, 48, 45), ST[5])                # the net: its tape, its mesh, a post at each end
+    f(im, (46, 9, 46, 45), ST[2])
+    for y in range(11, 46, 3):
+        dot(im, 47, y, ST[3])
+    f(im, (45, 8, 46, 14), ST[1]); f(im, (45, 44, 46, 50), ST[1])
+    for x0, y0 in ((16, 20), (70, 33)):          # two bats, a red face and a timber handle
+        f(im, (x0 + 1, y0, x0 + 6, y0 + 7), RD[2]); f(im, (x0, y0 + 1, x0 + 7, y0 + 6), RD[2])
+        f(im, (x0 + 1, y0 + 1, x0 + 3, y0 + 1), RD[3]); f(im, (x0 + 1, y0 + 1, x0 + 1, y0 + 3), RD[3])
+        f(im, (x0 + 7, y0 + 4, x0 + 7, y0 + 6), RD[1]); f(im, (x0 + 4, y0 + 7, x0 + 6, y0 + 7), RD[1])
+        f(im, (x0 + 3, y0 + 8, x0 + 4, y0 + 11), TIMBER[3]); f(im, (x0 + 4, y0 + 9, x0 + 4, y0 + 11), TIMBER[1])
+    f(im, (60, 21, 61, 22), CR[3]); dot(im, 61, 22, OR[3])                   # the ball
+    for x in (10, 84):                           # the legs and their braces
+        f(im, (x, 50, x + 2, 61), ST[2]); f(im, (x, 50, x, 61), ST[3])
+        f(im, (x - 1, 61, x + 3, 61), ST[1])
+    f(im, (13, 55, 83, 56), ST[1]); f(im, (13, 55, 83, 55), ST[2])
+    hl.outline(im)
+    return im
+
+
+def openplan_rug():
+    """1x1: a woven rug in muted blue, a twill that repeats both ways with no border."""
+    im = hl.canvas(32, 32)
+    f(im, (0, 0, 31, 31), ST[2])
+    for y in range(32):
+        for x in range(32):
+            if (x + 2 * y) % 8 == 0:
+                dot(im, x, y, ST[3])
+            elif (x + 2 * y) % 8 == 4 and y % 2:
+                dot(im, x, y, BL[1])
+    for y in (7, 23):                            # two bands of a darker weft
+        f(im, (0, y, 31, y), NT[3])
+    return im
+
 SPRITES = {      # key: (builder, tileNames label)
     'home-tatami-green_w': (tatami('green', 'w'), 'home-tatami'),
     'home-tatami-green_e': (tatami('green', 'e'), 'home-tatami'),
@@ -5915,6 +6086,12 @@ SPRITES = {      # key: (builder, tileNames label)
     'daibutsuden-in-saisen_0_0': (daibutsuden_saisen, 'daibutsuden-in-saisen'),
     'daibutsuden-in-jokoro_0_0': (daibutsuden_jokoro, 'daibutsuden-in-jokoro'),
     'daibutsuden-in-floor_0_0': (daibutsuden_floor, 'daibutsuden-in-floor'),
+    **{f'openplan-window-{n}_0_0': (openplan_window(n), 'openplan-window') for n in range(1, 6)},
+    'openplan-beer-fridge_0_0': (openplan_beer_fridge, 'openplan-beer-fridge'),
+    'openplan-beanbag-w_0_0': (openplan_beanbag(RD, False), 'openplan-beanbag'),
+    'openplan-beanbag-e_0_0': (openplan_beanbag(GN, True), 'openplan-beanbag'),
+    'openplan-pingpong_0_0': (openplan_pingpong, 'openplan-pingpong'),
+    'openplan-rug_0_0': (openplan_rug, 'openplan-rug'),
 }
 # Worth looking up at, from the floor in front of him (config game.lookUp.sprites, see "Looking up at
 # landmarks" in hud-input-touch.md): a landscape phone's view is shorter than the room (issue #522)

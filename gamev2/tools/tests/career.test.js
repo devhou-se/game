@@ -1128,11 +1128,12 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
                     if (hit) kinds.add(`${hit.group}/${hit.kind}`);
                 }
             }
-            assert.deepStrictEqual([...kinds].sort(), ['career/computer', 'career/lift'], key);
+            assert.deepStrictEqual([...kinds].sort(), ['career/computer', 'career/lift', 'flavour/beer-fridge', 'flavour/kitchenette',
+                'flavour/office-view', 'flavour/ping-pong', 'water/water'], key);
             for (const layer of world.room.layers) {
                 for (const [cell, sprite] of Object.entries(layer.tiles)) if (sprite === 'office-desk-computer_0_0') desks.push(cell.split(',').map(Number));
             }
-            assert.strictEqual(desks.length, 12, key);
+            assert.strictEqual(desks.length, 10, key);
             for (const [x, y] of desks) {
                 const hit = world.interactionAt(x, y);
                 assert.deepStrictEqual([hit.group, hit.kind], ['career', 'computer'], `${key} ${x},${y}`);

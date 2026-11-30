@@ -42,6 +42,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
             ['devhouse-toilet_0_0', 'toilet', 'down', false],
             ['lobby-sofa_0_0', 'sofa', 'down', false],
             ['lobby-sofa-back_0_0', 'sofa', 'up', true],
+            ['openplan-beanbag-w_0_0', 'beanbag', 'right', false],
+            ['openplan-beanbag-e_0_0', 'beanbag', 'left', false],
             ['devhouse-sofa_0_0', 'sofa', 'right', false],
             ['station-bench_0_0', 'bench', 'down', false],
             ['station-bench-back_0_0', 'bench', 'up', false],
