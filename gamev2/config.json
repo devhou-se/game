@@ -189943,6 +189943,66 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "slurp-bowl-0": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "slurp-bowl-1": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "slurp-bowl-2": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "slurp-bowl-3": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "slurp-fx-0": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "slurp-fx-1": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "slurp-fx-2": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "slurp-fx-3": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "slurp-fx-4": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "slurp-fx-5": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "slurp-noodles-0": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "slurp-noodles-1": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "snow-autotile_center": {
       "anchorX": 0.5,
       "anchorY": 0.5,

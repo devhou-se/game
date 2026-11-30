@@ -228,6 +228,14 @@ class InputHandler {
             return;
         }
 
+        // Priority 4.4: a bowl being slurped at the counter (Slurp) - the direction
+        // keys do nothing until it is eaten; their states synced as the tram's are
+        if (this.scene.slurp && this.scene.slurp.active) {
+            this.lastKeyState.up = this.cursors.up.isDown || this.wKey.isDown;
+            this.lastKeyState.down = this.cursors.down.isDown || this.sKey.isDown;
+            return;
+        }
+
         // Priority 4.5: on a streetcar the direction keys do not walk; up / down
         // at a stop gets off (TramRide). The two key states are synced as
         // handlePlayerMovement does, so an up or down held on the tram does not

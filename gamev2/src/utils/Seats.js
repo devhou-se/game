@@ -23,15 +23,22 @@
  *    row from the top. `face` is 'up' | 'down' | 'left' | 'right' (none: keep
  *    the way you came), `dy` the pixels the player is drawn below (+) or
  *    above (-) the cell, `cover` an [x, y, w, h] rectangle of the sprite, in
- *    its own pixels, drawn over the player.
+ *    its own pixels, drawn over the player;
+ *  - `pose.eat` is { lean, bowl }: a meal can be eaten on this seat at a
+ *    counter to its north (a bowl of ramen, issue #445: src/Slurp.js).
+ *    `lean` is the px added to `dy` while eating (negative: toward the
+ *    counter), `bowl` where the bowl's foot stands, in px from the cell's top
+ *    edge (negative: above it), on the cell's centre column.
  *
  * Pure (no Phaser): tools/world-model.js and the tests load it as it is.
  */
 const Seats = {
     RULES: [
         // a ramen counter's middle stool (issue #367): its outer stools are drawn too far off their cells to sit on
-        { kind: 'stool', pattern: /^(susukino-ramen-stall-[ab]|yatai-ramen)_/, at: [[1, 2]], pose: { face: 'up', dy: -6 } },
-        { kind: 'stool', pattern: /^(izakaya-stool|devhouse-stool|devhouse-garden-seat)_/, pose: { dy: -14 } },
+        { kind: 'stool', pattern: /^(susukino-ramen-stall-[ab]|yatai-ramen)_/, at: [[1, 2]], pose: { face: 'up', dy: -6, eat: { lean: -4, bowl: -4 } } },
+        // a stool at a bar (the ramen bars', the Izakaya's, CoCo's): the bowl stands on the bar across its front face
+        { kind: 'stool', pattern: /^izakaya-stool_/, pose: { dy: -14, eat: { lean: -10, bowl: -40 } } },
+        { kind: 'stool', pattern: /^(devhouse-stool|devhouse-garden-seat)_/, pose: { dy: -14 } },
         // a dining chair is named for the side of the table it stands on, and faces the table (the Devhouses',
         // and MOS Burger's in Osaka, issue #377)
         { kind: 'chair', pattern: /^devhouse-chair-n_/, pose: { face: 'down', dy: -10 } },
@@ -50,7 +57,7 @@ const Seats = {
         // brass): a stool at the bar; and the karaoke sofa seen from behind, facing the screen
         { kind: 'stool', pattern: /^(karaoke|whisky)-in-stool_/, pose: { face: 'up', dy: -10 } },
         // the ramen bars' stool (issue #443): at the counter to its north, the karaoke stool's build
-        { kind: 'stool', pattern: /^ramenya-in-stool_/, pose: { face: 'up', dy: -10 } },
+        { kind: 'stool', pattern: /^ramenya-in-stool_/, pose: { face: 'up', dy: -10, eat: { lean: -4, bowl: -4 } } },
         { kind: 'sofa', pattern: /^karaoke-in-sofa_/, pose: { face: 'up', dy: -28, cover: [0, 0, 128, 64] } },
         // Shinsekai's retro arcade (issue #470): a stool either side of a table cabinet, named for its side, facing the game
         { kind: 'stool', pattern: /^arcade-in-stool-w_/, pose: { face: 'right', dy: -10 } },
@@ -129,6 +136,29 @@ const Seats = {
     dyAt(from, to, t) {
         const a = (from && from.pose.dy) || 0, b = (to && to.pose.dy) || 0;
         return a + (b - a) * Math.max(0, Math.min(1, t));
+    },
+
+    /**
+     * Where a meal ordered at the furniture on cell `at` is eaten by someone on
+     * cell `from` (issue #445): { x, y, cell } of a solid seat cell with a
+     * `pose.eat`, or null. The seat `from` is on wins; else, of the seat cells
+     * whose furniture's footprint covers `at`, the nearest to `from`
+     * (Manhattan, the first on a tie). `at` may be null: then only the first.
+     */
+    mealSeat(index, from, at) {
+        const eats = (cell) => !!(cell && cell.solid && cell.pose && cell.pose.eat);
+        const here = Seats.lookup(index, from.x, from.y);
+        if (eats(here)) return { x: from.x, y: from.y, cell: here };
+        if (!at) return null;
+        let best = null, bestD = Infinity;
+        for (const [xy, cell] of index) {
+            if (!eats(cell)) continue;
+            if (at.x < cell.x || at.x >= cell.x + cell.w || at.y < cell.y || at.y >= cell.y + cell.h) continue;
+            const [x, y] = xy.split(',').map(Number);
+            const d = Math.abs(x - from.x) + Math.abs(y - from.y);
+            if (d < bestD) { best = { x, y, cell }; bestD = d; }
+        }
+        return best;
     },
 
     /**

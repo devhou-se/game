@@ -128,6 +128,7 @@ ART_TOOLS += ['generate_sendai_town_art']    # Sendai's own town pieces and grou
 ART_TOOLS += ['generate_fukuoka_town_art']   # Fukuoka's own town pieces and ground families (issues #219, #362)
 ART_TOOLS += ['generate_coco_art']           # the CoCo Ichibanya front and interior (issue #376)
 ART_TOOLS += ['generate_mos_art']            # MOS Burger in Osaka: the front and its interior kit (issue #377)
+ART_TOOLS += ['generate_slurp_art']          # a bowl of ramen slurped at the counter: the bowl, noodles, steam and flecks (issue #445)
 ART_TOOLS += ['generate_ramen_bar_art']      # the ramen bars' kit: range, prep table, noren, counter, stool (issue #443)
 # make_worldmap.py: assets/map/world-map.png and .json, the overworld drawn from the committed maps and
 # sprites. Last: it makes no art of its own, it shows what the tools above made (issue #270)

@@ -53,6 +53,7 @@ A "see X" in the text names a section; if it is not in this file, the index in [
 - `src/MenuManager.js` - In-game menu system (ESC key toggle)
 - `src/Energy.js` - The rules of the energy meter and the konbini stamp card (`Energy`, `Stamps`: pure functions, no Phaser);
   `Shop` holds the state and draws the meter (see "Energy and the stamp card" in `shop-and-economy.md`)
+- `src/Slurp.js` - A bowl of ramen slurped at the counter (issue #445): the timeline (`Slurp.STEPS`, pure), the bowl, noodles and fx images over the counter, and the lean it gives `Seating` (see "Sitting on furniture")
 - `src/Bicycle.js` - The bicycle bought at a konbini and ridden (issue #438): whether the player is on it this frame, the follower image (side, front, back) and the front and back views drawn in code (see "The Bicycle" in `shop-and-economy.md`)
 - `src/DatePicker.js` - Time Travel calendar (menu, or the HUD date). Marks three different days: today (gold), the day the
   game is on (blue — a trip day, usually a year of months from today) and the cursor (green box). The legend names only
@@ -134,6 +135,14 @@ MOS Burger's, whose `mos-in-chair-w` / `-e` share the `devhouse-chair-w` / `-e` 
 - **A line the furniture says** (`Interactions`' `flavour` rules: the bunk, the bath) is said when the player
   settles on it (once each time they get on that piece), under the same guards as a bump. Furniture that is not a seat
   still says its line on the bump.
+- **Eating at a counter** (issue #445): `pose.eat = { lean, bowl }` on a seat says a bowl can be eaten there at
+  the counter to its north (the street ramen counters' middle stool and `izakaya-stool`): `lean` is the px added
+  to `dy` while eating (negative: toward the counter), `bowl` where the bowl's foot stands, in px from the
+  cell's top edge. `Seats.mealSeat(index, from, at)` (and `RoomManager.mealSeat`) says which seat a bowl
+  ordered at the furniture on cell `at` is eaten on: the one the player is on, else the nearest of that
+  furniture's. `src/Slurp.js` plays the sequence and sets `Seating.lean`, which `Seating` adds to the lift;
+  `Character.slideTo` moves a player who ordered standing onto the stool first (no collision asked: the
+  target is a seat cell).
 - **Adding a seat** is one `Seats.RULES` row, provided the sprite stands on `Collidables` over colliders: a
   `pattern` for its key, a `kind`, and a pose tuned by eye in the browser. `tools/tests/seats.test.js` fails a
   row no sprite in the world matches, a pose array that is not one per sprite row, and a `cover` outside the

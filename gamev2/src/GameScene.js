@@ -274,6 +274,7 @@ class GameScene extends Phaser.Scene {
             this.collisionSystem = new CollisionSystem(this);
             this.occlusion = new Occlusion(this);   // scenery fades when someone is behind it
             this.seating = new Seating(this);       // the player on a chair, a sofa, in a bed
+            this.slurp = new Slurp(this);           // a bowl of ramen eaten at the counter
             this.npcManager = new NPCManager(this);
             this.inputHandler = new InputHandler(this);
             this.achievementManager = new AchievementManager(this);
@@ -1408,11 +1409,13 @@ class GameScene extends Phaser.Scene {
                 this.player.sprite.x,
                 this.player.sprite.y + this.player.lift - this.GRID_SIZE / 2 - 5
             );
-            this.playerNameLabel.setVisible(this.player.sprite.visible && this.npcManager.labelsShown());
+            // not over the bowl while one is eaten at the counter (Slurp)
+            this.playerNameLabel.setVisible(this.player.sprite.visible && this.npcManager.labelsShown() && !this.slurp.active);
         }
         this.updateCharacterDepths();
         if (this.bicycle) this.bicycle.update();
         this.seating.update();
+        this.slurp.update(this.game.loop.delta);
         this.occlusion.update();
         if (this.debugManager) this.debugManager.update();
         // a player who has left their start cell is where they chose to be (resettleNewPlayer)

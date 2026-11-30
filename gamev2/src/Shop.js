@@ -12,6 +12,8 @@
  * HUD) and are used from there, or straight from the buy list with
  * SHIFT+ENTER ("buy & use now"). An `eatIn` item (a bowl of ramen, issue
  * #367) is never carried: ENTER orders one and it is eaten there and then.
+ * A bowl (`slurp`) closes the list and is slurped on the counter's stool
+ * (Slurp.js, issue #445).
  *
  * Fish caught at a pond are inventory items too (issue #83): a konbini
  * counter and the izakaya bar buy them — the last row of their list switches
@@ -267,7 +269,9 @@ class Shop {
     checkShopInteraction(gridX, gridY) {
         if (this.visible || this.invVisible) return;
         const hit = this.scene.roomManager.interactionAt(gridX, gridY, 'shop');
-        if (hit) return this.showShop(hit.kind);
+        if (!hit) return;
+        this.bumped = { x: gridX, y: gridY };       // where a bowl is slurped (Slurp.start)
+        return this.showShop(hit.kind);
     }
 
     // ---------------- effects ----------------
@@ -479,6 +483,9 @@ class Shop {
             }
         }
 
+        // a bowl of ramen is slurped at the counter instead
+        if (Shop.slurps(item) && this.scene.slurp && this.scene.slurp.start(this.bumped)) return;
+
         // a little "gulp": the player pops and glows for a beat
         const p = this.scene.player.sprite;
         if (this._gulp) { this._gulp.stop(); p.setScale(this._gulpScale); }
@@ -576,7 +583,8 @@ class Shop {
             if (stamp) this.notices.push(stamp.replace(/^ · /, ''));
         } else this.toast(`bought ${qty > 1 ? qty + '× ' : ''}${item.name} — it's in your items (menu)${stamp}`);
         this.qty = 1;
-        this.repaint();
+        // the list gets out of the way of the bowl
+        if (this.scene.slurp && this.scene.slurp.active) this.hide(); else this.repaint();
     }
 
     // ---------------- selling (issue #83) ----------------
@@ -949,6 +957,9 @@ Shop.toastLines = (msg, width, widest, pad = 0) => {
 /** Whether an item is eaten where it is sold (a bowl of ramen, issue #367): one at a time, never carried. */
 Shop.eatsIn = (item) => !!(item && item.eatIn);
 
+/** Whether an eat-in item is a bowl slurped at the counter (issue #445: Slurp.js), not gulped. */
+Shop.slurps = (item) => Shop.eatsIn(item) && !!item.slurp;
+
 /** The buy list's last hint line, for a row that can be carried. */
 Shop.BUY_HINT = 'ENTER buy · SHIFT+ENTER buy & use now';
 
@@ -1110,14 +1121,14 @@ Shop.EFFECT_KINDS = {
  */
 Shop.DEFAULT_ITEMS = [
     // --- ramen (issue #367): `eatIn`, so it is eaten at the counter it is sold at, never carried ---
-    { id: 'miso-ramen',    name: 'Miso Ramen',    price: 950, where: 'ramen', category: 'food', energy: 100, eatIn: true,
+    { id: 'miso-ramen',    name: 'Miso Ramen',    price: 950, where: 'ramen', category: 'food', energy: 100, eatIn: true, slurp: true,
       icon: { shape: 'bowl', colors: { a: '#c98a3c', b: '#b23a2e', c: '#f3dc8a', d: '#ffe14a' } },
       desc: 'butter and corn on top. speed +20% for 5 min, on top of any drink.', effect: { speed: 1.2, secs: 300 } },
-    { id: 'shoyu-ramen',   name: 'Shoyu Ramen',   price: 900, where: 'ramenya', category: 'food', energy: 100, eatIn: true,
+    { id: 'shoyu-ramen',   name: 'Shoyu Ramen',   price: 900, where: 'ramenya', category: 'food', energy: 100, eatIn: true, slurp: true,
       icon: { shape: 'bowl', colors: { a: '#7a4a22', b: '#2f4a8a', c: '#f0d9a0', d: '#e8a0a0' } },
       desc: 'hot to the last sip: speed +15%, 8s more on the work clock. 5 min.',
       effect: { speed: 1.15, focus: 8, secs: 300 } },
-    { id: 'tonkotsu-ramen', name: 'Tonkotsu Ramen', price: 850, where: 'yatai', category: 'food', energy: 100, eatIn: true,
+    { id: 'tonkotsu-ramen', name: 'Tonkotsu Ramen', price: 850, where: 'yatai', category: 'food', energy: 100, eatIn: true, slurp: true,
       icon: { shape: 'bowl', colors: { a: '#efe3c8', b: '#1f1f2a', c: '#fff6da', d: '#d8423a' } },
       desc: 'lines the stomach: no wobble, showdown winnings +50%. 5 min.',
       effect: { steady: true, prizeBonus: 1.5, secs: 300 } },

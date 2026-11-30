@@ -149,7 +149,14 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
   | `shoyu-ramen` | `ramenya` (the ramen shops of Asahikawa and Osaka) | ¥900 | speed +15%, work clock +8s |
   | `tonkotsu-ramen` | `yatai` (Fukuoka's ramen yatai) | ¥850 | steady, showdown winnings +50% |
 
-  All three are food with `energy: 100` and the `bowl` icon shape. CoCo Ichibanya's three curries
+  All three are food with `energy: 100` and the `bowl` icon shape, and `slurp: true` (issue #445,
+  `Shop.slurps`): ordering one closes the list, and instead of the gulp the bowl is slurped at the counter,
+  about 2.7 s (`src/Slurp.js`): a bowl appears on the counter, the player leans in, slurps three times as it
+  goes down, wolfs the rest and sits back, still on the stool and free to walk. Ordered standing at a stall or
+  a yatai, the player slides onto its stool first; with no stool to eat on it is gulped as before. Money,
+  energy, the effect, the toast and the save are all done at the order, exactly as for any eat-in item. The
+  direction keys do nothing while it plays; the menu and the HUD work. The curries and burgers are not
+  slurped: the gulp, and the list stays open. CoCo Ichibanya's three curries
   (issue #376) are the second set, all at `curry` (the room `CocoOsaka1`), food with `energy: 100` and the
   `plate` icon shape:
 

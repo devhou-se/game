@@ -600,6 +600,12 @@ class RoomManager {
         return Seats.lookup(this.seatIndex, gridX, gridY);
     }
 
+    /** Where a meal ordered at the furniture on cell `at` is eaten from cell `from` (Seats.mealSeat), or null. */
+    mealSeat(from, at) {
+        this.seatAt(from.x, from.y);
+        return Seats.mealSeat(this.seatIndex, from, at);
+    }
+
     /** A sprite's footprint in cells, [w, h], from its texture ([1, 1] when it has none). */
     sizeOf(key) {
         const textures = this.scene.textures;

@@ -683,6 +683,14 @@ staff's aisle, the table, the two chairs, the plant). The front and the menu boa
 `spriteMetadata`. `tools/generate_mos.py` builds `MosOsaka1` from them and wires the front's door
 (`roomgen.MOS_DOORS`); both are in `check_generators.py`. Needs Pillow.
 
+`tools/generate_slurp_art.py [--preview out.png]` draws the twelve character-independent pictures of a bowl
+of ramen slurped at the counter (issue #445, `src/Slurp.js`) in the house look: `slurp-bowl-0` to `-3` (32x24,
+full to empty), `slurp-noodles-0` / `-1` (16x32, the strands pulled to the mouth, drawn under the player) and
+`slurp-fx-0` to `-5` (48x48: steam, the chopsticks lifting noodles, flecks, sparkles; nothing over the bowl,
+their bottom-centre 24x16). It registers each in `spriteMetadata` (centred, one frame, no tile name) and
+rewrites `config.json` only when that changes it. In `check_generators.py`; `tools/tests/slurp.test.js` holds
+the frames to the recipe. Needs Pillow.
+
 `tools/generate_coco_art.py [--sheet out.png]` draws CoCo Ichibanya in Osaka (issue #376) in the house look:
 the 3x4 front (`coco-ichibanya_0_0`: a flat roof seen from above, the yellow fascia with `CoCo壱番屋` in
 PixelMplus12, dark glass with a slanted glare either side of the doors on the middle bottom cell) and the

@@ -9,6 +9,8 @@
  *   lift    the sprite is drawn `pose.dy` pixels off its cell (Character.
  *           setLift), sliding from the old cell's lift to the new one's
  *           during a step (or Bicycle.LIFT onto a ridden bicycle's saddle);
+ *   lean    `lean` px more, toward the counter, while a bowl is eaten there
+ *           (src/Slurp.js sets it, issue #445);
  *   facing  at rest, the player is turned the way the furniture faces;
  *   sort    on solid furniture the player sorts at ITS foot row, so they are
  *           drawn in front of the bed they lie in rather than under it;
@@ -27,6 +29,7 @@ class Seating {
         this.scene = scene;
         this.covers = [];       // up to two images (seat entered, seat left), made on first use
         this.on = null;         // the furniture the player last settled on, so its line is said once
+        this.lean = 0;          // px more, toward the counter, while a bowl is eaten there: Slurp sets it
     }
 
     /** Every frame, after the characters' depths are set and before Occlusion looks. */
@@ -44,7 +47,7 @@ class Seating {
         const a = rm.seatAt(from.x, from.y), b = rm.seatAt(to.x, to.y);
         const t = Math.max(Math.abs(sprite.x - (from.x + 0.5) * GS), Math.abs(sprite.y - (from.y + 0.5) * GS)) / GS;
         // on a bicycle the rider sits on its saddle (never on a seat: Bicycle.isMounted)
-        player.setLift(Seats.dyAt(a, b, t) + (scene.bicycle && scene.bicycle.mounted ? Bicycle.LIFT : 0));
+        player.setLift(Seats.dyAt(a, b, t) + this.lean + (scene.bicycle && scene.bicycle.mounted ? Bicycle.LIFT : 0));
 
         if (!player.isMoving) this.settle(b, to.x, to.y);
 
@@ -100,6 +103,7 @@ class Seating {
     onRoomChange() {
         this.showCovers([]);
         this.on = null;
+        this.lean = 0;
         if (this.scene.player) this.scene.player.setLift(0);
     }
 }

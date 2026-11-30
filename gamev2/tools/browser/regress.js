@@ -2403,11 +2403,12 @@ async function desktop(shared) {
                 const after = await page.evaluate(() => {
                     const sh = __t.s.shop, saved = JSON.parse(localStorage.getItem('gamev2_shop'));
                     return { money: sh.money, energy: sh.energy, carried: sh.items['miso-ramen'] || 0, saved: saved.items['miso-ramen'] || 0,
-                        food: sh.effects.food && sh.effects.food.id, toast: sh.toastText(), open: sh.visible };
+                        food: sh.effects.food && sh.effects.food.id, toast: sh.toastText(), open: sh.visible, slurping: __t.s.slurp.active };
                 });
-                need(ate && after.energy === 100 && !after.carried && !after.saved && after.food === 'miso-ramen' && /^Miso Ramen: /.test(after.toast || '') && after.open,
-                    { didNotEat: after });
-                await press(page, 'Escape', '!__t.s.shop.isVisible()');
+                // a bowl closes the list and is slurped on the stool (#445)
+                need(ate && after.energy === 100 && !after.carried && !after.saved && after.food === 'miso-ramen' && /^Miso Ramen: /.test(after.toast || '') &&
+                    !after.open && after.slurping, { didNotEat: after });
+                need(await until(page, '!__t.s.slurp.active', 8000), { stillSlurping: await page.evaluate('__t.s.slurp.ms') });
                 await page.screenshot({ path: path.join(SHOTS, 'regress_ramen_stool.png') });
 
                 // Asahikawa's ramen shop: from the floor up onto a stool, then up to the bar (#441)
@@ -2425,6 +2426,78 @@ async function desktop(shared) {
             } finally {
                 await page.evaluate((k) => {
                     const sh = __t.s.shop;
+                    Object.assign(sh, k); sh.save(); __t.s.updateHUD();
+                    __t.home();
+                }, kept);
+                await idle(page);
+            }
+        });
+
+        // 10c2 ------------------------------------------------------------- the bowl slurped at a ramen bar's stool (issue #445)
+        await cleanly('ramen-slurp', async () => {
+            const kept = await page.evaluate(() => {
+                const sh = __t.s.shop, k = { money: sh.money, energy: sh.energy, effects: Object.assign({}, sh.effects), used: Object.assign({}, sh.used) };
+                sh.money = 5000; sh.energy = 0; sh.effects = {}; sh.save(); __t.s.updateHUD();
+                return k;
+            });
+            try {
+                await page.evaluate('__t.place("ShopAsahikawa_5_13", 9, 9)');
+                await idle(page);
+                await step(page, 0, -1);
+                need(await until(page, '__t.idle() && __t.s.player.lift !== 0', 1500), { notOnTheStool: await page.evaluate('__t.seated()') });
+                const sat = await page.evaluate('__t.seated()');
+                need(sat.pos.x === 9 && sat.pos.y === 8 && sat.seat && sat.seat.kind === 'stool' && sat.lift === sat.seat.dy, { stool: sat });
+                need(await press(page, 'ArrowUp', '__t.s.shop.visible'), 'the bar did not open its list');
+                // every frame of the sequence, as the game drew it
+                await page.evaluate(() => {
+                    const s = __t.s, rec = __t.slurpSeen = { lift: 0, bowls: [], bowlUnder: true, bowlAbove: true, noodlesUnder: true, fxOver: true, moved: false };
+                    const start = { x: s.player.gridX, y: s.player.gridY };
+                    __t.slurpWatch = () => {
+                        const sl = s.slurp, p = s.player;
+                        if (!sl.active || !sl.images) return;
+                        const { bowl, noodles, fx } = sl.images;
+                        rec.lift = Math.min(rec.lift, p.lift);
+                        if (bowl.visible) {
+                            if (rec.bowls[rec.bowls.length - 1] !== bowl.texture.key) rec.bowls.push(bowl.texture.key);
+                            rec.bowlUnder = rec.bowlUnder && bowl.depth < p.sprite.depth;
+                            rec.bowlAbove = rec.bowlAbove && bowl.y > 7 * s.GRID_SIZE && bowl.y < 8 * s.GRID_SIZE;
+                        }
+                        if (noodles.visible) rec.noodlesUnder = rec.noodlesUnder && noodles.depth < p.sprite.depth && noodles.depth > bowl.depth;
+                        if (fx.visible) rec.fxOver = rec.fxOver && fx.depth > p.sprite.depth;
+                        rec.moved = rec.moved || p.isMoving || p.gridX !== start.x || p.gridY !== start.y;
+                    };
+                    s.events.on('postupdate', __t.slurpWatch);
+                });
+                const ordered = await press(page, 'Enter', '__t.s.slurp.active');
+                const during = await page.evaluate('({ open: __t.s.shop.visible, overlays: __t.overlays(), money: __t.s.shop.money })');
+                need(ordered && !during.open && during.overlays.length === 0 && during.money === 5000 - 900, { notSlurping: during });
+                // a direction key held does nothing while the bowl is eaten
+                await hold(page, 'ArrowDown', '__t.s.player.isMoving || !__t.s.slurp.active', 400);
+                need(await until(page, '__t.s.slurp.ms > 1100', 3000), 'the sequence did not get to the slurps');
+                await page.screenshot({ path: path.join(SHOTS, 'regress_ramen_slurp.png') });
+                need(await until(page, '!__t.s.slurp.active', 8000), { stillSlurping: await page.evaluate('__t.s.slurp.ms') });
+                await frames(page);
+                const done = await page.evaluate(() => {
+                    const s = __t.s, sh = s.shop, im = s.slurp.images;
+                    s.events.off('postupdate', __t.slurpWatch);
+                    return { seen: __t.slurpSeen, shown: Object.values(im).filter(i => i.visible).length, seated: __t.seated(),
+                        eat: s.roomManager.seatAt(9, 8).pose.eat, dip: Math.max(...Slurp.STEPS.map(st => st.dip || 0)), energy: sh.energy, food: sh.effects.food && sh.effects.food.id, used: sh.used['shoyu-ramen'] };
+                });
+                const seen = done.seen;
+                need(!seen.moved, { movedWhileEating: seen });
+                need(seen.bowls[0] === 'slurp-bowl-0' && seen.bowls[seen.bowls.length - 1] === 'slurp-bowl-3' && seen.bowlUnder && seen.bowlAbove &&
+                    seen.noodlesUnder && seen.fxOver, { drawn: seen });
+                need(seen.lift === done.seated.seat.dy + done.eat.lean - done.dip, { leanedTo: seen.lift, dy: done.seated.seat.dy, eat: done.eat });
+                need(done.shown === 0 && done.seated.lift === done.seated.seat.dy && done.seated.pos.x === 9 && done.seated.pos.y === 8, { after: done });
+                need(done.energy === 100 && done.food === 'shoyu-ramen' && done.used === (kept.used['shoyu-ramen'] || 0) + 1, { ate: done });
+                // and one step south leaves the stool
+                await step(page, 0, 1);
+                const off = await page.evaluate('__t.seated()');
+                need(off.pos.x === 9 && off.pos.y === 9 && !off.seat && off.lift === 0, { stillOnTheStool: off });
+            } finally {
+                await page.evaluate((k) => {
+                    const sh = __t.s.shop;
+                    if (__t.slurpWatch) __t.s.events.off('postupdate', __t.slurpWatch);
                     Object.assign(sh, k); sh.save(); __t.s.updateHUD();
                     __t.home();
                 }, kept);

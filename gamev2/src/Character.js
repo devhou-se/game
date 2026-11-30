@@ -194,6 +194,27 @@ class Character {
         this.executeMovement();
     }
 
+    /**
+     * A straight move to a cell that asks no collision: the caller has a seat
+     * for the character there (Slurp, onto a counter's stool, issue #445).
+     */
+    slideTo(gridX, gridY) {
+        if (this.isMoving) return;
+        const deltaX = gridX - this.gridX, deltaY = gridY - this.gridY;
+        if (!deltaX && !deltaY) return;
+        this.facingX = Math.sign(deltaX);
+        this.facingY = Math.sign(deltaY);
+        this.updateDirectionSprite(deltaX, deltaY);
+        this.isMoving = true;
+        this.startGridX = this.gridX;
+        this.startGridY = this.gridY;
+        this.targetDeltaX = deltaX;
+        this.targetDeltaY = deltaY;
+        this.speedMultiplier = 1;
+        this.playWalkAnim();
+        this.executeMovement();
+    }
+
     addToMovement(deltaX, deltaY) {
         if (!this.isMoving) {
             this.startMovement(deltaX, deltaY);
