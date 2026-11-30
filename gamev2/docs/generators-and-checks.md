@@ -202,9 +202,9 @@ crossings, traffic lights, track) counts neither for nor against a city.
   `_discount_stores`, `_stations`, `_izakaya` (the Izakaya interior plus its street door,
   lantern pair and two pinned ad boards in Market, see Shop, Food and Drink), `_houses` (every house
   interior and its door, see House interiors) and `_shrines` (the worship halls and the doors into
-  them, see "Shrine worship halls" in `landmarks-and-towns.md`) and `_devhouses` (the ten floors of
-  the two Devhouses, their stairs and their street doors in Park and Osaka, issue #69, see "The Devhouses of
-  Tokyo and Osaka" there) and `_coco` (CoCo Ichibanya's room in Osaka and its door, issue #376), each run on its own. (The four that take
+  them, see "Shrine worship halls" in `landmarks-and-towns.md`) and `_devhouses` (the nineteen floors of
+  the six Devhouses, their stairs and their street doors in Park, Osaka, Sendai, Shinjuku, Kanazawa and
+  Fukuoka, issues #69 and #552, see "The Devhouses" there) and `_coco` (CoCo Ichibanya's room in Osaka and its door, issue #376), each run on its own. (The four that take
   town names - `_houses`, `_shrines`, `_konbinis`, `_discount_stores` - read their command line through
   `roomgen.cli`: `--help` / `-h` prints the tool's docstring and an unknown option is an error, exit 2,
   both before the config is loaded, so neither is taken for "no town named" and run for real, issue
@@ -825,17 +825,19 @@ the 7-Eleven's and the `family-mart` prefab is a copy of `seven-eleven`'s; and `
 `check_generators.py` after the 7-Eleven's tool: a redraw of the 7-Eleven's body changes this front too, so
 re-run it then. It registers both sprites in `config.json`. Needs Pillow.
 
-`tools/generate_devhouse_art.py [--preview out.png]` draws the 37 `devhouse-*` sprites (issue #69): the two
-buildings (`devhouse-tokyo_0_0` 5x8, `devhouse-osaka_0_0` 3x7; their prefabs are in `make_prefabs.py`), the
-stair tiles, the wet-room tile, gravel and stepping stone, the partitions, the locked door and the bamboo
+`tools/generate_devhouse_art.py [--preview out.png]` draws the 44 `devhouse-*` sprites (issues #69, #552): the six
+buildings (`devhouse-tokyo_0_0` 5x8, `devhouse-osaka_0_0` 3x7, and #552's `-shiogama` 5x5, `-kita` 3x5,
+`-kanazawa` 4x5, `-fukuoka` 5x3; their prefabs are in `make_prefabs.py`), the
+stair tiles, the wet-room tile, gravel and stepping stone, the partitions and paper screens, the locked door and the bamboo
 fence of the back wall, and the furniture and garden pieces the home kit did not have. Fully procedural, and
 drawn with rectangles and points only (no Pillow ellipse, polygon or slanted line, which move by a pixel
 between Pillow versions), so a re-run draws the same pixels on any Pillow; it writes each sprite's
 `spriteMetadata` and `tileNames`, and `generate_devhouses.py` appends the keys to the palette as it places
 them. Sizes are whole cells and are what the floor grids assume. Needs Pillow.
-The two buildings that stand on a street are in the house look (#319): sheet colours only (their own `S_*`
+The six buildings that stand on a street are in the house look (#319): sheet colours only (their own `S_*`
 block), a navy `172459` outline, the pack's dark glass with its slanted glare, ragged foliage and tiled
-roof, from `generate_sendai_art.py` (`pane`, `foliage`, `roof_tile`, `speck`, `LEAF`); Tokyo has a flat roof
-seen from above, Osaka its roof garden seen from above inside a kawara eave. The 35 interior sprites are in
+roof, from `generate_sendai_art.py` (`pane`, `foliage`, `roof_tile`, `speck`, `LEAF`); Tokyo, Kita and
+Fukuoka have flat roofs seen from above, Osaka its roof garden seen from above inside a kawara eave, Shiogama
+and Kanazawa a kawara roof seen from above (`hip_roof`). The 38 interior sprites are in
 the house look too (#325): repainted at save by `SWAP` (the home kit's `SWAP` plus this file's own pairs; the
-two street sprites are skipped), a navy outline on what stands, the stone lantern dim gold and unlit.
+six street sprites are skipped), a navy outline on what stands, the stone lantern dim gold and unlit.

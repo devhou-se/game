@@ -40,7 +40,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, load, worldWith, requ
         const key = (xy) => xy.split(',').map(Number);
         assert.deepStrictEqual(town.transporters.filter((t) => t.hidden).map((t) => `${t.gridX},${t.gridY}`)
             .sort((a, b) => key(a)[0] - key(b)[0] || key(a)[1] - key(b)[1]),
-        ['5,33', '17,33', '22,33', '23,20', '26,44', '27,33', '28,20', '35,9', '39,20', '50,12'], 'no other door moved');
+        ['5,33', '17,33', '22,33', '23,20', '26,44', '27,33', '28,20', '35,9', '39,20', '50,12', '53,43'], 'no other door moved (53,43: the Shiogama Devhouse, #552)');
     });
 
     test('zuihoden: a worship room of its own - the statue on the back wall, the offering box, two candles, the relics and the armour (#515)', () => {

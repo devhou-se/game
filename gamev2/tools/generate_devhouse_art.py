@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""generate_devhouse_art.py — the two Devhouses and what stands in them (issue #69).
+"""generate_devhouse_art.py — the Devhouses and what stands in them (issues #69, #552).
 
-The trips' own houses: a slim six-storey block in Minato (Tokyo) and a narrow
-four-storey townhouse on Dotonbori (Osaka). tools/generate_devhouses.py builds
+The trips' own houses: a slim six-storey block in Minato (Tokyo), a narrow
+four-storey townhouse on Dotonbori (Osaka), and devhouse 2's four (#552) in
+Shiogama, Kita, Kanazawa and Fukuoka. tools/generate_devhouses.py builds
 a room per floor from the real floor plans, out of the home kit
 (tools/generate_house_art.py) and this one: what a home had not needed so far.
 
@@ -12,10 +13,10 @@ stands - but with rectangles, points and whole-number arithmetic only (no
 Pillow ellipse, polygon or slanted line: those move by a pixel from one Pillow
 to the next, and tools/check_generators.py compares bytes).
 
-The two buildings seen from the street are in the house look (#319): GuttyKreum
+The six buildings seen from the street are in the house look (#319): GuttyKreum
 sheet colours only (the S_* block), a navy outline, the pack's dark glass with
 its slanted glare in place of lit windows, ragged foliage and the pack's roof
-tile (from generate_sendai_art.py). The 35 interior sprites are in the house look
+tile (from generate_sendai_art.py). The 38 interior sprites are in the house look
 too (#325): drawn in the home kit's colours and this file's own, and repainted to
 sheet colours by SWAP (the home kit's table plus this file's) as each is saved, so
 a wall here is the colour of a home-kit wall beside it; nothing is lit yellow.
@@ -28,6 +29,15 @@ a wall here is the colour of a home-kit wall beside it; nothing is lit yellow.
     devhouse-osaka_0_0    3x7   the roof garden seen from above inside a tiled eave,
                                 dark timber and plaster, a noren over the door at
                                 column 1 under a tiled pent roof
+    devhouse-shiogama_0_0 5x5   an old two-storey house by the bay: a kawara roof seen from
+                                above, paper windows, the engawa's glazed doors, the way in
+                                at column 3 (#552)
+    devhouse-kita_0_0     3x5   a narrow modern box: a flat roof, charred boards and concrete,
+                                a recessed glass door at column 1 (#552)
+    devhouse-kanazawa_0_0 4x5   a machiya: kawara roof, mushiko windows, timber lattice, a
+                                glass door at column 1 (#552)
+    devhouse-fukuoka_0_0  5x3   three one-storey boxes, flat roofs at three heights, the way
+                                in at column 3 (#552)
   floors (1x1, Floor layer)
     devhouse-stairs-up_0_0 / -down_0_0    the step you take to the next floor
     devhouse-tile_0_0             the wet rooms
@@ -37,6 +47,8 @@ a wall here is the colour of a home-kit wall beside it; nothing is lit yellow.
     devhouse-wall-h_0_0   1x1   a partition seen from the front
     devhouse-wall-v_0_0   1x1   one seen from above, running north-south
     devhouse-wall-v-end_0_0     ...and where it stops, its end face
+    devhouse-shoji-h_0_0  1x1   a paper screen seen from the front (#552)
+    devhouse-shoji-v_0_0 / -v-end_0_0   one seen from above, and where it stops
     devhouse-stairwell_0_0  1x1 a flight seen from above (solid: you take the step at its end)
     devhouse-door_0_0     1x2   back-wall piece: a locked door (not ours)
     devhouse-fence_0_0    1x2   back-wall piece: a bamboo fence
@@ -249,6 +261,45 @@ def wall_v(end):
             H(d, 10, 21, 13, lo)
             R(d, 10, 27, 21, 30, BEAM)
             H(d, 10, 21, 27, BEAM_HI); H(d, 10, 21, 30, BEAM_LO)
+        outline(im, NAVY)
+        return im
+    return draw
+
+
+def shoji_h():
+    """A paper screen seen from the front (#552): a timber rail on top, paper panes in a grid of bars,
+    a sill; it fills the cell as wall_h does, so the two meet edge to edge."""
+    im, d = canvas(1, 1)
+    R(d, 0, 0, 31, 6, BEAM)                                # its top, seen from above
+    H(d, 0, 31, 0, BEAM_LO); H(d, 0, 31, 1, BEAM_HI); H(d, 0, 31, 6, BEAM_LO)
+    R(d, 0, 7, 31, 27, PAPER)
+    for x in (0, 7, 15, 23, 31):                           # the frame and its bars
+        V(d, x, 7, 27, BEAM_HI if x in (0, 31) else WOOD_HI)
+    for y in (12, 17, 22):
+        H(d, 0, 31, y, WOOD_HI)
+    for x0 in (1, 8, 16, 24):                              # each pane a shade darker at its foot
+        H(d, x0, x0 + 5 + (x0 == 24), 11, PAPER_LO); H(d, x0, x0 + 5 + (x0 == 24), 26, PAPER_LO)
+    V(d, 15, 7, 27, BEAM)                                  # where the two leaves meet
+    R(d, 0, 28, 31, 31, BEAM)                              # the sill it slides in
+    H(d, 0, 31, 28, BEAM_HI); H(d, 0, 31, 31, BEAM_LO)
+    return im
+
+
+def shoji_v(end):
+    """The same screen seen from above, running north-south: a thin rail of timber and paper; `end` is
+    where it stops, its front face showing as wall_v(True)'s does."""
+    def draw():
+        im, d = canvas(1, 1)
+        y1 = 12 if end else 31
+        R(d, 12, 0, 19, y1, BEAM)
+        V(d, 12, 0, y1, BEAM_HI); V(d, 19, 0, y1, BEAM_LO)
+        R(d, 14, 0, 17, y1, PAPER); V(d, 17, 0, y1, PAPER_DK)
+        H(d, 12, 19, 0, BEAM_LO)                           # a post a cell
+        if end:
+            H(d, 12, 19, 12, BEAM_LO)
+            R(d, 12, 13, 19, 30, BEAM)
+            R(d, 13, 14, 18, 26, PAPER); H(d, 13, 18, 19, WOOD_HI); H(d, 13, 18, 26, PAPER_LO)
+            H(d, 12, 19, 27, BEAM_HI); H(d, 12, 19, 30, BEAM_LO)
         outline(im, NAVY)
         return im
     return draw
@@ -969,7 +1020,201 @@ def devhouse_osaka():
     return im
 
 
-STREET = ('devhouse-tokyo_0_0', 'devhouse-osaka_0_0')      # drawn in sheet colours already (#319)
+def hip_roof(im, d, x0, y0, x1, y1):
+    """A tiled roof seen from above: kawara courses either side of a ridge along the middle."""
+    px = im.load()
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            px[x, y] = roof_tile(x, y - y0)
+    mid = (y0 + y1) // 2
+    R(d, x0, mid - 2, x1, mid + 2, S_RIDGE); H(d, x0, x1, mid - 2, S_RIDGE_HI)
+    for x in range(x0 + 4, x1 - 2, 8):                     # the ridge's caps
+        V(d, x, mid - 1, mid + 2, S_EAVE)
+    for x in (x0 + 2, x1 - 4):                             # an onigawara at each end
+        R(d, x, mid - 3, x + 2, mid + 3, S_ROCK); H(d, x, x + 2, mid - 3, S_ROCK_HI)
+    R(d, x0, y1 - 1, x1, y1, S_EAVE)
+    V(d, x0, y0, y1, NAVY); V(d, x1, y0, y1, NAVY)
+
+
+def sliding_doors(d, x0, y0, x1, y1, leaves, frame=S_TIMBER_DK):
+    """Glazed sliding doors in a timber frame, `leaves` across, a crossbar a third of the way up."""
+    R(d, x0, y0, x1, y1, frame)
+    w = (x1 - x0 - 1) // leaves
+    for i in range(leaves):
+        a = x0 + 1 + i * w
+        glass(d, a, y0 + 1, a + w - 2, y1 - 1, 7)
+        H(d, a, a + w - 2, y1 - (y1 - y0) // 3, frame)
+    H(d, x0, x1, y0, S_TIMBER_INK)
+
+
+def devhouse_shiogama():
+    """160x160 (#552): an old two-storey house by the bay. A grey tiled roof seen from above, a plaster
+    and timber upper floor with paper windows, a tiled pent roof, and a ground floor of glazed sliding
+    doors along the engawa, the way in at column 3."""
+    im, d = canvas(5, 5)
+    hip_roof(im, d, 0, 4, 159, 61)
+    # the upper floor: plaster between dark posts, three paper windows
+    R(d, 2, 62, 157, 103, S_SHOJI)
+    R(d, 2, 62, 157, 63, S_TIMBER_DK); H(d, 2, 157, 64, S_SHOJI_LO)
+    for x in (2, 40, 80, 120, 156):
+        R(d, x, 62, x + 1, 103, S_TIMBER_DK)
+    for x0 in (10, 50, 90, 128):
+        R(d, x0, 70, x0 + 21, 95, S_TIMBER_DK)
+        R(d, x0 + 1, 71, x0 + 20, 94, S_SHOJI_HI)
+        for bx in range(x0 + 6, x0 + 20, 5):
+            V(d, bx, 71, 94, S_TIMBER)
+        for by in (77, 83, 89):
+            H(d, x0 + 1, x0 + 20, by, S_TIMBER)
+    glass(d, 51, 71, 60, 94, 7); V(d, 61, 71, 94, S_TIMBER_LO)       # one slid open
+    for x in range(3, 157):                                # the plaster's grain
+        if speck(x, 0, 3) < 30:
+            P(d, S_SHOJI_LO, (x, 66 + speck(x, 1, 5) % 34))
+    R(d, 2, 100, 157, 103, S_TIMBER); H(d, 2, 157, 100, S_TIMBER_HI)
+    kawara(im, d, 0, 104, 159, 115)                        # the pent roof
+    # the ground floor: the engawa's glazed doors, a post every cell, and the entrance
+    R(d, 2, 116, 157, 151, S_TIMBER_LO)
+    H(d, 2, 157, 116, S_TIMBER_INK)
+    sliding_doors(d, 4, 119, 92, 147, 4)
+    R(d, 94, 117, 128, 151, S_TIMBER_DK)
+    R(d, 97, 120, 125, 125, S_TIMBER_HI); H(d, 97, 125, 120, S_BOARD_HI); H(d, 97, 125, 125, S_TIMBER_LO)
+    letters(d, 98, 121, 'DEVHOUSE', S_SOOT_LO)
+    sliding_doors(d, 97, 127, 125, 151, 2, S_TIMBER_INK)
+    R(d, 111, 135, 111, 141, S_METAL_HI)
+    sliding_doors(d, 130, 119, 155, 147, 2)
+    R(d, 2, 148, 157, 151, S_ROCK); H(d, 2, 157, 148, S_ROCK_HI); H(d, 2, 157, 151, S_ROCK_LO)   # the step
+    R(d, 97, 148, 125, 151, S_SOOT)
+    R(d, 4, 152, 155, 157, S_TIMBER); H(d, 4, 155, 152, S_TIMBER_HI); H(d, 4, 155, 157, S_TIMBER_DK)   # the engawa
+    for x in range(14, 155, 18):
+        V(d, x, 153, 157, S_TIMBER_LO)
+    R(d, 97, 152, 125, 157, S_ROCK_LO)
+    R(d, 134, 140, 143, 147, S_POT); H(d, 134, 143, 140, S_POT_HI)               # a pot by the door
+    foliage(im, [(139, 134, 6, 6), (135, 137, 3, 3)], LEAF, 41)
+    outline(im, NAVY)
+    return im
+
+
+def devhouse_kita():
+    """96x160 (#552): a narrow modern three-storey box. A flat roof seen from above, charred boards
+    and pale concrete in bands, one tall dark window a floor, a recessed glass door at column 1,
+    a small tree in a planter at its foot."""
+    im, d = canvas(3, 5)
+    flat_roof(d, 1, 4, 94, 47)
+    R(d, 64, 12, 82, 26, NAVY); R(d, 65, 13, 81, 25, S_METAL); H(d, 65, 81, 13, S_METAL_HI)    # the skylight
+    glass(d, 67, 16, 79, 24, 5)
+    R(d, 14, 30, 30, 39, S_FRAME); R(d, 15, 31, 29, 38, S_METAL_LO); P(d, S_METAL_HI, (22, 34))   # a vent
+    # the body: a concrete band a floor over charred boards
+    R(d, 1, 48, 94, 159, S_SOOT)
+    for x in range(4, 94, 4):                              # the boards
+        V(d, x, 48, 159, S_SOOT_LO); V(d, x + 1, 48, 159, S_SOOT_HI)
+    for y in (48, 84, 120):
+        R(d, 1, y, 94, y + 5, S_WALL); H(d, 1, 94, y, S_WALL_HI); H(d, 1, 94, y + 5, S_WALL_DK)
+    R(d, 54, 54, 89, 159, S_WALL); V(d, 54, 54, 159, S_WALL_HI); V(d, 89, 54, 159, S_WALL_DK)    # a concrete fin
+    for y in range(60, 160, 8):
+        H(d, 55, 88, y, S_WALL_LO)
+    for y in (54, 90):                                     # a tall window a floor, the two upper ones
+        window(d, 10, y + 4, 44, y + 28, step=7)
+        V(d, 27, y + 5, y + 27, S_FRAME)
+        H(d, 9, 45, y + 29, S_METAL_HI); H(d, 9, 45, y + 30, S_METAL_LO)
+        window(d, 62, y + 6, 80, y + 26, step=7)
+    window(d, 62, 132, 80, 150, step=7)
+    # the ground floor: a recessed glass door under a concrete lintel
+    R(d, 4, 124, 50, 127, S_WALL_DK)
+    R(d, 6, 128, 48, 159, S_FRAME_LO)
+    R(d, 33, 128, 48, 159, S_SOOT_LO)
+    R(d, 35, 130, 60, 157, S_FRAME); glass(d, 37, 132, 58, 155, 7)
+    R(d, 55, 141, 56, 147, S_METAL_HI)
+    R(d, 6, 131, 30, 136, S_WALL); H(d, 6, 30, 131, S_WALL_HI)                   # the house number
+    P(d, S_SOOT, (10, 133), (11, 133), (14, 133), (15, 134))
+    R(d, 33, 156, 62, 159, S_ROCK); H(d, 33, 62, 156, S_ROCK_HI)
+    R(d, 66, 148, 89, 158, S_ROCK_LO); R(d, 66, 148, 89, 150, S_ROCK)          # a planter and its tree
+    foliage(im, [(77, 132, 10, 10), (70, 139, 5, 5), (84, 137, 5, 6), (77, 124, 6, 5)], LEAF, 53)
+    R(d, 77, 142, 78, 147, S_TIMBER_LO)
+    outline(im, NAVY)
+    return im
+
+
+def devhouse_kanazawa():
+    """128x160 (#552): a machiya. A tiled roof seen from above, a low upper floor of dark timber with
+    barred windows, a tiled pent roof, a ground floor of timber lattice and a wooden-framed glass
+    door at column 1."""
+    im, d = canvas(4, 5)
+    hip_roof(im, d, 0, 4, 127, 63)
+    R(d, 2, 64, 125, 95, S_TIMBER_DK)                      # the low upper floor (mushiko)
+    H(d, 2, 125, 64, S_TIMBER_INK)
+    for x0 in (8, 50, 92):
+        R(d, x0 - 2, 69, x0 + 29, 89, S_SHOJI)
+        R(d, x0, 71, x0 + 27, 87, S_TIMBER_INK)
+        for x in range(x0 + 1, x0 + 27, 4):                # mushiko: plaster bars
+            R(d, x, 71, x + 1, 87, S_SHOJI_LO)
+    R(d, 2, 92, 125, 95, S_TIMBER); H(d, 2, 125, 92, S_TIMBER_HI)
+    kawara(im, d, 0, 96, 127, 107)                         # the pent roof
+    R(d, 2, 108, 125, 157, S_TIMBER)
+    H(d, 2, 125, 108, S_TIMBER_INK)
+    for x in (2, 30, 66, 124):
+        R(d, x, 108, x + 1, 157, S_TIMBER_DK)
+    lattice(d, 4, 112, 28, 150, S_TIMBER_HI)
+    lattice(d, 68, 112, 121, 150, S_TIMBER_HI)
+    for x in range(69, 121, 6):
+        V(d, x, 113, 149, S_TIMBER)
+    R(d, 33, 110, 64, 117, S_TIMBER_HI); H(d, 33, 64, 110, S_BOARD_HI); H(d, 33, 64, 117, S_TIMBER_LO)   # the name
+    letters(d, 34, 112, 'DEVHOUSE', S_SOOT_LO)
+    R(d, 33, 118, 64, 157, S_TIMBER_INK)                   # the door: glass in a wooden frame
+    glass(d, 35, 120, 47, 155, 7); glass(d, 50, 120, 62, 155, 7)
+    for y in (130, 142):
+        H(d, 35, 62, y, S_TIMBER_LO)
+    V(d, 48, 120, 155, S_TIMBER); V(d, 49, 120, 155, S_TIMBER_LO)
+    R(d, 2, 152, 30, 157, S_ROCK); R(d, 66, 152, 125, 157, S_ROCK)
+    H(d, 2, 30, 152, S_ROCK_HI); H(d, 66, 125, 152, S_ROCK_HI)
+    R(d, 33, 156, 64, 158, S_ROCK_LO)
+    R(d, 104, 140, 116, 151, S_SOOT); H(d, 104, 116, 140, S_SOOT_HI)             # a rain barrel
+    H(d, 104, 116, 145, S_RIDGE)
+    outline(im, NAVY)
+    return im
+
+
+def devhouse_fukuoka():
+    """160x96 (#552): three single-storey boxes side by side, flat roofs at three heights (the middle
+    one tallest), white render and one box in dark timber, glazed sliding doors, the way in at
+    column 3."""
+    im, d = canvas(5, 3)
+    # (x0, x1, the roof's top row, timber?)
+    boxes = ((1, 56, 22, False), (57, 100, 4, True), (101, 158, 14, False))
+    for x0, x1, top, timber in boxes:
+        flat_roof(d, x0, top, x1, top + 26)
+        y0 = top + 27
+        if timber:
+            R(d, x0, y0, x1, 92, S_TIMBER_LO)
+            for x in range(x0 + 3, x1, 4):
+                V(d, x, y0, 92, S_TIMBER_DK); V(d, x + 1, y0, 92, S_TIMBER)
+            V(d, x0, y0, 92, S_TIMBER_HI)
+        else:
+            R(d, x0, y0, x1, 92, S_WALL)
+            V(d, x0, y0, 92, S_WALL_HI); V(d, x1, y0, 92, S_WALL_DK)
+            for x in range(x0 + 2, x1):                    # the render's grain
+                if speck(x, top, 7) < 25:
+                    P(d, S_WALL_LO, (x, y0 + 2 + speck(x, top, 9) % (90 - y0)))
+        H(d, x0, x1, y0, S_FRAME_LO)
+    # the left box: a wide window onto the living room
+    sliding_doors(d, 7, 58, 50, 88, 3, S_FRAME)
+    # the middle box: a tall slit window
+    window(d, 70, 40, 88, 86, step=7)
+    V(d, 79, 41, 85, S_FRAME)
+    # the right box: the entrance (column 3) and a small window beside it
+    R(d, 103, 47, 126, 49, S_WALL_DK)                      # its canopy
+    H(d, 103, 126, 47, S_METAL_HI)
+    sliding_doors(d, 104, 52, 124, 91, 2, S_FRAME)
+    R(d, 113, 66, 114, 74, S_METAL_HI)
+    window(d, 132, 56, 152, 72, step=7)
+    R(d, 130, 74, 154, 75, S_WALL_DK)
+    R(d, 1, 92, 158, 94, S_ROCK); H(d, 1, 158, 92, S_ROCK_HI)                    # the kerb
+    R(d, 102, 92, 126, 94, S_ROCK_LO)
+    foliage(im, [(140, 84, 6, 6), (150, 86, 5, 5), (145, 80, 4, 3)], LEAF, 61)   # a shrub by the door
+    outline(im, NAVY)
+    return im
+
+
+STREET = ('devhouse-tokyo_0_0', 'devhouse-osaka_0_0', 'devhouse-shiogama_0_0', 'devhouse-kita_0_0',
+          'devhouse-kanazawa_0_0', 'devhouse-fukuoka_0_0')      # drawn in sheet colours already (#319)
 
 # what stands indoors is drawn in the home kit's colours and this file's own, and each becomes a
 # sheet colour as the sprite is saved: the home kit's table first, so a wall here joins a wall there
@@ -1022,6 +1267,14 @@ SPRITES = {      # key: (builder, tileNames label)
     'devhouse-lantern_0_0': (lantern, 'devhouse-lantern'),
     'devhouse-garden-seat_0_0': (garden_seat, 'devhouse-garden-seat'),
     'devhouse-water-bowl_0_0': (water_bowl, 'devhouse-water-bowl'),
+    # the four houses of #552, and the paper screens of Shiogama's tatami rooms
+    'devhouse-shiogama_0_0': (devhouse_shiogama, 'devhouse-shiogama'),
+    'devhouse-kita_0_0': (devhouse_kita, 'devhouse-kita'),
+    'devhouse-kanazawa_0_0': (devhouse_kanazawa, 'devhouse-kanazawa'),
+    'devhouse-fukuoka_0_0': (devhouse_fukuoka, 'devhouse-fukuoka'),
+    'devhouse-shoji-h_0_0': (shoji_h, 'devhouse-shoji'),
+    'devhouse-shoji-v_0_0': (shoji_v(False), 'devhouse-shoji'),
+    'devhouse-shoji-v-end_0_0': (shoji_v(True), 'devhouse-shoji'),
 }
 
 

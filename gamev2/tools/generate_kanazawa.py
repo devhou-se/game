@@ -25,7 +25,10 @@ end of the avenue, to Shirakawa-go and Toyama.
           to Shirakawa-go; the main street comes down to it from the station
   SW      NAGAMACHI, the samurai quarter: an earth lane between earthen walls
           with pines over them, the canal along its south side, a stone bridge
-          to a samurai gate and the house behind it (posts 652, 662, 677)
+          to a samurai gate and the house behind it (posts 652, 662, 677);
+          west of that court, through a gap in its hedge, the KANAZAWA
+          DEVHOUSE (#552), a machiya whose door (15, 48) is opened by
+          tools/generate_devhouses.py and kept through a rebuild
   SE      Teramachi's wood of shrines: a shrine in a clearing among cedars,
           down a path from the avenue (post 707: "a forest full of shrines")
 
@@ -215,20 +218,25 @@ b.stamp('kanazawa-canal-bridge', *BRIDGE)
 k.wall(2, 18, 42); k.wall(23, 33, 42)
 SAMURAI_GATE = (19, 41)
 b.stamp('sendai-gate', *SAMURAI_GATE)
-b.autotile('gravel-autotile', rect(19, 44, 28, 50) + rect(20, 42, 21, 43))   # the court and the gateway: one ground
+b.autotile('gravel-autotile', rect(19, 44, 28, 50) + rect(20, 42, 21, 43)    # the court and the gateway: one ground,
+           + rect(14, 49, 18, 50))                    # and the Devhouse's yard through the hedge (#552)
 k.paved(rect(20, 42, 21, 43), 'gravel-autotile')      # between the gate's posts
 k.house('black', 24, 44)                              # feet on row 49
 k.trees('sendai-pine', [(19, 47)])
 k.trees('hokuriku-ginkgo', [(27, 50)])
 b.stamp('sendai-stone-lantern', 22, 45)
 for y in range(44, SOUTH):
-    b.stamp('shrub-small', 18, y); b.stamp('shrub-small', 29, y)
+    if y < 49:                                        # (the gap: the way to the Devhouse's yard)
+        b.stamp('shrub-small', 18, y)
+    b.stamp('shrub-small', 29, y)
 # the compounds behind the wall, seen over it: roofs and pines
 for colour, x in (('blue', 4), ('black', 10), ('red', 30)):
     k.house(colour, x, 45)                            # feet on row 50
-k.trees('sendai-pine', [(2, 47), (8, 46), (14, 48), (16, 50)])
-k.trees('sendai-maple', [(14, 45)])
-k.solid_rect(2, 44, 17, SOUTH - 1); k.solid_rect(30, 44, 33, SOUTH - 1)
+k.trees('sendai-pine', [(2, 47), (8, 46)])
+k.solid_rect(2, 44, 13, SOUTH - 1); k.solid_rect(30, 44, 33, SOUTH - 1)
+# the Kanazawa Devhouse (#552), a machiya west of the court, sealed (its floors are
+# tools/generate_devhouses.py's, which opens the door), its yard open to the court
+b.stamp('devhouse-kanazawa', 14, 44)                  # door 15,48
 k.woods(34, 34, 35, 50, ['sendai-cedar'], rng)        # between the quarter and the wood of shrines
 
 # ---- Teramachi: a shrine in the wood (south-east) -----------------------------------------

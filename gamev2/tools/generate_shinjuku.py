@@ -17,7 +17,9 @@ the plan). Shinjuku is last in cities.TokyoCity.rooms, so it owns them.
             lantern pair and its barrier are laid again on this side: down
             column 0 and along row 45, the city's edge
   promenade rows 21-24, from Tokyo's west zebra, under small cherry trees:
-            four towers stand on row 20, wood behind them
+            four towers stand on row 20, wood behind them, and at its east end
+            the KITA DEVHOUSE (#552), a narrow house whose door (32, 20) is
+            opened by tools/generate_devhouses.py and kept through a rebuild
   block     five towers standing on row 38 on the avenue's north pavement,
             vending machines between them, wood behind; a two-cell walk down
             the west side (columns 2-3) joins the promenade to the avenue, so
@@ -112,6 +114,10 @@ for name, x, w, h in PROMENADE:
     k.building(name, x, FRONT_P - h + 1, w)
 for name, x, w, h in AVENUE:
     k.building(name, x, FRONT_A - h + 1, w)
+# the Kita Devhouse (#552): a narrow house on the lot at the promenade row's east end, sealed (its
+# floors are tools/generate_devhouses.py's, which opens the door). The wood is planted round it, so
+# its seeded shrubs fall elsewhere than they did before it stood here
+b.stamp('devhouse-kita', 31, FRONT_P - 4)                 # door 32,20
 b.stamp('vending-white', 10, FRONT_A - 1); b.stamp('vending-red', 16, FRONT_A - 1)
 b.stamp('utility-pole', 27, FRONT_A - 2)
 BUS = (4, AVE - 1)

@@ -9,7 +9,10 @@ The town is what the group's posts describe (8-12 Nov 2025), north to south:
 
   north   the rail line, the platform and the station house (Hakata Station).
           West of it a row of high-rises and, on Momochi's shore, FUKUOKA
-          TOWER; east of it the station plaza and the 7-Eleven.
+          TOWER; east of it the station plaza and the 7-Eleven, and on the
+          lawn north of the plaza the FUKUOKA DEVHOUSE (#552), one storey,
+          whose door (54, 10) is opened by tools/generate_devhouses.py and
+          kept through a rebuild.
           The west edge of the whole map is the sea, with a strip of beach.
   street  the downtown street (asphalt, a signalled zebra crossing where the
           avenue crosses it); it leaves town through the hedge at the east end
@@ -176,6 +179,9 @@ b.stamp('house-red', 55, 13)
 b.stamp('vending-white', 34, 17); b.stamp('vending-red', 35, 17)
 b.stamp('tree-green', 46, 10); b.stamp('tree-green', 52, 11)
 b.stamp('tree-green', 49, 7); b.stamp('tree-green', 56, 8)
+# the Fukuoka Devhouse (#552) on the lawn between those two, sealed (its floor is
+# tools/generate_devhouses.py's, which opens the door onto the plaza's top row)
+b.stamp('devhouse-fukuoka', 51, 8)                    # door 54,10
 b.stamp('shrub-small', 58, 12); b.stamp('shrub-small', 41, 16)
 b.stamp('bicycle-blue', 47, 18); b.stamp('scooter-grey', 53, 18)
 for x in (19, 23, 37, 42, 47, 54, 58):                    # lamps along the pavements, clear of the towers' doors

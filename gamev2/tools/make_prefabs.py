@@ -177,6 +177,11 @@ PREFABS = {
     # the trips' own two houses (issue #69): a room per floor behind each door, tools/generate_devhouses.py
     'devhouse-tokyo':     building(5, 8, door=3),
     'devhouse-osaka':     building(3, 7, door=1),
+    # four more (issue #552), solid over the whole footprint: no town needs colliders of its own round them
+    'devhouse-shiogama':  building(5, 5, door=3, roof=0),
+    'devhouse-kita':      building(3, 5, door=1, roof=0),
+    'devhouse-kanazawa':  building(4, 5, door=1, roof=0),
+    'devhouse-fukuoka':   building(5, 3, door=3, roof=0),
     'midrise-apartment':  building(5, 6, door=2),
     # the discount store (Don Quijote): its sign drawn over the facade
     'discount-store':     building(5, 8, door=2),

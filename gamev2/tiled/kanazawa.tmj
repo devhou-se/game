@@ -10,7 +10,7 @@
  "tileheight": 64,
  "infinite": false,
  "nextlayerid": 12,
- "nextobjectid": 324,
+ "nextobjectid": 323,
  "properties": [
   {
    "name": "gv2room",
@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 125,
+   "tilecount": 126,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -792,6 +792,12 @@
      "image": "../assets/sprites/gravel-autotile_inner-sw.png",
      "imagewidth": 64,
      "imageheight": 64
+    },
+    {
+     "id": 126,
+     "image": "../assets/sprites/devhouse-kanazawa_0_0.png",
+     "imagewidth": 256,
+     "imageheight": 320
     }
    ],
    "wangsets": [
@@ -4478,12 +4484,12 @@
     46,
     46,
     46,
-    46,
-    46,
-    46,
-    46,
-    46,
-    55,
+    49,
+    53,
+    53,
+    53,
+    53,
+    125,
     47,
     47,
     47,
@@ -4538,12 +4544,12 @@
     46,
     46,
     46,
-    46,
-    46,
-    46,
-    46,
-    46,
     51,
+    54,
+    54,
+    54,
+    54,
+    54,
     54,
     54,
     54,
@@ -13966,48 +13972,6 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    116,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    116,
-    0,
-    0,
-    0,
-    0,
-    0,
-    116,
-    0,
-    116,
-    116,
-    0,
-    0,
-    0,
-    0,
-    0,
-    116,
-    0,
-    116,
-    116,
-    116,
-    0,
-    116,
-    0,
-    116,
-    0,
-    116,
     116,
     0,
     0,
@@ -14024,14 +13988,56 @@
     0,
     0,
     0,
-    0,
-    0,
+    116,
     0,
     0,
     0,
     0,
     0,
     116,
+    0,
+    116,
+    116,
+    0,
+    0,
+    0,
+    0,
+    0,
+    116,
+    0,
+    116,
+    116,
+    116,
+    0,
+    116,
+    0,
+    116,
+    0,
+    116,
+    116,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -14644,26 +14650,16 @@
     },
     {
      "id": 50,
-     "gid": 109,
-     "name": "sendai-maple_0_0",
+     "gid": 127,
+     "name": "devhouse-kanazawa_0_0",
      "x": 896,
-     "y": 2752,
-     "width": 128,
-     "height": 192,
+     "y": 2816,
+     "width": 256,
+     "height": 320,
      "visible": true
     },
     {
      "id": 51,
-     "gid": 110,
-     "name": "sendai-pine_0_0",
-     "x": 896,
-     "y": 2944,
-     "width": 128,
-     "height": 192,
-     "visible": true
-    },
-    {
-     "id": 52,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 896,
@@ -14673,7 +14669,7 @@
      "visible": true
     },
     {
-     "id": 53,
+     "id": 52,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 960,
@@ -14683,7 +14679,7 @@
      "visible": true
     },
     {
-     "id": 54,
+     "id": 53,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 960,
@@ -14693,7 +14689,7 @@
      "visible": true
     },
     {
-     "id": 55,
+     "id": 54,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 1024,
@@ -14703,7 +14699,7 @@
      "visible": true
     },
     {
-     "id": 56,
+     "id": 55,
      "gid": 63,
      "name": "kanazawa-chaya-b_0_0",
      "x": 1024,
@@ -14713,7 +14709,7 @@
      "visible": true
     },
     {
-     "id": 57,
+     "id": 56,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1024,
@@ -14723,17 +14719,7 @@
      "visible": true
     },
     {
-     "id": 58,
-     "gid": 110,
-     "name": "sendai-pine_0_0",
-     "x": 1024,
-     "y": 3072,
-     "width": 128,
-     "height": 192,
-     "visible": true
-    },
-    {
-     "id": 59,
+     "id": 57,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 1024,
@@ -14743,7 +14729,7 @@
      "visible": true
     },
     {
-     "id": 60,
+     "id": 58,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1088,
@@ -14753,7 +14739,7 @@
      "visible": true
     },
     {
-     "id": 61,
+     "id": 59,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 1152,
@@ -14763,7 +14749,7 @@
      "visible": true
     },
     {
-     "id": 62,
+     "id": 60,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 1152,
@@ -14773,7 +14759,7 @@
      "visible": true
     },
     {
-     "id": 63,
+     "id": 61,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1152,
@@ -14783,7 +14769,7 @@
      "visible": true
     },
     {
-     "id": 64,
+     "id": 62,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1152,
@@ -14793,7 +14779,7 @@
      "visible": true
     },
     {
-     "id": 65,
+     "id": 63,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1152,
@@ -14803,7 +14789,7 @@
      "visible": true
     },
     {
-     "id": 66,
+     "id": 64,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 1152,
@@ -14813,7 +14799,7 @@
      "visible": true
     },
     {
-     "id": 67,
+     "id": 65,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 1152,
@@ -14823,7 +14809,7 @@
      "visible": true
     },
     {
-     "id": 68,
+     "id": 66,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1216,
@@ -14833,7 +14819,7 @@
      "visible": true
     },
     {
-     "id": 69,
+     "id": 67,
      "gid": 112,
      "name": "seven-eleven_0_0",
      "x": 1216,
@@ -14843,7 +14829,7 @@
      "visible": true
     },
     {
-     "id": 70,
+     "id": 68,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1216,
@@ -14853,7 +14839,7 @@
      "visible": true
     },
     {
-     "id": 71,
+     "id": 69,
      "gid": 108,
      "name": "sendai-gate_0_0",
      "x": 1216,
@@ -14863,7 +14849,7 @@
      "visible": true
     },
     {
-     "id": 72,
+     "id": 70,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 1216,
@@ -14873,7 +14859,7 @@
      "visible": true
     },
     {
-     "id": 73,
+     "id": 71,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 128,
@@ -14883,7 +14869,7 @@
      "visible": true
     },
     {
-     "id": 74,
+     "id": 72,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 128,
@@ -14893,7 +14879,7 @@
      "visible": true
     },
     {
-     "id": 75,
+     "id": 73,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 128,
@@ -14903,7 +14889,7 @@
      "visible": true
     },
     {
-     "id": 76,
+     "id": 74,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 128,
@@ -14913,7 +14899,7 @@
      "visible": true
     },
     {
-     "id": 77,
+     "id": 75,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 128,
@@ -14923,7 +14909,7 @@
      "visible": true
     },
     {
-     "id": 78,
+     "id": 76,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 128,
@@ -14933,7 +14919,7 @@
      "visible": true
     },
     {
-     "id": 79,
+     "id": 77,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1280,
@@ -14943,7 +14929,7 @@
      "visible": true
     },
     {
-     "id": 80,
+     "id": 78,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1280,
@@ -14953,7 +14939,7 @@
      "visible": true
     },
     {
-     "id": 81,
+     "id": 79,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 1280,
@@ -14963,7 +14949,7 @@
      "visible": true
     },
     {
-     "id": 82,
+     "id": 80,
      "gid": 78,
      "name": "machiya-red_0_0",
      "x": 1344,
@@ -14973,7 +14959,7 @@
      "visible": true
     },
     {
-     "id": 83,
+     "id": 81,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1344,
@@ -14983,7 +14969,7 @@
      "visible": true
     },
     {
-     "id": 84,
+     "id": 82,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 1344,
@@ -14993,7 +14979,7 @@
      "visible": true
     },
     {
-     "id": 85,
+     "id": 83,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1344,
@@ -15003,7 +14989,7 @@
      "visible": true
     },
     {
-     "id": 86,
+     "id": 84,
      "gid": 60,
      "name": "hokuriku-ginkgo_0_0",
      "x": 1344,
@@ -15013,7 +14999,7 @@
      "visible": true
     },
     {
-     "id": 87,
+     "id": 85,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1408,
@@ -15023,7 +15009,7 @@
      "visible": true
     },
     {
-     "id": 88,
+     "id": 86,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1408,
@@ -15033,11 +15019,31 @@
      "visible": true
     },
     {
-     "id": 89,
+     "id": 87,
      "gid": 111,
      "name": "sendai-stone-lantern_0_0",
      "x": 1408,
      "y": 2880,
+     "width": 64,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 88,
+     "gid": 107,
+     "name": "sendai-earthen-wall_0_0",
+     "x": 1472,
+     "y": 1344,
+     "width": 64,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 89,
+     "gid": 107,
+     "name": "sendai-earthen-wall_0_0",
+     "x": 1472,
+     "y": 2304,
      "width": 64,
      "height": 128,
      "visible": true
@@ -15047,7 +15053,7 @@
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1472,
-     "y": 1344,
+     "y": 2688,
      "width": 64,
      "height": 128,
      "visible": true
@@ -15056,8 +15062,8 @@
      "id": 91,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
-     "x": 1472,
-     "y": 2304,
+     "x": 1536,
+     "y": 1344,
      "width": 64,
      "height": 128,
      "visible": true
@@ -15066,8 +15072,8 @@
      "id": 92,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
-     "x": 1472,
-     "y": 2688,
+     "x": 1536,
+     "y": 2304,
      "width": 64,
      "height": 128,
      "visible": true
@@ -15077,33 +15083,13 @@
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1536,
-     "y": 1344,
-     "width": 64,
-     "height": 128,
-     "visible": true
-    },
-    {
-     "id": 94,
-     "gid": 107,
-     "name": "sendai-earthen-wall_0_0",
-     "x": 1536,
-     "y": 2304,
-     "width": 64,
-     "height": 128,
-     "visible": true
-    },
-    {
-     "id": 95,
-     "gid": 107,
-     "name": "sendai-earthen-wall_0_0",
-     "x": 1536,
      "y": 2688,
      "width": 64,
      "height": 128,
      "visible": true
     },
     {
-     "id": 96,
+     "id": 94,
      "gid": 6,
      "name": "building-rafter-black_0_0",
      "x": 1536,
@@ -15113,7 +15099,7 @@
      "visible": true
     },
     {
-     "id": 97,
+     "id": 95,
      "gid": 12,
      "name": "building-tier-black_0_0",
      "x": 1536,
@@ -15123,7 +15109,7 @@
      "visible": true
     },
     {
-     "id": 98,
+     "id": 96,
      "gid": 4,
      "name": "building-entrance-2_0_0",
      "x": 1536,
@@ -15133,7 +15119,7 @@
      "visible": true
     },
     {
-     "id": 99,
+     "id": 97,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 1600,
@@ -15143,7 +15129,7 @@
      "visible": true
     },
     {
-     "id": 100,
+     "id": 98,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1600,
@@ -15153,7 +15139,7 @@
      "visible": true
     },
     {
-     "id": 101,
+     "id": 99,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1600,
@@ -15163,7 +15149,7 @@
      "visible": true
     },
     {
-     "id": 102,
+     "id": 100,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1600,
@@ -15173,7 +15159,7 @@
      "visible": true
     },
     {
-     "id": 103,
+     "id": 101,
      "gid": 77,
      "name": "machiya-blue_0_0",
      "x": 1664,
@@ -15183,7 +15169,7 @@
      "visible": true
     },
     {
-     "id": 104,
+     "id": 102,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1664,
@@ -15193,7 +15179,7 @@
      "visible": true
     },
     {
-     "id": 105,
+     "id": 103,
      "gid": 79,
      "name": "midrise-apartment_0_0",
      "x": 1664,
@@ -15203,7 +15189,7 @@
      "visible": true
     },
     {
-     "id": 106,
+     "id": 104,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1664,
@@ -15213,7 +15199,7 @@
      "visible": true
     },
     {
-     "id": 107,
+     "id": 105,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1664,
@@ -15223,7 +15209,7 @@
      "visible": true
     },
     {
-     "id": 108,
+     "id": 106,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1728,
@@ -15233,7 +15219,7 @@
      "visible": true
     },
     {
-     "id": 109,
+     "id": 107,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 1728,
@@ -15243,7 +15229,7 @@
      "visible": true
     },
     {
-     "id": 110,
+     "id": 108,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1728,
@@ -15253,7 +15239,7 @@
      "visible": true
     },
     {
-     "id": 111,
+     "id": 109,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1728,
@@ -15263,7 +15249,7 @@
      "visible": true
     },
     {
-     "id": 112,
+     "id": 110,
      "gid": 60,
      "name": "hokuriku-ginkgo_0_0",
      "x": 1728,
@@ -15273,7 +15259,7 @@
      "visible": true
     },
     {
-     "id": 113,
+     "id": 111,
      "gid": 60,
      "name": "hokuriku-ginkgo_0_0",
      "x": 1728,
@@ -15283,7 +15269,7 @@
      "visible": true
     },
     {
-     "id": 114,
+     "id": 112,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1792,
@@ -15293,7 +15279,7 @@
      "visible": true
     },
     {
-     "id": 115,
+     "id": 113,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1792,
@@ -15303,11 +15289,31 @@
      "visible": true
     },
     {
-     "id": 116,
+     "id": 114,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1792,
      "y": 2688,
+     "width": 64,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 115,
+     "gid": 107,
+     "name": "sendai-earthen-wall_0_0",
+     "x": 1856,
+     "y": 1344,
+     "width": 64,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 116,
+     "gid": 107,
+     "name": "sendai-earthen-wall_0_0",
+     "x": 1856,
+     "y": 2304,
      "width": 64,
      "height": 128,
      "visible": true
@@ -15317,33 +15323,13 @@
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1856,
-     "y": 1344,
-     "width": 64,
-     "height": 128,
-     "visible": true
-    },
-    {
-     "id": 118,
-     "gid": 107,
-     "name": "sendai-earthen-wall_0_0",
-     "x": 1856,
-     "y": 2304,
-     "width": 64,
-     "height": 128,
-     "visible": true
-    },
-    {
-     "id": 119,
-     "gid": 107,
-     "name": "sendai-earthen-wall_0_0",
-     "x": 1856,
      "y": 2688,
      "width": 64,
      "height": 128,
      "visible": true
     },
     {
-     "id": 120,
+     "id": 118,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 192,
@@ -15353,7 +15339,7 @@
      "visible": true
     },
     {
-     "id": 121,
+     "id": 119,
      "gid": 76,
      "name": "machiya-black_0_0",
      "x": 192,
@@ -15363,7 +15349,7 @@
      "visible": true
     },
     {
-     "id": 122,
+     "id": 120,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 192,
@@ -15373,7 +15359,7 @@
      "visible": true
     },
     {
-     "id": 123,
+     "id": 121,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 192,
@@ -15383,7 +15369,7 @@
      "visible": true
     },
     {
-     "id": 124,
+     "id": 122,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 192,
@@ -15393,7 +15379,7 @@
      "visible": true
     },
     {
-     "id": 125,
+     "id": 123,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1920,
@@ -15403,7 +15389,7 @@
      "visible": true
     },
     {
-     "id": 126,
+     "id": 124,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1920,
@@ -15413,7 +15399,7 @@
      "visible": true
     },
     {
-     "id": 127,
+     "id": 125,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1920,
@@ -15423,7 +15409,7 @@
      "visible": true
     },
     {
-     "id": 128,
+     "id": 126,
      "gid": 8,
      "name": "building-rafter-red_0_0",
      "x": 1920,
@@ -15433,7 +15419,7 @@
      "visible": true
     },
     {
-     "id": 129,
+     "id": 127,
      "gid": 14,
      "name": "building-tier-red_0_0",
      "x": 1920,
@@ -15443,7 +15429,7 @@
      "visible": true
     },
     {
-     "id": 130,
+     "id": 128,
      "gid": 5,
      "name": "building-entrance-3_0_0",
      "x": 1920,
@@ -15453,7 +15439,7 @@
      "visible": true
     },
     {
-     "id": 131,
+     "id": 129,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1984,
@@ -15463,7 +15449,7 @@
      "visible": true
     },
     {
-     "id": 132,
+     "id": 130,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 1984,
@@ -15473,7 +15459,7 @@
      "visible": true
     },
     {
-     "id": 133,
+     "id": 131,
      "gid": 111,
      "name": "sendai-stone-lantern_0_0",
      "x": 1984,
@@ -15483,7 +15469,7 @@
      "visible": true
     },
     {
-     "id": 134,
+     "id": 132,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 2048,
@@ -15493,7 +15479,7 @@
      "visible": true
     },
     {
-     "id": 135,
+     "id": 133,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 2048,
@@ -15503,7 +15489,7 @@
      "visible": true
     },
     {
-     "id": 136,
+     "id": 134,
      "gid": 6,
      "name": "building-rafter-black_0_0",
      "x": 2048,
@@ -15513,7 +15499,7 @@
      "visible": true
     },
     {
-     "id": 137,
+     "id": 135,
      "gid": 12,
      "name": "building-tier-black_0_0",
      "x": 2048,
@@ -15523,7 +15509,7 @@
      "visible": true
     },
     {
-     "id": 138,
+     "id": 136,
      "gid": 4,
      "name": "building-entrance-2_0_0",
      "x": 2048,
@@ -15533,7 +15519,7 @@
      "visible": true
     },
     {
-     "id": 139,
+     "id": 137,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 2112,
@@ -15543,11 +15529,31 @@
      "visible": true
     },
     {
-     "id": 140,
+     "id": 138,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 2176,
      "y": 2240,
+     "width": 128,
+     "height": 256,
+     "visible": true
+    },
+    {
+     "id": 139,
+     "gid": 106,
+     "name": "sendai-cedar_0_0",
+     "x": 2176,
+     "y": 2496,
+     "width": 128,
+     "height": 256,
+     "visible": true
+    },
+    {
+     "id": 140,
+     "gid": 106,
+     "name": "sendai-cedar_0_0",
+     "x": 2176,
+     "y": 2752,
      "width": 128,
      "height": 256,
      "visible": true
@@ -15557,33 +15563,13 @@
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 2176,
-     "y": 2496,
-     "width": 128,
-     "height": 256,
-     "visible": true
-    },
-    {
-     "id": 142,
-     "gid": 106,
-     "name": "sendai-cedar_0_0",
-     "x": 2176,
-     "y": 2752,
-     "width": 128,
-     "height": 256,
-     "visible": true
-    },
-    {
-     "id": 143,
-     "gid": 106,
-     "name": "sendai-cedar_0_0",
-     "x": 2176,
      "y": 3008,
      "width": 128,
      "height": 256,
      "visible": true
     },
     {
-     "id": 144,
+     "id": 142,
      "gid": 111,
      "name": "sendai-stone-lantern_0_0",
      "x": 2240,
@@ -15593,11 +15579,31 @@
      "visible": true
     },
     {
-     "id": 145,
+     "id": 143,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 2304,
      "y": 768,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 144,
+     "gid": 115,
+     "name": "shrub-large-circle_0_0",
+     "x": 2304,
+     "y": 896,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 145,
+     "gid": 115,
+     "name": "shrub-large-circle_0_0",
+     "x": 2304,
+     "y": 1024,
      "width": 128,
      "height": 128,
      "visible": true
@@ -15607,7 +15613,7 @@
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 2304,
-     "y": 896,
+     "y": 1152,
      "width": 128,
      "height": 128,
      "visible": true
@@ -15617,7 +15623,7 @@
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 2304,
-     "y": 1024,
+     "y": 1280,
      "width": 128,
      "height": 128,
      "visible": true
@@ -15627,7 +15633,7 @@
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 2304,
-     "y": 1152,
+     "y": 1408,
      "width": 128,
      "height": 128,
      "visible": true
@@ -15637,7 +15643,7 @@
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 2304,
-     "y": 1280,
+     "y": 1536,
      "width": 128,
      "height": 128,
      "visible": true
@@ -15647,33 +15653,13 @@
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 2304,
-     "y": 1408,
-     "width": 128,
-     "height": 128,
-     "visible": true
-    },
-    {
-     "id": 151,
-     "gid": 115,
-     "name": "shrub-large-circle_0_0",
-     "x": 2304,
-     "y": 1536,
-     "width": 128,
-     "height": 128,
-     "visible": true
-    },
-    {
-     "id": 152,
-     "gid": 115,
-     "name": "shrub-large-circle_0_0",
-     "x": 2304,
      "y": 1664,
      "width": 128,
      "height": 128,
      "visible": true
     },
     {
-     "id": 153,
+     "id": 151,
      "gid": 109,
      "name": "sendai-maple_0_0",
      "x": 2304,
@@ -15683,7 +15669,7 @@
      "visible": true
     },
     {
-     "id": 154,
+     "id": 152,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 2304,
@@ -15693,7 +15679,7 @@
      "visible": true
     },
     {
-     "id": 155,
+     "id": 153,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 2304,
@@ -15703,7 +15689,7 @@
      "visible": true
     },
     {
-     "id": 156,
+     "id": 154,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 2304,
@@ -15713,7 +15699,7 @@
      "visible": true
     },
     {
-     "id": 157,
+     "id": 155,
      "gid": 109,
      "name": "sendai-maple_0_0",
      "x": 2304,
@@ -15723,7 +15709,7 @@
      "visible": true
     },
     {
-     "id": 158,
+     "id": 156,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 2304,
@@ -15733,7 +15719,7 @@
      "visible": true
     },
     {
-     "id": 159,
+     "id": 157,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 2368,
@@ -15743,7 +15729,7 @@
      "visible": true
     },
     {
-     "id": 160,
+     "id": 158,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 2368,
@@ -15753,7 +15739,7 @@
      "visible": true
     },
     {
-     "id": 161,
+     "id": 159,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 2432,
@@ -15763,7 +15749,7 @@
      "visible": true
     },
     {
-     "id": 162,
+     "id": 160,
      "gid": 16,
      "name": "castle-wall-siding_0_0",
      "x": 2432,
@@ -15773,7 +15759,7 @@
      "visible": true
     },
     {
-     "id": 163,
+     "id": 161,
      "gid": 60,
      "name": "hokuriku-ginkgo_0_0",
      "x": 2432,
@@ -15783,7 +15769,7 @@
      "visible": true
     },
     {
-     "id": 164,
+     "id": 162,
      "gid": 109,
      "name": "sendai-maple_0_0",
      "x": 2432,
@@ -15793,7 +15779,7 @@
      "visible": true
     },
     {
-     "id": 165,
+     "id": 163,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 2432,
@@ -15803,7 +15789,7 @@
      "visible": true
     },
     {
-     "id": 166,
+     "id": 164,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 2432,
@@ -15813,7 +15799,7 @@
      "visible": true
     },
     {
-     "id": 167,
+     "id": 165,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 2432,
@@ -15823,7 +15809,7 @@
      "visible": true
     },
     {
-     "id": 168,
+     "id": 166,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 2432,
@@ -15833,7 +15819,7 @@
      "visible": true
     },
     {
-     "id": 169,
+     "id": 167,
      "gid": 109,
      "name": "sendai-maple_0_0",
      "x": 2432,
@@ -15843,7 +15829,7 @@
      "visible": true
     },
     {
-     "id": 170,
+     "id": 168,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 2496,
@@ -15853,7 +15839,7 @@
      "visible": true
     },
     {
-     "id": 171,
+     "id": 169,
      "gid": 16,
      "name": "castle-wall-siding_0_0",
      "x": 2496,
@@ -15863,7 +15849,7 @@
      "visible": true
     },
     {
-     "id": 172,
+     "id": 170,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 256,
@@ -15873,7 +15859,7 @@
      "visible": true
     },
     {
-     "id": 173,
+     "id": 171,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 256,
@@ -15883,7 +15869,7 @@
      "visible": true
     },
     {
-     "id": 174,
+     "id": 172,
      "gid": 62,
      "name": "kanazawa-chaya-a_0_0",
      "x": 256,
@@ -15893,7 +15879,7 @@
      "visible": true
     },
     {
-     "id": 175,
+     "id": 173,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 256,
@@ -15903,7 +15889,7 @@
      "visible": true
     },
     {
-     "id": 176,
+     "id": 174,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 256,
@@ -15913,7 +15899,7 @@
      "visible": true
     },
     {
-     "id": 177,
+     "id": 175,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 256,
@@ -15923,7 +15909,7 @@
      "visible": true
     },
     {
-     "id": 178,
+     "id": 176,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 256,
@@ -15933,7 +15919,7 @@
      "visible": true
     },
     {
-     "id": 179,
+     "id": 177,
      "gid": 7,
      "name": "building-rafter-blue_0_0",
      "x": 256,
@@ -15943,7 +15929,7 @@
      "visible": true
     },
     {
-     "id": 180,
+     "id": 178,
      "gid": 13,
      "name": "building-tier-blue_0_0",
      "x": 256,
@@ -15953,7 +15939,7 @@
      "visible": true
     },
     {
-     "id": 181,
+     "id": 179,
      "gid": 3,
      "name": "building-entrance-1_0_0",
      "x": 256,
@@ -15963,7 +15949,7 @@
      "visible": true
     },
     {
-     "id": 182,
+     "id": 180,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 256,
@@ -15973,7 +15959,7 @@
      "visible": true
     },
     {
-     "id": 183,
+     "id": 181,
      "gid": 64,
      "name": "kanazawa-ishikawa-gate_0_0",
      "x": 2560,
@@ -15983,7 +15969,7 @@
      "visible": true
     },
     {
-     "id": 184,
+     "id": 182,
      "gid": 109,
      "name": "sendai-maple_0_0",
      "x": 2560,
@@ -15993,7 +15979,7 @@
      "visible": true
     },
     {
-     "id": 185,
+     "id": 183,
      "gid": 60,
      "name": "hokuriku-ginkgo_0_0",
      "x": 2560,
@@ -16003,7 +15989,7 @@
      "visible": true
     },
     {
-     "id": 186,
+     "id": 184,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 2560,
@@ -16013,7 +15999,7 @@
      "visible": true
     },
     {
-     "id": 187,
+     "id": 185,
      "gid": 109,
      "name": "sendai-maple_0_0",
      "x": 2560,
@@ -16023,7 +16009,7 @@
      "visible": true
     },
     {
-     "id": 188,
+     "id": 186,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 2560,
@@ -16033,7 +16019,7 @@
      "visible": true
     },
     {
-     "id": 189,
+     "id": 187,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 2560,
@@ -16043,7 +16029,7 @@
      "visible": true
     },
     {
-     "id": 190,
+     "id": 188,
      "gid": 109,
      "name": "sendai-maple_0_0",
      "x": 2560,
@@ -16053,7 +16039,7 @@
      "visible": true
     },
     {
-     "id": 191,
+     "id": 189,
      "gid": 109,
      "name": "sendai-maple_0_0",
      "x": 2560,
@@ -16063,7 +16049,7 @@
      "visible": true
     },
     {
-     "id": 192,
+     "id": 190,
      "gid": 111,
      "name": "sendai-stone-lantern_0_0",
      "x": 2624,
@@ -16073,7 +16059,7 @@
      "visible": true
     },
     {
-     "id": 193,
+     "id": 191,
      "gid": 111,
      "name": "sendai-stone-lantern_0_0",
      "x": 2624,
@@ -16083,7 +16069,7 @@
      "visible": true
     },
     {
-     "id": 194,
+     "id": 192,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 2624,
@@ -16093,7 +16079,7 @@
      "visible": true
     },
     {
-     "id": 195,
+     "id": 193,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 2688,
@@ -16103,7 +16089,7 @@
      "visible": true
     },
     {
-     "id": 196,
+     "id": 194,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 2688,
@@ -16113,7 +16099,7 @@
      "visible": true
     },
     {
-     "id": 197,
+     "id": 195,
      "gid": 44,
      "name": "fox-statue-base-1_0_0",
      "x": 2752,
@@ -16123,7 +16109,7 @@
      "visible": true
     },
     {
-     "id": 198,
+     "id": 196,
      "gid": 113,
      "name": "shrine-building_0_0",
      "x": 2816,
@@ -16133,7 +16119,7 @@
      "visible": true
     },
     {
-     "id": 199,
+     "id": 197,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 2816,
@@ -16143,7 +16129,7 @@
      "visible": true
     },
     {
-     "id": 200,
+     "id": 198,
      "gid": 109,
      "name": "sendai-maple_0_0",
      "x": 2816,
@@ -16153,7 +16139,7 @@
      "visible": true
     },
     {
-     "id": 201,
+     "id": 199,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 2944,
@@ -16163,7 +16149,7 @@
      "visible": true
     },
     {
-     "id": 202,
+     "id": 200,
      "gid": 111,
      "name": "sendai-stone-lantern_0_0",
      "x": 2944,
@@ -16173,7 +16159,7 @@
      "visible": true
     },
     {
-     "id": 203,
+     "id": 201,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 2944,
@@ -16183,7 +16169,7 @@
      "visible": true
     },
     {
-     "id": 204,
+     "id": 202,
      "gid": 109,
      "name": "sendai-maple_0_0",
      "x": 2944,
@@ -16193,7 +16179,7 @@
      "visible": true
     },
     {
-     "id": 205,
+     "id": 203,
      "gid": 109,
      "name": "sendai-maple_0_0",
      "x": 2944,
@@ -16203,7 +16189,7 @@
      "visible": true
     },
     {
-     "id": 206,
+     "id": 204,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 2944,
@@ -16213,7 +16199,7 @@
      "visible": true
     },
     {
-     "id": 207,
+     "id": 205,
      "gid": 109,
      "name": "sendai-maple_0_0",
      "x": 2944,
@@ -16223,7 +16209,7 @@
      "visible": true
     },
     {
-     "id": 208,
+     "id": 206,
      "gid": 44,
      "name": "fox-statue-base-1_0_0",
      "x": 3008,
@@ -16233,7 +16219,7 @@
      "visible": true
     },
     {
-     "id": 209,
+     "id": 207,
      "gid": 16,
      "name": "castle-wall-siding_0_0",
      "x": 3072,
@@ -16243,7 +16229,7 @@
      "visible": true
     },
     {
-     "id": 210,
+     "id": 208,
      "gid": 109,
      "name": "sendai-maple_0_0",
      "x": 3072,
@@ -16253,11 +16239,31 @@
      "visible": true
     },
     {
-     "id": 211,
+     "id": 209,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 3072,
      "y": 2304,
+     "width": 128,
+     "height": 256,
+     "visible": true
+    },
+    {
+     "id": 210,
+     "gid": 106,
+     "name": "sendai-cedar_0_0",
+     "x": 3072,
+     "y": 256,
+     "width": 128,
+     "height": 256,
+     "visible": true
+    },
+    {
+     "id": 211,
+     "gid": 106,
+     "name": "sendai-cedar_0_0",
+     "x": 3072,
+     "y": 2560,
      "width": 128,
      "height": 256,
      "visible": true
@@ -16267,33 +16273,13 @@
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 3072,
-     "y": 256,
-     "width": 128,
-     "height": 256,
-     "visible": true
-    },
-    {
-     "id": 213,
-     "gid": 106,
-     "name": "sendai-cedar_0_0",
-     "x": 3072,
-     "y": 2560,
-     "width": 128,
-     "height": 256,
-     "visible": true
-    },
-    {
-     "id": 214,
-     "gid": 106,
-     "name": "sendai-cedar_0_0",
-     "x": 3072,
      "y": 3008,
      "width": 128,
      "height": 256,
      "visible": true
     },
     {
-     "id": 215,
+     "id": 213,
      "gid": 16,
      "name": "castle-wall-siding_0_0",
      "x": 3136,
@@ -16303,7 +16289,7 @@
      "visible": true
     },
     {
-     "id": 216,
+     "id": 214,
      "gid": 65,
      "name": "kanazawa-kotoji_0_0",
      "x": 3136,
@@ -16313,7 +16299,7 @@
      "visible": true
     },
     {
-     "id": 217,
+     "id": 215,
      "gid": 60,
      "name": "hokuriku-ginkgo_0_0",
      "x": 3136,
@@ -16323,11 +16309,31 @@
      "visible": true
     },
     {
-     "id": 218,
+     "id": 216,
      "gid": 111,
      "name": "sendai-stone-lantern_0_0",
      "x": 3136,
      "y": 2816,
+     "width": 64,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 217,
+     "gid": 107,
+     "name": "sendai-earthen-wall_0_0",
+     "x": 320,
+     "y": 1344,
+     "width": 64,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 218,
+     "gid": 107,
+     "name": "sendai-earthen-wall_0_0",
+     "x": 320,
+     "y": 2304,
      "width": 64,
      "height": 128,
      "visible": true
@@ -16337,33 +16343,13 @@
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 320,
-     "y": 1344,
-     "width": 64,
-     "height": 128,
-     "visible": true
-    },
-    {
-     "id": 220,
-     "gid": 107,
-     "name": "sendai-earthen-wall_0_0",
-     "x": 320,
-     "y": 2304,
-     "width": 64,
-     "height": 128,
-     "visible": true
-    },
-    {
-     "id": 221,
-     "gid": 107,
-     "name": "sendai-earthen-wall_0_0",
-     "x": 320,
      "y": 2688,
      "width": 64,
      "height": 128,
      "visible": true
     },
     {
-     "id": 222,
+     "id": 220,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 3200,
@@ -16373,7 +16359,7 @@
      "visible": true
     },
     {
-     "id": 223,
+     "id": 221,
      "gid": 16,
      "name": "castle-wall-siding_0_0",
      "x": 3200,
@@ -16383,7 +16369,7 @@
      "visible": true
     },
     {
-     "id": 224,
+     "id": 222,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 3200,
@@ -16393,7 +16379,7 @@
      "visible": true
     },
     {
-     "id": 225,
+     "id": 223,
      "gid": 109,
      "name": "sendai-maple_0_0",
      "x": 3200,
@@ -16403,7 +16389,7 @@
      "visible": true
     },
     {
-     "id": 226,
+     "id": 224,
      "gid": 16,
      "name": "castle-wall-siding_0_0",
      "x": 3264,
@@ -16413,7 +16399,7 @@
      "visible": true
     },
     {
-     "id": 227,
+     "id": 225,
      "gid": 16,
      "name": "castle-wall-siding_0_0",
      "x": 3328,
@@ -16423,7 +16409,7 @@
      "visible": true
     },
     {
-     "id": 228,
+     "id": 226,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 3328,
@@ -16433,7 +16419,7 @@
      "visible": true
     },
     {
-     "id": 229,
+     "id": 227,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 3328,
@@ -16443,7 +16429,7 @@
      "visible": true
     },
     {
-     "id": 230,
+     "id": 228,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 3328,
@@ -16453,7 +16439,7 @@
      "visible": true
     },
     {
-     "id": 231,
+     "id": 229,
      "gid": 109,
      "name": "sendai-maple_0_0",
      "x": 3328,
@@ -16463,7 +16449,7 @@
      "visible": true
     },
     {
-     "id": 232,
+     "id": 230,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 3392,
@@ -16473,7 +16459,7 @@
      "visible": true
     },
     {
-     "id": 233,
+     "id": 231,
      "gid": 16,
      "name": "castle-wall-siding_0_0",
      "x": 3392,
@@ -16483,7 +16469,7 @@
      "visible": true
     },
     {
-     "id": 234,
+     "id": 232,
      "gid": 109,
      "name": "sendai-maple_0_0",
      "x": 3392,
@@ -16493,11 +16479,31 @@
      "visible": true
     },
     {
-     "id": 235,
+     "id": 233,
      "gid": 109,
      "name": "sendai-maple_0_0",
      "x": 3392,
      "y": 2176,
+     "width": 128,
+     "height": 192,
+     "visible": true
+    },
+    {
+     "id": 234,
+     "gid": 106,
+     "name": "sendai-cedar_0_0",
+     "x": 3392,
+     "y": 2368,
+     "width": 128,
+     "height": 256,
+     "visible": true
+    },
+    {
+     "id": 235,
+     "gid": 109,
+     "name": "sendai-maple_0_0",
+     "x": 3392,
+     "y": 2688,
      "width": 128,
      "height": 192,
      "visible": true
@@ -16507,33 +16513,13 @@
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 3392,
-     "y": 2368,
-     "width": 128,
-     "height": 256,
-     "visible": true
-    },
-    {
-     "id": 237,
-     "gid": 109,
-     "name": "sendai-maple_0_0",
-     "x": 3392,
-     "y": 2688,
-     "width": 128,
-     "height": 192,
-     "visible": true
-    },
-    {
-     "id": 238,
-     "gid": 106,
-     "name": "sendai-cedar_0_0",
-     "x": 3392,
      "y": 2880,
      "width": 128,
      "height": 256,
      "visible": true
     },
     {
-     "id": 239,
+     "id": 237,
      "gid": 16,
      "name": "castle-wall-siding_0_0",
      "x": 3456,
@@ -16543,11 +16529,31 @@
      "visible": true
     },
     {
-     "id": 240,
+     "id": 238,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 3456,
      "y": 2240,
+     "width": 128,
+     "height": 256,
+     "visible": true
+    },
+    {
+     "id": 239,
+     "gid": 106,
+     "name": "sendai-cedar_0_0",
+     "x": 3456,
+     "y": 2496,
+     "width": 128,
+     "height": 256,
+     "visible": true
+    },
+    {
+     "id": 240,
+     "gid": 106,
+     "name": "sendai-cedar_0_0",
+     "x": 3456,
+     "y": 256,
      "width": 128,
      "height": 256,
      "visible": true
@@ -16557,7 +16563,7 @@
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 3456,
-     "y": 2496,
+     "y": 2752,
      "width": 128,
      "height": 256,
      "visible": true
@@ -16567,33 +16573,13 @@
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 3456,
-     "y": 256,
-     "width": 128,
-     "height": 256,
-     "visible": true
-    },
-    {
-     "id": 243,
-     "gid": 106,
-     "name": "sendai-cedar_0_0",
-     "x": 3456,
-     "y": 2752,
-     "width": 128,
-     "height": 256,
-     "visible": true
-    },
-    {
-     "id": 244,
-     "gid": 106,
-     "name": "sendai-cedar_0_0",
-     "x": 3456,
      "y": 3008,
      "width": 128,
      "height": 256,
      "visible": true
     },
     {
-     "id": 245,
+     "id": 243,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 3520,
@@ -16603,7 +16589,7 @@
      "visible": true
     },
     {
-     "id": 246,
+     "id": 244,
      "gid": 16,
      "name": "castle-wall-siding_0_0",
      "x": 3520,
@@ -16613,7 +16599,7 @@
      "visible": true
     },
     {
-     "id": 247,
+     "id": 245,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 3520,
@@ -16623,7 +16609,7 @@
      "visible": true
     },
     {
-     "id": 248,
+     "id": 246,
      "gid": 16,
      "name": "castle-wall-siding_0_0",
      "x": 3584,
@@ -16633,7 +16619,7 @@
      "visible": true
     },
     {
-     "id": 249,
+     "id": 247,
      "gid": 60,
      "name": "hokuriku-ginkgo_0_0",
      "x": 3584,
@@ -16643,7 +16629,7 @@
      "visible": true
     },
     {
-     "id": 250,
+     "id": 248,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 3584,
@@ -16653,7 +16639,7 @@
      "visible": true
     },
     {
-     "id": 251,
+     "id": 249,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 3584,
@@ -16663,7 +16649,7 @@
      "visible": true
     },
     {
-     "id": 252,
+     "id": 250,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 3584,
@@ -16673,7 +16659,7 @@
      "visible": true
     },
     {
-     "id": 253,
+     "id": 251,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 3584,
@@ -16683,7 +16669,7 @@
      "visible": true
     },
     {
-     "id": 254,
+     "id": 252,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 3584,
@@ -16693,7 +16679,7 @@
      "visible": true
     },
     {
-     "id": 255,
+     "id": 253,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 3584,
@@ -16703,7 +16689,7 @@
      "visible": true
     },
     {
-     "id": 256,
+     "id": 254,
      "gid": 109,
      "name": "sendai-maple_0_0",
      "x": 3584,
@@ -16713,7 +16699,7 @@
      "visible": true
     },
     {
-     "id": 257,
+     "id": 255,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 3584,
@@ -16723,7 +16709,7 @@
      "visible": true
     },
     {
-     "id": 258,
+     "id": 256,
      "gid": 16,
      "name": "castle-wall-siding_0_0",
      "x": 3648,
@@ -16733,7 +16719,7 @@
      "visible": true
     },
     {
-     "id": 259,
+     "id": 257,
      "gid": 111,
      "name": "sendai-stone-lantern_0_0",
      "x": 3648,
@@ -16743,7 +16729,7 @@
      "visible": true
     },
     {
-     "id": 260,
+     "id": 258,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
@@ -16753,7 +16739,7 @@
      "visible": true
     },
     {
-     "id": 261,
+     "id": 259,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
@@ -16763,7 +16749,7 @@
      "visible": true
     },
     {
-     "id": 262,
+     "id": 260,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
@@ -16773,7 +16759,7 @@
      "visible": true
     },
     {
-     "id": 263,
+     "id": 261,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
@@ -16783,7 +16769,7 @@
      "visible": true
     },
     {
-     "id": 264,
+     "id": 262,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
@@ -16793,7 +16779,7 @@
      "visible": true
     },
     {
-     "id": 265,
+     "id": 263,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
@@ -16803,7 +16789,7 @@
      "visible": true
     },
     {
-     "id": 266,
+     "id": 264,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
@@ -16813,7 +16799,7 @@
      "visible": true
     },
     {
-     "id": 267,
+     "id": 265,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
@@ -16823,7 +16809,7 @@
      "visible": true
     },
     {
-     "id": 268,
+     "id": 266,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
@@ -16833,7 +16819,7 @@
      "visible": true
     },
     {
-     "id": 269,
+     "id": 267,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
@@ -16843,7 +16829,7 @@
      "visible": true
     },
     {
-     "id": 270,
+     "id": 268,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
@@ -16853,7 +16839,7 @@
      "visible": true
     },
     {
-     "id": 271,
+     "id": 269,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
@@ -16863,7 +16849,7 @@
      "visible": true
     },
     {
-     "id": 272,
+     "id": 270,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
@@ -16873,7 +16859,7 @@
      "visible": true
     },
     {
-     "id": 273,
+     "id": 271,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
@@ -16883,7 +16869,7 @@
      "visible": true
     },
     {
-     "id": 274,
+     "id": 272,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
@@ -16893,7 +16879,7 @@
      "visible": true
     },
     {
-     "id": 275,
+     "id": 273,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
@@ -16903,7 +16889,7 @@
      "visible": true
     },
     {
-     "id": 276,
+     "id": 274,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
@@ -16913,7 +16899,7 @@
      "visible": true
     },
     {
-     "id": 277,
+     "id": 275,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
@@ -16923,7 +16909,7 @@
      "visible": true
     },
     {
-     "id": 278,
+     "id": 276,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
@@ -16933,7 +16919,7 @@
      "visible": true
     },
     {
-     "id": 279,
+     "id": 277,
      "gid": 115,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
@@ -16943,7 +16929,7 @@
      "visible": true
     },
     {
-     "id": 280,
+     "id": 278,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 384,
@@ -16953,7 +16939,7 @@
      "visible": true
     },
     {
-     "id": 281,
+     "id": 279,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 384,
@@ -16963,7 +16949,7 @@
      "visible": true
     },
     {
-     "id": 282,
+     "id": 280,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 384,
@@ -16973,7 +16959,7 @@
      "visible": true
     },
     {
-     "id": 283,
+     "id": 281,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 384,
@@ -16983,7 +16969,7 @@
      "visible": true
     },
     {
-     "id": 284,
+     "id": 282,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 384,
@@ -16993,7 +16979,7 @@
      "visible": true
     },
     {
-     "id": 285,
+     "id": 283,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 448,
@@ -17003,7 +16989,7 @@
      "visible": true
     },
     {
-     "id": 286,
+     "id": 284,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 448,
@@ -17013,7 +16999,7 @@
      "visible": true
     },
     {
-     "id": 287,
+     "id": 285,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 448,
@@ -17023,7 +17009,7 @@
      "visible": true
     },
     {
-     "id": 288,
+     "id": 286,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 512,
@@ -17033,7 +17019,7 @@
      "visible": true
     },
     {
-     "id": 289,
+     "id": 287,
      "gid": 63,
      "name": "kanazawa-chaya-b_0_0",
      "x": 512,
@@ -17043,7 +17029,7 @@
      "visible": true
     },
     {
-     "id": 290,
+     "id": 288,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 512,
@@ -17053,7 +17039,7 @@
      "visible": true
     },
     {
-     "id": 291,
+     "id": 289,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 512,
@@ -17063,7 +17049,7 @@
      "visible": true
     },
     {
-     "id": 292,
+     "id": 290,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 512,
@@ -17073,7 +17059,7 @@
      "visible": true
     },
     {
-     "id": 293,
+     "id": 291,
      "gid": 110,
      "name": "sendai-pine_0_0",
      "x": 512,
@@ -17083,7 +17069,7 @@
      "visible": true
     },
     {
-     "id": 294,
+     "id": 292,
      "gid": 106,
      "name": "sendai-cedar_0_0",
      "x": 512,
@@ -17093,7 +17079,7 @@
      "visible": true
     },
     {
-     "id": 295,
+     "id": 293,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 576,
@@ -17103,7 +17089,7 @@
      "visible": true
     },
     {
-     "id": 296,
+     "id": 294,
      "gid": 66,
      "name": "kanazawa-whisky-bar_0_0",
      "x": 576,
@@ -17113,7 +17099,7 @@
      "visible": true
     },
     {
-     "id": 297,
+     "id": 295,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 576,
@@ -17123,7 +17109,7 @@
      "visible": true
     },
     {
-     "id": 298,
+     "id": 296,
      "gid": 107,
      "name": "sendai-earthen-wall_0_0",
      "x": 576,
@@ -23462,7 +23448,7 @@
    "draworder": "index",
    "objects": [
     {
-     "id": 299,
+     "id": 297,
      "gid": 9,
      "name": "building-roof-black_0_0",
      "x": 640,
@@ -23472,7 +23458,7 @@
      "visible": true
     },
     {
-     "id": 300,
+     "id": 298,
      "gid": 1,
      "name": "7-11-sign-left_0_0",
      "x": 1408,
@@ -23482,7 +23468,7 @@
      "visible": true
     },
     {
-     "id": 301,
+     "id": 299,
      "gid": 9,
      "name": "building-roof-black_0_0",
      "x": 1536,
@@ -23492,7 +23478,7 @@
      "visible": true
     },
     {
-     "id": 302,
+     "id": 300,
      "gid": 11,
      "name": "building-roof-red_0_0",
      "x": 1920,
@@ -23502,7 +23488,7 @@
      "visible": true
     },
     {
-     "id": 303,
+     "id": 301,
      "gid": 9,
      "name": "building-roof-black_0_0",
      "x": 2048,
@@ -23512,7 +23498,7 @@
      "visible": true
     },
     {
-     "id": 304,
+     "id": 302,
      "gid": 10,
      "name": "building-roof-blue_0_0",
      "x": 256,
@@ -23522,7 +23508,7 @@
      "visible": true
     },
     {
-     "id": 305,
+     "id": 303,
      "gid": 114,
      "name": "shrine-top_0_0",
      "x": 2752,
@@ -26456,67 +26442,7 @@
     45,
     45,
     45,
-    45,
-    45,
-    45,
-    45,
     0,
-    0,
-    0,
-    0,
-    0,
-    45,
-    45,
-    45,
-    0,
-    0,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
-    45,
     45,
     45,
     45,
@@ -26526,7 +26452,7 @@
     0,
     0,
     45,
-    0,
+    45,
     45,
     0,
     0,
@@ -26575,11 +26501,71 @@
     45,
     45,
     45,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    45,
+    0,
+    45,
+    0,
+    0,
     45,
     45,
     45,
     45,
     45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -26711,7 +26697,7 @@
    "draworder": "index",
    "objects": [
     {
-     "id": 306,
+     "id": 304,
      "name": "transporter",
      "point": true,
      "x": 2144.0,
@@ -26748,7 +26734,7 @@
      ]
     },
     {
-     "id": 307,
+     "id": 305,
      "name": "transporter",
      "point": true,
      "x": 3808.0,
@@ -26785,7 +26771,7 @@
      ]
     },
     {
-     "id": 308,
+     "id": 306,
      "name": "transporter",
      "point": true,
      "x": 3808.0,
@@ -26822,7 +26808,7 @@
      ]
     },
     {
-     "id": 309,
+     "id": 307,
      "name": "transporter",
      "point": true,
      "x": 3808.0,
@@ -26859,7 +26845,7 @@
      ]
     },
     {
-     "id": 310,
+     "id": 308,
      "name": "transporter",
      "point": true,
      "x": 1312.0,
@@ -26896,7 +26882,7 @@
      ]
     },
     {
-     "id": 311,
+     "id": 309,
      "name": "transporter",
      "point": true,
      "x": 1504.0,
@@ -26933,7 +26919,7 @@
      ]
     },
     {
-     "id": 312,
+     "id": 310,
      "name": "transporter",
      "point": true,
      "x": 1824.0,
@@ -26970,7 +26956,7 @@
      ]
     },
     {
-     "id": 313,
+     "id": 311,
      "name": "transporter",
      "point": true,
      "x": 352.0,
@@ -27007,7 +26993,7 @@
      ]
     },
     {
-     "id": 314,
+     "id": 312,
      "name": "transporter",
      "point": true,
      "x": 1632.0,
@@ -27044,7 +27030,7 @@
      ]
     },
     {
-     "id": 315,
+     "id": 313,
      "name": "transporter",
      "point": true,
      "x": 2912.0,
@@ -27081,7 +27067,7 @@
      ]
     },
     {
-     "id": 316,
+     "id": 314,
      "name": "transporter",
      "point": true,
      "x": 992.0,
@@ -27118,7 +27104,7 @@
      ]
     },
     {
-     "id": 317,
+     "id": 315,
      "name": "transporter",
      "point": true,
      "x": 1824.0,
@@ -27155,7 +27141,7 @@
      ]
     },
     {
-     "id": 318,
+     "id": 316,
      "name": "transporter",
      "point": true,
      "x": 352.0,
@@ -27192,7 +27178,7 @@
      ]
     },
     {
-     "id": 319,
+     "id": 317,
      "name": "transporter",
      "point": true,
      "x": 608.0,
@@ -27229,7 +27215,7 @@
      ]
     },
     {
-     "id": 320,
+     "id": 318,
      "name": "transporter",
      "point": true,
      "x": 864.0,
@@ -27266,7 +27252,7 @@
      ]
     },
     {
-     "id": 321,
+     "id": 319,
      "name": "transporter",
      "point": true,
      "x": 1120.0,
@@ -27303,7 +27289,7 @@
      ]
     },
     {
-     "id": 322,
+     "id": 320,
      "name": "transporter",
      "point": true,
      "x": 672.0,
@@ -27340,7 +27326,44 @@
      ]
     },
     {
-     "id": 323,
+     "id": 321,
+     "name": "transporter",
+     "point": true,
+     "x": 992.0,
+     "y": 3104.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "DevhouseKanazawa1F"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 11
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 13
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 322,
      "name": "boundary",
      "x": 0,
      "y": 0,

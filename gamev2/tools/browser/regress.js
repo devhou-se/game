@@ -413,20 +413,18 @@ async function profile(label, opts, body) {
     }
 }
 
-// ------------------------------------------------------------------ a Devhouse (issue #69)
+// ------------------------------------------------------------------ a Devhouse (issues #69, #552)
 
 /**
- * In by the street door of a Devhouse - the tallest one, or the other - with one real step: the room, the fade,
- * the HUD name. Returns the house, for devhouseStair.
+ * In by the street door of the Devhouse whose ground floor is room `key` (the room whose marker carries the
+ * street door), with one real step: the room, the fade, the HUD name. Returns the house, for devhouseStair.
  */
-async function devhouseEnter(page, tallest) {
-    const house = await page.evaluate((tallest) => {
+async function devhouseEnter(page, key) {
+    const house = await page.evaluate((key) => {
         const { s, rm } = __t, rooms = s.config.rooms;
-        // the ground floor of a Devhouse is the room whose marker carries the street door; its floors share its host
+        // its floors share its host
         const floors = (k) => Object.values(rooms).filter(r => r.devhouse && r.devhouse.host === rooms[k].devhouse.host).length;
-        const grounds = Object.keys(rooms).filter(k => rooms[k].devhouse && rooms[k].devhouse.door && rm.rooms[k]).sort((a, b) => floors(b) - floors(a));
-        const key = tallest ? grounds[0] : grounds[grounds.length - 1];
-        if (!key || grounds.length < 2) return null;
+        if (!rooms[key] || !rooms[key].devhouse || !rooms[key].devhouse.door || !rm.rooms[key]) return null;
         const { host, door } = rooms[key].devhouse;
         const at = rm.resolve(host, door[0], door[1]), n = rm.resolve(host, door[0], door[1] + 1);
         const t = rm.rooms[at.room].transporters.find(t => t.gridX === at.x && t.gridY === at.y);
@@ -434,8 +432,8 @@ async function devhouseEnter(page, tallest) {
         rm.__sw = 0; rm.__fade = 0;
         return { key, floors: floors(key), outside: n.room, n: { x: n.x, y: n.y }, dx: at.x - n.x, dy: at.y - n.y, open: __t.open(n.x, n.y), quiet: __t.quiet(n.x, n.y, 1),
             door: t && { room: t.targetRoom, x: t.targetX, y: t.targetY }, name: __t.roomName(key), brief: hudBrief(__t.roomName(key)) };
-    }, tallest);
-    need(house, 'no two Devhouses (config rooms with a `devhouse` marker that carries the street door)');
+    }, key);
+    need(house, { noDevhouseGroundFloor: key, why: 'a config room with a `devhouse` marker that carries the street door' });
     need(house.open && house.quiet && house.door && house.door.room === house.key, { noStreetDoorToWalkInto: house });
     await idle(page);
     await page.evaluate('__t.unsee()');
@@ -444,7 +442,7 @@ async function devhouseEnter(page, tallest) {
     need(st.pos.room === house.key && st.pos.x === house.door.x && st.pos.y === house.door.y, { notInside: st.pos, house });
     need(st.sw === 1 && st.fade === 1 && st.seen.fade > 0 && st.seen.transition > 0, { noFadeThroughDoor: st });
     // the floor is on the bar: the whole name where there is room, its short form ("Devhouse 1F") on a phone
-    need(st.hud.shown && st.hud.room.includes(house.brief) && /\dF$/.test(house.brief), { hud: st.hud.room, expected: house.brief });
+    need(st.hud.shown && st.hud.room.includes(house.brief) && /(\dF|B\d)$/.test(house.brief), { hud: st.hud.room, expected: house.brief });
     need(st.free && !st.portal && st.screen.inView && st.screen.visible, { inside: st });
     return house;
 }
@@ -512,15 +510,18 @@ async function devhouseStair(page, house) {
     const stair = await page.evaluate((house) => {
         const { s, rm } = __t, rooms = s.config.rooms;
         if (rm.currentRoom !== house.key) __t.place(house.key, house.door.x, house.door.y);
-        // the way up: the ground floor's exit into another floor of the house, and the cells it is stepped onto from
-        const up = __t.room().transporters.find(t => rooms[t.targetRoom] && rooms[t.targetRoom].devhouse);
+        // the way up: the ground floor's exit into a higher floor of the house (Kita's also has a way down), and the
+        // cell it is stepped onto from - north or south of it, where it can be walked into from more sides than one
+        const floor = rooms[house.key].devhouse.floor;
+        const up = __t.room().transporters.find(t => rooms[t.targetRoom] && rooms[t.targetRoom].devhouse && rooms[t.targetRoom].devhouse.floor > floor);
         if (!up) return null;
-        const from = __t.DIRS.map(([dx, dy]) => ({ x: up.gridX - dx, y: up.gridY - dy, dx, dy })).filter(n => __t.open(n.x, n.y));
+        const sides = __t.DIRS.map(([dx, dy]) => ({ x: up.gridX - dx, y: up.gridY - dy, dx, dy })).filter(n => __t.open(n.x, n.y));
+        const from = sides.length === 1 ? sides : sides.filter(n => n.dx === 0);
         if (from.length === 1) __t.place(house.key, from[0].x, from[0].y);
         rm.__sw = 0;
         return { up: { x: up.gridX, y: up.gridY }, to: { room: up.targetRoom, x: up.targetX, y: up.targetY }, from, brief: hudBrief(__t.roomName(up.targetRoom)), pos: __t.pos() };
     }, house);
-    need(stair && stair.from.length === 1, { noStairWithOneWayOntoIt: stair, house });
+    need(stair && stair.from.length === 1, { noStairWithOneWayNorthOrSouthOntoIt: stair, house });
     const [from] = stair.from;
     await idle(page);
     const key = KEYS[`${from.dx},${from.dy}`][0], rooms = [];
@@ -1428,11 +1429,22 @@ async function desktop(shared) {
         // 5b --------------------------------------------------------------- a Devhouse, by its street door and its stairs
         let house = null;
         await cleanly('devhouse-enter', async () => {
-            house = await devhouseEnter(page, true);
+            house = await devhouseEnter(page, 'DevhouseTokyo1F');
             await page.screenshot({ path: path.join(SHOTS, 'regress_devhouse.png') });
         });
 
         await cleanly('devhouse-stair-held', async () => devhouseStair(page, house));
+
+        // devhouse 2's four (#552): in by each street door, and up the first flight with the key held where there is one
+        await cleanly('devhouse-new', async () => {
+            for (const city of ['Shiogama', 'Kita', 'Kanazawa', 'Fukuoka']) {
+                const there = await devhouseEnter(page, `Devhouse${city}1F`);
+                await page.screenshot({ path: path.join(SHOTS, `regress_devhouse_${city.toLowerCase()}.png`) });
+                if (there.floors > 1) await devhouseStair(page, there);
+                else await page.evaluate('__t.home()');
+                await idle(page);
+            }
+        });
 
         // 5c --------------------------------------------------------------- the reception desk's choice of three jobs (#459)
         await cleanly('career-desk', async () => {
@@ -3311,11 +3323,21 @@ async function phones() {
 
         // the other Devhouse on the phone: the bar has no room for the whole name there, and says the floor
         await cleanly('phone-landscape-devhouse', async () => {
-            const house = await devhouseEnter(page, false);
+            const house = await devhouseEnter(page, 'DevhouseOsaka1F');
             const bar = await page.evaluate('__t.hud()');
             need(bar.oneRow && bar.room.startsWith(house.brief), { floorNotOnTheBar: bar, expected: house.brief });
             await page.screenshot({ path: path.join(SHOTS, 'regress_phone_devhouse.png') });
             await devhouseStair(page, house);
+            need(errors.length === 0, { errors });
+        });
+
+        // the widest Devhouse floor on the phone (#552): Shiogama 1F is 14 cells across, its floor on the bar
+        await cleanly('phone-landscape-devhouse-wide', async () => {
+            const house = await devhouseEnter(page, 'DevhouseShiogama1F');
+            const bar = await page.evaluate('__t.hud()');
+            need(bar.oneRow && bar.room.startsWith(house.brief), { floorNotOnTheBar: bar, expected: house.brief });
+            await page.screenshot({ path: path.join(SHOTS, 'regress_phone_devhouse_wide.png') });
+            await page.evaluate('__t.home()');
             need(errors.length === 0, { errors });
         });
 

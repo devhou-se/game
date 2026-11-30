@@ -1,5 +1,6 @@
-// The Devhouses of Tokyo and Osaka (issue #69): tools/generate_devhouses.py, tools/generate_devhouse_art.py,
-// the Devhouse row of roomgen.OWNED_DOORS, and the flavour and glow rows of what stands in them.
+// The Devhouses (issues #69, #552): Tokyo and Osaka, and devhouse 2's Shiogama, Kita, Kanazawa and Fukuoka.
+// tools/generate_devhouses.py, tools/generate_devhouse_art.py, the Devhouse row of roomgen.OWNED_DOORS, and the
+// flavour and glow rows of what stands in them.
 module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, require: need }) => {
     const { spawnSync } = need('child_process');
     const os = need('os');
@@ -9,14 +10,28 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
     const src = (f) => fs.readFileSync(path.join(GV2, 'src', f), 'utf8');
     const tool = (f) => fs.readFileSync(path.join(GV2, 'tools', f), 'utf8');
     const VOID = 'office-void-autotile_center';
-    // city: its host room, the building's sprite, the door's offset on it (roomgen.DEVHOUSE_DOORS), its floors
+    // city: its host room, the building's sprite, where it stands, its door, the door's column on the sprite
+    // (roomgen.DEVHOUSE_DOORS), its floor labels bottom to top, which of them is the street's, the map's place
     const HOUSES = {
-        Tokyo: { host: 'Park', sprite: 'devhouse-tokyo_0_0', at: [10, 9], door: [13, 16], floors: 6, place: 'TokyoCity' },
-        Osaka: { host: 'Osaka', sprite: 'devhouse-osaka_0_0', at: [9, 10], door: [10, 16], floors: 4, place: 'Osaka' },
+        Tokyo: { host: 'Park', sprite: 'devhouse-tokyo_0_0', at: [10, 9], door: [13, 16], col: 3,
+            labels: ['1F', '2F', '3F', '4F', '5F', '6F'], ground: 0, place: 'TokyoCity' },
+        Osaka: { host: 'Osaka', sprite: 'devhouse-osaka_0_0', at: [9, 10], door: [10, 16], col: 1,
+            labels: ['1F', '2F', '3F', '4F'], ground: 0, place: 'Osaka' },
+        Shiogama: { host: 'Sendai', sprite: 'devhouse-shiogama_0_0', at: [50, 39], door: [53, 43], col: 3,
+            labels: ['1F', '2F'], ground: 0, place: 'Sendai' },
+        Kita: { host: 'Shinjuku', sprite: 'devhouse-kita_0_0', at: [31, 16], door: [32, 20], col: 1,
+            labels: ['B1', '1F', '2F', '3F'], ground: 1, place: 'TokyoCity' },
+        Kanazawa: { host: 'Kanazawa', sprite: 'devhouse-kanazawa_0_0', at: [14, 44], door: [15, 48], col: 1,
+            labels: ['1F', '2F'], ground: 0, place: 'Kanazawa' },
+        Fukuoka: { host: 'Fukuoka', sprite: 'devhouse-fukuoka_0_0', at: [51, 8], door: [54, 10], col: 3,
+            labels: ['1F'], ground: 0, place: 'Fukuoka' },
     };
-    const key = (city, n) => `Devhouse${city}${n}F`;
-    const floors = (city) => Array.from({ length: HOUSES[city].floors }, (_, i) => i + 1);
-    const ALL = Object.keys(HOUSES).flatMap((city) => floors(city).map((n) => key(city, n)));
+    // floors are indexed bottom up, 0 to top(city); key(city, i) is floor i's room
+    const key = (city, i) => `Devhouse${city}${HOUSES[city].labels[i]}`;
+    const floors = (city) => HOUSES[city].labels.map((_, i) => i);
+    const top = (city) => HOUSES[city].labels.length - 1;
+    const ALL = Object.keys(HOUSES).flatMap((city) => floors(city).map((i) => key(city, i)));
+    const NEW = ['Shiogama', 'Kita', 'Kanazawa', 'Fukuoka'];         // #552's four
     const DIRS = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] };
     // where every copy of a sprite stands in a room, whatever its layer: [[x, y], ...]
     const at = (room, c, sprite) => room.layers.flatMap((l) => Object.entries(l.tiles))
@@ -29,8 +44,8 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
     };
     const exit = (c, roomKey, x, y) => c.rooms[roomKey].transporters.some((t) => t.gridX === x && t.gridY === y);
     const stand = (c, roomKey, x, y) => free(c, roomKey, x, y) && !exit(c, roomKey, x, y);      // ...and stay on
-    // the stair of floor n that leads to floor m, and the street mat (m = 0)
-    const way = (c, city, n, m) => c.rooms[key(city, n)].transporters.filter((t) => t.targetRoom === (m ? key(city, m) : HOUSES[city].host));
+    // the stair of floor i that leads to floor j, and the street mat (j = null)
+    const way = (c, city, i, j) => c.rooms[key(city, i)].transporters.filter((t) => t.targetRoom === (j === null ? HOUSES[city].host : key(city, j)));
     /**
      * THE HELD-KEY RULE. A room change does not let go of a held key, so the step that took you through an exit
      * is taken again from the cell you arrive on. Every exit of `rooms`, entered in each direction it can be
@@ -67,36 +82,40 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
     const python = (args, cwd) => spawnSync('python3', args, { cwd: cwd || GV2, encoding: 'utf8', maxBuffer: 1 << 26,
         env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });
 
-    test('the two Devhouses are a room a floor, six in Tokyo and four in Osaka; only the ground floor carries the street door, one door under the building (#69)', () => {
+    test('the six Devhouses are a room a floor - Tokyo six, Osaka four, Kita four with a basement, Shiogama and Kanazawa two, Fukuoka one; only the street floor carries the street door, one door under the building (#69, #552)', () => {
         const c = cfg();
         assert.deepStrictEqual(Object.keys(c.rooms).filter((k) => /^Devhouse/.test(k)).sort(), ALL.slice().sort());
+        assert.strictEqual(ALL.length, 19);
         for (const [city, h] of Object.entries(HOUSES)) {
             const host = c.rooms[h.host], solid = tiles(host, 'Colliders');
-            for (const n of floors(city)) {
-                const room = c.rooms[key(city, n)];
-                assert.strictEqual(room.name, `Devhouse ${n}F · ${city}`);
-                // the street door is a kept door (roomgen.OWNED_DOORS) and the stairs are not: only 1F says `door`
-                assert.deepStrictEqual(room.devhouse, n === 1 ? { door: h.door, floor: 1, host: h.host } : { floor: n, host: h.host }, key(city, n));
-                assert.deepStrictEqual([room.interior, room.shopEnabled, room.npcs], [true, false, []], key(city, n));
+            for (const i of floors(city)) {
+                const room = c.rooms[key(city, i)];
+                assert.strictEqual(room.name, `Devhouse ${h.labels[i]} · ${city}`);
+                // the street door is a kept door (roomgen.OWNED_DOORS) and the stairs are not: only the street floor says
+                // `door`; a floor counts from the street, 1 there and -1 under it
+                const floor = i >= h.ground ? i - h.ground + 1 : i - h.ground;
+                assert.deepStrictEqual(room.devhouse, i === h.ground ? { door: h.door, floor, host: h.host } : { floor, host: h.host }, key(city, i));
+                assert.deepStrictEqual([room.interior, room.shopEnabled, room.npcs], [true, false, []], key(city, i));
                 assert.ok(!room.house && !room.lobby, 'not a house of the roll-out, not a lobby');
             }
+            const street = key(city, h.ground);
             // the building stands once, on Collidables, and its door is the one cell of its front that is open
             assert.deepStrictEqual(at(host, c, h.sprite.replace('_0_0', '')), [h.at]);
             assert.strictEqual(c.tilePalette[tiles(host, 'Collidables')[h.at.join(',')]], h.sprite);
             const doors = host.transporters.filter((t) => /^Devhouse/.test(t.targetRoom));
-            assert.deepStrictEqual(doors.map((t) => [t.gridX, t.gridY, t.targetRoom, t.hidden]), [[...h.door, key(city, 1), true]]);
+            assert.deepStrictEqual(doors.map((t) => [t.gridX, t.gridY, t.targetRoom, t.hidden]), [[...h.door, street, true]]);
             const [dx, dy] = h.door;
             const { width, height } = need(path.join(GV2, 'tools', 'png')).decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', h.sprite + '.png')));
-            assert.deepStrictEqual([dx, dy], [h.at[0] + (city === 'Tokyo' ? 3 : 1), h.at[1] + height / 64 - 1], 'the door is in the foot of the sprite');
+            assert.deepStrictEqual([dx, dy], [h.at[0] + h.col, h.at[1] + height / 64 - 1], 'the door is in the foot of the sprite');
             const open = [];
             for (let x = h.at[0]; x < h.at[0] + width / 64; x++) if (!(`${x},${dy}` in solid)) open.push(x);
             assert.deepStrictEqual(open, [dx], 'the rest of the front is sealed');
             assert.ok(stand(c, h.host, dx, dy + 1), 'a free cell outside the door');
             // you arrive beside the mat that leads back out, and it puts you on the cell outside the door
-            const mat = way(c, city, 1, 0);
+            const mat = way(c, city, h.ground, null);
             assert.deepStrictEqual(mat.map((t) => [t.targetX, t.targetY]), [[dx, dy + 1]]);
             assert.deepStrictEqual([doors[0].targetX, doors[0].targetY], [mat[0].gridX, mat[0].gridY - 1]);
-            assert.strictEqual(c.tilePalette[tiles(c.rooms[key(city, 1)], 'Over Floor')[`${mat[0].gridX},${mat[0].gridY}`]], 'home-doormat_0_0');
+            assert.strictEqual(c.tilePalette[tiles(c.rooms[street], 'Over Floor')[`${mat[0].gridX},${mat[0].gridY}`]], 'home-doormat_0_0');
             // nobody stands on the door or in front of it on any date, and no blog spot is there
             const cells = [`${dx},${dy}`, `${dx},${dy + 1}`];
             const inWay = host.npcs.flatMap((n) => [['base', n], ...Object.entries(n.states || {})]
@@ -106,7 +125,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
         }
         // no other room has a door into a Devhouse
         const into = Object.entries(c.rooms).filter(([k, r]) => !/^Devhouse/.test(k) && (r.transporters || []).some((t) => /^Devhouse/.test(t.targetRoom)));
-        assert.deepStrictEqual(into.map(([k]) => k).sort(), ['Osaka', 'Park']);
+        assert.deepStrictEqual(into.map(([k]) => k).sort(), ['Fukuoka', 'Kanazawa', 'Osaka', 'Park', 'Sendai', 'Shinjuku']);
         // Osaka's Devhouse took the black townhouse's lot on Dotonbori, and Shinsekai's two went with its ground (#396)
         assert.deepStrictEqual(Object.keys(c.rooms).filter((k) => /^HouseOsaka/.test(k)), []);
         assert.ok(c.rooms.Osaka.transporters.every((t) => !(t.gridX === 10 && t.gridY === 16) || t.targetRoom === 'DevhouseOsaka1F'));
@@ -117,17 +136,18 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
     test('every Devhouse stair is a flight with two ends: up lands beside the way back down, down beside the way back up, and never on an exit (#69)', () => {
         const c = cfg();
         for (const [city, h] of Object.entries(HOUSES)) {
-            for (const n of floors(city)) {
-                const room = c.rooms[key(city, n)], floor = tiles(room, 'Floor');
-                // exactly the exits a floor should have: the street on 1F, a stair down from 2F up, a stair up below the top
-                const want = [n === 1 ? h.host : key(city, n - 1)].concat(n < h.floors ? [key(city, n + 1)] : []);
-                assert.deepStrictEqual(room.transporters.map((t) => t.targetRoom).sort(), want.sort(), key(city, n));
+            for (const i of floors(city)) {
+                const room = c.rooms[key(city, i)], floor = tiles(room, 'Floor');
+                // exactly the exits a floor should have: the street on the street floor, a stair down above the bottom,
+                // a stair up below the top
+                const want = (i === h.ground ? [h.host] : []).concat(i > 0 ? [key(city, i - 1)] : [], i < top(city) ? [key(city, i + 1)] : []);
+                assert.deepStrictEqual(room.transporters.map((t) => t.targetRoom).sort(), want.sort(), key(city, i));
                 assert.ok(room.transporters.every((t) => t.hidden), 'a stair is a hidden exit, laid with its tile');
-                if (n === h.floors) continue;
-                const [up] = way(c, city, n, n + 1), [down] = way(c, city, n + 1, n);
-                assert.strictEqual(c.tilePalette[floor[`${up.gridX},${up.gridY}`]], 'devhouse-stairs-up_0_0', `${key(city, n)} up`);
-                assert.strictEqual(c.tilePalette[tiles(c.rooms[key(city, n + 1)], 'Floor')[`${down.gridX},${down.gridY}`]], 'devhouse-stairs-down_0_0', `${key(city, n + 1)} down`);
-                for (const [stair, back, from, to] of [[up, down, n, n + 1], [down, up, n + 1, n]]) {
+                if (i === top(city)) continue;
+                const [up] = way(c, city, i, i + 1), [down] = way(c, city, i + 1, i);
+                assert.strictEqual(c.tilePalette[floor[`${up.gridX},${up.gridY}`]], 'devhouse-stairs-up_0_0', `${key(city, i)} up`);
+                assert.strictEqual(c.tilePalette[tiles(c.rooms[key(city, i + 1)], 'Floor')[`${down.gridX},${down.gridY}`]], 'devhouse-stairs-down_0_0', `${key(city, i + 1)} down`);
+                for (const [stair, back, from, to] of [[up, down, i, i + 1], [down, up, i + 1, i]]) {
                     // the one free cell north or south of the other end
                     const beside = [-1, 1].map((dy) => [back.gridX, back.gridY + dy]).filter(([x, y]) => stand(c, key(city, to), x, y));
                     assert.deepStrictEqual(beside, [[stair.targetX, stair.targetY]], `${key(city, from)} -> ${key(city, to)}`);
@@ -136,22 +156,27 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
         }
         // Tokyo: the ground floor and the one above are the stair hall of the floors over them, on the same room
         // cells - a stair up at 14,11 and a stair down at 13,9 on every floor that has one, 1F's mat at 13,11
-        for (const n of floors('Tokyo')) {
-            const cells = (m) => way(c, 'Tokyo', n, m).map((t) => [t.gridX, t.gridY, t.targetX, t.targetY]);
-            if (n < 6) assert.deepStrictEqual(cells(n + 1), [[14, 11, 13, 10]], `Tokyo ${n}F up`);
-            assert.deepStrictEqual(cells(n - 1), n === 1 ? [[13, 11, 13, 17]] : [[13, 9, 14, 10]], `Tokyo ${n}F down`);
-            if (n > 1) assert.deepStrictEqual(at(c.rooms[key('Tokyo', n)], c, 'devhouse-stairwell'), [[13, 8]], 'the stairwell over the way down');
+        for (const i of floors('Tokyo')) {
+            const cells = (j) => way(c, 'Tokyo', i, j).map((t) => [t.gridX, t.gridY, t.targetX, t.targetY]);
+            if (i < 5) assert.deepStrictEqual(cells(i + 1), [[14, 11, 13, 10]], `Tokyo ${i + 1}F up`);
+            assert.deepStrictEqual(cells(i === 0 ? null : i - 1), i === 0 ? [[13, 11, 13, 17]] : [[13, 9, 14, 10]], `Tokyo ${i + 1}F down`);
+            if (i > 0) assert.deepStrictEqual(at(c.rooms[key('Tokyo', i)], c, 'devhouse-stairwell'), [[13, 8]], 'the stairwell over the way down');
         }
         assert.deepStrictEqual(c.rooms.DevhouseTokyo1F.transporters.length + c.rooms.DevhouseTokyo2F.transporters.length, 4);
-        assert.deepStrictEqual(Object.entries(HOUSES).map(([city]) => way(c, city, HOUSES[city].floors, HOUSES[city].floors + 1)), [[], []], 'no stair up from the top');
+        // Kita: the basement is under the entrance end, its stair up on the same cells as 1F's way up
+        const kita = (i, j) => way(c, 'Kita', i, j).map((t) => [t.gridX, t.gridY]);
+        assert.deepStrictEqual([kita(0, 1), kita(1, 2)], [[[14, 9]], [[14, 9]]]);
+        assert.deepStrictEqual(Object.keys(HOUSES).map((city) => way(c, city, top(city), top(city) + 1)), Object.keys(HOUSES).map(() => []), 'no stair up from the top');
+        assert.deepStrictEqual(c.rooms.DevhouseFukuoka1F.transporters.map((t) => t.targetRoom), ['Fukuoka'], 'one floor: the street door and no stair');
     });
 
     test('a key held down through a Devhouse stair or its street door never bounces you back: the same step from where you arrive is not an exit (#69)', () => {
         const c = cfg();
         const { out, entered } = bounces(c, exitsOf(c));
         assert.deepStrictEqual(out, []);
-        // every one of them was looked at: 2 street doors, 2 mats and 8 flights with two ends, each walked into
-        assert.strictEqual(Object.keys(entered).length, 2 + 2 + 2 * (5 + 3));
+        // every one of them was looked at: 6 street doors, 6 mats and 13 flights with two ends (Tokyo 5, Osaka 3, Shiogama 1,
+        // Kita 3, Kanazawa 1, Fukuoka none), each walked into
+        assert.strictEqual(Object.keys(entered).length, 6 + 6 + 2 * (5 + 3 + 1 + 3 + 1));
         for (const [id, n] of Object.entries(entered)) assert.ok(n >= 1, `${id} cannot be walked into`);
         // the rule has teeth: Tokyo's first draft had the way down on the front row beside the way up, so that
         // holding DOWN on 1F's stair took you up to 2F, straight back down, and so on for ever
@@ -165,11 +190,11 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
         assert.ok(/THE HELD-KEY RULE/.test(tool('generate_devhouses.py')) && /devhouse\.test\.js/.test(tool('generate_devhouses.py')));
     });
 
-    test('you walk in off the street, climb to the top floor of each Devhouse and come back out on the cell you went in by (#69)', () => {
+    test('you walk in off the street, climb to the top floor of each Devhouse, down to its bottom (Kita\'s basement) and come back out on the cell you went in by (#69, #552)', () => {
         for (const stitch of [true, false]) {
             const { world, config } = worldWith(stitch);
             for (const [city, h] of Object.entries(HOUSES)) {
-                const stairs = (n, m) => config.rooms[key(city, n)].transporters.find((t) => t.targetRoom === (m ? key(city, m) : h.host));
+                const stairs = (i, j) => config.rooms[key(city, i)].transporters.find((t) => t.targetRoom === (j === null ? h.host : key(city, j)));
                 const take = (t, to) => {
                     const steps = world.path(t.gridX, t.gridY);
                     assert.ok(steps && steps.length, `no way to the exit at ${t.gridX},${t.gridY} of ${world.here().room} (stitch ${stitch})`);
@@ -182,17 +207,18 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
                 };
                 world.enter(h.host, h.door[0], h.door[1] + 1);
                 const inn = world.step('n');
-                assert.strictEqual(inn.transported && inn.transported.to, key(city, 1), `${city} (stitch ${stitch})`);
-                for (let n = 1; n < h.floors; n++) take(stairs(n, n + 1), key(city, n + 1));
-                assert.strictEqual(world.here().room, key(city, h.floors));
-                for (let n = h.floors; n > 1; n--) take(stairs(n, n - 1), key(city, n - 1));
-                take(stairs(1, 0), h.host);
+                assert.strictEqual(inn.transported && inn.transported.to, key(city, h.ground), `${city} (stitch ${stitch})`);
+                for (let i = h.ground; i < top(city); i++) take(stairs(i, i + 1), key(city, i + 1));
+                assert.strictEqual(world.here().room, key(city, top(city)));
+                for (let i = top(city); i > 0; i--) take(stairs(i, i - 1), key(city, i - 1));
+                for (let i = 0; i < h.ground; i++) take(stairs(i, i + 1), key(city, i + 1));
+                take(stairs(h.ground, null), h.host);
                 assert.deepStrictEqual([world.here().x, world.here().y], [h.door[0], h.door[1] + 1]);
             }
         }
     });
 
-    test('every cell of every Devhouse floor is walked to from where you arrive, and the maps lint clean, the two hosts too (#69)', () => {
+    test('every cell of every Devhouse floor is walked to from where you arrive, and the maps lint clean, the hosts too (#69, #552)', () => {
         const { world, config } = worldWith(false);
         const c = cfg();
         for (const k of ALL) {
@@ -218,6 +244,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
             const lint = world.lint(k);
             assert.deepStrictEqual(plain([lint.errors, lint.warns]), [{}, {}], `lint ${k}`);
         }
+        for (const k of NEW.map((city) => HOUSES[city].host)) assert.deepStrictEqual(plain(world.lint(k).errors), {}, `lint ${k}`);
     });
 
     test('the Devhouse floors hold what their floor plans show: kitchens, tables and chairs, beds, baths, and nothing on the two floors that are not ours (#69)', () => {
@@ -239,6 +266,23 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
             DevhouseOsaka3F: { 'home-bed': 2, 'devhouse-washer': 1, 'devhouse-shower': 1, 'devhouse-basin': 1, 'devhouse-toilet': 2 },
             DevhouseOsaka4F: { 'devhouse-rock': 1, 'devhouse-shrub': 4, 'devhouse-lantern': 1, 'devhouse-garden-seat': 2, 'devhouse-water-bowl': 1,
                 'devhouse-fence': 9, 'home-bed': 3, 'devhouse-basin': 1, 'devhouse-clothes-rack': 1 },
+            // #552 (design: docs/workshop/552-more-devhouses.md)
+            DevhouseShiogama1F: { 'home-bed': 5, 'home-kitchen': 1, 'home-fridge': 1, 'devhouse-bath': 1, 'devhouse-shower': 1, 'devhouse-basin': 1,
+                'devhouse-toilet': 1, 'home-table': 1, 'devhouse-table-small': 1, 'devhouse-chair-e': 2, 'home-getabako': 1, 'devhouse-shoji-h': 14 },
+            DevhouseShiogama2F: { 'home-bed': 4 },
+            DevhouseKitaB1: { 'devhouse-table-wide': 1, 'devhouse-chair-n': 4, 'devhouse-chair-s': 4, 'home-bookshelf': 1 },
+            DevhouseKita1F: { 'home-bed': 1, 'home-kitchen': 1, 'home-tansu': 1, 'devhouse-bath': 1, 'devhouse-toilet': 1, 'devhouse-basin': 1,
+                'devhouse-washer': 1, 'devhouse-garden-seat': 1 },
+            DevhouseKita2F: { 'home-bed': 1, 'home-kitchen': 1, 'devhouse-armchair': 1, 'devhouse-garden-seat': 1, 'devhouse-stairwell': 3 },
+            DevhouseKita3F: { 'home-kitchen': 1, 'home-fridge': 1, 'devhouse-counter': 1, 'devhouse-table-small': 1, 'devhouse-chair-w': 2,
+                'devhouse-chair-e': 2, 'home-bed': 1, 'devhouse-shower': 1, 'devhouse-toilet': 1 },
+            DevhouseKanazawa1F: { 'home-kitchen': 1, 'home-fridge': 1, 'lobby-sofa': 1, 'home-tv': 1, 'devhouse-table-tall': 1, 'devhouse-chair-w': 3,
+                'devhouse-chair-e': 3, 'devhouse-fence': 2, 'devhouse-rock': 1, 'devhouse-shrub': 2, 'devhouse-lantern': 1, 'devhouse-bath': 1,
+                'devhouse-washer': 1, 'devhouse-toilet': 1, 'home-getabako': 1 },
+            DevhouseKanazawa2F: { 'home-bed': 4, 'devhouse-clothes-rack': 2, 'home-tokonoma': 1, 'home-table': 1 },
+            DevhouseFukuoka1F: { 'home-kitchen': 1, 'home-fridge': 1, 'lobby-sofa': 1, 'home-tv': 1, 'devhouse-table-tall': 1, 'devhouse-stool': 6,
+                'devhouse-bath': 1, 'devhouse-washer': 1, 'devhouse-basin': 3, 'devhouse-toilet': 2, 'devhouse-bunk': 2, 'home-bookshelf': 1,
+                'home-bed': 2, 'home-futon-blue': 1, 'home-futon-rose': 1 },
         };
         for (const [k, plan] of Object.entries(PLAN)) {
             for (const [sprite, n] of Object.entries(plan)) assert.strictEqual(count(k, sprite), n, `${k}: ${sprite}`);
@@ -281,11 +325,79 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
         }
     });
 
+    test('the four houses of #552 are the plans the owner drew, at Tokyo\'s scale: no floor more than 60% free to stand on, void only over Kita\'s courtyard, paper screens round Shiogama\'s tatami rooms, Kanazawa\'s garden behind its fence, Fukuoka a whole rectangle (#552)', () => {
+        const c = cfg();
+        const name = (k, layer, x, y) => c.tilePalette[tiles(c.rooms[k], layer)[`${x},${y}`]];
+        const solid = (k, x, y) => `${x},${y}` in tiles(c.rooms[k], 'Colliders');
+        // a floor: the box round what is laid there, exits aside (a way out on the row below it is not the floor);
+        // `laid` its cells that are not void (a stair on the floor is), `free` those you can stand on
+        const plan = (k) => {
+            const room = c.rooms[k], cells = Object.entries(tiles(room, 'Floor')).filter(([, id]) => c.tilePalette[id] !== VOID)
+                .map(([cell]) => cell.split(',').map(Number));
+            const core = cells.filter(([x, y]) => !exit(c, k, x, y)), xs = core.map(([x]) => x), ys = core.map(([, y]) => y);
+            const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+            const laid = cells.filter(([x, y]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
+            return { box: (x1 - x0 + 1) * (y1 - y0 + 1), laid: laid.length, free: laid.filter(([x, y]) => stand(c, k, x, y)).length };
+        };
+        const counts = {};
+        for (const city of NEW) {
+            for (const i of floors(city)) {
+                const k = key(city, i), { box, laid, free } = plan(k);
+                counts[k] = [laid, free];
+                assert.ok(free <= 0.6 * laid, `${k}: ${free} of ${laid} cells to stand on`);
+                // squared, as the owner asked: every floor a whole rectangle, but for the void over Kita's courtyard
+                assert.strictEqual(box - laid, k === 'DevhouseKita2F' ? 9 : 0, `${k}: ${laid} cells laid in a ${box}-cell box`);
+            }
+        }
+        // laid / free, as designed: a new piece goes on these footprints, not a wider one
+        assert.deepStrictEqual(counts, {
+            DevhouseShiogama1F: [140, 77], DevhouseShiogama2F: [50, 24], DevhouseKitaB1: [30, 17], DevhouseKita1F: [60, 33], DevhouseKita2F: [51, 30],
+            DevhouseKita3F: [60, 35], DevhouseKanazawa1F: [90, 44], DevhouseKanazawa2F: [90, 51], DevhouseFukuoka1F: [112, 45],
+        });
+        // Kita 2F (floor: columns 4-15, rows 4-8): between the bedroom's wall (column 8) and the deck (column 12) the
+        // floor is the catwalk row and the flight to 3F only - two cells of stairwell over the way up - the rest void
+        const k2 = 'DevhouseKita2F', between = [];
+        for (let y = 4; y <= 8; y++) for (let x = 9; x <= 11; x++) between.push(`${x},${y} ${name(k2, 'Floor', x, y) === VOID ? 'void' : name(k2, 'Collidables', x, y) || name(k2, 'Floor', x, y)}`);
+        assert.deepStrictEqual(between, [
+            '9,4 void', '10,4 void', '11,4 void',
+            '9,5 void', '10,5 devhouse-stairwell_0_0', '11,5 void',
+            '9,6 void', '10,6 devhouse-stairwell_0_0', '11,6 void',
+            '9,7 void', '10,7 devhouse-stairs-up_0_0', '11,7 void',
+            '9,8 home-wood-floor_0_0', '10,8 home-wood-floor_0_0', '11,8 home-wood-floor_0_0']);
+        for (const x of [9, 10, 11]) assert.ok(stand(c, k2, x, 8), `the catwalk at ${x},8`);
+        for (const y of [4, 5, 6, 7]) assert.ok(solid(k2, 8, y), `the bedroom's wall at 8,${y}`);
+        // the void is outside the boundary: nobody walks off the catwalk
+        const { world } = worldWith(false);
+        world.enter(k2, 10, 8);
+        for (const cell of ['9,7', '11,7', '9,4']) assert.ok(!world.reachable().has(cell), `${cell} is walked on`);
+        // Shiogama 1F: its two tatami rooms lie on tatami, and every cell round them is a paper screen or a doorway
+        const s1 = 'DevhouseShiogama1F';
+        for (const [x0, y0, x1, y1] of [[3, 9, 6, 11], [8, 9, 10, 11]]) {
+            for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) assert.ok(/^home-tatami-green_/.test(name(s1, 'Floor', x, y)), `tatami ${x},${y}`);
+            const ring = [];
+            for (let x = x0; x <= x1; x++) ring.push([x, y0 - 1], [x, y1 + 1]);
+            for (let y = y0; y <= y1; y++) ring.push([x0 - 1, y], [x1 + 1, y]);
+            for (const [x, y] of ring.filter(([x]) => x >= 3)) {          // (column 2 is outside the house)
+                const n = name(s1, 'Collidables', x, y) || '';
+                assert.ok(/^devhouse-shoji-/.test(n) || stand(c, s1, x, y), `round the tatami room at ${x},${y}: ${n}`);
+            }
+        }
+        // ...and no collider stands between its kitchen (columns 14-16, row 4) and the room south of it
+        for (let y = 5; y <= 9; y++) for (let x = 14; x <= 16; x++) assert.ok(!solid(s1, x, y), `Shiogama ${x},${y}`);
+        assert.strictEqual(at(c.rooms[s1], c, 'home-kitchen').join(), '14,3', 'drawn from the wall row, its foot on row 4');
+        // Kanazawa 1F: the tsuboniwa is gravel and stepping stones behind the fence
+        for (let y = 4; y <= 6; y++) for (const x of [12, 13]) assert.ok(/^devhouse-(gravel|stepping-stone)/.test(name('DevhouseKanazawa1F', 'Floor', x, y)), `garden ${x},${y}`);
+        assert.deepStrictEqual(at(c.rooms.DevhouseKanazawa1F, c, 'devhouse-fence').sort((a, b) => a[0] - b[0]), [[12, 2], [13, 2]]);
+        // Fukuoka 1F: the corridor (row 7) runs on into bedroom 2 (columns 15-16) with no collider
+        for (let x = 9; x <= 16; x++) assert.ok(stand(c, 'DevhouseFukuoka1F', x, 7), `the corridor at ${x},7`);
+        assert.ok(at(c.rooms.DevhouseFukuoka1F, c, 'home-futon-blue').some(([x]) => x >= 15), 'bedroom 2 is the futons\' room');
+    });
+
     test('Tokyo\'s Devhouse floors are 10x7 in the middle of the room, with about half the walking space of the 14x8 ones: at most 48 cells to stand on (#228)', () => {
         const c = cfg();
         const bare = [];
-        for (const n of [3, 4, 5, 6]) {
-            const k = key('Tokyo', n), room = c.rooms[k];
+        for (const i of [2, 3, 4, 5]) {
+            const k = key('Tokyo', i), room = c.rooms[k];
             assert.deepStrictEqual([room.worldWidth / 64, room.worldHeight / 64], [20, 15], k);
             // the floor itself: what is laid, the stairs aside (the way up is on the row below it)
             const laid = Object.entries(tiles(room, 'Floor')).filter(([, id]) => c.tilePalette[id] !== VOID)
@@ -357,7 +469,8 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
         // twenty chairs ring the tables you walk round: a line on each would toast again and again
         for (const sprite of ['devhouse-chair-n_0_0', 'devhouse-chair-s_0_0', 'devhouse-chair-e_0_0', 'devhouse-chair-w_0_0', 'devhouse-stool_0_0',
             'devhouse-table-wide_0_0', 'devhouse-table-tall_0_0', 'devhouse-table-small_0_0', 'devhouse-stairwell_0_0', 'devhouse-wall-h_0_0',
-            'devhouse-tokyo_0_0', 'devhouse-osaka_0_0']) assert.strictEqual(hit(sprite), null, sprite);
+            'devhouse-tokyo_0_0', 'devhouse-osaka_0_0', 'devhouse-shiogama_0_0', 'devhouse-kita_0_0', 'devhouse-kanazawa_0_0', 'devhouse-fukuoka_0_0',
+            'devhouse-shoji-h_0_0', 'devhouse-shoji-v_0_0', 'devhouse-shoji-v-end_0_0']) assert.strictEqual(hit(sprite), null, sprite);
         // on the floors themselves: the locked door on Tokyo's ground floor is what you bump there, and nothing is a shop
         const { world } = worldWith(false);
         const seen = {};
@@ -374,18 +487,18 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
         assert.ok(seen.DevhouseOsaka4F.includes('goldfish'));
     });
 
-    test('a Devhouse floor is "Devhouse 3F" on a phone\'s bar, beside the countdown, and the map knows which city every floor is in (#69)', () => {
+    test('a Devhouse floor is "Devhouse 3F" (or "Devhouse B1") on a phone\'s bar, beside the countdown, and the map knows which city every floor is in (#69, #552)', () => {
         const c = cfg(), hudName = game('hudName'), hudBrief = game('hudBrief');
         const names = ALL.map((k) => c.rooms[k].name);
         assert.strictEqual(new Set(names).size, names.length);
-        for (const [city] of Object.entries(HOUSES)) {
-            for (const n of floors(city)) {
-                const name = c.rooms[key(city, n)].name;
-                assert.strictEqual(hudName(name), `Devhouse ${n}F | ${city}`);
+        for (const [city, h] of Object.entries(HOUSES)) {
+            for (const i of floors(city)) {
+                const name = c.rooms[key(city, i)].name;
+                assert.strictEqual(hudName(name), `Devhouse ${h.labels[i]} | ${city}`);
                 // hud-phone-layout.test.js's rule: a short form of 11 characters or fewer leaves room for
                 // "devhouse 3 soon" on the one-row bar at 667x375, so the floor is always on the bar
                 const brief = hudBrief(hudName(name));
-                assert.strictEqual(brief, `Devhouse ${n}F`);
+                assert.strictEqual(brief, `Devhouse ${h.labels[i]}`);
                 assert.ok(brief.length <= 11);
                 assert.ok(10 + 16 * `${brief} | devhouse 3 soon | ¥5,000`.length + 10 + 64 + 10 <= 715);
             }
@@ -394,19 +507,24 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
         if (!game('typeof Places !== "undefined"')) vm.runInContext(src('utils/Places.js'), ctx, { filename: 'Places.js' });
         const P = game('Places'), config = game('decodeConfig')(c);
         for (const [city, h] of Object.entries(HOUSES)) {
-            for (const n of floors(city)) assert.strictEqual(P.of(config, key(city, n)), h.place, key(city, n));
+            for (const i of floors(city)) assert.strictEqual(P.of(config, key(city, i)), h.place, key(city, i));
         }
-        // the name already says the city: "you are here" does not say it twice
+        // the name already says the city: "you are here" does not say it twice; it says the town where the name is the area's
         assert.strictEqual(P.whereText(config, 'DevhouseTokyo6F'), 'Devhouse 6F · Tokyo');
         assert.strictEqual(P.whereText(config, 'DevhouseOsaka4F'), 'Devhouse 4F · Osaka');
+        assert.strictEqual(P.whereText(config, 'DevhouseShiogama1F'), 'Devhouse 1F · Shiogama (in Sendai)');
+        assert.strictEqual(P.whereText(config, 'DevhouseKitaB1'), 'Devhouse B1 · Kita (in Tokyo)');
+        assert.strictEqual(P.whereText(config, 'DevhouseKita3F'), 'Devhouse 3F · Kita (in Tokyo)');
+        assert.strictEqual(P.whereText(config, 'DevhouseKanazawa1F'), 'Devhouse 1F · Kanazawa');
+        assert.strictEqual(P.whereText(config, 'DevhouseFukuoka1F'), 'Devhouse 1F · Fukuoka');
     });
 
-    test('the Devhouse generator and its art tool are checked, own the street door through roomgen, and no other generator knows the rooms (#69)', () => {
+    test('the Devhouse generator and its art tool are checked, own the street door through roomgen, and no other generator knows the rooms (#69, #552)', () => {
         const check = tool('check_generators.py');
         for (const name of ['generate_devhouses', 'generate_devhouse_art']) assert.ok(check.includes(`'${name}'`), name);
         const rg = tool('roomgen.py'), gen = tool('generate_devhouses.py');
         assert.ok(/DEVHOUSE_PREFIX: \('devhouse', DEVHOUSE_DOORS\)/.test(rg), 'OWNED_DOORS');
-        assert.ok(/DEVHOUSE_DOORS = \{'devhouse-tokyo_0_0': \[\(3, 7\)\], 'devhouse-osaka_0_0': \[\(1, 6\)\]\}/.test(rg));
+        assert.ok(/DEVHOUSE_DOORS = \{'devhouse-tokyo_0_0': \[\(3, 7\)\], 'devhouse-osaka_0_0': \[\(1, 6\)\],\s+'devhouse-shiogama_0_0': \[\(3, 4\)\], 'devhouse-kita_0_0': \[\(1, 4\)\],\s+'devhouse-kanazawa_0_0': \[\(1, 4\)\], 'devhouse-fukuoka_0_0': \[\(3, 2\)\]\}/.test(rg));
         assert.ok(/rg\.DEVHOUSE_DOORS/.test(gen) && /rg\.DEVHOUSE_PREFIX/.test(gen), 'the generator has no door cells or room prefix of its own');
         assert.ok(gen.indexOf('rg.cli(__doc__') < gen.indexOf('rg.load_config()'), '--help runs nothing');
         // the town generator stamps the building and says nothing of what is inside it
@@ -414,12 +532,20 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
             assert.ok(!/Devhouse[A-Z]|DEVHOUSE_/.test(tool(f)), f);
         }
         assert.ok(/b\.stamp\('devhouse-osaka', 9, 10\)/.test(tool('generate_osaka.py')));
+        assert.ok(/b\.stamp\('devhouse-shiogama', 50, 39\)/.test(tool('generate_sendai.py')));
+        assert.ok(/b\.stamp\('devhouse-kita', 31, FRONT_P - 4\)/.test(tool('generate_shinjuku.py')));
+        assert.ok(/b\.stamp\('devhouse-kanazawa', 14, 44\)/.test(tool('generate_kanazawa.py')));
+        assert.ok(/b\.stamp\('devhouse-fukuoka', 51, 8\)/.test(tool('generate_fukuoka.py')));
         const c = cfg();
-        // the palette was appended to: every Devhouse sprite is in it once, after everything that was there before
+        // the palette was appended to: every Devhouse sprite is in it once, after everything that was there before -
+        // #69's 37 in one run, and #552's seven in one run after them
         const mine = c.tilePalette.map((k, i) => [k, i]).filter(([k]) => k.startsWith('devhouse-'));
-        assert.ok(mine.length === 37 && new Set(mine.map(([k]) => k)).size === mine.length, `${mine.length} devhouse sprites`);
+        assert.ok(mine.length === 44 && new Set(mine.map(([k]) => k)).size === mine.length, `${mine.length} devhouse sprites`);
         assert.ok(mine[0][1] > c.tilePalette.indexOf('konbini-gondola-snacks_0_0'));
-        assert.deepStrictEqual(mine.map(([, i]) => i), mine.map((_, n) => mine[0][1] + n), 'one run of new slots at the end');
+        const run = (list) => assert.deepStrictEqual(list.map(([, i]) => i), list.map((_, n) => list[0][1] + n), 'one run of new slots');
+        run(mine.slice(0, 37)); run(mine.slice(37));
+        assert.deepStrictEqual(mine.slice(37).map(([k]) => k).sort(), ['devhouse-fukuoka_0_0', 'devhouse-kanazawa_0_0', 'devhouse-kita_0_0', 'devhouse-shiogama_0_0',
+            'devhouse-shoji-h_0_0', 'devhouse-shoji-v-end_0_0', 'devhouse-shoji-v_0_0']);
         // every sprite the art tool draws is on disk at a whole number of cells, has its name, and is placed
         const png = need(path.join(GV2, 'tools', 'png'));
         const used = new Set(Object.values(c.rooms).flatMap((r) => (r.layers || []).flatMap((l) => Object.values(l.tiles))).map((id) => c.tilePalette[id]));
@@ -430,7 +556,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
             assert.ok(width % 64 === 0 && height % 64 === 0, `${k}: ${width}x${height}`);
             assert.ok(c.tileNames[k] && used.has(k), `${k} is drawn but not named or not placed`);
         }
-        for (const prefab of ['devhouse-tokyo', 'devhouse-osaka']) assert.ok(fs.existsSync(path.join(GV2, 'tiled', 'prefabs', prefab + '.tmj')), prefab);
+        for (const prefab of Object.values(HOUSES).map((h) => h.sprite.replace('_0_0', ''))) assert.ok(fs.existsSync(path.join(GV2, 'tiled', 'prefabs', prefab + '.tmj')), prefab);
         // roomgen keeps the street door of each house and is not asked to keep a stair
         const asked = python(['-c', [
             'import json, sys', "sys.path.insert(0, 'tools')", 'import roomgen as rg', 'cfg = rg.load_config()',
@@ -438,20 +564,22 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
             "    if t['targetRoom'].startswith(rg.DEVHOUSE_PREFIX)] for k, r in cfg['rooms'].items()}))"].join('\n')]);
         assert.strictEqual(asked.status, 0, asked.stderr);
         const kept = Object.entries(JSON.parse(asked.stdout)).flatMap(([k, list]) => list.filter(([, , own]) => own).map(([x, y]) => `${k} ${x},${y}`));
-        assert.deepStrictEqual(kept.sort(), ['Osaka 10,16', 'Park 13,16']);
+        assert.deepStrictEqual(kept.sort(), ['Fukuoka 54,10', 'Kanazawa 15,48', 'Osaka 10,16', 'Park 13,16', 'Sendai 53,43', 'Shinjuku 32,20']);
     });
 
-    test('rebuilding Osaka keeps the Devhouse door, and a re-run of the Devhouse generator changes nothing - nor from a sealed house (#69)', () => {
+    test('rebuilding a host keeps its Devhouse door, and a re-run of the Devhouse generator changes nothing - nor from a sealed house (#69, #552)', () => {
         scratch((tmp, read) => {
             const before = read();
             const run = python(['tools/generate_devhouses.py'], tmp);
             assert.strictEqual(run.status, 0, run.stderr);
             assert.ok(read() === before, 'generate_devhouses.py changed config.json on a re-run');
-            // the town generator rebuilds Osaka from nothing: the building is stamped sealed and the door comes back
-            const town = python(['tools/generate_osaka.py'], tmp);
-            assert.strictEqual(town.status, 0, town.stderr);
-            assert.ok(read() === before, 'generate_osaka.py changed config.json: the Devhouse door was not kept');
-            // ...and with both houses sealed and their floors gone, the generator builds the same world
+            // each town generator rebuilds its town from nothing: the building is stamped sealed and the door comes back
+            for (const gen of ['generate_osaka', 'generate_sendai', 'generate_shinjuku', 'generate_kanazawa', 'generate_fukuoka']) {
+                const town = python([`tools/${gen}.py`], tmp);
+                assert.strictEqual(town.status, 0, town.stderr);
+                assert.ok(read() === before, `${gen}.py changed config.json: the Devhouse door was not kept`);
+            }
+            // ...and with every house sealed and their floors gone, the generator builds the same world
             const sealed = JSON.parse(before), blank = sealed.tilePalette.indexOf('gk_blank');
             for (const h of Object.values(HOUSES)) {
                 const host = sealed.rooms[h.host];
@@ -492,15 +620,21 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
         return sheetColours;
     };
 
-    test('the two Devhouses seen from the street are in the house look: sheet colours, a navy edge, dark glass, nothing lit (#319)', () => {
+    test('the six Devhouses seen from the street are in the house look: sheet colours, a navy edge, dark glass, nothing lit (#319, #552)', () => {
         const png = need(path.join(GV2, 'tools', 'png'));
         const GLASS = ['2c2d51', '4b6396'];
         const c = cfg();
-        // sprite: [width, height, a roof pixel and the tones it may be, a door pixel]
+        // sprite: [width, height, a roof pixel - or a row of kawara - and the tones it may be, a door pixel]
+        const SLATE = ['5b6c79', '698592', '444f5e'], KAWARA = ['2e4040', '395050'];
         const STREET = {
-            'devhouse-tokyo_0_0': [320, 512, [188, 62], ['5b6c79', '698592', '444f5e'], [220, 480]],
-            'devhouse-osaka_0_0': [192, 448, null, ['2e4040', '395050'], [80, 432]],
+            'devhouse-tokyo_0_0': [320, 512, [188, 62], SLATE, [220, 480]],
+            'devhouse-osaka_0_0': [192, 448, 96, KAWARA, [80, 432]],
+            'devhouse-shiogama_0_0': [320, 320, 40, KAWARA, [208, 280]],
+            'devhouse-kita_0_0': [192, 320, [88, 72], SLATE, [88, 290]],
+            'devhouse-kanazawa_0_0': [256, 320, 40, KAWARA, [80, 272]],
+            'devhouse-fukuoka_0_0': [320, 192, [156, 32], SLATE, [216, 140]],
         };
+        assert.deepStrictEqual(Object.keys(STREET), Object.values(HOUSES).map((h) => h.sprite));
         for (const [k, [W, Hh, roof, tones, door]] of Object.entries(STREET)) {
             const { width: w, height: h, data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', k + '.png')));
             assert.deepStrictEqual([w, h], [W, Hh], k);
@@ -528,14 +662,14 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
             }
             for (const g of GLASS) assert.ok(count.has(g), `${k}: no ${g} glass`);
             // a roof seen from above
-            if (roof) assert.ok(tones.includes(hex(data, at(...roof))), `${k}: ${hex(data, at(...roof))} at ${roof} is not the slate roof`);
-            else assert.ok(Array.from({ length: w }, (_, x) => hex(data, at(x, 96))).some((col) => tones.includes(col)), `${k}: no kawara in row 96`);
+            if (Array.isArray(roof)) assert.ok(tones.includes(hex(data, at(...roof))), `${k}: ${hex(data, at(...roof))} at ${roof} is not the slate roof`);
+            else assert.ok(Array.from({ length: w }, (_, x) => hex(data, at(x, roof))).some((col) => tones.includes(col)), `${k}: no kawara in row ${roof}`);
             // the door is dark glass or the hall's dark, not lit
             assert.ok(GLASS.includes(hex(data, at(...door))), `${k}: door ${door} is ${hex(data, at(...door))}`);
         }
     });
 
-    test('what stands in the Devhouses is in the house look: sheet colours, a navy edge, nothing lit, sizes kept (#325)', () => {
+    test('what stands in the Devhouses is in the house look: sheet colours, a navy edge, nothing lit, sizes kept (#325, #552)', () => {
         const png = need(path.join(GV2, 'tools', 'png'));
         const c = cfg();
         // key (without _0_0): [width, height] in cells; the label is the key unless LABEL says otherwise
@@ -545,20 +679,22 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
         };
         const ONE = ['stairs-up', 'stairs-down', 'tile', 'gravel', 'stepping-stone', 'wall-h', 'wall-v', 'wall-v-end',
             'stairwell', 'chair-n', 'chair-s', 'chair-e', 'chair-w', 'stool', 'armchair', 'side-table', 'basin',
-            'toilet', 'shower', 'washer', 'rock', 'shrub', 'lantern', 'garden-seat', 'water-bowl'];
+            'toilet', 'shower', 'washer', 'rock', 'shrub', 'lantern', 'garden-seat', 'water-bowl',
+            'shoji-h', 'shoji-v', 'shoji-v-end'];
         const LABEL = {
             'table-wide': 'table', 'table-tall': 'table', 'table-small': 'table',
             'chair-n': 'chair', 'chair-s': 'chair', 'chair-e': 'chair', 'chair-w': 'chair',
             'stairs-up': 'stairs', 'stairs-down': 'stairs', 'wall-h': 'wall', 'wall-v': 'wall', 'wall-v-end': 'wall',
+            'shoji-h': 'shoji', 'shoji-v': 'shoji', 'shoji-v-end': 'shoji',
         };
         // floors and back-wall pieces, which have no edge of their own
-        const UNEDGED = ['stairs-up', 'stairs-down', 'stairwell', 'tile', 'gravel', 'stepping-stone', 'wall-h', 'door', 'fence'];
+        const UNEDGED = ['stairs-up', 'stairs-down', 'stairwell', 'tile', 'gravel', 'stepping-stone', 'wall-h', 'door', 'fence', 'shoji-h'];
         // plain surfaces whose commonest colour covers more than half of them (no new shapes in #325)
         const FLAT = ['table-tall', 'table-small', 'table-wide', 'wall-v', 'tile', 'armchair', 'wall-h'];
         for (const name of ONE) CELLS[name] = [1, 1];
-        assert.strictEqual(Object.keys(CELLS).length, 35);
+        assert.strictEqual(Object.keys(CELLS).length, 38);
         const devhouse = Object.keys(c.spriteMetadata).filter((k) => k.startsWith('devhouse-'));
-        assert.deepStrictEqual(devhouse.sort(), [...Object.keys(CELLS).map((n) => `devhouse-${n}_0_0`), 'devhouse-tokyo_0_0', 'devhouse-osaka_0_0'].sort());
+        assert.deepStrictEqual(devhouse.sort(), [...Object.keys(CELLS).map((n) => `devhouse-${n}_0_0`), ...Object.values(HOUSES).map((h) => h.sprite)].sort());
         for (const [name, [cw, ch]] of Object.entries(CELLS)) {
             const k = `devhouse-${name}_0_0`;
             const { width: w, height: h, data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', k + '.png')));

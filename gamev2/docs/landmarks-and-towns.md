@@ -311,6 +311,10 @@ Shinjuku`. No art of its own and no palette entry: every sprite is the city kit'
   one `(27,13)`. Five stand on row 38 facing the avenue: the lower flats `(5,33)`, the blue block `(11,28)`,
   the glass tower `(17,29)`, flats `(22,31)`, the ochre block `(28,31)`. Two vending machines (`(10,37)`,
   `(16,37)`) and a utility pole stand between the avenue's towers; the rest is wood. No rubbish bins.
+- **The Kita Devhouse** (#552, see "The Devhouses") is the narrow `devhouse-kita` on the three-cell lot at the
+  east end of the promenade's row (31,16; door 32,20 onto the promenade). The woods are planted round it, so
+  their seeded shrubs shifted when it was stamped (`woods(clear=...)` cannot hold them: it fells a tree by its
+  Collidables top row, which `tree-green` does not have).
 - **The district** (`districts.py`) is "Shinjuku", bounds `(2,21)-(33,40)` (the promenade, the west walk, the
   block and the avenue's north pavement), standing cell `(16,23)`; its one named spot is "the vending machines".
   The blog pipeline may place a Tokyo post there like in any district.
@@ -389,8 +393,9 @@ the board) and sits detached, north-north-east of Tokyo, in `devhouse.world`.
   for the Sakunami / Yamadera day trip; its door opens into the tasting bar ("The Nikka distillery's tasting
   bar"), the only room of the distillery. South, the **samurai quarter**: an earth lane (rows
   34-35) between earthen walls, machiya, a walled residence garden with a gate on the lane and an open side
-  on Aoba-dori (a way through), and a gated courtyard house on the south side. The whole east edge is
-  **Matsushima bay**.
+  on Aoba-dori (a way through), and a gated courtyard house on the south side; in its south-east corner the
+  **Shiogama Devhouse** (#552, `devhouse-shiogama` at 50,39, door 53,43) behind a gravel yard opened off the
+  bay promenade (see "The Devhouses"). The whole east edge is **Matsushima bay**.
 - **The bay** is `pond-autotile` water from column 59 (so it can be fished from the promenade or the pier):
   `pond-autotile_edge-w`, the set's missing west bank, is `edge-e` mirrored by `generate_sendai_art.py`. The
   **pier** is flat (`Non-Collidables` + `depthBias: -200`, the `asahibashi-deck` recipe) and its five cells
@@ -450,7 +455,8 @@ station: the owner's rule is that small places are walked to from their town, no
   cones). Between the gate and the avenue, **Kenrokuen**: the pond with the two-legged **Kotoji lantern** on
   its bank. South-west, **Nagamachi**: an earth lane between earthen walls (Sendai's wall, gate and pine
   sprites), the canal along it, a flat stone bridge (`kanazawa-canal-bridge`, `depthBias: -200`) to a samurai
-  gate and a house in its court. South-east, a shrine in a cedar wood, the Teramachi district (post 707). Four of its
+  gate and a house in its court; west of that court, through a two-cell gap in its hedge, the **Kanazawa
+  Devhouse** (#552, the machiya `devhouse-kanazawa` at 14,44, door 15,48; see "The Devhouses"). South-east, a shrine in a cedar wood, the Teramachi district (post 707). Four of its
   houses can be walked into (`HouseKanazawa_23_18, HouseKanazawa_28_18, HouseKanazawa_5_28, HouseKanazawa_25_49`, `generate_houses.py Kanazawa`, see House interiors): the
   two machiya on Higashi Chaya's lane, the machiya downtown and the samurai's house; the town generator
   knows nothing of them (`roomgen.save_config` keeps their doors through a rebuild). The four teahouses of
@@ -1262,7 +1268,9 @@ after the existing stations in `tools/generate_stations.py`); it sits detached, 
   pedestrian **avenue** (columns 29-32) is the spine, north to south: the station house and its forecourt ->
   a signalled zebra crossing over the **downtown street** (rows 20-22, asphalt; high-rises and **Fukuoka Tower**
   on its plaza by the beach to the west - the door in its foot is a lift up to its observation deck,
-  `DeckFukuoka1`: see "Fukuoka Tower's deck" - the station plaza with the 7-Eleven `KonbiniFukuoka_50_18` to the east)
+  `DeckFukuoka1`: see "Fukuoka Tower's deck" - the station plaza with the 7-Eleven `KonbiniFukuoka_50_18` to the east,
+  and on the lawn north of the plaza the one-storey **Fukuoka Devhouse**, #552, `devhouse-fukuoka` at 51,8, door 54,10:
+  see "The Devhouses")
   -> between **Canal City** with its fountain (west; the mall's doors open into its atrium, `MallFukuoka1`:
   see "Canal City's atrium") and **Kushida shrine** - a `shrine-red` hall with a
   Yamakasa float beside it - the machiya and a pagoda (east) -> **the ramen river street** -> the bridge ->
@@ -2789,11 +2797,12 @@ and a `generate_pagodas.py` run deletes the room; whoever rebuilds runs it again
   and the visitor of the spot `the pagoda` stands where they did before the doors opened (Market 9,4, Park
   33,10, Fukuoka 56,27; `pagodas.test.js`).
 
-### The Devhouses of Tokyo and Osaka (issue #69)
+### The Devhouses (issues #69, #552)
 
-The two houses the trips stayed in, built from their real floor plans (the five images on the issue), a room
-per floor. `tools/generate_devhouses.py` owns all ten rooms and the two street doors; the art is the home kit
-plus `tools/generate_devhouse_art.py`.
+The houses the trips stayed in, built from their real floor plans, a room per floor: Tokyo and Osaka (#69,
+the five images on that issue), and devhouse 2's four (#552: the owner's plans, squared off, "not too
+spacious", at Tokyo's scale). `tools/generate_devhouses.py` owns all nineteen rooms and the six street doors;
+the art is the home kit plus `tools/generate_devhouse_art.py`.
 
 | | Tokyo | Osaka |
 |---|---|---|
@@ -2802,6 +2811,36 @@ plus `tools/generate_devhouse_art.py`.
 | Street door | `Park` 13,16; you leave onto 13,17 | `Osaka` 10,16; you leave onto 10,17 |
 | Rooms | `DevhouseTokyo1F..6F` | `DevhouseOsaka1F..4F` |
 | Floors | 1F and 2F are not ours: a locked door and the stairs. 3F the kitchen, the long table and the sofa; 4F beds and a bunk; 5F the tatami room, the bath and the "Staff Only" door; 6F two beds, the small table, the washer | 1F the kitchen and the tall table; 2F two tatami bedrooms and the armchairs; 3F bedrooms and the washer; 4F a tatami room that opens onto a zen garden on the roof |
+
+| | Shiogama | Kita | Kanazawa | Fukuoka |
+|---|---|---|---|---|
+| Where | `Sendai`, the samurai quarter's south-east corner, a gravel yard onto the bay promenade | `Shinjuku`, the east end of the promenade's tower row | `Kanazawa`, Nagamachi, west of the samurai house's court | `Fukuoka`, the lawn north of the station plaza |
+| Outside | `devhouse-shiogama` 5x5 at 50,39: an old two-storey house, the engawa's glazed doors | `devhouse-kita` 3x5 at 31,16: a narrow three-storey box, charred boards and concrete | `devhouse-kanazawa` 4x5 at 14,44: a machiya | `devhouse-fukuoka` 5x3 at 51,8: three boxes, flat roofs at three heights |
+| Street door | 53,43; out onto 53,44 | 32,20; out onto 32,21 | 15,48; out onto 15,49 | 54,10; out onto 54,11 |
+| Rooms | `DevhouseShiogama1F, 2F` | `DevhouseKitaB1, 1F, 2F, 3F` | `DevhouseKanazawa1F, 2F` | `DevhouseFukuoka1F` |
+| Floors | 1F 14x10: the three-bed room, WC and bath, a kitchen open to the room below it, two tatami rooms behind paper screens, the engawa; 2F two two-bed rooms | B1 6x5, the studio under the entrance end; 1F a bedroom, the courtyard room, the wet room; 2F a bedroom and the deck, joined by a one-cell catwalk over the void above the courtyard, the flight to 3F in the void; 3F the kitchen, a bedroom, the shower | 9x10. 1F the living room, the tsuboniwa (gravel behind a fence), the bath, a Japanese room; 2F the bedrooms and the big tatami room with its tokonoma (no WC: no free cell for one) | 14x8, one floor: the kitchen and living room, the bath, bedroom 3 (a bunk, the bookshelf), bedroom 2 open to the corridor (futons, the loft bed as a bunk), bedroom 1, two WCs; no stair |
+
+- **Floor labels and a basement.** A house lists its floors bottom to top (`CITIES`) and says which is the
+  street floor; the room is `Devhouse<City><label>`, named `Devhouse <label> · <City>`. Kita's basement is
+  `B1`, not `B1F`: `Devhouse B1` is the most a phone's one-row bar holds beside the countdown. The marker's
+  `floor` counts from the street (1 there, -1 for B1). Places: `Devhouse 1F · Shiogama (in Sendai)`,
+  `Devhouse B1 · Kita (in Tokyo)`; Kanazawa's and Fukuoka's names already hold their town, so no "(in ...)".
+- **Void cells.** A space in a floor row is no floor: the void tile, out of the room's walk and its boundary,
+  nothing drawn on it, and no back-wall piece over a space in `wall`. Only Kita 2F has any (the owner's
+  "rest of the gap was a void"); every void there is open to the floor's top edge, so the outline stays one
+  piece.
+- **Paper screens.** `~` (a screen seen from the front, `devhouse-shoji-h`) and `!` (one running north-south,
+  `devhouse-shoji-v`, its last cell `-shoji-v-end`, and where `-` or `~` meets it, the face piece) close
+  Shiogama's two tatami rooms. Also in the legend for #552: `N` the low table, `O` the tokonoma (Kanazawa 2F,
+  its top half on the partition row), `V` a TV, `S` a bookshelf.
+- **The 60% rule.** Every #552 floor has at most 60% of its laid cells free to stand on, and all four are
+  whole rectangles but for Kita 2F's void (`devhouse.test.js`): as for Tokyo, a new piece goes on the
+  footprint, not on a wider floor. Simplified on purpose: a double bed is one `home-bed`, Fukuoka's loft bed
+  the bunk.
+- **Sites.** Each is stamped sealed by its host's generator (`roof=0` prefabs, solid over the whole
+  footprint) on ground that was scenery or lawn; the street door is kept through a rebuild like Osaka's. The
+  houses are named in their districts' descriptions (`districts.py`) so the blog pipeline can place a post
+  near one.
 
 - **`Park` is a ported map with no generator**, so the Tokyo building was stamped once
   (`tools/stamp_prefab.py Park --add devhouse-tokyo 10 9`; a second run refuses, the cells are taken) and the
@@ -2837,7 +2876,8 @@ plus `tools/generate_devhouse_art.py`.
   straight back down for as long as you held it.) Tokyo's `d` is therefore inside the stair hall under a
   `devhouse-stairwell`, walked into heading north, and its `u` on the front row, walked into heading south.
   `devhouse.test.js` checks the rule from `config.json` for every exit, and `tools/browser/regress.js`
-  (`devhouse-stair-held`) holds a real key down through a flight in both houses. Move a stair only with
+  (`devhouse-stair-held`, `devhouse-new`, `phone-landscape-devhouse`) holds a real key down through a flight in
+  every house that has one. Move a stair only with
   those two open.
 - **Door keeping.** Every floor carries `devhouse: {host, floor}` and only the ground floor also `door`:
   `'Devhouse'` is a row of `roomgen.OWNED_DOORS`, so a rebuild of Osaka puts the street door back
@@ -2846,7 +2886,7 @@ plus `tools/generate_devhouse_art.py`.
 - **The roof garden** (`DevhouseOsaka4F`, floor rows 0-3): raked gravel with stepping stones, a rock, shrubs,
   a stone lantern, two seats, a side table and the goldfish bowl, behind a bamboo fence for a back wall. It
   is the one floor with `lanternLight`: at night it dims and the stone lantern glows (its row in
-  `Glows.SPRITES`); the other nine are lit rooms.
+  `Glows.SPRITES`); the other eighteen are lit rooms.
 - **Something to bump** (five `flavour` rules in `Interactions.js`, each one dry line): the locked doors,
   the bath, the washers, the goldfish bowl, the bunk. Not the chairs and not the tables: twenty chairs ring
   tables you walk round, and a line on each would toast again and again. The bath and the bunk are also seats
@@ -2863,10 +2903,13 @@ plus `tools/generate_devhouse_art.py`.
   python3 tools/generate_devhouse_art.py && python3 tools/make_prefabs.py
   python3 tools/generate_osaka.py                 # stamps the Osaka building, sealed; keeps its door on a rebuild
   python3 tools/generate_houses.py Osaka          # only when Osaka's houses changed
+  python3 tools/generate_sendai.py && python3 tools/generate_kanazawa.py   # the #552 hosts, likewise
+  python3 tools/generate_fukuoka.py && python3 tools/generate_shinjuku.py
   python3 tools/generate_devhouses.py
-  python3 tools/config_to_tiled.py Osaka Park <the ten rooms the generator lists>
-  node tools/play.js lint Park Osaka <the same>
-  python3 tools/make_worldmap.py                  # when an outside moved
+  python3 tools/config_to_tiled.py <the hosts and the nineteen rooms the generator lists>
+  node tools/play.js lint <the same>
+  python3 tools/districts.py                      # after a host moved
+  python3 tools/make_worldmap.py --pil            # when an outside moved
   ```
 
   Everything here can be re-run at will. The `Park` stamp is not in the list: it was a one-off edit of a

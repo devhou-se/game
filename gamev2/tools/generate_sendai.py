@@ -32,7 +32,10 @@ station house door on the north side leads into the SendaiStation interior
           machiya on its north side, a walled residence with a garden pond
           east of the main street (a gate at each end, so it is a way
           through), a courtyard house behind a gate on the south side, pines
-          over every wall
+          over every wall; in its south-east corner the SHIOGAMA DEVHOUSE
+          (#552), a gravel yard in front of it off the bay promenade. Its
+          door (53, 43) is opened by tools/generate_devhouses.py and kept
+          through a rebuild
   east    MATSUSHIMA BAY, the town's whole east edge: a promenade, the timber
           pier with the two-deck sightseeing boat moored at it, pine islets -
           one of them "a rock with a ball on top" (post 487). The channel
@@ -303,12 +306,21 @@ for y in range(39, SOUTH):                                         # the courtya
 # the compounds behind the wall, seen over it: roofs and pines
 for colour, x in (('blue', 4), ('black', 10), ('red', 33), ('black', 40), ('blue', 47)):
     house(colour, x, 40)                                           # feet on row 45
-trees('sendai-pine', 3, [(2, 42), (8, 41), (14, 42), (16, 45), (31, 42), (37, 41), (44, 42), (51, 41), (54, 44),
-                          (54, 40)])
-b.stamp('shrub-small', 55, 39); b.stamp('shrub-small', 55, 45)
-trees('sendai-maple', 3, [(13, 46), (36, 45), (52, 46)])
-for x0, x1 in ((2, 17), (30, PROM0 - 1)):                          # ...and nobody walks there
+trees('sendai-pine', 3, [(2, 42), (8, 41), (14, 42), (16, 45), (31, 42), (37, 41), (44, 42)])
+b.stamp('shrub-small', 55, 39)
+trees('sendai-maple', 3, [(13, 46), (36, 45)])
+for x0, x1 in ((2, 17), (30, 49)):                                 # ...and nobody walks there
     solid_rect(x0, 39, x1, SOUTH - 1)
+# the Shiogama Devhouse (#552) in the corner by the bay, sealed (its floors are
+# tools/generate_devhouses.py's, which opens the door), a gravel yard in front of it
+# onto the promenade, and a hedge round the yard
+b.stamp('devhouse-shiogama', 50, 39)                               # door 53,43
+b.autotile('gravel-autotile', rect(50, 44, 55, 45))
+b.stamp('sendai-stone-lantern', 50, 44)
+for y in range(40, 44):
+    b.stamp('shrub-small', 55, y)
+for x in range(50, 56):
+    b.stamp('shrub-small', x, 46)
 
 # ---- Matsushima bay: the east edge -----------------------------------------------------
 BAY_Y = 7

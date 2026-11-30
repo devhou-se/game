@@ -10,7 +10,7 @@
  "tileheight": 64,
  "infinite": false,
  "nextlayerid": 12,
- "nextobjectid": 301,
+ "nextobjectid": 300,
  "properties": [
   {
    "name": "gv2room",
@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 136,
+   "tilecount": 137,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -858,6 +858,12 @@
      "image": "../assets/sprites/white-vending-machine-top_0_0.png",
      "imagewidth": 64,
      "imageheight": 64
+    },
+    {
+     "id": 138,
+     "image": "../assets/sprites/devhouse-shiogama_0_0.png",
+     "imagewidth": 320,
+     "imageheight": 320
     }
    ],
    "wangsets": [
@@ -4841,12 +4847,12 @@
     48,
     48,
     48,
-    48,
-    48,
-    48,
-    48,
-    48,
-    48,
+    51,
+    55,
+    55,
+    55,
+    55,
+    50,
     81,
     73,
     78,
@@ -4911,12 +4917,12 @@
     48,
     48,
     48,
-    48,
-    48,
-    48,
-    48,
-    48,
-    48,
+    53,
+    56,
+    56,
+    56,
+    56,
+    52,
     81,
     73,
     78,
@@ -14775,7 +14781,7 @@
     0,
     0,
     0,
-    0,
+    133,
     0,
     0,
     0,
@@ -14845,7 +14851,7 @@
     0,
     0,
     0,
-    0,
+    133,
     0,
     0,
     0,
@@ -14915,7 +14921,7 @@
     0,
     0,
     0,
-    0,
+    133,
     0,
     0,
     0,
@@ -14985,7 +14991,7 @@
     0,
     0,
     0,
-    0,
+    133,
     0,
     0,
     0,
@@ -15125,6 +15131,50 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    133,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     133,
     0,
     0,
@@ -15146,56 +15196,12 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
     133,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
     133,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    133,
+    133,
+    133,
+    133,
     0,
     0,
     0,
@@ -17431,6 +17437,26 @@
     },
     {
      "id": 214,
+     "gid": 139,
+     "name": "devhouse-shiogama_0_0",
+     "x": 3200,
+     "y": 2496,
+     "width": 320,
+     "height": 320,
+     "visible": true
+    },
+    {
+     "id": 215,
+     "gid": 129,
+     "name": "sendai-stone-lantern_0_0",
+     "x": 3200,
+     "y": 2816,
+     "width": 64,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 216,
      "gid": 122,
      "name": "sendai-earthen-wall_0_0",
      "x": 3264,
@@ -17440,7 +17466,7 @@
      "visible": true
     },
     {
-     "id": 215,
+     "id": 217,
      "gid": 122,
      "name": "sendai-earthen-wall_0_0",
      "x": 3264,
@@ -17450,17 +17476,7 @@
      "visible": true
     },
     {
-     "id": 216,
-     "gid": 127,
-     "name": "sendai-pine_0_0",
-     "x": 3264,
-     "y": 2496,
-     "width": 128,
-     "height": 192,
-     "visible": true
-    },
-    {
-     "id": 217,
+     "id": 218,
      "gid": 121,
      "name": "sendai-cedar_0_0",
      "x": 3264,
@@ -17470,7 +17486,7 @@
      "visible": true
     },
     {
-     "id": 218,
+     "id": 219,
      "gid": 121,
      "name": "sendai-cedar_0_0",
      "x": 3328,
@@ -17480,7 +17496,7 @@
      "visible": true
     },
     {
-     "id": 219,
+     "id": 220,
      "gid": 121,
      "name": "sendai-cedar_0_0",
      "x": 3328,
@@ -17490,7 +17506,7 @@
      "visible": true
     },
     {
-     "id": 220,
+     "id": 221,
      "gid": 122,
      "name": "sendai-earthen-wall_0_0",
      "x": 3328,
@@ -17500,7 +17516,7 @@
      "visible": true
     },
     {
-     "id": 221,
+     "id": 222,
      "gid": 122,
      "name": "sendai-earthen-wall_0_0",
      "x": 3328,
@@ -17510,23 +17526,13 @@
      "visible": true
     },
     {
-     "id": 222,
+     "id": 223,
      "gid": 122,
      "name": "sendai-earthen-wall_0_0",
      "x": 3328,
      "y": 2368,
      "width": 64,
      "height": 128,
-     "visible": true
-    },
-    {
-     "id": 223,
-     "gid": 125,
-     "name": "sendai-maple_0_0",
-     "x": 3328,
-     "y": 2816,
-     "width": 128,
-     "height": 192,
      "visible": true
     },
     {
@@ -17671,26 +17677,6 @@
     },
     {
      "id": 238,
-     "gid": 127,
-     "name": "sendai-pine_0_0",
-     "x": 3456,
-     "y": 2432,
-     "width": 128,
-     "height": 192,
-     "visible": true
-    },
-    {
-     "id": 239,
-     "gid": 127,
-     "name": "sendai-pine_0_0",
-     "x": 3456,
-     "y": 2688,
-     "width": 128,
-     "height": 192,
-     "visible": true
-    },
-    {
-     "id": 240,
      "gid": 121,
      "name": "sendai-cedar_0_0",
      "x": 3456,
@@ -17700,7 +17686,7 @@
      "visible": true
     },
     {
-     "id": 241,
+     "id": 239,
      "gid": 121,
      "name": "sendai-cedar_0_0",
      "x": 3456,
@@ -17710,7 +17696,7 @@
      "visible": true
     },
     {
-     "id": 242,
+     "id": 240,
      "gid": 122,
      "name": "sendai-earthen-wall_0_0",
      "x": 3520,
@@ -17720,7 +17706,7 @@
      "visible": true
     },
     {
-     "id": 243,
+     "id": 241,
      "gid": 122,
      "name": "sendai-earthen-wall_0_0",
      "x": 3520,
@@ -17730,7 +17716,7 @@
      "visible": true
     },
     {
-     "id": 244,
+     "id": 242,
      "gid": 122,
      "name": "sendai-earthen-wall_0_0",
      "x": 3520,
@@ -17740,7 +17726,7 @@
      "visible": true
     },
     {
-     "id": 245,
+     "id": 243,
      "gid": 127,
      "name": "sendai-pine_0_0",
      "x": 3584,
@@ -17750,7 +17736,7 @@
      "visible": true
     },
     {
-     "id": 246,
+     "id": 244,
      "gid": 127,
      "name": "sendai-pine_0_0",
      "x": 3584,
@@ -17760,7 +17746,7 @@
      "visible": true
     },
     {
-     "id": 247,
+     "id": 245,
      "gid": 18,
      "name": "castle-wall-siding_0_0",
      "x": 384,
@@ -17770,7 +17756,7 @@
      "visible": true
     },
     {
-     "id": 248,
+     "id": 246,
      "gid": 18,
      "name": "castle-wall-siding_0_0",
      "x": 384,
@@ -17780,7 +17766,7 @@
      "visible": true
     },
     {
-     "id": 249,
+     "id": 247,
      "gid": 122,
      "name": "sendai-earthen-wall_0_0",
      "x": 384,
@@ -17790,7 +17776,7 @@
      "visible": true
     },
     {
-     "id": 250,
+     "id": 248,
      "gid": 121,
      "name": "sendai-cedar_0_0",
      "x": 384,
@@ -17800,7 +17786,7 @@
      "visible": true
     },
     {
-     "id": 251,
+     "id": 249,
      "gid": 127,
      "name": "sendai-pine_0_0",
      "x": 3840,
@@ -17810,7 +17796,7 @@
      "visible": true
     },
     {
-     "id": 252,
+     "id": 250,
      "gid": 87,
      "name": "matsushima-islet-small_0_0",
      "x": 3840,
@@ -17820,7 +17806,7 @@
      "visible": true
     },
     {
-     "id": 253,
+     "id": 251,
      "gid": 86,
      "name": "matsushima-ferry_0_0",
      "x": 3840,
@@ -17830,7 +17816,7 @@
      "visible": true
     },
     {
-     "id": 254,
+     "id": 252,
      "gid": 87,
      "name": "matsushima-islet-small_0_0",
      "x": 3840,
@@ -17840,7 +17826,7 @@
      "visible": true
     },
     {
-     "id": 255,
+     "id": 253,
      "gid": 88,
      "name": "matsushima-islet_0_0",
      "x": 3840,
@@ -17850,7 +17836,7 @@
      "visible": true
     },
     {
-     "id": 256,
+     "id": 254,
      "gid": 88,
      "name": "matsushima-islet_0_0",
      "x": 3904,
@@ -17860,7 +17846,7 @@
      "visible": true
     },
     {
-     "id": 257,
+     "id": 255,
      "gid": 88,
      "name": "matsushima-islet_0_0",
      "x": 3904,
@@ -17870,7 +17856,7 @@
      "visible": true
     },
     {
-     "id": 258,
+     "id": 256,
      "gid": 85,
      "name": "matsushima-ball-rock_0_0",
      "x": 3968,
@@ -17880,7 +17866,7 @@
      "visible": true
     },
     {
-     "id": 259,
+     "id": 257,
      "gid": 87,
      "name": "matsushima-islet-small_0_0",
      "x": 4032,
@@ -17890,7 +17876,7 @@
      "visible": true
     },
     {
-     "id": 260,
+     "id": 258,
      "gid": 87,
      "name": "matsushima-islet-small_0_0",
      "x": 4032,
@@ -17900,7 +17886,7 @@
      "visible": true
     },
     {
-     "id": 261,
+     "id": 259,
      "gid": 18,
      "name": "castle-wall-siding_0_0",
      "x": 448,
@@ -17910,7 +17896,7 @@
      "visible": true
     },
     {
-     "id": 262,
+     "id": 260,
      "gid": 18,
      "name": "castle-wall-siding_0_0",
      "x": 448,
@@ -17920,7 +17906,7 @@
      "visible": true
     },
     {
-     "id": 263,
+     "id": 261,
      "gid": 127,
      "name": "sendai-pine_0_0",
      "x": 448,
@@ -17930,7 +17916,7 @@
      "visible": true
     },
     {
-     "id": 264,
+     "id": 262,
      "gid": 122,
      "name": "sendai-earthen-wall_0_0",
      "x": 448,
@@ -17940,7 +17926,7 @@
      "visible": true
     },
     {
-     "id": 265,
+     "id": 263,
      "gid": 129,
      "name": "sendai-stone-lantern_0_0",
      "x": 448,
@@ -17950,7 +17936,7 @@
      "visible": true
     },
     {
-     "id": 266,
+     "id": 264,
      "gid": 18,
      "name": "castle-wall-siding_0_0",
      "x": 512,
@@ -17960,7 +17946,7 @@
      "visible": true
     },
     {
-     "id": 267,
+     "id": 265,
      "gid": 18,
      "name": "castle-wall-siding_0_0",
      "x": 512,
@@ -17970,7 +17956,7 @@
      "visible": true
     },
     {
-     "id": 268,
+     "id": 266,
      "gid": 120,
      "name": "sendai-barrels_0_0",
      "x": 512,
@@ -17980,7 +17966,7 @@
      "visible": true
     },
     {
-     "id": 269,
+     "id": 267,
      "gid": 122,
      "name": "sendai-earthen-wall_0_0",
      "x": 512,
@@ -17990,7 +17976,7 @@
      "visible": true
     },
     {
-     "id": 270,
+     "id": 268,
      "gid": 127,
      "name": "sendai-pine_0_0",
      "x": 512,
@@ -18000,7 +17986,7 @@
      "visible": true
     },
     {
-     "id": 271,
+     "id": 269,
      "gid": 121,
      "name": "sendai-cedar_0_0",
      "x": 512,
@@ -18010,7 +17996,7 @@
      "visible": true
     },
     {
-     "id": 272,
+     "id": 270,
      "gid": 129,
      "name": "sendai-stone-lantern_0_0",
      "x": 576,
@@ -18020,7 +18006,7 @@
      "visible": true
     },
     {
-     "id": 273,
+     "id": 271,
      "gid": 18,
      "name": "castle-wall-siding_0_0",
      "x": 576,
@@ -18030,7 +18016,7 @@
      "visible": true
     },
     {
-     "id": 274,
+     "id": 272,
      "gid": 18,
      "name": "castle-wall-siding_0_0",
      "x": 576,
@@ -18040,7 +18026,7 @@
      "visible": true
     },
     {
-     "id": 275,
+     "id": 273,
      "gid": 129,
      "name": "sendai-stone-lantern_0_0",
      "x": 576,
@@ -18050,7 +18036,7 @@
      "visible": true
     },
     {
-     "id": 276,
+     "id": 274,
      "gid": 125,
      "name": "sendai-maple_0_0",
      "x": 576,
@@ -18060,7 +18046,7 @@
      "visible": true
     },
     {
-     "id": 277,
+     "id": 275,
      "gid": 122,
      "name": "sendai-earthen-wall_0_0",
      "x": 576,
@@ -18070,7 +18056,7 @@
      "visible": true
     },
     {
-     "id": 278,
+     "id": 276,
      "gid": 126,
      "name": "sendai-masamune_0_0",
      "x": 576,
@@ -24889,7 +24875,7 @@
    "draworder": "index",
    "objects": [
     {
-     "id": 279,
+     "id": 277,
      "gid": 10,
      "name": "building-roof-black_0_0",
      "x": 640,
@@ -24899,7 +24885,7 @@
      "visible": true
     },
     {
-     "id": 280,
+     "id": 278,
      "gid": 10,
      "name": "building-roof-black_0_0",
      "x": 1600,
@@ -24909,7 +24895,7 @@
      "visible": true
     },
     {
-     "id": 281,
+     "id": 279,
      "gid": 136,
      "name": "tree-3-top_0_0",
      "x": 1728,
@@ -24919,7 +24905,7 @@
      "visible": true
     },
     {
-     "id": 282,
+     "id": 280,
      "gid": 136,
      "name": "tree-3-top_0_0",
      "x": 1920,
@@ -24929,7 +24915,7 @@
      "visible": true
     },
     {
-     "id": 283,
+     "id": 281,
      "gid": 12,
      "name": "building-roof-red_0_0",
      "x": 2112,
@@ -24939,7 +24925,7 @@
      "visible": true
     },
     {
-     "id": 284,
+     "id": 282,
      "gid": 10,
      "name": "building-roof-black_0_0",
      "x": 2176,
@@ -24949,7 +24935,7 @@
      "visible": true
     },
     {
-     "id": 285,
+     "id": 283,
      "gid": 10,
      "name": "building-roof-black_0_0",
      "x": 2496,
@@ -24959,7 +24945,7 @@
      "visible": true
     },
     {
-     "id": 286,
+     "id": 284,
      "gid": 11,
      "name": "building-roof-blue_0_0",
      "x": 256,
@@ -24969,7 +24955,7 @@
      "visible": true
     },
     {
-     "id": 287,
+     "id": 285,
      "gid": 10,
      "name": "building-roof-black_0_0",
      "x": 2560,
@@ -24979,7 +24965,7 @@
      "visible": true
     },
     {
-     "id": 288,
+     "id": 286,
      "gid": 1,
      "name": "7-11-sign-left_0_0",
      "x": 2624,
@@ -24989,7 +24975,7 @@
      "visible": true
     },
     {
-     "id": 289,
+     "id": 287,
      "gid": 11,
      "name": "building-roof-blue_0_0",
      "x": 3008,
@@ -28091,7 +28077,7 @@
     47,
     47,
     47,
-    47,
+    0,
     47,
     47,
     0,
@@ -28158,12 +28144,12 @@
     47,
     47,
     47,
-    47,
-    47,
-    47,
-    47,
-    47,
-    47,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     47,
@@ -28229,11 +28215,11 @@
     47,
     47,
     47,
-    47,
-    47,
-    47,
-    47,
-    47,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -28418,7 +28404,7 @@
    "draworder": "index",
    "objects": [
     {
-     "id": 290,
+     "id": 288,
      "name": "transporter",
      "point": true,
      "x": 2272.0,
@@ -28455,7 +28441,7 @@
      ]
     },
     {
-     "id": 291,
+     "id": 289,
      "name": "transporter",
      "point": true,
      "x": 2528.0,
@@ -28492,7 +28478,7 @@
      ]
     },
     {
-     "id": 292,
+     "id": 290,
      "name": "transporter",
      "point": true,
      "x": 1120.0,
@@ -28529,7 +28515,7 @@
      ]
     },
     {
-     "id": 293,
+     "id": 291,
      "name": "transporter",
      "point": true,
      "x": 1440.0,
@@ -28566,7 +28552,7 @@
      ]
     },
     {
-     "id": 294,
+     "id": 292,
      "name": "transporter",
      "point": true,
      "x": 1760.0,
@@ -28603,7 +28589,7 @@
      ]
     },
     {
-     "id": 295,
+     "id": 293,
      "name": "transporter",
      "point": true,
      "x": 1696.0,
@@ -28640,7 +28626,7 @@
      ]
     },
     {
-     "id": 296,
+     "id": 294,
      "name": "transporter",
      "point": true,
      "x": 1504.0,
@@ -28677,7 +28663,7 @@
      ]
     },
     {
-     "id": 297,
+     "id": 295,
      "name": "transporter",
      "point": true,
      "x": 1824.0,
@@ -28714,7 +28700,7 @@
      ]
     },
     {
-     "id": 298,
+     "id": 296,
      "name": "transporter",
      "point": true,
      "x": 352.0,
@@ -28751,7 +28737,7 @@
      ]
     },
     {
-     "id": 299,
+     "id": 297,
      "name": "transporter",
      "point": true,
      "x": 3232.0,
@@ -28788,7 +28774,44 @@
      ]
     },
     {
-     "id": 300,
+     "id": 298,
+     "name": "transporter",
+     "point": true,
+     "x": 3424.0,
+     "y": 2784.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "DevhouseShiogama1F"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 12
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 13
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 299,
      "name": "boundary",
      "x": 0,
      "y": 0,

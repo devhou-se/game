@@ -96,8 +96,8 @@ DISTRICTS = {
     ],
     'Shinjuku': [
         d('shinjuku', 'Shinjuku',
-          'the skyscraper district west of the Imperial Palace: office towers and flats on an avenue that runs on '
-          'to the Karuizawa gate, a promenade under small cherry trees, a zebra crossing, a bus bay',
+          'the skyscraper district west of the Imperial Palace: office towers and flats on an avenue that runs '
+          'to the Karuizawa gate, a promenade under cherry trees, a crossing, a bus bay, the Kita Devhouse',
           (2, 21, 33, 40), stand=(16, 23)),
     ],
     'Park': [
@@ -241,7 +241,8 @@ DISTRICTS = {
           'the whisky distillery: brick kiln house, casks, autumn maples, a tasting',
           (2, 25, 14, 36), stand=(8, 34)),
         d('samurai-quarter', 'Samurai quarter',
-          'the old samurai town: earthen walls and gates, townhouses, walled gardens and ponds along a dirt lane',
+          'the old samurai town: earthen walls and gates, townhouses, walled gardens and ponds along a dirt lane, '
+          'the Shiogama Devhouse',
           (15, 25, 55, 46), stand=(34, 35)),
         d('matsushima', 'Matsushima bay',
           'the bay of pine islets: the cruise boat and its pier, the seaside promenade, sushi and oysters',
@@ -254,7 +255,7 @@ DISTRICTS = {
           (28, 3, 44, 10), stand=(36, 9)),
         d('tenjin', 'Tenjin',
           'downtown on the main road south of the station: office towers, a block of flats, old townhouses, '
-          'the 7-Eleven, vending machines, the zebra crossing',
+          'the 7-Eleven, vending machines, the zebra crossing, the Fukuoka Devhouse',
           (16, 11, 59, 23), stand=(40, 19)),
         d('momochi', 'Momochi',
           'Fukuoka Tower, the beach and the sea',
@@ -294,7 +295,7 @@ DISTRICTS = {
           'the great garden: its pond, the Kotoji stone lantern, roped pines, maples',
           (43, 21, 58, 28), stand=(46, 25)),
         d('nagamachi', 'Nagamachi',
-          'the samurai district: earthen walls, the canal and its stone bridge, a samurai house',
+          'the samurai district: earthen walls, the canal and its stone bridge, a samurai house, the Kanazawa Devhouse',
           (2, 34, 33, 51), stand=(18, 39)),
         d('teramachi', 'Teramachi',
           'the wood of shrines south of the avenue: a blue-roofed shrine in a clearing among cedars, its stone foxes',

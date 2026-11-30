@@ -136,7 +136,8 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
     });
 
     test('Shinjuku\'s seams: the avenue into Tokyo, the gate into Karuizawa, and back, with no way between Tokyo and Karuizawa or Palace (#505)', () => {
-        const seams = room.transporters.filter((t) => !/^LobbyShinjuku_\d+_\d+$/.test(t.targetRoom));
+        // (the towers' lobby doors and the Kita Devhouse's street door, #552, are doors, not seams)
+        const seams = room.transporters.filter((t) => !/^LobbyShinjuku_\d+_\d+$/.test(t.targetRoom) && t.targetRoom !== 'DevhouseKita1F');
         assert.deepStrictEqual(seams, [...AVE.map((y) => seam(KERB, y, 'Tokyo', 3, y)), ...GATE.map((y) => seam(0, y, 'Karuizawa', 44, y - 7))]);
         assert.deepStrictEqual(cfg.rooms.Tokyo.transporters.filter((t) => t.targetRoom === 'Shinjuku'), GATE.map((y) => seam(0, y, 'Shinjuku', 33, y)));
         assert.deepStrictEqual(cfg.rooms.Karuizawa.transporters.filter((t) => t.targetRoom === 'Shinjuku'), GATE.map((y) => seam(47, y - 7, 'Shinjuku', 3, y)));

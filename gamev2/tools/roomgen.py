@@ -165,11 +165,13 @@ MOS_PREFIX = 'Mos'                    # rooms.Mos<Host><n>
 # (PALACE_DOORS): which of the two a door is, is said by the room it leads into.
 PAGODA_DOORS = {'pagoda-floor_0_0': [(1, 2)], 'red-pagoda-small-base_0_0': [(0, 2), (1, 2)]}
 PAGODA_PREFIX = 'Pagoda'        # rooms.Pagoda<Host>_<x>_<y>
-# The trips' own two houses (issue #69, tools/generate_devhouses.py): each is one
+# The trips' own houses (issues #69, #552, tools/generate_devhouses.py): each is one
 # sprite -> its street door, on the sprite's bottom row. Only the ground floor's
 # room carries a `door` in its marker: the stairs between floors lead into rooms
 # of the same prefix and are nobody's kept door.
-DEVHOUSE_DOORS = {'devhouse-tokyo_0_0': [(3, 7)], 'devhouse-osaka_0_0': [(1, 6)]}
+DEVHOUSE_DOORS = {'devhouse-tokyo_0_0': [(3, 7)], 'devhouse-osaka_0_0': [(1, 6)],
+                  'devhouse-shiogama_0_0': [(3, 4)], 'devhouse-kita_0_0': [(1, 4)],
+                  'devhouse-kanazawa_0_0': [(1, 4)], 'devhouse-fukuoka_0_0': [(3, 2)]}
 DEVHOUSE_PREFIX = 'Devhouse'    # rooms.Devhouse<City><n>F
 # Every kind of interior whose door a town generator neither builds nor knows
 # about, and save_config therefore keeps through a town rebuild (keep_house_doors):
