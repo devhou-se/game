@@ -2007,12 +2007,180 @@ def plane_sky():
 
 
 # ------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------ the floating bar
+# Arbory Afloat, moored on the river behind the station: a pale deck walked on, a bar under a striped
+# awning, cabanas with a daybed each, umbrella tables, potted trees and a string of bulbs over it all.
+F_TEAL, F_TEAL_LO = rgb('508582'), rgb('395050')
+F_LOOKS = {'a': (P_RED_HI, P_RED, P_BLUSH), 'b': (F_TEAL, F_TEAL_LO, P_G_HI)}    # cloth, its shade, its lit edge
+AFLOAT_W = 18
+AFLOAT_GANGWAYS = (3, 17)                # the deck columns the two gangways land on
+FESTOON_POSTS = (36, 95, 156, 226, 381, 451, 508, 572)
+
+
+def afloat_deck():
+    im, d = canvas(AFLOAT_W, 3)          # 576 x 96, flat: no outline
+    x1, y1 = AFLOAT_W * C - 3, 87
+    for k, y in enumerate(range(0, y1 + 1, 6)):
+        R(d, 2, y, x1, min(y + 5, y1), P_WOOD_HI if k % 2 == 0 else P_WOOD_LO)
+        R(d, 2, y, x1, y, P_WOOD_DK)
+        for x in range(2 + (k * 37) % 48, x1, 48):
+            R(d, x, y, x, min(y + 5, y1), P_WOOD_DK)
+            d.point((x + 1, y + 2), fill=P_WOOD_DKR)
+    R(d, 2, 0, 3, y1, P_W); R(d, x1 - 1, 0, x1, y1, P_W1)
+    R(d, 2, y1 + 1, x1, y1 + 2, P_W); R(d, 2, y1 + 3, x1, y1 + 3, P_W1)          # the fender
+    R(d, 4, y1 + 4, x1 - 2, y1 + 5, P_S6)                                        # the floats under it
+    for x in range(12, x1 - 8, 28):
+        R(d, x, y1 + 4, x + 14, y1 + 5, P_S5)
+    R(d, 2, y1 + 6, x1, y1 + 8, P_SHADE); R(d, x1 + 1, 4, x1 + 2, y1 + 8, P_SHADE)
+    for cx in range(AFLOAT_W + 1):       # bollards along the front, a rope between them, open at the gangways
+        x = min(cx * C, AFLOAT_W * C - 8) + (2 if cx == 0 else -3)
+        R(d, x, y1 - 7, x + 4, y1 - 1, P_S5); R(d, x + 1, y1 - 7, x + 3, y1 - 6, P_W1); R(d, x + 4, y1 - 6, x + 4, y1 - 1, INK)
+    for cx in range(AFLOAT_W):
+        if cx not in AFLOAT_GANGWAYS:
+            for x in range(cx * C + 5, cx * C + C - 4, 3):
+                d.point((x, y1 - 3 + (1 if 8 < x - cx * C < 22 else 0)), fill=P_W)
+    return im
+
+
+def afloat_gangway():
+    im, d = canvas(1, 1)                 # flat: a ramp from the bank
+    for k, y in enumerate(range(0, 32, 5)):
+        R(d, 5, y, 26, min(y + 4, 31), P_WOOD_HI if k % 2 == 0 else P_WOOD_LO); R(d, 5, y, 26, y, P_WOOD_DK)
+    R(d, 3, 0, 4, 31, P_S3); R(d, 3, 0, 3, 31, P_W1); R(d, 27, 0, 28, 31, P_S5)
+    for y in range(4, 30, 12):
+        R(d, 2, y, 5, y + 1, P_S5); R(d, 26, y, 29, y + 1, P_S6)
+    R(d, 29, 2, 30, 31, P_SHADE)
+    return im
+
+
+def afloat_rail():
+    im, d = canvas(1, 1)                 # the bank's railing, a length of it
+    for x in (0, 16):
+        R(d, x, 8, x + 2, 22, P_S3); R(d, x, 8, x, 22, P_W1); R(d, x + 2, 9, x + 2, 22, P_S5)
+    for y in (10, 16):
+        R(d, 0, y, 31, y, P_S2); R(d, 0, y + 1, 31, y + 1, P_S5)
+    outline(im, NAVY)
+    cast(im, [(1, 23, 30, 24)])
+    return im
+
+
+def afloat_bar():
+    im, d = canvas(5, 2)                 # 160 x 64: the awning from above, the back bar in its shade, the counter
+    x1 = 5 * C - 1
+    for k, x in enumerate(range(2, x1 - 1, 8)):
+        base, lo = (P_CREAM, P_CREAM_LO) if k % 2 == 0 else (P_RED_HI, P_RED)
+        R(d, x, 4, min(x + 7, x1 - 2), 30, base); R(d, x, 24, min(x + 7, x1 - 2), 30, lo)
+        for j, w in enumerate((8, 6, 4)):                                        # the scalloped valance
+            R(d, x + (8 - w) // 2, 31 + j, min(x + (8 - w) // 2 + w - 1, x1 - 2), 31 + j, lo)
+    R(d, 2, 4, x1 - 2, 5, P_W); R(d, 2, 4, 3, 30, P_W); R(d, x1 - 3, 4, x1 - 2, 30, P_W1)
+    R(d, 4, 31, x1 - 4, 49, P_GLASS_LO)
+    R(d, 6, 43, x1 - 6, 43, P_WOOD_DK)
+    for i, x in enumerate(range(8, x1 - 8, 5)):                                  # bottles
+        if 68 < x < 92:
+            continue
+        c = (P_RED_HI, P_GOLD, P_W1, P_G1, P_BLUSH)[i % 5]
+        h = (7, 5, 8, 6)[i % 4]
+        R(d, x, 43 - h, x + 2, 42, c); d.point((x + 1, 42 - h), fill=c)
+    R(d, 76, 36, 83, 43, P_SKIN); R(d, 83, 37, 83, 43, P_SKIN_LO); R(d, 76, 35, 83, 37, P_WOOD_DKR)    # whoever is serving
+    R(d, 73, 44, 86, 49, P_W); R(d, 85, 44, 86, 49, P_W1); R(d, 78, 44, 81, 49, F_TEAL)
+    R(d, 2, 50, x1 - 2, 53, P_WOOD_HI); R(d, 2, 50, x1 - 2, 50, P_W); R(d, 2, 53, x1 - 2, 53, P_WOOD_DK)
+    R(d, 3, 54, x1 - 3, 62, P_W1)
+    for x in range(3, x1 - 3, 6):
+        R(d, x, 54, x, 62, P_S2)
+    R(d, 3, 54, x1 - 3, 54, P_S3); R(d, 3, 60, x1 - 3, 60, P_GOLD)
+    for x, c in ((18, P_RED_HI), (30, P_GOLD), (122, P_RED_HI), (136, P_W1)):    # drinks waiting on the bar
+        R(d, x, 46, x + 3, 50, c); R(d, x + 1, 44, x + 2, 45, P_W)
+    for x in (2, x1 - 3):
+        R(d, x, 31, x + 1, 62, P_W)
+    outline(im, NAVY)
+    return im
+
+
+def afloat_cabana(kind):
+    im, d = canvas(2, 2)                 # 64 x 64: a white canopy from above, a daybed under it
+    cloth, lo, hi = F_LOOKS[kind]
+    R(d, 3, 8, 60, 32, P_W); R(d, 3, 26, 60, 32, P_W1)
+    R(d, 6, 12, 57, 12, P_W1); R(d, 6, 20, 57, 20, P_W1)
+    for x in range(3, 60, 4):
+        R(d, x, 33, x + 1, 33, P_W1)
+    R(d, 5, 34, 58, 44, P_GLASS_LO)
+    for x in (3, 59):
+        R(d, x, 33, x + 1, 61, P_W)
+    R(d, 7, 44, 56, 58, cloth); R(d, 7, 44, 56, 45, hi); R(d, 7, 55, 56, 58, lo)
+    R(d, 9, 40, 22, 46, P_W); R(d, 9, 46, 22, 46, P_W1)
+    R(d, 41, 40, 54, 46, P_CREAM); R(d, 41, 46, 54, 46, P_CREAM_LO)
+    R(d, 6, 59, 57, 61, P_WOOD_LO); R(d, 6, 61, 57, 61, P_WOOD_DK)
+    outline(im, NAVY)
+    return im
+
+
+def afloat_table(kind):
+    im, d = canvas(2, 2)                 # 64 x 64: an umbrella, a table under it and a stool on each cell
+    cloth, lo, _ = F_LOOKS[kind]
+    cx, cy = 32, 22
+    for t in range(-12, 13):
+        w = arc_w(27, 12, t)
+        for x in range(cx - w, cx + w + 1):
+            stripe = ((x - cx + 28) // 7) % 2 == 0
+            d.point((x, cy + t), fill=(P_CREAM_LO if stripe else lo) if t > 6 else (P_CREAM if stripe else cloth))
+    R(d, cx - 1, cy - 14, cx, cy - 12, P_W)
+    R(d, cx - 1, cy + 13, cx, 50, P_S3); R(d, cx, cy + 13, cx, 50, P_S5)
+    for t in range(-3, 4):
+        w = arc_w(11, 3, t)
+        R(d, cx - w, 51 + t, cx + w, 51 + t, P_WOOD_HI if t < 1 else P_WOOD_LO)
+    R(d, cx - 1, 55, cx, 61, P_S5)
+    for sx in (cx - 20, cx + 12):
+        R(d, sx, 52, sx + 7, 54, cloth); R(d, sx, 54, sx + 7, 54, lo)
+        R(d, sx + 1, 55, sx + 1, 61, P_S3); R(d, sx + 6, 55, sx + 6, 61, P_S5)
+    R(d, cx - 5, 46, cx - 3, 49, P_RED_HI); R(d, cx + 3, 46, cx + 5, 49, P_GOLD)
+    outline(im, NAVY)
+    return im
+
+
+def afloat_planter():
+    im, d = canvas(1, 2)                 # 32 x 64: a small tree in a terracotta pot
+    R(d, 15, 30, 16, 50, P_FUR)
+    foliage(im, [(11, 31, 7, 6), (21, 29, 7, 6), (16, 21, 9, 8), (14, 35, 6, 4)], P_LEAF[1:5], seed=5)
+    R(d, 9, 48, 23, 61, P_RED_HI); R(d, 8, 48, 24, 49, P_BLUSH); R(d, 21, 50, 23, 61, P_RED)
+    outline(im, NAVY)
+    cast(im, [(8, 62, 26, 63)])
+    return im
+
+
+def festoon_bulbs():
+    """Where each bulb of the string hangs, in px of afloat_festoon()'s canvas."""
+    out = []
+    for a, b in zip(FESTOON_POSTS, FESTOON_POSTS[1:]):
+        out += [(a + i, 2 + 20 * i * (b - a - i) // ((b - a) * (b - a)) + 1) for i in range(4, b - a, 8)]
+    return out
+
+
+def afloat_festoon():
+    im, d = canvas(AFLOAT_W, 1)          # the string of bulbs, hung post to post over the back of the deck
+    for a, b in zip(FESTOON_POSTS, FESTOON_POSTS[1:]):
+        for i in range(b - a + 1):
+            d.point((a + i, 2 + 20 * i * (b - a - i) // ((b - a) * (b - a))), fill=P_S6)
+    for x, y in festoon_bulbs():
+        R(d, x - 1, y, x, y + 1, P_GOLD)
+    return im
+
+
 SPRITES = {      # key: (builder, tileNames label)
     'sfb-clocks-station_0_0': (clocks_station, 'sfb-clocks-station'),
     'sfb-bridge-tower_0_0': (bridge_tower, 'sfb-bridge-tower'),
     'sfb-bridge-cable-w_0_0': (lambda: bridge_cable('w'), 'sfb-bridge-cable'),
     'sfb-bridge-cable-e_0_0': (lambda: bridge_cable('e'), 'sfb-bridge-cable'),
     'sfb-rowers_0_0': (rowers, 'sfb-rowers'),
+    'sfb-afloat-deck_0_0': (afloat_deck, 'sfb-afloat-deck'),
+    'sfb-afloat-gangway_0_0': (afloat_gangway, 'sfb-afloat-gangway'),
+    'sfb-afloat-rail_0_0': (afloat_rail, 'sfb-afloat-rail'),
+    'sfb-afloat-bar_0_0': (afloat_bar, 'sfb-afloat-bar'),
+    'sfb-afloat-cabana-a_0_0': (lambda: afloat_cabana('a'), 'sfb-afloat-cabana'),
+    'sfb-afloat-cabana-b_0_0': (lambda: afloat_cabana('b'), 'sfb-afloat-cabana'),
+    'sfb-afloat-table-a_0_0': (lambda: afloat_table('a'), 'sfb-afloat-table'),
+    'sfb-afloat-table-b_0_0': (lambda: afloat_table('b'), 'sfb-afloat-table'),
+    'sfb-afloat-planter_0_0': (afloat_planter, 'sfb-afloat-planter'),
+    'sfb-afloat-festoon_0_0': (afloat_festoon, 'sfb-afloat-festoon'),
     'sfb-lady-a_0_0': (lambda: lady('a', 0), 'sfb-lady'),
     'sfb-lady-b_0_0': (lambda: lady('b', 5), 'sfb-lady'),
     'sfb-lady-c_0_0': (lambda: lady('c', 10), 'sfb-lady'),
@@ -2056,7 +2224,13 @@ SPRITES = {      # key: (builder, tileNames label)
 
 # Flat on the ground / on the water: Non-Collidables with a depth nudge under
 # everything standing (see generate_hokkaido.FLAT). You walk ON these.
-FLAT = {'sfb-oval_0_0': -200, 'sfb-pier_0_0': -200}
+FLAT = {'sfb-oval_0_0': -200, 'sfb-pier_0_0': -200, 'sfb-afloat-deck_0_0': -200, 'sfb-afloat-gangway_0_0': -200}
+
+# Lit at night (src/utils/Glows.js): spots in cells from the sprite's top left.
+GLOW = {
+    'sfb-afloat-bar_0_0': [{'x': x, 'y': 1.3, 'r': 1.5, 'ry': 1.0, 'a': 0.7} for x in (0.9, 2.5, 4.1)],
+    'sfb-afloat-festoon_0_0': [{'x': x / C, 'y': y / C, 'r': 1.0, 'a': 0.55} for x, y in festoon_bulbs()[::2]],
+}
 
 # Tall enough to look up at: sprite family -> rows of building below the sprite
 # (config game.lookUp.sprites, see "Looking up at landmarks" in hud-input-touch.md)
@@ -2103,6 +2277,8 @@ def main():
         cfg['spriteMetadata'][key] = {'frameCount': 1, 'anchorX': 32 / im.width, 'anchorY': 32 / im.height}
         if key in FLAT:
             cfg['spriteMetadata'][key]['depthBias'] = FLAT[key]
+        if key in GLOW:
+            cfg['spriteMetadata'][key]['glow'] = GLOW[key]
         cfg.setdefault('tileNames', {})[key] = SPRITES[key][1] if key in SPRITES else 'sfb-river'
     for key in pictures:
         cfg['spriteMetadata'][key] = {'frameCount': 1, 'anchorX': 0.5, 'anchorY': 0.5}

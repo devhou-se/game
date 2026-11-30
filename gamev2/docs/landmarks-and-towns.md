@@ -1353,6 +1353,16 @@ and the blog pipeline never offers it (`"blog": false` on the room, see `blog-pi
   position on the picture, not a real longitude / latitude). The ring and the red dot work there as anywhere;
   the footer reads `San Franbourne (overseas)`. `HanedaAirport` and its rail stop belong to Tokyo's dot
   (`Places.of` follows `airports.<key>.serves`).
+- **Arbory Afloat**, the floating bar, is moored on the river's south side behind the station (the real one
+  floats beside Flinders Street). The deck (`sfb-afloat-deck`, 18x3 at (8,35), flat as the pier is) has its two
+  front rows walked on, their river colliders taken off; its back row is the furniture, each piece a 2-row
+  sprite whose top row is canopy over the water: the bar under a striped awning (`sfb-afloat-bar`, a bump opens
+  `Shop.VENUES.afloat`, see `shop-and-economy.md`), three cabanas (`sfb-afloat-cabana-a` / `-b`, the daybed is
+  sat on), two umbrella tables (`sfb-afloat-table-a` / `-b`, a stool on each cell) and three potted trees. The
+  bank row (38) is railing (`sfb-afloat-rail`, solid) but for the two gangways (`sfb-afloat-gangway`, flat) at
+  columns 11 and 25, the only way on. A string of bulbs (`sfb-afloat-festoon`, on `Tops`) and the bar glow at
+  night (`GLOW` in the art tool, written to `spriteMetadata.glow`). The west crew of rowers is upstream of it.
+  Nothing on it moves: the player stands on cells. Tests: `tools/tests/afloat.test.js`.
 - **Tests**: `tools/tests/airports.test.js`.
 
 ### House interiors: a generic home for every house (issue #208)

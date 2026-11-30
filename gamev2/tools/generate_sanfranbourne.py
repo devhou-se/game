@@ -22,7 +22,8 @@ comes here and it is on no departures board. North to south:
           7-Eleven and vending machines, on a paved plaza; and here and there
           on the pavements somebody standing folded double at the waist
   river   the brown river, rowers on it, and the RED SUSPENSION BRIDGE that
-          carries the avenue over: you walk between the legs of its towers
+          carries the avenue over: you walk between the legs of its towers;
+          ARBORY AFLOAT, the floating bar, moored behind the station
   south   the yellow STATION WITH THE CLOCKS over its door (nobody catches a
           train there: you meet under the clocks; its two doors open into
           a room built by tools/generate_flinders.py, which owns them),
@@ -224,9 +225,29 @@ for y in range(RIVER_Y0, RIVER_Y1 + 1):
 TOWERS = [(AVE_X0 - 1, RIVER_Y0 - 7), (AVE_X0 - 1, RIVER_Y1 - 5)]     # feet on each bank: rows 32 and 38
 for x, y in TOWERS:
     place('Collidables', x, y, 'sfb-bridge-tower', [(0, 6), (5, 6)])
-ROWERS = [(9, 35), (41, 34), (50, 36)]
+ROWERS = [(2, 34), (41, 34), (50, 36)]
 for x, y in ROWERS:
     place('Collidables', x, y, 'sfb-rowers')
+
+# ---- Arbory Afloat: the floating bar moored behind the station. The deck is flat
+#      and walked on (its back row is the furniture); the bank's railing leaves
+#      two gangways onto it. --------------------------------------------------------
+AFLOAT = (8, RIVER_Y1 - 2)               # the deck: 18x3, rows 35-37
+AFLOAT_W = 18
+GANGWAYS = [AFLOAT[0] + 3, AFLOAT[0] + 17]
+ax, ay = AFLOAT
+place('Non-Collidables', ax, ay, 'sfb-afloat-deck')
+for cx, cy in rect(ax, ay + 1, ax + AFLOAT_W - 1, ay + 2):
+    del b.L['Colliders'][f'{cx},{cy}']
+for dx, sprite in ((0, 'planter'), (1, 'cabana-a'), (3, 'cabana-b'), (5, 'table-a'), (7, 'bar'), (12, 'table-b'),
+                   (14, 'cabana-b'), (16, 'planter'), (17, 'planter')):
+    place('Collidables', ax + dx, ay - 1, f'sfb-afloat-{sprite}')
+place('Tops', ax, ay, 'sfb-afloat-festoon')
+for x in range(ax, ax + AFLOAT_W):
+    if x in GANGWAYS:
+        place('Non-Collidables', x, RIVER_Y1 + 1, 'sfb-afloat-gangway')
+    else:
+        place('Collidables', x, RIVER_Y1 + 1, 'sfb-afloat-rail', [(0, 0)])
 for x in (6, 14, 22, 36, 44, 52):
     b.stamp('lamp-blue', x, RIVER_Y0 - 2)
 for x in (4, 12, 20, 38, 46, 54):

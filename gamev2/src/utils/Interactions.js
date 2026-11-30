@@ -17,6 +17,8 @@ const Interactions = {
         { kind: 'standbar', group: 'shop', pattern: /^chika-shop-bar/, footprint: true },
         // the pub in Sendai (tools/generate_pub.py, issue #217): the bar is the till
         { kind: 'taproom', group: 'shop', pattern: /^pub-in-bar/, footprint: true },
+        // Arbory Afloat on San Franbourne's river: the bar under the awning is the till
+        { kind: 'afloat', group: 'shop', pattern: /^sfb-afloat-bar/, footprint: true },
         // the distillery's tasting bar in Sendai (tools/generate_distillery.py, issue #217): the counter is the till
         { kind: 'tasting', group: 'shop', pattern: /^distillery-in-counter/, footprint: true },
         // Susukino's ramen alley (issue #219, stage 4): a counter under a noren, eaten at as a yatai is

@@ -10,7 +10,7 @@
  "tileheight": 64,
  "infinite": false,
  "nextlayerid": 12,
- "nextobjectid": 151,
+ "nextobjectid": 162,
  "properties": [
   {
    "name": "gv2room",
@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 121,
+   "tilecount": 131,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -768,6 +768,66 @@
      "image": "../assets/sprites/sfb-lean-d_0_0.png",
      "imagewidth": 64,
      "imageheight": 64
+    },
+    {
+     "id": 123,
+     "image": "../assets/sprites/sfb-afloat-bar_0_0.png",
+     "imagewidth": 320,
+     "imageheight": 128
+    },
+    {
+     "id": 124,
+     "image": "../assets/sprites/sfb-afloat-cabana-a_0_0.png",
+     "imagewidth": 128,
+     "imageheight": 128
+    },
+    {
+     "id": 125,
+     "image": "../assets/sprites/sfb-afloat-cabana-b_0_0.png",
+     "imagewidth": 128,
+     "imageheight": 128
+    },
+    {
+     "id": 126,
+     "image": "../assets/sprites/sfb-afloat-deck_0_0.png",
+     "imagewidth": 1152,
+     "imageheight": 192
+    },
+    {
+     "id": 127,
+     "image": "../assets/sprites/sfb-afloat-festoon_0_0.png",
+     "imagewidth": 1152,
+     "imageheight": 64
+    },
+    {
+     "id": 128,
+     "image": "../assets/sprites/sfb-afloat-gangway_0_0.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 129,
+     "image": "../assets/sprites/sfb-afloat-planter_0_0.png",
+     "imagewidth": 64,
+     "imageheight": 128
+    },
+    {
+     "id": 130,
+     "image": "../assets/sprites/sfb-afloat-rail_0_0.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 131,
+     "image": "../assets/sprites/sfb-afloat-table-a_0_0.png",
+     "imagewidth": 128,
+     "imageheight": 128
+    },
+    {
+     "id": 132,
+     "image": "../assets/sprites/sfb-afloat-table-b_0_0.png",
+     "imagewidth": 128,
+     "imageheight": 128
     }
    ],
    "wangsets": [
@@ -14646,6 +14706,7 @@
     0,
     0,
     0,
+    129,
     0,
     0,
     0,
@@ -14659,8 +14720,7 @@
     0,
     0,
     0,
-    0,
-    0,
+    129,
     0,
     0,
     0,
@@ -16002,6 +16062,16 @@
      "y": 256,
      "width": 768,
      "height": 448,
+     "visible": true
+    },
+    {
+     "id": 3,
+     "gid": 127,
+     "name": "sfb-afloat-deck_0_0",
+     "x": 512,
+     "y": 2240,
+     "width": 1152,
+     "height": 192,
      "visible": true
     }
    ],
@@ -18322,23 +18392,23 @@
     0,
     0,
     0,
+    131,
+    131,
+    131,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    131,
+    131,
+    131,
+    131,
+    131,
+    131,
+    131,
+    131,
+    131,
+    131,
+    131,
+    131,
+    131,
     0,
     0,
     0,
@@ -19664,21 +19734,11 @@
    "draworder": "index",
    "objects": [
     {
-     "id": 3,
-     "gid": 113,
-     "name": "shrub-large-circle_0_0",
-     "x": 0,
-     "y": 0,
-     "width": 128,
-     "height": 128,
-     "visible": true
-    },
-    {
      "id": 4,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 640,
+     "y": 0,
      "width": 128,
      "height": 128,
      "visible": true
@@ -19688,7 +19748,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 768,
+     "y": 640,
      "width": 128,
      "height": 128,
      "visible": true
@@ -19698,7 +19758,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 896,
+     "y": 768,
      "width": 128,
      "height": 128,
      "visible": true
@@ -19708,7 +19768,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 1024,
+     "y": 896,
      "width": 128,
      "height": 128,
      "visible": true
@@ -19718,7 +19778,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 1152,
+     "y": 1024,
      "width": 128,
      "height": 128,
      "visible": true
@@ -19728,7 +19788,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 128,
+     "y": 1152,
      "width": 128,
      "height": 128,
      "visible": true
@@ -19738,7 +19798,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 1280,
+     "y": 128,
      "width": 128,
      "height": 128,
      "visible": true
@@ -19748,7 +19808,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 1408,
+     "y": 1280,
      "width": 128,
      "height": 128,
      "visible": true
@@ -19758,7 +19818,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 1536,
+     "y": 1408,
      "width": 128,
      "height": 128,
      "visible": true
@@ -19768,7 +19828,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 1664,
+     "y": 1536,
      "width": 128,
      "height": 128,
      "visible": true
@@ -19778,7 +19838,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 1792,
+     "y": 1664,
      "width": 128,
      "height": 128,
      "visible": true
@@ -19788,7 +19848,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 1920,
+     "y": 1792,
      "width": 128,
      "height": 128,
      "visible": true
@@ -19798,7 +19858,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 2432,
+     "y": 1920,
      "width": 128,
      "height": 128,
      "visible": true
@@ -19808,7 +19868,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 256,
+     "y": 2432,
      "width": 128,
      "height": 128,
      "visible": true
@@ -19818,7 +19878,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 2560,
+     "y": 256,
      "width": 128,
      "height": 128,
      "visible": true
@@ -19828,7 +19888,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 2688,
+     "y": 2560,
      "width": 128,
      "height": 128,
      "visible": true
@@ -19838,7 +19898,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 2816,
+     "y": 2688,
      "width": 128,
      "height": 128,
      "visible": true
@@ -19848,7 +19908,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 2944,
+     "y": 2816,
      "width": 128,
      "height": 128,
      "visible": true
@@ -19858,7 +19918,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 384,
+     "y": 2944,
      "width": 128,
      "height": 128,
      "visible": true
@@ -19868,13 +19928,23 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 0,
-     "y": 512,
+     "y": 384,
      "width": 128,
      "height": 128,
      "visible": true
     },
     {
      "id": 24,
+     "gid": 113,
+     "name": "shrub-large-circle_0_0",
+     "x": 0,
+     "y": 512,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 25,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 640,
@@ -19884,7 +19954,17 @@
      "visible": true
     },
     {
-     "id": 25,
+     "id": 26,
+     "gid": 126,
+     "name": "sfb-afloat-cabana-b_0_0",
+     "x": 704,
+     "y": 2176,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 27,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 768,
@@ -19894,7 +19974,7 @@
      "visible": true
     },
     {
-     "id": 26,
+     "id": 28,
      "gid": 93,
      "name": "sfb-lady-c_0_0",
      "x": 768,
@@ -19904,7 +19984,7 @@
      "visible": true
     },
     {
-     "id": 27,
+     "id": 29,
      "gid": 96,
      "name": "sfb-mural-b_0_0",
      "x": 768,
@@ -19914,7 +19994,17 @@
      "visible": true
     },
     {
-     "id": 28,
+     "id": 30,
+     "gid": 132,
+     "name": "sfb-afloat-table-a_0_0",
+     "x": 832,
+     "y": 2176,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 31,
      "gid": 85,
      "name": "sfb-clocks-station_0_0",
      "x": 832,
@@ -19924,7 +20014,7 @@
      "visible": true
     },
     {
-     "id": 29,
+     "id": 32,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 896,
@@ -19934,7 +20024,7 @@
      "visible": true
     },
     {
-     "id": 30,
+     "id": 33,
      "gid": 94,
      "name": "sfb-lady-d_0_0",
      "x": 960,
@@ -19944,7 +20034,7 @@
      "visible": true
     },
     {
-     "id": 31,
+     "id": 34,
      "gid": 97,
      "name": "sfb-mural-c_0_0",
      "x": 960,
@@ -19954,7 +20044,17 @@
      "visible": true
     },
     {
-     "id": 32,
+     "id": 35,
+     "gid": 124,
+     "name": "sfb-afloat-bar_0_0",
+     "x": 960,
+     "y": 2176,
+     "width": 320,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 36,
      "gid": 100,
      "name": "sfb-palm_0_0",
      "x": 960,
@@ -19964,7 +20064,7 @@
      "visible": true
     },
     {
-     "id": 33,
+     "id": 37,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 1024,
@@ -19974,7 +20074,7 @@
      "visible": true
     },
     {
-     "id": 34,
+     "id": 38,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 1152,
@@ -19984,7 +20084,7 @@
      "visible": true
     },
     {
-     "id": 35,
+     "id": 39,
      "gid": 91,
      "name": "sfb-lady-a_0_0",
      "x": 1152,
@@ -19994,7 +20094,7 @@
      "visible": true
     },
     {
-     "id": 36,
+     "id": 40,
      "gid": 86,
      "name": "sfb-coffee_0_0",
      "x": 1152,
@@ -20004,7 +20104,7 @@
      "visible": true
     },
     {
-     "id": 37,
+     "id": 41,
      "gid": 116,
      "name": "tree-3-base-shadow_0_0",
      "x": 1216,
@@ -20014,7 +20114,7 @@
      "visible": true
     },
     {
-     "id": 38,
+     "id": 42,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 128,
@@ -20024,7 +20124,17 @@
      "visible": true
     },
     {
-     "id": 39,
+     "id": 43,
+     "gid": 108,
+     "name": "sfb-rowers_0_0",
+     "x": 128,
+     "y": 2176,
+     "width": 256,
+     "height": 64,
+     "visible": true
+    },
+    {
+     "id": 44,
      "gid": 100,
      "name": "sfb-palm_0_0",
      "x": 128,
@@ -20034,7 +20144,7 @@
      "visible": true
     },
     {
-     "id": 40,
+     "id": 45,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 1280,
@@ -20044,7 +20154,17 @@
      "visible": true
     },
     {
-     "id": 41,
+     "id": 46,
+     "gid": 133,
+     "name": "sfb-afloat-table-b_0_0",
+     "x": 1280,
+     "y": 2176,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 47,
      "gid": 92,
      "name": "sfb-lady-b_0_0",
      "x": 1344,
@@ -20054,7 +20174,7 @@
      "visible": true
     },
     {
-     "id": 42,
+     "id": 48,
      "gid": 95,
      "name": "sfb-mural-a_0_0",
      "x": 1344,
@@ -20064,7 +20184,7 @@
      "visible": true
     },
     {
-     "id": 43,
+     "id": 49,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 1408,
@@ -20074,7 +20194,7 @@
      "visible": true
     },
     {
-     "id": 44,
+     "id": 50,
      "gid": 116,
      "name": "tree-3-base-shadow_0_0",
      "x": 1408,
@@ -20084,7 +20204,17 @@
      "visible": true
     },
     {
-     "id": 45,
+     "id": 51,
+     "gid": 126,
+     "name": "sfb-afloat-cabana-b_0_0",
+     "x": 1408,
+     "y": 2176,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 52,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 1536,
@@ -20094,7 +20224,17 @@
      "visible": true
     },
     {
-     "id": 46,
+     "id": 53,
+     "gid": 130,
+     "name": "sfb-afloat-planter_0_0",
+     "x": 1536,
+     "y": 2176,
+     "width": 64,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 54,
      "gid": 116,
      "name": "tree-3-base-shadow_0_0",
      "x": 1600,
@@ -20104,7 +20244,17 @@
      "visible": true
     },
     {
-     "id": 47,
+     "id": 55,
+     "gid": 130,
+     "name": "sfb-afloat-planter_0_0",
+     "x": 1600,
+     "y": 2176,
+     "width": 64,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 56,
      "gid": 109,
      "name": "sfb-sea-lions_0_0",
      "x": 1600,
@@ -20114,7 +20264,7 @@
      "visible": true
     },
     {
-     "id": 48,
+     "id": 57,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 1664,
@@ -20124,7 +20274,7 @@
      "visible": true
     },
     {
-     "id": 49,
+     "id": 58,
      "gid": 115,
      "name": "traffic-light_0_0",
      "x": 1728,
@@ -20134,7 +20284,7 @@
      "visible": true
     },
     {
-     "id": 50,
+     "id": 59,
      "gid": 83,
      "name": "sfb-bridge-tower_0_0",
      "x": 1728,
@@ -20144,7 +20294,7 @@
      "visible": true
     },
     {
-     "id": 51,
+     "id": 60,
      "gid": 83,
      "name": "sfb-bridge-tower_0_0",
      "x": 1728,
@@ -20154,7 +20304,7 @@
      "visible": true
     },
     {
-     "id": 52,
+     "id": 61,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 1792,
@@ -20164,7 +20314,7 @@
      "visible": true
     },
     {
-     "id": 53,
+     "id": 62,
      "gid": 20,
      "name": "building-rafter-red_0_0",
      "x": 192,
@@ -20174,7 +20324,7 @@
      "visible": true
     },
     {
-     "id": 54,
+     "id": 63,
      "gid": 24,
      "name": "building-tier-red_0_0",
      "x": 192,
@@ -20184,7 +20334,7 @@
      "visible": true
     },
     {
-     "id": 55,
+     "id": 64,
      "gid": 18,
      "name": "building-entrance-3_0_0",
      "x": 192,
@@ -20194,7 +20344,7 @@
      "visible": true
     },
     {
-     "id": 56,
+     "id": 65,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 1920,
@@ -20204,7 +20354,7 @@
      "visible": true
     },
     {
-     "id": 57,
+     "id": 66,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 2048,
@@ -20214,7 +20364,7 @@
      "visible": true
     },
     {
-     "id": 58,
+     "id": 67,
      "gid": 115,
      "name": "traffic-light_0_0",
      "x": 2048,
@@ -20224,7 +20374,7 @@
      "visible": true
     },
     {
-     "id": 59,
+     "id": 68,
      "gid": 98,
      "name": "sfb-oval-lamp-post_0_0",
      "x": 2176,
@@ -20234,7 +20384,7 @@
      "visible": true
     },
     {
-     "id": 60,
+     "id": 69,
      "gid": 100,
      "name": "sfb-palm_0_0",
      "x": 2176,
@@ -20244,7 +20394,7 @@
      "visible": true
     },
     {
-     "id": 61,
+     "id": 70,
      "gid": 98,
      "name": "sfb-oval-lamp-post_0_0",
      "x": 2176,
@@ -20254,7 +20404,7 @@
      "visible": true
     },
     {
-     "id": 62,
+     "id": 71,
      "gid": 102,
      "name": "sfb-pyramid_0_0",
      "x": 2240,
@@ -20264,7 +20414,7 @@
      "visible": true
     },
     {
-     "id": 63,
+     "id": 72,
      "gid": 90,
      "name": "sfb-goalposts_0_0",
      "x": 2304,
@@ -20274,7 +20424,7 @@
      "visible": true
     },
     {
-     "id": 64,
+     "id": 73,
      "gid": 116,
      "name": "tree-3-base-shadow_0_0",
      "x": 2432,
@@ -20284,7 +20434,7 @@
      "visible": true
     },
     {
-     "id": 65,
+     "id": 74,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 256,
@@ -20294,7 +20444,7 @@
      "visible": true
     },
     {
-     "id": 66,
+     "id": 75,
      "gid": 110,
      "name": "sfb-spire_0_0",
      "x": 2624,
@@ -20304,7 +20454,7 @@
      "visible": true
     },
     {
-     "id": 67,
+     "id": 76,
      "gid": 108,
      "name": "sfb-rowers_0_0",
      "x": 2624,
@@ -20314,7 +20464,7 @@
      "visible": true
     },
     {
-     "id": 68,
+     "id": 77,
      "gid": 100,
      "name": "sfb-palm_0_0",
      "x": 2624,
@@ -20324,7 +20474,7 @@
      "visible": true
     },
     {
-     "id": 69,
+     "id": 78,
      "gid": 107,
      "name": "sfb-rock_0_0",
      "x": 2816,
@@ -20334,7 +20484,7 @@
      "visible": true
     },
     {
-     "id": 70,
+     "id": 79,
      "gid": 116,
      "name": "tree-3-base-shadow_0_0",
      "x": 2880,
@@ -20344,7 +20494,7 @@
      "visible": true
     },
     {
-     "id": 71,
+     "id": 80,
      "gid": 53,
      "name": "highrise-glass_0_0",
      "x": 2944,
@@ -20354,7 +20504,7 @@
      "visible": true
     },
     {
-     "id": 72,
+     "id": 81,
      "gid": 90,
      "name": "sfb-goalposts_0_0",
      "x": 2944,
@@ -20364,7 +20514,7 @@
      "visible": true
     },
     {
-     "id": 73,
+     "id": 82,
      "gid": 100,
      "name": "sfb-palm_0_0",
      "x": 3072,
@@ -20374,7 +20524,7 @@
      "visible": true
     },
     {
-     "id": 74,
+     "id": 83,
      "gid": 98,
      "name": "sfb-oval-lamp-post_0_0",
      "x": 3136,
@@ -20384,7 +20534,7 @@
      "visible": true
     },
     {
-     "id": 75,
+     "id": 84,
      "gid": 98,
      "name": "sfb-oval-lamp-post_0_0",
      "x": 3136,
@@ -20394,7 +20544,7 @@
      "visible": true
     },
     {
-     "id": 76,
+     "id": 85,
      "gid": 111,
      "name": "sfb-terminal_0_0",
      "x": 320,
@@ -20404,7 +20554,7 @@
      "visible": true
     },
     {
-     "id": 77,
+     "id": 86,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 3200,
@@ -20414,7 +20564,7 @@
      "visible": true
     },
     {
-     "id": 78,
+     "id": 87,
      "gid": 108,
      "name": "sfb-rowers_0_0",
      "x": 3200,
@@ -20424,7 +20574,7 @@
      "visible": true
     },
     {
-     "id": 79,
+     "id": 88,
      "gid": 116,
      "name": "tree-3-base-shadow_0_0",
      "x": 3264,
@@ -20434,7 +20584,7 @@
      "visible": true
     },
     {
-     "id": 80,
+     "id": 89,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 3328,
@@ -20444,7 +20594,7 @@
      "visible": true
     },
     {
-     "id": 81,
+     "id": 90,
      "gid": 116,
      "name": "tree-3-base-shadow_0_0",
      "x": 3328,
@@ -20454,7 +20604,7 @@
      "visible": true
     },
     {
-     "id": 82,
+     "id": 91,
      "gid": 80,
      "name": "seven-eleven_0_0",
      "x": 3328,
@@ -20464,7 +20614,7 @@
      "visible": true
     },
     {
-     "id": 83,
+     "id": 92,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 3456,
@@ -20474,7 +20624,7 @@
      "visible": true
     },
     {
-     "id": 84,
+     "id": 93,
      "gid": 100,
      "name": "sfb-palm_0_0",
      "x": 3456,
@@ -20484,7 +20634,7 @@
      "visible": true
     },
     {
-     "id": 85,
+     "id": 94,
      "gid": 116,
      "name": "tree-3-base-shadow_0_0",
      "x": 3520,
@@ -20494,7 +20644,7 @@
      "visible": true
     },
     {
-     "id": 86,
+     "id": 95,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 3584,
@@ -20504,101 +20654,11 @@
      "visible": true
     },
     {
-     "id": 87,
-     "gid": 113,
-     "name": "shrub-large-circle_0_0",
-     "x": 3712,
-     "y": 0,
-     "width": 128,
-     "height": 128,
-     "visible": true
-    },
-    {
-     "id": 88,
-     "gid": 113,
-     "name": "shrub-large-circle_0_0",
-     "x": 3712,
-     "y": 640,
-     "width": 128,
-     "height": 128,
-     "visible": true
-    },
-    {
-     "id": 89,
-     "gid": 113,
-     "name": "shrub-large-circle_0_0",
-     "x": 3712,
-     "y": 768,
-     "width": 128,
-     "height": 128,
-     "visible": true
-    },
-    {
-     "id": 90,
-     "gid": 113,
-     "name": "shrub-large-circle_0_0",
-     "x": 3712,
-     "y": 896,
-     "width": 128,
-     "height": 128,
-     "visible": true
-    },
-    {
-     "id": 91,
-     "gid": 113,
-     "name": "shrub-large-circle_0_0",
-     "x": 3712,
-     "y": 1024,
-     "width": 128,
-     "height": 128,
-     "visible": true
-    },
-    {
-     "id": 92,
-     "gid": 113,
-     "name": "shrub-large-circle_0_0",
-     "x": 3712,
-     "y": 1152,
-     "width": 128,
-     "height": 128,
-     "visible": true
-    },
-    {
-     "id": 93,
-     "gid": 113,
-     "name": "shrub-large-circle_0_0",
-     "x": 3712,
-     "y": 128,
-     "width": 128,
-     "height": 128,
-     "visible": true
-    },
-    {
-     "id": 94,
-     "gid": 113,
-     "name": "shrub-large-circle_0_0",
-     "x": 3712,
-     "y": 1280,
-     "width": 128,
-     "height": 128,
-     "visible": true
-    },
-    {
-     "id": 95,
-     "gid": 113,
-     "name": "shrub-large-circle_0_0",
-     "x": 3712,
-     "y": 1408,
-     "width": 128,
-     "height": 128,
-     "visible": true
-    },
-    {
      "id": 96,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
-     "y": 1536,
+     "y": 0,
      "width": 128,
      "height": 128,
      "visible": true
@@ -20608,7 +20668,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
-     "y": 1664,
+     "y": 640,
      "width": 128,
      "height": 128,
      "visible": true
@@ -20618,7 +20678,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
-     "y": 1792,
+     "y": 768,
      "width": 128,
      "height": 128,
      "visible": true
@@ -20628,7 +20688,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
-     "y": 1920,
+     "y": 896,
      "width": 128,
      "height": 128,
      "visible": true
@@ -20638,7 +20698,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
-     "y": 2432,
+     "y": 1024,
      "width": 128,
      "height": 128,
      "visible": true
@@ -20648,7 +20708,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
-     "y": 256,
+     "y": 1152,
      "width": 128,
      "height": 128,
      "visible": true
@@ -20658,7 +20718,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
-     "y": 2560,
+     "y": 128,
      "width": 128,
      "height": 128,
      "visible": true
@@ -20668,7 +20728,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
-     "y": 2688,
+     "y": 1280,
      "width": 128,
      "height": 128,
      "visible": true
@@ -20678,7 +20738,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
-     "y": 2816,
+     "y": 1408,
      "width": 128,
      "height": 128,
      "visible": true
@@ -20688,7 +20748,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
-     "y": 2944,
+     "y": 1536,
      "width": 128,
      "height": 128,
      "visible": true
@@ -20698,7 +20758,7 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
-     "y": 384,
+     "y": 1664,
      "width": 128,
      "height": 128,
      "visible": true
@@ -20708,13 +20768,103 @@
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 3712,
-     "y": 512,
+     "y": 1792,
      "width": 128,
      "height": 128,
      "visible": true
     },
     {
      "id": 108,
+     "gid": 113,
+     "name": "shrub-large-circle_0_0",
+     "x": 3712,
+     "y": 1920,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 109,
+     "gid": 113,
+     "name": "shrub-large-circle_0_0",
+     "x": 3712,
+     "y": 2432,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 110,
+     "gid": 113,
+     "name": "shrub-large-circle_0_0",
+     "x": 3712,
+     "y": 256,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 111,
+     "gid": 113,
+     "name": "shrub-large-circle_0_0",
+     "x": 3712,
+     "y": 2560,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 112,
+     "gid": 113,
+     "name": "shrub-large-circle_0_0",
+     "x": 3712,
+     "y": 2688,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 113,
+     "gid": 113,
+     "name": "shrub-large-circle_0_0",
+     "x": 3712,
+     "y": 2816,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 114,
+     "gid": 113,
+     "name": "shrub-large-circle_0_0",
+     "x": 3712,
+     "y": 2944,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 115,
+     "gid": 113,
+     "name": "shrub-large-circle_0_0",
+     "x": 3712,
+     "y": 384,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 116,
+     "gid": 113,
+     "name": "shrub-large-circle_0_0",
+     "x": 3712,
+     "y": 512,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 117,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 384,
@@ -20724,7 +20874,7 @@
      "visible": true
     },
     {
-     "id": 109,
+     "id": 118,
      "gid": 91,
      "name": "sfb-lady-a_0_0",
      "x": 384,
@@ -20734,7 +20884,7 @@
      "visible": true
     },
     {
-     "id": 110,
+     "id": 119,
      "gid": 95,
      "name": "sfb-mural-a_0_0",
      "x": 384,
@@ -20744,7 +20894,7 @@
      "visible": true
     },
     {
-     "id": 111,
+     "id": 120,
      "gid": 19,
      "name": "building-rafter-black_0_0",
      "x": 448,
@@ -20754,7 +20904,7 @@
      "visible": true
     },
     {
-     "id": 112,
+     "id": 121,
      "gid": 23,
      "name": "building-tier-black_0_0",
      "x": 448,
@@ -20764,7 +20914,7 @@
      "visible": true
     },
     {
-     "id": 113,
+     "id": 122,
      "gid": 17,
      "name": "building-entrance-2_0_0",
      "x": 448,
@@ -20774,7 +20924,7 @@
      "visible": true
     },
     {
-     "id": 114,
+     "id": 123,
      "gid": 113,
      "name": "shrub-large-circle_0_0",
      "x": 512,
@@ -20784,7 +20934,17 @@
      "visible": true
     },
     {
-     "id": 115,
+     "id": 124,
+     "gid": 130,
+     "name": "sfb-afloat-planter_0_0",
+     "x": 512,
+     "y": 2176,
+     "width": 64,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 125,
      "gid": 92,
      "name": "sfb-lady-b_0_0",
      "x": 576,
@@ -20794,7 +20954,7 @@
      "visible": true
     },
     {
-     "id": 116,
+     "id": 126,
      "gid": 86,
      "name": "sfb-coffee_0_0",
      "x": 576,
@@ -20804,13 +20964,13 @@
      "visible": true
     },
     {
-     "id": 117,
-     "gid": 108,
-     "name": "sfb-rowers_0_0",
+     "id": 127,
+     "gid": 125,
+     "name": "sfb-afloat-cabana-a_0_0",
      "x": 576,
-     "y": 2240,
-     "width": 256,
-     "height": 64,
+     "y": 2176,
+     "width": 128,
+     "height": 128,
      "visible": true
     }
    ],
@@ -24473,7 +24633,7 @@
    "draworder": "index",
    "objects": [
     {
-     "id": 118,
+     "id": 128,
      "gid": 117,
      "name": "tree-3-top_0_0",
      "x": 1216,
@@ -24483,7 +24643,7 @@
      "visible": true
     },
     {
-     "id": 119,
+     "id": 129,
      "gid": 117,
      "name": "tree-3-top_0_0",
      "x": 1408,
@@ -24493,7 +24653,7 @@
      "visible": true
     },
     {
-     "id": 120,
+     "id": 130,
      "gid": 117,
      "name": "tree-3-top_0_0",
      "x": 1600,
@@ -24503,7 +24663,7 @@
      "visible": true
     },
     {
-     "id": 121,
+     "id": 131,
      "gid": 22,
      "name": "building-roof-red_0_0",
      "x": 192,
@@ -24513,7 +24673,7 @@
      "visible": true
     },
     {
-     "id": 122,
+     "id": 132,
      "gid": 89,
      "name": "sfb-fog-b_0_0",
      "x": 1920,
@@ -24523,7 +24683,7 @@
      "visible": true
     },
     {
-     "id": 123,
+     "id": 133,
      "gid": 89,
      "name": "sfb-fog-b_0_0",
      "x": 2304,
@@ -24533,7 +24693,7 @@
      "visible": true
     },
     {
-     "id": 124,
+     "id": 134,
      "gid": 88,
      "name": "sfb-fog-a_0_0",
      "x": 2368,
@@ -24543,7 +24703,7 @@
      "visible": true
     },
     {
-     "id": 125,
+     "id": 135,
      "gid": 117,
      "name": "tree-3-top_0_0",
      "x": 2432,
@@ -24553,7 +24713,7 @@
      "visible": true
     },
     {
-     "id": 126,
+     "id": 136,
      "gid": 89,
      "name": "sfb-fog-b_0_0",
      "x": 2496,
@@ -24563,7 +24723,7 @@
      "visible": true
     },
     {
-     "id": 127,
+     "id": 137,
      "gid": 89,
      "name": "sfb-fog-b_0_0",
      "x": 2752,
@@ -24573,7 +24733,7 @@
      "visible": true
     },
     {
-     "id": 128,
+     "id": 138,
      "gid": 117,
      "name": "tree-3-top_0_0",
      "x": 2880,
@@ -24583,7 +24743,7 @@
      "visible": true
     },
     {
-     "id": 129,
+     "id": 139,
      "gid": 88,
      "name": "sfb-fog-a_0_0",
      "x": 3200,
@@ -24593,7 +24753,7 @@
      "visible": true
     },
     {
-     "id": 130,
+     "id": 140,
      "gid": 88,
      "name": "sfb-fog-a_0_0",
      "x": 3264,
@@ -24603,7 +24763,7 @@
      "visible": true
     },
     {
-     "id": 131,
+     "id": 141,
      "gid": 117,
      "name": "tree-3-top_0_0",
      "x": 3264,
@@ -24613,7 +24773,7 @@
      "visible": true
     },
     {
-     "id": 132,
+     "id": 142,
      "gid": 117,
      "name": "tree-3-top_0_0",
      "x": 3328,
@@ -24623,7 +24783,7 @@
      "visible": true
     },
     {
-     "id": 133,
+     "id": 143,
      "gid": 1,
      "name": "7-11-sign-left_0_0",
      "x": 3520,
@@ -24633,7 +24793,7 @@
      "visible": true
     },
     {
-     "id": 134,
+     "id": 144,
      "gid": 117,
      "name": "tree-3-top_0_0",
      "x": 3520,
@@ -24643,7 +24803,7 @@
      "visible": true
     },
     {
-     "id": 135,
+     "id": 145,
      "gid": 88,
      "name": "sfb-fog-a_0_0",
      "x": 384,
@@ -24653,13 +24813,23 @@
      "visible": true
     },
     {
-     "id": 136,
+     "id": 146,
      "gid": 21,
      "name": "building-roof-black_0_0",
      "x": 448,
      "y": 2560,
      "width": 192,
      "height": 192,
+     "visible": true
+    },
+    {
+     "id": 147,
+     "gid": 128,
+     "name": "sfb-afloat-festoon_0_0",
+     "x": 512,
+     "y": 2240,
+     "width": 1152,
+     "height": 64,
      "visible": true
     }
    ],
@@ -26860,24 +27030,24 @@
     42,
     42,
     42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     42,
     42,
     0,
@@ -26890,60 +27060,6 @@
     42,
     42,
     42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    42,
-    0,
-    0,
-    0,
-    0,
     42,
     42,
     42,
@@ -26992,11 +27108,65 @@
     0,
     0,
     0,
+    42,
+    42,
+    0,
+    0,
+    0,
+    0,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
     0,
     0,
     0,
     0,
     0,
+    0,
+    42,
+    42,
+    42,
+    0,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
     0,
     0,
     42,
@@ -28322,7 +28492,7 @@
    "draworder": "index",
    "objects": [
     {
-     "id": 137,
+     "id": 148,
      "name": "transporter",
      "point": true,
      "x": 608.0,
@@ -28359,7 +28529,7 @@
      ]
     },
     {
-     "id": 138,
+     "id": 149,
      "name": "transporter",
      "point": true,
      "x": 672.0,
@@ -28396,7 +28566,7 @@
      ]
     },
     {
-     "id": 139,
+     "id": 150,
      "name": "transporter",
      "point": true,
      "x": 3424.0,
@@ -28433,7 +28603,7 @@
      ]
     },
     {
-     "id": 140,
+     "id": 151,
      "name": "transporter",
      "point": true,
      "x": 3040.0,
@@ -28470,7 +28640,7 @@
      ]
     },
     {
-     "id": 141,
+     "id": 152,
      "name": "transporter",
      "point": true,
      "x": 3104.0,
@@ -28507,7 +28677,7 @@
      ]
     },
     {
-     "id": 142,
+     "id": 153,
      "name": "transporter",
      "point": true,
      "x": 1184.0,
@@ -28544,7 +28714,7 @@
      ]
     },
     {
-     "id": 143,
+     "id": 154,
      "name": "transporter",
      "point": true,
      "x": 1248.0,
@@ -28581,7 +28751,7 @@
      ]
     },
     {
-     "id": 144,
+     "id": 155,
      "name": "transporter",
      "point": true,
      "x": 288.0,
@@ -28618,7 +28788,7 @@
      ]
     },
     {
-     "id": 145,
+     "id": 156,
      "name": "transporter",
      "point": true,
      "x": 544.0,
@@ -28655,7 +28825,7 @@
      ]
     },
     {
-     "id": 146,
+     "id": 157,
      "name": "transporter",
      "point": true,
      "x": 2336.0,
@@ -28692,7 +28862,7 @@
      ]
     },
     {
-     "id": 147,
+     "id": 158,
      "name": "transporter",
      "point": true,
      "x": 2400.0,
@@ -28729,7 +28899,7 @@
      ]
     },
     {
-     "id": 148,
+     "id": 159,
      "name": "transporter",
      "point": true,
      "x": 2720.0,
@@ -28766,7 +28936,7 @@
      ]
     },
     {
-     "id": 149,
+     "id": 160,
      "name": "transporter",
      "point": true,
      "x": 2784.0,
@@ -28803,7 +28973,7 @@
      ]
     },
     {
-     "id": 150,
+     "id": 161,
      "name": "boundary",
      "x": 0,
      "y": 0,

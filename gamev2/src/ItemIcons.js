@@ -546,6 +546,25 @@ ItemIcons.SHAPES = {
         '................',
         '................',
     ],
+    // a pizza seen from above: b the crust, a the tomato, d the cheese, c the basil
+    pizza: [
+        '................',
+        '................',
+        '....oooooooo....',
+        '..oobbbbbbbboo..',
+        '.obbaaaadaaabbo.',
+        '.obadaaaaacaabo.',
+        'obaaaacaaaadaabo',
+        'obaadaaaadaaaabo',
+        'obaaaadaaaacaabo',
+        'obacaaaaadaaaabo',
+        '.obaaadaaaaadbo.',
+        '.obbaaaacaaabbo.',
+        '..oobbbbbbbboo..',
+        '....oooooooo....',
+        '................',
+        '................',
+    ],
     // a burger (issue #377): a the bun with d its seeds, c the lettuce or sauce, b the patty
     burger: [
         '................',

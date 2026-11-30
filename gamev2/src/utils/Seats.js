@@ -62,6 +62,10 @@ const Seats = {
         // Shinsekai's retro arcade (issue #470): a stool either side of a table cabinet, named for its side, facing the game
         { kind: 'stool', pattern: /^arcade-in-stool-w_/, pose: { face: 'right', dy: -10 } },
         { kind: 'stool', pattern: /^arcade-in-stool-e_/, pose: { face: 'left', dy: -10 } },
+        // Arbory Afloat (San Franbourne): a cabana's daybed, and the stool either side of an umbrella table; the rows
+        // above them are canopy over the water
+        { kind: 'daybed', pattern: /^sfb-afloat-cabana-/, at: [[0, 1], [1, 1]], pose: { face: 'down', dy: -14 } },
+        { kind: 'stool', pattern: /^sfb-afloat-table-/, at: [[0, 1], [1, 1]], pose: { dy: -10 } },
         { kind: 'bench', pattern: /^station-bench_/, pose: { face: 'down', dy: -20 } },
         // the bench with its back to you is drawn on the cells you walk on
         { kind: 'bench', pattern: /^station-bench-back_/, open: true, pose: { face: 'up', dy: 6 } },

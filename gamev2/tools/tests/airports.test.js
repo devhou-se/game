@@ -341,7 +341,9 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         // the bridge: the avenue crosses the brown river between the legs of both towers; no water under the deck
         const river = where(room, /^sfb-river_/);
         const rows = [...new Set(river.map(([, y]) => y))].sort((a, b) => a - b);
-        assert.ok(rows.length >= 4 && river.every(([x, y]) => K(x, y) in tiles(room, 'Colliders')), 'the river is solid water');
+        const [ax, ay] = where(room, /^sfb-afloat-deck/)[0];
+        const onDeck = (x, y) => x >= ax && x < ax + 18 && y > ay && y <= ay + 2;
+        assert.ok(rows.length >= 4 && river.every(([x, y]) => (K(x, y) in tiles(room, 'Colliders')) !== onDeck(x, y)), 'the river is solid water, but for the two walked rows of the floating bar\'s deck');
         const deck = [];
         for (let x = 0; x < 60; x++) if (rows.every((y) => walk.has(K(x, y)))) deck.push(x);
         assert.deepStrictEqual(deck, [28, 29, 30, 31], 'the one way over the river is the bridge deck');

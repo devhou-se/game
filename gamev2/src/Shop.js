@@ -1070,6 +1070,9 @@ Shop.VENUES = {
     // (`pub` above is the airport's bar; this one is `taproom` so each keeps its own title.)
     taproom: { title: 'THE PUB',         sells: i => i.where === 'izakaya' },
     tasting: { title: 'TASTING BAR',     sells: i => i.id === 'highball' },
+    // Arbory Afloat, the floating bar on San Franbourne's river (a bump on `sfb-afloat-bar`): its own two and a
+    // beer, at Melbourne prices; no stamp, no fish bought
+    afloat:  { title: 'ARBORY AFLOAT',   sells: i => i.where === 'afloat' || i.id === 'nama-beer' },
     // the cocktail lounge of Kyu-Karuizawa Ginza (issue #261; a Shop<Town>_<x>_<y> room's `shopMenu`): three
     // drinks off the catalogue, over the counter; no stamp, no fish bought
     lounge:  { title: 'LOUNGE',          sells: i => ['highball', 'vodka-redbull', 'nama-beer'].includes(i.id) },
@@ -1177,6 +1180,9 @@ Shop.DEFAULT_ITEMS = [
     { id: 'nama-beer',     name: 'Nama Beer',     price: 600, where: 'izakaya', category: 'drink', energy: 5,
       icon: { shape: 'mug', colors: { a: '#f2b632', b: '#c98a14' } },
       desc: 'start the nomikai showdown 8 gulps ahead (Bailey keeps pace). 90s.', effect: { headStart: 8, secs: 90 } },
+    { id: 'spritz',        name: 'Spritz',        price: 1800, where: 'afloat', category: 'drink', energy: 5,
+      icon: { shape: 'glass', colors: { a: '#f08a3c', b: '#c9622a', c: '#ffe9c9', d: '#f2a03d' } },
+      desc: 'an afternoon on the river: speed +40% for 60s. a little wobbly.', effect: { speed: 1.4, secs: 60, scramble: 0.1 } },
     // --- food ---
     { id: 'onigiri',       name: 'Onigiri',       price: 180, where: 'counter', category: 'food', energy: 45,
       icon: { shape: 'onigiri', colors: { a: '#1f3327' } },
@@ -1193,6 +1199,9 @@ Shop.DEFAULT_ITEMS = [
     { id: 'karaage',       name: 'Karaage',       price: 450, where: 'izakaya', category: 'food', energy: 60,
       icon: { shape: 'nuggets', colors: { a: '#c9772e', b: '#8f4d1a', c: '#eaa85a' } },
       desc: 'fried courage: nomikai showdown winnings +50% for 3 min.', effect: { prizeBonus: 1.5, secs: 180 } },
+    { id: 'pizza',         name: 'Pizza',         price: 2600, where: 'afloat', category: 'food', energy: 80,
+      icon: { shape: 'pizza', colors: { a: '#d8442e', b: '#d9a05a', c: '#3f8a3a', d: '#f6edc8' } },
+      desc: 'wood-fired margherita. soaks it up: no wobble for 3 min.', effect: { steady: true, secs: 180 } },
     // --- the discount store's own (issue #373): sold at the Don Quijote stores and nowhere else ---
     { id: 'dagashi',       name: 'Dagashi',       price: 120, where: 'discount', category: 'food', energy: 30,
       icon: { shape: 'sweets', colors: { a: '#e8534a', b: '#b23a2e', c: '#ffe14a', d: '#f6efd8' } },

@@ -598,6 +598,7 @@ SHOP_FIXTURES = [
     ('kissa', r'^chika-shop-kissa'),
     ('standbar', r'^chika-shop-bar'),
     ('taproom', r'^pub-in-bar'),
+    ('afloat', r'^sfb-afloat-bar'),
     ('tasting', r'^distillery-in-counter'),
     ('ramen', r'^susukino-ramen-stall'),
     ('yatai', r'^yatai-ramen'),

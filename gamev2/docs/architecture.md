@@ -143,6 +143,8 @@ MOS Burger's, whose `mos-in-chair-w` / `-e` share the `devhouse-chair-w` / `-e` 
   furniture's. `src/Slurp.js` plays the sequence and sets `Seating.lean`, which `Seating` adds to the lift;
   `Character.slideTo` moves a player who ordered standing onto the stool first (no collision asked: the
   target is a seat cell).
+- **Outdoors**: Arbory Afloat's cabanas and umbrella tables in San Franbourne are seats by `at` too (the bottom
+  row of a 2-row sprite: the daybed, and the stool on each cell of a table).
 - **Adding a seat** is one `Seats.RULES` row, provided the sprite stands on `Collidables` over colliders: a
   `pattern` for its key, a `kind`, and a pose tuned by eye in the browser. `tools/tests/seats.test.js` fails a
   row no sprite in the world matches, a pose array that is not one per sprite row, and a `cover` outside the
