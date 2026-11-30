@@ -283,6 +283,15 @@ Glows.SPRITES = {
     'zuihoden-in-shrine_0_0': [
         { x: 1.5, y: 1.1, r: 1.8, ry: 1.2, color: 0xffc070, a: 0.6 },
     ],
+    // the Great Buddha Hall in Nara (issue #522, art: tools/generate_house_art.py; the room is `lanternLight`).
+    // 5x4: the gilt halo behind the Great Buddha, catching what light there is
+    'daibutsuden-in-buddha_0_0': [
+        { x: 2.5, y: 1.3, r: 2.4, ry: 1.8, color: 0xffc070, a: 0.6 },
+    ],
+    // 1x1: the embers in the incense burner (they breathe)
+    'daibutsuden-in-jokoro_0_0': [
+        { x: 0.5, y: 0.35, r: 1.0, color: 0xff9860, pulse: { period: 2600, depth: 0.3 } },
+    ],
     // inside a pagoda (issue #214, art: tools/generate_pagoda_art.py; `lanternLight` too).
     // 1x2: the iron lantern hung on every storey
     'pagoda-in-toro-hang_0_0': [

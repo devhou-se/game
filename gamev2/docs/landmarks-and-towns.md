@@ -187,7 +187,6 @@ room's own; `+(dx,dy)` is from the sprite's top-left cell and survives a town re
 | `shirakawa-gassho-small` | `Shirakawago` | 4x4 at (17,15), (26,7), (28,14) | (18,18) or (19,18); (27,10) or (28,10); (29,17) or (30,17) `+(1,3)` or `+(2,3)` | drawn across the two middle cells, no door point (also a doorless building for #479's sweep) | a lived-in farmhouse: a home round an irori (`home-irori`) | #499 |
 | `tokyo-tower` | `Park` | 8x15 at (8,17) | (11,29), (12,29) `+(3,12)`, `+(4,12)`: the waist between the legs, entered from (11,30), (12,30) under it | not drawn | a lift up to the main deck and a gift room | #500 |
 | `himeji-keep` | `Himeji` | 10x8 at (8,0) | (13,7), (14,7) `+(5,7)`, `+(6,7)`, under the main keep | not drawn (the stone base) | the keep's ground floor: a dark timber hall, armour and weapon racks, a stair to a lookout | #501 |
-| `nara-daibutsuden` | `Nara` | 12x8 at (31,2) | (36,9), (37,9) `+(5,7)`, `+(6,7)`, at the head of the steps | drawn (three doors), no door point | the Great Buddha on his dais, an incense burner, the pillar with the hole, an offering box | #501 |
 | `biwa-hikone-keep` | `LakeBiwa` | 6x6 at (33,6) | (35,11), (36,11) `+(2,5)`, `+(3,5)`, above the steps | not drawn | a small keep: bare boards under curved beams, the Ii clan's red armour, a stair to a lookout over the lake | #501 |
 
 Every door cell above is solid today and, but for the one flagged, the cell south of it can be walked to and
@@ -201,7 +200,7 @@ the cell in front of its door can be walked to (`node tools/play.js reach <Room>
 **Looked at and left out:**
 
 - **Already open**: Tokyo Station, Senso-ji, the palace (its hall and shrine), every shrine and pagoda, the
-  izakaya, Don Quijote, Sapporo Station, the Susukino tenant building, Sendai's pub and kiln and Zuihoden (#515), Shirakawa-go's big gassho farmhouse by the bridge (#517), Fukuoka Tower, Tsutenkaku (#519),
+  izakaya, Don Quijote, Sapporo Station, the Susukino tenant building, Sendai's pub and kiln and Zuihoden (#515), Shirakawa-go's big gassho farmhouse by the bridge (#517), Nara's Great Buddha Hall (#522), Fukuoka Tower, Tsutenkaku (#519),
   Canal City, Dazaifu's hall (`ShrineFukuoka_47_48`), Hakata Station, the station with the clocks, the airport
   terminal. Fukuoka has no sealed landmark. Opened by #502: San Franbourne's pyramid (an office block,
   `LobbySanFranbourne_36_27`), its spire (the arts centre's foyer, `ShopSanFranbourne_42_27`) and Asahikawa
@@ -636,7 +635,8 @@ Himeji and Okayama" below.
 - **Nara** (`tools/generate_nara.py`, issue #268, 52x40). **Todaiji** stands on one north-south axis,
   columns 36-37: the **Great Buddha Hall** (`nara-daibutsuden`, 12x8 at (31,2): two broad hipped roofs, the
   gold horns on the ridge, white plaster between dark posts, the curved gable over the middle doors; solid
-  over its whole footprint, roof rows too, with wood on rows 0-1 behind it; `game.lookUp.sprites` has it, so
+  over its whole footprint, roof rows too, but for its two door cells (36,9), (37,9), the steps, which open into
+  `Daibutsuden · Nara` (see Shop floors), with wood on rows 0-1 behind it; `game.lookUp.sprites` has it, so
   the camera looks up from the court) over its gravel **court**, behind an earthen wall (rows 14-15,
   Sendai's) crossed only through the **Nandaimon** (`nara-nandaimon`, 6x4 at (34,12); the gateway is its
   columns 2-3, walked under like Koko-en's gate). The avenue in from Osaka ends below it in a paved **plaza**
@@ -659,7 +659,7 @@ Himeji and Okayama" below.
   lantern, at the plaza's south-east corner, closes the one cell behind the shrine's roof (42,24). The
   lanterns are unlit at night, like Sendai's (`DayNight.js` halos `-lanterns`, not `-lantern`: keep the key
   singular). Every Nara sprite answers a bump (`flavour` rows). No station, no railway, no bin, no building
-  with a door but the shrine. The east and south edges are wood; the north edge is wood but for the towpath.
+  with a door but the hall and the shrine. The east and south edges are wood; the north edge is wood but for the towpath.
 - **Lake Biwa** (`tools/generate_lakebiwa.py`, issue #380, part 1 of #269; art from
   `tools/generate_lakebiwa_art.py`, in the house look), 46x36, `sentenceName` "Shiga, by Lake Biwa". The
   river from Nara (columns 6-8) comes in at the south edge and widens into the **lake** (6..24, 7..22, and a
@@ -1509,6 +1509,10 @@ opens into `Castle · Okayama`, `ShopOkayama_17_18`, and up its stair to `Lookou
 its own, no list; it is `ShopShirakawago_19_10` (tests find it by its `shop` marker, not its key). The second big
 house, door (20,27), is skipped (nobody can stand in front of it) and has a `shopfronts.SEALED` row.
 
+**And to Nara** (#522): the Great Buddha Hall's pair of doors at (36,9) and (37,9), the steps (a `SHOP_DOORS` row
+`[(5, 7), (6, 7)]`, `FRONTS['nara-daibutsuden'] = dict(interior='daibutsuden')`), opens into `Daibutsuden · Nara`,
+the DAIBUTSUDEN room of its own, no list; it is `ShopNara_36_9` (tests find it by its `shop` marker, not its key).
+
 **And to Asakusa** (#479): the two Nakamise stall halls either side of the temple approach in `Market`, laid from
 `shrine-walls` tiles, had no door drawn. Each now has `nakamise-door_0_0`, a door sprite of its own in place of the
 middle tile of its street wall, at (22,37) and (33,37) (a `SHOP_DOORS` row `[(0, 0)]`, `FRONTS['nakamise-door'] =
@@ -1683,7 +1687,18 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
   `stand`, not a stair), a rack of silkworm trays against the wall and rice bales in a corner; the way out is a
   home's (the step board, the genkan stone, the doormat). Seven `gassho-in-*` sprites by
   `generate_hokuriku_art.py` in the house look. Nothing is sold (no `shopMenu`): the hearth, the tools, the coat,
-  the ladder, the trays and the bales each say a line. A further shopfront
+  the ladder, the trays and the bales each say a line. Nara's Great Buddha Hall (`nara-daibutsuden`, key
+  `daibutsuden`, issue #522) is `DAIBUTSUDEN`, built by `build_daibutsuden` on the lobby's floor and door column
+  (11x6): a back wall three rows deep inside the room's outline (white plaster between timber posts under a head
+  beam, bracket blocks and a lintel), the Great Buddha one 5x4 wall piece in its middle (a gilt halo, the bronze
+  figure, his lotus dais) whose last row, his stone platform, lies on the first floor row and is solid; the
+  offering box before him on the door's column, the incense burner two cells up from the door, four great
+  pillars of timber staves (`stand`s three rows tall), the one at the back on the east with the hole through its
+  foot, on stone flags. Seven `daibutsuden-in-*` sprites by `generate_house_art.py` in the house look. Nothing
+  is sold (no `shopMenu`). The room is `lanternLight`, with two `Glows.SPRITES` rows (the halo, the burner's
+  embers); the box and the burner are the temple's rules (`offering`, `incense`, `TempleVisit`), and the Buddha
+  and the pillars each say a line. The Buddha is in `game.lookUp.sprites`, so a landscape phone's camera lifts
+  to his face from the cells before his dais. A further shopfront
   gets a room of its own the same way: a layout, a builder, a row in `SHOP_BUILDERS` and the
   front's `FRONTS` row naming its key. A builder is called `(name, host, front, family, key)`, `key` the room's
   key, and returns `(room, arrive)` or `(room, arrive, {key: room})` with the rooms up from it (a lookout), which
@@ -2622,7 +2637,7 @@ and a `generate_pagodas.py` run deletes the room; whoever rebuilds runs it again
 - **Lantern light.** `interior` (never offered to the blog pipeline) and `lanternLight`: at night the room dims
   and the lanterns and the candles glow, each a row of `Glows.SPRITES` (`pagoda-in-toro-hang`, `-shokudai`).
 - **Something to do**: rules of `Interactions.js` only, no file, key or save field of its own. The offering box
-  is the temple's rule (`/^(temple|pagoda|zuihoden)-in-saisen/`, `TempleVisit`): the shrine's ¥5 and blessings, palms
+  is the temple's rule (`/^(temple|pagoda|zuihoden|daibutsuden)-in-saisen/`, `TempleVisit`): the shrine's ¥5 and blessings, palms
   together. The pillar, the four Buddhas, the chests, the niches and the window say a line each (`flavour`,
   96 characters or fewer).
 - **On the bar**: `Pagoda | Asakusa`; `'Pagoda'` is one of `HUD_KINDS`, so a phone abbreviates it to `Asakusa

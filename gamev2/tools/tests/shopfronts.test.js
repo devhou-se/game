@@ -88,6 +88,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
             'out["house"] = doors["building-entrance-1_0_0"]',
             'out["jam"] = doors["karuizawa-shop-jam_0_0"]',
             'out["shrine"] = doors["shrine-building_0_0"]',
+            'out["hall"] = doors["nara-daibutsuden_0_0"]',
             'out["keep"] = doors["okayama-keep_0_0"]',
         ].join('\n'));
         assert.deepStrictEqual(out.audit, []);
@@ -96,6 +97,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         assert.deepStrictEqual(out.house, [[1, 0]], 'the townhouse prefabs\' door is HOUSE_DOORS\'');
         assert.deepStrictEqual(out.jam, [[1, 3]]);
         assert.deepStrictEqual(out.shrine, [[1, 4]]);
+        assert.deepStrictEqual(out.hall, [[5, 7], [6, 7]], 'a landmark\'s pair of doors comes from SHOP_DOORS (#522)');
         assert.deepStrictEqual(out.keep, [[3, 6], [4, 6]], 'a landmark\'s pair of doors comes from SHOP_DOORS (#521)');
     });
 

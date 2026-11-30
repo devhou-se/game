@@ -120,9 +120,10 @@ FRONTS = {
     'osaka-sign-tower-a': dict(shut='a sign tower, not a shop (drawn, not placed)'),
     # Tokyo: no door point in its prefab, so the audit cannot see it
     'tokyo-tower': dict(shut=LANDMARK),
+    # Nara: the Great Buddha Hall, a pair of doors at the head of its steps (issue #522)
+    'nara-daibutsuden': dict(interior='daibutsuden'),
     # Kansai: no door point in their prefabs, so the audit cannot see them
     'himeji-keep': dict(shut=LANDMARK),
-    'nara-daibutsuden': dict(shut=LANDMARK),
     'biwa-hikone-keep': dict(shut=LANDMARK),
     # Okayama: the keep, a pair of doors up steps from its landing (issue #521)
     'okayama-keep': dict(interior='okayama-keep'),

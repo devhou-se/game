@@ -101,6 +101,7 @@ SHOP_DOORS = {'tanukikoji-shop-souvenir_0_0': [(1, 3)], 'tanukikoji-shop-crab_0_
               'okayama-keep_0_0': [(3, 6), (4, 6)],
               'toyama-port-tower_0_0': [(1, 6)], 'toyama-glass-museum_0_0': [(2, 5), (3, 5)],
               'shirakawa-gassho_0_0': [(2, 4)],
+              'nara-daibutsuden_0_0': [(5, 7), (6, 7)],
               'osaka-tsutenkaku_0_0': [(3, 11), (4, 11)]}
 SHOP_PREFIX = 'Shop'        # rooms.Shop<Town>_<x>_<y>
 # The palace's audience hall (issue #215, tools/generate_palace.py): the foot of

@@ -642,6 +642,10 @@ The seven `zuihoden-in-*` sprites of Sendai's Zuihoden (issue #515: two lacquer 
 altar with the seated statue, the offering box, the candle stand, the case of relics and the armour) are drawn in
 the look by `generate_house_art.py`, the three wall pieces from one set of courses so they join, and held by
 `tools/tests/zuihoden.test.js`.
+The seven `daibutsuden-in-*` sprites of Nara's Great Buddha Hall (issue #522: the plaster wall, the Great Buddha
+on his dais, a great pillar and the one with the hole, the offering box, the incense burner, the stone floor) are
+drawn in the look by `generate_house_art.py`, the wall and the Buddha from one set of courses so they join, and
+held by `tools/tests/daibutsuden.test.js`; the tool also writes its `LOOK_UP` to `game.lookUp.sprites`.
 The eleven `okayama-keep-in-*` sprites of Okayama Castle's keep (issue #521: the wall, the weapon rack and the stair
 up, drawn from one set of courses, `keep_courses`, so they join; the hatch down, the armour, the roof fish, the
 palanquin and four windows cut from one view of Korakuen, `keep_view`) are `generate_house_art.py`'s too, held by

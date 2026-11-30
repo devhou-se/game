@@ -80,7 +80,7 @@ roomgen.SHOP_DOORS (Tanukikoji's souvenir shop, crab shop and drugstore, Susukin
 karaoke bar, five in Asahikawa, Kyu-Karuizawa Ginza's three, Osaka's crab
 house, kushikatsu counter, stand bar, ramen shop, shooting gallery, okonomiyaki house, shogi parlour, gyoza izakaya, retro arcade,
 Kanazawa's four Higashi Chaya teahouses and its whisky bar, Asakusa's two Nakamise stall halls, Sendai's Zuihoden, Shirakawa-go's big gassho farmhouse by the bridge, San Franbourne's
-arts centre, Asahikawa Station's hall (issue #502) and Toyama's port observation tower and Glass Art Museum (issue #516)) gets a
+arts centre, Asahikawa Station's hall (issue #502) and Toyama's port observation tower and Glass Art Museum (issue #516), Nara's Great Buddha Hall (issue #522)) gets a
 door into a `Shop<Town>_<x>_<y>` room, by the same rules. THE SHOP FLOOR is
 one of a few layouts. SHOP, for most: a white back wall with posters, shelves
 against it, seven by five cells of floor, a counter with a till, a plant in
@@ -153,6 +153,11 @@ Shirakawa-go's big gassho farmhouse by the bridge is GASSHO (issue #517), a farm
 round a home's sunken hearth, farm tools and a straw raincoat on a wall of earth, a roped-off ladder under the
 loft's hatch (furniture, not a stair), silkworm trays and rice bales, that sells nothing, its `gassho-in-*` art
 drawn by generate_hokuriku_art.py. A front that is skipped takes no number in its room's name.
+Nara's Great Buddha Hall is DAIBUTSUDEN (issue #522), on the lobby's floor under a back wall three rows deep of
+white plaster between timber posts: the Great Buddha, one 5x4 sprite whose last row, his dais on its stone
+platform, lies on the first floor row, an offering box and an incense burner (the temple's rules), four great
+pillars, one with the hole through its foot; it sells nothing, its `daibutsuden-in-*` art drawn by
+generate_house_art.py, and its pair of doors at the head of the steps both kept (`doors`).
 Kanazawa's teahouses are CHAYA (issue #475): a tatami room with a low table, cushions, a hearth and a gold
 screen, in two dresses (`chaya-gunjo`, `chaya-bengara`), the home kit with seven `chaya-in-*` pieces of its own.
 Which layout a front gets is its row in tools/shopfronts.py (FRONTS, issue #453), which also says why
@@ -543,6 +548,8 @@ SHOP_TYPES = {
     'okayama-keep': ('Castle', 'okayama-keep', None),   # two rooms of its own (KEEP, KEEP_TOP); sells nothing
     # Shirakawa-go (issue #517): the big gassho farmhouse by the bridge, kept as a museum
     'shirakawa-gassho': ('Farmhouse', 'gassho', None),   # a room of its own (GASSHO); sells nothing
+    # Nara (issue #522): the Great Buddha Hall of Todaiji
+    'nara-daibutsuden': ('Daibutsuden', 'daibutsuden', None),   # a room of its own (DAIBUTSUDEN); sells nothing
     # Osaka (issue #519): Tsutenkaku's lift lobby
     'osaka-tsutenkaku': ('Tsutenkaku', 'tower', None),    # a lobby, nothing sold: no shopMenu, no shelves (TOWER_LOBBY)
 }
@@ -733,6 +740,28 @@ GASSHO_STANDS = {'S': 'gassho-in-trays_0_0', 'L': 'gassho-in-ladder_0_0'}
 # the hearth and the bales answer a bump too, but stand on the floor: play.js lint (flavour-no-front) holds their fronts
 GASSHO_FLAVOUR = ('gassho-in-wall-tools', 'gassho-in-wall-mino', 'gassho-in-ladder', 'gassho-in-trays')
 assert GASSHO['wall'][GASSHO['floor'][0].index('L')] == 'H', 'the ladder does not stand under the hatch'
+# The Great Buddha Hall of Todaiji, Nara (issue #522): a room of its own on the lobby's floor (LW x LH, the
+# same door column) under a back wall three rows deep. Nothing is sold: the offering box takes a coin and the
+# incense burner gives its smoke (the temple's rules), the Great Buddha and the pillars say a line. At night
+# it dims and the halo and the burner's embers glow (lanternLight).
+#   wall:  w plaster between timber posts, under the beams   Bbbbb the Great Buddha (5x4): a wall piece whose
+#          fourth row, his dais on its platform, lies on the first floor row
+#   floor: . free   b the platform under him (solid, nothing placed)   S the offering box   J the incense burner
+#          P a great pillar, H the one with the hole (1x3: it stands on this cell, its top over the two rows above)
+DAIBUTSUDEN = dict(wall='wwwBbbbbwww',
+                   floor=['...bbbbb...',
+                          '.P...S...H.',
+                          '...........',
+                          '.....J.....',
+                          '...........',
+                          '.P.......P.'],     # a row clear of the pair behind, or they read as one column
+                   door=5, depth=3)
+DAIBUTSUDEN_WALL = {'w': ('daibutsuden-in-wall_0_0', 1), 'B': ('daibutsuden-in-buddha_0_0', 5)}
+DAIBUTSUDEN_FURNITURE = {'S': 'daibutsuden-in-saisen_0_0', 'J': 'daibutsuden-in-jokoro_0_0'}
+DAIBUTSUDEN_STANDS = {'P': 'daibutsuden-in-pillar_0_0', 'H': 'daibutsuden-in-pillar-hole_0_0'}
+# the Buddha and the pillars answer a bump too, but not from the cell check_interior looks at (a wall three
+# rows deep, a piece standing on the floor): play.js lint (flavour-no-front) holds their fronts
+DAIBUTSUDEN_FLAVOUR = ('daibutsuden-in-saisen', 'daibutsuden-in-jokoro')
 # Tsutenkaku's lift lobby (issue #519): a room of its own on a floor TW x TH cells, its street door two leaves wide.
 # Nothing is sold; the sign by the lift says a line, and the lift goes up to the deck.
 #   wall:  p panelling   Ll the lift up to the deck (2x2, stamped sealed: tools/generate_tower_deck.py opens
@@ -1298,12 +1327,40 @@ def build_gassho(name, host, front, family, key=None):
     return room, arrive
 
 
+def build_daibutsuden(name, host, front, family, key=None):
+    """(room, arrival cell) for the Great Buddha Hall: the layout DAIBUTSUDEN, on the lobby's floor under a wall
+    three rows deep. Nothing is sold."""
+    spec = DAIBUTSUDEN
+    it = Interior(LW, LH, ox=LX, oy=LY, w=ROOM_W, h=ROOM_H)
+    assert len(spec['wall']) == LW and len(spec['floor']) == LH, 'the hall does not fit its floor'
+    ground = lambda c, r: 'daibutsuden-in-floor_0_0'
+    it.floor(ground)
+    it.back_wall([(c, *DAIBUTSUDEN_WALL[ch]) for c, ch in enumerate(spec['wall']) if ch in DAIBUTSUDEN_WALL],
+                 spec['depth'], view=True)
+    for r, row in enumerate(spec['floor']):
+        assert len(row) == LW, row
+        for c, ch in enumerate(row):
+            if ch == 'b':
+                assert r == 0 and spec['wall'][c] in 'Bb', 'his platform lies under him, on the first row'
+                it.solid(c, r)
+            elif ch in DAIBUTSUDEN_FURNITURE:
+                it.prop(DAIBUTSUDEN_FURNITURE[ch], c, r)
+            elif ch in DAIBUTSUDEN_STANDS:
+                it.stand(DAIBUTSUDEN_STANDS[ch], c, r, 1, 3)
+    (arrive,) = it.doorway(spec['door'], host, front, n=1, mat=ground)
+    it.put('Over Floor', spec['door'], LH, 'lobby-mat_0_0')
+    room = it.room(name, shopEnabled=False, lanternLight=True)
+    check_interior(name, it, flavour=DAIBUTSUDEN_FLAVOUR, wide=())
+    return room, arrive
+
+
 # a layout key with a room of its own (tools/shopfronts.py FRONTS) -> what builds it instead of build_shop.
 # A builder is called (name, host, front, family, key) and returns (room, arrive), or (room, arrive, {key: room})
 # with the rooms up from it (the port tower's lookout)
 SHOP_BUILDERS = {'bar': build_bar, 'arcade': build_arcade, 'chaya-bengara': build_chaya, 'chaya-gunjo': build_chaya,
                  'concourse': build_concourse, 'zuihoden': build_zuihoden, 'glass-museum': build_museum,
                  'port-tower': build_port_tower, 'okayama-keep': build_okayama_keep, 'gassho': build_gassho,
+                 'daibutsuden': build_daibutsuden,
                  'tsutenkaku': build_tower_lobby}
 
 

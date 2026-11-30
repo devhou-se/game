@@ -58,11 +58,12 @@ const Interactions = {
         // inside the palace's audience hall (tools/generate_palace.py; src/PalaceVisit.js)
         { kind: 'audience', group: 'palace', pattern: /^palace-in-dais/, footprint: true },
         { kind: 'guestbook', group: 'palace', pattern: /^palace-in-guestbook/, footprint: true },
-        // inside a temple's main hall (tools/generate_temple.py; src/TempleVisit.js)
-        { kind: 'incense', group: 'temple', pattern: /^temple-in-jokoro/, footprint: true },
+        // inside a temple's main hall (tools/generate_temple.py; src/TempleVisit.js), and the Great Buddha Hall in
+        // Nara (tools/generate_houses.py DAIBUTSUDEN, issue #522), which has the burner and the box
+        { kind: 'incense', group: 'temple', pattern: /^(temple|daibutsuden)-in-jokoro/, footprint: true },
         // (a pagoda's ground floor has the same box: tools/generate_pagodas.py, issue #214; and Zuihoden's worship
         // room in Sendai, tools/generate_houses.py ZUIHODEN, issue #515)
-        { kind: 'offering', group: 'temple', pattern: /^(temple|pagoda|zuihoden)-in-saisen/, footprint: true },
+        { kind: 'offering', group: 'temple', pattern: /^(temple|pagoda|zuihoden|daibutsuden)-in-saisen/, footprint: true },
         { kind: 'drawers', group: 'temple', pattern: /^temple-in-omikuji/, footprint: true },
         { kind: 'pond', group: 'pond', pattern: /^pond-autotile/ },
         { kind: 'clock', group: 'clock', pattern: /^(office-clock|office-poster-menu)/ },
@@ -131,6 +132,10 @@ const Interactions = {
         { kind: 'loft-ladder', group: 'flavour', pattern: /^gassho-in-ladder/, footprint: true, say: 'a ladder up to the loft where the silkworms were kept. roped off, and steeper than it looks' },
         { kind: 'silkworm-trays', group: 'flavour', pattern: /^gassho-in-trays/, footprint: true, say: 'trays for silkworms. the roof is this steep to make room for floors of them' },
         { kind: 'rice-bales', group: 'flavour', pattern: /^gassho-in-bales/, footprint: true, say: 'rice bales in woven straw. sixty kilos each, carried in on one shoulder' },
+        // the Great Buddha Hall in Nara (tools/generate_houses.py DAIBUTSUDEN, issue #522)
+        { kind: 'great-buddha', group: 'flavour', pattern: /^daibutsuden-in-buddha/, footprint: true, say: 'the great buddha, fifteen metres of bronze. one hand says fear not, the other gives. you feel small' },
+        { kind: 'pillar-hole', group: 'flavour', pattern: /^daibutsuden-in-pillar-hole/, footprint: true, say: 'a hole through the pillar, the size of his nostril. squeeze through and the next life goes well' },
+        { kind: 'hall-pillar', group: 'flavour', pattern: /^daibutsuden-in-pillar_/, footprint: true, say: 'a pillar of cypress staves bound in iron hoops. no single tree was big enough' },
         // the Izakaya in Tokyo (issue #286): the menu strips on its back wall
         { kind: 'menu-strips', group: 'flavour', pattern: /^izakaya-in-wall-menu/, footprint: true, say: 'beer, edamame, karaage, in a hand that has written them ten thousand times. order at the counter' },
         // the distillery in Sendai (issue #217): the one pot still, and the casks on the wall and on the floor

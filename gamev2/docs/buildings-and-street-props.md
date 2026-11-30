@@ -154,7 +154,7 @@ graded at night.
   lights, `devhouse-lantern_0_0`, the stone lantern in the Osaka Devhouse's roof garden (the one Devhouse floor
   that is `lanternLight`, issue #69), the lamps and the back-bar of Kanazawa's whisky bar (`whisky-in-lamp`,
   `whisky-in-backbar`; the room is `lanternLight` through its layout's `flags`, issue #477), the candle stands and the
-altar of Sendai's Zuihoden (`zuihoden-in-shokudai`, `zuihoden-in-shrine`; the room is `lanternLight`, issue #515), and the pendant lamps and the town's lights in the panes of Fukuoka
+altar of Sendai's Zuihoden (`zuihoden-in-shokudai`, `zuihoden-in-shrine`; the room is `lanternLight`, issue #515), the Great Buddha's halo and the incense burner's embers in Nara's hall (`daibutsuden-in-buddha`, `daibutsuden-in-jokoro`; the room is `lanternLight`, issue #522), and the pendant lamps and the town's lights in the panes of Fukuoka
   Tower's deck (`deck-in-downlight`, `deck-in-window-1..6`; the room is `daylight`, graded as the street is, issue #242). The Don
   Quijote stores are `neonLight` (issue #430): `DayNight.gradeFor` gives them `DayNight.NEON` at every hour, a light
   dimming grade with the lights on, so the `glow` lists `generate_discount_art.py` writes to `spriteMetadata` for the

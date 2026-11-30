@@ -163,6 +163,16 @@ a colour of this file's sprites in SWAP, not in the constant.
     zuihoden-in-shokudai_0_0    1x2  a candle on a tall lacquer stand
     zuihoden-in-case_0_0        2x1  a glass case of relics: a sword, a writing box, a pipe, a pencil
     zuihoden-in-armour_0_0      1x2  the armour with the crescent helmet, seated on its chest
+  the Great Buddha Hall of Todaiji in Nara (issue #522; tools/generate_houses.py DAIBUTSUDEN), in the house look:
+  white plaster between timber posts under beams and brackets, bronze in the green ramp, gold in the gold ramp
+    daibutsuden-in-wall_0_0         1x3  plaster between posts under the beams and brackets (solid)
+    daibutsuden-in-buddha_0_0       5x4  the Great Buddha before his gilt halo, on his lotus dais and its stone
+                                         platform (the last row lies on the floor); in game.lookUp.sprites (LOOK_UP)
+    daibutsuden-in-pillar_0_0       1x3  a great pillar of timber staves in iron hoops
+    daibutsuden-in-pillar-hole_0_0  1x3  the same pillar with the hole through its foot
+    daibutsuden-in-saisen_0_0       1x1  the offering box, timber, iron straps, a gilt roundel
+    daibutsuden-in-jokoro_0_0       1x1  the bronze incense burner, five sticks burning in its ash
+    daibutsuden-in-floor_0_0        1x1  stone flags, darker than Nakamise's
 
 
 Deterministic and idempotent (no source image): rewrites the PNGs in
@@ -4638,6 +4648,294 @@ def keep_window(n):
     return build
 
 
+# ---- the Great Buddha Hall of Todaiji, Nara (issue #522; tools/generate_houses.py DAIBUTSUDEN) ----
+# The house look: ramp tones, TIMBER and the ink, rectangles and single pixels, lit from the upper left. The
+# outside's white plaster between brown posts seen from inside, under a head beam, a band of bracket blocks and a
+# lintel that the wall and the Buddha share (daibutsu_courses), so they join. Bronze is the green ramp (as the
+# hall's roof and Senso-ji's burner), its deepest shade NT[3]; gold is GD[0..2] with CR[2] / CR[3] glints.
+def daibutsu_courses(im):
+    """The courses across the top of every wall piece: a head beam, bracket blocks on the dark, a lintel. Period 8."""
+    w = im.width
+    for y, c in enumerate((TIMBER[3], TIMBER[2], TIMBER[2], TIMBER[0])):    # the head beam
+        f(im, (0, y, w - 1, y), c)
+    f(im, (0, 4, w - 1, 11), NT[2])                                         # the bracket blocks
+    for x in range(0, w, 8):
+        f(im, (x + 1, 5, x + 5, 10), TIMBER[2])
+        f(im, (x + 1, 5, x + 5, 5), TIMBER[4])
+        f(im, (x + 5, 6, x + 5, 10), TIMBER[1])
+    for y, c in enumerate((TIMBER[4], TIMBER[2], TIMBER[2], TIMBER[0])):    # the lintel
+        f(im, (0, 12 + y, w - 1, 12 + y), c)
+
+
+def daibutsu_post(im, x, y0, y1):
+    """A timber post 4px wide, lit on its left."""
+    for dx, c in enumerate((TIMBER[4], TIMBER[2], TIMBER[2], TIMBER[1])):
+        f(im, (x + dx, y0, x + dx, y1), c)
+
+
+def daibutsuden_wall():
+    """1x3: white plaster between timber posts under the courses: the upper panel, a tie beam, the lower panel in
+    shade, the sill. A post at its left edge, so they stand a cell apart."""
+    im = hl.canvas(32, 96)
+    daibutsu_courses(im)
+    f(im, (4, 16, 31, 51), CR[3])               # the upper panel
+    f(im, (4, 16, 31, 16), CR[2])               # under the lintel
+    f(im, (4, 17, 4, 51), CR[2])                # beside the post
+    for y, c in enumerate((TIMBER[4], TIMBER[2], TIMBER[2], TIMBER[0])):    # the tie beam
+        f(im, (0, 52 + y, 31, 52 + y), c)
+    f(im, (4, 56, 31, 87), CR[2])               # the lower panel, in shade
+    f(im, (4, 56, 31, 56), CR[1])
+    f(im, (4, 57, 4, 87), CR[1])
+    for x, y in ((9, 62), (21, 67), (14, 75), (26, 80), (8, 83)):
+        dot(im, x, y, CR[3])
+    f(im, (0, 88, 31, 93), TIMBER[3])           # the sill
+    f(im, (0, 94, 31, 94), TIMBER[1])
+    f(im, (0, 95, 31, 95), TIMBER[0])
+    daibutsu_post(im, 0, 16, 87)
+    return im
+
+
+BUDDHA_FACE = ['llffffffffffffffffss',
+               'llffffffffffffffffss',
+               'llfffffffggfffffffss',          # the gold dot between the brows
+               'llfmmmmffffffmmmmfss',          # the brows
+               'llffffffffffffffffss',
+               'llfeeeeffffffeeeefss',          # the eyes, downcast
+               'llffffffffffffffffss',
+               'llfffffffmffffffffss',          # the nose
+               'llfffffffmffffffffss',
+               'llffffffmmmfffffffss',
+               'llffffffffffffffffss',
+               'llfffffmmmmmmfffffss',          # the mouth, closed
+               'llffffffffffffffffss',
+               '.llffffffffffffffss.',
+               '.llffffffffffffffss.',
+               '..lfffffffffffffss..',
+               '...lffffffffffffs...',
+               '....ssssssssssss....']
+SEATED = ['.ggg.',                              # a small seated buddha on the halo's rim
+          '.gcg.',
+          'ggggg',
+          'ggggg',
+          'ggggg',
+          '.ggg.']
+
+
+def daibutsu_halo_hw(y):
+    """The halo's half width on row y: a pointed aureole, its tip on row 6, widest from row 56, its foot row 86."""
+    if y < 56:
+        return 37.5 * ((y - 6) / 50) ** 0.55
+    return 37.5 - (y - 56) * 0.15
+
+
+def daibutsuden_buddha():
+    """5x4: the Great Buddha against the back wall, on his lotus dais. Rows 0-95 are over the wall (the courses,
+    a dark recess between the posts, the gilt halo, the figure); rows 96-127 the floor row: the stone platform he
+    sits on, a gilt-lotus vase at each end."""
+    im = hl.canvas(160, 128)
+    daibutsu_courses(im)
+    f(im, (4, 16, 155, 95), NT[2])              # the recess
+    for x in range(12, 152, 8):
+        f(im, (x, 16, x, 95), NT[3])
+    daibutsu_post(im, 0, 16, 95)
+    daibutsu_post(im, 156, 16, 95)
+    # the halo: rectangles row by row, its gilt line inside the edge, shade down its lower right
+    cx = 79.5
+    for y in range(6, 87):
+        hw = daibutsu_halo_hw(y)
+        x0, x1 = round(cx - hw), round(cx + hw)
+        f(im, (x0, y, x1, y), GD[1])
+        if y > 8 and x1 - x0 > 8:
+            dot(im, x0 + 2, y, GD[2]); dot(im, x1 - 2, y, GD[2])
+        if y > 40:
+            f(im, (x1 - 1, y, x1, y), GD[0])
+    f(im, (round(cx - 37.5) + 2, 86, round(cx + 37.5) - 2, 86), GD[0])
+    seated = hl.pixmap(SEATED, {'g': GD[2], 'c': CR[2]})
+    for y in (18, 30, 42, 54):
+        hw = daibutsu_halo_hw(y + 3)
+        hl.stamp(im, seated, round(cx - hw) + 4, y)
+        hl.stamp(im, seated, round(cx + hw) - 8, y)
+    # the body: broad shoulders, the robe off his right shoulder, folds falling from his left
+    for y in range(49, 77):
+        hw = min(29.5, 14 + (y - 49) * 4)
+        x0, x1 = round(cx - hw), round(cx + hw)
+        f(im, (x0, y, x1, y), GN[1])
+        dot(im, x0, y, GN[2])
+    for y in range(49, 70):                     # the bare chest, the robe's edge crossing it
+        f(im, (66, y, 66 + (y - 49) // 2 + 12, y), GN[2])
+        dot(im, 66, y, GN[3])
+    for i in range(6):                          # the folds from his left shoulder
+        for y in range(52 + i * 4, 77):
+            x = 100 - i * 3 - (y - 52 - i * 4) // 2
+            if 52 <= x <= 108:
+                dot(im, x, y, GN[0])
+    for y, c in ((46, GN[1]), (47, GN[2]), (48, GN[1])):  # the neck and its three folds
+        f(im, (73, y, 86, y), c)
+    f(im, (73, 45, 86, 45), GN[2])
+    # the head: the hair a cap of curls with the bump on top, long ears, the face
+    f(im, (75, 16, 84, 20), NT[3])
+    f(im, (70, 21, 89, 27), NT[3])
+    f(im, (71, 20, 88, 20), NT[3])
+    for y in range(17, 28, 2):
+        for x in range(71 + (y % 4), 89, 4):
+            if im.getpixel((x, y)) == NT[3]:
+                dot(im, x, y, ST[1])
+    for x0, lit_c in ((67, GN[3]), (90, GN[1])):            # the ears, their lobes long
+        f(im, (x0, 29, x0 + 2, 44), GN[2])
+        f(im, (x0 + (0 if x0 < 80 else 2), 29, x0 + (0 if x0 < 80 else 2), 44), lit_c)
+        f(im, (x0 + 1, 32, x0 + 1, 40), GN[0])
+    hl.stamp(im, hl.pixmap(BUDDHA_FACE, {'f': GN[2], 'l': GN[3], 's': GN[1], 'e': NT[1], 'g': GD[2], 'm': GN[0]}), 70, 28)
+    # his right hand raised, palm out (the viewer's left), the wide sleeve under it
+    f(im, (46, 64, 60, 76), GN[1])
+    for y in range(66, 77, 3):
+        f(im, (47, y, 59, y), GN[0])
+    f(im, (49, 50, 58, 65), GN[3])
+    for x in (51, 54, 57):
+        f(im, (x, 50, x, 55), GN[1])
+    f(im, (59, 57, 60, 61), GN[3])              # the thumb
+    f(im, (58, 56, 58, 65), GN[2])
+    # crossed legs, lit along their tops
+    for y in range(74, 91):                     # rounded at the knees
+        inset = max(0, 3 - (y - 74), y - 87)
+        f(im, (34 + inset, y, 125 - inset, y), GN[1])
+    f(im, (37, 74, 122, 74), GN[3])
+    f(im, (36, 75, 123, 75), GN[2])
+    f(im, (35, 76, 124, 76), GN[2])
+    for y in (80, 85):
+        f(im, (40, y, 70, y), GN[0])
+        f(im, (90, y, 120, y), GN[0])
+    f(im, (34, 77, 34, 87), GN[2])
+    f(im, (125, 77, 125, 87), GN[0])
+    # his left hand open on his knee (the viewer's right), palm up
+    f(im, (98, 76, 110, 82), GN[3])
+    for x in (101, 104, 107):
+        f(im, (x, 79, x, 82), GN[2])
+    # the lotus dais: the upper tier's petals point up, the lower tier's down
+    for x in range(28, 132, 10):
+        for i, y in enumerate(range(88, 96)):
+            w = min(4, 1 + i)
+            f(im, (x + 5 - w, y, x + 4 + w, y), GN[1])
+            dot(im, x + 5 - w, y, GN[3]); dot(im, x + 4 + w, y, GN[0])
+        dot(im, x + 4, 88, GN[3])
+    # the stone platform under him, the floor row
+    f(im, (0, 96, 159, 103), ST[4])
+    for y in range(104, 126):
+        f(im, (0, y, 159, y), ST[2] if (y - 104) % 7 == 6 else ST[3])
+    for y0 in range(104, 125, 7):
+        for x in range((y0 // 7 % 2) * 8 + 4, 160, 16):
+            f(im, (x, y0, x, min(y0 + 5, 125)), ST[2])
+    f(im, (0, 126, 159, 127), ST[1])
+    for x in range(28, 132, 10):
+        for i, y in enumerate(range(96, 104)):
+            w = max(1, 4 - i // 2)
+            f(im, (x + 5 - w, y, x + 4 + w, y), GN[1])
+            dot(im, x + 5 - w, y, GN[3]); dot(im, x + 4 + w, y, GN[0])
+    f(im, (28, 96, 131, 96), GN[3])
+    # a tall bronze vase of gilt lotus at each end of the platform
+    for x0 in (6, 136):
+        f(im, (x0 + 8, 54, x0 + 9, 66), GD[1])               # the stalks
+        f(im, (x0 + 3, 60, x0 + 4, 66), GD[1])
+        f(im, (x0 + 13, 58, x0 + 14, 66), GD[1])
+        f(im, (x0 + 6, 52, x0 + 11, 57), GD[2])              # the flower, its buds and a leaf
+        dot(im, x0 + 7, 52, CR[3])
+        f(im, (x0 + 1, 57, x0 + 5, 60), GD[2])
+        f(im, (x0 + 12, 55, x0 + 17, 58), GD[1])
+        dot(im, x0 + 12, 55, GD[2])
+        f(im, (x0 + 4, 67, x0 + 13, 67), GN[3])              # the rim
+        f(im, (x0 + 6, 68, x0 + 11, 75), GN[1])              # the neck
+        dot(im, x0 + 6, 68, GN[2])
+        f(im, (x0 + 2, 76, x0 + 15, 96), GN[1])              # the body
+        f(im, (x0 + 2, 76, x0 + 3, 96), GN[3])
+        f(im, (x0 + 14, 76, x0 + 15, 96), GN[0])
+        f(im, (x0 + 4, 84, x0 + 13, 85), GD[1])              # a gilt band
+        f(im, (x0, 97, x0 + 17, 100), GN[0])                 # the foot
+        f(im, (x0, 97, x0 + 17, 97), GN[2])
+    return im
+
+
+def daibutsu_pillar(hole=False):
+    def build():
+        im = hl.canvas(32, 96)
+        f(im, (6, 2, 25, 5), TIMBER[2])         # the capital block
+        f(im, (6, 2, 25, 2), TIMBER[4])
+        f(im, (25, 3, 25, 5), TIMBER[1])
+        for x0, x1, c in ((8, 10, TIMBER[4]), (11, 16, TIMBER[3]), (17, 21, TIMBER[2]), (22, 23, TIMBER[1])):
+            f(im, (x0, 6, x1, 88), c)           # the shaft, round, lit from the left
+        for x in (13, 19):                      # the stave seams
+            f(im, (x, 6, x, 88), TIMBER[1])
+        for y in (18, 42, 64):                  # the iron hoops
+            f(im, (8, y, 23, y + 2), ST[1])
+            dot(im, 9, y, ST[3])
+        f(im, (5, 89, 26, 94), ST[3])           # the stone base
+        f(im, (5, 89, 26, 89), ST[4])
+        f(im, (26, 90, 26, 94), ST[2])
+        f(im, (5, 94, 26, 94), ST[2])
+        if hole:                                # the hole through its foot, worn pale round the edge
+            f(im, (10, 71, 21, 87), TIMBER[5])
+            f(im, (11, 72, 20, 87), NT[2])
+            f(im, (13, 74, 19, 84), NT[3])
+            f(im, (11, 72, 11, 87), TIMBER[1])
+            f(im, (12, 85, 20, 87), ST[2])
+        hl.outline(im)
+        return im
+    return build
+
+
+def daibutsuden_saisen():
+    """1x1: the offering box: a slatted top seen from above, a boarded front, iron corner straps, a gilt roundel."""
+    im = hl.canvas(32, 32)
+    f(im, (3, 7, 28, 15), TIMBER[1])            # the top's rim
+    f(im, (3, 7, 28, 7), TIMBER[2])
+    for y in range(9, 15, 2):                   # slats over the dark
+        f(im, (5, y, 26, y), TIMBER[4])
+        f(im, (5, y + 1, 26, y + 1), NT[2])
+    f(im, (3, 16, 28, 27), TIMBER[2])           # the boarded front
+    for y in (19, 23):
+        f(im, (3, y, 28, y), TIMBER[1])
+    f(im, (3, 16, 28, 16), TIMBER[4])
+    for x in (3, 26):                           # the iron straps
+        f(im, (x, 16, x + 2, 27), ST[1])
+    f(im, (14, 20, 17, 23), GD[1])              # the roundel
+    f(im, (14, 20, 16, 20), GD[2])
+    for x in (4, 25):                           # the feet
+        f(im, (x, 28, x + 2, 29), TIMBER[1])
+    hl.outline(im)
+    return im
+
+
+def daibutsuden_jokoro():
+    """1x1: the incense burner: a bronze bowl on three legs, ash across its top, five sticks burning in it."""
+    im = hl.canvas(32, 32)
+    for x, top in ((10, 4), (13, 2), (16, 3), (19, 5), (22, 3)):    # the sticks, their tips glowing
+        f(im, (x, top + 1, x, 11), RD[1])
+        dot(im, x, top, OR[3])
+    f(im, (7, 10, 24, 12), ST[3])               # the ash
+    f(im, (5, 12, 26, 13), GN[3])               # the rim
+    f(im, (5, 14, 26, 22), GN[1])               # the bowl
+    f(im, (5, 14, 6, 21), GN[2])
+    f(im, (25, 14, 26, 22), GN[0])
+    f(im, (7, 22, 24, 22), GN[0])
+    f(im, (14, 16, 17, 19), GD[1])              # the gilt boss
+    dot(im, 14, 16, GD[2])
+    for x in (7, 15, 23):                       # three legs
+        f(im, (x, 23, x + 1, 29), GN[0])
+        dot(im, x, 23, GN[2])
+    hl.outline(im)
+    return im
+
+
+def daibutsuden_floor():
+    """1x1: nakamise_floor's flags two tones darker. Tiles both ways."""
+    im = hl.canvas(32, 32)
+    px = im.load()
+    for y in range(32):
+        off = 8 if y >= 16 else 0
+        for x in range(32):
+            lx, ly = (x - off) % 16, y % 16
+            px[x, y] = ST[1] if lx == 15 or ly == 15 else ST[3] if lx == 0 or ly == 0 else ST[2]
+    return im
+
+
 SPRITES = {      # key: (builder, tileNames label)
     'home-tatami-green_w': (tatami('green', 'w'), 'home-tatami'),
     'home-tatami-green_e': (tatami('green', 'e'), 'home-tatami'),
@@ -4815,7 +5113,17 @@ SPRITES = {      # key: (builder, tileNames label)
     'okayama-keep-in-window-2_0_0': (keep_window(2), 'okayama-keep-in-window-2'),
     'okayama-keep-in-window-3_0_0': (keep_window(3), 'okayama-keep-in-window-3'),
     'okayama-keep-in-window-4_0_0': (keep_window(4), 'okayama-keep-in-window-4'),
+    'daibutsuden-in-wall_0_0': (daibutsuden_wall, 'daibutsuden-in-wall'),
+    'daibutsuden-in-buddha_0_0': (daibutsuden_buddha, 'daibutsuden-in-buddha'),
+    'daibutsuden-in-pillar_0_0': (daibutsu_pillar(), 'daibutsuden-in-pillar'),
+    'daibutsuden-in-pillar-hole_0_0': (daibutsu_pillar(hole=True), 'daibutsuden-in-pillar-hole'),
+    'daibutsuden-in-saisen_0_0': (daibutsuden_saisen, 'daibutsuden-in-saisen'),
+    'daibutsuden-in-jokoro_0_0': (daibutsuden_jokoro, 'daibutsuden-in-jokoro'),
+    'daibutsuden-in-floor_0_0': (daibutsuden_floor, 'daibutsuden-in-floor'),
 }
+# Worth looking up at, from the floor in front of him (config game.lookUp.sprites, see "Looking up at
+# landmarks" in hud-input-touch.md): a landscape phone's view is shorter than the room (issue #522)
+LOOK_UP = {'daibutsuden-in-buddha': 0}
 
 
 def main():
@@ -4834,6 +5142,7 @@ def main():
         im = built[key]
         cfg['spriteMetadata'][key] = {'frameCount': 1, 'anchorX': 32 / im.width, 'anchorY': 32 / im.height}
         cfg.setdefault('tileNames', {})[key] = label
+    cfg['game'].setdefault('lookUp', {}).setdefault('sprites', {}).update(LOOK_UP)
     json.dump(cfg, open('config.json', 'w'), indent=2, sort_keys=True)
     print(f'{len(built)} home, lobby, bar and shop sprites written')
 
