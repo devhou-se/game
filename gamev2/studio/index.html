@@ -118,10 +118,11 @@ code { display: block; padding: 8px 10px; background: var(--ink); color: var(--p
     body.open #app { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) min(360px, 46vw); }
     aside { grid-area: 2 / 2; border-top: 0; border-left: 2px solid var(--ink); padding-left: 0; }
 }
+body[inert]::after { content: ''; position: fixed; inset: 0; z-index: 100; background: rgba(27, 31, 59, 0.45); }
 #loading { position: absolute; inset: 0; display: grid; place-items: center; font: 12px 'Press', monospace; background: var(--paper); }
 </style>
 </head>
-<body>
+<body inert>
 <div id="app">
     <header>
         <h1>studio</h1>

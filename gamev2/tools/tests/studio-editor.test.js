@@ -89,6 +89,16 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
         assert.ok(!/1\.5, Math\.min\(64/.test(js), 'the wheel has its own zoom limits again');
     });
 
+    test('studio: the page is inert under a veil from its first paint until the first layout has come to rest', () => {
+        const html = fs.readFileSync(path.join(GV2, 'studio', 'index.html'), 'utf8'), js = fs.readFileSync(path.join(GV2, 'studio', 'studio.js'), 'utf8');
+        assert.ok(html.includes('<body inert>') && /body\[inert\]::after \{[^}]*position: fixed; inset: 0;[^}]*background:/.test(html), 'the page starts inert, veiled');
+        assert.strictEqual(js.split('document.body.inert = false').length, 2, 'one place lifts the veil: settle()');
+        // settle() is called where a layout ends (the glide's last frame, or at once with reduced motion) and on a failed load
+        assert.strictEqual(js.split('settle()').length - 1, 4);
+        assert.ok(/if \(t < 1\) requestAnimationFrame\(step\); else settle\(\);/.test(js) && /draw\(\);\n        return settle\(\);/.test(js) && /boot\(\)\.catch\(\(e\) => \{ settle\(\);/.test(js));
+        assert.ok(/addEventListener\('keydown', \(e\) => \{\n        if \(document\.body\.inert\) return;/.test(js), 'keys do nothing under the veil');
+    });
+
     test('studio: a second click on the selected cell picks the district underneath', () => {
         const stackPick = game('WorldModel.stackPick');
         const palace = { room: 'Palace', x: 38, y: 21 }, park = { room: 'Park', x: 38, y: 3 };

@@ -550,23 +550,30 @@ function relayout() {
         do r = gen.next(); while (!r.done);
         for (const k of keys) place(k);
         fit();
-        return draw();
+        draw();
+        return settle();
     }
     S.hidden = new Set(keys);
     const target = { ...S.view };
     const step = () => {
-        const r = gen.next();
-        if (r.done) {
-            const to = Object.fromEntries(keys.map(k => [k, [r.value[k].x, r.value[k].y]]));
-            return glide(keys, to);
-        }
-        if (r.value) {
-            const snap = S.hidden.size === keys.length;
-            S.hidden.delete(r.value);
-            place(r.value);
-            Object.assign(target, fitted(keys.filter(k => !S.hidden.has(k))));
-            if (snap) Object.assign(S.view, target);
-        }
+        // as many rooms as fit in a frame, not one
+        const until = performance.now() + 12;
+        let shown = false;
+        do {
+            const r = gen.next();
+            if (r.done) {
+                const to = Object.fromEntries(keys.map(k => [k, [r.value[k].x, r.value[k].y]]));
+                return glide(keys, to);
+            }
+            if (r.value) {
+                const snap = S.hidden.size === keys.length;
+                S.hidden.delete(r.value);
+                place(r.value);
+                shown = snap || shown;
+            }
+        } while (performance.now() < until);
+        Object.assign(target, fitted(keys.filter(k => !S.hidden.has(k))));
+        if (shown) Object.assign(S.view, target);
         for (const p of ['x', 'y', 'z']) S.view[p] += (target[p] - S.view[p]) * 0.2;
         draw();
         requestAnimationFrame(step);
@@ -589,9 +596,14 @@ function glide(keys, to) {
         }
         for (const p of ['x', 'y', 'z']) S.view[p] = mix(from.view[p], view[p]);
         draw();
-        if (t < 1) requestAnimationFrame(step);
+        if (t < 1) requestAnimationFrame(step); else settle();
     };
     requestAnimationFrame(step);
+}
+
+// The page is inert, under a grey veil, from its first paint until the first layout has come to rest.
+function settle() {
+    document.body.inert = false;
 }
 
 function* placeRooms(rooms, links, geo) {
@@ -610,55 +622,66 @@ function* placeRooms(rooms, links, geo) {
         weight[l.b] += l.w;
     });
     const area = (k) => rooms[k].w * rooms[k].h;
-    const overlaps = (k, x, y, placed) => {
+    // The costs below run tens of millions of times in a layout: a link holds its two rooms (`ra`, `rb`), the placed
+    // rooms are a list in the order they were placed (`order`, each marked `on`), and the links a move touches
+    // are stamped (`mark`), so nothing in them is looked up by name. The sums are taken in the order they always were.
+    for (const l of links) { l.ra = rooms[l.a]; l.rb = rooms[l.b]; l.mark = 0; }
+    const order = [];
+    let stamp = 0;
+    const overlaps = (k, x, y) => {
         const r = rooms[k];
-        for (const o of placed) {
-            if (o === k) continue;
-            const p = rooms[o];
+        for (const p of order) {
+            if (p === r) continue;
             if (x < p.x + p.w + GAP && x + r.w + GAP > p.x && y < p.y + p.h + GAP && y + r.h + GAP > p.y) return true;
         }
         return false;
     };
-    const linkCost = (l, placed) => {
-        const a = rooms[l.a], b = rooms[l.b];
+    const linkCost = (l) => {
+        const a = l.ra, b = l.rb;
         const x1 = a.x + l.ax, y1 = a.y + l.ay, x2 = b.x + l.bx, y2 = b.y + l.by;
         const len = Math.hypot(x2 - x1, y2 - y1);
         let through = 0;
-        for (const o of placed) through += clipLength(x1, y1, x2, y2, rooms[o]);
+        for (const p of order) through += clipLength(x1, y1, x2, y2, p);
         return l.w * (len + THROUGH * through);
     };
-    const live = (l) => placed.has(l.a) && placed.has(l.b);
-    const ends = (l) => [rooms[l.a].x + l.ax, rooms[l.a].y + l.ay, rooms[l.b].x + l.bx, rooms[l.b].y + l.by];
+    const live = (l) => l.ra.on && l.rb.on;
     const crossCost = (touched) => {
-        const E = links.map(l => live(l) ? ends(l) : null);
         let c = 0;
         for (const l of touched) {
-            if (!E[l.i]) continue;
+            if (!live(l)) continue;
+            const a = l.ra, b = l.rb;
+            const x1 = a.x + l.ax, y1 = a.y + l.ay, x2 = b.x + l.bx, y2 = b.y + l.by;
             for (const o of links) {
-                if (o === l || !E[o.i] || (touched.has(o) && o.i < l.i)) continue;
+                if (o === l || !live(o) || (o.mark === stamp && o.i < l.i)) continue;
                 if ((o.a === l.a && o.b === l.b) || (o.a === l.b && o.b === l.a)) continue;
-                if (crosses(E[l.i], E[o.i])) c += CROSS * Math.min(l.w, o.w) / (l.n * o.n);
+                const p = o.ra, q = o.rb;
+                if (crosses(x1, y1, x2, y2, p.x + o.ax, p.y + o.ay, q.x + o.bx, q.y + o.by)) c += CROSS * Math.min(l.w, o.w) / (l.n * o.n);
             }
         }
         return c;
     };
     const geoCost = (k) => geo[k] ? GEO * Math.hypot(rooms[k].x + rooms[k].w / 2 - geo[k][0], rooms[k].y + rooms[k].h / 2 - geo[k][1]) : 0;
-    const roomCost = (k, placed) => byRoom[k].reduce((c, l) => c + (live(l) ? linkCost(l, placed) : 0), geoCost(k));
+    const roomCost = (k) => byRoom[k].reduce((c, l) => c + (live(l) ? linkCost(l) : 0), geoCost(k));
     const movedCost = (moved) => {
-        const touched = new Set();
-        for (const k of moved) for (const l of byRoom[k]) touched.add(l);
+        stamp++;
+        const touched = [];
+        for (const k of moved) for (const l of byRoom[k]) if (l.mark !== stamp) { l.mark = stamp; touched.push(l); }
         let c = crossCost(touched);
         for (const k of moved) c += geoCost(k);
-        for (const l of touched) c += linkCost(l, placed);
+        for (const l of touched) c += linkCost(l);
+        const m0 = rooms[moved[0]], m1 = moved.length > 1 ? rooms[moved[1]] : null;
         for (const l of links) {
-            if (touched.has(l)) continue;
-            const a = rooms[l.a], b = rooms[l.b];
-            for (const k of moved) c += l.w * THROUGH * clipLength(a.x + l.ax, a.y + l.ay, b.x + l.bx, b.y + l.by, rooms[k]);
+            if (l.mark === stamp) continue;
+            const a = l.ra, b = l.rb;
+            const x1 = a.x + l.ax, y1 = a.y + l.ay, x2 = b.x + l.bx, y2 = b.y + l.by;
+            c += l.w * THROUGH * clipLength(x1, y1, x2, y2, m0);
+            if (m1) c += l.w * THROUGH * clipLength(x1, y1, x2, y2, m1);
         }
         return c;
     };
 
     const placed = new Set();
+    const put = (k) => { placed.add(k); rooms[k].on = true; order.push(rooms[k]); };
     const spots = (k, others) => {
         const r = rooms[k], out = geo[k] ? [[Math.round(geo[k][0] - r.w / 2), Math.round(geo[k][1] - r.h / 2)]] : [];
         for (const o of others) {
@@ -671,7 +694,7 @@ function* placeRooms(rooms, links, geo) {
     };
     const seed = keys.slice().sort((a, b) => weight[b] - weight[a] || area(b) - area(a))[0];
     if (geo[seed]) [rooms[seed].x, rooms[seed].y] = [Math.round(geo[seed][0] - rooms[seed].w / 2), Math.round(geo[seed][1] - rooms[seed].h / 2)];
-    placed.add(seed);
+    put(seed);
     yield seed;
     while (placed.size < keys.length) {
         const pull = Object.fromEntries(keys.map(k => [k, 0]));
@@ -680,12 +703,12 @@ function* placeRooms(rooms, links, geo) {
             if (placed.has(l.b) && !placed.has(l.a)) pull[l.a] += l.w;
         }
         const k = keys.filter(k => !placed.has(k)).sort((a, b) => pull[b] - pull[a] || area(b) - area(a))[0];
-        placed.add(k);
+        put(k);
         let best = Infinity, bx = 0, by = 0;
         for (const [x, y] of spots(k, placed)) {
-            if (overlaps(k, x, y, placed)) continue;
+            if (overlaps(k, x, y)) continue;
             rooms[k].x = x; rooms[k].y = y;
-            const c = roomCost(k, placed) + (Math.abs(x) + Math.abs(y)) * 1e-3;
+            const c = roomCost(k) + (Math.abs(x) + Math.abs(y)) * 1e-3;
             if (c < best) { best = c; bx = x; by = y; }
         }
         rooms[k].x = bx; rooms[k].y = by;
@@ -727,7 +750,7 @@ function* placeRooms(rooms, links, geo) {
             if (o === k) continue;
             [r.x, r.y] = pick(spots(k, [o]));
         }
-        const ok = !overlaps(k, r.x, r.y, placed) && (!swap || !overlaps(swap, s.x, s.y, placed));
+        const ok = !overlaps(k, r.x, r.y) && (!swap || !overlaps(swap, s.x, s.y));
         const delta = ok ? movedCost(moved) - before : Infinity;
         if (delta > 0 && random() >= Math.exp(-delta / temp)) {
             [r.x, r.y] = was;
@@ -740,17 +763,20 @@ function* placeRooms(rooms, links, geo) {
     return rooms;
 }
 
-function crosses([ax, ay, bx, by], [cx, cy, dx, dy]) {
-    const same = (x1, y1, x2, y2) => x1 === x2 && y1 === y2;
-    if (same(ax, ay, cx, cy) || same(ax, ay, dx, dy) || same(bx, by, cx, cy) || same(bx, by, dx, dy)) return false;
+function crosses(ax, ay, bx, by, cx, cy, dx, dy) {
+    if ((ax === cx && ay === cy) || (ax === dx && ay === dy) || (bx === cx && by === cy) || (bx === dx && by === dy)) return false;
     const turn = (px, py, qx, qy, rx, ry) => Math.sign((qx - px) * (ry - py) - (qy - py) * (rx - px));
     return turn(ax, ay, bx, by, cx, cy) * turn(ax, ay, bx, by, dx, dy) < 0 && turn(cx, cy, dx, dy, ax, ay) * turn(cx, cy, dx, dy, bx, by) < 0;
 }
 
+// How much of the segment lies inside the room: called a few million times in a layout, so nothing is allocated
 function clipLength(x1, y1, x2, y2, r) {
+    if ((x1 < r.x && x2 < r.x) || (y1 < r.y && y2 < r.y) || (x1 > r.x + r.w && x2 > r.x + r.w) || (y1 > r.y + r.h && y2 > r.y + r.h)) return 0;
     const dx = x2 - x1, dy = y2 - y1;
     let t0 = 0, t1 = 1;
-    for (const [p, q] of [[-dx, x1 - r.x], [dx, r.x + r.w - x1], [-dy, y1 - r.y], [dy, r.y + r.h - y1]]) {
+    for (let edge = 0; edge < 4; edge++) {
+        const p = edge === 0 ? -dx : edge === 1 ? dx : edge === 2 ? -dy : dy;
+        const q = edge === 0 ? x1 - r.x : edge === 1 ? r.x + r.w - x1 : edge === 2 ? y1 - r.y : r.y + r.h - y1;
         if (p === 0) { if (q < 0) return 0; continue; }
         const t = q / p;
         if (p < 0) { if (t > t1) return 0; if (t > t0) t0 = t; }
@@ -1262,6 +1288,7 @@ function bind() {
     $('search').oninput = library;
     window.addEventListener('beforeunload', (e) => { if (S.changes.length) e.preventDefault(); });
     window.addEventListener('keydown', (e) => {
+        if (document.body.inert) return;
         if (!S.edit || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
         const mod = e.metaKey || e.ctrlKey;
         if (e.key === 'Escape') { S.arm = S.linkFrom = S.retarget = null; library(); cursor(); inspect(); draw(); }
@@ -1400,4 +1427,4 @@ function bind() {
     }, { passive: false });
 }
 
-boot().catch((e) => { $('loading').hidden = false; $('loading').textContent = 'failed to load: ' + e.message; throw e; });
+boot().catch((e) => { settle(); $('loading').hidden = false; $('loading').textContent = 'failed to load: ' + e.message; throw e; });

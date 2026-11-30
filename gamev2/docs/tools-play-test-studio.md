@@ -127,6 +127,14 @@ content-hashed and cached for good, so a visit after playing downloads nothing b
 mode reads the picked folder and never the packs. `world()` does not clone or decode `config.json`'s copy of a
 room's layers when the room has a Tiled map, which replaces them.
 
+**Until the layout rests the page cannot be used.** `<body inert>` and a grey veil (`body[inert]::after`) hold from
+the first paint, through the load and the rooms being placed, until the first layout has come to rest (`settle()`,
+called on the glide's last frame, or at once under `prefers-reduced-motion`, and on a failed load so its message
+can be read): no click, tap, wheel or key does anything before the map stops moving. Placing the rooms
+(`placeRooms`: a greedy pass, then 12,000 annealing steps on a fixed seed) is the longest part of a load, so its
+costs look nothing up by name and allocate nothing, and the animation places as many rooms as fit in a frame. The
+layout it reaches is the one it always reached.
+
 It has no logic of its own: `tools/world-model.js` (rooms, collision, NPC dates, interactions, the
 problem survey) is shared with `tools/play.js`, so the page and the terminal tool always agree.
 
