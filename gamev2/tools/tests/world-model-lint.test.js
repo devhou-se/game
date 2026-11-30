@@ -122,6 +122,28 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, require }) => 
         }
     });
 
+    test('play.js inspect refuses a room or a coordinate that is not a number, and still reads a cell (#545)', () => {
+        const { spawnSync } = require('child_process');
+        const os = require('os');
+        const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gamev2-inspect-'));
+        const play = (input) => spawnSync(process.execPath, [path.join(GV2, 'tools', 'play.js')],
+            { encoding: 'utf8', input, env: { ...process.env, TMPDIR: tmp, TMP: tmp, TEMP: tmp } });
+        try {
+            // the form a doc once gave read Shirakawago as x and answered "no collider" for any cell
+            for (const args of ['Shirakawago 19 10', '19', '19 x', '1.5 2']) {
+                const run = play(`warp Shirakawago\ninspect ${args}\n`);
+                assert.strictEqual(run.status, 1, args + ': ' + run.stdout);
+                assert.ok(/^error: usage: inspect <x> <y>/m.test(run.stdout), args + ': ' + run.stdout);
+                assert.ok(!/NaN|boundary|collider/.test(run.stdout), args + ': ' + run.stdout);
+            }
+            const ok = play('warp Shirakawago\ninspect 19 10\n');
+            assert.strictEqual(ok.status, 0, ok.stdout + ok.stderr);
+            assert.ok(/^Shirakawago 19,10 /m.test(ok.stdout) && /^inside the boundary$/m.test(ok.stdout), ok.stdout);
+        } finally {
+            fs.rmSync(tmp, { recursive: true, force: true });
+        }
+    });
+
     test('play.js map draws every interaction as one glyph, so the columns stay under the ruler (#236)', () => {
         const { spawnSync } = require('child_process');
         const os = require('os');

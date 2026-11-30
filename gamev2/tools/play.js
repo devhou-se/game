@@ -296,8 +296,13 @@ const COMMANDS = {
         w.enter(key, airports[key].arrive[0], airports[key].arrive[1]);
         return 'flew -> ' + where(w);
     },
-    inspect(w, [x, y]) {
-        // the cell is named in the coordinates of the district underfoot; the model works in the room's
+    inspect(w, args) {
+        // the cell is named in the coordinates of the district underfoot; the model works in the room's.
+        // It takes no room: a room name read as a coordinate gave NaN and "no collider" for any cell (#545)
+        if (args.length !== 2 || !args.every((a) => /^-?\d+$/.test(a))) {
+            throw new Error('usage: inspect <x> <y> (a cell of the room you are in; warp <room> first for another)');
+        }
+        let [x, y] = args;
         const h = w.here();
         const lines = [`${h.room} ${x},${y}` + (h.city ? ` (${h.city} ${Number(x) + h.ox},${Number(y) + h.oy}; ${w.spot(h.city, Number(x) + h.ox, Number(y) + h.oy)})` : '')];
         x = Number(x) + h.ox; y = Number(y) + h.oy;

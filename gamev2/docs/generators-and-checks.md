@@ -108,8 +108,8 @@ standing in the world, open or shut and why, then the rows that stand nowhere, t
 towns outside Shinsekai (Sapporo, Asahikawa, Sendai, Karuizawa, Kanazawa, Toyama, Shirakawa-go and the Tokyo
 districts) were swept for them by hand: every sprite two cells or more each way on a layer above the floor,
 every building laid from single tiles (the ported Tokyo maps), whether a transporter stands in its footprint,
-and whether the cell under its face can be walked to (`node tools/play.js render <room>`, `inspect <room> x y`,
-`reach <room>`). Houses and towers, ramen shops and Toyama's houses were left out; the landmarks are in
+and whether the cell under its face can be walked to (`node tools/play.js render <room>`, `warp <room>` then
+`inspect x y`, `reach <room>`). Houses and towers, ramen shops and Toyama's houses were left out; the landmarks are in
 `landmarks-and-towns.md` "Sealed landmarks".
 
 | Town | Building | Decision |
