@@ -140,9 +140,9 @@ python3 tools/sync_cities.py --check    # config cities and devhouse.world agree
   (the count grows; all must pass). A change to what the game loads, to `index.html`'s script list or to
   `tools/build_dist.js` runs it against the built game too: `node tools/build_dist.js`,
   `node tools/browser/serve.js start --dist`, `PORT=<printed> node tools/browser/regress.js`,
-  `node tools/browser/serve.js stop`. On a slow machine that runs out of its 80 seconds,
-  `REGRESS_TIME_SCALE` stretches the time limits and no assertion; in a Workshop container use 3 (a run there
-  takes about 125 seconds), and more when its `frame time:` line says the game ran slower (README, "A slow machine").
+  `node tools/browser/serve.js stop`. On a slow machine that runs out of its time (80 seconds and 5 for
+  each finished check), `REGRESS_TIME_SCALE` stretches the time limits and no assertion; in a Workshop container
+  use 3 (a check there takes about 10 seconds), and more when its `frame time:` line says the game ran slower (README, "A slow machine").
 - Do not run the unit tests while the browser regression is running: on one host each slows the other down.
   The unit tests print the time of every test that took 5 s or more; most of their time is the tests that run a
   generator or `play.js check` in a temp copy.

@@ -5,8 +5,8 @@
 // The browser regression suite the merge queue runs before every landing. Exit 0 only when every
 // check passes; one `FAIL <name> <evidence>` line per failure; the last line is `N/N checks passed`.
 // Any console error or page error, on any page, is a failure (the `no-errors` check).
-// A run that has not finished after 80s (a stalled browser) fails what was in flight and exits 1, and so
-// does a check that takes more than 25s; the checks left on that check's page are then not run. On a slow
+// A run that has not finished after 80s and 5s more for each check that has finished (a stalled browser) fails
+// what was in flight and exits 1, and so does a check that takes more than 25s; the checks left on that check's page are then not run. On a slow
 // machine REGRESS_TIME_SCALE=<n> multiplies those limits and the stall guards (limits.js); it changes no
 // assertion. The waits inside a check are bounded on the wall clock and the game's own (waits.js), and the
 // game runs in slow motion when its frames are long (slowMotion() in browser.js), so they need no scale.
@@ -20,7 +20,7 @@
 //  - no fixed long waits: wait on game state; never a fixed gap between two presses or taps;
 //  - a check that cannot find what it needs FAILS with what it looked for; it never passes empty.
 const path = require('path');
-const { limits } = require('./limits');
+const { limits, runMs } = require('./limits');
 const menu = require('./menu');
 
 // a stalled browser must not hang the queue: the whole run and each check have a limit (REGRESS_TIME_SCALE stretches both)
@@ -30,7 +30,7 @@ try { LIMITS = limits(process.env); } catch (e) {
     console.log('0/1 checks passed');
     process.exit(1);
 }
-const { scale: SCALE, deadlineMs: DEADLINE_MS, checkMs: CHECK_MS } = LIMITS;
+const { scale: SCALE, deadlineMs: DEADLINE_MS, shareMs: SHARE_MS, checkMs: CHECK_MS } = LIMITS;
 const secs = (ms) => `${+(ms / 1000).toFixed(1)}s`;
 
 // no PORT: start the shared Chrome and the game server, run this file again with the PORT, stop what was started
@@ -3686,20 +3686,25 @@ const summary = () => {
     return passed === results.length ? 0 : 1;
 };
 
-setTimeout(() => {
+// the run's limit grows by a share with every check that finishes (limits.js), so it is looked at each second
+const deadline = setInterval(() => {
+    const done = results.length, limit = runMs(LIMITS, done);
+    if (Date.now() - T0 < limit) return;
+    clearInterval(deadline);
     // whatever was in flight (and everything after it) did not run to an answer: that is a failure
-    const stuck = [...running], done = results.length;
+    const stuck = [...running];
     frameTime();
     for (const name of stuck.length ? stuck : ['deadline']) {
         results.push({ name, ok: false });
-        console.log(`FAIL ${name} the suite did not finish within ${secs(DEADLINE_MS)} (still running: ${stuck.join(', ') || 'nothing'}; ${done} checks had finished)`);
+        console.log(`FAIL ${name} the suite did not finish within ${secs(limit)} (${secs(DEADLINE_MS)} and ${secs(SHARE_MS)} a check; still running: ${stuck.join(', ') || 'nothing'}; ${done} checks had finished)`);
     }
     summary();
     process.exit(1);
-}, DEADLINE_MS).unref();
+}, 1000);
+deadline.unref();
 
 (async () => {
-    if (SCALE !== 1) console.log(`REGRESS_TIME_SCALE=${SCALE}: the run may take ${secs(DEADLINE_MS)} and a check ${secs(CHECK_MS)}; the assertions are unchanged`);
+    if (SCALE !== 1) console.log(`REGRESS_TIME_SCALE=${SCALE}: the run may take ${secs(DEADLINE_MS)} and ${secs(SHARE_MS)} more for each check that finishes, and a check ${secs(CHECK_MS)}; the assertions are unchanged`);
     const shared = {};
     // one page at a time: a second page booting on the shared Chrome stalls the first one's frames (#238)
     await desktop(shared);

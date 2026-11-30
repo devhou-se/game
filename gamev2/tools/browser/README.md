@@ -14,11 +14,14 @@ Osaka's wheel (boarded by a bump, skipped, the key still held not boarding again
 The profiles (desktop, first-time, the two phones, the trip days) run one page at a time: a second page booting
 on the shared Chrome stalls the first one's frames, and a press or a tap that lands in a stalled frame is lost
 (#238). Two pages at a time a run took about 25 seconds on a fast machine and 75-90 seconds under software
-WebGL. One page at a time, in a Workshop container (headless shell 1248, software WebGL), it takes 120 to 135
-seconds when the host is quiet, so there use `REGRESS_TIME_SCALE` (below).
+WebGL. One page at a time, in a Workshop container (headless shell 1248, software WebGL), a check took about
+10 seconds at a 52-55 ms frame time when the suite had grown past 50 checks (#547), so there use
+`REGRESS_TIME_SCALE` (below).
 
-A run that has not finished after 80 seconds, or a check that takes more than 25, is a failure: a stalled browser
-must not hang the queue. On a slow machine (software WebGL on a loaded host, a Workshop container) see
+A run that has not finished after 80 seconds and 5 more for every check that has finished, or a check that takes
+more than 25, is a failure: a stalled browser must not hang the queue. The run's limit grows with the checks, so
+adding one does not eat into the others' time (a fixed 80 seconds, even stretched to 480, ran out partway through
+the suite in a Workshop container: #547). On a slow machine (software WebGL on a loaded host, a Workshop container) see
 "A slow machine" below.
 
 It lives in the repo so that a change which deliberately alters behaviour updates the assertion in the same commit.
@@ -82,7 +85,7 @@ does: the harness makes a slow run the same game in slow motion, so its answer d
   out on this page` instead of running on a page the first one may still be driving.
 
 What is left to the machine is how long it all takes, and `REGRESS_TIME_SCALE=<n>` is for that alone. It multiplies
-the limits that guard against a stalled browser (and, in `career-shift`, the clock of the shift it plays): the 80 seconds for the whole run, the 25 for one check, the 5 in
+the limits that guard against a stalled browser (and, in `career-shift`, the clock of the shift it plays): the 80 seconds for the whole run and the 5 it gains for each finished check, the 25 for one check, the 5 in
 which a page must run two frames and the 30 in which a page must load. A number from 1 to 100; unset is 1; anything
 else fails the run at once. The run's first line says when the limits are stretched, and the line before the tally,
 `frame time: <mean>ms over <n> frames (17ms is full speed)`, says how slow the game ran: a run takes about
@@ -90,6 +93,8 @@ frame time / 17 ms as long as at full speed, so read the scale off it.
 
 - Measured in a Workshop container (12 cores, headless shell 1248, software WebGL): with the host quiet, five runs
   in a row of `39/39 checks passed` at a 24 ms frame time in 121 to 126 seconds, so `REGRESS_TIME_SCALE=3` there.
+  Later (#547), at a 52-55 ms frame time, the fixed run limit cut the run off after 29 checks at a scale
+  of 3 and after 50 at 6, every check that finished passing; the limit has grown with the checks since.
   With every core kept busy (a `node -e 'for(;;);'` per core) the frame time was about 250 ms and a run took
   18 minutes at `REGRESS_TIME_SCALE=30` (10 was not enough): 37/39, failing `tower-lift-skip`
   (`spaceWentDownTooLateToTell`) and `phone-landscape-atrium-wall` (`dpadDidNotStepNorth`). There the harness

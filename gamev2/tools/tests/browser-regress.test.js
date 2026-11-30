@@ -10,7 +10,7 @@
 module.exports = ({ test, assert, fs, path, GV2 }) => {
     const { spawnSync } = require('child_process');
     const os = require('os');
-    const { limits } = require(path.join(GV2, 'tools', 'browser', 'limits.js'));
+    const { limits, runMs } = require(path.join(GV2, 'tools', 'browser', 'limits.js'));
 
     // regress.js with `env` added, and no browser to connect to: { status, lines }
     const regress = (env) => {
@@ -29,14 +29,26 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         }
     };
 
-    test('browser regression: REGRESS_TIME_SCALE multiplies the run, the per-check limit and the stall guards, and unset they are 80s, 25s, 5s and 30s (#248, #408)', () => {
-        assert.deepStrictEqual(limits({}), { scale: 1, deadlineMs: 80000, checkMs: 25000, stallMs: 5000, loadMs: 30000 });
+    test('browser regression: REGRESS_TIME_SCALE multiplies the run, the per-check limit and the stall guards, and unset they are 80s (and 5s a finished check), 25s, 5s and 30s (#248, #408, #547)', () => {
+        assert.deepStrictEqual(limits({}), { scale: 1, deadlineMs: 80000, shareMs: 5000, checkMs: 25000, stallMs: 5000, loadMs: 30000 });
         assert.deepStrictEqual(limits({ REGRESS_TIME_SCALE: '' }), limits({}));
         assert.deepStrictEqual(limits({ REGRESS_TIME_SCALE: '1' }), limits({}));
-        assert.deepStrictEqual(limits({ REGRESS_TIME_SCALE: '2' }), { scale: 2, deadlineMs: 160000, checkMs: 50000, stallMs: 10000, loadMs: 60000 });
-        assert.deepStrictEqual(limits({ REGRESS_TIME_SCALE: '3' }), { scale: 3, deadlineMs: 240000, checkMs: 75000, stallMs: 15000, loadMs: 90000 });
-        assert.deepStrictEqual(limits({ REGRESS_TIME_SCALE: '1.5' }), { scale: 1.5, deadlineMs: 120000, checkMs: 37500, stallMs: 7500, loadMs: 45000 });
-        assert.deepStrictEqual(limits({ REGRESS_TIME_SCALE: '100' }), { scale: 100, deadlineMs: 8000000, checkMs: 2500000, stallMs: 500000, loadMs: 3000000 });
+        assert.deepStrictEqual(limits({ REGRESS_TIME_SCALE: '2' }), { scale: 2, deadlineMs: 160000, shareMs: 10000, checkMs: 50000, stallMs: 10000, loadMs: 60000 });
+        assert.deepStrictEqual(limits({ REGRESS_TIME_SCALE: '3' }), { scale: 3, deadlineMs: 240000, shareMs: 15000, checkMs: 75000, stallMs: 15000, loadMs: 90000 });
+        assert.deepStrictEqual(limits({ REGRESS_TIME_SCALE: '1.5' }), { scale: 1.5, deadlineMs: 120000, shareMs: 7500, checkMs: 37500, stallMs: 7500, loadMs: 45000 });
+        assert.deepStrictEqual(limits({ REGRESS_TIME_SCALE: '100' }), { scale: 100, deadlineMs: 8000000, shareMs: 500000, checkMs: 2500000, stallMs: 500000, loadMs: 3000000 });
+    });
+
+    // #547: a fixed 80s (240s at 3, 480s at 6) ran out in a Workshop container after 29 and 50 checks of a suite that had grown
+    test('browser regression: the whole run is given 80s and a share for every check that has finished, both stretched by the scale (#547)', () => {
+        assert.strictEqual(runMs(limits({}), 0), 80000);
+        assert.strictEqual(runMs(limits({}), 1), 85000);
+        assert.strictEqual(runMs(limits({}), 70), 430000);
+        assert.strictEqual(runMs(limits({ REGRESS_TIME_SCALE: '3' }), 29), 3 * (80000 + 29 * 5000));
+        // the two cut-offs in the ticket, at about 10s a check there: each check now brings more than it took
+        for (const [scale, done] of [['3', 29], ['6', 50]]) {
+            assert.ok(runMs(limits({ REGRESS_TIME_SCALE: scale }), done) >= limits({ REGRESS_TIME_SCALE: scale }).deadlineMs + done * 10000, `${scale}: ${done}`);
+        }
     });
 
     test('browser regression: a REGRESS_TIME_SCALE that would shorten the limits, or is not a plain number, is refused (#248)', () => {
@@ -55,7 +67,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         // stretched: the first line gives both limits; the run itself is the same
         const slow = regress({ REGRESS_TIME_SCALE: '3' });
         assert.strictEqual(slow.status, 1, slow.lines.join('\n'));
-        assert.strictEqual(slow.lines[0], 'REGRESS_TIME_SCALE=3: the run may take 240s and a check 75s; the assertions are unchanged');
+        assert.strictEqual(slow.lines[0], 'REGRESS_TIME_SCALE=3: the run may take 240s and 15s more for each check that finishes, and a check 75s; the assertions are unchanged');
         assert.deepStrictEqual(slow.lines.slice(1).filter((l) => /^(ok|FAIL) /.test(l)).map((l) => l.replace(/\(\d+ms\)$/, '')),
             plain.lines.filter((l) => /^(ok|FAIL) /.test(l)).map((l) => l.replace(/\(\d+ms\)$/, '')));
         // refused: one harness failure, in the run's own words, and no check is started
