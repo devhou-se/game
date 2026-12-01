@@ -86,7 +86,7 @@ day the trip starts. Days before the FIRST trip are not a lead-in (they show its
   no effect on the cast: `setPrologue` (`NpcStates.js`, beside `setTripDates`) is a scope that keeps only the
   prologue's four friends (`Trips.prologueCast`, `Trips.prologueStands`), and no dated state applies. Landing
   at Haneda ends it. After that, `GameScene.startPosition` asks `Journey.startFor`: `Trips.startFor` with
-  `opts.open`, counting only groups in a region open today (the hub, the date's base — Hokkaido on every
+  `opts.open`, counting only groups in a region open today (the hub, home, the date's base — Hokkaido on every
   devhouse 3 date — and the pass), else the trip's home; the saved place is used only in an open region.
 - **A returning player starts where they left off** (#559): the saved place, `gamev2_location`
   (`src/utils/SavedPlace.js`, `online.md`), when it is still a walkable cell (within 8 of it). Everything below

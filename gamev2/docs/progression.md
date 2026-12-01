@@ -27,13 +27,14 @@ changes its start and shape:
 - **A region** is everything you can walk to from a station. No door or seam joins two regions; only the
   train and the flight do. So the gate is the two boards (`StationPicker`, which `TrainTravel.go` and
   `AirTravel.go` are called from) and where the player is started. **No map barriers.**
-- **Tokyo is always open** after landing (the hub). **On devhouse 3 days Hokkaido is open too**, with no slot
+- **Tokyo is always open** after landing (the hub), and so is **San Franbourne**: the flight home is never
+  locked, online or offline (#565). **On devhouse 3 days Hokkaido is open too**, with no slot
   spent: the whole devhouse 3 cast is in Hokkaido and there is no airport there.
 - **Stars** are completed achievements. **Stars open slots** on a rail pass, and at any departures board the
   player spends a slot on the region they choose. Choice, not a fixed route, because of the dates: "Julia is
   in Fukuoka today" is a reason to pick Fukuoka.
-- **The ending**: once every region of Japan is open, the flight home to San Franbourne opens for good, and
-  the player's home has a souvenir shelf with one thing from each region. A future trip extends it with new
+- **The ending**: once every region of Japan is open, the player's home has a souvenir shelf with one thing
+  from each region (San Franbourne's own included). The flight home no longer waits for it (#565). A future trip extends it with new
   regions.
 - **The switch**: `journey.live`. Off, every region is open and nothing of this shows (the tools and tests
   use it).
@@ -78,9 +79,9 @@ Fixed: the seven, their ids and what belongs to each. The counts were read from 
 |---|---|
 | Gate off | No `journey` block, or `live` false: every region open, no prologue, nothing new shown (`Journey.rows` is `[]`, though talks and reads are still recorded). Studio, editor, `play.js` and test configs stay open. |
 | Prologue | `live`, a `prologue` block, and the save without `prologue: "done"`. Open: `home` only. |
-| Open after landing | `hub` + the base of the game date (the region of `Trips.homeFor(config, date).room`: `hokkaido` on every devhouse 3 date, lead-in days included) + `picked` + `granted`. |
+| Open after landing | `hub` + `home` (#565) + the base of the game date (the region of `Trips.homeFor(config, date).room`: `hokkaido` on every devhouse 3 date, lead-in days included) + `picked` + `granted`. |
 | Slots | Pickable: every region but hub and home (five). `stars` has one threshold per pickable region (unit-tested), target `[4, 6, 9, 12, 15]`. Free = thresholds reached − `picked.length`, never below 0. Only a region locked today can be picked; a pick is for good. |
-| Ending | When every region but home is open (at boot, after a pick), `home` is added to `granted` for good, and the flight to San Franbourne unlocks. Home is never picked with a slot. A devhouse 3 day counts: four picks with Hokkaido free that day end it. |
+| Ending | When every region but home is open (at boot, after a pick), `home` is added to `granted` for good, which fills the souvenir shelf (the flight to San Franbourne is open from landing: #565 changed this rule, written as #564 decided it). Home is never picked with a slot. A devhouse 3 day counts: four picks with Hokkaido free that day end it. |
 | Dates | `?date=`, the default date, Time Travel and the live-trip rule are unchanged after landing. #542's filtered default date is dropped: a day with everyone in a locked region is the reason to pick it. |
 | Start | Prologue: the prologue cell (or the saved place, if it is in `home`). After: the saved place only when its region is open today, else `Trips.startFor` counting only groups in open regions, else the trip's home. |
 | Debug | A debug panel checkbox, `openWorld`, opens every region (offline only: debug never turns on online). |
@@ -160,14 +161,13 @@ All strings go through `Hints.text`.
   (`not yet` in the prologue), and can be selected. SPACE on it with a free slot asks (`add Hokuriku to your
   pass? Kanazawa, Shirakawa-go, Toyama`, the places from `Places.list`); SPACE again on the same row adds the
   region, saves and boards; moving drops the question. With no free slot the hint line says what is missing
-  (`next region at 6 stars, you have 4`; `the flight home opens when every region is on your pass`;
-  `not yet: board the flight, the airport gate`). The starting row is `cameFrom`, else the first open row.
+  (`next region at 6 stars, you have 4`; `not yet: board the flight, the airport gate`). The starting row is `cameFrom`, else the first open row.
 - **Achievements**: headed by the pass (`RAIL PASS 2 of 6 regions · 5 stars · next region at 6`, counted
-  without home; `1 region to pick at any departures board`); in the prologue the checklist count. A scrolling
-  list (the board's pattern: arrows, wheel, drag).
+  without home; `1 region to pick at any departures board`, else `every region is on your pass` once home is
+  granted); in the prologue the checklist count. A scrolling list (the board's pattern: arrows, wheel, drag).
 - **Checklist** (menu, in the prologue): the four steps, done or not, with where to go.
 - **Menu**: offline in the prologue, **Skip Prologue** before Credits (pressed twice).
-- **Toasts** through the shop's `notices`: a step done, a star, a slot opening, the flight home opening.
+- **Toasts** through the shop's `notices`: a step done, a star, a slot opening, every region on the pass (the shelf filled).
 - **Map**: a place in a region that is not open has a grey hollow dot and label; the red "friends in town"
   mark still shows there.
 - **Intro**: in the prologue, pages 1 and 3 say the trip is about to start, from `intro`; after it, page 3's

@@ -64,17 +64,17 @@ module.exports = ({ test, assert, game, ctx, load, realConfig, fs, path, vm, GV2
         assert.strictEqual(Journey.settle(config, {}, { Osaka: ['1,1'] }, {}).settled, undefined, 'settle waits for the gate');
     });
 
-    test('journey: after landing the hub and the base of the date are open, Hokkaido on every devhouse 3 date', () => {
+    test('journey: after landing the hub, home and the base of the date are open, Hokkaido on every devhouse 3 date', () => {
         const config = liveConfig();
         const done = { prologue: 'done', settled: 1 };
-        assert.deepStrictEqual(sorted(Journey.open(config, done, D2)), ['tokyo']);
-        assert.deepStrictEqual(sorted(Journey.open(config, done, D3)), ['hokkaido', 'tokyo']);
-        assert.deepStrictEqual(sorted(Journey.open(config, done, LEAD3)), ['hokkaido', 'tokyo'], 'a lead-in day of devhouse 3 too');
+        assert.deepStrictEqual(sorted(Journey.open(config, done, D2)), ['home', 'tokyo']);
+        assert.deepStrictEqual(sorted(Journey.open(config, done, D3)), ['hokkaido', 'home', 'tokyo']);
+        assert.deepStrictEqual(sorted(Journey.open(config, done, LEAD3)), ['hokkaido', 'home', 'tokyo'], 'a lead-in day of devhouse 3 too');
         assert.ok(Journey.roomOpen(config, done, D3, 'SapporoStation') && !Journey.roomOpen(config, done, D3, 'KanazawaStation'));
         assert.ok(!Journey.roomOpen(config, done, D2, 'SapporoStation'));
         // the pass and the grants add to it
         const pass = Object.assign({}, done, { picked: ['kansai'], granted: ['sendai'] });
-        assert.deepStrictEqual(sorted(Journey.open(config, pass, D2)), ['kansai', 'sendai', 'tokyo']);
+        assert.deepStrictEqual(sorted(Journey.open(config, pass, D2)), ['home', 'kansai', 'sendai', 'tokyo']);
         // debug's openWorld opens everything
         assert.strictEqual(Journey.open(config, done, D2, true).size, 7);
     });
@@ -110,6 +110,7 @@ module.exports = ({ test, assert, game, ctx, load, realConfig, fs, path, vm, GV2
         s = Journey.finish(config, Journey.pick(config, s, D3, 'fukuoka', 27), D3);
         assert.deepStrictEqual(plain(s.granted), ['home']);
         assert.ok(Journey.ended(config, s));
+        assert.ok(/every region is on your pass/.test(Journey.header(config, s, D3, 27).map(l => l.text).join('\n')));
         // ...and it stays on a devhouse 2 day, where Hokkaido is not open
         assert.ok(Journey.open(config, s, D2).has('home') && !Journey.open(config, s, D2).has('hokkaido'));
         assert.ok(Journey.roomOpen(config, s, D2, 'SanFranbourneAirport'));
@@ -378,9 +379,12 @@ module.exports = ({ test, assert, game, ctx, load, realConfig, fs, path, vm, GV2
         assert.strictEqual(one.KanazawaStation.region, 'hokuriku');
         // a devhouse 3 day: Sapporo is not locked with an empty pass
         assert.ok(!Journey.lockedOn(config, done, D3, stations, 0).SapporoStation);
-        // the flight home, until the ending
-        const flights = Journey.lockedOn(config, done, D2, Object.keys(config.airports), 27);
-        assert.ok(/flight home opens/.test(flights.SanFranbourneAirport.hint) && !flights.HanedaAirport);
+        // the flight home is never locked after the prologue, online or off (#565)
+        const flights = Journey.lockedOn(config, done, D2, Object.keys(config.airports), 0);
+        assert.deepStrictEqual(Object.keys(flights), []);
+        assert.ok(Journey.open(config, done, D2).has('home') && Journey.roomOpen(config, done, D2, 'SanFranbourneAirport'));
+        const online = Journey.settle(config, {}, { SanFranbourne: [[1, 1]] }, {}, true);
+        assert.ok(Journey.open(config, Object.assign(online, { prologue: 'done' }), D2).has('home'), 'online');
         // off, or debug's openWorld: nothing
         assert.deepStrictEqual(Object.keys(Journey.lockedOn(offConfig(), {}, D2, stations, 0)), []);
         assert.deepStrictEqual(Object.keys(Journey.lockedOn(config, done, D2, stations, 0, { all: true })), []);

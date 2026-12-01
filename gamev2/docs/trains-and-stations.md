@@ -53,8 +53,8 @@ dimmed, tagged `not on pass` (`not yet` in the prologue) and can be selected. SP
 with a free slot puts its question on the line over the footer (`add Hokuriku to your pass? Kanazawa,
 Shirakawa-go, Toyama`); the same again on the same row adds the region (`JourneyManager.pick`) and boards,
 and moving drops the question. With no slot, the line says what is missing (`next region at 6 stars, you
-have 4`, `the flight home opens when every region is on your pass`, `not yet: board the flight, the airport
-gate`). The board starts on `cameFrom`, else the first open row. With the gate off nothing is locked and the
+have 4`, `not yet: board the flight, the airport gate`). The flight home to San Franbourne is never locked
+after the prologue (#565). The board starts on `cameFrom`, else the first open row. With the gate off nothing is locked and the
 board is as above.
 
 **Adding a station**: add it to `STATIONS` where it belongs on the board (with `parent` for a day trip;

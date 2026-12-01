@@ -3,7 +3,7 @@
  *
  * The player's home in San Franbourne has an open shelf (home-souvenir-shelf, tools/generate_houses.py
  * EXTRAS). With the progression on, one thing from each region the player has reached stands on it: the
- * hub and every region on the pass, and all of them once the flight home is open. What each thing is, is
+ * hub and every region on the pass, and home's too once every region is on the pass. What each thing is, is
  * data: config `journey.regions.<id>.souvenir` = { name, shape }, `shape` eight rows of eight characters
  * drawn in PALETTE (`.` is empty), at SCALE screen px a character. With the gate off the shelf is empty.
  *

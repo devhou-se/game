@@ -198,8 +198,8 @@ class JourneyManager {
     }
 
     /**
-     * Put region `id` on the pass (a board's second SPACE). The ending is checked at once (the flight home may
-     * open). True when it was added.
+     * Put region `id` on the pass (a board's second SPACE). The ending is checked at once (the souvenir shelf
+     * may fill). True when it was added.
      */
     pick(id) {
         const picked = Journey.pick(this.config, this.save, gameDate(), id, this.stars());
@@ -213,13 +213,13 @@ class JourneyManager {
         return true;
     }
 
-    /** The ending (Journey.finish): when every region is open, the flight home opens for good, with a toast. */
+    /** The ending (Journey.finish): when every region is open, home is granted for good, with a toast. */
     finish() {
         const was = Journey.ended(this.config, this.save);
         this.update(Journey.finish(this.config, this.save, gameDate()));
         if (!was && Journey.ended(this.config, this.save) && this.scene.shop) {
             const j = Journey.block(this.config);
-            this.scene.shop.notices.push(`every region is on your pass: the flight home to ${Journey.name(this.config, j.home)} is open`);
+            this.scene.shop.notices.push(`every region is on your pass: a souvenir from each waits at home in ${Journey.name(this.config, j.home)}`);
         }
     }
 

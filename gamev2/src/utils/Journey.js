@@ -10,9 +10,9 @@
  *
  * A REGION is everything walked to from its gates (station and airport rooms): its rooms are computed
  * (regions), never listed. The gate is the departures boards and where a player starts, so no map data is
- * involved. After landing, what is OPEN on a date is the hub, the region the date's trip is based in, and
- * the regions on the pass (`picked` with slots that stars pay for, `granted` to returning players and by
- * the ending). With no block, or `live` false, everything is open and nothing new is shown.
+ * involved. After landing, what is OPEN on a date is the hub, home (the flight back to San Franbourne is
+ * never locked, #565), the region the date's trip is based in, and the regions on the pass (`picked` with
+ * slots that stars pay for, `granted` to returning players and by the ending). With no block, or `live` false, everything is open and nothing new is shown.
  *
  * The save, `gamev2_journey` (clean): { v: 1, prologue?: "done", settled?: 1, picked: [], granted: [],
  * asked: {}, tasks: {}, met: {}, read: {}, locals: {} }. Every field only grows, so two copies merge by
@@ -153,13 +153,13 @@ class Journey {
 
     /**
      * The region ids open on `date`: every one with the gate off (or `all`, the debug panel's openWorld);
-     * home alone in the prologue; else the hub, the date's base and the pass.
+     * home alone in the prologue; else the hub, home, the date's base and the pass.
      */
     static open(config, save, date, all) {
         const ids = Journey.ids(config), j = Journey.block(config);
         if (!Journey.live(config) || all) return new Set(ids);
         if (Journey.inPrologue(config, save)) return new Set([j.home]);
-        const s = Journey.clean(save), out = new Set([j.hub]);
+        const s = Journey.clean(save), out = new Set([j.hub, j.home]);
         const base = Journey.base(config, date);
         if (base) out.add(base);
         for (const id of s.picked.concat(s.granted)) if (ids.includes(id)) out.add(id);
@@ -206,8 +206,8 @@ class Journey {
     }
 
     /**
-     * The ending: when every region but home is open on `date`, home is granted for good (the flight home
-     * opens). The save, changed or not.
+     * The ending: when every region but home is open on `date`, home is granted for good (the souvenir shelf
+     * fills; the flight home is open all along, #565). The save, changed or not.
      */
     static finish(config, save, date) {
         const j = Journey.block(config), s = Journey.clean(save);
@@ -290,9 +290,7 @@ class Journey {
             const region = Journey.regionOf(config, key);
             if (!region || open.has(region)) continue;
             const name = Journey.name(config, region);
-            if (region === j.home) {
-                out[key] = { region, tag: 'not on pass', hint: 'the flight home opens when every region is on your pass' };
-            } else if (free > 0 && Journey.pickable(config).includes(region)) {
+            if (free > 0 && Journey.pickable(config).includes(region)) {
                 const places = Journey.placesIn(config, region);
                 out[key] = { region, tag: 'not on pass', ask: `add ${name} to your pass?${places.length ? ` ${places.join(', ')}` : ''}` };
             } else {
@@ -320,7 +318,7 @@ class Journey {
             (next !== null && ids.some(id => !open.has(id)) ? ` · next region at ${next}` : ''), color: '#ffd700' }];
         const locked = Journey.pickable(config).some(id => !open.has(id));
         if (free > 0 && locked) lines.push({ text: `${free} region${free === 1 ? '' : 's'} to pick at any departures board`, color: '#66ff88' });
-        else if (Journey.ended(config, s)) lines.push({ text: 'the flight home is open', color: '#66ff88' });
+        else if (Journey.ended(config, s)) lines.push({ text: 'every region is on your pass', color: '#66ff88' });
         return lines;
     }
 
