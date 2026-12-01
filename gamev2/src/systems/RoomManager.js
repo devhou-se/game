@@ -610,6 +610,12 @@ class RoomManager {
         return Interactions.lookup(this.interactionIndex, gridX, gridY, group);
     }
 
+    /** Every interaction on a cell of the current room (with the sprite `key` each came from), [] for none. */
+    interactionsAt(gridX, gridY) {
+        this.interactionAt(gridX, gridY);
+        return this.interactionIndex.get(gridX + ',' + gridY) || [];
+    }
+
     /**
      * The seat cell of the current room on a cell - a chair, a sofa, a bed
      * the player can get on (see Seats) - or null. Indexed on first use

@@ -83,7 +83,7 @@ function newWorld(state, stitch = STITCH) {
 
 // one glyph for each group of src/utils/Interactions.js; a group with none of its own draws as OTHER
 const GLYPH = { shop: '$', pond: '~', clock: '?', 'drinking-game': 'D', career: 'J', flights: '^', water: '%',
-    shrine: '+', temple: '+', palace: '+', flavour: '*', ride: '*' };
+    shrine: '+', temple: '+', palace: '+', flavour: '*', ride: '*', social: '*', rally: '*' };
 const OTHER = '*';
 
 // x0..y1 are cells of the room being played (city cells inside a stitched city); the rulers and

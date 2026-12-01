@@ -1,10 +1,11 @@
-# Online: mmo.devhou.se (#559), and the plan for playing together (#543)
+# Online: mmo.devhou.se (#559), and playing together (#561)
 
 The online site, **mmo.devhou.se**, is the same game behind a GitHub sign-in, with the save kept on a server so
-a phone opens where the laptop left off. It was built in #559 (first drop: sign-in, one custom character named
-by the GitHub login, the save synced; no multiplayer). Part 1 is what is built. Part 2 is the #543 plan: its
-accounts, server and deployment were replaced by part 1, and its presence sections (seeing other players) are
-still a plan. [Game guide](../CLAUDE.md)
+a phone opens where the laptop left off. It was built in #559 (sign-in, one custom character named by the
+GitHub login, the save synced), and #561 made it a place to play together: other players drawn where they
+are, an emote wheel, following, "X was here" on blog NPCs, the Devhouse guestbooks, ema at the shrines, the
+stamp rally with swaps, and gifts. Part 1 is what is built; part 2 is the #561 design it was built from, with
+the message tables (it replaced the #543 plan). [Game guide](../CLAUDE.md)
 
 ## Part 1: what is built (#559)
 
@@ -19,11 +20,11 @@ still a plan. [Game guide](../CLAUDE.md)
 
 Everything online-only is in the top-level `online/` (`web/` the gate, `server/` the Go backend), outside
 `gamev2/`: the regular deploy publishes a copy of `gamev2/`, so it cannot publish any of it (unit-tested: the
-offline bundle defines no `Online` and names no backend). The game itself has four small seams that do
-nothing without `window.Online`, which only the online build defines:
+offline bundle defines no `Online` and names no backend). The game itself has a few small seams that do
+nothing without `window.Online`, which only the online build defines (the #561 ones are under Playing together):
 
-- `MenuManager.forOnline`: no **Character** row (online is the custom character only) and **Sign Out**
-  before Credits; eleven rows either way.
+- `MenuManager.forOnline`: no **Character** row (online is the custom character only), and **Players** (#561)
+  and **Sign Out** before Credits: twelve rows.
 - `CharacterCreator.lockedName()`: the GitHub login is the name, drawn in grey where the name box would be,
   with no name Easter egg; `mustCreate()`: an online player with no creation cannot leave the first-run
   creator but by playing the look shown (ESC and ✕ confirm, and the footer drops `ESC: cancel`).
@@ -79,7 +80,7 @@ reading the keys, so no game writer needs a hook, and pushes `PUT /v1/state/<par
 - `200 { rev }`: what was sent is the base.
 - `409 { rev, ts, data }`: merged with the key **as it is then** (one synchronous step) and handed to the
   running game: `shop.load()` + `updateHUD()`, `achievementManager.painted = load()` (its throttled write
-  flushed first). A shop answer waits while the shop, fishing, the drinking game or the career screen is open
+  flushed first). A shop answer waits while the shop, fishing, the drinking game, the career screen or an ema wall is open
   (`Online.busy`). The merged copy goes up on the next tick.
 - No answer or `5xx`: the **same** write (same `wid`, same bytes) again, the gap doubling to 60 s, toasts
   "can't reach the server…" and "back online…". The server answers a known `wid` with its first `rev`, so a
@@ -102,6 +103,7 @@ custom`, `gamev2_creator_seen = 1`; with no creation anywhere those keys are rem
 | `shop` | `money` + `items` | `base + (local − base) + (remote − base)` per item; if anything goes below 0 the group is `first`'s |
 | `shop` | `used`, `caught`, `career.jobs.<id>` counters | the same sum |
 | `shop` | `stamps`, `hints` | union |
+| `shop` | `rally.got` (#561) | the same sum; `rally.last`: the later day of each |
 | `shop` | everything else (`energy`, `riding`, `effects.<slot>`, `career.job`, …) | register: the side that changed; both: `first`'s |
 | `painted` | each room | union of cells |
 | `character` | whole | register |
@@ -128,351 +130,385 @@ owner's guide (the OAuth app, the environment, compose) and says how to run it l
 | `DELETE /v1/session` | sign out |
 | `GET /v1/state` | `{ user, parts: { part: { rev, ts, data } } }` |
 | `PUT /v1/state/{part} { wid, base, ts, data }` | `200 { rev }`, `409` with the stored part, idempotent by `wid` |
+| `GET /v1/live` | the live socket (#561, below) |
+| `PUT /v1/heard/{post}` | `{ count, last }`: records the caller as having heard a blog post (#561) |
+| `GET`, `PUT /v1/pages/{kind}/{place}` | a guestbook's or an ema wall's entries; sign one (#561, part 2) |
+
+### Playing together: presence (#561)
+
+Players in the same runtime room see each other: each as their custom character, their GitHub login over them
+in pale blue (`#9fe8ff`), walking as they walk; idle for 3 minutes or with the tab hidden, at half opacity.
+Peers pass through everyone and scenery fades for them as for the cast. **Menu → Players** lists who else is
+online and in which town, and hides a player: a hide is mutual (neither sees the other anywhere) and kept by
+the server. The owner bans, unbans and kicks logins (`online/README.md`). Part 2 has the message tables.
+
+- **The seams** (`src/utils/OnlineSeam.js`: `OnlineSeam.call(name, ...)` calls `window.Online[name]` when it
+  is a function, else nothing): `attach(scene)` at the end of `GameScene.create`; `overlay()` last in
+  `InputHandler`'s overlay list; `action(scene)` for a fresh SPACE/ENTER in the open world (the wheel, below); `peers()` in `Occlusion.characters()`; the Players row calls
+  `window.Online.players()`. For the peers the game also has `GameScene.feetDepth(sprite, rows)`,
+  `Character.slideTo(x, y, speedMultiplier)` and a texture prefix on `CharacterCreator.injectMetadata` and
+  `buildTextures`. Tests that run `InputHandler.js`, `GameScene.js` or `Occlusion.js` in a `vm` context of their
+  own load `OnlineSeam.js` there too.
+- **`online/web/Live.js`, `OnlineLive`**: connects (`cfg.api` as `ws(s)://…/v1/live`) once the title, creator
+  and intro are gone and a creation exists, never with `?stitch=0`; `hello { v, token, look, at }`, then `at`
+  each frame the place changed (`OnlineLive.where`: the runtime room, the district cell of the cell the player
+  is stepping to, facing, the step's ms, `h` on a train, flight, tram or view ride), `look` when the creation
+  changes (checked each second), `away` with the tab. Reconnects after 1 s doubling to 30 s; `bye auth`,
+  `banned` or `full` stops it, `replaced` and `kicked` wait for the tab to be shown again; `Online.ended()`, a
+  401 on a save and Sign Out stop it. A failure shows nothing: play is unaffected.
+- **`online/web/Peers.js`, `OnlinePeers`**: the room's peers as data (`room` replaces, `join`, `leave`, `at`,
+  `look`, `away` change), the 24 nearest drawn (chosen each second, 2 new looks a frame at most). A look is
+  checked (`cleanLook`: creator parts and beards, `#rrggbb` colours, else the default look) and built under
+  `peer<id>` (released on leave, a new look or a room change). The `Character` copies the player's room
+  bounds. `place` reads the room through `roomRenames`, resolves it, and hides a peer riding, in another
+  room, off the boundary or on a blocked cell that is not a seat; `step`: a placement, a hidden peer or a gap
+  over 3 cells snaps, a step queues and is walked with `slideTo` at the sender's pace, a queue past 3 snaps.
+  The label is a container (Occlusion fades it) holding the text (idleness fades it with the sprite).
+- **`online/web/Players.js`, `OnlinePlayers`**: the overlay; `who` on opening and every 5 s; `login · town`
+  (`Places.of`), this room first; the hidden in grey; SPACE, ENTER or a tap hides or shows; ESC or a tap on
+  the dimmer closes.
+- **The backend** (`online/server/internal/online/live.go`, `moderation.go`, `migrations/003_live.sql`): the
+  `Hub` holds the roster in memory; the `Origin` must be one of `FRONTEND_ORIGINS`; the token comes in
+  `hello`; banned users get `bye banned`; one socket a user; a 5 s grace keeps a dropped player (a Time Travel
+  reload comes back as a move); limits 4 KB a message (bigger dropped), 40 a second with a burst of 80 (then
+  closed), 256 players, a queue of 128, a ping every 25 s. `hides` and `bans` are tables; the sign-in callback
+  refuses a banned user (`#login_error=banned`: "This account can't play online."). The `ban`, `unban`,
+  `kick`, `bans` subcommands publish on `live:ctl`, which `Hub.Control` subscribes to (again every 5 s after
+  a failure). On shutdown the hub closes every socket with 1001.
+
+### The emote wheel (#561)
+
+In place of chat: a fresh SPACE or ENTER (touch A) with the player free (`InputHandler`'s last branch,
+`InputHandler.freshAction`, then `OnlineSeam.call('action', scene)`) opens the wheel (`online/web/Wheel.js`,
+`OnlineWheel`, an overlay through `Online.overlay()`). Two rings of eight: **emotes**, pictures drawn from
+16x16 pixel grids in the file (`OnlineEmotes.PIXELS`, made into canvas textures `emote-<id>`: heart, wave,
+ramen, beer, question, sleep, laugh, exclaim), and **phrases** in English and Japanese (Kanpai! 乾杯!, Follow me
+ついてきて, Over here こっちこっち, Hello! こんにちは, Thanks! ありがとう, Let's go 行こう, Wait for me 待って,
+Delicious! おいしい!). ←/→ go round, ↑/↓ change ring, SPACE/ENTER sends, ESC closes; a tap on a slot sends it, on
+a ring name switches, on the dimmer closes; it reopens where it was left. The sender's bubble (world space,
+depth 901, over the name label) shows at once and `emote { id }` goes to the room, which draws the same bubble
+over that peer for 3 s, fading over the last 300 ms; one a second from each player (the server drops the rest);
+an id this build does not know shows nothing. An entry can carry `unlock` (none does yet): one nobody holds is
+grey and cannot be sent. It opens with nobody else online too.
+
+### Following (#561)
+
+Facing another player (or on their cell), SPACE / A opens the wheel on a ring named by their login
+(`OnlineWheel.target`, `ringsFor`): **Follow** (or **Stop following**) and **Hide**. While anyone follows the
+player the wheel also has a **followers** ring with **Lose followers**. `online/web/Follow.js`, `OnlineFollow`:
+
+- Follow sends `to { id, k: 'follow' }`; the leader is told ("octocat is following you") and keeps the list.
+- The follower keeps the leader's trail (the cells of their `at` in this room) and, while free and not moving,
+  slides to its first cell at the leader's pace (`OnlineFollow.step`): one cell behind, where they walked, never
+  onto them. More than 6 cells behind, or not beside the next cell (a tram, a teleport), it is put beside the
+  leader (`beside`: a walkable neighbour of their cell, else the nearest walkable cell).
+- A leader who changes room arrives as `leave` with `to`: the follower `switchRoom`s after them, beside their
+  cell, with the usual fade. That covers doors, lifts, trains (`TrainTravel` swaps the room at the end of a ride)
+  and flights. `scene.led` is set while following, and `GameScene.checkTransporter` then opens nothing: a led
+  player takes no door of their own.
+- It ends ("stopped following hubot") when the follower presses a direction, chooses Stop following, is shaken
+  off (the leader's Lose followers sends `shake`; the server then drops that follower's `follow` to that
+  leader for 10 minutes), the leader disconnects or is hidden (`leave` without `to`), or the leader is not in
+  the follower's room 5 s after they arrive. Server: `to { id, k, d }` is relayed as `from` only within one
+  runtime room and never across a hide; `k` must be in its table and `d` hold exactly its fields.
+
+### "X was here" (#561)
+
+Talking to a dated blog NPC, a line whose post is recorded shows under the dialogue panel how many players
+have heard that story and the last few others who did: "1 player has heard this story: you are the first",
+"14 players have heard this story · last: alice, bob, carol" (`DialogueManager.heardNote`, through the
+`heard(postId)` seam). `online/web/Pages.js`, `OnlinePages.heard` asks `PUT /v1/heard/<post>` once a post a
+session (it records the listener once ever) and redraws the open caption when the answer comes; a failure is
+asked again the next time. The backend's `place_entries` (`migrations/004_pages.sql`, `pages.go`) is one list
+of entries per place for the heard posts and, later, the guestbooks and ema walls: `GET` and
+`PUT /v1/pages/{kind}/{place}` are built too (part 2 has their shapes). Logins are read from `users` at read
+time, and entries of a banned user and of players the reader hid are left out of every answer and count.
+
+### The signature book (#561)
+
+A guestbook lies on a table in each Devhouse (`landmarks-and-towns.md`, The Devhouses). Bumped on the online
+site (`GameScene.checkNPCInteraction` offers a `social` hit to `OnlineSeam.call('bump', scene, hit)` before it
+would say its line) it opens that house's book: `online/web/Pages.js`, `OnlineBook`, an overlay reached
+through `Online.overlay()`. Every floor of a house is one book (`devhouse:<House>`, `OnlineBook.placeOf`). Two
+cream pages in a red cover, six lines a page, newest first: `login · 3 Dec 2026` and the stamp signed with;
+←/→ turn the page (older entries are fetched as they are reached, 48 at a time); SPACE signs, or changes
+today's stamp: a row of the eight emote pictures and "none", ←/→ and SPACE or a tap, then
+`PUT /v1/pages/guestbook/<place> { choice }`. One line a player a house a UTC day (the server keeps it so); ESC
+closes. A key held against the book after it closes does not open it again until it is let go. If the server
+cannot be reached: "the guestbook can't be opened right now".
+
+### Ema (#561)
+
+Every shrine hall's rack of ema (`shrine-in-ema`, rule `ema`, group `social`) opens, on the online site, the
+shrine's wall of plaques (`online/web/Ema.js`, `OnlineEma`; offline it says "wooden plaques, each one a wish.
+the ink on the newest is still wet"). A wall is `shrine:<room key>`, read with the keys `roomRenames` turns
+into it (`also=`, at most 8), so a hall that is renamed keeps its plaques. Five plaques by three on a rack,
+newest first (older ones fetched 45 at a time as they are reached), each a wooden pentagon with its wish in
+kanji and the login under it; the chosen one's wish in Japanese and English, login and date show under the
+wall. The first place is **hang an ema · ¥300**: one of ten fixed wishes (旅行安全 safe travels, 健康祈願 good
+health, 合格祈願 passing the exam, バグ退散 begone, bugs, 開運招福 good fortune, 良縁祈願 a good match, 商売繁盛
+thriving business, 家内安全 a safe home, 世界平和 world peace, また皆で旅行 travel together again), then
+`PUT /v1/pages/ema/<place> { choice }`; only once it is hung does ¥300 leave the wallet (`shop.money`,
+`shop.save()`, `updateHUD()`). One a player a shrine a UTC day; with less than ¥300 it says so and asks
+nothing. `Online.busy` is true while the wall is open, so a synced shop answer waits for it to close.
+
+### Swapping stamps (#561)
+
+The stamp rally is in the game on both sites (`shop-and-economy.md`, The stamp rally); swapping its duplicates
+is online and face to face. Facing another player, the wheel's ring of them has **Swap stamps**
+(`online/web/Trade.js`, `OnlineTrade`): with a duplicate to give and within one cell, `to trade.ask`; they get a
+prompt ("octocat wants to swap rally stamps with you", SPACE yes, ESC no; with no duplicate of their own they
+decline and are told why). On yes both get the swap screen: your duplicates on the left (↑/↓, or a tap, puts
+one up: `trade.offer { stamp }`), theirs on the right ("new for your book!" when you lack it), SPACE or a tap
+confirms (`trade.confirm { give, get }`). The server voids both confirmations on any other trade message and
+sends both `trade.done` when the two mirror each other; each browser then applies `Rally.swap` once
+`Online.busy` is false (the screen is part of it) and says "swapped with hubot: gave …, got …". ESC, the two
+more than one cell apart, the other leaving, or 60 s with no swap calls it off (`trade.cancel`). Swaps are not
+atomic (a browser that closes between the two halves misses its own): stamps only, no yen.
+
+### Gifts (#561)
+
+Facing another player within one cell, the wheel's ring of them has **Give** (`online/web/Gift.js`,
+`OnlineGift`): a list of what in the bag can be given (`OnlineGift.giftable`: food and drink you carry, not
+kept for good, not ridden, not eaten in, nothing with a sell price, so a gift can never become yen), less what
+is already on offer. Choosing one sends `to gift { item, n }` (a nonce). The receiver, once `Online.busy` is
+false, gets one in the bag, a bubble of its icon over the giver and "octocat gave you Onigiri", and answers
+`gift.got { n }`; only then does the server tell the giver `gift.ok` and one leaves the giver's bag ("hubot took
+your Onigiri"). An item the receiver's build does not sell is not taken. Five gifts given a UTC day: the server
+counts them when they go (`Cache.Incr`, Redis key `gifts:<uid>:<yyyymmdd>`, this process when Redis cannot)
+and answers the sixth `gift.no { why: 'cap' }` ("five gifts a day: give more tomorrow").
 
 ### Checks
 
 - `node tools/test_game.js online place`: the merge, the gate, reconcile and the tick on stubs
-  (`tools/tests/online.test.js`), the saved place (`saved-place.test.js`), and the builds.
+  (`tools/tests/online.test.js`), the live socket's client on a fake socket and a stub scene
+  (`online-live.test.js`), the saved place (`saved-place.test.js`), and the builds.
 - `cd online/server && go vet ./... && go test ./...` (`TEST_DATABASE_URL` / `TEST_REDIS_URL` for the
   Postgres and Redis tests; CI sets both).
 - `node online/web/e2e.js`: the browser run against the real backend with the mock GitHub (needs the Go
   toolchain or a built `devhouse-online`); screenshots to `/work/media/` or `$E2E_SHOTS`.
+- `node online/web/e2e-live.js`: two players (a desktop and a phone) see each other, step, change room, go
+  idle, send emotes and phrases from the wheel (keys and a tap), follow one another through a door and a train
+  ride, hear the same blog post (the second is told who heard it first), sign and read a Devhouse guestbook, hang and read an ema, take a station stamp and swap duplicates, give a gift (and meet the day's cap), and hide each other through Menu → Players. Both share their setup, `online/web/e2e-lib.js`.
 
-## Part 2: the plan for accounts and playing together (#543)
+## Part 2: playing together (#561)
 
-Kept for its presence sections (g, h), which are still a plan. Its accounts (house codes, devices), server
-(Node and SQLite) and single-site deployment were replaced by part 1; its save model (parts with revisions,
-merged in the browser) is what part 1 built.
+The design for seeing and meeting other players on mmo.devhou.se. It replaces the #543 plan, whose accounts,
+server and deployment part 1 replaced; what still held of it is kept here (the browser owns the world, peers
+pass through everyone, looks are validated, room membership spans game dates, `?stitch=0` turns presence off,
+a 5 s grace for a reload). **Fixed** means a later stage keeps the decision; a **target** is a number or a
+name that stage may tune. Each stage that is built moves what it built into part 1 and is marked built here.
 
-A player can take their yen, bag and character from a laptop to a phone. Later, two friends in Tokyo
-can see each other walk down the street, stop for a greeting and go their separate ways.
+### Rules for every stage (fixed)
 
-This is a plan. Section b describes the game before #559. **Fixed** means a later ticket must keep the decision.
-A **target** is a name, number or detail that ticket may tune while keeping the behaviour. Each ticket
-updates the topic docs to describe what it shipped and marks its part here done.
+- **Nothing a player types reaches another player.** Everything is preset emotes and phrases, GitHub logins,
+  dates and game actions, so nothing needs moderating. There is still a per-player **hide**, and the owner can
+  **kick** or **ban** a login.
+- **Online-only code stays out of the offline build.** Client code is new files in `online/web/`, listed in
+  `SOURCES` in `online/web/build.js` between `Merge.js` and `Online.js`, each one `Online…` class that names
+  game classes only inside methods (the pack runs before the game's bundle exists). The game reaches it only
+  through `src/utils/OnlineSeam.js`: `OnlineSeam.call(name, ...args)` calls `Online[name]` when it is a
+  function and otherwise does nothing. The seam statics are one-line delegates declared in `Online.js`.
+- **Painted tiles stay private.** The `painted` part is never shown to another player.
+- **The browser owns the world.** The server treats room keys, looks and emote, item and stamp ids as opaque
+  validated strings and never edits a save. A swap or a gift is applied by each browser to its own save.
+- **Peers are drawn, not simulated**: a `Character` outside `room.npcs`, so no collision and no NPC talk, under
+  a texture prefix of its own. Scenery fades for a peer as for the cast (`Occlusion`).
+- **Room keys follow renames**: a key from another browser goes through `AchievementManager.renamedKey(key,
+  config.roomRenames)` before `roomManager.resolve`.
+- **Things that are part of the map** (the guestbook on a Devhouse table, the stamp stand in a station) are in
+  the offline game too, where a bump says a line.
 
-#### a. The idea
+### Stages
 
-The owner asked for a document only, with accounts and saved characters first, then a cosy shared space
-for members and friends. They can run Docker and open ports. The game stays on Firebase Hosting. One
-small service on the owner's server gives each account a save and relays the positions of visitors.
-
-```text
-Browser at game.devhou.se (static Firebase site)       Owner's Docker service
-localStorage ←→ game merges ←→ HTTPS /v1/save          JSON parts with revisions ┐
-Online menu                 → HTTPS /v1/accounts      accounts, devices, codes  ┴ SQLite volume
-Remote characters           ↔ WSS   /v1/presence      players in rooms, in memory
-```
-
-Movement, collision, dates, purchases and NPCs already work in the browser. An authoritative world server
-would need those rules and the maps, tying its releases to map edits. Peer-to-peer WebRTC would still need
-a service to introduce browsers and would add a second connection type to troubleshoot. Firebase Auth
-and Realtime Database would add a vendor SDK and security rules to a game with an owner-operated host
-available. Passwords need credential management and email links need a mail sender. A shared invitation
-and single-use device codes suit this group. GitHub sign-in would require an OAuth app and GitHub accounts
-for friends. It could attach to the same account IDs later.
-
-#### b. What is there today
-
-The browser loads the game's static resources and Phaser. It has no game backend, request retry loop or
-connection status to reuse. The repository's `firebase.json` sets cache headers and has no content
-security policy. The hosted HTTPS page needs an HTTPS API and a secure WebSocket at a hostname with a
-trusted certificate.
-
-| Browser storage key | Contents | Writer | Where it goes |
-|---|---|---|---|
-| `gamev2_shop` | v4 wallet, bag, effects, energy, use and catch counts, stamps, hints, fortune, visitors' book, career, bicycle | `Shop.save()` on changes | `shop` |
-| `gamev2_painted_tiles` | Walked cells by room | `AchievementManager.save()` coalesces writes over 800 ms | `painted` |
-| `gamev2_character`, `gamev2_custom_character` | Cast selection or `custom`, and the saved creation with its name, parts and colours | `CharacterSelect.become`, `CharacterCreator.save` | One `character` part |
-| `gamev2_journey` (planned in #542) | Pass, grants, encounters and reading progress | #542 ticket 2 introduces it | `journey` when present |
-| `gamev2_intro_seen`, `gamev2_creator_seen` | First-visit choices | Intro and creator | Device only |
-| `gamev2_voice_muted`, `gamev2_debug_settings`, `gamev2_debug_flags` | Sound and debug preferences | Voice and debug controls | Device only |
-
-At the design revision, `play.js reach` counts 33,904 cells in 188 rooms. Budget around 300 KB for a
-well-travelled painted save. The other parts are normally a few KB. At the start of `GameScene.create()`,
-`CharacterSelect.applySaved` and `CharacterCreator.applySaved` configure the player. The constructors of
-`AchievementManager` and `Shop` read their own keys. Their `load()` methods can read again. A character
-change on disk takes effect on the next boot.
-
-Position is session state. `GameScene.startPosition` uses `Trips.startFor` to place the player near the
-cast. The date can be in the URL. Time Travel (`setGameDate`) reloads the page and would reconnect.
-`Trips.defaultDate` gives everyone the same default for a real day today. #542 ticket 4 would choose it
-using the player's open regions. NPC placement already depends on date, and `NPCManager.handleWander`
-moves NPCs independently in each browser.
-
-The player can select a cast look from `CharacterSelect.available` or make a character with a name of up
-to 12 characters, including Japanese, in the creator's DOM input. `CharacterCreator.buildTextures` and
-`injectMetadata` currently compose one set of `custom_front`, `custom_back` and `custom_side` frames.
-A room has the scene's player and `rooms[currentRoom].npcs`. Collision, feet depth, occlusion and name
-labels use those actors (`checkCharacterCollision`, `updateCharacterDepths`, `Occlusion.characters`,
-`NPCManager.updateLabels`). `Character.startMovement` checks a step and tweens it over 200 ms divided by
-the speed multiplier. `slideTo` moves to a cell without checking collision.
-
-`roomManager.currentRoom` names the runtime room, which can be a stitched city. `localize(x, y)` gives
-the owning district and its own cell. `resolve(room, x, y)` translates back. Swaps pass through
-`RoomManager.applyRoomSwap`. The eleven-row Menu and overlays use arrows or WASD, SPACE or ENTER, SHIFT
-and ESC. Touch synthesizes those keys. Bumps start world interactions, leaving a fresh SPACE press (A on
-touch) available for a greeting during ordinary walking.
-
-#### c. Rules for every ticket (fixed)
-
-1. Play starts immediately from localStorage. Give each request a timeout. Show failures in the Online
-   screen's status line and let the player keep walking and saving locally.
-2. The browser owns the world. The server checks message shapes and sizes. It treats a room key as a
-   string and a save as opaque JSON. Map, catalogue and date changes can ship with the game alone.
-3. Each player controls only their own save. Trading, shared wallets and scoreboards would give edited
-   local saves consequences for other players and are outside this design.
-4. Production reads the service address only from `config.json`. Bind every token to its issuing URL.
-   `?online=0` can disable everything. A URL parameter must never choose a token destination.
-5. Start with `"online": { "live": false, "presence": false, "url": "" }`. With the block missing,
-   `live` false or the opt-out set, omit the Menu row and make zero online requests. Studio, editor,
-   terminal play and game unit tests stay offline. Presence also needs its own flag and server support.
-
-#### d. Accounts
-
-An account has a random ID. A visitor's displayed name comes from the character. In **Menu → Online →
-make an account**, enter the owner's house code. Model the input on `CharacterCreator.createNameInput`
-so it follows `UIScale` and typing stays out of Phaser. The owner distributes and can rotate the code.
-An unset invite value allows public creation if the owner chooses that policy.
-
-Issue a distinct random 32-byte token per device. Keep its SHA-256 hash on the server. Send the token in
-the HTTP `Authorization: Bearer` header over TLS. Target localStorage key `gamev2_account`:
-
-```json
-{ "v": 1, "url": "<issuing service>", "account": "<id>", "token": "<device token>", "revs": {}, "dirty": {} }
-```
-
-`revs` records the last agreed revision of each part. An entry `part: 1` in `dirty` means the device
-has changes to send. **Add a device** shows an eight-character code from an alphabet without look-alikes.
-On the new device **I have a code** claims it within ten minutes. Consume it once, atomically, and issue
-a fresh token for that device. After creating or joining, reconcile the saves, then reload with the
-existing `gamev2_skip_title` session flag so the game reads the result.
-
-**Sign out** revokes this device's token and keeps its local saves. **Delete account** removes all its
-server saves, devices and link codes and ends its presence. The first code screen explains that if every
-device is lost, recovery requires the owner to issue a link code for the account from the server CLI.
-
-#### e. Saves
-
-The working copy lives on the device. Each server part has its own revision. Accept lower-case letter
-part names, at most eight per account and 512 KB per part. A future part such as `journey` can arrive
-with a game release. Omit absent parts until their owning feature supplies data.
-
-- **Pull.** Once startup has the configured URL and matching account, start `GET /v1/save` alongside
-  loading. If it finishes before `create()` reads storage, reconcile there. For a late pull, include the
-  current in-memory changes (including paint awaiting its 800 ms write), update storage, reload the live
-  shop and assign the loaded painted sets to the achievement manager. Preserve open lists and notices.
-  Apply a different character on the next boot. If a safe live refresh proves impractical, ticket 3
-  defers application to the next boot while preserving edits made in the meantime.
-- **First sync.** Seed a new account from existing local parts. On linking, take a part held on only one
-  side from that side. Reconcile pre-existing local progress with the account if both have it. Prefer
-  the account's character on that first join. A fresh installation can take the whole account copy.
-- **Push.** Mark a changed part dirty as its owner saves. Coalesce pushes for about five seconds
-  (`shop`, `character`, `journey`) or 30 seconds (`painted`). When the page becomes hidden, try the small
-  dirty parts within the shared 64 KB keepalive body budget. Leave paint and any unacknowledged data
-  dirty on disk for next time. Serialize writes per part. An acknowledgement advances its revision and
-  clears dirty only if that exact snapshot is still current.
-- **Conflicts.** `PUT /v1/save/<part>` carries `{ base, data }`. The server compares and increments
-  the revision atomically. A stale base gets HTTP 409 with the current revision and data. A clean device
-  takes the remote part whole. A dirty device with an unchanged server base pushes its own copy. When
-  both changed since agreement, merge into the latest local state and retry against the returned revision.
-  Thus yen spent on one device stays spent when a clean second device pulls.
-
-Use pure merge functions in the game, where the catalogue, old save shapes and `roomRenames` are known.
-These targets preserve earned records across a conflict. Normalize as the owners load them, preserve
-one-sided records, and emit a blob that loads back with the same values.
-
-| Part | Fields | When both sides changed |
+| # | Stage | Status |
 |---|---|---|
-| `painted` | Room → cells | Apply `AchievementManager.applyRenames` to both sets, union each room's cells and serialize once. |
-| `shop` | `v` | Write the current understood save shape (today 4) after normalization. |
-| `shop` | `used`, `caught` | Keep the greater count for each item or fish ID. |
-| `shop` | `stamps`, `hints` | Union the IDs. Apply `Stamps.renamed` to stamps first. |
-| `shop` | `career` | Within each job take the maximum of each of `merged`, `shifts` and `earned`. Keep the device's current job when present. Normalize the old single-job record as `Shop.careerOf` does. |
-| `shop` | `guestbook`, `omikuji` | Keep the later game date for each. For the book also take the greater lifetime `n`. For the fortune keep the `i` belonging to the chosen date (device on a tie). |
-| `shop` | `money`, `items`, `energy` | Greater wallet, greater quantity per item ID and greater energy. |
-| `shop` | `effects` | Per slot retain the valid effect with the later `until`, including its ID. Use the loader's expiry and duration rules. |
-| `shop` | `riding`, unknown fields | Keep the device's values. Validate riding against the merged inventory as `Shop.load` does. |
-| `character` | Selection and creation | Choose the two keys together. Account look on joining, otherwise the currently played device's look. |
-| `journey` | Pass and encounters | Union region IDs and encounter/read records, take maxima for counters and `settled`. Preserve a completed grant. Follow the eventual #542 shape. [Progression, section h](progression.md#h-saves) |
+| 0 | this design | built |
+| 1 | presence, with hide, kick and ban | built (part 1, Playing together) |
+| 2 | the emote wheel | built (part 1, The emote wheel) |
+| 3 | following | built (part 1, Following) |
+| 4 | "X was here" on blog NPCs | built (part 1, "X was here") |
+| 5 | the signature book in the Devhouses | built (part 1, The signature book) |
+| 6 | ema at the shrines | built (part 1, Ema) |
+| 7 | the stamp rally and swaps | built (`shop-and-economy.md`, The stamp rally; part 1, Swapping stamps) |
+| 8 | gifts | built (part 1, Gifts) |
 
-Maxima preserve the higher recorded balance or count. They can refund a purchase during concurrent
-offline play, or count two devices' independent increases only once. This is a personal game save. Ticket
-2 should test the trade-off with concrete balances. Normal single-device spending follows revisions and
-takes no maximum.
+Built in that order, each leaving every check green; after any stage the site is shippable.
 
-#### f. The server
+### The live socket (fixed)
 
-Place the service in `server/` at the repository root. The Firebase build copies the game directory and
-both current workflows watch `gamev2/**`. The target is Node 24, built-in HTTP and `node:sqlite`, with
-`ws` for the socket. One application process listens on one port and owns a SQLite file on one data
-volume. Ticket 1 can use `better-sqlite3` if the Node 24 SQLite API proves unsuitable.
+`GET /v1/live` on the Go backend is a WebSocket (`github.com/coder/websocket`) carrying JSON text frames
+`{ "t": type, … }`, each checked against a fixed table of shapes: integers, enumerations and ids matching
+`^[A-Za-z0-9_.:-]{1,64}$`. No field is free text, so a new emote, wish or stamp ships with the game alone.
+Room-scoped events go to everyone in the same runtime room (`g`); directed events (`to`) go to one player in it.
 
-| Table | Fields and identity |
+**One process holds the roster.** The compose file runs one container, so the hub keeps who is where in memory
+and fans out in process: a Redis outage cannot stop presence. Redis pub/sub carries only the **control
+channel** `live:ctl`, which is how `ban` and `kick`, run as a second process, reach the running server (a
+dropped subscription is retried every 5 s). A second instance would need the roster and the fan-out behind
+the same pub/sub; nothing needs it yet.
+
+| From the game | Fields | Meaning |
+|---|---|---|
+| `hello` | `v: 1, token, look, at` | within 5 s of connecting (a browser cannot set a header on a WebSocket); `at` as below |
+| `at` | `g, room, x, y, f, ms, h` | `g` the runtime room; `room, x, y` the district cell (`localize`); `f` one of `u d l r`; `ms` 0 to 2000, 0 places; `h` hidden (riding) |
+| `look` | `look` | a JSON object of at most 1024 bytes, relayed as it is |
+| `away` | `on` | the tab is hidden |
+| `who` | | ask for everyone online |
+| `hide`, `unhide` | `id` | |
+| `emote` | `id` | stage 2 |
+| `to` | `id, k, d` | stage 3 on |
+
+| From the server | Fields | Meaning |
+|---|---|---|
+| `welcome` | `you: { id, login }, hidden: [{ id, login }]` | signed in |
+| `room` | `g, peers: [{ id, login, look, room, x, y, f, h, away, idle }]` | after `hello` and every change of `g`; `idle` in ms |
+| `join` | `peer` | someone entered this `g` |
+| `leave` | `id, to?` | `to: { g, room, x, y }` when they changed room; absent when they went (after the grace) or were hidden |
+| `at`, `look`, `away`, `emote` | `id, …` | as sent, with the sender's `id` (`emote` carries the id as `e`) |
+| `from` | `id, k, d` | a directed event |
+| `who` | `players: [{ id, login, g, room }]` | |
+| `hidden` | `list: [{ id, login }]` | after `hide` or `unhide` |
+| `bye` | `why` | `auth`, `banned`, `kicked`, `replaced`, `full` |
+
+`x`, `y` are integers 0 to 4095; a message of an unknown type or a wrong shape is dropped. Limits (targets):
+4096 bytes a message; 40 a second with a burst of 80, then the socket is closed (1008); 256 connections
+(`bye full`); a write queue of 128 (a full one closes that peer); a ping every 25 s. The `Origin` must be one
+of `FRONTEND_ORIGINS` (a missing one is refused too). One connection per user: a newer one sends the older
+`bye replaced`. **A 5 s grace** (target): Time Travel reloads the page, so a dropped socket keeps its place
+for 5 s and a `hello` from the same user inside it takes it over: the room sees `at`, not `leave` and `join`,
+the idle clock carries on, and a follower is not lost. The hijacked connection's read and write deadlines
+(`main.go` sets 30 s and 60 s on every connection) are cleared before the upgrade, and on shutdown the hub
+closes every socket with 1001 so the clients reconnect to the new container.
+
+Directed kinds (`k`: `d`): `follow`, `unfollow`, `shake`: `{}`; `trade.ask`, `trade.ok`, `trade.no`,
+`trade.cancel`: `{}`; `trade.offer`: `{ stamp }`; `trade.confirm`: `{ give, get }`; `trade.done` (server
+only): `{ give, get }`; `gift`: `{ item, n }`; `gift.got`: `{ n }`; `gift.ok`, `gift.no` (server only):
+`{ n }`, `{ n, why }`.
+
+**Hide** is mutual and kept by the server (`hides`): neither player sees the other in rooms, in `who`, or (for
+the one who hid) in pages, and the hidden player is not told. At most 200 a user. **Ban** (`bans`, by the
+lower-case login and the user id once known, so a rename stays banned) refuses sign-in (`#login_error=banned`,
+"This account can't play online.") and the socket, ends every session and leaves out their entries; **kick**
+ends sessions and the socket only. The owner runs `ban <login> [reason…]`, `unban <login>`, `kick <login>` and
+`bans` as `docker compose exec online /devhouse-online …` (they need `DATABASE_URL` and `REDIS_URL`).
+
+### Stage 1: presence (built)
+
+Players in the same runtime room see each other as their custom characters with their GitHub login above
+them, in `#9fe8ff`; anyone idle for `IDLE_MS` = 3 minutes (target), or whose tab is hidden, fades to half
+opacity over 600 ms, and comes back over 200 ms when they act.
+
+- **The game's seams**: `attach(scene)` at the end of `GameScene.create`; `overlay()` last in
+  `InputHandler`'s overlay list (the open online overlay); `peers()` in `Occlusion`'s list of characters
+  (pairs of `[character, label]`); a **Players** row before Sign Out in `MenuManager.forOnline` (twelve rows).
+  `GameScene.feetDepth(sprite, rows)` is a method the peers use; `Character.slideTo(x, y, speedMultiplier)`
+  takes the sender's pace; `CharacterCreator.injectMetadata` and `buildTextures` take a texture prefix.
+- **`OnlineLive`** (`Live.js`): connects to `cfg.api` (`http` → `ws`) + `/v1/live` once the title, creator and
+  intro are gone and a creation exists, never with `?stitch=0`; sends `hello`, then each frame `where(scene)`
+  (the runtime room, the player's target cell through `localize`, the facing, `ms` = the step's duration while
+  moving, `h` while on a train, a flight, a tram or a view ride or hidden) and `at` when any of it changed, so
+  a step is sent the frame it starts and no game writer needs a hook. `away` on `visibilitychange`; `look`
+  when the creation changes (checked once a second). Reconnects 1 s doubling to 30 s; `bye` `auth`, `banned`
+  or `full` stops it, `replaced` and `kicked` wait for the tab to be shown again. No toast for a socket
+  failure: play is unaffected, and an older backend just leaves presence off.
+- **`OnlinePeers`** (`Peers.js`): a peer's look is checked (`cleanLook`: parts in `CharacterCreator.DONORS`,
+  beard in `BEARDS` or none, colours `#rrggbb` or none; anything else is the default look) and built under
+  `peer<id>` (ten textures, three metadata entries, three animations, all released when it goes), at most 2 a
+  frame. The `Character` copies the player's room bounds (without them it clamps at cell 58). `place` (pure)
+  reads the room through the renames, resolves it, and hides the peer when it is riding, in another room, off
+  the room's boundary, or on a blocked cell that is not a seat; otherwise a placement, a gap over 3 cells or a
+  hidden peer snaps, and a step is queued and walked with `slideTo` at the sender's pace (a queue past 3
+  snaps to its end). At most 24 peers are drawn (target), the nearest, chosen again once a second.
+- **`OnlinePlayers`** (`Players.js`): Menu → **Players**, an overlay like Character: `PLAYERS`, `3 online` or
+  `not connected`, a row per player (`login · town`, through `Places.of`, players in this room first), then
+  the hidden ones in grey; SPACE, ENTER or a tap hides or shows the row. Asked again every 5 s while open.
+
+### Stage 2: the emote wheel (built)
+
+A fresh SPACE or ENTER (touch A) with the player free opens the wheel (`OnlineSeam.call('action', scene)`;
+a key still held from whatever just closed never does, #220). Two rings of eight: pictures (heart, wave,
+ramen, beer, question, sleep, laugh, exclaim) drawn as 16x16 pixel grids in the file, and phrases in English
+and Japanese (`kanpai` "Kanpai! 乾杯!", `follow` "Follow me ついてきて", `here` "Over here こっちこっち",
+`hello` "Hello! こんにちは", `thanks` "Thanks! ありがとう", `go` "Let's go 行こう", `wait` "Wait for me
+待って", `yum` "Delicious! おいしい!"). ←/→ choose, ↑/↓ change ring, SPACE sends, ESC closes; a tap on a slot
+sends it. The bubble shows over the sender for everyone in the room for 3 s (target), one a second at most.
+An entry can carry an `unlock` (an achievement or a shop item) for later. Server: `emote` relayed to the room.
+
+### Stage 3: following (built)
+
+Facing a peer (or on their cell), the wheel opens on a ring named by their login: **Follow** / **Stop
+following** and **Hide**. The follower walks the leader's trail one cell behind (`OnlineFollow.step`), is
+switched after them through doors, lifts, trains and flights (`leave` carries `to`), and is caught up when
+more than 6 cells behind. A led player opens no door of their own (`scene.led`). It ends on a direction key,
+Stop following, the leader's **Lose followers** (`shake`; that follower cannot follow them again for 10
+minutes, target), a disconnect, a hide or a leader lost for 5 s. Server: `to` relayed as `from` within one `g`
+and never across a hide.
+
+### The async features: one table of entries per place
+
+```sql
+CREATE TABLE place_entries (
+  id         BIGSERIAL PRIMARY KEY,
+  kind       TEXT   NOT NULL,                  -- 'guestbook' | 'ema' | 'heard'
+  place      TEXT   NOT NULL,                  -- 'devhouse:Tokyo', 'shrine:<room key>', a post id
+  user_id    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day        DATE   NOT NULL,                  -- the UTC day; 1970-01-01 for 'heard' (once ever)
+  choice     TEXT   NOT NULL DEFAULT '',       -- an emote id, a wish id, or ''
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (kind, place, user_id, day)
+);
+```
+
+| Method and path | Answer |
 |---|---|
-| `accounts` | Random `id`, `created`, `seen` |
-| `devices` | Unique `token_hash`, owning `account`, `created`, `seen` |
-| `saves` | One row per `(account, part)`, with `rev` and JSON `data` |
-| `link_codes` | Single-use `code`, `account`, `expires` |
+| `PUT /v1/heard/{post}` | `{ count, last: [login] }`: records the caller once; `last` the 3 newest |
+| `GET /v1/pages/{kind}/{place}?before&limit&also` | `{ total, entries: [{ id, login, at, choice }], signed }`, newest first, over `place` and up to 8 older keys in `also` |
+| `PUT /v1/pages/{kind}/{place} { choice }` | `{ entry, total }`; one entry a user a place a UTC day (again: the choice changes); 429 past 50 a day |
 
-All HTTP routes use JSON under `/v1`. Scope authenticated operations to the bearer token's account.
+Logins are read from `users` (a rename follows); entries of a banned user and of anyone the caller hides are
+left out of every answer and count.
 
-| Method and path | Purpose |
-|---|---|
-| `GET /health` | Public `{ v, features }` for compatibility. |
-| `POST /accounts` | Check `{ invite }`, create an account and its first token. |
-| `POST /link` and `POST /link/claim` | A signed-in device requests a code. The new device exchanges `{ code }` for its token. |
-| `POST /signout` and `DELETE /account` | Revoke one device or delete the whole account. |
-| `GET /save` and `PUT /save/<part>` | Fetch parts with revisions or conditionally replace one as in section e. |
+- **Stage 4, "X was here"**: talking to a dated blog NPC shows a plate under the dialogue, "14 players have
+  heard this story · last: alice, bob, carol" (or "you are the first"), from `OnlineSeam.call('heard',
+  post.id)` in `DialogueManager.updatePostCaption`.
+- **Stage 5, the signature book**: a `devhouse-guestbook` book on a table in `DevhouseTokyo3F`,
+  `DevhouseOsaka1F`, `DevhouseShiogama1F`, `DevhouseKita1F`, `DevhouseKanazawa1F` and `DevhouseFukuoka1F`
+  (`generate_devhouses.py`; interaction kind `house-book`, group `social`; the palace's visitors' book is
+  already `guestbook`). Bumped online it opens the house's book (`devhouse:<Name>`, every floor one book): two
+  paper pages of `login · 3 Dec 2026 · stamp` lines, ←/→ to leaf back, SPACE to sign with one of the eight
+  emote pictures or none. Offline the bump says a line.
+- **Stage 6, ema**: the `shrine-in-ema` rack in every shrine hall opens a wall of wooden plaques
+  (`shrine:<room key>`, older keys through `roomRenames` as `also=`), each a fixed wish (`travel` 旅行安全,
+  `health` 健康祈願, `exam` 合格祈願, `bugs` バグ退散, `luck` 開運招福, `love` 良縁祈願, `business` 商売繁盛,
+  `family` 家内安全, `peace` 世界平和, `together` また皆で旅行) with its login and date; hanging one costs ¥300
+  (target).
 
-Configure `PORT`, `DATA_DIR`, `ORIGINS`, `INVITE_CODE` and `MAX_PLAYERS` through the environment.
-Check the origin allowlist for CORS and the WebSocket upgrade. Enforce body and part limits, expire
-link codes and rate-limit invite and claim attempts by address in memory.
+### Stage 7: the stamp rally and swaps
 
-Ship a Dockerfile and a `compose.yaml` example with the data volume and Caddy in front for TLS. The server
-README should let the owner run it, update it, back up and restore a consistent SQLite file, issue a
-recovery code and delete an account. Build an image to GitHub Container Registry on `server/**` pushes.
-Extend the Checks workflow's paths and job to run `node --test` in the service directory.
+One stamp for each of the stations and for 8 to 12 landmarks (`config.json` `rally.landmarks`), collected on
+both sites by bumping a stamp stand (`station-stamp-stand` in the station rooms) or a landmark's fixture, once a
+real day per place, so a return visit gives a duplicate. Kept in `gamev2_shop` `rally: { got, last }` (`got`
+merged by the sum rule, `last` the later date); a second page of the Stamp Card shows the book. Rally stamps
+pay no yen and do not count towards the store card's milestones. **Swapping** is online and face to face: the
+peer ring's **Swap stamps**, a prompt, then a fixed screen where each offers one duplicate and both confirm;
+mirrored confirmations make `trade.done` for both. Within one cell of each other; ESC, walking away or 60 s
+cancels.
 
-#### g. Presence
+### Stage 8: gifts
 
-Open `/v1/presence` over WSS only for signed-in, visible players after the title, creator and intro
-dismiss. Confirm `presence` in the health response. Cap simultaneous accounts at `MAX_PLAYERS` (target
-32). A second tab takes over the account's connection. Tell the displaced tab to stop reconnecting.
-With `?stitch=0`, leave presence off. Room membership spans game dates so friends can meet even as their
-NPCs, trip dates and open regions differ.
+The peer ring's **Give**: a food or drink from the bag with no sell price (so a gift cannot become yen) goes to
+a player within one cell. The receiver gets it and a bubble "bailey gave you 🍙" over the giver; only after
+their `gift.got` does the server tell the giver `gift.ok`, and the giver's bag loses it. 5 gifts given a UTC
+day (target), counted by the server (`gifts:<uid>:<day>` in Redis). Gifts and swaps that arrive while a shop
+list is open wait for it to close (`Online.busy`).
 
-| Direction | JSON message | Meaning |
-|---|---|---|
-| Game → server | `hello { v, token, build, look, at }` | Authenticate within five seconds. The token goes in this first message. |
-| Game → server | `at { g, room, x, y, f, ms }` | Runtime room group, district-local room and destination cell, facing and step duration. Zero duration places the player. |
-| Game → server | `look { name, cast }` or `look { name, parts, colors }` | Replace the displayed look. |
-| Game → server | `emote { id }`, `away { on }` | One of the greeting pictures, or tab visibility. |
-| Server → game | `welcome { id, peers }`, then `join`, `leave`, `at`, `look`, `emote`, `away` | Snapshot followed by updates tagged with public peer IDs. |
+### Risks
 
-Limit messages to under 1 KB and to 20 per second per sender. Relay ordinary steps to the same `g`.
-Relay joins, departures and other updates, including any change of group or district, to all connected
-players so the Online list can track towns. Draw greetings in the sender's room. Keep a dropped peer
-for five seconds before announcing departure. A Time Travel reload within that window replaces its
-position. Reconnect after transient failures starting at one second, doubling to 30 seconds.
-
-Send the destination once `Character.startMovement` accepts a player step, and send placement after
-`RoomManager.applyRoomSwap`. Use `localize` before sending. Observe the player's cell alongside the
-painted-cell update in `GameScene.update` to catch other moves, including a tram or seat slide, without
-duplicating steps. Suppress updates during train rides and flights, then place the player on arrival.
-
-On receipt, resolve district coordinates into this browser's runtime room. Draw only peers in the current
-group whose room exists and whose finite, in-bounds cell is walkable or a seat. Two builds may disagree
-about a wall. Keep peers as separate `Character` instances outside `room.npcs`. An idle player must
-leave even a one-cell shop doorway usable (#184). Delayed positions and independent NPC wandering also
-make remote collision unreliable. Peers pass through everyone and take no part in NPC talk or wandering.
-
-Use the `slideTo` movement path with the sender's duration (it takes only a destination today). Follow
-the latest target if another step arrives mid-slide. Snap on placement, a room swap or a gap over three
-cells. Include peers in `updateCharacterDepths` and occlusion, with the usual feet depth. Fit names
-through `JapaneseFont.fit`, follow the NPC label style and hide labels during dialogue. Target colours
-are pale blue (`#9fe8ff`) for friends, white for NPCs and yellow (`#ffe97f`) for the player. Draw a
-standing visitor on a seat. Seat poses, bicycles, fishing and ride animations can come later.
-
-Cast looks reuse shipped sprite sets. For a creation, give `buildTextures` and `injectMetadata` a
-peer-specific prefix for textures, animations and metadata. Release them on look replacement or leave.
-Check donors and beard against the creator's lists, allow its default colours or six-digit hex colours,
-strip control characters and limit names to 12 characters. Unknown or invalid looks get the default
-sprite with an empty name. A creation takes about ten 64-pixel frames. Ticket 6 should measure a roomful
-on a phone.
-
-#### h. What the player sees
-
-Add **Online** to the Menu and register the list overlay in `InputHandler`. Use arrows to select, SPACE
-or ENTER to act, ESC to return, and tappable rows. Wording here is a target. Route key hints through
-`Hints.text`. Keep the status in this panel because `layoutHUD` already budgets the bar to the pixel.
-
-```text
-ONLINE                         ONLINE
-not signed in                  signed in · saved 12s ago
-> make an account              Mika       Osaka
-  I have a code                Tom        Tokyo · away
-saves stay on this device      > add a device
-                                 visible to others: ON
-                                 sign out
-```
-
-Use the same status line for a pending save or an unavailable server. With presence enabled the list
-shows each friend's town via `Places.of`. This supplies location without changing the Map's label layout.
-A room arrival gets one toast through the shop's `notices` queue. Steps and reloads within the grace
-period get none. A hidden tab's character dims and returns to normal when the player comes back.
-
-Near a friend, a fresh SPACE (touch A) in the open world opens a row of four pictures drawn like
-`ItemIcons`: wave, bow, heart and beer. A choice shows over the sender for three seconds for everyone
-in the room. Holding SPACE as an overlay closes must never trigger the greeting (#220). Pictures work
-with the existing controls and avoid typed-chat moderation. A mockup is attached to #543.
-
-For local development, allow a debug server override only when the game page itself is on `localhost`.
-Keep the token bound to its issuer even in this mode.
-
-#### i. Safety and privacy
-
-Persist only the account and device records, opaque save parts and temporary link codes in section f.
-A custom character save can contain its chosen name. The service needs no separate name, email, IP or
-position record. Keep the roster, locations and greeting traffic in memory and exclude credentials,
-codes, payloads and addresses from persistent logs, including proxy logs. Render validated names on the
-canvas. Never insert peer data as page HTML.
-
-The house code controls admission. Rotating it affects new accounts, and the owner's CLI can remove an
-existing account. A modified client could claim any position or a member's look (typing a cast name in
-the creator already selects it). The receiving game's checks and the small invited circle are the limits
-of trust here. The map stays in the browser. **Visible to others: OFF** closes presence, removes the
-player from the roster and keeps account saves syncing.
-
-Make `tools/browser/browser.js` refuse the configured service by default. Only a regression that starts
-its own local service and routes the game's configuration to that service may exercise online play.
-
-#### j. Ticket order
-
-These are proposed tickets. All are code-only, with map, room and palette data outside their scope.
-Tickets 1–4 deliver cross-device saves as a complete release. Tickets 5–8 add the shared space.
-
-1. **Server accounts and saves.** Build section f, including deployment instructions. Test creation,
-   single-use links, revocation, deletion and competing conditional saves with `node --test`.
-2. **Pure game-side merge.** Add `src/utils/Online.js` to the script list in `index.html` and the load
-   list in `tools/test_game.js`. Map parts to keys, read the flags and implement section e. Start both
-   flags off. In `tools/tests/online.test.js` cover idempotence, counters/cells/stamps in either order,
-   renamed rooms and stamps, old blob shapes, clean-device spending and a merged blob round-tripping
-   through `Shop.load`.
-3. **Online screen and sync.** Add the accounts UI, device record, pull, batched pushes and 409 retry.
-   Keep `live` false on master. In a browser scenario start the server on a free port with a scratch
-   data directory and route `config.json` to it. Link two browser contexts. Spend yen in one, reload
-   the other and assert its lower balance. Exercise offline writes and a late pull during play.
-4. **Enable saves.** Mark this future ticket `blocked-external` until the owner runs the container and
-   `GET /v1/health` answers at the chosen HTTPS hostname. Set `url` and `live` and watch the deploy.
-5. **Server presence.** Implement the relay, origin check, account takeover, group routing, limits and
-   five-second reconnect window. Test with two `ws` clients. Advertise the feature in health.
-6. **Seeing each other.** Add `src/Peers.js` with the hooks, look validation, drawing and reconnect in
-   section g. In two browser contexts, observe a step in the other window, pass both players through
-   the same cell, and hide a peer on a blocked cell. Check desktop and phone. Switch on `presence`
-   after those checks pass, keeping health negotiation for older servers.
-7. **Who's online.** Add the town list, visibility switch and arrival toast. Check hiding a peer removes
-   it from the other browser while its saves still sync.
-8. **Greetings and away.** Add the picker, timed bubble and dimming. Verify the greeting in both browsers,
-   tab visibility, touch and the held-SPACE rule.
-
-Tickets 3, 6, 7 and 8 need the Workshop label `workshop/needs:browser`. Full painted saves travel as
-one part initially. If a measured phone upload is slow, ticket 3 can chunk by room. The timings,
-limits and texture budget are design targets. The online system has yet to be built or exercised.
-Typed chat, solid players, gifts or trading, competitive mini-games, extra poses, map markers and GitHub
-sign-in each need a separate decision and ticket.
-
-#### k. For the owner to confirm
-
-Decisions 1–3 guide ticket 1. Settle the rest before ticket 5. None blocks this document.
-
-| # | Decision | Recommendation |
-|---|---|---|
-| 1 | How should a friend sign in? | House code to create an account and single-use codes to link devices. GitHub sign-in would require an OAuth app and a GitHub account for every friend. |
-| 2 | Who may create an account? | Holders of the house code. Public creation is the alternative if the owner leaves the invite unset. |
-| 3 | Which hostname and TLS setup can the owner supply? | Point a name under `devhou.se` at the host and let Caddy obtain its certificate, or terminate TLS at the owner's existing proxy. The HTTPS game needs a trusted endpoint. |
-| 4 | Can players pass through one another? | Yes, so one idle visitor cannot shut a doorway. Solid visitors would change collision and require a door policy. |
-| 5 | Can friends on different game dates see each other? | Yes. Each keeps their own trip and NPCs, and both can meet in the same place. |
-| 6 | How should friends greet each other? | Four picture greetings, with typed chat outside the first release. |
-| 7 | How does the owner update the service? | Pull the workflow-built container image. Building on the host from a checkout is also possible. |
-| 8 | What size and wording fit the group? | Start at 32 simultaneous players and use “Online” and “house code”. |
+- **The backend is pulled by the owner after the frontend deploys.** Until then the socket fails quietly and
+  the HTTP features say they are unavailable. The owner's TLS proxy must pass WebSocket upgrades on
+  `/v1/live`.
+- **Swaps are not atomic** (one browser can miss `trade.done`); stamps only, no yen.
+- **`who` shows every online player's town** to every signed-in player who is not hidden either way.
+- **Trust**: positions, looks, swaps and gifts are claimed by clients; the receiving game validates what it
+  draws, the server caps rates and gifts, and hide, kick and ban answer a nuisance.

@@ -84,6 +84,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         const fs = require('fs'), path = require('path'), vm = require('vm');
         const menu = require(path.join(GV2, 'tools', 'browser', 'menu.js'));
         const ctx = vm.createContext({ Phaser: { Input: { Keyboard: { KeyCodes: {} } } } });
+        vm.runInContext(fs.readFileSync(path.join(GV2, 'src', 'utils', 'OnlineSeam.js'), 'utf8'), ctx, { filename: 'OnlineSeam.js' });
         vm.runInContext(fs.readFileSync(path.join(GV2, 'src', 'systems', 'InputHandler.js'), 'utf8'), ctx, { filename: 'InputHandler.js' });
         // a Phaser key as the handler uses it: isDown, and a 'down' event on keydown
         const key = () => ({ isDown: false, on(ev, fn) { this[ev] = fn; } });

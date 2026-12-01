@@ -442,6 +442,8 @@ class GameScene extends Phaser.Scene {
             } else {
                 begin();
             }
+            // the online site's other players (#561); nothing offline
+            OnlineSeam.call('attach', this);
 
         } catch (error) {
             console.error('Error creating game scene:', error);
@@ -845,8 +847,9 @@ class GameScene extends Phaser.Scene {
      * the rewards. It is the achievements overlay's kind of panel and closes
      * the same way (ESC, a click or tap), through the same input branch.
      */
-    showStampCard() {
+    showStampCard(page = 0) {
         if (this.achievementsVisible) return;
+        if (page === 1) return this.showStampBook();
         const cam = this.cameras.main, W = cam.width, H = cam.height;
         const shop = this.shop, stamps = shop.stamps;
         const stores = Stamps.stores(this.config), count = Stamps.count(stamps);
@@ -898,14 +901,75 @@ class GameScene extends Phaser.Scene {
             '20px', false, '#66ff88');
         y += 28;
         text(cx, y, 'rewards at ' + Stamps.MILESTONES.map(m => m.at).join(', ') + ' stamps', '18px', false, '#888888');
-        text(cx, py + ph - 26, Hints.text(this, '(click or ESC to close)'), '16px', false, '#888888');
+        this.stampPages(objs, overlay, 0, text, px, pw, py, ph);
+    }
+
+    /**
+     * The Stamp Card's second page (#561): the stamp rally's book (Rally.js). One ring per station and
+     * landmark, inked with its Japanese name once its stamp is taken, ×n on a duplicate (one to swap online).
+     */
+    showStampBook() {
+        if (this.achievementsVisible) return;
+        const cam = this.cameras.main, W = cam.width, H = cam.height;
+        const rally = this.shop.rally, stamps = Rally.stamps(this.config);
+        const cols = 4, rows = Math.ceil(stamps.length / cols), cell = 116;
+        const pw = 640, ph = 200 + rows * cell, px = (W - pw) / 2, py = Math.max(8, (H - ph) / 2);
+        const objs = [];
+        const overlay = this.add.graphics();
+        overlay.fillStyle(0x000000, 0.85); overlay.fillRect(0, 0, W, H);
+        overlay.setScrollFactor(0); overlay.setDepth(2000);
+        overlay.setInteractive(new Phaser.Geom.Rectangle(0, 0, W, H), Phaser.Geom.Rectangle.Contains);
+        objs.push(overlay);
+        const g = this.add.graphics();
+        g.fillStyle(0x1a1a1a, 1); g.fillRect(px, py, pw, ph);
+        g.lineStyle(2, 0x666666, 1); g.strokeRect(px, py, pw, ph);
+        g.setScrollFactor(0); g.setDepth(2001); objs.push(g);
+        const text = (x, y, t, size, bold, color, origin) => {
+            const o = this.add.text(x, y, t, { fontSize: size, fill: color || '#ffffff',
+                fontFamily: bold ? 'PixelOperatorMonoBold' : 'PixelOperatorMono' });
+            o.setOrigin(origin != null ? origin : 0.5, 0.5); o.setResolution(1);
+            JapaneseFont.fit(o);
+            o.setScrollFactor(0); o.setDepth(2002); objs.push(o); return o;
+        };
+        const cx = W / 2;
+        text(cx, py + 34, 'STAMP BOOK', '32px', true);
+        const held = stamps.filter(s => rally.got[s.id]).length;
+        text(cx, py + 72, `${held} of ${stamps.length} stations and landmarks · a stamp a day at each`, '18px', false, '#bbbbbb');
+        const ink = this.add.graphics(); ink.setScrollFactor(0); ink.setDepth(2002); objs.push(ink);
+        const x0 = px + (pw - cols * 150) / 2 + 75;
+        stamps.forEach((s, i) => {
+            const x = x0 + (i % cols) * 150, y = py + 160 + Math.floor(i / cols) * cell;
+            const n = rally.got[s.id] || 0;
+            // the stamp: a ring of red ink with the place's name in it, or a dashed grey ring where it goes
+            ink.lineStyle(n ? 4 : 2, n ? 0xe0463c : 0x555555, 1); ink.strokeCircle(x, y - 10, 38);
+            if (n) { ink.lineStyle(1, 0xe0463c, 1); ink.strokeCircle(x, y - 10, 32); }
+            text(x, y - 16, s.ja || s.label, (s.ja || s.label).length > 3 ? '12px' : '18px', !!n, n ? '#ff8a80' : '#666666');
+            text(x, y + 6, s.kind === 'station' ? '駅' : '★', '12px', false, n ? '#ff8a80' : '#555555');
+            text(x, y + 42, s.label, '14px', false, n ? '#ffffff' : '#888888');
+            if (n > 1) text(x + 34, y - 44, `×${n}`, '16px', true, '#ffd700');
+        });
+        text(cx, py + ph - 56, 'take one again on another day to swap it with a friend online', '16px', false, '#888888');
+        this.stampPages(objs, overlay, 1, text, px, pw, py, ph);
+    }
+
+    /** The two pages of the Stamp Card: the footer, ←/→ (and a tap on the arrows) between them, ESC or a click to close. */
+    stampPages(objs, overlay, page, text, px, pw, py, ph) {
+        text(this.cameras.main.width / 2, py + ph - 26, Hints.text(this, '←/→: card or stamp book · (click or ESC to close)'), '16px', false, '#888888');
         const close = () => {
             this.achievementsVisible = false;
             this.achievementsCloseCallback = null;
+            this.achievementsTurnCallback = null;
             objs.forEach(o => o.destroy());
         };
+        const turn = () => { close(); this.showStampCard(1 - page); };
+        for (const [x, label] of [[px + 24, '◀'], [px + pw - 24, '▶']]) {
+            const arrow = text(x, py + 34, label, '24px', true, '#ffd700');
+            arrow.setInteractive({ useHandCursor: true });
+            arrow.on('pointerdown', (p, lx, ly, ev) => { if (ev) ev.stopPropagation(); turn(); });
+        }
         this.achievementsVisible = true;
         this.achievementsCloseCallback = close;
+        this.achievementsTurnCallback = turn;
         overlay.on('pointerdown', close);
     }
 
@@ -1327,9 +1391,19 @@ class GameScene extends Phaser.Scene {
                 this.datePicker.show();
             }
         }
-        // bumping a home's kotatsu, hearth, stove, television or bookshelf says one line
+        // bumping what other players leave their mark on (the house guestbook, #561): the online site opens it,
+        // offline it says its line
         if (this.shop && !this.dialogueManager.isVisible() && !this.shop.isVisible() &&
             !(this.datePicker && this.datePicker.isVisible())) {
+            const social = this.roomManager.interactionAt(targetGridX, targetGridY, 'social');
+            if (social && !OnlineSeam.call('bump', this, social) && social.say && this.shop.toastText() !== social.say) {
+                this.shop.toast(social.say);
+            }
+        }
+        // bumping a home's kotatsu, hearth, stove, television or bookshelf says one line - unless it is a stamp of
+        // the stamp rally (#561: a station's stand, a landmark's fixture), which takes the day's stamp and says so
+        if (this.shop && !this.dialogueManager.isVisible() && !this.shop.isVisible() &&
+            !(this.datePicker && this.datePicker.isVisible()) && !Rally.bump(this, targetGridX, targetGridY)) {
             const flavour = this.roomManager.interactionAt(targetGridX, targetGridY, 'flavour');
             if (flavour && flavour.say && this.shop.toastText() !== flavour.say) this.shop.toast(flavour.say);
         }
@@ -1339,6 +1413,8 @@ class GameScene extends Phaser.Scene {
      * Check if player is on a transporter
      */
     checkTransporter() {
+        // following another player on the online site (#561): their doors are taken after them, never our own
+        if (this.led) return false;
         const playerPos = this.player.getGridPosition();
         if (this.roomManager.checkTransporter(playerPos)) return true;
         // walking up to the train (a board cell in a station) opens departures —
@@ -1473,14 +1549,21 @@ class GameScene extends Phaser.Scene {
      * feet-based depth used for standing tiles in RoomManager.loadLayer.
      */
     updateCharacterDepths() {
-        const GS = this.GRID_SIZE;
-        // an NPC's `depthRows` sorts them that many rows nearer: staff in an aisle the counter's picture covers (#540)
-        const feetDepth = (sprite, rows = 0) => this.roomManager.yDepth(((sprite.y + GS / 2) / GS + rows) * 10 + 5);
         // While riding, TrainTravel owns the player's depth (it renders him in the
         // train doorway, above the train, as he steps off) — don't sink him back.
         if (this.player && !(this.trainTravel && this.trainTravel.riding))
-            this.player.sprite.setDepth(feetDepth(this.player.sprite));
+            this.player.sprite.setDepth(this.feetDepth(this.player.sprite));
         const npcs = this.roomManager.rooms[this.roomManager.currentRoom].npcs;
-        npcs.forEach(npc => npc.sprite.setDepth(feetDepth(npc.sprite, npc.depthRows)));
+        npcs.forEach(npc => npc.sprite.setDepth(this.feetDepth(npc.sprite, npc.depthRows)));
+    }
+
+    /**
+     * The depth of a character standing where `sprite` is, by its feet. An NPC's `depthRows`
+     * sorts them that many rows nearer: staff in an aisle the counter's picture covers (#540).
+     * The online site's other players are sorted by it too (#561).
+     */
+    feetDepth(sprite, rows = 0) {
+        const GS = this.GRID_SIZE;
+        return this.roomManager.yDepth(((sprite.y + GS / 2) / GS + rows) * 10 + 5);
     }
 }

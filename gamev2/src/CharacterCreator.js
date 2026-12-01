@@ -160,11 +160,14 @@ class CharacterCreator {
         if (data && mode === 'custom') CharacterCreator.buildTextures(scene, data);
     }
 
-    /** Clone a base body's sprite metadata as the custom_* sprite set. */
-    static injectMetadata(spriteMetadata, body) {
+    /**
+     * Clone a base body's sprite metadata as the custom_* sprite set (or the
+     * `prefix`_* set: another player on the online site is `peer<id>`, #561).
+     */
+    static injectMetadata(spriteMetadata, body, prefix = 'custom') {
         for (const dir of ['front', 'back', 'side']) {
             const base = spriteMetadata[`${body}_${dir}`];
-            if (base) spriteMetadata[`custom_${dir}`] = JSON.parse(JSON.stringify(base));
+            if (base) spriteMetadata[`${prefix}_${dir}`] = JSON.parse(JSON.stringify(base));
         }
     }
 
@@ -513,8 +516,8 @@ class CharacterCreator {
         return true;
     }
 
-    /** Build the full custom_front/back/side frame set for a creation. */
-    static buildTextures(scene, data) {
+    /** Build the full custom_front/back/side frame set for a creation (or `prefix`_front/...). */
+    static buildTextures(scene, data, prefix = 'custom') {
         const fallback = { front: 4, back: 4, side: 2 };
         const sm = (scene.spriteSystem && scene.spriteSystem.spriteMetadata) ||
             (scene.config && scene.config.spriteMetadata) || {};
@@ -522,7 +525,7 @@ class CharacterCreator {
             const meta = sm[`${data.parts.hair}_${dir}`];
             const count = (meta && meta.frameCount) || fallback[dir];
             for (let i = 0; i < count; i++) {
-                CharacterCreator.buildFrame(scene, data, dir, i, `custom_${dir}_frame_${i}`);
+                CharacterCreator.buildFrame(scene, data, dir, i, `${prefix}_${dir}_frame_${i}`);
             }
         }
     }

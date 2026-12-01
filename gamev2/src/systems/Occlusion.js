@@ -16,7 +16,7 @@
  * (issue #172): a tile of it brings the rest of that roof with it (roof()).
  *
  * Scenery fades for the player and the cast (fadesFor): a friend is never lost
- * behind a roof. Staff and townsfolk (issue #540) go behind it like anything
+ * behind a roof. On the online site it fades for the other players too (#561). Staff and townsfolk (issue #540) go behind it like anything
  * else, and have no name label to fade.
  *
  * It is cheap: only the player and the cast on camera are tested, only when
@@ -102,6 +102,8 @@ class Occlusion {
             if (s.x < view.x - GS || s.x > view.right + GS || s.y < view.y - GS || s.y > view.bottom + GS) continue;
             list.push([npc, npc.nameLabel]);
         }
+        // the online site's other players (#561): a leader on a tour is not lost under a roof
+        for (const pair of OnlineSeam.call('peers') || []) list.push(pair);
         return list;
     }
 

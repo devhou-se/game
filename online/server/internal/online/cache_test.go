@@ -150,3 +150,49 @@ func TestRedisTTLs(t *testing.T) {
 		}
 	}
 }
+
+func TestCachePubSub(t *testing.T) {
+	caches(t, func(t *testing.T, c Cache) {
+		sub, err := c.Subscribe(bg(), "live:test")
+		if err != nil {
+			t.Fatal(err)
+		}
+		other, err := c.Subscribe(bg(), "live:other")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer other.Close()
+		if err := c.Publish(bg(), "live:test", []byte(`{"kind":"kick","user":7}`)); err != nil {
+			t.Fatal(err)
+		}
+		select {
+		case m := <-sub.Messages():
+			if string(m) != `{"kind":"kick","user":7}` {
+				t.Fatalf("got %s", m)
+			}
+		case <-time.After(3 * time.Second):
+			t.Fatal("nothing arrived")
+		}
+		select {
+		case m := <-other.Messages():
+			t.Fatalf("another channel got %s", m)
+		case <-time.After(50 * time.Millisecond):
+		}
+		sub.Close()
+		for range sub.Messages() {
+		} // closed
+	})
+}
+
+func TestCacheIncr(t *testing.T) {
+	caches(t, func(t *testing.T, c Cache) {
+		for want := int64(1); want <= 3; want++ {
+			if n, err := c.Incr(bg(), "gifts:1:20261201", time.Hour); err != nil || n != want {
+				t.Fatalf("incr %d %v, want %d", n, err, want)
+			}
+		}
+		if n, _ := c.Incr(bg(), "gifts:2:20261201", time.Hour); n != 1 {
+			t.Fatalf("another key: %d", n)
+		}
+	})
+}

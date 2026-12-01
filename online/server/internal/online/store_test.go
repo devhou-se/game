@@ -27,7 +27,7 @@ func testPG(t *testing.T) *PGStore {
 		t.Fatalf("TEST_DATABASE_URL: %v", err)
 	}
 	t.Cleanup(s.Close)
-	if _, err := s.pool.Exec(bg(), `TRUNCATE users CASCADE`); err != nil {
+	if _, err := s.pool.Exec(bg(), `TRUNCATE users, bans CASCADE`); err != nil {
 		t.Fatal(err)
 	}
 	return s
@@ -59,7 +59,7 @@ func TestPGMigrations(t *testing.T) {
 	if n != len(migs) || max != migs[len(migs)-1].version {
 		t.Fatalf("schema_migrations has %d rows up to %d; %d migrations", n, max, len(migs))
 	}
-	for _, table := range []string{"users", "sessions", "saves", "save_writes"} {
+	for _, table := range []string{"users", "sessions", "saves", "save_writes", "bans", "hides", "place_entries"} {
 		var ok bool
 		if err := s.pool.QueryRow(bg(), `SELECT to_regclass($1) IS NOT NULL`, table).Scan(&ok); err != nil || !ok {
 			t.Errorf("no table %s (%v)", table, err)
@@ -306,4 +306,96 @@ func TestRealBackends(t *testing.T) {
 	}
 	wantStatus(t, e.do("DELETE", "/v1/session", tok, nil), 204)
 	wantStatus(t, e.do("GET", "/v1/state", tok, nil), 401)
+}
+
+func TestStoreHidesAndBans(t *testing.T) {
+	stores(t, func(t *testing.T, s Store) {
+		users := []User{{ID: 1, Login: "Alice"}, {ID: 2, Login: "bob"}, {ID: 3, Login: "carol"}}
+		for _, u := range users {
+			if err := s.UpsertUser(bg(), u); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if u, err := s.UserByLogin(bg(), "ALICE"); err != nil || u.ID != 1 {
+			t.Fatalf("by login %+v %v", u, err)
+		}
+		if _, err := s.UserByLogin(bg(), "dave"); !errors.Is(err, ErrNotFound) {
+			t.Fatalf("unknown login: %v", err)
+		}
+
+		// Hides: kept per hider, read both ways; again is nothing; an unknown user is ErrNotFound.
+		for _, id := range []int64{2, 3, 2} {
+			if err := s.Hide(bg(), 1, id); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := s.Hide(bg(), 1, 99); !errors.Is(err, ErrNotFound) {
+			t.Fatalf("hide unknown: %v", err)
+		}
+		hid, err := s.Hides(bg(), 1)
+		if err != nil || len(hid) != 2 || hid[0].Login != "bob" || hid[1].Login != "carol" {
+			t.Fatalf("hides %+v %v", hid, err)
+		}
+		if by, err := s.HiddenBy(bg(), 2); err != nil || len(by) != 1 || by[0] != 1 {
+			t.Fatalf("hidden by %v %v", by, err)
+		}
+		if err := s.Unhide(bg(), 1, 2); err != nil {
+			t.Fatal(err)
+		}
+		if by, err := s.HiddenBy(bg(), 2); err != nil || len(by) != 0 {
+			t.Fatalf("hidden by after unhide %v %v", by, err)
+		}
+
+		// Sessions of one user end together.
+		for _, tok := range []string{"a", "b"} {
+			if err := s.CreateSession(bg(), HashToken(tok), 2, time.Now().Add(time.Hour)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := s.CreateSession(bg(), HashToken("c"), 3, time.Now().Add(time.Hour)); err != nil {
+			t.Fatal(err)
+		}
+		hashes, err := s.DeleteSessions(bg(), 2)
+		if err != nil || len(hashes) != 2 {
+			t.Fatalf("deleted %d %v", len(hashes), err)
+		}
+		if _, err := s.GetSession(bg(), HashToken("a")); !errors.Is(err, ErrNotFound) {
+			t.Fatal("a session is left")
+		}
+		if _, err := s.GetSession(bg(), HashToken("c")); err != nil {
+			t.Fatal("another user's session went")
+		}
+
+		// Bans: by id once known; by login until then (and the id is learnt); a rename stays banned.
+		if err := s.Ban(bg(), "Bob", 2, "spam"); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.Ban(bg(), "dave", 0, ""); err != nil {
+			t.Fatal(err)
+		}
+		check := func(id int64, login string, want bool) {
+			t.Helper()
+			if got, err := s.IsBanned(bg(), id, login); err != nil || got != want {
+				t.Fatalf("IsBanned(%d, %s) = %v %v", id, login, got, err)
+			}
+		}
+		check(2, "bob", true)
+		check(2, "bobby", true) // renamed
+		check(9, "BOB", false)  // the login bob left is free
+		check(1, "alice", false)
+		check(4, "Dave", true) // learns dave's id
+		check(4, "dave-renamed", true)
+		bans, err := s.Bans(bg())
+		if err != nil || len(bans) != 2 || bans[0].Login != "bob" || bans[0].UserID != 2 || bans[0].Reason != "spam" || bans[1].UserID != 4 {
+			t.Fatalf("bans %+v %v", bans, err)
+		}
+		// unban by the id of a user renamed since
+		if found, err := s.Unban(bg(), "bobby", 2); err != nil || !found {
+			t.Fatalf("unban %v %v", found, err)
+		}
+		if found, err := s.Unban(bg(), "nobody", 0); err != nil || found {
+			t.Fatalf("unban nobody %v %v", found, err)
+		}
+		check(2, "bob", false)
+	})
 }

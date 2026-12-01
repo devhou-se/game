@@ -259,6 +259,25 @@ class DialogueManager {
         this.postCaption.setDepth(3004);
         this.postCaption.setVisible(false);
         this.postCaptionUrl = null;
+        // On the online site (#561), how many players have heard the line's post and who last did, on a
+        // plate like the caption's straddling the panel's bottom edge at its right end. Offline it stays hidden.
+        this.heardNote = this.scene.add.text(
+            this.panelX + this.panelWidth - 16,
+            this.panelY + this.panelHeight + 8,
+            '',
+            {
+                fontSize: '16px',
+                fill: '#9fe8ff',
+                fontFamily: 'PixelOperatorMono',
+                backgroundColor: '#000000',
+                padding: { x: 8, y: 4 }
+            }
+        );
+        this.heardNote.setOrigin(1, 0.5);
+        this.heardNote.setResolution(1);
+        this.heardNote.setScrollFactor(0);
+        this.heardNote.setDepth(3004);
+        this.heardNote.setVisible(false);
         // The plate is thin, so its hit area reaches a little above and
         // below it (a finger on a phone needs the room). Measured on every
         // test because the caption's width changes with its text.
@@ -656,6 +675,12 @@ class DialogueManager {
         this.postCaption.setVisible(!!post);
         this.postCaptionUrl = postLink(post);
         this.postCaptionPress = null;
+        // "14 players have heard this story · last: …" (online only; null until the server has answered)
+        const heard = post && post.id != null ? OnlineSeam.call('heard', String(post.id)) : null;
+        if (this.heardNote) {
+            this.heardNote.setVisible(!!heard);
+            if (heard) this.heardNote.setText(heard);
+        }
         if (!post) return;
         if (!this.captionContext) {
             this.captionContext = document.createElement('canvas').getContext('2d');
@@ -727,6 +752,7 @@ class DialogueManager {
         this.postCaption.setVisible(false);
         this.postCaptionUrl = null;
         this.postCaptionPress = null;
+        if (this.heardNote) this.heardNote.setVisible(false);
     }
 
     isVisible() {

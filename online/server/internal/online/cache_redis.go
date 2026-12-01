@@ -18,6 +18,8 @@ import (
 //	save:<uid> (hash)      <part> -> {rev, ts, data}; <part>:rev -> rev; _loaded; TTL 24 h
 //	oauth:state:<state>    {origin, challenge}, 10 min, read with GETDEL
 //	oauth:code:<code>      {user, challenge}, 60 s, read with GETDEL
+//	live:ctl (pub/sub)     the live socket's control channel (#561)
+//	gifts:<uid>:<yyyymmdd> the gifts a player gave that UTC day (#561), 48 h
 type RedisCache struct {
 	rdb *redis.Client
 }
@@ -209,3 +211,44 @@ func (c *RedisCache) TakeLoginCode(ctx context.Context, code string) (*LoginCode
 	}
 	return &v, nil
 }
+
+// incrScript adds one and sets the TTL of a new counter, in one step.
+var incrScript = redis.NewScript(`
+local n = redis.call('INCR', KEYS[1])
+if n == 1 then redis.call('PEXPIRE', KEYS[1], ARGV[1]) end
+return n
+`)
+
+func (c *RedisCache) Incr(ctx context.Context, key string, ttl time.Duration) (int64, error) {
+	return incrScript.Run(ctx, c.rdb, []string{key}, ttl.Milliseconds()).Int64()
+}
+
+func (c *RedisCache) Publish(ctx context.Context, channel string, payload []byte) error {
+	return c.rdb.Publish(ctx, channel, payload).Err()
+}
+
+// Subscribe confirms the subscription before it returns, so a Redis that is
+// down is an error here; once subscribed, go-redis reconnects by itself.
+func (c *RedisCache) Subscribe(ctx context.Context, channel string) (Subscription, error) {
+	ps := c.rdb.Subscribe(ctx, channel)
+	if _, err := ps.Receive(ctx); err != nil {
+		ps.Close()
+		return nil, err
+	}
+	s := &redisSub{ps: ps, ch: make(chan []byte, 64)}
+	go func() {
+		defer close(s.ch)
+		for m := range ps.Channel() {
+			s.ch <- []byte(m.Payload)
+		}
+	}()
+	return s, nil
+}
+
+type redisSub struct {
+	ps *redis.PubSub
+	ch chan []byte
+}
+
+func (s *redisSub) Messages() <-chan []byte { return s.ch }
+func (s *redisSub) Close() error            { return s.ps.Close() }

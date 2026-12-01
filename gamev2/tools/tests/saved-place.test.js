@@ -2,6 +2,7 @@
 module.exports = ({ test, assert, fs, path, vm, GV2, game, realConfig }) => {
     // GameScene.findWalkableNear, the `near` the game hands to SavedPlace.resolve, on the shipped world
     const sceneCtx = vm.createContext({ console, Phaser: { Scene: class {} } });
+    vm.runInContext(fs.readFileSync(path.join(GV2, 'src', 'utils', 'OnlineSeam.js'), 'utf8'), sceneCtx, { filename: 'OnlineSeam.js' });
     vm.runInContext(fs.readFileSync(path.join(GV2, 'src', 'GameScene.js'), 'utf8'), sceneCtx, { filename: 'GameScene.js' });
     const nearIn = (config) => {
         const scene = { config, GRID_SIZE: config.game.gridSize };

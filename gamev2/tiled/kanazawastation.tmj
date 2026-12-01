@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 41,
+   "tilecount": 42,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -288,6 +288,12 @@
      "image": "../assets/sprites/station-wall-orange_0_0.png",
      "imagewidth": 64,
      "imageheight": 128
+    },
+    {
+     "id": 68,
+     "image": "../assets/sprites/station-stamp-stand_0_0.png",
+     "imagewidth": 64,
+     "imageheight": 64
     }
    ]
   }
@@ -2224,7 +2230,7 @@
     0,
     0,
     0,
-    0,
+    69,
     0,
     0,
     0,
@@ -5621,7 +5627,7 @@
     0,
     0,
     0,
-    0,
+    4,
     0,
     0,
     0,

@@ -171,6 +171,8 @@ def station_interior(key, st):
     for x in (range(4, kiosk_x) if large else ()):              # (a small concourse is three rows: no room)
         if x != cx:
             b.put('Over Floor', x, branch, f"station-tactile-{'stop' if x in (4, kiosk_x - 1) else 'h'}_0_0")
+    # the station's stamp for the stamp rally (#561, src/Rally.js): on the concourse east of the exit path
+    place('Collidables', cx + 4, GATE_ROW + 1, 'station-stamp-stand', [(0, 0)])
     b.put('Tops', cx, last, 'station-exit-sign_0_0')
     for x in (cx - 2, cx + 2):                                  # planters either side of the exit
         place('Collidables', x, last - 1, 'station-planter-a' if x < cx else 'station-planter-b',

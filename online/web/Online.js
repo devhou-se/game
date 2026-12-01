@@ -15,6 +15,10 @@
  *   character gamev2_custom_character without its name (the name is the GitHub login)
  *   location  gamev2_location
  * Storage, fetch and the clock are reached through `Online.env`, which the unit tests replace.
+ *
+ * Playing together (#561) rides the same pack: the live socket (Live.js), the other players drawn
+ * (Peers.js), Menu → Players (Players.js) and the emote wheel (Wheel.js). The game reaches them only through the seam statics below,
+ * which `OnlineSeam.call` finds on `window.Online`; offline there is no `Online` and every seam does nothing.
  */
 class Online {
     static PARTS = ['shop', 'painted', 'character', 'location'];
@@ -39,6 +43,7 @@ class Online {
         offline: "can't reach the server: progress is kept on this device until it is back",
         back: 'back online: progress saved',
         signedOut: 'signed out: sign in again to keep saving',
+        banned: "This account can't play online.",
     };
 
     static env = null;
@@ -58,6 +63,7 @@ class Online {
             setTimeout: (fn, ms) => w.setTimeout(fn, ms),
             clearTimeout: (id) => w.clearTimeout(id),
             setInterval: (fn, ms) => w.setInterval(fn, ms),
+            socket: (url) => new w.WebSocket(url),
             random: (n) => w.crypto.getRandomValues(new Uint8Array(n)),
             sha256: async (text) => new Uint8Array(await w.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))),
             locks: w.navigator.locks || null,
@@ -253,7 +259,7 @@ class Online {
             Online.set(Online.SESSION_KEY, JSON.stringify({ v: 1, api: Online.cfg.api, token: res.data.token, user: res.data.user }));
         } else if (/^#login_error=/.test(hash)) {
             clean();
-            return Online.showLogin(Online.MSG.unfinished);
+            return Online.showLogin(hash === '#login_error=banned' ? Online.MSG.banned : Online.MSG.unfinished);
         }
         Online.session = Online.readSession();
         if (!Online.session) return Online.showLogin();
@@ -311,6 +317,7 @@ class Online {
     static ended() {
         Online.remove(Online.SESSION_KEY);
         Online.session = null;
+        if (typeof OnlineLive !== 'undefined') OnlineLive.stop('ended');
         return Online.showLogin(Online.MSG.ended);
     }
 
@@ -389,7 +396,10 @@ class Online {
         if (!scene) return false;
         const on = (sys, fn) => !!(sys && typeof sys[fn] === 'function' && sys[fn]());
         return on(scene.shop, 'isVisible') || on(scene.fishing, 'isActive') ||
-            on(scene.drinkingGame, 'isActive') || on(scene.career, 'isActive');
+            on(scene.drinkingGame, 'isActive') || on(scene.career, 'isActive') ||
+            // the ema wall takes ¥300, the swap screen changes the rally, the gift list the bag (#561)
+            !!(typeof OnlineEma !== 'undefined' && OnlineEma.shown) || !!(typeof OnlineTrade !== 'undefined' && OnlineTrade.shown) ||
+            !!(typeof OnlineGift !== 'undefined' && OnlineGift.shown);
     }
 
     static toast(msg) {
@@ -470,6 +480,7 @@ class Online {
         Online.retry[part] = 0;
         if (res.status === 401) {
             Online.stopped = true;
+            if (typeof OnlineLive !== 'undefined') OnlineLive.stop('ended');
             Online.toast(Online.MSG.signedOut);
             return;
         }
@@ -531,10 +542,35 @@ class Online {
             Online.tick(true);
         }
         Online.stopped = true;
+        if (typeof OnlineLive !== 'undefined') OnlineLive.stop('signed out');
         try { await Online.request('DELETE', '/v1/session', null, { timeout: 3000 }); } catch (e) { /* gone anyway */ }
         Online.remove(Online.SESSION_KEY);
         env.reload();
     }
+
+    // ------------------------------------------------------------ the game's seams (#561)
+    // OnlineSeam.call(name, ...) in the game reaches these; each delegates to the file that does the work.
+
+    /** The end of GameScene.create: the live socket and the other players start with the scene. */
+    static attach(scene) { return OnlineLive.attach(scene); }
+
+    /** InputHandler's overlay list: the online screen that is open (Players, the emote wheel), or nothing. */
+    static overlay() { return OnlinePlayers.shown || OnlineWheel.shown || OnlineBook.shown || OnlineEma.shown || OnlineTrade.shown || OnlineGift.shown; }
+
+    /** A bump on something social (GameScene.checkNPCInteraction): the house guestbook, a shrine's ema rack. True when it took it. */
+    static bump(scene, hit) { return OnlineBook.bump(scene, hit) || OnlineEma.bump(scene, hit); }
+
+    /** A fresh SPACE / ENTER (touch A) with the player free: the emote wheel. True when it opened. */
+    static action(scene) { return OnlineWheel.open(scene); }
+
+    /** Occlusion's list of characters: [character, label] of every other player drawn. */
+    static peers() { return OnlinePeers.pairs(); }
+
+    /** Menu → Players. */
+    static players() { return OnlinePlayers.open(); }
+
+    /** DialogueManager's post caption: "14 players have heard this story · last: …", or null. */
+    static heard(postId) { return OnlinePages.heard(postId); }
 
     // ------------------------------------------------------------ the login page
 

@@ -261,6 +261,8 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
   energy, stamps: {place: 1}, hints: {low: 1} }`
   (a stamp is saved by room key; `Shop.load` moves one saved under an old key to its new one through
   `config.json` `roomRenames`, `Stamps.renamed`, issue #531),
+  plus `rally: { got: { <stamp id>: count }, last: { <stamp id>: 'YYYY-MM-DD' } }` once a stamp of the stamp
+  rally has been taken (#561, `Rally.clean`; below),
   plus `omikuji: {date, i}` once a fortune has been drawn at a shrine or in the temple's fortune drawers (one field for both: `ShrineVisit`, see "Shrine worship
   halls" in `landmarks-and-towns.md`; `Shop.omikujiOf` drops anything that is not one). The wallet also pays
   the shrine's offering (¥5; the temple's box and a pagoda's are the same offering) and fortune (¥100): neither is a purchase, so neither feeds the energy meter
@@ -615,6 +617,23 @@ Career overlay: the same ready screen, clock, ticket counter, pay, bonus, result
   screen), and the browser regression's `career-architect` (a whole shift with real keys and a mouse
   click, then the clock running out) and `phone-landscape-architect` (taps on the board, the d-pad and
   A, a thumb rolled into a diagonal, B clocks off).
+
+### The stamp rally (#561)
+
+Japan's eki stamps: every station has a stamp stand on its concourse (`trains-and-stations.md`) and each
+landmark of `config.json` `rally.landmarks` (`{ id, room, sprite, label, ja }`: Tokyo Tower, Tsutenkaku,
+Fukuoka Tower, Todai-ji, Himeji, Okayama and Hikone castles, Shirakawa-go, Zuihoden, the Sapporo Clock Tower
+and the Akarenga) a fixture you already bump (its `sprite`, in its `room`). A bump takes one of that place's
+stamp, once a **real** day (`todayIso()`, not the game date), so coming back another day gives a duplicate
+(`src/Rally.js`: `stamps`, `collect`, `at`, `bump`, called from `GameScene.checkNPCInteraction` before the
+flavour lines, which a landmark's fixture then says only once its stamp is taken). The toast says a new
+stamp, a duplicate (×n), or at a stand that today's is taken. Rally stamps are kept in the shop blob's `rally`,
+pay nothing and are not the store card's stamps (they never count towards `Stamps.MILESTONES`), so they can
+never become yen. **Menu → Stamp Card**'s second page (←/→, or a tap on the arrows) is the **stamp book**: a
+ring for each place, inked with its Japanese name once its stamp is held, ×n on a duplicate. On the online
+site duplicates are swapped face to face (`online.md`, Swapping stamps); a swap is `Rally.swap`, which only
+ever gives away a stamp held twice or more. Also online, food and drink you carry can be given to a player
+next to you, five a day (`online.md`, Gifts); nothing with a sell price can be, so gifts never become yen.
 
 ### Energy and the stamp card (issue #209)
 

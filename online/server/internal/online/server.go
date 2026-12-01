@@ -20,6 +20,7 @@ type Server struct {
 	gh      *GitHub
 	log     *slog.Logger
 	origins map[string]bool
+	hub     *Hub
 	handler http.Handler
 }
 
@@ -38,6 +39,11 @@ func NewServer(cfg Config, repo *Repo, gh *GitHub, log *slog.Logger) *Server {
 	mux.HandleFunc("DELETE /v1/session", s.authed(s.handleDeleteSession))
 	mux.HandleFunc("GET /v1/state", s.authed(s.handleGetState))
 	mux.HandleFunc("PUT /v1/state/{part}", s.authed(s.handlePutPart))
+	mux.HandleFunc("PUT /v1/heard/{post}", s.authed(s.handleHeard))
+	mux.HandleFunc("GET /v1/pages/{kind}/{place}", s.authed(s.handleGetPage))
+	mux.HandleFunc("PUT /v1/pages/{kind}/{place}", s.authed(s.handlePutPage))
+	s.hub = NewHub(repo, log, s.origins)
+	mux.HandleFunc("GET /v1/live", s.hub.handleLive)
 	if cfg.GitHubMock {
 		mux.Handle(MockGitHubPath+"/", http.StripPrefix(MockGitHubPath, NewMockGitHub()))
 	}
@@ -46,6 +52,10 @@ func NewServer(cfg Config, repo *Repo, gh *GitHub, log *slog.Logger) *Server {
 }
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) { s.handler.ServeHTTP(w, r) }
+
+// Hub is the live socket's roster (main.go starts its control channel and
+// closes it on shutdown).
+func (s *Server) Hub() *Hub { return s.hub }
 
 // requestInfo carries what the log line needs from inside a handler.
 type requestInfo struct{ userID int64 }

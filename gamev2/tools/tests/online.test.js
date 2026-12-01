@@ -503,12 +503,36 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, shopWith, require }) 
 
     // ------------------------------------------------------------------ the game's online seams
 
-    test('online seams: the menu drops Character and puts Sign Out before Credits, keeping its length', () => {
+    test('online seams: the menu drops Character and puts Players and Sign Out before Credits', () => {
         const rows = ['Items', 'Character', 'Create Character', 'Map', 'Credits'].map((text) => ({ text }));
         rows.splice(3, 0, { label: () => 'Voices: ON' });
         const out = game('MenuManager.forOnline')(rows);
-        assert.deepStrictEqual(out.map((o) => o.text || 'voices'), ['Items', 'Create Character', 'voices', 'Map', 'Sign Out', 'Credits']);
-        assert.strictEqual(out.length, rows.length);
+        assert.deepStrictEqual(out.map((o) => o.text || 'voices'), ['Items', 'Create Character', 'voices', 'Map', 'Players', 'Sign Out', 'Credits']);
+        assert.strictEqual(out.length, rows.length + 1);
+        // the game's eleven rows are twelve online, and the panel (110 + 50 a row) still fits the 960 px canvas
+        assert.ok(110 + 12 * 50 <= 960);
+    });
+
+    test('online seams: every seam does nothing and answers nothing without window.Online', () => {
+        const win = game('window');
+        delete win.Online;
+        for (const name of ['attach', 'overlay', 'peers', 'players']) assert.strictEqual(game('OnlineSeam.call')(name, {}), undefined);
+        assert.strictEqual(game('OnlineSeam.get()'), null);
+        const calls = [];
+        try {
+            win.Online = { attach: (s) => { calls.push(s); return 'attached'; }, title: 'not a function' };
+            assert.strictEqual(game('OnlineSeam.call')('attach', 7), 'attached');
+            assert.strictEqual(game('OnlineSeam.call')('title'), undefined);
+            assert.strictEqual(game('OnlineSeam.call')('overlay'), undefined);
+            assert.deepStrictEqual(calls, [7]);
+        } finally {
+            delete win.Online;
+        }
+        // where the game calls them
+        const src = (f) => fs.readFileSync(path.join(GV2, 'src', f), 'utf8');
+        assert.match(src('GameScene.js'), /OnlineSeam\.call\('attach', this\);\n\n        \} catch/);
+        assert.match(src('systems/InputHandler.js'), /OnlineSeam\.call\('overlay'\),\n        \];/);
+        assert.match(src('systems/Occlusion.js'), /OnlineSeam\.call\('peers'\) \|\| \[\]/);
     });
 
     test('online seams: the creator\'s name is the GitHub login only on the online site, and the first creation cannot be skipped', () => {

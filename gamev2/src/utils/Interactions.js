@@ -325,6 +325,13 @@ const Interactions = {
         { kind: 'washer', group: 'flavour', pattern: /^devhouse-washer/, footprint: true, say: 'forty minutes left on the wash. it has said so for an hour' },
         { kind: 'goldfish', group: 'flavour', pattern: /^devhouse-water-bowl/, footprint: true, say: 'two goldfish in a stone bowl. they have seen every stand-up this trip and have no notes' },
         { kind: 'bunk', group: 'flavour', pattern: /^devhouse-bunk/, footprint: true, say: 'the top bunk was claimed on day one. the bottom one was what was left' },
+        // the house guestbook on a table in each Devhouse (#561): online it opens the house's signature book
+        // (OnlineSeam.call('bump')); offline, or with the server away, it says its line
+        { kind: 'house-book', group: 'social', pattern: /^devhouse-guestbook/, footprint: true, say: 'the house guestbook, open on the table. the last page is still blank' },
+        // a station's stamp for the stamp rally (#561): a bump collects the day's stamp (src/Rally.js, both sites)
+        { kind: 'stamp-stand', group: 'rally', pattern: /^station-stamp-stand/, footprint: true },
+        // a shrine hall's rack of ema (#561): online it opens the wall of plaques other players hung; offline its line
+        { kind: 'ema', group: 'social', pattern: /^shrine-in-ema/, footprint: true, say: 'wooden plaques, each one a wish. the ink on the newest is still wet' },
     ],
 
     match(key, roomConfig, venues) {

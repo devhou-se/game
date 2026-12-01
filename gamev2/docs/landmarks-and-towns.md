@@ -2026,6 +2026,9 @@ building cell `(3, 4)`, the right half of its two-wide steps, in line with the b
   `InputHandler.heading()` every frame: while the direction that bumped is held it is still that bump; let go
   or turned about it is over, so a key pressed again inside the menu is a new bump). The rule asks what is
   held and never the clock: a frame of any length with the key down is the same bump (#251).
+- **The ema rack** (`shrine-in-ema`, in every hall): rule `ema`, group `social` (#561). On the online site a
+  bump opens the shrine's wall of plaques other players hung, and hangs one for ¥300 (`online.md`, Ema);
+  offline it says "wooden plaques, each one a wish. the ink on the newest is still wet".
 - **Art**: `tools/generate_shrine_art.py` (needs Pillow; `--preview out.png`) draws every piece as shaded
   pixel art in the two looks (`shrine-in-<piece>-red|blue`, shared pieces `shrine-in-<piece>`), in the
   GuttyKreum pack's colours only (the tool's `PACK`, enforced by `settle()` and `shrines.test.js`), outlined
@@ -2954,6 +2957,12 @@ the art is the home kit plus `tools/generate_devhouse_art.py`.
   the bath, the washers, the goldfish bowl, the bunk. Not the chairs and not the tables: twenty chairs ring
   tables you walk round, and a line on each would toast again and again. The bath and the bunk are also seats
   (issue #227, `Seats.js`): you get onto them instead of bumping them, and their line is said as you settle.
+- **The house guestbook** (#561): `devhouse-guestbook` lies open on a table on one floor of each house, the one
+  everyone passes through (`BOOKS` in `generate_devhouses.py`: Tokyo 3F, Osaka 1F, Shiogama 1F, Kita 1F on its
+  side table, Kanazawa 1F, Fukuoka 1F), on the Other layer with `depthBias` 21 so it sorts over a tall table.
+  Its rule is `house-book`, group `social`: on the online site a bump opens the house's signature book
+  (`online.md`, The signature book); offline it says "the house guestbook, open on the table. the last page
+  is still blank".
   Nobody lives there and nothing is
   sold; `interior` keeps the blog pipeline out, and the trips' `home` cells are where they were.
 - **Lint**: a Devhouse floor is held to the house rules (`house-sealed-floor`, `flavour-no-front`) through

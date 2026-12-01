@@ -91,7 +91,7 @@ class OnlineMerge {
     shop() {
         const b = this.base && typeof this.base === 'object' ? this.base : null;
         const l = this.local, r = this.remote, out = {};
-        const special = new Set(['money', 'items', 'used', 'caught', 'stamps', 'hints', 'career', 'effects']);
+        const special = new Set(['money', 'items', 'used', 'caught', 'stamps', 'hints', 'career', 'effects', 'rally']);
 
         // the wallet and the bag are one group: a purchase moves money into items
         const num = (v) => typeof v === 'number' && isFinite(v);
@@ -125,6 +125,8 @@ class OnlineMerge {
         if (effects !== undefined) out.effects = effects;
         const career = this.career(b && b.career, l.career, r.career);
         if (career !== undefined) out.career = career;
+        const rally = this.rally(b && b.rally, l.rally, r.rally);
+        if (rally !== undefined) out.rally = rally;
 
         for (const key of new Set([...Object.keys(l), ...Object.keys(r)])) {
             if (special.has(key)) continue;
@@ -171,6 +173,18 @@ class OnlineMerge {
             out.jobs[id] = job;
         }
         return out;
+    }
+
+    /** The stamp rally (#561): the stamps held are counters (summed); the day each was last taken, the later. */
+    rally(b, l, r) {
+        if (l === undefined && r === undefined) return undefined;
+        const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+        const L = obj(l), R = obj(r), B = obj(b);
+        const last = {};
+        for (const side of [obj(L.last), obj(R.last)]) {
+            for (const [id, d] of Object.entries(side)) if (typeof d === 'string' && !(last[id] >= d)) last[id] = d;
+        }
+        return { got: this.counters(B.got, L.got, R.got), last };
     }
 
     /** Each room's walked cells: the union. */

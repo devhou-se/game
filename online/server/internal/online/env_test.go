@@ -60,6 +60,7 @@ func (s *syncBuffer) String() string {
 type testEnv struct {
 	t     *testing.T
 	cfg   Config
+	api   *Server
 	srv   *httptest.Server
 	gh    *httptest.Server // the mock GitHub, on its own server
 	store Store
@@ -127,7 +128,8 @@ func newEnv(t *testing.T, opts ...envOptions) *testEnv {
 	log := slog.New(slog.NewTextHandler(e.logs, nil))
 	e.repo = NewRepo(e.store, e.cache, log, e.cfg.SessionTTL)
 	e.repo.Now = e.clock.Now
-	handler = NewServer(e.cfg, e.repo, NewGitHub(e.cfg), log)
+	e.api = NewServer(e.cfg, e.repo, NewGitHub(e.cfg), log)
+	handler = e.api
 	return e
 }
 

@@ -33,6 +33,9 @@ byte-identical on any machine.
                                  says 運休 NO SERVICE (issue #502)
   station-door-mark              where the train's doors stop (Over Floor)
   station-lockers                2x2 coin lockers
+  station-stamp-stand            1x1 the station's commemorative stamp on its desk,
+                                 the ink pad beside it and a stamped slip on the front
+                                 (issue #561: the stamp rally, src/Rally.js)
   station-name-<town>            3x1 name board for EVERY station in
                                  generate_stations.py's STATIONS table, with
                                  the Japanese name from STATION_JA when it has
@@ -671,6 +674,23 @@ def name_key(station_key):
     return f'station-name-{town.lower()}'
 
 
+def stamp_stand():
+    """The eki stamp (#561): a small desk on the concourse with the station's rubber stamp in its holder,
+    the ink pad open beside it, and on the desk's red front a slip printed with the stamp's red ring."""
+    im, d = new(C, C)
+    R(d, 4, 29, 27, 31, SHADE)                                          # its shadow
+    block(d, 3, 9, 28, 16, STONE, STONE_HI, STONE_LO)                   # the desk top
+    block(d, 4, 16, 27, 28, RUST, RUST_HI, RUST_LO)                     # its front
+    block(d, 10, 18, 21, 27, TILE_HI, TILE_HI, TILE)                    # a slip on it, stamped
+    disc(d, 15, 22, 3, RUST)
+    disc(d, 15, 22, 1, TILE_HI)
+    block(d, 6, 2, 13, 11, METAL_DK, METAL_LO, IRON_LO)                 # the stamp in its holder
+    R(d, 8, 0, 11, 2, IRON)
+    block(d, 16, 6, 26, 11, IRON_LO, IRON, PANEL)                       # the ink pad, lid up
+    R(d, 18, 8, 24, 9, RUST_DK)
+    return im
+
+
 def sprites():
     out = {
         'station-wall-orange': wall('train-orange'),
@@ -692,6 +712,7 @@ def sprites():
         'station-platform-sign': platform_sign,
         'station-door-mark': door_mark,
         'station-lockers': lockers,
+        'station-stamp-stand': stamp_stand,
     }
     stations, ja = stations_table()
     for key, st in stations.items():

@@ -10,14 +10,15 @@ class MenuManager {
 
     /**
      * The menu's rows for a signed-in online player (#559): no Character (the
-     * online site plays the custom character only) and Sign Out before Credits,
-     * so the panel keeps its size.
+     * online site plays the custom character only), then Players (who is
+     * online, and hiding them: #561) and Sign Out before Credits.
      */
     static forOnline(options) {
         const out = options.filter((o) => o.text !== 'Character');
         const credits = out.findIndex((o) => o.text === 'Credits');
+        const players = { text: 'Players', action: () => window.Online.players() };
         const signOut = { text: 'Sign Out', action: () => window.Online.signOut() };
-        out.splice(credits < 0 ? out.length : credits, 0, signOut);
+        out.splice(credits < 0 ? out.length : credits, 0, players, signOut);
         return out;
     }
 

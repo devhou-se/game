@@ -2,8 +2,8 @@
 // The online site's build (#559): `node online/web/build.js --api <origin> [--out <dir>] [--commit <sha>]`.
 //
 // The online site is the offline game's deploy build (gamev2/tools/build_dist.js) with one more script, the
-// gate (Merge.js then Online.js, as pack/online.<hash>.js), which signs the player in and pulls their save
-// before it loads the game's bundle itself. So in the built index.html:
+// gate (Merge.js, the #561 live files, then Online.js, as pack/online.<hash>.js), which signs the player in
+// and pulls their save before it loads the game's bundle itself. So in the built index.html:
 //   - the game's bundle tag becomes `window.GAME_ONLINE` (the backend's origin, the bundle to load, the
 //     title, the solo link) and the online pack's tag;
 //   - the two pack preload hints go (a visitor who never signs in does not download the packs; the gate adds
@@ -19,7 +19,8 @@ const { execFileSync } = require('child_process');
 const WEB = __dirname;
 const ROOT = path.resolve(WEB, '..', '..');
 const offline = require(path.join(ROOT, 'gamev2', 'tools', 'build_dist'));
-const SOURCES = ['Merge.js', 'Online.js'];
+// Online.js last: it starts the gate, and the seams it declares delegate to the classes before it
+const SOURCES = ['Merge.js', 'Live.js', 'Peers.js', 'Players.js', 'Wheel.js', 'Follow.js', 'Pages.js', 'Ema.js', 'Trade.js', 'Gift.js', 'Online.js'];
 const TITLE = 'mmo.devhou.se';
 const SOLO = 'https://game.devhou.se';
 

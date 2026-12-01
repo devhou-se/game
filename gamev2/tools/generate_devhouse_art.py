@@ -73,6 +73,10 @@ a wall here is the colour of a home-kit wall beside it; nothing is lit yellow.
   the roof garden
     devhouse-rock_0_0, -shrub_0_0, -lantern_0_0 (unlit; it glows at night: src/utils/Glows.js),
     devhouse-garden-seat_0_0, -water-bowl_0_0 (goldfish in it)
+  the house guestbook (#561)
+    devhouse-guestbook_0_0  1x1   a book lying open on a table, clear round it: put on the Other layer
+                                  over a table's cell, it sorts over the table (depthBias 21: a tall
+                                  table's feet are two rows further down)
 
 What a bump on each says is in src/utils/Interactions.js. No rubbish bin in it.
 
@@ -682,6 +686,24 @@ def side_table():
     H(d, 10, 21, 9, rgb('e6bfa3'))
     mug(d, 9, 12)
     R(d, 17, 11, 23, 15, INDIGO); H(d, 17, 23, 11, INDIGO_HI); V(d, 17, 11, 15, PAPER)      # a paperback
+    outline(im, NAVY)
+    return im
+
+
+def guestbook():
+    """The house guestbook (#561): an open book with a red cloth cover, a ribbon, a few signed lines and a
+    pen beside it, lying on a table top: clear all round, so the table shows through."""
+    im, d = canvas(1, 1)
+    R(d, 7, 9, 24, 21, RED_LO)                             # the cover, a little wider than the pages
+    R(d, 8, 9, 23, 20, RED)
+    R(d, 8, 10, 15, 19, PAPER); R(d, 16, 10, 23, 19, PAPER)        # the two pages
+    H(d, 8, 15, 19, PAPER_DK); H(d, 16, 23, 19, PAPER_DK)
+    V(d, 15, 10, 19, PAPER_LO); V(d, 16, 10, 19, PAPER_DK)          # the gutter
+    for y in (12, 14, 16):                                 # signatures on the left page, one on the right
+        H(d, 9, 13 - (y % 3), y, INDIGO_LO)
+    H(d, 18, 21, 12, INDIGO_LO)
+    V(d, 19, 20, 23, GOLD)                                 # the ribbon hanging out
+    R(d, 21, 22, 26, 23, STEEL_LO); P(d, GOLD, (26, 22))   # a pen
     outline(im, NAVY)
     return im
 
@@ -1458,6 +1480,8 @@ SPRITES = {      # key: (builder, tileNames label)
     'devhouse-stairwell-h_0_0': (stairwell_h, 'devhouse-stairwell'),
     'devhouse-bed-h_0_0': (bed_h, 'devhouse-bed'),
     'devhouse-kitchen-v_0_0': (kitchen_v, 'devhouse-kitchen'),
+    # #561: the guestbook on a table in each house
+    'devhouse-guestbook_0_0': (guestbook, 'devhouse-guestbook'),
 }
 
 # the east half of a floor tile, laid on Over Floor over a north-south wall's cell so the floor of the room
@@ -1472,7 +1496,8 @@ HALVES = {'devhouse-half-wood_0_0': 'home-wood-floor_0_0', 'devhouse-half-tile_0
 BANDS = [k for k in SPRITES if k.startswith(('devhouse-wall-edge', 'devhouse-shoji-h'))]
 STRIPS = ['devhouse-wall-v_0_0', 'devhouse-wall-v-end_0_0', 'devhouse-shoji-v_0_0', 'devhouse-shoji-v-end_0_0',
           'devhouse-glass-v_0_0']
-EXTRA = dict({k: {'edge': 's', 'depthBias': -3} for k in BANDS}, **{k: {'depthBias': -4} for k in STRIPS})
+EXTRA = dict({k: {'edge': 's', 'depthBias': -3} for k in BANDS}, **{k: {'depthBias': -4} for k in STRIPS},
+             **{'devhouse-guestbook_0_0': {'depthBias': 21}})
 
 
 def main():

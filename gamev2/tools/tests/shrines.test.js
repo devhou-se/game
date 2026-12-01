@@ -279,9 +279,12 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
         const hall = { interior: true, shopEnabled: false, lanternLight: true };
         assert.deepStrictEqual(plain(I.match('shrine-in-saisen_0_0', hall)), { kind: 'offering', group: 'shrine', footprint: true });
         assert.deepStrictEqual(plain(I.match('shrine-in-omikuji_0_0', hall)), { kind: 'omikuji', group: 'shrine', footprint: true });
-        for (const key of ['shrine-in-omikuji-rail_0_0', 'shrine-in-ema_0_0', 'shrine-in-bell_0_0']) {
+        for (const key of ['shrine-in-omikuji-rail_0_0', 'shrine-in-bell_0_0']) {
             assert.strictEqual(I.match(key, hall), null, key);
         }
+        // the ema rack is social (#561): online it opens the wall of plaques, offline it says its line
+        assert.deepStrictEqual(plain(I.match('shrine-in-ema_0_0', hall)), { kind: 'ema', group: 'social', footprint: true,
+            say: 'wooden plaques, each one a wish. the ink on the newest is still wet' });
         // the counter is the miko's, painted into it: a bump is her line, in her words, and nothing sold (#540)
         assert.deepStrictEqual(plain(I.match('shrine-in-counter_0_0', hall)), { kind: 'miko', group: 'flavour', footprint: true,
             say: '"Charms for the road, for exams, for luck in love. A fortune is a hundred yen."' });

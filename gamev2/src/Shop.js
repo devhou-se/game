@@ -187,6 +187,7 @@ class Shop {
         // place id -> 1 (the stamp card), each under its room's current key (issue #531)
         this.stamps = Stamps.renamed(Stamps.clean(raw.stamps), ((this.scene && this.scene.config) || {}).roomRenames);
         this.hints = Stamps.clean(raw.hints);       // one-time hints already given
+        this.rally = Rally.clean(raw.rally);        // the stamp rally's stamps (#561): not the store card's
         // the day's omikuji, {date, i}, when one has been drawn (ShrineVisit; absent in older blobs)
         this.omikuji = Shop.omikujiOf(raw.omikuji);
         // the palace's visitors' book, {date, n}, once it has been signed (PalaceVisit; absent in older blobs)
@@ -221,6 +222,7 @@ class Shop {
             if (this.guestbook) blob.guestbook = this.guestbook;   // only once the palace's book has been signed
             if (this.career) blob.career = this.career;   // only once hired: having one is the staff pass
             if (this.riding) blob.riding = this.riding;   // only while a bicycle is ridden
+            if (!Rally.empty(this.rally)) blob.rally = this.rally;   // only once a rally stamp has been taken (#561)
             localStorage.setItem(this.STORE_KEY, JSON.stringify(blob));
         } catch (e) { /* private mode etc — play on without persistence */ }
     }

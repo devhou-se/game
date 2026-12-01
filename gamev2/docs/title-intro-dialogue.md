@@ -95,6 +95,11 @@ binding and changes no hint or panel size. `posts` belong to the dialogue they w
 `resolveNpc` clears them when a later state changes the dialogue without naming its own (same rule as
 `voice`). The plumbing is `resolved.posts` → `NPCManager.spawnNPC` → `npc.posts`, exactly like `photo`;
 `play.js` prints `from: <title> <url>` under an NPC's lines.
+
+**Who has heard it** (online only, #561): on the online site a second plate, `heardNote`, in the caption's style in
+pale blue (`#9fe8ff`), straddles the panel's bottom edge at its right end: "1 player has heard this story: you
+are the first" or "14 players have heard this story · last: alice, bob" (`OnlineSeam.call('heard', post.id)`
+in `updatePostCaption`; `online.md`, "X was here"). Offline, and until the server answers, it is hidden.
 - **Recording**: the payload's `title` is always kept; `url` only if the payload has one (today's payload is
   `{post_id, title, author, date, content}` — the www-jp workflow has to add `url` for links to appear).
 - **Backfill**: `python3 tools/blog_to_npc.py --backfill-posts posts.json [--dry-run]` fills title/url into

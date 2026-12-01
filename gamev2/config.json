@@ -1569,6 +1569,87 @@
     "startX": 29,
     "startY": 38
   },
+  "rally": {
+    "landmarks": [
+      {
+        "id": "tokyo-tower",
+        "ja": "\u6771\u4eac\u30bf\u30ef\u30fc",
+        "label": "Tokyo Tower",
+        "room": "DeckPark1",
+        "sprite": "tokyo-tower-in-sign"
+      },
+      {
+        "id": "tsutenkaku",
+        "ja": "\u901a\u5929\u95a3",
+        "label": "Tsutenkaku",
+        "room": "DeckOsaka1",
+        "sprite": "tsutenkaku-in-billiken"
+      },
+      {
+        "id": "fukuoka-tower",
+        "ja": "\u798f\u5ca1\u30bf\u30ef\u30fc",
+        "label": "Fukuoka Tower",
+        "room": "DeckFukuoka1",
+        "sprite": "deck-in-compass"
+      },
+      {
+        "id": "todaiji",
+        "ja": "\u6771\u5927\u5bfa",
+        "label": "Todai-ji",
+        "room": "ShopNara_36_9",
+        "sprite": "daibutsuden-in-buddha"
+      },
+      {
+        "id": "himeji",
+        "ja": "\u59eb\u8def\u57ce",
+        "label": "Himeji Castle",
+        "room": "ShopHimeji_13_7",
+        "sprite": "himeji-keep-in-model"
+      },
+      {
+        "id": "okayama",
+        "ja": "\u5ca1\u5c71\u57ce",
+        "label": "Okayama Castle",
+        "room": "ShopOkayama_17_18",
+        "sprite": "okayama-keep-in-shachi"
+      },
+      {
+        "id": "hikone",
+        "ja": "\u5f66\u6839\u57ce",
+        "label": "Hikone Castle",
+        "room": "ShopLakeBiwa_35_11",
+        "sprite": "biwa-keep-in-banner"
+      },
+      {
+        "id": "shirakawago",
+        "ja": "\u767d\u5ddd\u90f7",
+        "label": "Shirakawa-go",
+        "room": "ShopShirakawago_19_10",
+        "sprite": "gassho-in-bales"
+      },
+      {
+        "id": "zuihoden",
+        "ja": "\u745e\u9cf3\u6bbf",
+        "label": "Zuihoden",
+        "room": "ShopSendai_50_12",
+        "sprite": "zuihoden-in-shrine"
+      },
+      {
+        "id": "clock-tower",
+        "ja": "\u6642\u8a08\u53f0",
+        "label": "Sapporo Clock Tower",
+        "room": "ShopSapporo_39_18",
+        "sprite": "tokeidai-in-wall-works"
+      },
+      {
+        "id": "akarenga",
+        "ja": "\u8d64\u308c\u3093\u304c",
+        "label": "Akarenga",
+        "room": "ShopSapporo_5_16",
+        "sprite": "akarenga-in-model"
+      }
+    ]
+  },
   "roomRenames": {
     "DonTakoteMarket": "DonTakoteMarket_48_29",
     "DonTakoteOsaka": "DonTakoteOsaka_15_16",
@@ -8435,7 +8516,9 @@
         {
           "collision": false,
           "name": "Other",
-          "tiles": {},
+          "tiles": {
+            "6,6": 1515
+          },
           "z": 6
         },
         {
@@ -9019,7 +9102,9 @@
         {
           "collision": false,
           "name": "Other",
-          "tiles": {},
+          "tiles": {
+            "8,5": 1515
+          },
           "z": 6
         },
         {
@@ -10026,7 +10111,9 @@
         {
           "collision": false,
           "name": "Other",
-          "tiles": {},
+          "tiles": {
+            "10,5": 1515
+          },
           "z": 6
         },
         {
@@ -12015,7 +12102,9 @@
         {
           "collision": false,
           "name": "Other",
-          "tiles": {},
+          "tiles": {
+            "8,9": 1515
+          },
           "z": 6
         },
         {
@@ -14211,7 +14300,9 @@
         {
           "collision": false,
           "name": "Other",
-          "tiles": {},
+          "tiles": {
+            "15,7": 1515
+          },
           "z": 6
         },
         {
@@ -16030,7 +16121,9 @@
         {
           "collision": false,
           "name": "Other",
-          "tiles": {},
+          "tiles": {
+            "7,7": 1515
+          },
           "z": 6
         },
         {
@@ -30009,6 +30102,7 @@
             "20,18": 468,
             "20,8": 450,
             "21,0": 438,
+            "21,10": 1516,
             "21,18": 468,
             "21,9": 454,
             "22,0": 438,
@@ -30219,6 +30313,7 @@
             "20,9": 288,
             "21,0": 288,
             "21,1": 288,
+            "21,10": 288,
             "21,18": 288,
             "21,19": 288,
             "21,2": 288,
@@ -32297,6 +32392,7 @@
             "14,13": 468,
             "14,9": 454,
             "15,0": 438,
+            "15,10": 1516,
             "15,13": 468,
             "15,7": 444,
             "15,9": 455,
@@ -32431,6 +32527,7 @@
             "14,9": 288,
             "15,0": 288,
             "15,1": 288,
+            "15,10": 288,
             "15,13": 288,
             "15,14": 288,
             "15,2": 288,
@@ -55440,6 +55537,7 @@
             "20,18": 468,
             "20,8": 450,
             "21,0": 438,
+            "21,10": 1516,
             "21,18": 468,
             "21,9": 454,
             "22,0": 438,
@@ -55650,6 +55748,7 @@
             "20,9": 288,
             "21,0": 288,
             "21,1": 288,
+            "21,10": 288,
             "21,18": 288,
             "21,19": 288,
             "21,2": 288,
@@ -118824,6 +118923,7 @@
             "20,18": 468,
             "20,8": 450,
             "21,0": 438,
+            "21,10": 1516,
             "21,18": 468,
             "21,9": 454,
             "22,0": 438,
@@ -119034,6 +119134,7 @@
             "20,9": 288,
             "21,0": 288,
             "21,1": 288,
+            "21,10": 288,
             "21,18": 288,
             "21,19": 288,
             "21,2": 288,
@@ -146843,6 +146944,7 @@
             "20,18": 468,
             "20,8": 450,
             "21,0": 438,
+            "21,10": 1516,
             "21,18": 468,
             "21,9": 454,
             "22,0": 438,
@@ -147053,6 +147155,7 @@
             "20,9": 288,
             "21,0": 288,
             "21,1": 288,
+            "21,10": 288,
             "21,18": 288,
             "21,19": 288,
             "21,2": 288,
@@ -155344,6 +155447,7 @@
             "20,18": 468,
             "20,8": 450,
             "21,0": 438,
+            "21,10": 1516,
             "21,18": 468,
             "21,9": 454,
             "22,0": 438,
@@ -155554,6 +155658,7 @@
             "20,9": 288,
             "21,0": 288,
             "21,1": 288,
+            "21,10": 288,
             "21,18": 288,
             "21,19": 288,
             "21,2": 288,
@@ -195545,6 +195650,7 @@
             "20,18": 468,
             "20,8": 450,
             "21,0": 438,
+            "21,10": 1516,
             "21,18": 468,
             "21,9": 454,
             "22,0": 438,
@@ -195755,6 +195861,7 @@
             "20,9": 288,
             "21,0": 288,
             "21,1": 288,
+            "21,10": 288,
             "21,18": 288,
             "21,19": 288,
             "21,2": 288,
@@ -201893,6 +202000,12 @@
     "devhouse-gravel_0_0": {
       "anchorX": 0.5,
       "anchorY": 0.5,
+      "frameCount": 1
+    },
+    "devhouse-guestbook_0_0": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "depthBias": 21,
       "frameCount": 1
     },
     "devhouse-half-gravel_0_0": {
@@ -212399,6 +212512,11 @@
       "anchorY": 0.25,
       "frameCount": 1
     },
+    "station-stamp-stand_0_0": {
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "frameCount": 1
+    },
     "station-tactile-h_0_0": {
       "anchorX": 0.5,
       "anchorY": 0.5,
@@ -214159,6 +214277,7 @@
     "devhouse-garden-seat_0_0": "devhouse-garden-seat",
     "devhouse-glass-v_0_0": "devhouse-glass",
     "devhouse-gravel_0_0": "devhouse-gravel",
+    "devhouse-guestbook_0_0": "devhouse-guestbook",
     "devhouse-half-gravel_0_0": "devhouse-floor",
     "devhouse-half-tatami-e_0_0": "devhouse-floor",
     "devhouse-half-tatami-w_0_0": "devhouse-floor",
@@ -215853,6 +215972,7 @@
     "station-railing-mid_0_0": "station-railing-mid",
     "station-railing-post_0_0": "station-railing-post",
     "station-stairs_0_0": "station-stairs",
+    "station-stamp-stand_0_0": "station-stamp-stand",
     "station-tactile-h_0_0": "station-tactile-h",
     "station-tactile-stop_0_0": "station-tactile-stop",
     "station-tactile-v_0_0": "station-tactile-v",
@@ -217575,7 +217695,9 @@
     "karuizawa-lounge-in-armchair_0_0",
     "karuizawa-lounge-in-table_0_0",
     "karuizawa-lounge-in-counter_0_0",
-    "karuizawa-lounge-in-lantern_0_0"
+    "karuizawa-lounge-in-lantern_0_0",
+    "devhouse-guestbook_0_0",
+    "station-stamp-stand_0_0"
   ],
   "trips": [
     {

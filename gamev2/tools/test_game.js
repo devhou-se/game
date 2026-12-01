@@ -26,8 +26,8 @@ const ctx = vm.createContext({
     window: { dispatchEvent: (e) => fired.push(e.type + ':' + e.code) },
 });
 const load = (f) => vm.runInContext(fs.readFileSync(path.join(GV2, 'src', f), 'utf8'), ctx, { filename: f });
-['utils/ConfigCodec.js', 'systems/TiledAdapter.js', 'utils/Trips.js', 'utils/NpcStates.js', 'utils/Hints.js', 'utils/SavedPlace.js', 'MenuManager.js', 'TrainTravel.js', 'StationPicker.js', 'DatePicker.js', 'DialogueManager.js', 'systems/Viewport.js', 'systems/UIScale.js', 'systems/TouchControls.js',
-    'utils/JapaneseFont.js', 'ItemIcons.js', 'Energy.js', 'Shop.js', 'Bicycle.js', 'Slurp.js', 'Fishing.js', 'DrinkingGame.js', 'ArchitectDiagram.js', 'Career.js', 'AchievementManager.js', 'CharacterCreator.js', 'CharacterSelect.js', 'Intro.js', 'systems/NPCManager.js',
+['utils/ConfigCodec.js', 'systems/TiledAdapter.js', 'utils/Trips.js', 'utils/NpcStates.js', 'utils/Hints.js', 'utils/SavedPlace.js', 'utils/OnlineSeam.js', 'MenuManager.js', 'TrainTravel.js', 'StationPicker.js', 'DatePicker.js', 'DialogueManager.js', 'systems/Viewport.js', 'systems/UIScale.js', 'systems/TouchControls.js',
+    'utils/JapaneseFont.js', 'ItemIcons.js', 'Energy.js', 'Rally.js', 'Shop.js', 'Bicycle.js', 'Slurp.js', 'Fishing.js', 'DrinkingGame.js', 'ArchitectDiagram.js', 'Career.js', 'AchievementManager.js', 'CharacterCreator.js', 'CharacterSelect.js', 'Intro.js', 'systems/NPCManager.js',
     'utils/Seats.js', 'systems/RoomManager.js', 'systems/CollisionSystem.js', 'DebugManager.js', '../tools/world-model.js'].forEach(load);
 const game = (expr) => vm.runInContext(expr, ctx);
 
@@ -130,7 +130,7 @@ const sizeOf = (key) => {
 const worldWith = (stitch, edit) => {
     const w = vm.createContext({ console, URLSearchParams, location: { search: '' } });
     for (const f of ['utils/ConfigCodec.js', 'utils/Trips.js', 'utils/NpcStates.js', 'utils/Interactions.js', 'utils/Seats.js', 'systems/TiledAdapter.js',
-        'systems/RoomManager.js', 'systems/CollisionSystem.js', 'systems/CityStitcher.js', 'systems/Occlusion.js', 'systems/NPCManager.js', 'Shop.js', 'TrainTravel.js',
+        'systems/RoomManager.js', 'systems/CollisionSystem.js', 'systems/CityStitcher.js', 'utils/OnlineSeam.js', 'systems/Occlusion.js', 'systems/NPCManager.js', 'Shop.js', 'TrainTravel.js',
         '../tools/world-model.js']) {
         vm.runInContext(fs.readFileSync(path.join(GV2, 'src', f), 'utf8'), w, { filename: f });
     }

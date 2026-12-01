@@ -16,7 +16,8 @@ class InputHandler {
             down: false,
             esc: false,
             enter: false,
-            space: false
+            space: false,
+            side: false     // left or right, on a paged achievements overlay (the Stamp Card)
         };
 
         // Keys that went down since the last frame (see held())
@@ -67,7 +68,17 @@ class InputHandler {
     handleInput() {
         this.free = false;
         this.routeInput();
+        // was SPACE / ENTER down this frame? (a press is fresh only if it was not: freshAction)
+        this.actionDown = !!((this.spaceKey && this.spaceKey.isDown) || (this.enterKey && this.enterKey.isDown));
         this.tapped.clear();
+    }
+
+    /**
+     * A SPACE / ENTER held now (`held`) is a new press only when it was not down on the frame before
+     * (`wasDown`): a key still held from the overlay, dialogue or menu that just closed is not (#220).
+     */
+    static freshAction(held, wasDown) {
+        return !!held && !wasDown;
     }
 
     /**
@@ -176,10 +187,16 @@ class InputHandler {
             return;
         }
 
-        // Priority 2b: Achievements overlay — ESC closes it (not the menu)
+        // Priority 2b: Achievements overlay — ESC closes it (not the menu); on one with pages (the Stamp
+        // Card and its stamp book, #561) left / right turns them
         if (this.scene.achievementsVisible) {
             const escPressed = this.held(this.escKey) && !this.lastKeyState.esc;
             if (escPressed && this.scene.achievementsCloseCallback) this.scene.achievementsCloseCallback();
+            else if (this.scene.achievementsTurnCallback) {
+                const side = this.held(this.cursors.left) || this.held(this.aKey) || this.held(this.cursors.right) || this.held(this.dKey);
+                if (side && !this.lastKeyState.side) this.scene.achievementsTurnCallback();
+            }
+            this.lastKeyState.side = this.cursors.left.isDown || this.aKey.isDown || this.cursors.right.isDown || this.dKey.isDown;
             this.lastKeyState.esc = this.escKey.isDown;
             return;
         }
@@ -206,6 +223,8 @@ class InputHandler {
             this.scene.drinkingGame && this.scene.drinkingGame.isActive() && this.scene.drinkingGame,
             this.scene.career && this.scene.career.isActive() && this.scene.career,
             this.scene.datePicker && this.scene.datePicker.isVisible() && this.scene.datePicker,
+            // an online screen (#561: Players), or nothing
+            OnlineSeam.call('overlay'),
         ];
         const overlay = overlays.find(Boolean);
         if (overlay) {
@@ -246,6 +265,10 @@ class InputHandler {
         // Priority 5: Player movement (nothing else owned this frame's input:
         // debug mode may move the player or edit the wallet now)
         this.free = true;
+        // a fresh SPACE / ENTER (touch A) does nothing in the open world offline; online it opens the
+        // emote wheel (#561), and the player does not move this frame
+        const action = this.held(this.spaceKey) || this.held(this.enterKey);
+        if (InputHandler.freshAction(action, this.actionDown) && OnlineSeam.call('action', this.scene)) return;
         this.handlePlayerMovement();
     }
 

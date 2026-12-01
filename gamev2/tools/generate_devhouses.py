@@ -175,6 +175,11 @@ STAIR = {'u': 'devhouse-stairs-up_0_0', 'd': 'devhouse-stairs-down_0_0'}
 STAIR_H = {'u': 'devhouse-stairs-up-h_0_0', 'd': 'devhouse-stairs-down-h_0_0'}      # a flight run east-west (#558)
 FLOORING = {'grey': 'devhouse-tile-grey_0_0'}          # a zone kind whose tile is not devhouse-<kind>
 
+# The house guestbook (#561), lying on a table: one a house, on the floor everyone passes through; the floor
+# cell of the table's legend letter (a `plan=` floor's cell row, not its line). Bumped, it opens the house's
+# signature book on the online site (src/utils/Interactions.js, kind house-book) and says a line offline.
+BOOKS = {'T3F': (2, 3), 'O1F': (3, 5), 'S1F': (12, 3), 'N1F': (6, 1), 'K1F': (3, 1), 'F1F': (3, 2)}
+
 # What the floor is laid with, where it is not boards: (kind, x0, y0, x1, y1), floor cells.
 WET = [('tile', 8, 0, 9, 2)]            # Tokyo's wet rooms, at the head of the stair hall
 ZONES = {
@@ -599,6 +604,10 @@ def build(city, i, ways, door, front):
                 assert ch in FREE + 'ud+ ', f'{code}: {ch!r} at {fx},{fy} is not in the legend'
     plus = {(fx, fy) for fy, row in enumerate(rows) for fx, ch in enumerate(row) if ch == '+'}
     assert plus == covered, f'{code}: footprints and their + cells differ: {sorted(plus ^ covered)}'
+    if code in BOOKS:
+        bx, by = BOOKS[code]
+        assert at(bx, by) in 'TMt', f'{code}: the guestbook at {bx},{by} is on {at(bx, by)!r}, not a table'
+        it.put('Other', bx, by, 'devhouse-guestbook_0_0')
 
     # ---- the ways out, last: the stairs, and on the street floor the street -------------------------
     for ch, (fx, fy, arrive) in ways[i].items():

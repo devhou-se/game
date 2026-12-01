@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 37,
+   "tilecount": 38,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -262,6 +262,12 @@
     {
      "id": 36,
      "image": "../assets/sprites/white-vending-machine-top_0_0.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 37,
+     "image": "../assets/sprites/station-stamp-stand_0_0.png",
      "imagewidth": 64,
      "imageheight": 64
     }
@@ -1354,7 +1360,7 @@
     0,
     0,
     0,
-    0,
+    38,
     0,
     0,
     0,
@@ -3271,7 +3277,7 @@
     0,
     0,
     0,
-    0,
+    1,
     0,
     1,
     1,

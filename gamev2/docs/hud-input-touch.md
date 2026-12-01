@@ -30,6 +30,10 @@ The whole game runs on WASD/arrows + SPACE/ENTER + SHIFT, with ESC as the single
 system key — no other bindings (no T shortcut, no ,/. month keys). Touch controls
 synthesize the same keys (d-pad → WASD, A → SPACE, B → ESC, sprint pill → SHIFT).
 - **Movement**: WASD or arrows move 1 cell, Shift doubles speed (not distance)
+- **SPACE/ENTER in the open world** (A on touch): nothing offline. On the online site a fresh press (one that
+  was not down on the frame before, `InputHandler.freshAction`, so a key held from the screen that just closed
+  never counts, #220) opens the emote wheel (`OnlineSeam.call('action', scene)`; `online.md`, The emote wheel):
+  ←/→ choose, ↑/↓ change ring, SPACE/ENTER sends, ESC closes, a tap on a slot sends it
 - **Time Travel**: arrows / WASD move a day or a week, SHIFT + left/right jumps to the previous / next trip, SHIFT + up / down to today / the game's day,
   SPACE/ENTER travels, ESC closes
 - **On a streetcar** (`TramRide`, see "Shuttles" in `ambient-traffic.md`): the direction keys do not walk. At a

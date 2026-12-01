@@ -208,7 +208,9 @@ class Character {
      * A straight move to a cell that asks no collision: the caller has a seat
      * for the character there (Slurp, onto a counter's stool, issue #445).
      */
-    slideTo(gridX, gridY) {
+    /** Glide to a cell without a collision check (a seat, a tram); the online site's
+     *  other players walk with it at the pace their own browser stepped (#561). */
+    slideTo(gridX, gridY, speedMultiplier = 1) {
         if (this.isMoving) return;
         const deltaX = gridX - this.gridX, deltaY = gridY - this.gridY;
         if (!deltaX && !deltaY) return;
@@ -220,7 +222,7 @@ class Character {
         this.startGridY = this.gridY;
         this.targetDeltaX = deltaX;
         this.targetDeltaY = deltaY;
-        this.speedMultiplier = 1;
+        this.speedMultiplier = speedMultiplier;
         this.playWalkAnim();
         this.executeMovement();
     }

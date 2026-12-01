@@ -21,7 +21,8 @@ history (`README.md` names a commit that has it).
   (Tiled maps generated from the config), `assets/`, `tools/` (generators, checks, the blog pipeline),
   `studio/` and `editor/` (in-browser tools).
 - `online/` — the online site, mmo.devhou.se (#559), kept out of `gamev2/` so the regular deploy cannot publish
-  it: `web/` (the sign-in gate and save sync that `web/build.js` puts in front of the offline build),
+  it: `web/` (the sign-in gate and save sync that `web/build.js` puts in front of the offline build, and the
+  other players drawn over the live socket: #561),
   `server/` (the Go backend at mmo.devh.se, Postgres and Redis), `compose.yaml`, and `README.md` for running
   it. `gamev2/docs/online.md` is the guide.
 - `art-source/` — source art, not deployed: the GuttyKreum tile sheets that `gamev2/tools/extract_*.py` cut

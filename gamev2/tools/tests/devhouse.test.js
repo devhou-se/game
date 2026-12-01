@@ -557,10 +557,13 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
         // on the floors themselves: the locked door on Tokyo's ground floor is what you bump there, and nothing is a shop
         const { world } = worldWith(false);
         const seen = {};
+        // ...and the house guestbook (#561), which is social: online it opens the house's book
+        const book = hit('devhouse-guestbook_0_0');
+        assert.ok(book && book.kind === 'house-book' && book.group === 'social' && book.footprint && book.say === book.say.toLowerCase(), plain(book));
         for (const k of ALL) {
             world.enter(k, 0, 0);
             const all = world.interactions();
-            assert.ok(all.every((i) => i.group === 'flavour'), `${k}: ${plain(all.map((i) => i.group))}`);
+            assert.ok(all.every((i) => i.group === 'flavour' || i.kind === 'house-book'), `${k}: ${plain(all.map((i) => i.group))}`);
             seen[k] = plain(all.map((i) => i.kind)).sort();
         }
         assert.deepStrictEqual(seen.DevhouseTokyo1F, ['locked-door']);
@@ -568,6 +571,10 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
         assert.ok(seen.DevhouseTokyo5F.includes('bath') && seen.DevhouseTokyo5F.includes('locked-door'));
         assert.ok(seen.DevhouseTokyo4F.includes('bunk') && seen.DevhouseTokyo6F.includes('washer') && seen.DevhouseOsaka3F.includes('washer'));
         assert.ok(seen.DevhouseOsaka4F.includes('goldfish'));
+        // one guestbook a house, on the floor everyone passes through
+        const books = Object.keys(seen).filter((k) => seen[k].includes('house-book')).sort();
+        assert.deepStrictEqual(books, ['DevhouseFukuoka1F', 'DevhouseKanazawa1F', 'DevhouseKita1F', 'DevhouseOsaka1F', 'DevhouseShiogama1F', 'DevhouseTokyo3F']);
+        for (const k of books) assert.strictEqual(seen[k].filter((x) => x === 'house-book').length, 1, k);
     });
 
     test('a Devhouse floor is "Devhouse 3F" (or "Devhouse B1") on a phone\'s bar, beside the countdown, and the map knows which city every floor is in (#69, #552)', () => {
@@ -621,15 +628,17 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
         assert.ok(/b\.stamp\('devhouse-fukuoka', 51, 8\)/.test(tool('generate_fukuoka.py')));
         const c = cfg();
         // the palette was appended to: every Devhouse sprite is in it once, after everything that was there before -
-        // #69's 37 in one run, #552's seven in one run after them, and #558's 21 in one run after those
+        // #69's 37 in one run, #552's seven in one run after them, #558's 21 in one run after those, and #561's guestbook
         const mine = c.tilePalette.map((k, i) => [k, i]).filter(([k]) => k.startsWith('devhouse-'));
-        assert.ok(mine.length === 65 && new Set(mine.map(([k]) => k)).size === mine.length, `${mine.length} devhouse sprites`);
+        assert.ok(mine.length === 66 && new Set(mine.map(([k]) => k)).size === mine.length, `${mine.length} devhouse sprites`);
         assert.ok(mine[0][1] > c.tilePalette.indexOf('konbini-gondola-snacks_0_0'));
         const run = (list) => assert.deepStrictEqual(list.map(([, i]) => i), list.map((_, n) => list[0][1] + n), 'one run of new slots');
-        run(mine.slice(0, 37)); run(mine.slice(37, 44)); run(mine.slice(44));
+        run(mine.slice(0, 37)); run(mine.slice(37, 44)); run(mine.slice(44, 65));
+        assert.deepStrictEqual(mine[65][0], 'devhouse-guestbook_0_0');
+        assert.ok(mine[65][1] > mine[64][1]);
         assert.deepStrictEqual(mine.slice(37, 44).map(([k]) => k).sort(), ['devhouse-fukuoka_0_0', 'devhouse-kanazawa_0_0', 'devhouse-kita_0_0', 'devhouse-shiogama_0_0',
             'devhouse-shoji-h_0_0', 'devhouse-shoji-v-end_0_0', 'devhouse-shoji-v_0_0']);
-        assert.deepStrictEqual(mine.slice(44).map(([k]) => k.replace(/^devhouse-|_0_0$/g, '')).sort(), ['bed-h', 'drop', 'glass-v', 'half-gravel', 'half-tatami-e',
+        assert.deepStrictEqual(mine.slice(44, 65).map(([k]) => k.replace(/^devhouse-|_0_0$/g, '')).sort(), ['bed-h', 'drop', 'glass-v', 'half-gravel', 'half-tatami-e',
             'half-tatami-w', 'half-tile', 'half-wood', 'kitchen-v', 'shoji-h-arm-w', 'shoji-h-cap-e', 'shoji-h-cap-w', 'stairs-down-h', 'stairs-up-h', 'stairwell-h',
             'tile-grey', 'wall-edge', 'wall-edge-arm-e', 'wall-edge-arm-w', 'wall-edge-cap-e', 'wall-edge-cap-w']);
         // every sprite the art tool draws is on disk at a whole number of cells, has its name, and is placed
@@ -772,7 +781,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
         const ONE = ['stairs-up', 'stairs-down', 'tile', 'gravel', 'stepping-stone', 'wall-h', 'wall-v', 'wall-v-end',
             'stairwell', 'chair-n', 'chair-s', 'chair-e', 'chair-w', 'stool', 'armchair', 'side-table', 'basin',
             'toilet', 'shower', 'washer', 'rock', 'shrub', 'lantern', 'garden-seat', 'water-bowl',
-            'shoji-v', 'shoji-v-end', 'tile-grey', 'drop', 'glass-v', 'stairs-up-h', 'stairs-down-h', 'stairwell-h', ...Object.keys(HALVES)];
+            'shoji-v', 'shoji-v-end', 'tile-grey', 'drop', 'glass-v', 'stairs-up-h', 'stairs-down-h', 'stairwell-h', 'guestbook', ...Object.keys(HALVES)];
         const LABEL = {
             'table-wide': 'table', 'table-tall': 'table', 'table-small': 'table',
             'chair-n': 'chair', 'chair-s': 'chair', 'chair-e': 'chair', 'chair-w': 'chair',
@@ -790,14 +799,16 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, worldWith, requi
             'wall-edge', 'wall-edge-cap-w', 'wall-edge-cap-e', 'wall-edge-arm-e', 'wall-edge-arm-w', ...Object.keys(HALVES)];
         for (const name of ONE) CELLS[name] = [1, 1];
         for (const name of BANDS) CELLS[name] = [1, 2];
-        assert.strictEqual(Object.keys(CELLS).length, 59);
+        assert.strictEqual(Object.keys(CELLS).length, 60);
         const devhouse = Object.keys(c.spriteMetadata).filter((k) => k.startsWith('devhouse-'));
         assert.deepStrictEqual(devhouse.sort(), [...Object.keys(CELLS).map((n) => `devhouse-${n}_0_0`), ...Object.values(HOUSES).map((h) => h.sprite)].sort());
         for (const [name, [cw, ch]] of Object.entries(CELLS)) {
             const k = `devhouse-${name}_0_0`;
             const { width: w, height: h, data } = png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', k + '.png')));
             assert.deepStrictEqual([w, h], [cw * 64, ch * 64], k);
-            const extra = BANDS.includes(name) ? { edge: 's', depthBias: -3 } : STRIPS.includes(name) ? { depthBias: -4 } : {};
+            // the guestbook lies on a table and sorts over it, a tall one too (#561)
+            const extra = BANDS.includes(name) ? { edge: 's', depthBias: -3 } : STRIPS.includes(name) ? { depthBias: -4 }
+                : name === 'guestbook' ? { depthBias: 21 } : {};
             assert.deepStrictEqual(c.spriteMetadata[k], { frameCount: 1, anchorX: 32 / w, anchorY: 32 / h, ...extra }, k);
             assert.strictEqual(c.tileNames[k], `devhouse-${LABEL[name] || name}`, k);
             if (HALVES[name]) {

@@ -55,5 +55,23 @@ type Cache interface {
 	// TakeLoginCode returns nil when the code is unknown, used or expired.
 	TakeLoginCode(ctx context.Context, code string) (*LoginCode, error)
 
+	// Incr adds one to a counter and returns it; a new counter lives for ttl
+	// (#561: the gifts a player has given on a day).
+	Incr(ctx context.Context, key string, ttl time.Duration) (int64, error)
+
+	// Publish sends payload to every subscriber of channel (#561: the live
+	// socket's control channel, how `ban` and `kick` reach the server).
+	Publish(ctx context.Context, channel string, payload []byte) error
+	// Subscribe listens on channel; the messages arrive on Messages() until
+	// Close. An error is the cache failing (the caller retries).
+	Subscribe(ctx context.Context, channel string) (Subscription, error)
+
+	Close() error
+}
+
+// Subscription is a channel subscribed to. Messages() is closed when the
+// subscription is closed.
+type Subscription interface {
+	Messages() <-chan []byte
 	Close() error
 }

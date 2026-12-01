@@ -120,6 +120,16 @@ func (s *Server) handleCallback(w http.ResponseWriter, r *http.Request) {
 		fail("failed", err.Error())
 		return
 	}
+	banned, err := s.repo.Store.IsBanned(ctx, user.ID, user.Login)
+	if err != nil {
+		s.log.Error("sign-in: cannot read the bans", "err", err.Error())
+		fail("failed", "store unavailable")
+		return
+	}
+	if banned {
+		fail("banned", "banned")
+		return
+	}
 	if err := s.repo.SaveUser(ctx, user); err != nil {
 		s.log.Error("sign-in: cannot save the user", "err", err.Error())
 		fail("failed", "store unavailable")

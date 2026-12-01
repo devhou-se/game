@@ -95,6 +95,10 @@ row in `STATIONS` gets the whole station. Top to bottom:
   `station-lamp-post`, so `DayNight` lights them).
 - **The departures board** you choose from is still opened by walking onto a door cell of the train; the
   LED sign over the gates is scenery.
+- **The stamp stand** (`station-stamp-stand`, 1x1, solid, #561) stands on the concourse at
+  (exit column + 4, gate row + 1): a bump takes the station's stamp for the stamp rally, once a real day
+  (`src/Rally.js`; rule `stamp-stand`, group `rally`; `shop-and-economy.md`, The stamp rally). Every station
+  of the registry has one, so a new station gets its stand from the generator.
 - **Art**: `tools/extract_station.py` cuts the floors, track, benches, notice boards, railing, stairs,
   planters, post box and cat from the GuttyKreum Train Station pack (the pack the trains come from, 4x).
   `tools/generate_station_art.py` draws what the pack lacks, in the house look (#327): sheet colours only
