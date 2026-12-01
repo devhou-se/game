@@ -69,7 +69,9 @@ When a fix lives in a Phaser-side class, pull the decision into a static functio
 the texts (`node tools/test_game.js trips shop`), and says how many ran and how many were left out. Use it
 while working on an area; run the full suite, `node tools/test_game.js` with no text, once before committing.
 The whole suite runs its files several at a time, each file's tests in order in a worker process (one a core,
-up to 8; `--jobs=<n>`, and `--jobs=1` is one process), so a test must not write where another file's test reads;
+up to 8, and no more than the memory free to it holds at about 600 MB a worker; `--jobs=<n>`, and `--jobs=1` is
+one process; a worker exits when its runner goes, so a killed run leaves no orphans), so a test must not write
+where another file's test reads;
 a filtered run is one process. `--reverse` runs the files and tests backwards in one process, to show that no test leans on another. Every run ends with the
 five slowest tests and the run's total time; a test that has become slow should be narrowed, not left slow.
 The exit code is 0 when every test that ran passed, and 1 for a failure or when no test file or name contains

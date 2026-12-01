@@ -4,8 +4,9 @@
 // sorted order; `--reverse` runs files and tests backwards, to show that no test leans on another).
 // `node tools/test_game.js <text> [<text> ...]` runs only the tests whose file name or test name contains
 // one of the texts. After the run it prints the five slowest tests and the run's total time.
-// The whole suite runs its files several at a time (one worker process a core, up to 8; `--jobs=<n>` says
-// how many, `--jobs=1` is one process), so a test must not write where another file's test reads.
+// The whole suite runs its files several at a time (one worker process a core, up to 8, and no more than the
+// free memory holds at about 600 MB a worker; `--jobs=<n>` says how many, `--jobs=1` is one process), so a
+// test must not write where another file's test reads.
 //
 // A test file is `module.exports = ({ test, assert, game, ... }) => { test('name', () => { ... }); };`
 // and takes what it needs from the helpers below (listed in `helpers` at the bottom). A new file needs no
@@ -221,6 +222,8 @@ if (!entries.length) {
 const runTests = async (list, say) => {
     const out = { times: [], failed: 0 };
     for (const [name, { fn }] of list) {
+        // a worker lets its IPC channel be read between tests, so it sees its runner go mid-file (below)
+        if (worker) await new Promise((resolve) => setImmediate(resolve));
         const t0 = process.hrtime.bigint();
         // a test of 5s or more says how long it took: where the run's time goes
         const took = () => { const ms = Number(process.hrtime.bigint() - t0) / 1e6; return ms >= 5000 ? ` (${Math.round(ms / 1000)}s)` : ''; };
@@ -244,9 +247,17 @@ const summary = (times, failed, started, jobs) => {
 // The whole suite runs its files several at a time, each file's tests in order in one process: a worker is
 // this file run again with --worker, handed one file after another. `--jobs=1`, a filter or --reverse runs
 // everything in this process, in order.
-const jobs = filters.length || reverse ? 1 : Math.min(jobsFlag ? Number(jobsFlag.slice(7)) : Math.min(os.cpus().length, 8), files.length);
+// By default a worker a core, up to 8, and as many as the memory free to this process holds (#569): a worker
+// loads every test file and the game, about 450 MB, and on a shared 12 GB host eight of them were killed for
+// memory. process.availableMemory() counts a container's memory limit, which os.freemem() does not.
+const WORKER_BYTES = 600 * 2 ** 20;
+const defaultJobs = (cores, free) => Math.max(1, Math.min(cores, 8, Math.floor(free / WORKER_BYTES)));
+const jobs = filters.length || reverse ? 1 : Math.min(jobsFlag ? Number(jobsFlag.slice(7))
+    : defaultJobs(os.cpus().length, process.availableMemory ? process.availableMemory() : os.freemem()), files.length);
 const started = process.hrtime.bigint();
 if (worker) {
+    // a worker whose runner has gone (killed, or done with it) goes too, instead of running on as an orphan
+    process.on('disconnect', () => process.exit(0));
     process.on('message', async ({ file: f }) => {
         const lines = [];
         const out = await runTests(entries.filter(([, t]) => t.file === f), (line) => lines.push(line));

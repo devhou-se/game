@@ -135,8 +135,9 @@ python3 tools/sync_cities.py --check    # config cities and devhouse.world agree
   (`--jobs=<n>`): each blog test in a process and a config of its own, each share of the generators in a scratch
   project of its own.
 
-- The whole unit suite runs its test files several at a time, a worker process a core up to 8 (`--jobs=<n>`;
-  `--jobs=1` is one process): a test must not write where another file's test reads.
+- The whole unit suite runs its test files several at a time, a worker process a core up to 8 and no more than
+  the free memory holds at about 600 MB each (`--jobs=<n>`; `--jobs=1` is one process): a test must not write
+  where another file's test reads. A worker exits when its runner goes, so a killed run leaves none behind.
 - While working, run only the browser checks of the area you are changing too:
   `node tools/browser/regress.js <text> [<text> ...]` (`regress.js train-ride station`); the whole regression, no
   texts, before pushing.
