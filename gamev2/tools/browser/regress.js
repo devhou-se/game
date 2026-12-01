@@ -1,7 +1,9 @@
-// node regress.js   (or PORT=<port> node regress.js against servers already running)
+// node regress.js [<text> ...]   (or PORT=<port> node regress.js against servers already running)
 //
-// With no PORT it starts the shared Chrome and a server for gamev2/ through serve.js, runs, and stops what it
+// With no PORT it starts this checkout's Chrome and a server for gamev2/ through serve.js, runs, and stops what it
 // started, also when it fails.
+// With texts it runs only the checks whose name contains one of them, and what those need to have run first
+// (only.js): for the checks of the area you are working on. Before landing, the whole suite, no texts.
 // The browser regression suite the merge queue runs before every landing. Exit 0 only when every
 // check passes; one `FAIL <name> <evidence>` line per failure; the last line is `N/N checks passed`.
 // Any console error or page error, on any page, is a failure (the `no-errors` check).
@@ -22,6 +24,7 @@
 const path = require('path');
 const { limits, runMs } = require('./limits');
 const menu = require('./menu');
+const { only } = require('./only');
 
 // a stalled browser must not hang the queue: the whole run and each check have a limit (REGRESS_TIME_SCALE stretches both)
 let LIMITS;
@@ -33,7 +36,7 @@ try { LIMITS = limits(process.env); } catch (e) {
 const { scale: SCALE, deadlineMs: DEADLINE_MS, shareMs: SHARE_MS, checkMs: CHECK_MS } = LIMITS;
 const secs = (ms) => `${+(ms / 1000).toFixed(1)}s`;
 
-// no PORT: start the shared Chrome and the game server, run this file again with the PORT, stop what was started
+// no PORT: start this checkout's Chrome and the game server, run this file again with the PORT, stop what was started
 if (!process.env.PORT) {
     require('./serve').rerunWithServers(__filename).catch((e) => {
         console.log(`FAIL harness ${String(e && e.message || e).replace(/\s+/g, ' ').slice(0, 600)}`);
@@ -51,6 +54,8 @@ const results = [];          // { name, ok, evidence }
 const allErrors = [];        // [where, message]
 const T0 = Date.now();
 const running = new Set();   // names of the checks in flight
+const ONLY = only(process.argv.slice(2));
+let onPage = null;           // the profile in flight: { first: its first check, the one that boots its page }
 
 // ------------------------------------------------------------------ in-page helpers (window.__t)
 
@@ -361,14 +366,14 @@ const frameTime = () => {
  */
 const cleaner = (page, errors) => {
     let gone = null;
-    return async (name, fn) => {
+    return (name, fn) => asked(name, async () => {
         if (gone) {
             results.push({ name, ok: false, evidence: `not run: ${gone} timed out on this page` });
             console.log(`FAIL ${name} not run: ${gone} timed out on this page`);
             return;
         }
         const before = errors.length;
-        const timedOut = await check(name, async () => {
+        const timedOut = await run(name, async () => {
             await fn();
             need(errors.length === before, { errors: errors.slice(before) });
         });
@@ -378,11 +383,27 @@ const cleaner = (page, errors) => {
         // never let one check's leftovers into the next
         await page.evaluate('window.__t && (__t.reset(), true)').catch(() => {});
         await idle(page).catch(() => {});
-    };
+    });
 };
 
-/** Runs one check; returns whether it ran out of time (and may still be running). */
-async function check(name, fn) {
+/**
+ * `go()` if the check is one this run was asked for (every check, with no texts). The first check on a page is the
+ * one that boots it, so it is run first when a later check on its page is the one asked for.
+ */
+async function asked(name, go) {
+    if (ONLY.all) return go();
+    const p = onPage;
+    if (p && !p.first) p.first = { name, go, ran: false };
+    if (!ONLY.wants(name)) return undefined;
+    if (p && p.first.name !== name && !p.first.ran) { p.first.ran = true; await p.first.go(); }
+    if (p && p.first.name === name) p.first.ran = true;
+    return go();
+}
+
+/** One check on its own; returns whether it ran out of time (and may still be running). */
+const check = (name, fn) => asked(name, () => run(name, fn));
+
+async function run(name, fn) {
     const t = Date.now();
     let limit, timedOut = false;
     running.add(name);
@@ -404,6 +425,7 @@ async function check(name, fn) {
 /** One browser context (a profile); its console / page errors are collected under `label`. */
 async function profile(label, opts, body) {
     let ctx;
+    onPage = { first: null };
     try {
         ctx = await open(opts);
         await body(ctx);
@@ -411,6 +433,7 @@ async function profile(label, opts, body) {
         results.push({ name: `${label}-profile`, ok: false, evidence: String(e && e.message || e).slice(0, 400) });
         console.log(`FAIL ${label}-profile ${String(e && e.message || e).replace(/\s+/g, ' ').slice(0, 400)}`);
     } finally {
+        onPage = null;
         if (ctx) {
             for (const m of ctx.errors) allErrors.push([label, m]);
             try { await ctx.close(); } catch (e) { /* the browser is shared: nothing else to do */ }
@@ -4013,6 +4036,7 @@ const deadline = setInterval(() => {
 deadline.unref();
 
 (async () => {
+    if (!ONLY.all) console.log(`only the checks named like ${ONLY.texts.join(', ')} and what they need: not the run to land on`);
     if (SCALE !== 1) console.log(`REGRESS_TIME_SCALE=${SCALE}: the run may take ${secs(DEADLINE_MS)} and ${secs(SHARE_MS)} more for each check that finishes, and a check ${secs(CHECK_MS)}; the assertions are unchanged`);
     const shared = {};
     // one page at a time: a second page booting on the shared Chrome stalls the first one's frames (#238)
@@ -4022,7 +4046,8 @@ deadline.unref();
     await trips(shared);
     await savedPlace();
 
-    await check('no-errors', async () => need(allErrors.length === 0, { errors: allErrors.slice(0, 10), count: allErrors.length }));
+    await run('no-errors', async () => need(allErrors.length === 0, { errors: allErrors.slice(0, 10), count: allErrors.length }));
+    for (const text of ONLY.unmatched()) await run(`only-${text}`, async () => need(false, `no check's name contains ${JSON.stringify(text)}`));
     frameTime();
 
     process.exit(summary());

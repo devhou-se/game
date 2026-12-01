@@ -1,6 +1,6 @@
 // const { open, ready, hold, frames } = require('./browser');
 // const { page, errors, close, url } = await open({ storage: {k: 'v'}, touch: false, width: 1280, height: 960 });
-// Each open() is its own isolated context on the ONE shared browser. ALWAYS close() (try/finally).
+// Each open() is its own isolated context on this checkout's ONE browser (serve.js). ALWAYS close() (try/finally).
 // A key goes down and up through hold(); a script that sends its own key-up waits frames(page) after it.
 const { chromium } = require('playwright-core');
 const { limits } = require('./limits');

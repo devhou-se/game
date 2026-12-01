@@ -121,6 +121,11 @@ python3 tools/sync_cities.py --check    # config cities and devhouse.world agree
 /Library/Developer/CommandLineTools/usr/bin/python3 tools/check_generators.py   # needs Pillow
 ```
 
+- The whole unit suite runs its test files several at a time, a worker process a core up to 8 (`--jobs=<n>`;
+  `--jobs=1` is one process): a test must not write where another file's test reads.
+- While working, run only the browser checks of the area you are changing too:
+  `node tools/browser/regress.js <text> [<text> ...]` (`regress.js train-ride station`); the whole regression, no
+  texts, before pushing.
 - While working, run only the unit tests for the area you are changing: `node tools/test_game.js <text> [<text> ...]`
   runs the tests whose file name or test name contains one of the texts (`node tools/test_game.js trips shop`).
   Run the whole suite, `node tools/test_game.js` with no text, once before committing or pushing.
@@ -153,10 +158,10 @@ python3 tools/sync_cities.py --check    # config cities and devhouse.world agree
 Tests passing is not the bar; the change working for a player is.
 
 - Drive the real game in a browser with **real key presses and real touches**, not by calling game functions:
-  walk to the thing, bump it, open it, leave. Start the shared headless Chrome and the game server with
+  walk to the thing, bump it, open it, leave. Start this checkout's headless Chrome and the game server with
   `node tools/browser/serve.js start` and pass the `PORT=` it prints to your scripts; do not write your own
-  server script. Use `tools/browser/browser.js` (`open`, `ready`, `hold`) for scripts; one shared headless
-  Chrome, never one per script.
+  server script. Use `tools/browser/browser.js` (`open`, `ready`, `hold`) for scripts; one headless
+  Chrome a checkout, never one per script.
 - Check a desktop size (1280x960) and a landscape phone (844x390, touch, with `&touch=1` when you drive it
   with keys). For HUD or text changes also 667x375
   and a portrait phone (390x844).

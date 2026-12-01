@@ -51,11 +51,17 @@ module.exports = { chromium: {
     const get200 = (port) => spawnSync(process.execPath, ['-e', `require('http').get('http://127.0.0.1:${port}/index.html', (r) => { console.log(r.statusCode); r.resume(); }).on('error', () => console.log('error'))`], { encoding: 'utf8' }).stdout.trim();
     const pids = (text) => [...text.matchAll(/\(pid (\d+)\)/g)].map((m) => Number(m[1]));
 
-    test('browser serve: Chrome listens on 127.0.0.1:9333 at /pw, and browser.js connects to that address (#420)', () => {
-        assert.deepStrictEqual(serve.address({}), { host: '127.0.0.1', port: 9333, wsPath: '/pw', ws: 'ws://127.0.0.1:9333/pw' });
+    test('browser serve: each checkout has a Chrome port of its own on 127.0.0.1 at /pw, and browser.js connects to that address (#420)', () => {
+        const mine = serve.checkoutPort();
+        assert.ok(Number.isInteger(mine) && mine >= 9400 && mine <= 9899, `9400-9899: ${mine}`);
+        assert.strictEqual(serve.checkoutPort(serve.GV2), mine, 'the same every time');
+        assert.strictEqual(serve.checkoutPort('/work/game/gamev2'), 9692);
+        assert.notStrictEqual(serve.checkoutPort('/work/game/gamev2'), serve.checkoutPort('/work/game-two/gamev2'), 'another worktree, another Chrome');
+        assert.deepStrictEqual(serve.address({}), { host: '127.0.0.1', port: mine, wsPath: '/pw', ws: `ws://127.0.0.1:${mine}/pw` });
+        assert.strictEqual(serve.address({}, '/work/game-two/gamev2').port, serve.checkoutPort('/work/game-two/gamev2'));
         assert.strictEqual(serve.address({ CHROME_PORT: '9444' }).ws, 'ws://127.0.0.1:9444/pw');
-        assert.deepStrictEqual(serve.launchOptions({}), { host: '127.0.0.1', port: 9333, wsPath: '/pw', headless: true });
-        assert.deepStrictEqual(serve.launchOptions({}, '/x/chrome-headless-shell'), { host: '127.0.0.1', port: 9333, wsPath: '/pw', headless: true, executablePath: '/x/chrome-headless-shell' });
+        assert.deepStrictEqual(serve.launchOptions({}), { host: '127.0.0.1', port: mine, wsPath: '/pw', headless: true });
+        assert.deepStrictEqual(serve.launchOptions({ CHROME_PORT: '9444' }, '/x/chrome-headless-shell'), { host: '127.0.0.1', port: 9444, wsPath: '/pw', headless: true, executablePath: '/x/chrome-headless-shell' });
         const src = fs.readFileSync(path.join(BROWSER, 'browser.js'), 'utf8');
         assert.ok(/require\('\.\/serve'\)/.test(src), 'browser.js requires ./serve');
         assert.ok(src.includes('chromium.connect(address().ws)'), 'browser.js connects to address().ws');

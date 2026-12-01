@@ -63,10 +63,11 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         assert.ok(/module\.exports = \{[^}]*\buntil\b[^}]*\btimer\b[^}]*\bslowMotion\b[^}]*\}/.test(b));
     });
 
-    test('chrome.js starts the shared Chrome where browser.js connects to it (#408)', () => {
+    test('chrome.js starts the checkout\'s Chrome where browser.js connects to it (#408)', () => {
         const src = read('chrome.js');
-        assert.ok(src.includes("host: '127.0.0.1'") && src.includes('port: PORT') && /const HOST = '127\.0\.0\.1', PORT = 9333, WS_PATH = 'pw'/.test(src), 'on 127.0.0.1:9333 at /pw');
-        assert.ok(src.includes("wsPath: 'pw'"));
-        assert.ok(read('browser.js').includes('chromium.connect(address().ws)') && read('serve.js').includes("'ws://127.0.0.1:9333/pw'") || read('serve.js').includes('9333'), 'browser.js connects there (through serve.js)');
+        assert.ok(src.includes("const { host: HOST, port: PORT, ws: WS } = require('./serve').address();"), 'at serve.js\' address()');
+        assert.ok(src.includes("host: '127.0.0.1'") && src.includes('port: PORT') && src.includes("wsPath: 'pw'"), 'on 127.0.0.1 at /pw');
+        assert.ok(!src.includes('9333'), 'no port of its own');
+        assert.ok(read('browser.js').includes('chromium.connect(address().ws)'), 'browser.js connects there (through serve.js)');
     });
 };

@@ -2,17 +2,18 @@
 // node tools/browser/serve.js stop
 //
 // Starts and stops what the browser tools need (#420):
-//  - start: the ONE shared headless Chrome, a playwright launchServer on 127.0.0.1:9333 at /pw (browser.js
-//    connects there), and `python3 -m http.server` serving gamev2/ (or the build in ../dist with --dist) on a
-//    free port. Stdout is exactly `PORT=<port>`; stderr says what happened. Again: reuses what answers and
-//    prints the same port. If the Chromium build playwright-core asks for is missing, the newest
-//    chromium_headless_shell-* under $PLAYWRIGHT_BROWSERS_PATH is launched.
+//  - start: this checkout's headless Chrome, a playwright launchServer on 127.0.0.1 at /pw (browser.js
+//    connects there) on a port of the checkout's own (checkoutPort: 9400-9899 from its path, so two worktrees
+//    do not run on one Chrome), and `python3 -m http.server` serving gamev2/ (or the build in ../dist
+//    with --dist) on a free port. Stdout is exactly `PORT=<port>`; stderr says what happened. Again: reuses
+//    what answers and prints the same port. If the Chromium build playwright-core asks for is missing, the
+//    newest chromium_headless_shell-* under $PLAYWRIGHT_BROWSERS_PATH is launched, or else the installed Chrome.
 //  - stop: stops this checkout's game servers, and Chrome once no server is left, by the pids saved in
-//    gamev2-browser-serve-9333.json in the system temp directory, and only a pid whose command line shows it
+//    gamev2-browser-serve-<chrome port>.json in the system temp directory, and only a pid whose command line shows it
 //    is still that process. Nothing running is not an error.
 // Never stop these with `pkill -f <name>`: the pattern matches the shell running it too (exit 144).
 //
-// CHROME_PORT moves the Chrome off 9333; SERVE_STATE moves the state file (the unit test uses both).
+// CHROME_PORT picks the Chrome's port instead; SERVE_STATE moves the state file (the unit test uses both).
 // No dependency at load time: browser.js and the unit tests require it; playwright-core is required where needed.
 const fs = require('fs');
 const os = require('os');
@@ -27,9 +28,16 @@ const DAEMON = '--chrome-daemon', PYTHON = 'http.server', BROWSER = '--remote-de
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const squeeze = (s) => String(s).replace(/\s+/g, ' ').trim().slice(0, 600);
 
-/** Where the shared Chrome listens: browser.js connects to `ws`. */
-function address(env = process.env) {
-    const port = Number(env.CHROME_PORT) || 9333;
+/** The Chrome port of the checkout whose gamev2/ is `root`: 9400-9899, the same every time. */
+function checkoutPort(root = GV2) {
+    let h = 0;
+    for (const c of root) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return 9400 + h % 500;
+}
+
+/** Where this checkout's Chrome listens: browser.js connects to `ws`. */
+function address(env = process.env, root = GV2) {
+    const port = Number(env.CHROME_PORT) || checkoutPort(root);
     return { host: '127.0.0.1', port, wsPath: '/pw', ws: `ws://127.0.0.1:${port}/pw` };
 }
 
@@ -315,7 +323,13 @@ async function daemon() {
         const { wanted, dir } = wantedChromium(process.env, chromium);
         const fallback = fallbackChromium(dir, wanted);
         if (fallback) console.log(`playwright-core wants chromium_headless_shell-${wanted}, using ${fallback.revision} (${fallback.executablePath})`);
-        const server = await chromium.launchServer(launchOptions(process.env, fallback && fallback.executablePath));
+        const options = launchOptions(process.env, fallback && fallback.executablePath);
+        let server;
+        try { server = await chromium.launchServer(options); } catch (e) {
+            if (fallback || !/Executable doesn't exist/.test(e.message)) throw e;
+            console.log('no Chromium of playwright-core on disk, using the installed Chrome');
+            server = await chromium.launchServer({ ...options, channel: 'chrome' });
+        }
         server.on('close', () => process.exit(0));
         const proc = server.process && server.process();
         console.log(`launched at ${address().ws} (browser pid ${proc && proc.pid})`);
@@ -343,4 +357,4 @@ if (require.main === module) {
     }
 }
 
-module.exports = { address, launchOptions, fallbackChromium, files, readState, ours, start, stop, rerunWithServers, GV2, DIST };
+module.exports = { address, checkoutPort, launchOptions, fallbackChromium, files, readState, ours, start, stop, rerunWithServers, GV2, DIST };

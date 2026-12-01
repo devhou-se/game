@@ -160,6 +160,34 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         return JSON.parse(run.stdout);
     };
 
+    test('browser regression: texts on the command line run the checks named like them and what those need', () => {
+        const { only, NEEDS } = require(path.join(GV2, 'tools', 'browser', 'only.js'));
+        const all = only([]);
+        assert.ok(all.all && all.wants('anything') && all.unmatched().length === 0, 'no texts: every check');
+        const o = only(['konbini-exit', 'tower']);
+        assert.ok(!o.all);
+        for (const name of ['konbini-exit', 'konbini-enter', 'tower-lift', 'tower-lift-skip', 'tower-deck-night', 'phone-landscape-tower']) assert.ok(o.wants(name), name);
+        for (const name of ['konbini-shop', 'boot-returning', 'train-ride']) assert.ok(!o.wants(name), name);
+        assert.deepStrictEqual(o.unmatched(), []);
+        const chain = only(['c'], { c: ['b'], b: ['a'] });
+        assert.ok(chain.wants('a') && chain.wants('b') && !chain.wants('d'), 'what a needed check needs');
+        const none = only(['train', 'nosuch']);
+        none.wants('train-ride'); none.wants('boot-returning');
+        assert.deepStrictEqual(none.unmatched(), ['nosuch'], 'a text no check is named like is said');
+        // every `need(x, 'needs <check>')` in regress.js is in the table under the check it is written in, and every name is a check
+        const src = fs.readFileSync(path.join(GV2, 'tools', 'browser', 'regress.js'), 'utf8');
+        const names = new Set([...src.matchAll(/await (?:cleanly|check)\('([a-z0-9-]+)'/g)].map((m) => m[1]));
+        for (const [name, needs] of Object.entries(NEEDS)) for (const n of [name, ...needs]) assert.ok(names.has(n), `no check called ${n}`);
+        const marks = [...src.matchAll(/'needs ([a-z0-9-]+)'/g)];
+        assert.ok(marks.length >= 7);
+        for (const m of marks) {
+            const before = [...src.slice(0, m.index).matchAll(/await (?:cleanly|check)\('([a-z0-9-]+)'|^async function (\w+)/gm)].pop();
+            if (before[2]) { assert.ok(Object.values(NEEDS).some((v) => v.includes(m[1])), `${m[1]} (in ${before[2]})`); continue; }
+            assert.ok((NEEDS[before[1]] || []).includes(m[1]), `${before[1]} needs ${m[1]}`);
+        }
+        assert.ok(src.includes("const { only } = require('./only')") && src.includes('ONLY.unmatched()'), 'regress.js runs by it and fails a text that matched nothing');
+    });
+
     test('browser regression: the short way round the menu, down on a tie (#252)', () => {
         const { route } = require(path.join(GV2, 'tools', 'browser', 'menu.js'));
         assert.deepStrictEqual(route(0, 0, 11), { dir: 1, steps: 0 });

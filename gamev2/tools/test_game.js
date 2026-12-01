@@ -4,6 +4,8 @@
 // sorted order; `--reverse` runs files and tests backwards, to show that no test leans on another).
 // `node tools/test_game.js <text> [<text> ...]` runs only the tests whose file name or test name contains
 // one of the texts. After the run it prints the five slowest tests and the run's total time.
+// The whole suite runs its files several at a time (one worker process a core, up to 8; `--jobs=<n>` says
+// how many, `--jobs=1` is one process), so a test must not write where another file's test reads.
 //
 // A test file is `module.exports = ({ test, assert, game, ... }) => { test('name', () => { ... }); };`
 // and takes what it needs from the helpers below (listed in `helpers` at the bottom). A new file needs no
@@ -191,8 +193,13 @@ childProcess.spawnSync = (cmd, args, opts) => {
 };
 
 const TESTS = path.join(__dirname, 'tests');
-const reverse = process.argv.includes('--reverse');
-const filters = process.argv.slice(2).filter((a) => a !== '--reverse');
+const flags = process.argv.slice(2).filter((a) => a.startsWith('--'));
+const reverse = flags.includes('--reverse');
+const worker = flags.includes('--worker');
+const jobsFlag = flags.find((a) => /^--jobs=\d+$/.test(a));
+const unknown = flags.filter((a) => a !== '--reverse' && a !== '--worker' && a !== jobsFlag);
+if (unknown.length) { console.log('unknown option ' + unknown.join(' ') + ' (--reverse, --jobs=<n>)'); process.exit(1); }
+const filters = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const files = fs.readdirSync(TESTS).filter((f) => f.endsWith('.test.js')).sort();
 if (!files.length) throw new Error('no test files in ' + TESTS);
 for (file of files) {
@@ -209,23 +216,61 @@ if (!entries.length) {
     console.log('no test file or test name contains ' + filters.map((f) => JSON.stringify(f)).join(' or '));
     process.exit(1);
 }
-let failed = 0;
-const times = [];
-const started = process.hrtime.bigint();
-(async () => {
-    for (const [name, { fn }] of reverse ? entries.reverse() : entries) {
+
+// the tests of `list`, one after another: { lines, times, failed }, each line said through `say` as it is known
+const runTests = async (list, say) => {
+    const out = { times: [], failed: 0 };
+    for (const [name, { fn }] of list) {
         const t0 = process.hrtime.bigint();
         // a test of 5s or more says how long it took: where the run's time goes
         const took = () => { const ms = Number(process.hrtime.bigint() - t0) / 1e6; return ms >= 5000 ? ` (${Math.round(ms / 1000)}s)` : ''; };
-        try { await fn(); console.log('ok   ' + name + took()); }
-        catch (e) { failed++; console.log('FAIL ' + name + took() + '\n     ' + e.message); }
-        times.push([name, Number(process.hrtime.bigint() - t0) / 1e9]);
+        try { await fn(); say('ok   ' + name + took()); }
+        catch (e) { out.failed++; say('FAIL ' + name + took() + '\n     ' + e.message); }
+        out.times.push([name, Number(process.hrtime.bigint() - t0) / 1e9]);
     }
+    return out;
+};
+
+const summary = (times, failed, started, jobs) => {
     const total = Number(process.hrtime.bigint() - started) / 1e9;
     console.log('\nslowest tests:');
     for (const [name, s] of times.sort((a, b) => b[1] - a[1]).slice(0, 5)) console.log(`  ${s.toFixed(2)}s  ${name}`);
-    console.log(`total ${total.toFixed(2)}s`);
+    console.log(`total ${total.toFixed(2)}s` + (jobs > 1 ? ` (${jobs} at a time)` : ''));
     if (filters.length) console.log(`${entries.length} ran, ${tests.size - entries.length} left out`);
     console.log(failed ? `${failed} failed` : `${entries.length} passed`);
     process.exitCode = failed ? 1 : 0;
-})();
+};
+
+// The whole suite runs its files several at a time, each file's tests in order in one process: a worker is
+// this file run again with --worker, handed one file after another. `--jobs=1`, a filter or --reverse runs
+// everything in this process, in order.
+const jobs = filters.length || reverse ? 1 : Math.min(jobsFlag ? Number(jobsFlag.slice(7)) : Math.min(os.cpus().length, 8), files.length);
+const started = process.hrtime.bigint();
+if (worker) {
+    process.on('message', async ({ file: f }) => {
+        const lines = [];
+        const out = await runTests(entries.filter(([, t]) => t.file === f), (line) => lines.push(line));
+        process.send({ file: f, lines, ...out });
+    });
+    process.send({ ready: true });
+} else if (jobs <= 1) {
+    runTests(reverse ? entries.reverse() : entries, (line) => console.log(line)).then(({ times, failed }) => summary(times, failed, started, 1));
+} else {
+    const queue = files.slice();
+    const times = [];
+    let failed = 0, left = jobs;
+    for (let i = 0; i < jobs; i++) {
+        const child = childProcess.fork(__filename, ['--worker'], { stdio: 'inherit' });
+        let doing = null;
+        const next = () => { doing = queue.shift() || null; if (doing) child.send({ file: doing }); else child.disconnect(); };
+        child.on('message', (m) => {
+            if (!m.ready) { console.log(m.lines.join('\n')); times.push(...m.times); failed += m.failed; }
+            next();
+        });
+        child.on('exit', (code, sig) => {
+            // a worker that went with a file in hand: that file has no answer
+            if (doing) { failed++; console.log(`FAIL ${doing}\n     its worker exited (${sig || code}) before the file's tests had an answer`); }
+            if (--left === 0) summary(times, failed, started, jobs);
+        });
+    }
+}

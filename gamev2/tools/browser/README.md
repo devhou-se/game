@@ -18,7 +18,7 @@ Osaka's wheel (boarded by a bump, skipped, the key still held not boarding again
 (exit 1 on any failure; any console or page error is a failure). About 25 seconds.
 
 The profiles (desktop, first-time, the two phones, the trip days) run one page at a time: a second page booting
-on the shared Chrome stalls the first one's frames, and a press or a tap that lands in a stalled frame is lost
+on the same Chrome stalls the first one's frames, and a press or a tap that lands in a stalled frame is lost
 (#238). Two pages at a time a run took about 25 seconds on a fast machine and 75-90 seconds under software
 WebGL. One page at a time, in a Workshop container (headless shell 1248, software WebGL), a check took about
 10 seconds at a 52-55 ms frame time when the suite had grown past 50 checks (#547), so there use
@@ -39,30 +39,38 @@ Commands are from `gamev2/`.
 
 - Needs: `playwright-core` where node finds it (`NODE_PATH=<dir>/node_modules`; the Workshop image has it), a
   Chromium playwright can launch, and `python3`. Neither browser part is vendored.
-- `node tools/browser/regress.js` and `node tools/browser/smoke.js` with no `PORT` start the shared Chrome and a
-  server for `gamev2/`, run, and stop what they started, also when they fail. One such run at a time: the first to
+- `node tools/browser/regress.js` and `node tools/browser/smoke.js` with no `PORT` start this checkout's Chrome and a
+  server for `gamev2/`, run, and stop what they started, also when they fail. One such run at a time in a checkout: the first to
   finish stops what the second is using (start the servers yourself, below, for several).
+- **While working, run only the checks of your area**: `node tools/browser/regress.js <text> [<text> ...]` runs the
+  checks whose name contains one of the texts (`regress.js train-ride station`), each page's first check (the one
+  that boots it) and what a check reads from an earlier one (`NEEDS` in `only.js`; a check that says
+  `need(x, 'needs <name>')` has a row there, and the unit tests hold the two together). Half a minute instead of the
+  whole suite. Its first line says it is not the run to land on, and a text no check is named like fails the run.
+  **Before landing: the whole suite, no texts.**
 - For your own screenshots and play-throughs, or several runs: `node tools/browser/serve.js start` (prints
   `PORT=<port>`; run again, it reuses what is running and prints the same), then
   `PORT=<port> node tools/browser/smoke.js '?notitle=1&nointro=1&tod=night' shot.png`,
   `PORT=<port> node tools/browser/regress.js`, or a script of your own that requires `./browser`; with `PORT` set
   nothing is started or stopped. **Before you finish: `node tools/browser/serve.js stop`**, every time; it is safe
   when nothing runs.
-- What `start` starts: ONE shared headless Chrome, a playwright `launchServer` on `127.0.0.1:9333` at `/pw`
+- What `start` starts: ONE headless Chrome for this checkout, a playwright `launchServer` on `127.0.0.1` at `/pw`,
+  on a port of the checkout's own (9400-9899, from its path: `checkoutPort` in `serve.js`), so two worktrees never
+  run their pages on one Chrome and stall each other's frames
   (`host` is given: without it the server listens on IPv6 and `browser.js` cannot connect); each `open()` is its
   own isolated context. Launching a Chrome per script is slow and, with software WebGL, very heavy on the CPU.
   And `python3 -m http.server` on a free port. If the Chromium build `playwright-core` asks for is not under
-  `$PLAYWRIGHT_BROWSERS_PATH`, the newest `chromium_headless_shell-*` there is launched. The pids and the port are
-  in `gamev2-browser-serve-9333.json` in the system temp directory; Chrome's output is in the `.log` beside it.
+  `$PLAYWRIGHT_BROWSERS_PATH`, the newest `chromium_headless_shell-*` there is launched, and where there is none at all, the installed Chrome (`channel: 'chrome'`). The pids and the port are
+  in `gamev2-browser-serve-<chrome port>.json` in the system temp directory; Chrome's output is in the `.log` beside it.
 - `stop` stops by those pids, and only a pid that is still that process. Never `pkill -f <name>`: the pattern
   matches the shell running it (exit 144). A Chrome that another checkout's server is still using is left running.
-- `node tools/browser/chrome.js &` is the older, smaller way to start only the shared Chrome. It listens on `127.0.0.1`,
+- `node tools/browser/chrome.js &` is the older, smaller way to start only this checkout's Chrome. It listens at the same address,
   uses playwright's own Chromium or else the newest one on disk, and `REGRESS_CHROME=<path>` picks the executable.
 - To check the game as it is deployed (one script bundle, the JSON and images in packs: "Loading and the
   deploy build" in `docs/architecture.md`), build it and serve the build instead: `node tools/build_dist.js`,
   then `node tools/browser/serve.js start --dist` and its `PORT`. Do this for a change to what the game loads,
   to `index.html`'s script list or to the build. `window.GAME_BUILD` is set only in the built page.
-- `CHROME_PORT` moves the Chrome off 9333 and `SERVE_STATE` moves the state file (`tools/tests/browser-serve.test.js`
+- `CHROME_PORT` picks the Chrome's port instead of the checkout's own and `SERVE_STATE` moves the state file (`tools/tests/browser-serve.test.js`
   uses both).
 - `smoke.js` is the smallest example: it boots the game and fails on any error.
 - Screenshots go to `$SHOTS` (default: a folder in the system temp directory).

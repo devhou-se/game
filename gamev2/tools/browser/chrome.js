@@ -1,5 +1,5 @@
-// node tools/browser/chrome.js — starts the ONE shared headless Chrome that browser.js connects to
-// (ws://127.0.0.1:9333/pw) and stays up until it is stopped (kill <pid>, Ctrl-C), then closes it.
+// node tools/browser/chrome.js — starts this checkout's headless Chrome where browser.js connects to it
+// (serve.js' address(): 127.0.0.1, the checkout's own port or CHROME_PORT, at /pw) and stays up until it is stopped (kill <pid>, Ctrl-C), then closes it.
 //
 // It launches playwright's own Chromium when that is on disk. When it is not (an image whose playwright-core
 // wants a revision it does not have), it takes the newest one under the browsers folders (find()).
@@ -12,8 +12,7 @@ const os = require('os');
 const path = require('path');
 const http = require('http');
 
-const HOST = '127.0.0.1', PORT = 9333, WS_PATH = 'pw';
-const WS = `ws://${HOST}:${PORT}/${WS_PATH}`;
+const { host: HOST, port: PORT, ws: WS } = require('./serve').address();
 const ROOTS = () => [process.env.PLAYWRIGHT_BROWSERS_PATH, '/opt/ms-playwright', path.join(os.homedir(), '.cache', 'ms-playwright')].filter(Boolean);
 const NAMES = ['headless_shell', 'chrome-headless-shell', 'chrome'];
 
