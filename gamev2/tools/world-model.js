@@ -524,6 +524,29 @@ class WorldModel {
         return order;
     }
 
+    // The room outside each interior, as { interior: room }: the nearest room that is not an interior, by the
+    // fewest doors (an upper floor through its stairs, an office through its lobby). An interior with no way
+    // out to one is left out. Whoever lays rooms out together (the studio) keeps an interior with that room.
+    static insides(config) {
+        const rooms = config.rooms || {}, out = {};
+        const inside = (k) => !!(rooms[k] && rooms[k].interior);
+        for (const k of Object.keys(rooms).filter(inside)) {
+            const seen = new Set([k]);
+            for (let front = [k]; front.length && !out[k];) {
+                const next = [];
+                for (const r of front) for (const t of rooms[r].transporters || []) {
+                    const to = t.targetRoom;
+                    if (!rooms[to] || seen.has(to)) continue;
+                    seen.add(to);
+                    if (inside(to)) next.push(to);
+                    else out[k] = out[k] || to;
+                }
+                front = next;
+            }
+        }
+        return out;
+    }
+
     // Where each of `keys` (rooms or cities) is in the world, as { key: [east, south] } in degrees of
     // latitude: its town's `geo` (Places.of: a station, an airport or an interior is where its town is),
     // a city the mean of its districts' towns. A room with no town is left out. Whoever lays rooms out
@@ -1313,5 +1336,8 @@ class WorldModel {
 
 WorldModel.ZOOM_MIN = 1.5;
 WorldModel.ZOOM_MAX = 64;
+// below this many pixels a cell, a person's picture and name would cover the map: each is a dot instead,
+// and interactions are not outlined
+WorldModel.ZOOM_DETAIL = 8;
 
 if (typeof window !== 'undefined') window.WorldModel = WorldModel;

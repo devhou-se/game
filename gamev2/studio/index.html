@@ -72,6 +72,7 @@ header select option { color: var(--ink); }
 #more { display: contents; }
 #menu { display: none; }
 #stage.dragging { cursor: grabbing; }
+#stage.enter { cursor: pointer; }
 canvas { display: block; image-rendering: pixelated; }
 aside { border-left: 2px solid var(--ink); background: var(--panel); overflow-y: auto; }
 section { padding: calc(var(--space) * 1.5); border-bottom: 2px solid var(--line); }
@@ -137,7 +138,7 @@ body[inert]::after { content: ''; position: fixed; inset: 0; z-index: 100; backg
                 <select id="as"></select>
             </div>
             <div class="group" id="layers"></div>
-            <div class="group"><button id="stitch" hidden title="Tokyo as the one stitched city the game plays, or as the five rooms joined by seam teleports that ?stitch=0 plays">Stitched</button></div>
+            <div class="group"><button id="world" hidden>‹ World</button><button id="stitch" hidden title="Tokyo as the one stitched city the game plays, or as the five rooms joined by seam teleports that ?stitch=0 plays">Stitched</button></div>
         </div>
         <span class="badge" id="source" hidden></span>
         <button class="go" id="edit">Edit</button>

@@ -23,6 +23,34 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
         assert.ok(overlaps >= 3, 'Tokyo/Market, Market/Palace and Park over Tokyo, Market and Palace overlap');
     });
 
+    test('studio keeps an interior with the room outside its doors', () => {
+        const insides = game('WorldModel.insides');
+        const door = (to) => ({ targetRoom: to });
+        const rooms = {
+            Town: { transporters: [door('Lobby'), door('Other')] },
+            Other: { transporters: [door('Town')] },
+            Lobby: { interior: true, transporters: [door('Office'), door('Town')] },
+            Office: { interior: true, transporters: [door('Lobby')] },
+            Roof: { interior: true, transporters: [door('Office')] },
+            Between: { interior: true, transporters: [door('Other'), door('Town')] },
+            Sealed: { interior: true, transporters: [] },
+            Lost: { interior: true, transporters: [door('Gone'), door('Lost')] },
+        };
+        assert.deepStrictEqual({ ...insides({ rooms }) }, { Lobby: 'Town', Office: 'Town', Roof: 'Town', Between: 'Other' },
+            'through as many inside doors as it takes; the first door out where two lead out; none for a room with no way out');
+        assert.deepStrictEqual({ ...insides({}) }, {});
+        // the real world: every interior has a room outside, and that room is not an interior
+        const config = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8'));
+        const out = insides(config);
+        const inside = Object.keys(config.rooms).filter((k) => config.rooms[k].interior);
+        assert.deepStrictEqual(inside.filter((k) => !out[k]), [], 'an interior nothing leads out of would be laid out in the world');
+        assert.deepStrictEqual(Object.values(out).filter((k) => config.rooms[k].interior), []);
+        assert.strictEqual(out.KonbiniFukuoka_50_18, 'Fukuoka');
+        assert.strictEqual(out.OfficeFukuoka_22_18, 'Fukuoka', 'an office is reached through its lobby');
+        assert.strictEqual(out.DevhouseTokyo6F, out.DevhouseTokyo1F, 'the top floor is where the street door is');
+        assert.ok(game('WorldModel.ZOOM_DETAIL') > game('WorldModel.ZOOM_MIN') && game('WorldModel.ZOOM_DETAIL') < game('WorldModel.ZOOM_MAX'));
+    });
+
     test('studio lays rooms out by where their towns are in Japan', () => {
         if (game('typeof Places') === 'undefined') load('utils/Places.js');
         const geoOf = game('WorldModel.geoOf');

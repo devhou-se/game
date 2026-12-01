@@ -16,6 +16,7 @@ const PHONE = matchMedia('(max-width: 800px), (max-height: 500px)');
 const S = {
     model: null, images: {}, rooms: {}, order: [], dates: [], dateIndex: 0,
     show: Object.fromEntries(LAYERS.map(([k, , on]) => [k, on])),
+    town: null, inside: {}, tags: [],
     view: { x: 0, y: 0, z: 6 }, hidden: new Set(), selected: null, survey: { problems: [], reach: {} },
     source: null, files: {}, prefabs: [], people: {}, stale: new Set(), worldMap: null,
     edit: null, tool: 'select', arm: null, hover: null, linkFrom: null, retarget: null, active: 0,
@@ -208,6 +209,11 @@ async function boot() {
         $('tools').append(b);
     }
     $('edit').hidden = !window.showDirectoryPicker;
+    S.inside = WorldModel.insides(S.model.config);
+    S.town = hashTown();
+    $('world').hidden = !S.town;
+    $('world').onclick = () => visit(null);
+    window.addEventListener('hashchange', () => visit(hashTown(), true));
     bind();
     resize();
     relayout();
@@ -244,6 +250,8 @@ async function startEdit() {
         throw e;
     }
     S.edit = { name: picked.name, branch };
+    S.town = null;
+    $('world').hidden = true;
     $('where').textContent = picked.name + (branch ? ` (${branch})` : '');
     $('source').hidden = true;
     $('edit').hidden = true;
@@ -523,25 +531,57 @@ function links(keys) {
 function geo(keys) {
     const at = WorldModel.geoOf(S.model.config, keys);
     const span = (i) => Math.max(...Object.values(at).map(p => p[i])) - Math.min(...Object.values(at).map(p => p[i]));
-    const scale = Math.sqrt(keys.reduce((sum, k) => sum + S.rooms[k].w * S.rooms[k].h, 0) * SPREAD) / Math.max(span(0), span(1), 1);
+    const scale = Math.sqrt(keys.reduce((sum, k) => sum + S.rooms[k].w * S.rooms[k].h, 0) * (S.edit ? SPREAD.rooms : SPREAD.towns)) / Math.max(span(0), span(1), 1);
     for (const p of Object.values(at)) { p[0] *= scale; p[1] *= scale; }
     return at;
 }
 
 const THROUGH = 4;
 const GEO = 2;
-const SPREAD = 3;
+// interiors laid out with their towns (Edit) need the towns further apart than towns alone do
+const SPREAD = { rooms: 3, towns: 1.3 };
 const CROSS = 8;
 const GAP = 4;
+// The runtime room a room is shown with: its own, or for an interior the one outside its doors
+const townOf = (k) => S.model.roomManager.resolve(S.inside[k] || k, 0, 0).room;
+
+// What is laid out. The world is the rooms that are not interiors; a town is one of those with the interiors
+// its doors lead into. Edit lays out every room.
+function shownKeys() {
+    const all = S.model.runtimeRooms();
+    S.inside = S.edit ? {} : WorldModel.insides(S.model.config);
+    if (!all.includes(S.town) || S.inside[S.town]) S.town = null;
+    return all.filter(k => S.town ? townOf(k) === S.town : !S.inside[k]);
+}
+
+function hashTown() {
+    const k = decodeURIComponent(location.hash.slice(1));
+    return S.model.config.rooms[k] || S.model.roomManager.cities[k] ? townOf(k) : null;
+}
+
+// Into a town, or back out to the world (null)
+function visit(town, here) {
+    town = S.edit ? null : town;
+    if (town === S.town) return;
+    S.town = town;
+    if (!here) history.pushState(null, '', town ? '#' + encodeURIComponent(town) : location.pathname + location.search);
+    relayout(true);
+    if (S.selected && !S.order.includes(S.selected.room)) S.selected = null;
+    $('world').hidden = !S.town;
+    panels();
+    inspect();
+    draw();
+}
+
 // Rooms arrive one per frame as the greedy pass places them, the anneal runs between frames, then
-// everything glides to its final spot
-function relayout() {
-    const keys = S.model.runtimeRooms();
+// everything glides to its final spot; `now` places them at once
+function relayout(now) {
+    const keys = shownKeys();
     prepare(keys);
     const rooms = Object.fromEntries(keys.map(k => [k, { x: 0, y: 0, w: S.rooms[k].w, h: S.rooms[k].h }]));
     const gen = placeRooms(rooms, links(keys), geo(keys));
     const place = (k) => Object.assign(S.rooms[k], { x: rooms[k].x, y: rooms[k].y });
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (now || matchMedia('(prefers-reduced-motion: reduce)').matches) {
         let r;
         do r = gen.next(); while (!r.done);
         for (const k of keys) place(k);
@@ -801,7 +841,7 @@ function refresh() {
     $('date').textContent = formatGameDate(m.date);
     $('scrub').value = S.dateIndex;
     S.survey = m.survey();
-    for (const k of S.order) S.rooms[k].npcs = m.npcsIn(k);
+    for (const k of m.runtimeRooms()) S.rooms[k].npcs = m.npcsIn(k);
     panels();
     changes();
     inspect();
@@ -819,6 +859,7 @@ function draw() {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.textBaseline = 'alphabetic';
     const shown = S.order.filter(k => !S.hidden.has(k));
+    const on = new Set(shown), detail = z >= WorldModel.ZOOM_DETAIL, doors = [];
 
     for (const k of shown) {
         const r = S.rooms[k];
@@ -839,7 +880,7 @@ function draw() {
                 if (!r.blocked.has(key) && !reach.has(key) && !r.outside.has(key)) ctx.fillRect(x0 + cx * z, y0 + cy * z, z, z);
             }
         }
-        if (S.show.interactions) {
+        if (S.show.interactions && detail) {
             ctx.lineWidth = Math.max(1.5, z / 8);
             for (const i of r.interactions) {
                 ctx.strokeStyle = GROUP_COLOR[i.group];
@@ -863,7 +904,9 @@ function draw() {
                 // a door's target is authored as (district, cell): where that is in the drawn room
                 const at = S.model.roomManager.resolve(t.targetRoom, t.targetX, t.targetY);
                 const to = S.rooms[at.room];
-                if (!to || S.hidden.has(at.room)) continue;
+                if (!to) continue;
+                // a door into a room that is not laid out here
+                if (!on.has(at.room)) { if (!S.hidden.has(k)) doors.push([sx(r.x + t.gridX + 0.5), sy(r.y + t.gridY + 0.5)]); continue; }
                 const lit = S.selected && ((S.selected.room === k && S.selected.x === t.gridX && S.selected.y === t.gridY) ||
                     (S.selected.room === at.room && S.selected.x === at.x && S.selected.y === at.y));
                 const near = S.selected && (S.selected.room === k || S.selected.room === at.room);
@@ -876,6 +919,16 @@ function draw() {
             }
         }
     }
+
+    // a door or a person where there is no room for more: a square, never smaller than can be seen
+    const dot = (cx, cy, color) => {
+        const d = Math.max(4, z);
+        ctx.fillStyle = COLOR.ink;
+        ctx.fillRect(cx - d / 2 - 1, cy - d / 2 - 1, d + 2, d + 2);
+        ctx.fillStyle = color;
+        ctx.fillRect(cx - d / 2, cy - d / 2, d, d);
+    };
+    for (const [dx, dy] of doors) dot(dx, dy, COLOR.moss);
 
     if (S.show.trains) {
         const stations = Object.entries(S.model.config.stations || {}).filter(([k]) => S.rooms[k] && !S.hidden.has(k));
@@ -921,6 +974,7 @@ function draw() {
             const r = S.rooms[k];
             for (const n of r.npcs) {
                 const px = sx(r.x + n.gridX), py = sy(r.y + n.gridY);
+                if (!detail) { dot(px + z / 2, py + z / 2, COLOR.sun); continue; }
                 const size = Math.max(z, 22);
                 const im = S.images[n.name.toLowerCase() + '_front_frame_0'];
                 ctx.fillStyle = COLOR.sun;
@@ -938,38 +992,45 @@ function draw() {
 
     ctx.font = `bold ${Math.max(13, Math.min(20, z * 2.2))}px Pixel, monospace`;
     const tags = [];
-    const tag = (name, cx, cy, area) => {
+    const tag = (name, cx, cy, area, more) => {
         const w = ctx.measureText(name).width, h = parseInt(ctx.font.slice(5), 10) + 6;
-        tags.push({ name, x: sx(cx), y: sy(cy), w: w + 12, h, area });
+        tags.push({ name, x: sx(cx), y: sy(cy), w: w + 12, h, area, ...more });
     };
+    // in the world a room is named with how many interiors it has, and its name leads into them
+    const inside = {}, bad = new Set();
+    for (const k of Object.keys(S.inside)) inside[S.inside[k]] = (inside[S.inside[k]] || 0) + 1;
+    for (const p of S.survey.problems) if (!on.has(p.room)) bad.add(S.inside[p.room]);
     for (const k of shown) {
-        const r = S.rooms[k];
+        const r = S.rooms[k], config = S.model.config.rooms[k];
+        const town = !S.town && (r.members || [{ key: k }]).some(mem => inside[mem.key]) ? k : null;
+        const name = (key) => S.town && S.inside[key] ? config.name.split(' · ')[0]
+            : key + (!S.town && inside[key] ? ` (${inside[key]})` : '') + (town ? ' ›' : '');
         // a city is named by its districts, each at its own corner
-        if (r.members) for (const mem of r.members) tag(mem.key, r.x + mem.x, r.y + mem.y, mem.w * mem.h);
-        else tag(k, r.x, r.y, r.w * r.h);
+        if (r.members) for (const mem of r.members) tag(name(mem.key), r.x + mem.x, r.y + mem.y, mem.w * mem.h, { town, bad: bad.has(mem.key) });
+        else tag(name(k), r.x, r.y, r.w * r.h, { town, bad: bad.has(k) });
     }
     // the biggest rooms keep their names where tags would lie over each other
     tags.sort((a, b) => b.area - a.area);
-    WorldModel.tagsShown(tags).forEach((on, i) => {
-        if (!on) return;
-        const t = tags[i];
-        ctx.fillStyle = COLOR.ink;
+    const named = WorldModel.tagsShown(tags);
+    S.tags = tags.filter((t, i) => named[i]);
+    for (const t of S.tags) {
+        ctx.fillStyle = t.bad ? COLOR.torii : COLOR.ink;
         ctx.fillRect(t.x, t.y, t.w, t.h);
         ctx.fillStyle = COLOR.paper;
         ctx.fillText(t.name, t.x + 6, t.y + t.h - 6);
-    });
+    }
 
     ctx.strokeStyle = COLOR.torii;
     ctx.lineWidth = 3;
     for (const p of S.survey.problems) {
-        if (p.x === undefined || S.hidden.has(p.room)) continue;
+        if (p.x === undefined || !on.has(p.room)) continue;
         const r = S.rooms[p.room];
         ctx.beginPath();
         ctx.arc(sx(r.x + p.x + 0.5), sy(r.y + p.y + 0.5), Math.max(z, 9), 0, Math.PI * 2);
         ctx.stroke();
     }
 
-    if (S.selected && !S.hidden.has(S.selected.room)) {
+    if (S.selected && on.has(S.selected.room)) {
         const r = S.rooms[S.selected.room];
         ctx.strokeStyle = COLOR.torii;
         ctx.lineWidth = 3;
@@ -1077,14 +1138,20 @@ function panels() {
         b.onclick = go;
         rows.push(b);
     };
-    // listed in config order, whatever the stacking order is
-    for (const k of S.model.runtimeRooms()) {
+    const inside = {};
+    for (const k of Object.keys(S.inside)) inside[S.inside[k]] = (inside[S.inside[k]] || 0) + 1;
+    const within = (key) => !S.town && inside[key] ? `\u00a0(${inside[key]})` : '';
+    // the rooms laid out, in config order, whatever the stacking order is; in the world a room with interiors leads into them
+    const laid = S.model.runtimeRooms().filter(k => S.order.includes(k));
+    for (const k of laid.filter(k => !S.inside[k]).concat(laid.filter(k => S.inside[k]))) {
         const r = S.rooms[k];
+        const into = (r.members || [{ key: k }]).some(mem => inside[mem.key]);
+        const go = (fn) => () => { if (into) visit(k); fn(); };
         for (const mem of r.members || []) {
-            row(mem.key, mem.w, mem.h, r.npcs.filter(n => n.homeRoom === mem.key),
-                () => focusRect(r.x + mem.x, r.y + mem.y, mem.w, mem.h));
+            row(mem.key + within(mem.key), mem.w, mem.h, r.npcs.filter(n => n.homeRoom === mem.key),
+                go(() => focusRect(r.x + mem.x, r.y + mem.y, mem.w, mem.h)));
         }
-        row(r.members ? `${k} (stitched)` : k, r.w, r.h, r.members ? [] : r.npcs, () => focusRoom(k));
+        row(r.members ? `${k} (stitched)` : k + within(k), r.w, r.h, r.members ? [] : r.npcs, go(() => focusRoom(k)));
     }
     $('rooms').replaceChildren(...rows);
 }
@@ -1191,6 +1258,7 @@ function inspect() {
 }
 
 function select(room, x, y, pan) {
+    if (!S.order.includes(room)) visit(townOf(room));
     S.selected = { room, x, y };
     S.active = 0;
     if (PHONE.matches) panel(!pan);
@@ -1285,6 +1353,7 @@ function bind() {
     window.addEventListener('beforeunload', (e) => { if (S.changes.length) e.preventDefault(); });
     window.addEventListener('keydown', (e) => {
         if (document.body.inert) return;
+        if (!S.edit && e.key === 'Escape') return visit(null);
         if (!S.edit || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
         const mod = e.metaKey || e.ctrlKey;
         if (e.key === 'Escape') { S.arm = S.linkFrom = S.retarget = null; library(); cursor(); inspect(); draw(); }
@@ -1299,6 +1368,12 @@ function bind() {
         const cell = (k) => ({ room: k, x: Math.floor(cx - S.rooms[k].x), y: Math.floor(cy - S.rooms[k].y) });
         const under = S.order.filter(k => { const r = S.rooms[k]; return cx >= r.x && cx < r.x + r.w && cy >= r.y && cy < r.y + r.h; }).map(cell);
         return WorldModel.stackPick(under, cycle ? S.selected : null);
+    };
+
+    // the name that leads into a town, under the pointer (a finger gets a taller target)
+    const tagAt = (e) => {
+        const [px, py] = spot(e), pad = e.pointerType === 'touch' ? 12 : 0;
+        return S.tags.find(t => t.town && px >= t.x && px < t.x + t.w && py >= t.y - pad && py < t.y + t.h + pad);
     };
 
     let drag = null;
@@ -1353,6 +1428,7 @@ function bind() {
         }
         const c = at(e);
         S.hover = c;
+        stage.classList.toggle('enter', !drag && !S.edit && !!tagAt(e));
         if (S.paint) {
             if (c && c.room === S.paint.room) S.paint.cells.add(c.x + ',' + c.y);
             draw();
@@ -1394,6 +1470,8 @@ function bind() {
         const was = drag;
         drag = null;
         if (!was || was.moved) return;
+        const name = !S.edit && tagAt(e);
+        if (name) return visit(name.town);
         const c = at(e, !S.edit);
         if (S.arm) {
             if (c) place(S.arm, c);

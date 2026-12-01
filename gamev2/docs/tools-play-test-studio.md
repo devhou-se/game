@@ -89,10 +89,27 @@ A test that runs a generator on the committed, unchanged world asks the helpers'
 ## Studio
 
 `studio/` is a read-only view of the whole world for developers, served at `/studio/` (locally
-`http://localhost:8000/studio/`, live at `game.devhou.se/studio/`). It lays every room out together and
+`http://localhost:8000/studio/`, live at `game.devhou.se/studio/`). It lays the rooms out together and
 overlays collision, unreachable cells, teleports (arrows to their targets), train links, interactions and
 where each person stands on a chosen day. Click a cell for its tiles, what a bump does, the NPC's lines
 and photo, and the `play.js` command that puts you there. Maps are still edited in Tiled.
+**The world, and a town.** The page opens on the world: the rooms that are not interiors (towns, stitched cities,
+stations, the route), so the view does not shrink as buildings are opened. An interior belongs to the room outside
+its doors, through as many inside doors as it takes (an upper floor, an office over its lobby:
+`WorldModel.insides`), and is laid out only in that room's town. In the world a room's name carries how many
+interiors it has and a `›`; a click on the name, or on its row under Rooms, goes into the town: that room (the
+whole city, for a district) with its interiors round it, the Rooms list holding just those, an interior named on
+the map by its display name up to the ` · `. **‹ World**, ESC or the browser's Back leaves again. The town is the
+page's `#` (`/studio/#Fukuoka`; an interior's or a district's key opens its town), so a view can be linked and
+survives a reload. A door into a room that is not laid out (an interior from the world, another town from a town)
+is a green square; a town's name is red in the world when a problem is in one of its interiors, and choosing the
+problem, or anything else that selects a cell of a room not laid out, goes into its town first. Edit lays out
+every room, as before.
+
+Below `WorldModel.ZOOM_DETAIL` (8 pixels a cell) a person is a yellow square on their cell and interactions are
+not outlined; closer in, people have their picture and name. Towns alone are packed closer than rooms with their
+interiors (`SPREAD` in `studio.js`), still in their directions from one another.
+
 Rooms are laid out by where their towns are in Japan (`config.json` `places`, through `WorldModel.geoOf`):
 Hokkaido top right, Fukuoka bottom left, a station or an interior beside its town. The links still decide
 what sits next to what, and SanFranbourne sits where the in-game Map draws it, off the south-east.
