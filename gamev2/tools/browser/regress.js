@@ -264,6 +264,11 @@ const idle = async (page, ms = 5000) => { if (!(await until(page, '__t.idle()', 
 
 async function boot(page, url) {
     await page.goto(url);
+    await booted(page);
+}
+
+/** After a page load (boot's, or one the game made itself): the world is up, the loader gone, __t installed. */
+async function booted(page) {
     await ready(page);
     // the loading screen covers the page (and the touch controls) until it has faded and gone
     await page.waitForFunction('!document.getElementById("loader")', null, { timeout: LIMITS.stallMs });
@@ -3152,6 +3157,35 @@ async function trips(shared) {
     });
 }
 
+// ------------------------------------------------------------------ the saved place (#559)
+
+async function savedPlace() {
+    await profile('saved-place', {}, async ({ page, url, errors }) => {
+        await check('saved-place', async () => {
+            await boot(page, url(QUIET));
+            // nothing is saved until the player steps off where the game put them
+            need(await page.evaluate('localStorage.getItem(SavedPlace.KEY) === null'), 'a place was saved before the first step');
+            for (let i = 0; i < 2; i++) {
+                const way = await page.evaluate('(() => { const p = __t.s.player; return __t.DIRS.find(([dx, dy]) => __t.open(p.gridX + dx, p.gridY + dy) && __t.quiet(p.gridX + dx, p.gridY + dy, 1)) || null; })()');
+                need(way, { nowhereToStep: await page.evaluate('__t.pos()') });
+                await step(page, way[0], way[1]);
+            }
+            const walked = await page.evaluate('({ pos: __t.pos(), saved: JSON.parse(localStorage.getItem(SavedPlace.KEY)), local: __t.rm.localize(__t.s.player.gridX, __t.s.player.gridY) })');
+            need(walked.saved && walked.saved.v === 1 && walked.saved.room === walked.local.room && walked.saved.x === walked.local.x && walked.saved.y === walked.local.y, walked);
+            // a reload: the same cell
+            await boot(page, url(QUIET));
+            const back = await page.evaluate('({ pos: __t.pos(), boot: __t.s.bootStart })');
+            need(back.pos.room === walked.pos.room && back.pos.x === walked.pos.x && back.pos.y === walked.pos.y && back.boot === null, { reloadedTo: back, walkedTo: walked.pos });
+            // a Time Travel hop (what the date picker calls): beside the cast of the day, not the saved place
+            await Promise.all([page.waitForNavigation(), page.evaluate('setGameDate(gameDate())').catch(() => {})]);
+            await booted(page);
+            const hop = await page.evaluate('({ pos: __t.pos(), atStart: __t.s.playerIsAt(__t.s.startPosition()), boot: !!__t.s.bootStart })');
+            need(hop.atStart && hop.boot, { hopLandedAt: hop, saved: walked.pos });
+            need(errors.length === 0, { errors });
+        });
+    });
+}
+
 // ------------------------------------------------------------------ phones
 
 async function phones() {
@@ -3986,6 +4020,7 @@ deadline.unref();
     await firstTime();
     await phones();
     await trips(shared);
+    await savedPlace();
 
     await check('no-errors', async () => need(allErrors.length === 0, { errors: allErrors.slice(0, 10), count: allErrors.length }));
     frameTime();

@@ -98,7 +98,9 @@ class TitleScreen {
         bg.on('pointerdown', () => this.start());
 
         // title, with a hard pixel drop shadow
-        const title = (scene.config.game && scene.config.game.title) || 'game.devhou.se';
+        // the online site (#559) names itself
+        const online = typeof window !== 'undefined' && window.Online && window.Online.title;
+        const title = online || (scene.config.game && scene.config.game.title) || 'game.devhou.se';
         const size = Math.min(56, Math.floor((W - 160) / title.length));
         add(text(W / 2 + 6, 196, title, `${size}px`, 'PressStart2P', '#1f7a3d'), 1);
         add(text(W / 2, 190, title, `${size}px`, 'PressStart2P', '#ffffff'), 2);

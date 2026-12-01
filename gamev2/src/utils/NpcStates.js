@@ -273,6 +273,8 @@ function setGameDate(iso) {
     // drop the player back on the title screen (one-shot, consumed by
     // TitleScreen.shouldShow on the next load)
     try { sessionStorage.setItem('gamev2_skip_title', '1'); } catch (e) { /* storage blocked */ }
+    // ...and it lands beside the cast of the day picked, not at the saved place
+    if (typeof SavedPlace !== 'undefined') SavedPlace.skipNext();
     location.href = location.pathname + (qs ? '?' + qs : '');
 }
 

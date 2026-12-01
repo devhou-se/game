@@ -20,6 +20,10 @@ history (`README.md` names a commit that has it).
 - `gamev2/` — the game: `index.html`, `src/` (JavaScript), `config.json` (rooms, NPCs, trips), `tiled/`
   (Tiled maps generated from the config), `assets/`, `tools/` (generators, checks, the blog pipeline),
   `studio/` and `editor/` (in-browser tools).
+- `online/` — the online site, mmo.devhou.se (#559), kept out of `gamev2/` so the regular deploy cannot publish
+  it: `web/` (the sign-in gate and save sync that `web/build.js` puts in front of the offline build),
+  `server/` (the Go backend at mmo.devh.se, Postgres and Redis), `compose.yaml`, and `README.md` for running
+  it. `gamev2/docs/online.md` is the guide.
 - `art-source/` — source art, not deployed: the GuttyKreum tile sheets that `gamev2/tools/extract_*.py` cut
   sprites from (purchased packs: do not copy them into `gamev2/`, which is published) and the team's Pixaki
   drawings. `art-source/README.md` says how to bring another sheet back from history.
@@ -38,6 +42,7 @@ python3 tools/test_blog_to_npc.py  # blog pipeline tests
 node tools/play.js check           # is the world still playable?
 python3 tools/check_generators.py  # do the generators still reproduce the committed world? (art tools: Pillow, tools/requirements-art.txt)
 python3 tools/sync_cities.py --check   # config cities and devhouse.world agree
+(cd ../online/server && go vet ./... && go test ./...)   # the online backend (Go; online/README.md)
 ```
 
 Anything a player can see also needs the browser regression, `gamev2/tools/browser/regress.js`
@@ -105,8 +110,15 @@ Under Workshop (your instructions say so, and the checkout is on a `workshop/<n>
   every PNG with `Cache-Control: no-cache`, so a returning browser checks for a new copy instead of using
   Firebase's one-hour default: a deploy's script list reaches it and redrawn art is not shown stale. A new page
   folder needs its own `source` there (`gamev2/tools/tests/hosting.test.js` fails without it).
+- **Deploy Online** (`.github/workflows/deploy-online.yml`) deploys the online site: on every push to master
+  that touches `online/**` or `gamev2/**` (and by hand) it tests the Go backend and pushes its image,
+  `registry.baileys.dev/devhouse-online:latest` and `:<sha>` (the owner's host pulls it: `online/README.md`),
+  and builds `online/dist` (`node online/web/build.js`) and deploys it to the Firebase site `devhouse-mmo`
+  (`online/firebase.json`), green only if `devhouse-mmo.web.app` serves the commit. The regular deploy above
+  never publishes anything online.
 - **Checks** (`.github/workflows/checks.yml`) runs the five no-browser checks above on every push to master
-  and every pull request that touches the game, the source art or `devhouse.world`. It installs the
+  and every pull request that touches the game, the source art, `devhouse.world` or `online/`, and the Go
+  backend's tests in a second job. It installs the
   Pillow pinned in `gamev2/tools/requirements-art.txt`, so the art tools are checked there too, and it does not
   gate the deploy.
 - **Label New Issues** (`.github/workflows/label-new-issues.yml`) adds the `workshop/nominated` label to every newly opened issue.

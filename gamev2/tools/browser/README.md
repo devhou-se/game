@@ -10,7 +10,7 @@ Shiogama's, on the landscape phone (`phone-landscape-devhouse-wide`, #552), a re
 between two rows in Kanazawa's and Fukuoka's Devhouses (it holds, and the bed behind Fukuoka's is not got onto), then
 through the doorway beside each (`devhouse-wall`, #558), NPC dialogue (the cast's panel; a townsperson who stands says a line in the toast, with the keys and with the d-pad on a landscape phone, and nobody but the cast wears a name label; Tokyo's Runner walks its line and back: #540), the reception desk and its receptionist, the menu, Map and Time
 Travel, a tower lift's floor list (up to the office floor and back, with keys and with a tapped row), a shift at the job, a Designer's shift of layouts (with the keys, and with the d-pad and A on a landscape phone), an Architect's shift of diagrams (with the keys and a click; with taps, the d-pad and A on a landscape phone), the station with the clocks in San Franbourne in by its door, its clocks bumped and out again, a train ride, a streetcar ride (on at a stop, carried to the next, off on
-the side asked for; with the keys, and with the d-pad on a landscape phone), a trip day and a lead-in day, a landscape and a portrait
+the side asked for; with the keys, and with the d-pad on a landscape phone), a trip day and a lead-in day, the saved place (`saved-place`, #559: two steps, a reload is on the same cell, a Time Travel hop beside the cast), a landscape and a portrait
 phone (and a key press on the portrait phone), night, scenery fading over the player, getting into a bed and onto a chair (and, with the d-pad, a sofa), a bowl of ramen ordered at a Susukino stall and at a ramen bar's stool and slurped there (the list closes, a held key does not move you, the bowl over the bar and under you, the lean, back on the stool after), the camera looking up at
 Canal City's five-row back wall on the landscape phone, a room taller than the landscape phone's view stopping at its door (the karaoke bar and a house), and the lift up Fukuoka
 Tower with the key held down, its skip on the way down (an instant press, down and up with no hold), the deck by night and the ride's picture on both phones, the train ride's and the flight's pictures on the landscape phone (measured every frame: drawn 1:1, never squeezed, swaying by whole px), a turn on
@@ -146,3 +146,12 @@ short.
 Do not hold a key until the cursor is on a row you worked out from the presses sent. `menu.js` takes the page as an
 argument and needs no playwright, so `tools/tests/browser-regress.test.js` runs it against a page whose game is the
 real `InputHandler` at frame times from 16 ms to 2.4 s.
+
+### The online site (#559)
+
+`node online/web/e2e.js` (from the repository root) is the online site's browser check: it builds the site for a
+backend on a free port, serves it on another (so CORS is real), starts the Go backend with the mock GitHub
+(`DEV_MEMORY=1 GITHUB_MOCK=1`; `$E2E_BIN`, else `go build`), and drives the login page, a sign-in, the locked
+creator, a konbini purchase, a second device, a merge, an outage and a change of account on this folder's shared
+Chrome, stopping what it started. `gamev2/docs/online.md` says what each step checks.
+

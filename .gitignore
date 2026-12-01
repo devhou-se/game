@@ -16,3 +16,6 @@ node_modules/
 
 # the deploy build (gamev2/tools/build_dist.js); never committed
 dist/
+
+# the online backend's secrets (online/.env.example says what goes in it)
+online/.env

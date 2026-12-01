@@ -1,0 +1,64 @@
+# The online backend on the owner's Docker host (#559). TLS is the owner's
+# proxy in front of port 8080 (https://mmo.devh.se). Copy .env.example to .env
+# and fill it in, then:
+#   docker compose up -d                        # start
+#   docker compose pull && docker compose up -d # update to the latest image
+name: devhouse-online
+
+services:
+  online:
+    image: registry.baileys.dev/devhouse-online:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL, such as https://mmo.devh.se}
+      FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:?set FRONTEND_ORIGINS, such as https://mmo.devhou.se,https://devhouse-mmo.web.app}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:?set GITHUB_CLIENT_ID from the GitHub OAuth app}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:?set GITHUB_CLIENT_SECRET from the GitHub OAuth app}
+      DATABASE_URL: postgres://devhouse:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/devhouse?sslmode=disable
+      REDIS_URL: redis://redis:6379/0
+      LISTEN_ADDR: ":8080"
+      SESSION_TTL: ${SESSION_TTL:-720h}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/devhouse-online", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: devhouse
+      POSTGRES_DB: devhouse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devhouse -d devhouse"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # Redis holds only copies of what Postgres has and short-lived sign-in
+    # steps, so it keeps nothing on disk.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres-data:

@@ -51,7 +51,8 @@ travel is a debug feature) — keep them out when editing the copy.
   opens underneath, and `DebugManager.onBacktick` ignores the debug chord while it is up.
 - **Boot flow is strictly sequential, never stacked**: loader → title → (first visit) character creator →
   intro → world. `CharacterCreator.show({ onClose })` runs the callback once from `hide()` — confirmed or
-  cancelled — and `GameScene.create()` uses it to open the intro.
+  cancelled — and `GameScene.create()` uses it to open the intro. On the online site the sign-in gate
+  (`online.md`) comes before the loader's game load, and the first-run creator can only be confirmed.
 - **Gate**: localStorage `gamev2_intro_seen`. `Intro.shouldAutoShow(firstVisit)` sets it to `pending` when a
   first visit begins (so a reload half way through the creator or the intro still gets the intro) and
   `hide()` sets it to `1` (finished or skipped). A returning player — a character already saved, key absent

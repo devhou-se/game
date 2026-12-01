@@ -1,0 +1,144 @@
+name: Deploy Online
+
+# The online site (#559): mmo.devhou.se (Firebase site devhouse-mmo; devhouse-mmo.web.app until the custom
+# domain's certificate is ready) and its backend's image, registry.baileys.dev/devhouse-online, which the
+# owner's Docker host pulls (online/README.md). The regular deploy (firebase-hosting-gamev2.yml) publishes the
+# offline game only: everything online lives in online/, which it never reads.
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'online/**'
+      - 'gamev2/**'
+      - '.github/workflows/deploy-online.yml'
+  workflow_dispatch:
+
+# two quick pushes deploy in order instead of racing
+concurrency:
+  group: deploy-online
+  cancel-in-progress: false
+
+env:
+  ONLINE_API: https://mmo.devh.se
+  ONLINE_SITE: https://devhouse-mmo.web.app
+  IMAGE: registry.baileys.dev/devhouse-online
+
+jobs:
+  backend:
+    name: Test the backend and push its image
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: devhouse
+          POSTGRES_PASSWORD: devhouse
+          POSTGRES_DB: devhouse
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U devhouse" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: online/server
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: online/server/go.mod
+          cache-dependency-path: online/server/go.sum
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        env:
+          TEST_DATABASE_URL: postgres://devhouse:devhouse@localhost:5432/devhouse?sslmode=disable
+          TEST_REDIS_URL: redis://localhost:6379/0
+        run: go test ./...
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # no docker login: the registry takes anonymous pushes
+      - name: Build and push the image
+        uses: docker/build-push-action@v6
+        with:
+          context: online/server
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            registry.baileys.dev/devhouse-online:latest
+            registry.baileys.dev/devhouse-online:${{ github.sha }}
+
+  frontend:
+    name: Build and deploy the online site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # the offline build (gamev2/tools/build_dist.js) with the sign-in gate in front, into online/dist
+      - name: Build the online site
+        run: node online/web/build.js --api "$ONLINE_API" --commit "$GITHUB_SHA"
+
+      # as in firebase-hosting-gamev2.yml: the deploy's exit code is not trusted, the VERIFY steps decide
+      - name: Deploy to Firebase
+        id: deploy
+        continue-on-error: true
+        env:
+          NODE_OPTIONS: --dns-result-order=ipv4first
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DEVHOUSE_80936 }}
+          channelId: live
+          projectId: devhouse-80936
+          entryPoint: online
+          target: devhouse-mmo
+
+      - name: Verify live content
+        id: verify
+        continue-on-error: true
+        run: |
+          sleep 5
+          curl -sf --max-time 20 "$ONLINE_SITE/index.html" -o /tmp/live.html
+          cmp /tmp/live.html online/dist/index.html
+
+      - name: Retry deploy (only if the live site doesn't match)
+        if: steps.verify.outcome == 'failure'
+        continue-on-error: true
+        env:
+          NODE_OPTIONS: --dns-result-order=ipv4first
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DEVHOUSE_80936 }}
+          channelId: live
+          projectId: devhouse-80936
+          entryPoint: online
+          target: devhouse-mmo
+
+      - name: Verify live content (authoritative)
+        run: |
+          sleep 5
+          curl -sf --max-time 20 "$ONLINE_SITE/index.html" -o /tmp/live.html
+          cmp /tmp/live.html online/dist/index.html
+          echo "live site matches the commit"
+          pack=$(grep -o 'pack/online\.[0-9a-f]*\.js' online/dist/index.html | head -n 1)
+          test -n "$pack"
+          curl -sfI --max-time 20 "$ONLINE_SITE/$pack" | tee /tmp/pack-headers.txt
+          grep -i '^cache-control:' /tmp/pack-headers.txt | grep -qi 'immutable'
+          echo "the packs are served as immutable"

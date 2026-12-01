@@ -319,8 +319,14 @@ class GameScene extends Phaser.Scene {
             // beside the cast, new player or not): a district cell, like a
             // door target, so through resolve
             this.newPlayer = Intro.isNewPlayer();
-            this.bootStart = this.startPosition();
-            const start = this.roomManager.resolve(this.bootStart.room, this.bootStart.x, this.bootStart.y);
+            // ...unless the player has a saved place (SavedPlace, #559): put back where
+            // they chose to be, they are never resettled (bootStart null). A Time Travel
+            // hop skips it and starts beside the cast of the day picked.
+            const saved = SavedPlace.skipped() ? null
+                : SavedPlace.resolve(SavedPlace.read(), this.config, (room, x, y) => this.findWalkableNear(room, x, y));
+            this.bootStart = saved ? null : this.startPosition();
+            const from = saved || this.bootStart;
+            const start = this.roomManager.resolve(from.room, from.x, from.y);
             this.roomManager.currentRoom = start.room;
 
             // Create player
@@ -1434,6 +1440,16 @@ class GameScene extends Phaser.Scene {
         // a player who has left their start cell is where they chose to be (resettleNewPlayer)
         const boot = this.bootStart;
         if (boot && this.player && !this.playerIsAt(boot)) this.bootStart = null;
+        // where the player stands, for the next load (SavedPlace): district cells, like the painting below.
+        // Only once they have stepped off where the game put them: a player who never moves starts beside
+        // the cast again (or at the place saved before)
+        if (this.player && !this.bootStart && !this.roomManager.isTransitioning) {
+            const here = this.roomManager.currentRoom + ':' + this.player.gridX + ',' + this.player.gridY;
+            if (this._placeCell !== here) {
+                this._placeCell = here;
+                SavedPlace.write(this.roomManager.localize(this.player.gridX, this.player.gridY));
+            }
+        }
         // Achievement "Paint the board": record the tile the player stands on.
         if (this.player && this.achievementManager) {
             const k = this.player.gridX + ',' + this.player.gridY;

@@ -9,12 +9,14 @@ on:
       - 'gamev2/**'
       - 'art-source/**'
       - 'devhouse.world'
+      - 'online/**'
       - '.github/workflows/checks.yml'
   pull_request:
     paths:
       - 'gamev2/**'
       - 'art-source/**'
       - 'devhouse.world'
+      - 'online/**'
       - '.github/workflows/checks.yml'
   workflow_dispatch:
 
@@ -61,3 +63,44 @@ jobs:
 
       - name: Cities and devhouse.world agree
         run: python3 tools/sync_cities.py --check
+
+  # the online backend (#559): the same tests as the Deploy Online workflow's, without the image
+  online-server:
+    name: Online server
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: devhouse
+          POSTGRES_PASSWORD: devhouse
+          POSTGRES_DB: devhouse
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U devhouse" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: online/server
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: online/server/go.mod
+          cache-dependency-path: online/server/go.sum
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        env:
+          TEST_DATABASE_URL: postgres://devhouse:devhouse@localhost:5432/devhouse?sslmode=disable
+          TEST_REDIS_URL: redis://localhost:6379/0
+        run: go test ./...

@@ -1,15 +1,155 @@
-# Online: the plan for accounts and playing together (#543)
+# Online: mmo.devhou.se (#559), and the plan for playing together (#543)
+
+The online site, **mmo.devhou.se**, is the same game behind a GitHub sign-in, with the save kept on a server so
+a phone opens where the laptop left off. It was built in #559 (first drop: sign-in, one custom character named
+by the GitHub login, the save synced; no multiplayer). Part 1 is what is built. Part 2 is the #543 plan: its
+accounts, server and deployment were replaced by part 1, and its presence sections (seeing other players) are
+still a plan. [Game guide](../CLAUDE.md)
+
+## Part 1: what is built (#559)
+
+### Two sites, one game
+
+| | Offline | Online |
+|---|---|---|
+| Address | game.devhou.se (Firebase site `devhouse-game-canvas`) | mmo.devhou.se (Firebase site `devhouse-mmo`; `devhouse-mmo.web.app` until the domain's certificate is ready) |
+| Built by | `gamev2/tools/build_dist.js` | `online/web/build.js`: the same build, plus the gate |
+| Deployed by | `firebase-hosting-gamev2.yml` (root `firebase.json`) | `deploy-online.yml` (`online/firebase.json`), which also pushes the backend image |
+| Save | `localStorage` only | `localStorage`, synced to the backend at mmo.devh.se |
+
+Everything online-only is in the top-level `online/` (`web/` the gate, `server/` the Go backend), outside
+`gamev2/`: the regular deploy publishes a copy of `gamev2/`, so it cannot publish any of it (unit-tested: the
+offline bundle defines no `Online` and names no backend). The game itself has four small seams that do
+nothing without `window.Online`, which only the online build defines:
+
+- `MenuManager.forOnline`: no **Character** row (online is the custom character only) and **Sign Out**
+  before Credits; eleven rows either way.
+- `CharacterCreator.lockedName()`: the GitHub login is the name, drawn in grey where the name box would be,
+  with no name Easter egg; `mustCreate()`: an online player with no creation cannot leave the first-run
+  creator but by playing the look shown (ESC and ✕ confirm, and the footer drops `ESC: cancel`).
+- `TitleScreen`: the title is `Online.title` (`mmo.devhou.se`).
+
+### The saved place (both sites)
+
+`src/utils/SavedPlace.js`: `gamev2_location` = `{ v: 1, room, x, y }` in district cells, written by
+`GameScene.update` whenever the player's cell changes (not mid room transition), once they have stepped off
+where the game put them (a player who never moves starts beside the cast again). At boot `GameScene.create`
+starts the player there when `SavedPlace.resolve` still finds it: the room through `roomRenames`, still in the
+config, and a walkable cell within 8 (`findWalkableNear`), then `roomManager.resolve` as any district cell.
+Otherwise, and after a Time Travel hop (`setGameDate` sets the one-shot `gamev2_skip_place`), the start is
+beside the cast (`trips-and-dates.md`). A player put back at their place is never resettled (`bootStart` is null).
+
+### The gate (`online/web/Online.js`)
+
+The built page sets `window.GAME_ONLINE` (`api`, `game`, `title`, `solo`) and loads the online pack
+(`Merge.js` + `Online.js`) instead of the game's bundle; the packs' preload hints are gone until there is a
+session. `Online.boot()`, with the loader on screen:
+
+1. **One tab at a time**: a Web Lock (`gamev2_online`) held for the page's life. A second tab shows "The game is
+   already open in another tab. Close it, then reload." and stops.
+2. `#login=<code>`: taken out of the address and exchanged (`POST /v1/session { code, verifier }`) with the
+   verifier this browser kept in `sessionStorage` (`gamev2_login_verifier`) when the player clicked Sign in;
+   no verifier, or a refusal: "Sign-in did not finish. Try again." So a sign-in link from someone else
+   cannot sign this browser into their account. `#login_error=`: the same line.
+3. No session (`gamev2_session`, for this `api`): the login page. Otherwise resend any write a closed tab left
+   unanswered, `GET /v1/state` (8 s), reconcile, then append the game's bundle and start the sync tick.
+   `401`: "Your session ended. Sign in again."; no answer: "Can't reach the server." with **Try again**.
+
+The login page is DOM (`#online-login`): the title as on the title screen, **Sign in with GitHub** (a new
+32-byte verifier, its SHA-256 as `challenge`, then `<api>/auth/github/login?return_to=<origin>&challenge=…`),
+a red status line, and **Don't have a GitHub account? You can still play solo** linking to game.devhou.se.
+
+### Saves: four parts, merged in the browser
+
+| Part | Key | Gap between pushes |
+|---|---|---|
+| `shop` | `gamev2_shop` | 2 s |
+| `painted` | `gamev2_painted_tiles` | 30 s |
+| `character` | `gamev2_custom_character` without `name` | 2 s |
+| `location` | `gamev2_location` | 10 s |
+
+The server keeps each part as opaque JSON with a revision. `gamev2_online` records, per part, the revision
+last agreed (`rev`, `ts`), when it changed here (`dirtyAt`) and an unanswered write (`pending`);
+`gamev2_online_base_<part>` is the copy both sides last agreed (`OnlineMerge.canon` text). A part is dirty
+when the key's canon differs from its base. The tick (2 s, and on hide / `pagehide`) notices changes by
+reading the keys, so no game writer needs a hook, and pushes `PUT /v1/state/<part> { wid, base, ts, data }`:
+
+- `200 { rev }`: what was sent is the base.
+- `409 { rev, ts, data }`: merged with the key **as it is then** (one synchronous step) and handed to the
+  running game: `shop.load()` + `updateHUD()`, `achievementManager.painted = load()` (its throttled write
+  flushed first). A shop answer waits while the shop, fishing, the drinking game or the career screen is open
+  (`Online.busy`). The merged copy goes up on the next tick.
+- No answer or `5xx`: the **same** write (same `wid`, same bytes) again, the gap doubling to 60 s, toasts
+  "can't reach the server…" and "back online…". The server answers a known `wid` with its first `rev`, so a
+  write whose answer was lost is never merged in twice. A write still pending when the tab closes is resent
+  at the next load, before the state is read.
+- `401`: the tick stops ("signed out: sign in again to keep saving").
+- Hidden or closing: everything due goes with `keepalive`, smallest first, within 60 KB in all.
+
+At boot, per part: clean (or no local data) takes the server's; dirty at the same `rev` stays and is pushed;
+dirty at another `rev` is merged; a part the server lacks is created from `rev` 0. Another account's cache is
+cleared (save keys, `gamev2_character`, `gamev2_creator_seen`, `gamev2_intro_seen`, bases, record); if it had
+unsent changes it is first set aside in `gamev2_online_stash_<user id>` and put back when that account signs
+in again. The character is written with `name` = the login (refreshed every boot), `gamev2_character =
+custom`, `gamev2_creator_seen = 1`; with no creation anywhere those keys are removed so the creator opens.
+
+**Merge rules** (`OnlineMerge.merge`, three-way against the base; `first` is the side whose change is earlier):
+
+| Part | Field | Rule |
+|---|---|---|
+| `shop` | `money` + `items` | `base + (local − base) + (remote − base)` per item; if anything goes below 0 the group is `first`'s |
+| `shop` | `used`, `caught`, `career.jobs.<id>` counters | the same sum |
+| `shop` | `stamps`, `hints` | union |
+| `shop` | everything else (`energy`, `riding`, `effects.<slot>`, `career.job`, …) | register: the side that changed; both: `first`'s |
+| `painted` | each room | union of cells |
+| `character` | whole | register |
+| `location` | whole | register at boot; this device's while playing |
+
+With no base: unions stay unions, counters take the greater, the wallet and registers are `first`'s.
+"Earlier wins" was the owner's rule; it means a device still holding an old unsent change wins what cannot be
+merged, the place included, and device clocks decide.
+
+### The backend (`online/server`, Go)
+
+`devhouse-online`: standard-library HTTP, Postgres (pgx) as the record, Redis (go-redis) in front for
+sessions, the cached save and the short-lived sign-in state. A write commits in Postgres before it is
+answered; a Redis fault falls back to Postgres (only a new sign-in needs Redis). `online/README.md` is the
+owner's guide (the OAuth app, the environment, compose) and says how to run it locally with the mock GitHub
+(`GITHUB_MOCK=1`, `DEV_MEMORY=1`).
+
+| Method and path | What it does |
+|---|---|
+| `GET /healthz` | `{ ok, redis }`; 503 only without Postgres |
+| `GET /auth/github/login?return_to&challenge` | to GitHub with a state cookie; `return_to` one of `FRONTEND_ORIGINS` |
+| `GET /auth/github/callback` | back to `<origin>/#login=<code>` (60 s, once, bound to the challenge) or `#login_error=` |
+| `POST /v1/session { code, verifier }` | `{ token, user }`; the token's SHA-256 is stored |
+| `DELETE /v1/session` | sign out |
+| `GET /v1/state` | `{ user, parts: { part: { rev, ts, data } } }` |
+| `PUT /v1/state/{part} { wid, base, ts, data }` | `200 { rev }`, `409` with the stored part, idempotent by `wid` |
+
+### Checks
+
+- `node tools/test_game.js online place`: the merge, the gate, reconcile and the tick on stubs
+  (`tools/tests/online.test.js`), the saved place (`saved-place.test.js`), and the builds.
+- `cd online/server && go vet ./... && go test ./...` (`TEST_DATABASE_URL` / `TEST_REDIS_URL` for the
+  Postgres and Redis tests; CI sets both).
+- `node online/web/e2e.js`: the browser run against the real backend with the mock GitHub (needs the Go
+  toolchain or a built `devhouse-online`); screenshots to `/work/media/` or `$E2E_SHOTS`.
+
+## Part 2: the plan for accounts and playing together (#543)
+
+Kept for its presence sections (g, h), which are still a plan. Its accounts (house codes, devices), server
+(Node and SQLite) and single-site deployment were replaced by part 1; its save model (parts with revisions,
+merged in the browser) is what part 1 built.
 
 A player can take their yen, bag and character from a laptop to a phone. Later, two friends in Tokyo
 can see each other walk down the street, stop for a greeting and go their separate ways.
 
-A "see X" in the text names a section. The index identifies the topic file for sections elsewhere. [Game guide](../CLAUDE.md)
-
-This is a plan. Section b describes the game today. **Fixed** means a later ticket must keep the decision.
+This is a plan. Section b describes the game before #559. **Fixed** means a later ticket must keep the decision.
 A **target** is a name, number or detail that ticket may tune while keeping the behaviour. Each ticket
 updates the topic docs to describe what it shipped and marks its part here done.
 
-### a. The idea
+#### a. The idea
 
 The owner asked for a document only, with accounts and saved characters first, then a cosy shared space
 for members and friends. They can run Docker and open ports. The game stays on Firebase Hosting. One
@@ -30,7 +170,7 @@ available. Passwords need credential management and email links need a mail send
 and single-use device codes suit this group. GitHub sign-in would require an OAuth app and GitHub accounts
 for friends. It could attach to the same account IDs later.
 
-### b. What is there today
+#### b. What is there today
 
 The browser loads the game's static resources and Phaser. It has no game backend, request retry loop or
 connection status to reuse. The repository's `firebase.json` sets cache headers and has no content
@@ -72,7 +212,7 @@ the owning district and its own cell. `resolve(room, x, y)` translates back. Swa
 and ESC. Touch synthesizes those keys. Bumps start world interactions, leaving a fresh SPACE press (A on
 touch) available for a greeting during ordinary walking.
 
-### c. Rules for every ticket (fixed)
+#### c. Rules for every ticket (fixed)
 
 1. Play starts immediately from localStorage. Give each request a timeout. Show failures in the Online
    screen's status line and let the player keep walking and saving locally.
@@ -86,7 +226,7 @@ touch) available for a greeting during ordinary walking.
    `live` false or the opt-out set, omit the Menu row and make zero online requests. Studio, editor,
    terminal play and game unit tests stay offline. Presence also needs its own flag and server support.
 
-### d. Accounts
+#### d. Accounts
 
 An account has a random ID. A visitor's displayed name comes from the character. In **Menu → Online →
 make an account**, enter the owner's house code. Model the input on `CharacterCreator.createNameInput`
@@ -110,7 +250,7 @@ existing `gamev2_skip_title` session flag so the game reads the result.
 server saves, devices and link codes and ends its presence. The first code screen explains that if every
 device is lost, recovery requires the owner to issue a link code for the account from the server CLI.
 
-### e. Saves
+#### e. Saves
 
 The working copy lives on the device. Each server part has its own revision. Accept lower-case letter
 part names, at most eight per account and 512 KB per part. A future part such as `journey` can arrive
@@ -159,7 +299,7 @@ offline play, or count two devices' independent increases only once. This is a p
 2 should test the trade-off with concrete balances. Normal single-device spending follows revisions and
 takes no maximum.
 
-### f. The server
+#### f. The server
 
 Place the service in `server/` at the repository root. The Firebase build copies the game directory and
 both current workflows watch `gamev2/**`. The target is Node 24, built-in HTTP and `node:sqlite`, with
@@ -192,7 +332,7 @@ README should let the owner run it, update it, back up and restore a consistent 
 recovery code and delete an account. Build an image to GitHub Container Registry on `server/**` pushes.
 Extend the Checks workflow's paths and job to run `node --test` in the service directory.
 
-### g. Presence
+#### g. Presence
 
 Open `/v1/presence` over WSS only for signed-in, visible players after the title, creator and intro
 dismiss. Confirm `presence` in the health response. Cap simultaneous accounts at `MAX_PLAYERS` (target
@@ -239,7 +379,7 @@ strip control characters and limit names to 12 characters. Unknown or invalid lo
 sprite with an empty name. A creation takes about ten 64-pixel frames. Ticket 6 should measure a roomful
 on a phone.
 
-### h. What the player sees
+#### h. What the player sees
 
 Add **Online** to the Menu and register the list overlay in `InputHandler`. Use arrows to select, SPACE
 or ENTER to act, ESC to return, and tappable rows. Wording here is a target. Route key hints through
@@ -268,7 +408,7 @@ with the existing controls and avoid typed-chat moderation. A mockup is attached
 For local development, allow a debug server override only when the game page itself is on `localhost`.
 Keep the token bound to its issuer even in this mode.
 
-### i. Safety and privacy
+#### i. Safety and privacy
 
 Persist only the account and device records, opaque save parts and temporary link codes in section f.
 A custom character save can contain its chosen name. The service needs no separate name, email, IP or
@@ -285,7 +425,7 @@ player from the roster and keeps account saves syncing.
 Make `tools/browser/browser.js` refuse the configured service by default. Only a regression that starts
 its own local service and routes the game's configuration to that service may exercise online play.
 
-### j. Ticket order
+#### j. Ticket order
 
 These are proposed tickets. All are code-only, with map, room and palette data outside their scope.
 Tickets 1–4 deliver cross-device saves as a complete release. Tickets 5–8 add the shared space.
@@ -320,7 +460,7 @@ limits and texture budget are design targets. The online system has yet to be bu
 Typed chat, solid players, gifts or trading, competitive mini-games, extra poses, map markers and GitHub
 sign-in each need a separate decision and ticket.
 
-### k. For the owner to confirm
+#### k. For the owner to confirm
 
 Decisions 1–3 guide ticket 1. Settle the rest before ticket 5. None blocks this document.
 

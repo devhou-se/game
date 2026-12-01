@@ -7,7 +7,7 @@
 //
 // A test file is `module.exports = ({ test, assert, game, ... }) => { test('name', () => { ... }); };`
 // and takes what it needs from the helpers below (listed in `helpers` at the bottom). A new file needs no
-// edit here. Test names are unique across all files: a second test of the same name is an error.
+// edit here. A test that returns a promise (an `async` one) is awaited before the next starts. Test names are unique across all files: a second test of the same name is an error.
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -26,7 +26,7 @@ const ctx = vm.createContext({
     window: { dispatchEvent: (e) => fired.push(e.type + ':' + e.code) },
 });
 const load = (f) => vm.runInContext(fs.readFileSync(path.join(GV2, 'src', f), 'utf8'), ctx, { filename: f });
-['utils/ConfigCodec.js', 'systems/TiledAdapter.js', 'utils/Trips.js', 'utils/NpcStates.js', 'utils/Hints.js', 'TrainTravel.js', 'StationPicker.js', 'DatePicker.js', 'DialogueManager.js', 'systems/Viewport.js', 'systems/UIScale.js', 'systems/TouchControls.js',
+['utils/ConfigCodec.js', 'systems/TiledAdapter.js', 'utils/Trips.js', 'utils/NpcStates.js', 'utils/Hints.js', 'utils/SavedPlace.js', 'MenuManager.js', 'TrainTravel.js', 'StationPicker.js', 'DatePicker.js', 'DialogueManager.js', 'systems/Viewport.js', 'systems/UIScale.js', 'systems/TouchControls.js',
     'utils/JapaneseFont.js', 'ItemIcons.js', 'Energy.js', 'Shop.js', 'Bicycle.js', 'Slurp.js', 'Fishing.js', 'DrinkingGame.js', 'ArchitectDiagram.js', 'Career.js', 'AchievementManager.js', 'CharacterCreator.js', 'CharacterSelect.js', 'Intro.js', 'systems/NPCManager.js',
     'utils/Seats.js', 'systems/RoomManager.js', 'systems/CollisionSystem.js', 'DebugManager.js', '../tools/world-model.js'].forEach(load);
 const game = (expr) => vm.runInContext(expr, ctx);
@@ -212,18 +212,20 @@ if (!entries.length) {
 let failed = 0;
 const times = [];
 const started = process.hrtime.bigint();
-for (const [name, { fn }] of reverse ? entries.reverse() : entries) {
-    const t0 = process.hrtime.bigint();
-    // a test of 5s or more says how long it took: where the run's time goes
-    const took = () => { const ms = Number(process.hrtime.bigint() - t0) / 1e6; return ms >= 5000 ? ` (${Math.round(ms / 1000)}s)` : ''; };
-    try { fn(); console.log('ok   ' + name + took()); }
-    catch (e) { failed++; console.log('FAIL ' + name + took() + '\n     ' + e.message); }
-    times.push([name, Number(process.hrtime.bigint() - t0) / 1e9]);
-}
-const total = Number(process.hrtime.bigint() - started) / 1e9;
-console.log('\nslowest tests:');
-for (const [name, s] of times.sort((a, b) => b[1] - a[1]).slice(0, 5)) console.log(`  ${s.toFixed(2)}s  ${name}`);
-console.log(`total ${total.toFixed(2)}s`);
-if (filters.length) console.log(`${entries.length} ran, ${tests.size - entries.length} left out`);
-console.log(failed ? `${failed} failed` : `${entries.length} passed`);
-process.exitCode = failed ? 1 : 0;
+(async () => {
+    for (const [name, { fn }] of reverse ? entries.reverse() : entries) {
+        const t0 = process.hrtime.bigint();
+        // a test of 5s or more says how long it took: where the run's time goes
+        const took = () => { const ms = Number(process.hrtime.bigint() - t0) / 1e6; return ms >= 5000 ? ` (${Math.round(ms / 1000)}s)` : ''; };
+        try { await fn(); console.log('ok   ' + name + took()); }
+        catch (e) { failed++; console.log('FAIL ' + name + took() + '\n     ' + e.message); }
+        times.push([name, Number(process.hrtime.bigint() - t0) / 1e9]);
+    }
+    const total = Number(process.hrtime.bigint() - started) / 1e9;
+    console.log('\nslowest tests:');
+    for (const [name, s] of times.sort((a, b) => b[1] - a[1]).slice(0, 5)) console.log(`  ${s.toFixed(2)}s  ${name}`);
+    console.log(`total ${total.toFixed(2)}s`);
+    if (filters.length) console.log(`${entries.length} ran, ${tests.size - entries.length} left out`);
+    console.log(failed ? `${failed} failed` : `${entries.length} passed`);
+    process.exitCode = failed ? 1 : 0;
+})();

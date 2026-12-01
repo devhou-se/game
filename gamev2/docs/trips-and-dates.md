@@ -81,6 +81,9 @@ day the trip starts. Days before the FIRST trip are not a lead-in (they show its
   Resolution of every NPC on every devhouse 2 day was compared before and after the change: identical,
   apart from the three new members being absent.
 - **The default game date** — see Default game date in `maps-and-rooms.md`.
+- **A returning player starts where they left off** (#559): the saved place, `gamev2_location`
+  (`src/utils/SavedPlace.js`, `online.md`), when it is still a walkable cell (within 8 of it). Everything below
+  is for everyone else: a first visit, a Time Travel hop (which skips the saved place once), a place that is gone.
 - **Where the player starts** (`Trips.startFor(config, date, { played })` → `{ room, x, y }`,
   the same terms a door target is written in — a DISTRICT cell (`Tokyo 29,38`, `Market 5,24`), never a
   stitched-city one: `GameScene.startPosition()` is the one caller and puts the player there through
@@ -114,8 +117,8 @@ day the trip starts. Days before the FIRST trip are not a lead-in (they show its
   every character; `kansai.test.js` pins them. "Home" (`Trips.homeFor`) is the trip's own cell for the date — the
   stay's cell (the first stay's on a lead-in day), else `home`, else `config.player.startRoom/X/Y` — and
   is where a player lands when nobody is anywhere (a lead-in day with no posts) or no cell can be found.
-  Why not the trip home for returning players, as it was until #166: there is no saved position to
-  restore, the home has nobody near it on most devhouse 2 days (Tokyo 29,38 while the cast is in Sendai or Fukuoka),
+  Why not the trip home for returning players, as it was until #166: there was no saved position to
+  restore (#559 added one, above: a reload now keeps the place, and only a hop or a first visit comes here), the home has nobody near it on most devhouse 2 days (Tokyo 29,38 while the cast is in Sendai or Fukuoka),
   and a Time Travel hop is made to see that day's people. Saving the last position was the alternative; it
   would put a returning player in a room the cast left weeks of game time ago after every date change.
   `CharacterSelect.become` calls `GameScene.resettleNewPlayer()`: a

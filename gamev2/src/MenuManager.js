@@ -8,6 +8,19 @@ class MenuManager {
         this.create();
     }
 
+    /**
+     * The menu's rows for a signed-in online player (#559): no Character (the
+     * online site plays the custom character only) and Sign Out before Credits,
+     * so the panel keeps its size.
+     */
+    static forOnline(options) {
+        const out = options.filter((o) => o.text !== 'Character');
+        const credits = out.findIndex((o) => o.text === 'Credits');
+        const signOut = { text: 'Sign Out', action: () => window.Online.signOut() };
+        out.splice(credits < 0 ? out.length : credits, 0, signOut);
+        return out;
+    }
+
     create() {
         // Semi-transparent background overlay
         this.overlay = this.scene.add.graphics();
@@ -42,6 +55,10 @@ class MenuManager {
               action: () => this.scene.voice.toggleMuted(), keepOpen: true },
             { text: 'Credits', action: () => this.scene.showCredits() }
         ];
+        // signed in on the online site (#559): the custom character only, and a way to sign out
+        const rows = (typeof window !== 'undefined' && window.Online && window.Online.user)
+            ? MenuManager.forOnline(menuOptions) : menuOptions;
+        menuOptions.splice(0, menuOptions.length, ...rows);
 
         // Menu panel (sized to fit however many options exist)
         const panelWidth = 360;

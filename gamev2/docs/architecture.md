@@ -19,6 +19,7 @@ A "see X" in the text names a section; if it is not in this file, the index in [
 - `src/systems/LandmarkView.js` - The camera looks up in front of a landmark marked in config `game.lookUp` (see Small Viewports and Touch)
 - `src/utils/Hints.js` - The one helper that words key hints for keyboard or touch (see Small Viewports and Touch)
 - `src/utils/Glows.js` - Glow spots a placed sprite lights at night: neon boards, lit fronts (see Neon and lit fronts at night)
+- `src/utils/SavedPlace.js` - Where the player last stood (`gamev2_location`), and where a returning player starts (see `online.md`, The saved place)
 - `src/utils/Assets.js` - Where the files the scene loads come from: the file itself, or its copy in the deploy build's packs (see Loading and the deploy build)
 - `src/utils/JapaneseFont.js` + `fonts/` - The pixel fonts, and the Japanese face added to each of them (see Fonts and Japanese Text)
 - `src/Cutscene.js` - The riding pictures' shared blocks (issue #435): the view-sized stage `UIScale` leaves 1:1, the cabin picture at 2k on whole px, the seated rider and the whole-px sway, the fade-in; the train ride and the flight are built from them, the lift and the wheel from the stage (see The riding pictures in `trains-and-stations.md`)
@@ -232,3 +233,7 @@ served as `immutable`. A `firebase deploy` by hand publishes whatever is in `dis
 
 To play the built game: `node tools/build_dist.js`, then serve `dist/` (`python3 -m http.server 8001` from
 `dist/`). The browser regression runs against it the same way (`tools/browser/README.md`).
+
+**The online site** (#559) is this build with a sign-in gate in front: `online/web/build.js` runs
+`build()`, adds `pack/online.<hash>.js` and has the page load it instead of the game's bundle, which the gate
+loads once the save is pulled (`online.md`). It writes `online/dist`, deployed by its own workflow.

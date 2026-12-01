@@ -22,6 +22,11 @@ as the name stops matching. A creation that was already saved under one of those
 instead of saving a composite. It deliberately skips `CharacterCreator.save()`, so an earlier creation in
 `gamev2_custom_character` survives and is still offered as the custom row in Menu → Character.
 
+On the online site (#559, `online.md`) there is no Character row and no Easter egg: the player is the custom
+character only, named by their GitHub login (`CharacterCreator.lockedName()`, drawn in grey where the name box
+is, not editable and not cut to 12), and the first-run creator can only be left by playing the look shown
+(`mustCreate()`).
+
 ### The Cast, and Interim Sprites for People Without Art (issue #117)
 
 **The cast is data.** A cast member is a name with a full sprite set in `config.json` `spriteMetadata`

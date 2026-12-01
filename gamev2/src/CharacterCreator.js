@@ -103,6 +103,23 @@ class CharacterCreator {
         } catch (e) { /* play on without persistence */ }
     }
 
+    /**
+     * The name an online player plays under (#559): their GitHub login, which
+     * they cannot change; null on the offline site (no window.Online).
+     */
+    static lockedName() {
+        const online = typeof window !== 'undefined' && window.Online;
+        return (online && online.user && online.user.login) || null;
+    }
+
+    /**
+     * An online player with no creation yet: the first-run creator is the only
+     * way in, so ESC and ✕ play the look shown instead of closing it.
+     */
+    static mustCreate() {
+        return !!CharacterCreator.lockedName() && !CharacterCreator.load();
+    }
+
     /** First ever visit: no character chosen and the creator never dismissed. */
     static shouldAutoShow() {
         try {
@@ -544,6 +561,8 @@ class CharacterCreator {
             colors: { skin: null, hair: null, top: null, legs: null, beard: null },
         };
         this.data.colors = this.data.colors || {};
+        const locked = CharacterCreator.lockedName();
+        if (locked) this.data.name = locked;
         this.view = 0;
         this.selectedRow = 0;
         // a creation saved under one of our names (before the egg existed)
@@ -589,7 +608,7 @@ class CharacterCreator {
      */
     castMatch() {
         const typed = ((this.data && this.data.name) || '').trim().toLowerCase();
-        if (!typed || !this.eggArmed || !window.CharacterSelect) return null;
+        if (!typed || !this.eggArmed || CharacterCreator.lockedName() || !window.CharacterSelect) return null;
         return CharacterSelect.available(this.scene.config).includes(typed) ? typed : null;
     }
 
@@ -604,10 +623,16 @@ class CharacterCreator {
             return;
         }
         const data = this.data;
-        data.name = (data.name || '').trim().slice(0, 12);
+        const locked = CharacterCreator.lockedName();
+        data.name = locked || (data.name || '').trim().slice(0, 12);
         CharacterCreator.save(data);
         CharacterCreator.applyToPlayer(this.scene, data);
         this.hide();
+    }
+
+    /** ESC and ✕: close, unless this is an online player's first creation (mustCreate), which plays it. */
+    cancel() {
+        return CharacterCreator.mustCreate() ? this.confirm() : this.hide();
     }
 
     randomise() {
@@ -635,7 +660,7 @@ class CharacterCreator {
         // while typing a name, the DOM input owns the keyboard
         if (this.nameInput && document.activeElement === this.nameInput) return;
         const JD = Phaser.Input.Keyboard.JustDown, k = this.keys;
-        if (JD(k.esc)) return this.hide();
+        if (JD(k.esc)) return this.cancel();
         // ENTER/SPACE always plays, on the RANDOM row too: rolls are ←/→, so
         // the roll you like is kept by the same key as everywhere else
         // (if ENTER rolled there, confirming would throw the look away)
@@ -719,7 +744,7 @@ class CharacterCreator {
         // ✕ close (the touch-screen ESC)
         const close = text(px + pw - 24, py + 26, '✕', '24px', { color: '#888888' });
         close.setInteractive({ useHandCursor: true });
-        close.on('pointerdown', () => this.hide());
+        close.on('pointerdown', () => this.cancel());
 
         // live preview + view rotation
         this.preview = scene.add.image(px + 130, py + 240, 'tile');
@@ -743,7 +768,22 @@ class CharacterCreator {
 
         // name (a real DOM input so typing works on desktop AND mobile)
         text(px + 250, py + 88, 'NAME', '20px', { bold: true, originX: 0 });
-        this.createNameInput();
+        const locked = CharacterCreator.lockedName();
+        if (locked) {
+            // online (#559): the GitHub login, shown where the input would be and not editable
+            const box = scene.add.graphics();
+            box.fillStyle(0x000000, 1);
+            box.fillRect(px + 340, py + 68, 330, 40);
+            box.lineStyle(2, 0x666666, 1);
+            box.strokeRect(px + 340, py + 68, 330, 40);
+            box.setScrollFactor(0);
+            box.setDepth(2002);
+            objs.push(box);
+            const size = Math.min(20, Math.floor(330 / (locked.length * 0.55)));
+            this.lockedLabel = text(px + 505, py + 88, locked, `${size}px`, { color: '#aaaaaa' });
+        } else {
+            this.createNameInput();
+        }
 
         // sections: one donor row + one colour row per part, plus skin
         this.rowDefs = [
@@ -855,9 +895,10 @@ class CharacterCreator {
         (this.lockable || []).forEach(o => o.setAlpha(cast ? 0.25 : 1));
         if (this.castHint) this.castHint.setText(cast ? `hey, it's ${cap(cast)}!` : '');
         if (this.footer) {
+            const esc = CharacterCreator.mustCreate() ? '' : ' · ESC: cancel';
             this.footer.setText(Hints.text(this.scene, cast
-                ? `play as ${cap(cast)} · ENTER: play · ESC: cancel`
-                : '↑/↓ pick a row · ←/→ change it · ENTER: play · ESC: cancel'));
+                ? `play as ${cap(cast)} · ENTER: play${esc}`
+                : `↑/↓ pick a row · ←/→ change it · ENTER: play${esc}`));
         }
         // a little hop on the match, so it lands even when the sprite barely
         // changes (the default composite is all-James)
