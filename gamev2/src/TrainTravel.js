@@ -59,7 +59,16 @@ class TrainTravel {
         return (this.scene.config.stations || {})[roomKey] || null;
     }
 
-    parkedX(st) { return st.trainCell[0] * this.scene.GRID_SIZE; }
+    parkedX(st) { return TrainTravel.parkedLeft(st, this.livery, this.scene.GRID_SIZE); }
+
+    static parkedLeft(st, livery, gs) {
+        const left = st.trainCell[0] * gs;
+        const doors = TrainTravel.DOORS[livery];
+        const cells = st.board || [];
+        if (!doors || !cells.length) return left;
+        const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+        return Math.round(mean(cells.map(([x]) => x * gs + gs / 2)) - mean(doors));
+    }
 
     /** +1 when the destination town lies east of the departure town, else -1
      *  (world geometry from the map metadata) — trains move the way they're
@@ -265,5 +274,7 @@ class TrainTravel {
         });
     }
 }
+TrainTravel.DOORS = { 'train-green': [92, 532], 'train-orange': [116, 556] };   // door centres, px from the sprite's left
+TrainTravel.DOOR_WIDTH = 56;
 TrainTravel.SEAT_LINE = 0.52;              // the bench line, as a share of the car's height
 TrainTravel.SWAY = { px: 3, ms: 130 };     // the rumble of the whole car: px at k = 1, each way

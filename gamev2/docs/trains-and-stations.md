@@ -78,6 +78,10 @@ row in `STATIONS` gets the whole station. Top to bottom:
   `arrive` (a platform cell by the gates - `play.js ride` and the world check land there); **`entry`**
   (where a town door puts you: three cells above the exit, `[11, 11]` in a small station); `ja` (the
   Japanese name, from `STATION_JA`, when there is one).
+- **Where the train stops**: `TrainTravel.parkedLeft` puts the sprite so that its two doors (`TrainTravel.DOORS`,
+  door centres in px from the sprite's left, per livery) sit over the two `board` cells; the doors are 440px
+  apart and the cells 448, so each door is 4px off its cell's centre and inside the cell. A new livery needs a
+  `DOORS` row, or it parks with its left edge on `trainCell`.
 - **Town doors land on `entry`.** `generate_stations.py` points every transporter that leads into a
   station at that station's `entry`, and a town generator whose station is not small reads it back
   (`cfg['stations'][key]['entry']`, as `generate_osaka.py`, `generate_sendai.py`, `generate_sapporo.py`,

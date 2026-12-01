@@ -111,6 +111,25 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game }) => {
         assert.strictEqual(travel.cameFrom('OsakaStation'), null);
     });
 
+    test('a parked train stops with each door inside its door cell, in either livery', () => {
+        const parkedLeft = game('TrainTravel.parkedLeft'), DOORS = game('TrainTravel.DOORS'), W = game('TrainTravel.DOOR_WIDTH');
+        const stations = JSON.parse(fs.readFileSync(path.join(GV2, 'config.json'), 'utf8')).stations;
+        for (const [key, st] of Object.entries(stations)) {
+            for (const [livery, doors] of Object.entries(DOORS)) {
+                const left = parkedLeft(st, livery, 64);
+                assert.strictEqual(doors.length, st.board.length, key);
+                doors.forEach((d, i) => {
+                    const cell = st.board[i][0] * 64;
+                    assert.ok(left + d - W / 2 >= cell && left + d + W / 2 <= cell + 64,
+                        `${key} ${livery} door ${i}: ${left + d - W / 2}..${left + d + W / 2} in ${cell}..${cell + 64}`);
+                });
+            }
+        }
+        assert.strictEqual(parkedLeft({ trainCell: [7, 4], board: [[8, 3], [15, 3]] }, 'train-green', 64), 7 * 64 + 8);
+        assert.strictEqual(parkedLeft({ trainCell: [7, 4], board: [[8, 3], [15, 3]] }, 'train-orange', 64), 7 * 64 - 16);
+        assert.strictEqual(parkedLeft({ trainCell: [7, 4] }, 'train-orange', 64), 7 * 64, 'no doors listed: the train cell');
+    });
+
     test('you step off by the door you boarded by, wherever the destination parks its train (#206)', () => {
         const exitDoor = game('TrainTravel.exitDoor');
         const small = { board: [[8, 3], [15, 3]] }, large = { board: [[14, 3], [21, 3]] };
