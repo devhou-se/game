@@ -301,7 +301,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun, require
         assert.ok(!('shop-no-front' in walled.errors) && !('shop-sealed-floor' in walled.errors));
     });
 
-    test('generate_houses.py leaves lobbies alone on a re-run, a house run and a town rebuild; --dry-run writes nothing (#216)', () => {
+    test.slow('generate_houses.py leaves lobbies alone on a re-run, a house run and a town rebuild; --dry-run writes nothing (#216)', () => {
         scratch((tmp, read) => {
             const before = read();
             for (const args of [['tools/generate_houses.py'], ['tools/generate_houses.py', '--lobbies'], ['tools/generate_houses.py', '--lobbies', 'Osaka'],

@@ -214,7 +214,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, worldWith,
         }
     });
 
-    test('a pagoda\'s doors are doorways of the stitched city at the district\'s own cells, and nobody is ever put on one or in front of it (#214)', () => {
+    test.slow('a pagoda\'s doors are doorways of the stitched city at the district\'s own cells, and nobody is ever put on one or in front of it (#214)', () => {
         const { world } = worldWith(true);
         const rm = world.roomManager, c = cfg();
         for (const [key, [host, , , doors]] of Object.entries(OPEN).filter(([, [h]]) => h !== 'Fukuoka')) {
@@ -298,7 +298,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, load, worldWith,
         assert.ok(firstRow >= 42 && firstRow <= 64, `the spire starts ${firstRow} px down the sprite`);
     });
 
-    test('the pagoda generator and its art tool are checked, own their doors through roomgen, and a rebuild of Fukuoka keeps its pagoda open (#214)', () => {
+    test.slow('the pagoda generator and its art tool are checked, own their doors through roomgen, and a rebuild of Fukuoka keeps its pagoda open (#214)', () => {
         const check = tool('check_generators.py');
         for (const name of ['generate_pagodas', 'generate_pagoda_art']) assert.ok(check.includes(`'${name}'`), name);
         const rg = tool('roomgen.py'), gen = tool('generate_pagodas.py');

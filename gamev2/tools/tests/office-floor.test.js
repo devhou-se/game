@@ -315,7 +315,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, rerun, worldWith }) => {
         assert.deepStrictEqual([floors('Town'), floors('Nowhere'), plain(RM.liftFloors(null, null, 'LobbyA'))], [[], [], []]);
     });
 
-    test('office: the survey says where a tower\'s lift cannot let out or has nowhere to go (#452)', () => {
+    test.slow('office: the survey says where a tower\'s lift cannot let out or has nowhere to go (#452)', () => {
         // Osaka's tower by its old key, carried to today's through roomRenames (#487)
         const renames = cfg().roomRenames || {};
         const lobby = renames.LobbyOsaka1 || 'LobbyOsaka1', office = renames.OfficeOsaka1 || 'OfficeOsaka1';

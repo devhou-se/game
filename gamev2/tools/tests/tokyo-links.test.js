@@ -45,7 +45,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig, worldWith }) 
         }
     });
 
-    test('the palace crossing has a seam each way: Tokyo\'s fence gap to Shiba Park\'s pavement, Park\'s north road back (#507)', () => {
+    test.slow('the palace crossing has a seam each way: Tokyo\'s fence gap to Shiba Park\'s pavement, Park\'s north road back (#507)', () => {
         const to = (r, room) => r.transporters.filter((t) => t.targetRoom === room);
         assert.deepStrictEqual(to(tokyo, 'Park'), TOKYO_PARK);
         assert.deepStrictEqual(to(park, 'Tokyo'), CROSSING.map((x) => seam(x, 0, 'Tokyo', x + 3, 40)), '#506\'s three');
@@ -81,7 +81,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig, worldWith }) 
         assert.strictEqual(game('Trips.hopsFrom')(realConfig(), 'Tokyo').Park, 1);
     });
 
-    test('every link of the six Tokyo districts is a seam each way, at least two cells wide (#507)', () => {
+    test.slow('every link of the six Tokyo districts is a seam each way, at least two cells wide (#507)', () => {
         const count = {}, by = {};
         for (const room of SIBLINGS) {
             for (const t of R[room].transporters.filter((s) => SIBLINGS.includes(s.targetRoom))) {

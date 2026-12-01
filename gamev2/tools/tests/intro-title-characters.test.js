@@ -67,7 +67,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig, require, __di
         assert.deepStrictEqual(bad, []);
     });
 
-    test('the creator composes a mixed-donor character without holes, ticks or a flickering moustache (#128)', () => {
+    test.slow('the creator composes a mixed-donor character without holes, ticks or a flickering moustache (#128)', () => {
         const png = require('./png');
         const frames = { front: 4, back: 4, side: 2 };
         const load = (name, dir, f) => png.decode(fs.readFileSync(path.join(GV2, 'assets', 'sprites', `${name}_${dir}_frame_${f}.png`)));

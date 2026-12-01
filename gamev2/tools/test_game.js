@@ -7,6 +7,10 @@
 // The whole suite runs its files several at a time (one worker process a core, up to 8, and no more than the
 // free memory holds at about 600 MB a worker; `--jobs=<n>` says how many, `--jobs=1` is one process), so a
 // test must not write where another file's test reads.
+// `--express` leaves out the slow tests, those registered with `test.slow(name, fn)` (one that took a second
+// or more on a loaded Workshop host): a quick run while working, several at a time like the whole suite and
+// with the texts too. The whole suite, without it, is still the run before a commit; it names a test of
+// 5s or more that is not marked slow.
 //
 // A test file is `module.exports = ({ test, assert, game, ... }) => { test('name', () => { ... }); };`
 // and takes what it needs from the helpers below (listed in `helpers` at the bottom). A new file needs no
@@ -180,6 +184,7 @@ const test = (name, fn) => {
     if (tests.has(name)) throw new Error(`duplicate test name in ${file}${tests.get(name).file === file ? '' : ' and ' + tests.get(name).file}: ${name}`);
     tests.set(name, { fn, file });
 };
+test.slow = (name, fn) => { test(name, fn); tests.get(name).slow = true; };
 const helpers = { test, assert, fs, path, vm, GV2, ctx, fired, load, game, realConfig, bootOn, castOn, shopWith, showdownWith, worldWith,
     rerun, require, __dirname };
 
@@ -197,9 +202,10 @@ const TESTS = path.join(__dirname, 'tests');
 const flags = process.argv.slice(2).filter((a) => a.startsWith('--'));
 const reverse = flags.includes('--reverse');
 const worker = flags.includes('--worker');
+const express = flags.includes('--express');
 const jobsFlag = flags.find((a) => /^--jobs=\d+$/.test(a));
-const unknown = flags.filter((a) => a !== '--reverse' && a !== '--worker' && a !== jobsFlag);
-if (unknown.length) { console.log('unknown option ' + unknown.join(' ') + ' (--reverse, --jobs=<n>)'); process.exit(1); }
+const unknown = flags.filter((a) => a !== '--reverse' && a !== '--worker' && a !== '--express' && a !== jobsFlag);
+if (unknown.length) { console.log('unknown option ' + unknown.join(' ') + ' (--reverse, --jobs=<n>, --express)'); process.exit(1); }
 const filters = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const files = fs.readdirSync(TESTS).filter((f) => f.endsWith('.test.js')).sort();
 if (!files.length) throw new Error('no test files in ' + TESTS);
@@ -212,7 +218,8 @@ for (file of files) {
 }
 file = null;
 
-const entries = Array.from(tests).filter(([name, t]) => !filters.length || filters.some((f) => t.file.includes(f) || name.includes(f)));
+const entries = Array.from(tests).filter(([name, t]) => (!filters.length || filters.some((f) => t.file.includes(f) || name.includes(f)))
+    && !(express && t.slow));
 if (!entries.length) {
     console.log('no test file or test name contains ' + filters.map((f) => JSON.stringify(f)).join(' or '));
     process.exit(1);
@@ -236,24 +243,34 @@ const runTests = async (list, say) => {
 
 const summary = (times, failed, started, jobs) => {
     const total = Number(process.hrtime.bigint() - started) / 1e9;
+    times.sort((a, b) => b[1] - a[1]);
+    // the whole suite names the tests an --express run would still wait on (on a loaded host, many more)
+    const unmarked = filters.length || express ? [] : times.filter(([name, s]) => s >= 5 && !tests.get(name).slow);
+    if (unmarked.length) {
+        console.log('\n5s or more but not marked slow (test.slow), so in --express runs:');
+        for (const [name, s] of unmarked.slice(0, 10)) console.log(`  ${s.toFixed(2)}s  ${name}`);
+        if (unmarked.length > 10) console.log(`  and ${unmarked.length - 10} more`);
+    }
     console.log('\nslowest tests:');
-    for (const [name, s] of times.sort((a, b) => b[1] - a[1]).slice(0, 5)) console.log(`  ${s.toFixed(2)}s  ${name}`);
+    for (const [name, s] of times.slice(0, 5)) console.log(`  ${s.toFixed(2)}s  ${name}`);
     console.log(`total ${total.toFixed(2)}s` + (jobs > 1 ? ` (${jobs} at a time)` : ''));
-    if (filters.length) console.log(`${entries.length} ran, ${tests.size - entries.length} left out`);
+    if (filters.length || express) console.log(`${entries.length} ran, ${tests.size - entries.length} left out`);
+    if (express) console.log('an --express run: the slow tests were left out; the whole suite is the run before a commit');
     console.log(failed ? `${failed} failed` : `${entries.length} passed`);
     process.exitCode = failed ? 1 : 0;
 };
 
 // The whole suite runs its files several at a time, each file's tests in order in one process: a worker is
 // this file run again with --worker, handed one file after another. `--jobs=1`, a filter or --reverse runs
-// everything in this process, in order.
+// everything in this process, in order. An --express run hands out only the files with a test left in.
 // By default a worker a core, up to 8, and as many as the memory free to this process holds (#569): a worker
 // loads every test file and the game, about 450 MB, and on a shared 12 GB host eight of them were killed for
 // memory. process.availableMemory() counts a container's memory limit, which os.freemem() does not.
 const WORKER_BYTES = 600 * 2 ** 20;
 const defaultJobs = (cores, free) => Math.max(1, Math.min(cores, 8, Math.floor(free / WORKER_BYTES)));
+const queued = files.filter((f) => entries.some(([, t]) => t.file === f));
 const jobs = filters.length || reverse ? 1 : Math.min(jobsFlag ? Number(jobsFlag.slice(7))
-    : defaultJobs(os.cpus().length, process.availableMemory ? process.availableMemory() : os.freemem()), files.length);
+    : defaultJobs(os.cpus().length, process.availableMemory ? process.availableMemory() : os.freemem()), queued.length);
 const started = process.hrtime.bigint();
 if (worker) {
     // a worker whose runner has gone (killed, or done with it) goes too, instead of running on as an orphan
@@ -267,11 +284,11 @@ if (worker) {
 } else if (jobs <= 1) {
     runTests(reverse ? entries.reverse() : entries, (line) => console.log(line)).then(({ times, failed }) => summary(times, failed, started, 1));
 } else {
-    const queue = files.slice();
+    const queue = queued.slice();
     const times = [];
     let failed = 0, left = jobs;
     for (let i = 0; i < jobs; i++) {
-        const child = childProcess.fork(__filename, ['--worker'], { stdio: 'inherit' });
+        const child = childProcess.fork(__filename, ['--worker'].concat(express ? ['--express'] : []), { stdio: 'inherit' });
         let doing = null;
         const next = () => { doing = queue.shift() || null; if (doing) child.send({ file: doing }); else child.disconnect(); };
         child.on('message', (m) => {

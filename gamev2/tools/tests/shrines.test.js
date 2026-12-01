@@ -144,7 +144,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
         assert.deepStrictEqual(Object.keys(sizes).filter((k) => sizes[k] === 'large').sort(), ['ShrineFukuoka_38_30', 'ShrineFukuoka_47_48']);
     });
 
-    test('you walk in by the door, up to the offering box, the fortune stand and the counter, and out to the cell in front (#212)', () => {
+    test.slow('you walk in by the door, up to the offering box, the fortune stand and the counter, and out to the cell in front (#212)', () => {
         const { world, config } = worldWith(false);
         for (const [key, { host }] of Object.entries(WIRED)) {
             const door = config.rooms[host].transporters.find((t) => t.targetRoom === key);
@@ -421,7 +421,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
         assert.strictEqual(D.gradeFor(undefined, 'night'), D.GRADES.night);
     });
 
-    test('a worship hall says whose it is, and a town rebuild keeps its door beside the house doors (#212, #208)', () => {
+    test.slow('a worship hall says whose it is, and a town rebuild keeps its door beside the house doors (#212, #208)', () => {
         const c = cfg();
         for (const [key, want] of Object.entries(WIRED)) {
             const mark = c.rooms[key].shrine, door = c.rooms[want.host].transporters.find((t) => t.targetRoom === key);
@@ -475,7 +475,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
         }
     });
 
-    test("Kanazawa's wood stands back from the hall's steps: the three cells of the bottom step are open ground (#212)", () => {
+    test.slow("Kanazawa's wood stands back from the hall's steps: the three cells of the bottom step are open ground (#212)", () => {
         const c = cfg(), town = c.rooms.Kanazawa, solid = tiles(town, 'Colliders');
         const h = halls(c).find((x) => x.host === 'Kanazawa'), [dx, dy] = h.doorCell;
         const steps = [dx - 1, dx, dx + 1].map((x) => `${x},${dy + 1}`);

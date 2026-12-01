@@ -98,7 +98,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, shopWith }) => {
         for (const key of ['drugstore-in-sign_0_0', 'drugstore-in-cabinet_0_0']) assert.strictEqual(ctx.Interactions.match(key, r, {}), null, key);
     });
 
-    test('Tanukikoji shop art: the twelve sprites are in the house look (#371)', () => {
+    test.slow('Tanukikoji shop art: the twelve sprites are in the house look (#371)', () => {
         const hex = (d, i) => [d[i], d[i + 1], d[i + 2]].map((v) => v.toString(16).padStart(2, '0')).join('');
         // key: [cells wide, the most colours]
         const KIT = {

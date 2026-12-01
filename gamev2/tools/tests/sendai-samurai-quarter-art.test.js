@@ -75,7 +75,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         }
     });
 
-    test('sendai town art: the Samurai quarter uses sheet colours only, 16 a small piece and 24 a large one, nothing lit (#333)', () => {
+    test.slow('sendai town art: the Samurai quarter uses sheet colours only, 16 a small piece and 24 a large one, nothing lit (#333)', () => {
         const known = sheets();
         for (const [key, [cw, ch]] of Object.entries(QUARTER)) {
             const { n, opaque } = counts(key);

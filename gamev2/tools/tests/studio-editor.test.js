@@ -162,7 +162,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
         assert.strictEqual(stackPick([], park), null, 'empty space selects nothing');
     });
 
-    test('studio and play.js see the streetcars the game runs: each line in its room\'s cells, the car at its first stop', () => {
+    test.slow('studio and play.js see the streetcars the game runs: each line in its room\'s cells, the car at its first stop', () => {
         const src = fs.readFileSync(path.join(GV2, 'src', 'AmbientTrams.js'), 'utf8');
         const plain = (v) => JSON.parse(JSON.stringify(v));
         const bare = worldWith(true);
@@ -241,7 +241,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith }) => {
         assert.strictEqual(drift(apart).length, 1, 'player.start moved without the first trip');
         assert.strictEqual(drift(cfg).length, 0, 'the Spawn tool keeps them together');
     });
-    test('the Studio loads every game script its world model and pages use (#553)', () => {
+    test.slow('the Studio loads every game script its world model and pages use (#553)', () => {
         const page = fs.readFileSync(path.join(GV2, 'studio', 'index.html'), 'utf8');
         const loaded = [...page.match(/for \(const f of \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => path.normalize(path.join(GV2, 'studio', m[1])));
         // every class the game's src/ defines, by the file it is in

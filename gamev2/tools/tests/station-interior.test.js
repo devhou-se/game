@@ -213,7 +213,7 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, realConfig }) => {
         assert.ok(/JD\(k\.esc\)\) return this\.cancel\(\)/.test(src) && !/INDENT/.test(src));
     });
 
-    test('station art: a rerun of generate_station_art.py leaves the committed PNGs byte for byte (#404)', () => {
+    test.slow('station art: a rerun of generate_station_art.py leaves the committed PNGs byte for byte (#404)', () => {
         // In a scratch copy of gamev2 (the committed station sprites and config; fonts and tools linked): a file whose
         // pixels are unchanged is left as it is, even in another encoding; a missing file or one with other pixels is
         // drawn back with the committed pixels (not bytes: the committed files came from another encoder).

@@ -218,7 +218,7 @@ module.exports = ({ test, assert, fs, path, GV2, load, game, realConfig, worldWi
         }
     });
 
-    test('Tokyo Station is solid where it stands and no further: the paving in front of its wings is walked on (#259)', () => {
+    test.slow('Tokyo Station is solid where it stands and no further: the paving in front of its wings is walked on (#259)', () => {
         // the sprite is 41x8 cells, but only the two pavilions and the entrance come down into its bottom row:
         // the wings end in the row above. The whole rectangle was solid, so a player walking north stopped a
         // cell and a half short of a wing with nothing in the way. The forecourt gardens, lamps and vending

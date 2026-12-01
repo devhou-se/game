@@ -204,7 +204,7 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
         assert.strictEqual(tiles['84,83'], 'road-corner-sw_0_0');
     });
 
-    test('in the stitched city you walk Tokyo to Shiba Park over the crossing, and on to every door and every district (#506)', () => {
+    test.slow('in the stitched city you walk Tokyo to Shiba Park over the crossing, and on to every door and every district (#506)', () => {
         const { world } = worldWith(true);
         const rm = world.roomManager;
         const walk = (room, x, y) => {

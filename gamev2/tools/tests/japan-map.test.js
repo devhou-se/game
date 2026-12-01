@@ -524,7 +524,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         assert.ok(laid >= views.length * 5 * 2 * 2, `${laid} Maps laid out`);
     });
 
-    test('the Map on the days told at Lake Biwa: its dot is lit and every label still reads, in every view, whoever is played (#382)', () => {
+    test.slow('the Map on the days told at Lake Biwa: its dot is lit and every label still reads, in every view, whoever is played (#382)', () => {
         const config = realConfig(), places = P.list(config), T = game('Trips');
         const on = (date, played) => Array.from(P.present(config, date, { played })).sort();
         // Dylan's ride round the lake, 2 to 7 November: Lake Biwa has a friend in it, and Osaka no longer does

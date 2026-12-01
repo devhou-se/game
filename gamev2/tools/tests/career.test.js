@@ -817,7 +817,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         for (const a of all) assert.deepStrictEqual(Object.keys(a).sort(), ['complete', 'desc', 'name', 'total', 'value'], a.name);
     });
 
-    test('in every lobby the desk and the right-hand lift are the job and the directory says a line; the lint is clean (#226, #464)', () => {
+    test.slow('in every lobby the desk and the right-hand lift are the job and the directory says a line; the lint is clean (#226, #464)', () => {
         const { world, config } = worldWith(false);
         const lobbies = Object.entries(config.rooms).filter(([, r]) => r.lobby);
         assert.ok(lobbies.length >= 5);
@@ -1112,7 +1112,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, realConfig, shop
         assert.ok(code.lastIndexOf("hit.kind === 'computer'", i) > code.indexOf('    check(gridX, gridY)') && i < code.indexOf('    boardLift()'));
     });
 
-    test('in every office every desk is a computer sat at from its own chair (#454)', () => {
+    test.slow('in every office every desk is a computer sat at from its own chair (#454)', () => {
         const { world, config } = worldWith(false), RM = game('RoomManager'), rooms = world.roomManager.rooms;
         const offices = Object.keys(config.rooms).filter((k) => config.rooms[k].office);
         assert.ok(offices.length >= 24);

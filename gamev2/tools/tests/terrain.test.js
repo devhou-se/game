@@ -37,7 +37,7 @@ print(json.dumps({k: {f'{x},{y}': r for (x, y), r in v.items()} for k, v in out.
         assert.deepStrictEqual(shapes.seam, { '0,0': 'edge-n', '0,1': 'edge-s', '1,0': 'corner-ne', '1,1': 'corner-se' }, 'no rim on the side it runs on over');
     });
 
-    test('terrain: each composed piece is four quarters of its family\'s drawn pieces - an inner corner the two edges mitred - nothing drawn or mixed', () => {
+    test.slow('terrain: each composed piece is four quarters of its family\'s drawn pieces - an inner corner the two edges mitred - nothing drawn or mixed', () => {
         const t = py('import terrain, json; print(json.dumps({"thin": terrain.THIN, "chunky": terrain.CHUNKY, "roles": terrain.COMPOSED, "chunkyRoles": terrain.CHUNKY_ROLES, "q": {r: terrain.quadrants(r) for r in terrain.COMPOSED}}))');
         assert.ok(t.thin.includes('dirt-snow') && t.thin.length >= 30);
         const cache = {};

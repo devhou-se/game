@@ -190,7 +190,7 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
         assert.deepStrictEqual(Object.keys(cfg.rooms).filter((k) => /^LobbyShinjuku/.test(k)).sort(), towers.map((t) => t.lobby).sort());
     });
 
-    test('in the stitched city you walk Karuizawa to Tokyo along the avenue, Tokyo onto the promenade, and into every tower (#505)', () => {
+    test.slow('in the stitched city you walk Karuizawa to Tokyo along the avenue, Tokyo onto the promenade, and into every tower (#505)', () => {
         const { world } = worldWith(true);
         const rm = world.roomManager;
         const walk = (room, x, y) => {

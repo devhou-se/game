@@ -143,9 +143,13 @@ python3 tools/sync_cities.py --check    # config cities and devhouse.world agree
   texts, before pushing.
 - While working, run only the unit tests for the area you are changing: `node tools/test_game.js <text> [<text> ...]`
   runs the tests whose file name or test name contains one of the texts (`node tools/test_game.js trips shop`).
-  Run the whole suite, `node tools/test_game.js` with no text, once before committing or pushing.
+  `node tools/test_game.js --express` runs everything but the slow tests (those registered with `test.slow`),
+  several at a time, for a wider check while working. Run the whole suite, `node tools/test_game.js` with no
+  text and no `--express`, once before committing or pushing.
 - Every run ends with the five slowest tests and the total time. Look at that list on the full run: a test that
   has become slow should be narrowed (fewer rooms, dates or cases, or a smaller world) rather than left slow.
+  One that cannot be (a generator rerun, a whole-world survey) is registered with `test.slow(name, fn)` instead
+  of `test(name, fn)`, so `--express` leaves it out; the full run names any test of 5s or more not marked so.
 - Plain `python3` may have no Pillow; without it `check_generators.py` skips the art tools. `tools/check.js`
   sees to that; running the check on its own, use `.venv/bin/python`, or any interpreter after
   `pip install -r tools/requirements-art.txt` (PNGs are compared by their pixels, so the art check runs on any

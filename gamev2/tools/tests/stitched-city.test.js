@@ -9,7 +9,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         }
     });
 
-    test('play.js and the studio model the stitched Tokyo the game plays', () => {
+    test.slow('play.js and the studio model the stitched Tokyo the game plays', () => {
         const { world } = worldWith(true);
         const rm = world.roomManager;
         assert.strictEqual(rm.currentRoom, 'TokyoCity');
@@ -90,7 +90,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         }
     });
 
-    test('a cell two districts share is walkable by the later district\'s map', () => {
+    test.slow('a cell two districts share is walkable by the later district\'s map', () => {
         // the same case tools/test_blog_to_npc.py makes for the python port: Palace is listed
         // after Market, so a collider on Palace's copy of their shared row closes that cell. The cell is
         // one Palace owns: Park, listed after both, owns their first four columns (#506)
@@ -115,7 +115,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         }).world;
         assert.ok(kept.reachByRoom(kept.survey(null, { npcs: false }).reach).Market.includes(shared[2] + ',' + shared[3]));
     });
-    test("a streamed city's tile index is built once and kept across room switches (#175)", () => {
+    test.slow("a streamed city's tile index is built once and kept across room switches (#175)", () => {
         const sceneFor = (world, run, search) => {
             run('globalThis').window = { location: { search } };
             const sprite = () => {

@@ -73,7 +73,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, require }) => 
         assert.strictEqual(game('Trips').homeFor(config({ from: '2031-01-06', room: 'South' }), '2031-01-07').room, 'North');
     });
 
-    test('check reports every room\'s lint errors: a store cut off from its door', () => {
+    test.slow('check reports every room\'s lint errors: a store cut off from its door', () => {
         assert.strictEqual(JSON.stringify(worldWith(true).world.lintProblems()), '[]', 'the committed world is lint-clean');
         // wall off the row inside KonbiniMarket_38_23's door: transporters and NPCs are still
         // fine, so the survey sees nothing, but no shelf can be walked up to
@@ -86,7 +86,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, require }) => 
         assert.ok(problems.some(q => /^lint shop-no-front: \d+ \(/.test(q.text)), JSON.stringify(problems));
     });
 
-    test('play.js check exits 1 when it lists problems, 0 when the world is clean (#188)', () => {
+    test.slow('play.js check exits 1 when it lists problems, 0 when the world is clean (#188)', () => {
         const { spawnSync } = require('child_process');
         const os = require('os');
         // the shipped world, once: it is clean
@@ -122,7 +122,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, require }) => 
         }
     });
 
-    test('play.js inspect refuses a room or a coordinate that is not a number, and still reads a cell (#545)', () => {
+    test.slow('play.js inspect refuses a room or a coordinate that is not a number, and still reads a cell (#545)', () => {
         const { spawnSync } = require('child_process');
         const os = require('os');
         const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gamev2-inspect-'));

@@ -152,7 +152,7 @@ module.exports = (helpers) => {
         I.named(cfg(), 'Tower Deck (in Fukuoka)');
     });
 
-    test('the deck generator and its art tool are checked, own the doors through roomgen, and rebuild the same deck from a sealed tower (#242)', () => {
+    test.slow('the deck generator and its art tool are checked, own the doors through roomgen, and rebuild the same deck from a sealed tower (#242)', () => {
         I.plumbing({ generator: 'generate_tower_deck', art: 'generate_tower_deck_art', sprites: 22, after: 'mall-in-palm_0_0',
             owned: "DECK_PREFIX: ('deck', DECK_DOORS)", table: "DECK_DOORS = {'fukuoka-tower_0_0': [(2, 11)]," });
         assert.ok(/rg\.DECK_DOORS/.test(I.tool('generate_tower_deck.py')), 'the generator has no door sprites of its own');
@@ -316,7 +316,7 @@ module.exports = (helpers) => {
         assert.ok(!/addKey\(|KeyCodes\.(?!ENTER|SPACE|ESC)/.test(ride.replace(/const K = Phaser\.Input\.Keyboard\.KeyCodes;/, '')) && !/K\.(?!ENTER|SPACE|ESC)[A-Z]/.test(ride), 'no new bindings');
     });
 
-    test('the view pans with the height and never runs out: each picture is bottom-aligned on the ground, top-aligned at the top, and the far one is whole and moves less (#242)', () => {
+    test.slow('the view pans with the height and never runs out: each picture is bottom-aligned on the ground, top-aligned at the top, and the far one is whole and moves less (#242)', () => {
         const c = cfg();
         for (const [name, ride] of Object.entries(V.RIDES)) {
             const win = ride.window;
@@ -494,7 +494,7 @@ module.exports = (helpers) => {
         'bench', 'lift-sign', 'downlight', 'window-1', 'window-2', 'window-3', 'window-4', 'window-5', 'window-6']
         .map((p) => `deck-in-${p}_0_0`).concat(['view-lift', 'view-fukuoka-near', 'view-fukuoka-far', 'view-fukuoka-lights']);
 
-    test('the deck\'s 22 sprites and the lift\'s four pictures are drawn in GuttyKreum sheet colours only (#321)', () => {
+    test.slow('the deck\'s 22 sprites and the lift\'s four pictures are drawn in GuttyKreum sheet colours only (#321)', () => {
         const known = sheetColours();
         if (!known) { console.log('    (skipped: art-source/GuttyKreum is not here)'); return; }
         assert.strictEqual(DECK_ART.length, 26);
@@ -587,7 +587,7 @@ module.exports = (helpers) => {
         assert.deepStrictEqual(plain([game('Interactions').match(GONDOLA, {}).kind, game('Interactions').match(WHEEL, {})]), ['wheel', null]);
     });
 
-    test('the gondola can be boarded on every date: on each day surveyed a cell it is bumped from is free and can be walked to, and you can still walk under the wheel (#242)', () => {
+    test.slow('the gondola can be boarded on every date: on each day surveyed a cell it is bumped from is free and can be walked to, and you can still walk under the wheel (#242)', () => {
         const { world, config } = helpers.worldWith(false);
         const { wheel, sides } = wheelAt(config);
         // somewhere the game puts you in Osaka: where a door from another room lets you out
@@ -941,7 +941,7 @@ module.exports = (helpers) => {
         SPRITE: 'tokyo-tower-in-lift_0_0', DOORS: [[0, 1], [1, 1]], PREFIX: 'tokyo-tower-in-' });
     const TOKYO_TOWER_KINDS = ['skywalk', 'tokyo-tower-sign', 'tokyo-view', 'tokyo-view', 'tokyo-view', 'tower-shrine'];
 
-    test('Tokyo Tower opens: the two middle cells of its waist lead into Foot Town, each mat back out under the leaf you came in by, the entrance drawn over the tower, and nobody in the doorway (#500)', () => {
+    test.slow('Tokyo Tower opens: the two middle cells of its waist lead into Foot Town, each mat back out under the leaf you came in by, the entrance drawn over the tower, and nobody in the doorway (#500)', () => {
         const c = cfg(), park = c.rooms.Park, solid = tiles(park, 'Colliders');
         const { tower, doors, lobby } = tokyoTower(c);
         assert.ok(lobby, 'a room behind the door');

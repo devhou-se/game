@@ -60,7 +60,7 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
         assert.deepStrictEqual(hidden.sort(), ['11,19', '11,20', '11,22', '11,29', '12,19', '12,20', '12,21', '12,22', '12,29']);
     });
 
-    test('Tokyo Tower: the plaza walk goes round the bed and the feet, and under the legs, stitched and not (#504)', () => {
+    test.slow('Tokyo Tower: the plaza walk goes round the bed and the feet, and under the legs, stitched and not (#504)', () => {
         const cells = ['12,22', '9,24', '14,24', '7,30', '7,32', '16,30', '16,32', '12,32',
             '10,30', '11,30', '12,30', '13,30', '9,31', '10,31', '11,31', '12,31', '13,31', '14,31'];
         for (const stitch of [true, false]) {

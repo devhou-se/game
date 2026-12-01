@@ -102,7 +102,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, worldWith }) => {
         }
     });
 
-    test("the tower's lift is ridden both ways and a held key never rides back; the museum's door leads out (#516)", () => {
+    test.slow("the tower's lift is ridden both ways and a held key never rides back; the museum's door leads out (#516)", () => {
         const { world } = worldWith(false);
         const at = () => [world.here().room, world.here().x, world.here().y];
         world.enter(towerKey, 10, 8);

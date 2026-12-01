@@ -170,7 +170,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         assert.ok(!/im\.save\(f'(\{SPR\}|assets\/sprites)/.test(tool), 'generate_sendai_art.py still saves a sprite unconditionally');
     });
 
-    test('check_generators: a world map that is not what make_worldmap draws is drift, and only the picture is named (#270)', () => {
+    test.slow('check_generators: a world map that is not what make_worldmap draws is drift, and only the picture is named (#270)', () => {
         // a project like the committed one, but its world only the smallest stitched city (devhouse.world beside
         // it cut to that city's rooms, config `cities` to that city), its map drawn first by the tool itself and
         // then a patch painted on it. Every branch the committed world takes still runs (room pastes, the city

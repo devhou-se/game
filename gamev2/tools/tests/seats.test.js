@@ -251,7 +251,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         assert.deepStrictEqual([bar.player.gridX, bar.player.gridY], [4, 5]);
     });
 
-    test('seats: every seat in the shipped world can be got onto, and they open no floor but one cell in Sapporo (#227)', () => {
+    test.slow('seats: every seat in the shipped world can be got onto, and they open no floor but one cell in Sapporo (#227)', () => {
         const world = worldIn('HouseFukuoka_44_18', 6, 6);
         const { reach } = world.survey(null, { npcs: false });
         world.unpeopled = true;

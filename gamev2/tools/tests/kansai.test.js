@@ -1063,7 +1063,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         assert.ok(!/biwa-torii/.test(rules), 'the torii has a bump line nobody can stand to hear');
     });
 
-    test('Lake Biwa: Dylan\'s five posts are told at the quay, the hill, the keep and the tunnel, and the three starts they move open in Shirakawa-go (#382)', () => {
+    test.slow('Lake Biwa: Dylan\'s five posts are told at the quay, the hill, the keep and the tunnel, and the three starts they move open in Shirakawa-go (#382)', () => {
         const config = realConfig(), T = game('Trips');
         const plain = (v) => JSON.parse(JSON.stringify(v === undefined ? null : v));
         const walkable = toBiwa();

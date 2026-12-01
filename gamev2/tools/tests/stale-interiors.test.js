@@ -144,21 +144,21 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         return { out, host, old, gone };
     };
 
-    test('a house taken out of a town by its generator: the next generate_houses.py run drops its room and its map (#243)', () => {
+    test.slow('a house taken out of a town by its generator: the next generate_houses.py run drops its room and its map (#243)', () => {
         scratch((s) => {
             const { out } = houseGone(s, true);
             assert.ok(!/^shut /m.test(out), 'the town generator had dropped the door already: nothing to shut');
         });
     });
 
-    test('a house taken out of a ported town by hand: its old door is dropped too, and the cell is not sealed (#243)', () => {
+    test.slow('a house taken out of a ported town by hand: its old door is dropped too, and the cell is not sealed (#243)', () => {
         scratch((s) => {
             const { out, host, old, gone } = houseGone(s, false);
             assert.ok(out.includes(`shut     ${host} door (${old.replace(',', ', ')}) - it led into ${gone}; no House door is there now`), out);
         });
     });
 
-    test('generate_houses.py --dry-run on a town that lost a house writes neither config.json nor a map (#243)', () => {
+    test.slow('generate_houses.py --dry-run on a town that lost a house writes neither config.json nor a map (#243)', () => {
         scratch((s) => {
             const c = s.read(), [host, doors] = houseTown(c);
             demolish(c, host, doors[0], HOUSES, true);
@@ -172,7 +172,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         });
     });
 
-    test('a tower with a pair of doors taken out of a town: both doors are dropped with its lobby, and its office floor goes too (#243, #464)', () => {
+    test.slow('a tower with a pair of doors taken out of a town: both doors are dropped with its lobby, and its office floor goes too (#243, #464)', () => {
         scratch((s) => {
             const before = start(s), c = s.read();
             // a tower of a town whose lobby has two doors
@@ -196,7 +196,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
     // a room as it was, but for its display name (which still carries its number in door order)
     const unnamed = (room) => { const { name, ...rest } = room; return rest; };
 
-    test('a shrine hall taken out of a town: generate_shrines.py drops that hall\'s own room, its map and the old door, and renames no other (#243, #531)', () => {
+    test.slow('a shrine hall taken out of a town: generate_shrines.py drops that hall\'s own room, its map and the old door, and renames no other (#243, #531)', () => {
         scratch((s) => {
             const before = start(s), c = s.read();
             // a town with two halls loses its first in door order: the second keeps its key and its room
@@ -219,7 +219,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         });
     });
 
-    test('a town that lost its only shrine hall, and the door with it, is still visited by generate_shrines.py with no argument (#243)', () => {
+    test.slow('a town that lost its only shrine hall, and the door with it, is still visited by generate_shrines.py with no argument (#243)', () => {
         scratch((s) => {
             const before = start(s), c = s.read();
             const host = hostsOf(c, 'shrine').find((h) => marked(c, 'shrine', h).length === 1);
@@ -247,7 +247,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         return out;
     };
 
-    test('a 7-Eleven taken out of a host: generate_konbinis.py drops that store\'s own room, its map and the old door, and renames no other; put back, it renames none (#243, #531)', () => {
+    test.slow('a 7-Eleven taken out of a host: generate_konbinis.py drops that store\'s own room, its map and the old door, and renames no other; put back, it renames none (#243, #531)', () => {
         scratch((s) => {
             const before = start(s), c = s.read();
             // a host with several stores loses its first in door order: every other store keeps its key and its room
@@ -273,7 +273,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         });
     });
 
-    test('a host that lost its only 7-Eleven loses the store\'s room and map (#243)', () => {
+    test.slow('a host that lost its only 7-Eleven loses the store\'s room and map (#243)', () => {
         scratch((s) => {
             const before = start(s), c = s.read();
             const [host, [[door, key]]] = Object.entries(konbinis(c)).find(([, list]) => list.length === 1);
@@ -285,7 +285,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         });
     });
 
-    test('a discount store taken out of a host: generate_discount_stores.py drops its room, its map and its door (#243, #531)', () => {
+    test.slow('a discount store taken out of a host: generate_discount_stores.py drops its room, its map and its door (#243, #531)', () => {
         scratch((s) => {
             const before = start(s), c = s.read();
             const host = Object.keys(c.rooms).filter((h) => c.rooms[h].transporters.some((t) => t.targetRoom.startsWith('DonTakote'))).sort().pop();
@@ -299,7 +299,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         });
     });
 
-    test('a pagoda taken out of a town: generate_pagodas.py drops its room, its map and its doors (#243)', () => {
+    test.slow('a pagoda taken out of a town: generate_pagodas.py drops its room, its map and its doors (#243)', () => {
         scratch((s) => {
             const before = start(s), c = s.read();
             // the last (or only) pagoda of a town
@@ -314,7 +314,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         });
     });
 
-    test('save_config never deletes a map through a symlinked tiled/: the pruned room\'s map is kept, and said to be (#243)', () => {
+    test.slow('save_config never deletes a map through a symlinked tiled/: the pruned room\'s map is kept, and said to be (#243)', () => {
         scratch((s) => {
             const c = s.read(), [host, doors] = houseTown(c), maps = s.maps();
             demolish(c, host, doors[0], HOUSES, true);

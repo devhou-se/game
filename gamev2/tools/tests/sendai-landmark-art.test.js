@@ -52,7 +52,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         }
     });
 
-    test('sendai landmark art: the five use sheet colours only, none on half, no lit window (#324)', () => {
+    test.slow('sendai landmark art: the five use sheet colours only, none on half, no lit window (#324)', () => {
         const known = sheets();
         for (const key of Object.keys(FIVE)) {
             const { data } = load(key);

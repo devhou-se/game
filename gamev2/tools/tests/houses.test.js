@@ -283,7 +283,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         assert.ok(/def main\(argv\):\n    hosts = rg\.cli\(__doc__, argv\) or ALL_HOSTS/.test(tool('generate_discount_stores.py')));
     });
 
-    test('generate_houses.py is a no-op on a re-run, and a town rebuild keeps the house doors (#208)', () => {
+    test.slow('generate_houses.py is a no-op on a re-run, and a town rebuild keeps the house doors (#208)', () => {
         const before = fs.readFileSync(path.join(GV2, 'config.json'), 'utf8');
         for (const args of [['tools/generate_houses.py'], ['tools/generate_houses.py', 'Asahikawa'], ['tools/generate_asahikawa.py']]) {
             const run = rerun(...args);

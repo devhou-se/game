@@ -222,7 +222,7 @@ module.exports = ({ test, assert, ctx, game, realConfig, bootOn }) => {
         bootOn('2026-11-25');
     });
 
-    test('a player, new or returning, starts next to the cast, never counting who they play (#96, #59, #166)', () => {
+    test.slow('a player, new or returning, starts next to the cast, never counting who they play (#96, #59, #166)', () => {
         const config = realConfig(), startFor = game('Trips.startFor'), byRoom = game('Trips.membersByRoom');
         const near = (spot, date, played) => {
             const g = byRoom(config, date, { played }).find(r => r.room === spot.room);

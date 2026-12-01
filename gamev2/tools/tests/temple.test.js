@@ -16,7 +16,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
     const at = (room, c, piece) => room.layers.flatMap((l) => Object.entries(l.tiles))
         .filter(([, id]) => c.tilePalette[id] === `temple-in-${piece}_0_0`).map(([cell]) => cell.split(',').map(Number));
 
-    test('the temple is the great hall at the head of the stall street, not the shrine: its double door at the top of the steps opens into one main hall (#213)', () => {
+    test.slow('the temple is the great hall at the head of the stall street, not the shrine: its double door at the top of the steps opens into one main hall (#213)', () => {
         const c = cfg(), host = c.rooms[HOST], solid = tiles(host, 'Colliders');
         const doors = host.transporters.filter((t) => t.targetRoom === KEY);
         assert.deepStrictEqual(doors.map((t) => [t.gridX, t.gridY, t.hidden]), [[27, 15, true], [28, 15, true]]);
@@ -46,7 +46,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
         assert.deepStrictEqual(Object.keys(c.rooms).filter((k) => /^Temple/.test(k)), [KEY], 'Senso-ji only');
     });
 
-    test('nobody stands on the temple door or the step in front of it on any date, and the Senso-ji spot stands its visitor beside the steps (#213)', () => {
+    test.slow('nobody stands on the temple door or the step in front of it on any date, and the Senso-ji spot stands its visitor beside the steps (#213)', () => {
         const c = cfg(), host = c.rooms[HOST];
         const cells = host.transporters.filter((t) => t.targetRoom === KEY).flatMap((t) => [`${t.gridX},${t.gridY}`, `${t.gridX},${t.gridY + 1}`]);
         assert.deepStrictEqual(cells, ['27,15', '27,16', '28,15', '28,16']);
@@ -63,7 +63,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
         assert.deepStrictEqual([c.rooms[KEY].interior, c.rooms[KEY].lanternLight, c.rooms[KEY].shopEnabled, c.rooms[KEY].npcs], [true, true, false, []]);
     });
 
-    test('Bailey wandering at the foot of the temple steps never closes the doors: wherever he may stand, both leaves are walked into from the street (#213)', () => {
+    test.slow('Bailey wandering at the foot of the temple steps never closes the doors: wherever he may stand, both leaves are walked into from the street (#213)', () => {
         const mgr = game('Object.create(NPCManager.prototype)');
         for (const stitch of [true, false]) {
             const { world, config } = worldWith(stitch);
@@ -302,7 +302,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
         assert.strictEqual(game('Places').whereText(game('decodeConfig')(c), KEY), 'Senso-ji (in Tokyo)');
     });
 
-    test('the temple generator and its art tool are checked, own the door through roomgen, and touch no other room (#213)', () => {
+    test.slow('the temple generator and its art tool are checked, own the door through roomgen, and touch no other room (#213)', () => {
         const check = tool('check_generators.py');
         for (const name of ['generate_temple', 'generate_temple_art']) assert.ok(check.includes(`'${name}'`), name);
         const rg = tool('roomgen.py');
@@ -359,7 +359,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, ctx, game, shopWith, worldW
         }
     });
 
-    test('the hall is drawn in the GuttyKreum pack\'s colours, with dim lamps (#326)', () => {
+    test.slow('the hall is drawn in the GuttyKreum pack\'s colours, with dim lamps (#326)', () => {
         const c = cfg(), png = require(path.join(GV2, 'tools', 'png'));
         // every colour of a fully opaque pixel on any of the pack's sheets, but pure black and white
         const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory()

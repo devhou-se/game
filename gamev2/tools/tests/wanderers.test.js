@@ -113,7 +113,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, worldWith, require 
         assert.deepStrictEqual([fronts[0].kind, fronts[0].x, fronts[0].y, sorted(fronts[0].cells)], ['vending', 1, 0, '0,0 1,1 2,1 3,0']);
     });
 
-    test('the committed world holds only the recorded wanderers in the way (#465)', () => {
+    test.slow('the committed world holds only the recorded wanderers in the way (#465)', () => {
         const { world, run, config } = worldWith(true);
         const findings = world.wanderers(run('WorldModel').surveyDates(config));
         const known = JSON.parse(fs.readFileSync(path.join(GV2, 'tools', 'wanderers_known.json'), 'utf8')).known;

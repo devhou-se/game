@@ -4,7 +4,7 @@ module.exports = ({ test, assert, path, require, __dirname }) => {
     const { spawnSync } = require('child_process');
     const runner = (...args) => spawnSync(process.execPath, [path.join(__dirname, 'test_game.js'), ...args], { encoding: 'utf8' });
 
-    test('test runner: a filter runs only the matching tests, says how many were left out, then the slowest and the total time', () => {
+    test.slow('test runner: a filter runs only the matching tests, says how many were left out, then the slowest and the total time', () => {
         const r = runner('hosting.test');
         assert.strictEqual(r.status, 0, r.stdout + r.stderr);
         const m = /^(\d+) ran, (\d+) left out$/m.exec(r.stdout);
@@ -15,7 +15,7 @@ module.exports = ({ test, assert, path, require, __dirname }) => {
         assert.match(r.stdout, new RegExp(`^${m[1]} passed$`, 'm'));
     });
 
-    test('test runner: a filter that matches nothing names its texts and exits 1', () => {
+    test.slow('test runner: a filter that matches nothing names its texts and exits 1', () => {
         const r = runner('no-such-text', '--reverse', 'nor-this');
         assert.strictEqual(r.status, 1, r.stdout + r.stderr);
         assert.match(r.stdout, /"no-such-text" or "nor-this"/);
@@ -28,6 +28,19 @@ module.exports = ({ test, assert, path, require, __dirname }) => {
         const src = require('fs').readFileSync(path.join(__dirname, 'test_game.js'), 'utf8');
         assert.ok(src.includes("childProcess.fork(__filename, ['--worker']"), 'a worker is the runner itself');
         assert.ok(src.includes('const jobs = filters.length || reverse ? 1 :'), 'a filter or --reverse stays in one process, in order');
+    });
+
+    test.slow('test runner: --express leaves out the tests registered with test.slow, and says the whole suite is the run before a commit (#567)', () => {
+        const fast = [], slow = [];
+        const count = (into) => (name) => into.push(name);
+        const stub = Object.assign(count(fast), { slow: count(slow) });
+        require(path.join(__dirname, 'tests', 'shrines.test.js'))(new Proxy({ test: stub }, { get: (o, k) => (k in o ? o[k] : () => {}) }));
+        assert.ok(fast.length && slow.length, 'shrines.test.js has fast and slow tests');
+        const r = runner('--express', 'shrines.test');
+        assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+        assert.match(r.stdout, new RegExp(`^${fast.length} ran, \\d+ left out$`, 'm'));
+        for (const name of slow) assert.ok(!r.stdout.includes('ok   ' + name), 'a slow test ran: ' + name);
+        assert.match(r.stdout, /^an --express run: the slow tests were left out; the whole suite is the run before a commit$/m);
     });
 
     test('test runner: by default a worker a core up to 8, and no more than the free memory holds at 600 MB each', () => {

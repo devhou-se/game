@@ -73,7 +73,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig }) => {
         for (const d of days) for (const g of byRoom(config, d)) assert.ok(g.room in cfg.rooms && !GONE.includes(g.room), `${d}: ${g.room}`);
     });
 
-    test('no day starts anyone in a room that is gone, whoever they play: every trip, lead-in and content day, and each month 2023-2027 (#68)', () => {
+    test.slow('no day starts anyone in a room that is gone, whoever they play: every trip, lead-in and content day, and each month 2023-2027 (#68)', () => {
         const config = realConfig(), startFor = game('Trips.startFor'), rm = config.rooms;
         const cast = [undefined, 'james', 'custom'].concat(Array.from(config.members));
         const day = (t) => new Date(t).toISOString().slice(0, 10), DAY = 86400000;

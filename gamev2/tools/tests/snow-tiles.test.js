@@ -64,7 +64,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         }
     });
 
-    test('snow tiles: an exact swap into the sheets\' colours, the ink kept (#357)', () => {
+    test.slow('snow tiles: an exact swap into the sheets\' colours, the ink kept (#357)', () => {
         const sheet = sheets();
         for (const key of [...PAIRS.map(([d]) => d), ...FRINGED.flatMap((f) => ROLES.map((r) => `${f}_${r}`))]) {
             for (const c of colours(load(key)).keys()) assert.ok(sheet.has(c), `${key}: ${c} is in no sheet`);

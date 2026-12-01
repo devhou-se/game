@@ -63,7 +63,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         }
     });
 
-    test('sendai bay art: the six use sheet colours only, 24 a building and 16 the bridge or the lamp, none on half (#345)', () => {
+    test.slow('sendai bay art: the six use sheet colours only, 24 a building and 16 the bridge or the lamp, none on half (#345)', () => {
         const known = sheets();
         for (const key of Object.keys(PIECES)) {
             const { n, opaque } = counts(key);
