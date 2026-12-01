@@ -188,6 +188,18 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         assert.ok(src.includes("const { only } = require('./only')") && src.includes('ONLY.unmatched()'), 'regress.js runs by it and fails a text that matched nothing');
     });
 
+    test('browser regression: the landmark interiors are a check each, so the three are not timed against one limit (#568)', () => {
+        const src = fs.readFileSync(path.join(GV2, 'tools', 'browser', 'regress.js'), 'utf8');
+        const names = [...src.matchAll(/await (?:cleanly|check)\('(landmark-[a-z0-9-]+)'/g)].map((m) => m[1]);
+        assert.deepStrictEqual(names, ['landmark-interiors-pyramid', 'landmark-interiors-spire', 'landmark-interiors-hall']);
+        for (const [name, where] of [['pyramid', 'plan.pyramid'], ['spire', 'plan.spire'], ['hall', 'plan.hall']]) {
+            const from = src.indexOf(`cleanly('landmark-interiors-${name}'`), body = src.slice(from, src.indexOf('});', from));
+            assert.ok(body.includes('landmarkPlan(page)') && body.includes(`landmarkDoors(page, ${where})`), `${name} walks its own doors`);
+        }
+        const { only } = require(path.join(GV2, 'tools', 'browser', 'only.js'));
+        assert.ok(names.every((n) => only(['landmark-interiors']).wants(n)), 'the old name still runs all three');
+    });
+
     test('browser regression: the short way round the menu, down on a tie (#252)', () => {
         const { route } = require(path.join(GV2, 'tools', 'browser', 'menu.js'));
         assert.deepStrictEqual(route(0, 0, 11), { dir: 1, steps: 0 });

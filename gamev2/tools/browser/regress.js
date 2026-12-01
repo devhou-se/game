@@ -578,6 +578,73 @@ async function devhouseStair(page, house) {
 }
 
 /**
+ * The three landmarks the landmark-interiors checks walk into (issue #502), each { key, host, doors, out }, and
+ * the cells to bump the foyer's box office, the concourse's shut gates and its kiosk from, with the lines the
+ * first two say. Every room, door and cell is read from the config in the page.
+ */
+async function landmarkPlan(page) {
+    const plan = await page.evaluate(() => {
+        const c = __t.s.config, pal = c.tilePalette;
+        const cells = (key) => { const m = c.spriteMetadata[key]; return [Math.round(32 / m.anchorX / 64), Math.round(32 / m.anchorY / 64)]; };
+        const sprite = (room, key) => {
+            const l = room.layers.find((x) => x.name === 'Collidables');
+            // the page's maps name their tiles; config.json's are palette indices
+            return Object.entries(l.tiles).filter(([, i]) => (typeof i === 'number' ? pal[i] : i) === key).map(([xy]) => xy.split(',').map(Number));
+        };
+        // the room whose marker's doors are under `key`'s footprint in `host`
+        const behind = (marker, host, key) => {
+            const [[ox, oy]] = sprite(c.rooms[host], key), [w, h] = cells(key);
+            const found = Object.entries(c.rooms).find(([, r]) => r[marker] && r[marker].host === host && r[marker].doors &&
+                r[marker].doors.every(([x, y]) => x >= ox && x < ox + w && y >= oy && y < oy + h));
+            return found && { key: found[0], host, doors: found[1][marker].doors, out: found[1].transporters[0] };
+        };
+        // the cell you bump `key` from: below its footprint's foot
+        const front = (room, key) => { const [[x, y]] = sprite(c.rooms[room], key); return [x, y + cells(key)[1]]; };
+        const say = (room, key) => (Interactions.match(key, c.rooms[room]) || {}).say;
+        const pyramid = behind('lobby', 'SanFranbourne', 'sfb-pyramid_0_0'), spire = behind('shop', 'SanFranbourne', 'sfb-spire_0_0');
+        const hall = behind('shop', 'Asahikawa', 'asahikawa-station-front_0_0');
+        if (!pyramid || !spire || !hall) return { missing: { pyramid: !!pyramid, spire: !!spire, hall: !!hall } };
+        return { pyramid, spire, hall,
+            box: front(spire.key, 'foyer-in-wall-boxoffice_0_0'), boxSays: say(spire.key, 'foyer-in-wall-boxoffice_0_0'),
+            gate: front(hall.key, 'station-gate-shut_0_0'), gateSays: say(hall.key, 'station-gate-shut_0_0'),
+            kiosk: front(hall.key, 'station-kiosk_0_0') };
+    });
+    need(!plan.missing && plan.boxSays && plan.gateSays, { plan });
+    return plan;
+}
+
+/** In by each of a landmark's doors with a real key, from the pavement below it, then out by the mat onto the cell below the first door. */
+async function landmarkDoors(page, where) {
+    const local = () => page.evaluate(() => {
+        const at = __t.rm.localize(__t.s.player.gridX, __t.s.player.gridY);
+        return { room: at.room, x: at.x, y: at.y };
+    });
+    for (const [dx, dy] of where.doors) {
+        await page.evaluate(([h, x, y]) => __t.place(h, x, y), [where.host, dx, dy + 1]);
+        await idle(page);
+        await step(page, 0, -1);
+        need(await until(page, `__t.idle() && __t.pos().room === ${JSON.stringify(where.key)}`, 3000), { notInside: where.key, door: [dx, dy], at: await local() });
+        const inside = await page.evaluate('__t.pos()');
+        need(inside.x === where.out.gridX && inside.y === where.out.gridY - 1, { arrivedAt: inside, mat: where.out });
+        await page.screenshot({ path: path.join(SHOTS, `regress_landmark_${where.key}.png`) });
+    }
+    await step(page, 0, 1);
+    need(await until(page, `__t.idle() && __t.pos().room !== ${JSON.stringify(where.key)}`, 3000), { stillInside: where.key });
+    const out = await local();
+    need(out.room === where.host && out.x === where.doors[0][0] && out.y === where.doors[0][1] + 1, { outAt: out, door: where.doors[0] });
+}
+
+/** Bumped from [x, y] in `room`, what is above it says `says`. */
+async function landmarkBump(page, room, [x, y], says) {
+    await page.evaluate(([r, cx, cy]) => __t.place(r, cx, cy), [room, x, y]);
+    await idle(page);
+    await hold(page, keyFor(0, -1), `__t.s.shop.toastText() === ${JSON.stringify(says)}`, 1500);
+    need(await page.evaluate(`__t.s.shop.toastText() === ${JSON.stringify(says)}`), { room, bumpedFrom: [x, y], toast: await page.evaluate('__t.s.shop.toastText()') });
+    await page.screenshot({ path: path.join(SHOTS, `regress_landmark_${room}_bump.png`) });
+    await idle(page);
+}
+
+/**
  * A wall on the line between two rows (#558): a real key held into it for a while leaves you where you were - in
  * Kanazawa's hall against the Japanese room's wall, in Fukuoka's corridor against the lower bedroom's, with its bed
  * behind it (you are not put on the bed through the wall) - and the doorway beside each is walked through.
@@ -2611,65 +2678,22 @@ async function desktop(shared) {
         // 10c2 ------------------------------------------------ the last sealed landmarks, opened (issue #502)
         // San Franbourne's pyramid (a tower's lobby), its spire (the arts centre's foyer) and Asahikawa Station's
         // hall (a concourse where no train stops): in by each door with a real key, a bump on what answers, out by
-        // the mat. Every room, door and cell is read from the config in the page.
-        await cleanly('landmark-interiors', async () => {
-            const plan = await page.evaluate(() => {
-                const c = __t.s.config, pal = c.tilePalette;
-                const cells = (key) => { const m = c.spriteMetadata[key]; return [Math.round(32 / m.anchorX / 64), Math.round(32 / m.anchorY / 64)]; };
-                const sprite = (room, key) => {
-                    const l = room.layers.find((x) => x.name === 'Collidables');
-                    // the page's maps name their tiles; config.json's are palette indices
-                    return Object.entries(l.tiles).filter(([, i]) => (typeof i === 'number' ? pal[i] : i) === key).map(([xy]) => xy.split(',').map(Number));
-                };
-                // the room whose marker's doors are under `key`'s footprint in `host`
-                const behind = (marker, host, key) => {
-                    const [[ox, oy]] = sprite(c.rooms[host], key), [w, h] = cells(key);
-                    const found = Object.entries(c.rooms).find(([, r]) => r[marker] && r[marker].host === host && r[marker].doors &&
-                        r[marker].doors.every(([x, y]) => x >= ox && x < ox + w && y >= oy && y < oy + h));
-                    return found && { key: found[0], host, doors: found[1][marker].doors, out: found[1].transporters[0] };
-                };
-                // the cell you bump `key` from: below its footprint's foot
-                const front = (room, key) => { const [[x, y]] = sprite(c.rooms[room], key); return [x, y + cells(key)[1]]; };
-                const say = (room, key) => (Interactions.match(key, c.rooms[room]) || {}).say;
-                const pyramid = behind('lobby', 'SanFranbourne', 'sfb-pyramid_0_0'), spire = behind('shop', 'SanFranbourne', 'sfb-spire_0_0');
-                const hall = behind('shop', 'Asahikawa', 'asahikawa-station-front_0_0');
-                if (!pyramid || !spire || !hall) return { missing: { pyramid: !!pyramid, spire: !!spire, hall: !!hall } };
-                return { pyramid, spire, hall,
-                    box: front(spire.key, 'foyer-in-wall-boxoffice_0_0'), boxSays: say(spire.key, 'foyer-in-wall-boxoffice_0_0'),
-                    gate: front(hall.key, 'station-gate-shut_0_0'), gateSays: say(hall.key, 'station-gate-shut_0_0'),
-                    kiosk: front(hall.key, 'station-kiosk_0_0') };
-            });
-            need(!plan.missing && plan.boxSays && plan.gateSays, { plan });
-            const local = () => page.evaluate(() => {
-                const at = __t.rm.localize(__t.s.player.gridX, __t.s.player.gridY);
-                return { room: at.room, x: at.x, y: at.y };
-            });
-            for (const where of [plan.pyramid, plan.spire, plan.hall]) {
-                for (const [dx, dy] of where.doors) {
-                    // in, from the pavement below the door
-                    await page.evaluate(([h, x, y]) => __t.place(h, x, y), [where.host, dx, dy + 1]);
-                    await idle(page);
-                    await step(page, 0, -1);
-                    need(await until(page, `__t.idle() && __t.pos().room === ${JSON.stringify(where.key)}`, 3000), { notInside: where.key, door: [dx, dy], at: await local() });
-                    const inside = await page.evaluate('__t.pos()');
-                    need(inside.x === where.out.gridX && inside.y === where.out.gridY - 1, { arrivedAt: inside, mat: where.out });
-                    await page.screenshot({ path: path.join(SHOTS, `regress_landmark_${where.key}.png`) });
-                }
-                // out, by the mat, onto the cell below the first door
-                await step(page, 0, 1);
-                need(await until(page, `__t.idle() && __t.pos().room !== ${JSON.stringify(where.key)}`, 3000), { stillInside: where.key });
-                const out = await local();
-                need(out.room === where.host && out.x === where.doors[0][0] && out.y === where.doors[0][1] + 1, { outAt: out, door: where.doors[0] });
-            }
-            // the foyer's box office and the concourse's shut gates each say their line when bumped
-            for (const [room, [x, y], says] of [[plan.spire.key, plan.box, plan.boxSays], [plan.hall.key, plan.gate, plan.gateSays]]) {
-                await page.evaluate(([r, cx, cy]) => __t.place(r, cx, cy), [room, x, y]);
-                await idle(page);
-                await hold(page, keyFor(0, -1), `__t.s.shop.toastText() === ${JSON.stringify(says)}`, 1500);
-                need(await page.evaluate(`__t.s.shop.toastText() === ${JSON.stringify(says)}`), { room, bumpedFrom: [x, y], toast: await page.evaluate('__t.s.shop.toastText()') });
-                await page.screenshot({ path: path.join(SHOTS, `regress_landmark_${room}_bump.png`) });
-                await idle(page);
-            }
+        // the mat. A check each, so the three are not timed against one check's limit (#568).
+        await cleanly('landmark-interiors-pyramid', async () => {
+            const plan = await landmarkPlan(page);
+            await landmarkDoors(page, plan.pyramid);
+        });
+        await cleanly('landmark-interiors-spire', async () => {
+            const plan = await landmarkPlan(page);
+            await landmarkDoors(page, plan.spire);
+            // the foyer's box office says its line when bumped
+            await landmarkBump(page, plan.spire.key, plan.box, plan.boxSays);
+        });
+        await cleanly('landmark-interiors-hall', async () => {
+            const plan = await landmarkPlan(page);
+            await landmarkDoors(page, plan.hall);
+            // the concourse's shut gates say theirs
+            await landmarkBump(page, plan.hall.key, plan.gate, plan.gateSays);
             // and its kiosk sells: a bump opens the list
             await page.evaluate(([r, cx, cy]) => __t.place(r, cx, cy), [plan.hall.key, ...plan.kiosk]);
             await idle(page);
