@@ -80,6 +80,8 @@ const Seats = {
         { kind: 'cushion', pattern: /^home-zabuton-/, open: true, pose: { dy: 6 } },
         { kind: 'bench', pattern: /^odori-bench_/, pose: { face: 'down', dy: -16 } },
         { kind: 'bench', pattern: /^temple-in-bench_/, pose: { dy: -22 } },
+        // the airport pub's five stools, painted along the bottom row of the bar (issue #566), facing it as the karaoke stool
+        { kind: 'stool', pattern: /^airport-bar_/, at: [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2]], pose: { face: 'up', dy: -10 } },
         { kind: 'seats', pattern: /^airport-seats_/, pose: { face: 'down', dy: -12 } },
         // the bench up Fukuoka Tower faces the glass (issue #242): you are seen from behind, and its front is drawn over your legs
         { kind: 'bench', pattern: /^deck-in-bench_/, pose: { face: 'up', dy: -20, cover: [0, 30, 128, 34] } },

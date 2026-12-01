@@ -52,6 +52,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
             ['temple-in-bench_0_0', 'bench', undefined, false],
             ['deck-in-bench_0_0', 'bench', 'up', true],
             ['airport-seats_0_0', 'seats', 'down', false],
+            ['airport-bar_0_0', 'stool', 'up', false],
         ];
         for (const [key, kind, face, cover] of families) {
             const rule = S.match(key);
@@ -345,5 +346,24 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
         };
         check('Sapporo', [[18, 42], [21, 42], [24, 42]], 'the Susukino stall at');
         check('Fukuoka', [[10, 34], [22, 34], [38, 34], [50, 34]], 'the ramen yatai at');
+    });
+
+    test('seats: the airport pub\'s five stools are got onto from the lounge, facing the bar (#566)', () => {
+        // the bar is 5x3 at 2,3 in both airports (tools/generate_airports.py BAR): its stools are its bottom row
+        for (const airport of ['SanFranbourneAirport', 'HanedaAirport']) {
+            for (let dx = 0; dx < 5; dx++) for (let dy = 0; dy < 3; dy++) {
+                const seat = worldIn(airport, 4, 7).seatAt(2 + dx, 3 + dy);
+                if (dy === 2) assert.strictEqual(cell(seat), 'stool airport-bar_0_0 2,3 row 2 solid', `${airport} ${2 + dx},5`);
+                else assert.strictEqual(seat, null, `${airport} ${2 + dx},${3 + dy} is the bar, no seat`);
+            }
+            for (let x = 2; x < 7; x++) {
+                const room = worldIn(airport, x, 6);
+                assert.ok(room.step('n').moved, `${airport}: onto the stool at ${x},5`);
+                assert.deepStrictEqual([room.player.gridX, room.player.gridY], [x, 5]);
+                assert.strictEqual(room.seatAt(x, 5).pose.face, 'up');
+                assert.ok(!room.step('n').moved, `${airport}: and the bar stops you`);
+                assert.strictEqual(room.canStep(x, 6, x, 5), false, `${airport}: still a wall to everything else`);
+            }
+        }
     });
 };
