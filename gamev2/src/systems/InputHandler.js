@@ -7,6 +7,8 @@ class InputHandler {
      */
     constructor(scene) {
         this.scene = scene;
+        // this frame's input went to walking: nothing else owned it (DebugManager.free)
+        this.free = false;
 
         // Track key states for press detection
         this.lastKeyState = {
@@ -63,6 +65,7 @@ class InputHandler {
      * last frame has been seen by now, so the latches are dropped.
      */
     handleInput() {
+        this.free = false;
         this.routeInput();
         this.tapped.clear();
     }
@@ -161,14 +164,6 @@ class InputHandler {
             return;
         }
 
-        // Priority 0.5: the hidden debug menu owns input while open (sync ESC
-        // so the press that closed it doesn't pop the main menu next frame)
-        if (this.scene.debugManager && this.scene.debugManager.menuVisible) {
-            this.scene.debugManager.handleMenuInput();
-            this.lastKeyState.esc = this.escKey.isDown;
-            return;
-        }
-
         // Priority 1: Dialogue input
         if (this.scene.dialogueManager.isVisible()) {
             this.handleDialogueInput();
@@ -248,7 +243,9 @@ class InputHandler {
             return;
         }
 
-        // Priority 5: Player movement
+        // Priority 5: Player movement (nothing else owned this frame's input:
+        // debug mode may move the player or edit the wallet now)
+        this.free = true;
         this.handlePlayerMovement();
     }
 

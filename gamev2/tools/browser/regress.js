@@ -2741,6 +2741,85 @@ async function desktop(shared) {
             }
         });
 
+        // 10b -------------------------------------------------------------- debug mode (issue #555)
+        // ?debug opens the panel; what is typed in it edits the save and never reaches the game; a room teleports;
+        // a saved noclip acts only in the mode
+        await cleanly('debug-mode', async () => {
+            // the wallet and the items are put back after, for the checks that follow
+            const shop = await page.evaluate(() => { localStorage.setItem('gamev2_debug_settings', JSON.stringify({ noclip: true })); return localStorage.getItem('gamev2_shop'); });
+            try {
+                await boot(page, url(`${QUIET}&debug`));
+                const field = (name) => `#debug-panel [name="${name}"]`;
+                const at0 = await page.evaluate(() => ({ pos: __t.pos(), panel: !!document.getElementById('debug-panel'), on: __t.s.debugManager.on('noclip'),
+                    where: (document.querySelector('[data-debug="where"]') || {}).textContent || '' }));
+                need(at0.panel && at0.on, { noPanelOrNoclip: at0 });
+                await until(page, `document.querySelector('[data-debug="where"]').textContent.includes('${at0.pos.x},${at0.pos.y}')`, 2000);
+                const where = await page.evaluate('document.querySelector(\'[data-debug="where"]\').textContent');
+                need(where.includes(at0.pos.room) && where.includes(`${at0.pos.x},${at0.pos.y}`), { where, pos: at0.pos });
+
+                // the wallet, typed and committed with ENTER: the digits and the ENTER do nothing in the game
+                await page.click(field('money'), { clickCount: 3 });
+                await page.keyboard.type('12345');
+                await page.keyboard.press('Enter');
+                need(await until(page, '__t.s.shop.money === 12345', 2000), { wallet: await page.evaluate('__t.s.shop.money') });
+                // the room filter takes WASD letters ("sapporo": s, a) and the player stays put
+                await page.click(field('room-filter'));
+                await page.keyboard.type('sapporo');
+                await page.keyboard.press('Enter');
+                await frames(page);
+                const typed = await page.evaluate(() => ({ pos: __t.pos(), hud: __t.hud(), overlays: __t.overlays(), focus: document.activeElement && document.activeElement.name || null,
+                    saved: JSON.parse(localStorage.getItem('gamev2_shop')).money, options: Array.from(document.querySelectorAll('#debug-panel [name="room"] option')).map(o => o.value) }));
+                need(typed.hud.money.includes('¥12,345') && typed.saved === 12345, { hudWallet: typed.hud.money, saved: typed.saved });
+                need(typed.pos.x === at0.pos.x && typed.pos.y === at0.pos.y && typed.overlays.length === 0 && !typed.focus, { keysReachedTheGame: typed, from: at0.pos });
+                need(typed.options.includes('Sapporo') && typed.options.length < 20, { filtered: typed.options });
+                // and a real key walks again at once
+                const way = await page.evaluate('__t.wayOut()');
+                need(way, { nowhereToStep: typed.pos });
+                await step(page, way.dx, way.dy);
+                const stepped = await page.evaluate('__t.pos()');
+                need(stepped.x === at0.pos.x + way.dx && stepped.y === at0.pos.y + way.dy, { didNotStepAfterThePanel: stepped, from: at0.pos, way });
+
+                // an item count
+                const drink = await page.evaluate(() => __t.s.shop.catalogue.find(i => Shop.categoryOf(i) === 'drink' && !Shop.eatsIn(i)).id);
+                await page.click(field('item:' + drink), { clickCount: 3 });
+                await page.keyboard.type('3');
+                await page.keyboard.press('Enter');
+                need(await until(page, `__t.s.shop.items[${JSON.stringify(drink)}] === 3`, 2000), { items: await page.evaluate('__t.s.shop.items'), drink });
+
+                // the cell beside the player under the mouse
+                const beside = await page.evaluate(() => {
+                    const { s } = __t, cam = s.cameras.main, GS = s.GRID_SIZE, r = s.game.canvas.getBoundingClientRect();
+                    const k = r.width / s.game.canvas.width, x = s.player.gridX + 1, y = s.player.gridY;
+                    return { x, y, cx: r.left + ((x + 0.5) * GS - cam.worldView.x) * cam.zoom * k + cam.x * k,
+                        cy: r.top + ((y + 0.5) * GS - cam.worldView.y) * cam.zoom * k + cam.y * k };
+                });
+                await page.mouse.move(beside.cx, beside.cy);
+                need(await until(page, `document.querySelector('[data-debug="cell"]').textContent.startsWith('cell ${beside.x},${beside.y}')`, 2000),
+                    { cell: await page.evaluate('document.querySelector(\'[data-debug="cell"]\').textContent'), want: beside });
+
+                // a teleport to another town's district
+                await page.selectOption(field('room'), 'Sapporo');
+                await page.click(field('go'));
+                need(await until(page, '__t.rm.currentDistrict() === "Sapporo" && !__t.rm.isTransitioning', 5000), { notInSapporo: await page.evaluate('({ pos: __t.pos(), status: document.querySelector(\'[data-debug="status"]\').textContent })') });
+                const there = await page.evaluate(() => ({ pos: __t.pos(), free: __t.free(__t.s.player.gridX, __t.s.player.gridY), hud: __t.hud() }));
+                need(there.free && there.hud.room.length > 0, { teleportedOntoABlockedCell: there });
+                await until(page, '__t.s.cameras.main.worldView.contains(__t.s.player.sprite.x, __t.s.player.sprite.y)', 2000);
+                await page.screenshot({ path: path.join(SHOTS, 'debug-mode.png') });
+
+                // the same save without ?debug: no panel, and the saved noclip does nothing
+                await boot(page, url(QUIET));
+                const off = await page.evaluate(() => ({ panel: !!document.getElementById('debug-panel'), on: __t.s.debugManager.on('noclip'),
+                    saved: JSON.parse(localStorage.getItem('gamev2_debug_settings')).noclip }));
+                need(!off.panel && !off.on && off.saved === true, { withoutDebug: off });
+            } finally {
+                await page.evaluate((saved) => {
+                    localStorage.removeItem('gamev2_debug_settings');
+                    if (saved === null) localStorage.removeItem('gamev2_shop'); else localStorage.setItem('gamev2_shop', saved);
+                }, shop).catch(() => {});
+                await boot(page, url(QUIET));
+            }
+        });
+
         // 11 --------------------------------------------------------------- night
         await cleanly('night', async () => {
             await boot(page, url(`${QUIET}&tod=night`));

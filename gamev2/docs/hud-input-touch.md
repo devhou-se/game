@@ -72,12 +72,32 @@ synthesize the same keys (d-pad → WASD, A → SPACE, B → ESC, sprint pill �
   row (←/→ re-rolls, or click/tap it) — it has no key of its own (#53). ENTER/SPACE plays on that
   row too (deliberate: the roll you like is kept with the usual key; if ENTER rolled there it would
   throw the look away)
-- **Hidden debug menu**: triple-press backtick (``` within a second) — rows for
-  the grid view/inspector, the N/E/X flag keys, map-click travel, a time-of-day
-  pin (AUTO/day/dusk/night/dawn, same effect as `?tod=`), exact wallet amount
-  (prompt), fast hunger (the energy meter drains `Energy.DEBUG_FACTOR` times as fast, to test it; the
-  one row that is not saved, so it is off on every load) and noclip (all default off, persisted in localStorage). Deliberately
-  absent from How to Play. Map-click travel on the menu's Map overlay
+- **Debug mode** (issue #555, `src/DebugManager.js`, `src/DebugPanel.js`): `?debug` (or `?debug=1`; `?debug=0`
+  is off) turns it on for the page, and a Time Travel reload keeps the parameter; triple-pressing backtick
+  (``` within a second) turns it on or off for the session (not under the title or the intro). It opens a
+  DOM panel 320 CSS px wide docked on the right of the window, made for a desktop: from 1920 px of window
+  width it sits in the bar beside the canvas, on a narrower one it covers the canvas's right edge and `hide`
+  collapses it to its header. It is not a Phaser object (UIScale, Viewport and the overlay list leave it
+  alone) and not laid out for phones. Its sections: **Where** (room and district, the player's cell, px,
+  facing, depth, room size, live tile sprites, NPCs and doors, game date, time of day, fps, build, flags);
+  **Cell** (the cell under the mouse: its district cell, blocked, every tile, door, bump, seat, NPC, flag
+  note; a click on the world pins it, a click on the pinned cell lets it go); **Teleport** (a filtered list
+  of every room and an optional cell, `go` or a double click on a room, through `RoomManager.switchRoom` to
+  the nearest walkable cell (`GameScene.findWalkableNear`) of the cell given or the room's arrival cell
+  (`DebugManager.target`); "click teleports" sends a click on the world there; "map click travel");
+  **State** (wallet, energy, the job and its tickets merged, a count of every catalogue item that is not
+  eaten at the counter: `DebugManager.setMoney` / `setEnergy` / `setCareer` / `setItem`, saved at once);
+  **World** (a time-of-day pin, AUTO/day/dusk/night/dawn as `?tod=` does, which wins; the game date, which
+  reloads; collision + flags, the red collider and yellow flag overlay; noclip; fast hunger, the energy
+  meter draining `Energy.DEBUG_FACTOR` times as fast, the one toggle that is not saved); **Flags** (the
+  N/E/X keys and their buttons: a note on the last clicked cell, export as CSV, clear). A teleport or an
+  edit waits until the player is free to walk (no overlay, ride, fade or step: `InputHandler.free`), and
+  the header's status line says `close what is open first` until then. The toggles are saved in
+  `gamev2_debug_settings` but act only while the mode is on (`debugManager.on(key)`): a saved noclip does
+  nothing without `?debug`. Keys typed in the panel's fields never reach the game (stopped on the panel,
+  global key capture off while one has the focus; ENTER commits, ESC puts the game's value back), and a
+  click on a button, checkbox or list gives the focus back, so WASD walks at once. Deliberately absent
+  from How to Play. Map-click travel on the menu's Map overlay
   only works when its toggle is on: a click on (or within `UIScale.MAP_CLICK_REACH` canvas px of) a
   town's dot closes the map and puts the player on the cell outside that town's station — or, for a town
   with no station of its own (Shirakawa-go, Toyama), on the cell inside its door or seam from the room the
@@ -303,7 +323,7 @@ The game always renders 1280x960; everything below is about showing that on anyt
     (`UIScale.put` / `home`): dimmers, floats and hint lines. Do not tween the position or scale of
     those; alpha is fine.
   - Two per-object opt-outs: `obj.uiScaleSkip = true` for something at depth 2000+ that is NOT an
-    overlay (the debug grid, flag labels and stats text — it stays with the world, or with the HUD
+    overlay (the debug grid and flag labels — it stays with the world, or with the HUD
     if its scroll factor is 0); `obj.uiFloat = true` for something magnified but belonging to no
     overlay (the shop toast): it stays where it was authored on the canvas — except that a float
     which would cover the open overlay's content slides into the strip under (or over) the panel

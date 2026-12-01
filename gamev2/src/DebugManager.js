@@ -1,31 +1,42 @@
 /**
- * DebugManager - hidden debug menu + in-game debug overlay + issue flagging.
+ * DebugManager - debug mode: a panel docked on the right (DebugPanel), a
+ * world overlay of colliders and flagged cells, teleport and state editing.
  *
  * Everything here is deliberately undocumented in How to Play.
- * Triple-press the backtick key ( ``` within a second ) to open the debug
- * menu: W/S select, SPACE toggles, ESC closes. Toggles (persisted in
- * localStorage, so they survive the frequent date-travel reloads):
- *  - grid view + inspector: stats panel (FPS, player cell + depth, room),
- *    collidable cells tinted red, clicking any cell lists every tile there
- *  - flag keys N/E/X: with the grid view on, click a cell then press N to
- *    add/edit a note (flagged cells tint yellow and persist), E to export
- *    all flags as CSV, X to clear them
- *  - map click travel: clicking the menu's Map overlay teleports to the
- *    nearest walkable cell (off by default — the map is a viewer otherwise)
- *  - time of day: pin the day/night cycle to day/dusk/night/dawn (same as
- *    the ?tod= URL override, which wins on load), or AUTO for the real clock
- *  - wallet: set the shop wallet to an exact yen amount (prompt)
+ * `?debug` (or `?debug=1`) turns the mode on for the page; a Time Travel
+ * reload keeps the parameter. Triple-pressing backtick ( ``` within a
+ * second ) turns it on or off for the session. Without the mode nothing
+ * here shows or acts: the settings below are saved (localStorage, so they
+ * survive the date-travel reloads) but read through on(), which is false
+ * while the mode is off.
+ *  - grid: collidable cells tinted red, flagged cells yellow with their note
+ *  - flagKeys N/E/X: N adds/edits a note on the last clicked cell (it turns
+ *    into a flag, kept per district in the district's own cells), E exports
+ *    every flag as CSV, X clears them
+ *  - mapTravel: clicking the menu's Map overlay teleports to the nearest
+ *    walkable cell (off by default — the map is a viewer otherwise)
+ *  - clickTravel: a click on the world teleports there
+ *  - tod: pin the day/night cycle to day/dusk/night/dawn (the ?tod= URL
+ *    override wins), or null for the real clock
  *  - noclip: the player walks through tiles/objects/NPCs (room bounds still
  *    apply); bump interactions can't fire while it's on
+ *  - panel: the panel open (false: only its header)
+ * The decisions the panel needs (where a teleport lands, what a typed value
+ * sets) are statics with no Phaser and no DOM (tools/tests/debug.test.js).
  */
 class DebugManager {
     constructor(scene) {
         this.scene = scene;
-        this.settings = this.loadSettings();  // { grid, flagKeys, mapTravel }
-        this.visible = !!this.settings.grid;
-        this.info = '(click a tile to inspect)';
-        this.lastCell = null;                 // {x, y, room, tiles:[...]}
+        this.settings = this.loadSettings();
+        this.enabled = false;
+        this.panel = null;
+        this.info = '';
+        this.lastCell = null;                 // {x, y, room, tiles:[...]}: the last clicked cell, for flagging
+        this.cell = null;                     // describe() of the cell under the mouse, or the pinned one
+        this.pinned = false;
         this.flags = this.loadFlags();        // [{room, x, y, note, tiles:[...]}]
+        // the ?tod= override, read before any pin is applied: it wins over a saved pin
+        this.urlTod = scene.dayNight ? scene.dayNight.forced : null;
 
         // World-space overlay (collision tint + flag markers); scrolls with camera
         this.overlay = scene.add.graphics();
@@ -36,69 +47,74 @@ class DebugManager {
         this.flagLabels = [];
         this.labelsDirty = true;
 
-        // Screen-space stats panel (fixed to camera)
-        this.text = scene.add.text(8, 48, '', {
-            fontSize: '14px',
-            fill: '#00ff66',
-            fontFamily: 'monospace',
-            backgroundColor: 'rgba(0,0,0,0.7)',
-            padding: { x: 6, y: 6 }
-        });
-        this.text.setScrollFactor(0);
-        this.text.setDepth(4001);
-        this.text.uiScaleSkip = true;
-        this.text.setResolution(1);
-        this.text.setVisible(this.visible);
-
-        // Hidden debug menu state
-        this.menuVisible = false;
-        this.menuObjs = [];
-        this.menuRows = [];
-        this.menuIndex = 0;
         this._backtickTimes = [];
-        const K = Phaser.Input.Keyboard.KeyCodes;
-        this.menuKeys = scene.input.keyboard.addKeys({
-            up: K.W, down: K.S, up2: K.UP, down2: K.DOWN,
-            confirm: K.SPACE, confirm2: K.ENTER, esc: K.ESC,
-        });
-
-        scene.input.keyboard.on('keydown-BACKTICK', () => this.onBacktick());
+        this._seenBackticks = new WeakSet();
+        this._synced = 0;
+        scene.input.keyboard.on('keydown-BACKTICK', (e) => this.onBacktick(e));
         scene.input.keyboard.on('keydown-N', () => { if (this.flagKeysActive()) this.addNote(); });
         scene.input.keyboard.on('keydown-E', () => { if (this.flagKeysActive()) this.exportCSV(); });
         scene.input.keyboard.on('keydown-X', () => { if (this.flagKeysActive()) this.clearFlags(); });
-        scene.input.on('pointerdown', (pointer) => {
-            if (this.visible && !this.menuVisible) this.inspect(pointer);
-        });
+        scene.input.on('pointerdown', (pointer, over) => this.click(pointer, over));
 
-        // re-apply a persisted time-of-day pin (an explicit ?tod= URL
-        // override wins for this load; DayNight is created just before us)
-        if (this.settings.tod && scene.dayNight && !scene.dayNight.forced) {
-            scene.dayNight.forced = this.settings.tod;
-            scene.dayNight.apply();
+        this.setEnabled(DebugManager.requested(window.location.search));
+    }
+
+    /** A saved toggle, which acts only while the mode is on. */
+    on(key) {
+        return this.enabled && !!this.settings[key];
+    }
+
+    setEnabled(on) {
+        this.enabled = !!on;
+        if (this.enabled) {
+            if (!this.panel) this.panel = new DebugPanel(this);
+        } else {
+            if (this.panel) this.panel.destroy();
+            this.panel = null;
+            this.clearOverlay();
+            this.cell = null;
+            this.pinned = false;
+            if (this.scene.shop) this.scene.shop.energyDrain = 1;
         }
+        this.labelsDirty = true;
+        this.applyTod();
+    }
+
+    applyTod() {
+        const dn = this.scene.dayNight;
+        if (!dn) return;
+        dn.forced = this.urlTod || (this.enabled ? this.settings.tod : null) || null;
+        dn.apply();
+    }
+
+    /** null (the real clock) | 'day' | 'dusk' | 'night' | 'dawn' */
+    setTod(v) {
+        this.settings.tod = ['day', 'dusk', 'night', 'dawn'].includes(v) ? v : null;
+        this.saveSettings();
+        this.applyTod();
+    }
+
+    set(key, value) {
+        this.settings[key] = value;
+        this.saveSettings();
+        this.labelsDirty = true;
+        if (key === 'grid' && !value) this.clearOverlay();
+    }
+
+    clearOverlay() {
+        this.overlay.clear();
+        this.flagLabels.forEach(l => l.destroy());
+        this.flagLabels = [];
     }
 
     flagKeysActive() {
-        return this.visible && this.settings.flagKeys && !this.menuVisible;
-    }
-
-    setGrid(on) {
-        this.settings.grid = !!on;
-        this.saveSettings();
-        this.visible = this.settings.grid;
-        this.text.setVisible(this.visible);
-        this.labelsDirty = true;
-        if (!this.visible) {
-            this.overlay.clear();
-            this.flagLabels.forEach(l => l.destroy());
-            this.flagLabels = [];
-        }
+        return this.on('flagKeys');
     }
 
     // ---- settings persistence ----
     loadSettings() {
-        const defaults = { grid: false, flagKeys: false, mapTravel: false,
-                           tod: null, noclip: false };
+        const defaults = { grid: false, flagKeys: false, mapTravel: false, clickTravel: false,
+                           tod: null, noclip: false, panel: true };
         try {
             return Object.assign(defaults,
                 JSON.parse(localStorage.getItem('gamev2_debug_settings') || '{}'));
@@ -109,9 +125,14 @@ class DebugManager {
         catch (e) { /* ignore quota/availability */ }
     }
 
-    // ---- the hidden debug menu (triple-backtick) ----
-    onBacktick() {
-        // the title screen owns all input; don't open the menu hidden behind it
+    // ---- the chord (triple-backtick) ----
+    onBacktick(e) {
+        // Phaser hands a keydown out again while later keys land in the same frame: count each press once
+        if (e && typeof e === 'object') {
+            if (this._seenBackticks.has(e)) return;
+            this._seenBackticks.add(e);
+        }
+        // the title screen owns all input; don't open the panel hidden behind it
         const title = this.scene.titleScreen;
         if (title && title.isVisible()) { this._backtickTimes = []; return; }
         // ...nor on top of the new-player intro
@@ -121,148 +142,104 @@ class DebugManager {
         this._backtickTimes.push(now);
         if (this._backtickTimes.length >= 3) {
             this._backtickTimes = [];
-            this.menuVisible ? this.closeMenu() : this.openMenu();
+            this.setEnabled(!this.enabled);
         }
     }
 
-    menuItems() {
-        const onOff = (v) => v ? 'ON' : 'OFF';
-        const flip = (key) => () => { this.settings[key] = !this.settings[key]; this.saveSettings(); };
-        return [
-            { label: 'grid view + inspector',
-              value: () => onOff(this.settings.grid),
-              lit: () => this.settings.grid,
-              activate: () => this.setGrid(!this.settings.grid) },
-            { label: 'flag keys N/E/X',
-              value: () => onOff(this.settings.flagKeys),
-              lit: () => this.settings.flagKeys,
-              activate: flip('flagKeys') },
-            { label: 'map click travel',
-              value: () => onOff(this.settings.mapTravel),
-              lit: () => this.settings.mapTravel,
-              activate: flip('mapTravel') },
-            { label: 'time of day',
-              value: () => (this.settings.tod || 'auto').toUpperCase(),
-              lit: () => !!this.settings.tod,
-              activate: () => this.cycleTod() },
-            { label: 'wallet',
-              value: () => this.scene.shop ? this.scene.shop.fmt(this.scene.shop.money) : '-',
-              lit: () => false,
-              activate: () => this.setWallet() },
-            // issue #209: the energy meter empties in seconds, to test it (never saved: off on every load)
-            { label: 'fast hunger',
-              value: () => onOff(this.scene.shop && this.scene.shop.energyDrain > 1),
-              lit: () => !!this.scene.shop && this.scene.shop.energyDrain > 1,
-              activate: () => { const shop = this.scene.shop; if (shop) shop.energyDrain = shop.energyDrain > 1 ? 1 : Energy.DEBUG_FACTOR; } },
-            { label: 'noclip',
-              value: () => onOff(this.settings.noclip),
-              lit: () => this.settings.noclip,
-              activate: flip('noclip') },
-        ];
+    /** Is the player free to be moved or edited: this frame's input went to walking, and no step or fade is running. */
+    free() {
+        const s = this.scene;
+        return !!(s.inputHandler && s.inputHandler.free) && !s.player.isMoving && !s.roomManager.isTransitioning;
     }
 
-    /** AUTO (real Tokyo clock) -> day -> dusk -> night -> dawn -> AUTO. */
-    cycleTod() {
-        const order = [null, 'day', 'dusk', 'night', 'dawn'];
-        const next = order[(order.indexOf(this.settings.tod || null) + 1) % order.length];
-        this.settings.tod = next;
-        this.saveSettings();
-        if (this.scene.dayNight) {
-            this.scene.dayNight.forced = next;
-            this.scene.dayNight.apply();
-        }
-    }
+    // ---- the cell inspector, teleport and state edits ----
 
-    /** Set the shop wallet to an exact amount via prompt. */
-    setWallet() {
-        const shop = this.scene.shop;
-        if (!shop) return;
-        const raw = window.prompt('Set wallet (¥):', shop.money);
-        // the blocking prompt can swallow keyup events — unstick everything
-        if (this.scene.input.keyboard.resetKeys) this.scene.input.keyboard.resetKeys();
-        if (raw === null) return;
-        const amount = parseInt(String(raw).replace(/[^\d]/g, ''), 10);
-        if (isNaN(amount)) return;
-        shop.money = Math.max(0, amount);
-        shop.save();
-        this.scene.updateHUD();
-    }
-
-    openMenu() {
-        if (this.menuVisible) return;
-        this.menuVisible = true;
-        this.menuIndex = 0;
-        const scene = this.scene, cam = scene.cameras.main, W = cam.width, H = cam.height;
-        const items = this.menuItems();
-        const pw = 480, ph = 132 + items.length * 40, px = (W - pw) / 2, py = (H - ph) / 2;
-        const objs = this.menuObjs;
-
-        const overlay = scene.add.graphics();
-        overlay.fillStyle(0x000000, 0.75); overlay.fillRect(0, 0, W, H);
-        overlay.setScrollFactor(0); overlay.setDepth(4100);
-        overlay.setInteractive(new Phaser.Geom.Rectangle(0, 0, W, H), Phaser.Geom.Rectangle.Contains);
-        overlay.on('pointerdown', () => this.closeMenu());
-        objs.push(overlay);
-
-        const panel = scene.add.graphics();
-        panel.fillStyle(0x101418, 1); panel.fillRect(px, py, pw, ph);
-        panel.lineStyle(2, 0x00ff66, 0.8); panel.strokeRect(px, py, pw, ph);
-        panel.setScrollFactor(0); panel.setDepth(4101);
-        panel.setInteractive(new Phaser.Geom.Rectangle(px, py, pw, ph), Phaser.Geom.Rectangle.Contains);
-        objs.push(panel);
-
-        const text = (x, y, t, size, color) => {
-            const o = scene.add.text(x, y, t, { fontSize: size, fill: color || '#ffffff',
-                fontFamily: 'monospace' });
-            o.setOrigin(0, 0.5); o.setResolution(1);
-            o.setScrollFactor(0); o.setDepth(4102); objs.push(o); return o;
+    /** A runtime cell of the current room: where it is authored, what is on it. */
+    describe(gx, gy) {
+        const s = this.scene, rm = s.roomManager;
+        const at = rm.localize(gx, gy);
+        const room = rm.rooms[rm.currentRoom];
+        const door = (room.transporters || []).find(t => t.gridX === gx && t.gridY === gy);
+        const bump = rm.interactionAt(gx, gy);
+        const npc = (room.npcs || []).find(n => n.gridX === gx && n.gridY === gy);
+        const flag = this.findFlag(at.room, at.x, at.y);
+        return {
+            x: gx, y: gy, room: at.room, lx: at.x, ly: at.y,
+            blocked: rm.isBlocked(gx, gy),
+            tiles: this.tilesAt(gx, gy),
+            door: door ? { targetRoom: door.targetRoom, targetX: door.targetX, targetY: door.targetY } : null,
+            bump: bump ? { kind: bump.kind, group: bump.group } : null,
+            seat: !!rm.seatAt(gx, gy),
+            npc: npc ? { name: npc.name, homeRoom: npc.homeRoom, staff: !!npc.staff, local: !!npc.local } : null,
+            flag: flag ? (flag.note || '(flagged)') : null,
         };
-        const title = text(px + 24, py + 30, 'DEBUG MENU', '22px', '#00ff66');
-        title.setFontStyle('bold');
-
-        this.menuRows = items.map((item, i) => {
-            const row = text(px + 24, py + 76 + i * 40, '', '18px');
-            row.setInteractive({ useHandCursor: true });
-            row.on('pointerover', () => { this.menuIndex = i; this.paintMenu(); });
-            row.on('pointerdown', () => {
-                this.menuIndex = i;
-                item.activate();
-                this.paintMenu();
-            });
-            return row;
-        });
-        text(px + 24, py + ph - 28, 'W/S select · SPACE change · ESC close', '14px', '#888888');
-        this.paintMenu();
     }
 
-    closeMenu() {
-        this.menuVisible = false;
-        this.menuObjs.forEach(o => o.destroy());
-        this.menuObjs = [];
-        this.menuRows = [];
-    }
-
-    paintMenu() {
-        const items = this.menuItems();
-        this.menuRows.forEach((row, i) => {
-            const it = items[i];
-            const sel = i === this.menuIndex;
-            row.setText(`${sel ? '>' : ' '} ${it.label.padEnd(24)} [${it.value()}]`);
-            row.setFill(sel ? '#ffff00' : (it.lit() ? '#00ff66' : '#dddddd'));
-        });
-    }
-
-    /** Polled by InputHandler while the menu is open — it owns all input. */
-    handleMenuInput() {
-        const JD = Phaser.Input.Keyboard.JustDown, k = this.menuKeys;
-        const items = this.menuItems();
-        if (JD(k.esc)) return this.closeMenu();
-        if (JD(k.confirm) || JD(k.confirm2)) {
-            items[this.menuIndex].activate();
-            return this.paintMenu();
+    /** A click on the world: pins (or unpins) the cell, and with clickTravel teleports there. */
+    click(pointer, over) {
+        if (!this.enabled || (over && over.length) || !this.scene.inputHandler || !this.scene.inputHandler.free) return;
+        const GS = this.scene.GRID_SIZE;
+        const gx = Math.floor(pointer.worldX / GS), gy = Math.floor(pointer.worldY / GS);
+        if (this.pinned && this.cell && this.cell.x === gx && this.cell.y === gy) {
+            this.pinned = false;
+            if (this.panel) this.panel.renderCell();
+            return;
         }
-        if (JD(k.up) || JD(k.up2)) { this.menuIndex = (this.menuIndex - 1 + items.length) % items.length; this.paintMenu(); }
-        if (JD(k.down) || JD(k.down2)) { this.menuIndex = (this.menuIndex + 1) % items.length; this.paintMenu(); }
+        this.cell = this.describe(gx, gy);
+        this.pinned = true;
+        this.lastCell = { x: this.cell.lx, y: this.cell.ly, room: this.cell.room, tiles: this.cell.tiles };
+        if (this.panel) this.panel.renderCell();
+        if (this.on('clickTravel') && this.panel) this.panel.status(this.teleport(this.cell.room, this.cell.lx, this.cell.ly));
+    }
+
+    /** Go to a room (and a cell of it, or its arrival cell). Returns the status line. */
+    teleport(room, x, y) {
+        if (!this.free()) return 'close what is open first';
+        const s = this.scene, rm = s.roomManager;
+        const t = DebugManager.target(s.config, room, x, y);
+        if (!t) return 'no such room';
+        const cell = (t.given && this.on('noclip')) ? [t.x, t.y] : s.findWalkableNear(room, t.x, t.y) || [t.x, t.y];
+        const at = rm.resolve(room, cell[0], cell[1]);
+        if (at.room === rm.currentRoom) rm.switchRoomInstant(room, cell[0], cell[1]);
+        else rm.switchRoom(room, cell[0], cell[1]);
+        this.pinned = false;
+        return `→ ${room} (${cell[0]},${cell[1]})`;
+    }
+
+    /** Apply one of the state setters to the shop and save it. Returns the status line. */
+    edit(fn) {
+        if (!this.free()) return 'close what is open first';
+        const shop = this.scene.shop;
+        if (!fn(shop)) return 'not a valid value';
+        shop.save();
+        shop.updateEffectChip();
+        this.scene.updateHUD();
+        return 'saved';
+    }
+
+    /** The Where readout: [label, value] pairs. */
+    where() {
+        const s = this.scene, rm = s.roomManager, p = s.player, GS = s.GRID_SIZE;
+        const district = rm.currentDistrict(), here = rm.localize(p.gridX, p.gridY);
+        const dcfg = s.config.rooms[district] || {};
+        const room = rm.currentRoom + (district !== rm.currentRoom || dcfg.name ? ` › ${district}${dcfg.name ? ` "${dcfg.name}"` : ''}` : '');
+        const local = here.x !== p.gridX || here.y !== p.gridY ? `  = ${here.room} (${here.x},${here.y})` : '';
+        const cells = DebugManager.roomCells(s.config, dcfg);
+        const live = rm.rooms[rm.currentRoom];
+        const dn = s.dayNight;
+        const forced = dn && dn.forced ? (this.urlTod && dn.forced === this.urlTod ? ' (?tod)' : ' (pinned)') : '';
+        return [
+            ['room', room],
+            ['cell', `${p.gridX},${p.gridY}${local}  px ${Math.round(p.sprite.x)},${Math.round(p.sprite.y)}`],
+            ['facing', `${p.currentDirection}  depth ${Math.round(p.sprite.depth)}${p.isMoving ? '  moving' : ''}`],
+            ['size', `${cells[0]}x${cells[1]} cells (${Math.round(live.worldWidth / GS)}x${Math.round(live.worldHeight / GS)} live)`],
+            ['live', `${rm.floorSprites.length} tile sprites, ${live.npcs.length} NPCs, ${(live.transporters || []).length} doors`],
+            ['date', typeof gameDate === 'function' ? gameDate() : '?'],
+            ['time', dn ? dn.period() + forced : '?'],
+            ['fps', String(Math.round(s.game.loop.actualFps))],
+            ['build', window.GAME_BUILD && window.GAME_BUILD.commit ? String(window.GAME_BUILD.commit).slice(0, 10) : 'source'],
+            ['flags', `${this.flags.length} total, ${this.flags.filter(f => this.flagCell(f)).length} here`],
+        ];
     }
 
     // ---- flag persistence (localStorage so flags survive the frequent reloads) ----
@@ -306,29 +283,14 @@ class DebugManager {
         return hits;
     }
 
-    /** List every tile occupying the clicked cell + remember it for flagging. */
-    inspect(pointer) {
-        const GS = this.scene.GRID_SIZE;
-        const gx = Math.floor(pointer.worldX / GS);
-        const gy = Math.floor(pointer.worldY / GS);
-        // flags name the room map to fix, so inside a stitched city they are
-        // kept per district in the district's own cells
-        const at = this.scene.roomManager.localize(gx, gy);
-        const hits = this.tilesAt(gx, gy);
-        this.lastCell = { x: at.x, y: at.y, room: at.room, tiles: hits };
-        const flag = this.findFlag(at.room, at.x, at.y);
-        const noteLine = flag ? `\n>> NOTE: ${flag.note || '(flagged)'}` : '';
-        const where = (at.x !== gx || at.y !== gy) ? `  = ${at.room} (${at.x},${at.y})` : '';
-        this.info = `cell (${gx},${gy})${where}\n` + (hits.length ? hits.join('\n') : '(empty)') + noteLine;
-        console.log('[debug] cell', gx, gy, hits);
-    }
-
     /** Add/edit a note on the last-inspected cell (turns it into a flag). */
     addNote() {
-        if (!this.lastCell) { this.info = 'click a cell first, then press N'; return; }
+        if (!this.lastCell) { this.info = 'click a cell first'; return; }
         const { x, y, room, tiles } = this.lastCell;
         const existing = this.findFlag(room, x, y);
         const note = window.prompt(`Note for ${room} (${x},${y}):`, existing ? existing.note : '');
+        // the blocking prompt can swallow keyup events — unstick everything
+        if (this.scene.input.keyboard.resetKeys) this.scene.input.keyboard.resetKeys();
         if (note === null) return;   // cancelled
         if (existing) { existing.note = note; existing.tiles = tiles; }
         else { this.flags.push({ room, x, y, note, tiles }); }
@@ -373,7 +335,7 @@ class DebugManager {
     rebuildLabels() {
         this.flagLabels.forEach(l => l.destroy());
         this.flagLabels = [];
-        if (!this.visible) return;
+        if (!this.on('grid')) return;
         const GS = this.scene.GRID_SIZE;
         this.flags.forEach(f => {
             const at = this.flagCell(f);
@@ -392,23 +354,27 @@ class DebugManager {
     }
 
     update() {
-        if (!this.visible) return;
-        const s = this.scene, GS = s.GRID_SIZE, cam = s.cameras.main, p = s.player;
-        const room = s.roomManager.currentDistrict();
-        const roomFlags = this.flags.filter(f => this.flagCell(f)).length;
-        const recent = this.flags.slice(-4).map(f => `  ${f.room} ${f.x},${f.y}: ${f.note || '(flag)'}`).join('\n');
-        this.text.setText([
-            'DEBUG  ( ``` = menu | click = inspect )',
-            this.settings.flagKeys ? 'N add/edit note   E export CSV   X clear'
-                                   : '(flag keys off — enable in ``` menu)',
-            `fps ${Math.round(s.game.loop.actualFps)}   room ${room}`,
-            `player ${p.gridX},${p.gridY}  depth ${Math.round(p.sprite.depth)}`,
-            `flags ${this.flags.length} total (${roomFlags} here)`,
-            '',
-            this.info,
-            this.flags.length ? '\nrecent flags:\n' + recent : ''
-        ].join('\n'));
+        if (!this.enabled) return;
+        const s = this.scene, GS = s.GRID_SIZE, cam = s.cameras.main;
 
+        // the cell under the mouse (in world space, so it follows a scrolling camera)
+        if (!this.pinned && this.panel) {
+            const ptr = s.input.activePointer;
+            const w = ptr.positionToCamera ? ptr.positionToCamera(cam) : { x: ptr.worldX, y: ptr.worldY };
+            const gx = Math.floor(w.x / GS), gy = Math.floor(w.y / GS);
+            if (!this.cell || this.cell.x !== gx || this.cell.y !== gy || this.cellRoom !== s.roomManager.currentRoom) {
+                this.cell = this.describe(gx, gy);
+                this.cellRoom = s.roomManager.currentRoom;
+                this.panel.renderCell();
+            }
+        }
+        const now = Date.now();
+        if (this.panel && now - this._synced >= 250) {
+            this._synced = now;
+            this.panel.sync();
+        }
+
+        if (!this.settings.grid) return;
         if (this.labelsDirty) this.rebuildLabels();
 
         // Redraw overlay: red = collidable cells, yellow = flagged cells.
@@ -437,3 +403,95 @@ class DebugManager {
         });
     }
 }
+
+/** Is debug mode asked for by the URL: `?debug` or `?debug=<anything but 0>`. */
+DebugManager.requested = (search) => {
+    const p = new URLSearchParams(search || '');
+    return p.has('debug') && p.get('debug') !== '0';
+};
+
+/** Every config room as { key, name }, sorted by key; with `filter`, those whose key or name contains it (any case). */
+DebugManager.roomList = (config, filter) => {
+    const f = String(filter || '').trim().toLowerCase();
+    return Object.keys(config.rooms).sort()
+        .map(key => ({ key, name: config.rooms[key].name || '' }))
+        .filter(r => !f || r.key.toLowerCase().includes(f) || r.name.toLowerCase().includes(f));
+};
+
+/** A config room's size in cells, [w, h] (as GameScene.findWalkableNear counts it). */
+DebugManager.roomCells = (config, room) => [
+    Math.round((room.worldWidth || config.game.worldWidth) / config.game.gridSize),
+    Math.round((room.worldHeight || config.game.worldHeight) / config.game.gridSize),
+];
+
+/**
+ * Where a teleport to `room` aims, { x, y, given }, or null for a room config does not have. A cell given (x and
+ * y both numbers) is floored and kept inside the room; otherwise the room's arrival cell: the player's start in
+ * the start room, else where the first door into it lands, else the middle of the room.
+ */
+DebugManager.target = (config, room, x, y) => {
+    const r = config.rooms[room];
+    if (!r) return null;
+    const [w, h] = DebugManager.roomCells(config, r);
+    const clamp = (v, n) => Math.max(0, Math.min(n - 1, Math.floor(v)));
+    if (Number.isFinite(x) && Number.isFinite(y)) return { x: clamp(x, w), y: clamp(y, h), given: true };
+    const pl = config.player || {};
+    if (room === pl.startRoom && Number.isFinite(pl.startX) && Number.isFinite(pl.startY)) {
+        return { x: clamp(pl.startX, w), y: clamp(pl.startY, h), given: false };
+    }
+    for (const key of Object.keys(config.rooms)) {
+        const door = (config.rooms[key].transporters || []).find(t => t.targetRoom === room);
+        if (door) return { x: clamp(door.targetX, w), y: clamp(door.targetY, h), given: false };
+    }
+    return { x: Math.floor(w / 2), y: Math.floor(h / 2), given: false };
+};
+
+/** A typed whole number ("12,500", "¥300"), or null. */
+DebugManager.amount = (raw) => {
+    const n = parseInt(String(raw == null ? '' : raw).replace(/[^\d]/g, ''), 10);
+    return isNaN(n) ? null : n;
+};
+
+/*
+ * The state setters, each on a Shop: true when the value was set, false for bad input (nothing touched).
+ * None saves; DebugManager.edit does.
+ */
+DebugManager.setMoney = (shop, raw) => {
+    const n = DebugManager.amount(raw);
+    if (n === null) return false;
+    shop.money = n;
+    return true;
+};
+
+DebugManager.setEnergy = (shop, raw) => {
+    if (raw === '' || raw == null) return false;
+    const n = Number(raw);
+    if (!Number.isFinite(n)) return false;
+    shop.energy = Energy.clamp(n);
+    return true;
+};
+
+/** A count (0-99) of a catalogue item; 0 takes it away (and gets off it, when it is the bicycle being ridden). */
+DebugManager.setItem = (shop, id, raw) => {
+    const item = shop.itemById(id), n = DebugManager.amount(raw);
+    if (!item || Shop.eatsIn(item) || n === null) return false;
+    if (n > 0) shop.items[id] = Math.min(99, n);
+    else {
+        delete shop.items[id];
+        if (shop.riding === id) shop.riding = null;
+    }
+    return true;
+};
+
+/** Hold `jobId` with `raw` merged tickets (blank: the job's saved count, or 0); '' quits the job. Other jobs' records are kept. */
+DebugManager.setCareer = (shop, jobId, raw) => {
+    if (jobId === '' || jobId == null) { shop.career = null; return true; }
+    if (!Career.JOBS.some(job => job.id === jobId)) return false;
+    const jobs = shop.career ? shop.career.jobs : {};
+    const had = jobs[jobId] || null;
+    const typed = DebugManager.amount(raw);
+    const merged = typed !== null ? typed : (had ? had.merged : 0);
+    shop.career = Shop.careerOf({ job: jobId, jobs: Object.assign({}, jobs,
+        { [jobId]: { merged, shifts: had ? had.shifts : 0, earned: had ? had.earned : 0 } }) });
+    return true;
+};

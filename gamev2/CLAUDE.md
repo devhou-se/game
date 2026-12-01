@@ -39,7 +39,8 @@ cells, `lint`, `render`, `check`). `node tools/play.js help` lists the commands;
 (`.claude/skills/play-game/SKILL.md`) is the full guide. Details: `docs/tools-play-test-studio.md`.
 
 Useful URL params: `?notitle=1&nointro=1` (skip the title and first-visit intro), `?date=YYYY-MM-DD`,
-`?tod=day|night`, `?touch=1`, `?stitch=0`.
+`?tod=day|night`, `?touch=1`, `?stitch=0`, `?debug` (debug mode: a panel with where you are, the cell under
+the mouse, teleport and state editors; see `docs/hud-input-touch.md`).
 
 ## Checks to run before finishing
 
@@ -127,7 +128,7 @@ be found here.
 | `stitched-city.md` | Stitched cities: `TokyoCity`, `CityStitcher`, district coordinates, woods, depth, chunk streaming / performance, seams, `?stitch=0`, adding a district | anything that reads the current room, cell coordinates, tiles on screen, or Tokyo / Market / Palace / Park / Shinjuku / Karuizawa |
 | `tokyo-redesign.md` | The Tokyo region's redesign (#484), built by #504-#508: district map, Tokyo Tower and Station sites, links, why the region is laid out as it is, path safety | any map work in Tokyo, Market, Palace, Park, Shinjuku or Karuizawa |
 | `occlusion.md` | Walking behind things: `Occlusion.js`, fading scenery and name labels | adding tall sprites, depth changes, "player is hidden behind X" bugs |
-| `hud-input-touch.md` | HUD System, Input Handling (all key bindings, debug menu), Small Viewports and Touch: `Viewport`, `UIScale`, the three cameras and world zoom, camera bounds, overlay rules, `TouchControls`, `Hints` | any HUD, overlay, camera, zoom, key-binding, phone or touch change |
+| `hud-input-touch.md` | HUD System, Input Handling (all key bindings, debug mode), Small Viewports and Touch: `Viewport`, `UIScale`, the three cameras and world zoom, camera bounds, overlay rules, `TouchControls`, `Hints` | any HUD, overlay, camera, zoom, key-binding, phone or touch change |
 | `fonts-and-japanese.md` | Fonts and Japanese Text | drawing any text, especially Japanese |
 | `trips-and-dates.md` | Trips: `config.trips`, `Trips.js`, who exists on a date, lead-in, where the player starts, Time Travel / `DatePicker`, adding a trip | trips, stays, members on a date, start position, the calendar |
 | `progression.md` | The plan for unlocking the world by progress (#542): regions, the rail pass, stars, how it meets the dates, saves, ticket order | any work on achievements, the departures boards, where the player starts, or a new save key |

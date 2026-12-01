@@ -28,6 +28,9 @@ A "see X" in the text names a section; if it is not in this file, the index in [
 - `src/utils/Trips.js` - The devhouse trips as data: which trip a date belongs to, and everything that follows (see Trips)
 - `src/GameScene.js` - Main game scene (room system, HUD, input handling, collision)
 - `src/Character.js` - Character movement class with grid-based tweening
+- `src/DebugManager.js` - Debug mode (`?debug`, the ``` chord): its saved toggles, the collider and flag overlay, the cell
+  inspector, teleport and the state setters (see Debug mode in `hud-input-touch.md`)
+- `src/DebugPanel.js` - Debug mode's DOM panel docked on the right; every decision is a call into `DebugManager`
 - `src/DialogueManager.js` - NPC dialogue system with multi-line conversations
 - `src/systems/Occlusion.js` - Scenery fades while the player or one of the cast stands hidden behind it, and
   their name label with it (see "Walking behind things" in `occlusion.md`)

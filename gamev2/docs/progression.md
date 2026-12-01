@@ -61,7 +61,7 @@ So a later ticket need not rediscover it.
   the flights board (the same picker, `AirTravel.go`); the boot start (`GameScene.startPosition` ->
   `Trips.startFor`, run again by `resettleNewPlayer` after `CharacterSelect.become`), which every reload,
   `?date=` and Time Travel hop goes through, there being no saved position; and the Map's click travel,
-  which is debug-only (`debugManager.settings.mapTravel`). Trams, lifts, the wheel and the bicycle stay in
+  which is debug-only (`debugManager.on('mapTravel')`). Trams, lifts, the wheel and the bicycle stay in
   one room.
 - **Progress already saved**: `gamev2_painted_tiles` (cells per room; `AchievementManager.paintProgress().perRoom`)
   and `gamev2_shop` (`used`, `caught`, `stamps`, `career`). The achievements today are Paint the Board,
@@ -204,8 +204,9 @@ Fixed in kind; the strings are targets, and all of them go through `Hints.text`.
   town" mark still shows there (it is the reason to pick the region). One more legend phrase.
 - **Intro**: one sentence naming the base region and the pass, from data. No new HUD element (the bar is
   measured to the pixel by `layoutHUD`).
-- **Debug menu**: a row that opens every region (saved in `gamev2_debug_settings`), as `mapTravel` is. No URL
-  parameter. Map click travel and noclip stay ungated: they are debug tools.
+- **Debug mode**: a checkbox in the panel that opens every region (saved in `gamev2_debug_settings` and read
+  through `debugManager.on`), as `mapTravel` is. No URL parameter of its own. Map click travel and noclip stay
+  ungated: they are debug tools.
 
 ### h. Saves
 
@@ -255,7 +256,7 @@ beside map work. Tickets 1 and 3 change nothing a player sees. The function and 
    touch. Tested with `live` on: unit tests on a fixture config, and in the browser by intercepting
    `config.json` in playwright (as `trains-and-stations.md` suggests for a long board).
 4. **Start, default date, Map, intro, grant; switch on.** Wires the start filter and the eligible days into
-   boot, dims the Map, adds the intro sentence, grants returning players, adds the debug row, seeds a full
+   boot, dims the Map, adds the intro sentence, grants returning players, adds the debug checkbox, seeds a full
    pass in the default storage of `tools/browser/browser.js` (all seven `picked`, and `settled`) so the
    existing ride and flight scenarios are unchanged, has `play.js check` survey the empty-pass start of every
    trip day too, and sets `live: true`. `Journey.settle` runs in `GameScene.create` as soon as the config is

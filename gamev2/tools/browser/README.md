@@ -9,8 +9,8 @@ Travel, a tower lift's floor list (up to the office floor and back, with keys an
 the side asked for; with the keys, and with the d-pad on a landscape phone), a trip day and a lead-in day, a landscape and a portrait
 phone (and a key press on the portrait phone), night, scenery fading over the player, getting into a bed and onto a chair (and, with the d-pad, a sofa), a bowl of ramen ordered at a Susukino stall and at a ramen bar's stool and slurped there (the list closes, a held key does not move you, the bowl over the bar and under you, the lean, back on the stool after), the camera looking up at
 Canal City's five-row back wall on the landscape phone, a room taller than the landscape phone's view stopping at its door (the karaoke bar and a house), and the lift up Fukuoka
-Tower with the key held down, its skip on the way down (an instant press, down and up with no hold), the deck by night and the ride's picture on both phones, the train ride's and the flight's pictures on the landscape phone (measured every frame: drawn 1:1, never squeezed, swaying by whole px), and a turn on
-Osaka's wheel (boarded by a bump, skipped, the key still held not boarding again). It prints `ok` / `FAIL <name> <evidence>` per check and ends `N/N checks passed`
+Tower with the key held down, its skip on the way down (an instant press, down and up with no hold), the deck by night and the ride's picture on both phones, the train ride's and the flight's pictures on the landscape phone (measured every frame: drawn 1:1, never squeezed, swaying by whole px), a turn on
+Osaka's wheel (boarded by a bump, skipped, the key still held not boarding again), and debug mode (`debug-mode`, #555: `?debug`'s panel, a wallet and an item count typed into it with the keys never reaching the game, the cell under the mouse, a teleport to Sapporo, and a saved noclip doing nothing without `?debug`). It prints `ok` / `FAIL <name> <evidence>` per check and ends `N/N checks passed`
 (exit 1 on any failure; any console or page error is a failure). About 25 seconds.
 
 The profiles (desktop, first-time, the two phones, the trip days) run one page at a time: a second page booting

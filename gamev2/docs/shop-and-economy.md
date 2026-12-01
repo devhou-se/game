@@ -671,7 +671,7 @@ draws the meter and pays the rewards; tests are `tools/tests/energy.test.js`.
   up to `Energy.WATER_CAP` (40) - enough to sprint again, never enough to be well fed; the
   cheapest thing sold is a ¥160 Green Tea; and money comes back from the stamp card, a friendly
   nomikai round (¥100, no stake) and selling fish.
-- **Debug**: the debug menu's `fast hunger` row multiplies the drain by `Energy.DEBUG_FACTOR` (30;
+- **Debug**: debug mode's `fast hunger` checkbox multiplies the drain by `Energy.DEBUG_FACTOR` (30;
   `shop.energyDrain`). It is not saved.
 
 **The stamp card** (menu -> Stamp Card, `GameScene.showStampCard`; it is the achievements overlay's
