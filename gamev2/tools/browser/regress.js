@@ -1433,11 +1433,14 @@ async function desktop(shared) {
             // indoors it waits: off it, nothing drawn, still chosen; out again, on it again
             const back = st.pos;
             await page.evaluate(d => __t.place(d.room, d.target.x, d.target.y), shopDoor);
+            // idle() is true at once (nothing moves); getting off and on is Bicycle.update(), once a frame (#560)
             await idle(page);
+            await frames(page);
             st = await page.evaluate(bike);
             need(!st.mounted && !(st.image && st.image.shown) && st.lift === 0 && st.riding === 'bicycle', { indoors: st });
             await page.evaluate(p => __t.place(p.room, p.x, p.y), back);
             await idle(page);
+            await frames(page);
             st = await page.evaluate(bike);
             need(st.mounted && st.image.shown && st.lift === LIFT, { outAgain: st });
 
