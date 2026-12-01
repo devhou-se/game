@@ -229,6 +229,7 @@ class GameScene extends Phaser.Scene {
             // runtime "x,y" -> tileKey shape before anything reads it)
             this.config = decodeConfig(this.cache.json.get('config'));
             setTripDates(this.config);   // content days + config.trips: the default game date, NPC scoping
+            this.journey = new JourneyManager(this);   // the progression's save (#542, #564)
 
             // Rooms are authored in Tiled (tiled/*.tmj is the map source of truth).
             // TiledAdapter outputs the exact room shape RoomManager renders, so the
@@ -322,8 +323,10 @@ class GameScene extends Phaser.Scene {
             // ...unless the player has a saved place (SavedPlace, #559): put back where
             // they chose to be, they are never resettled (bootStart null). A Time Travel
             // hop skips it and starts beside the cast of the day picked.
-            const saved = SavedPlace.skipped() ? null
-                : SavedPlace.resolve(SavedPlace.read(), this.config, (room, x, y) => this.findWalkableNear(room, x, y));
+            // With the progression on (#542, #564) only in a region open today (in the prologue: at home)
+            const place = SavedPlace.skipped() ? null : SavedPlace.read();
+            const saved = place && this.journey.placeOk(place.room)
+                ? SavedPlace.resolve(place, this.config, (room, x, y) => this.findWalkableNear(room, x, y)) : null;
             this.bootStart = saved ? null : this.startPosition();
             const from = saved || this.bootStart;
             const start = this.roomManager.resolve(from.room, from.x, from.y);
@@ -411,6 +414,7 @@ class GameScene extends Phaser.Scene {
             this.uiScale = new UIScale(this); // magnifies overlays on small viewports
             this.rotatePrompt = new RotatePrompt(this); // "rotate your phone", briefly, on a portrait phone
             this.landmarkView = new LandmarkView(this); // the camera looks up in front of a landmark
+            this.souvenirs = new Souvenirs(this);         // the shelf at home (#564)
 
             // Create HUD
             this.createHUD();
@@ -460,7 +464,9 @@ class GameScene extends Phaser.Scene {
      */
     startPosition() {
         const sprite = (this.player && this.player.baseSpriteKey) || this.config.player.sprite;
-        const at = Trips.startFor(this.config, gameDate(), { played: Trips.baseOf(sprite) });
+        // the prologue's cell while getting ready, else beside the cast where the rail pass is open (#542, #564)
+        const at = this.journey ? this.journey.startFor(Trips.baseOf(sprite))
+            : Trips.startFor(this.config, gameDate(), { played: Trips.baseOf(sprite) });
         // a start with no cell (config.player.startX/Y null) is the middle of the world
         return {
             room: at.room,
@@ -488,6 +494,8 @@ class GameScene extends Phaser.Scene {
     resettleNewPlayer() {
         const from = this.bootStart, rm = this.roomManager;
         if (!from || !this.playerIsAt(from)) return;
+        // the prologue starts everyone at home, and its James stands in for whoever is played (#564)
+        if (this.journey && this.journey.inPrologue()) return;
         const played = Trips.baseOf(this.player.baseSpriteKey);
         if (Trips.hasCompany(this.config, gameDate(), from.room, from.x, from.y, played)) return;
         const to = this.startPosition();
@@ -568,8 +576,9 @@ class GameScene extends Phaser.Scene {
             const member = (this.roomManager.memberOf[roomKey] || {}).member;
             // a local (a townsperson) never doubles the cast: it steps out
             // while a cast NPC of its look is in the room (castLooks)
-            const looks = castLooks(this.config.rooms[roomKey].npcs, npcDate);
-            for (const raw of this.config.rooms[roomKey].npcs) {
+            const npcs = roomNpcs(this.config, roomKey);   // the room's people and the prologue's (#564)
+            const looks = castLooks(npcs, npcDate);
+            for (const raw of npcs) {
                 const resolved = resolveNpc(raw, npcDate);
                 const shouldExist = Trips.spawns(resolved, played, drinkingOpponent) &&
                     !(resolved && resolved.local && looks.has(Trips.baseOf(resolved.sprite)));
@@ -586,6 +595,9 @@ class GameScene extends Phaser.Scene {
                         voice: resolved.voice,
                         posts: resolved.posts,
                         local: resolved.local,
+                        step: resolved.prologue,          // a prologue step's giver (#564)
+                        standIn: resolved.standIn,        // ...or James standing in for a member
+                        opponent: resolved.drinkingGameOpponent,
                         tends: resolved.tends && { x: home.x + resolved.tends[0], y: home.y + resolved.tends[1] },
                         depthRows: resolved.depthRows,
                         // a walk's far end is a cell of the NPC's own room, like its home
@@ -788,13 +800,19 @@ class GameScene extends Phaser.Scene {
     }
 
     /**
-     * Show the achievements overlay (first achievement: "Paint the Board").
+     * Show the achievements overlay (first achievement: "Paint the Board"). With the progression on (#542)
+     * it is headed by the rail pass (JourneyManager.header) and lists about thirty rows: they scroll, at most
+     * AchievementManager.VISIBLE under Paint the Board at once (arrows / W S, the wheel, a drag, or the
+     * arrows above and below the list). With seven rows it is the panel it always was.
      */
     showAchievements() {
         if (this.achievementsVisible) return;   // only one overlay at a time
         const cam = this.cameras.main, W = cam.width, H = cam.height;
-        const extra = this.achievementManager.itemProgress();   // food & drink (issue #46), fishing (#83)
-        const pw = 560, ph = 260 + extra.length * 64 + (extra.length ? 14 : 0), px = (W - pw) / 2, py = (H - ph) / 2;
+        const extra = this.achievementManager.rows().slice(1);   // food & drink (issue #46), fishing (#83), ..., the progression's
+        const head = this.journey ? this.journey.header() : [];
+        const shown = Math.min(extra.length, AchievementManager.VISIBLE), scrolls = extra.length > shown;
+        const hy = head.length * 26, more = scrolls ? 22 : 0;
+        const pw = 560, ph = 260 + hy + shown * 64 + (shown ? 14 : 0) + 2 * more, px = (W - pw) / 2, py = (H - ph) / 2;
         const objs = [];
         const overlay = this.add.graphics();
         overlay.fillStyle(0x000000, 0.85); overlay.fillRect(0, 0, W, H);
@@ -813,10 +831,11 @@ class GameScene extends Phaser.Scene {
         };
         const cx = W / 2;
         text(cx, py + 34, 'ACHIEVEMENTS', '32px', true);
+        head.forEach((line, i) => text(cx, py + 66 + i * 26, line.text, '18px', !!line.bold, line.color || '#ffd700'));
         const p = this.achievementManager.paintProgress();
-        text(cx, py + 88, (p.complete ? '★ ' : '') + 'Paint the Board', '24px', true, p.complete ? '#ffd700' : '#ffffff');
-        text(cx, py + 118, 'Step on every reachable tile in the world', '18px', false, '#bbbbbb');
-        const barW = pw - 80, barX = px + 40, barY = py + 142, barH = 26;
+        text(cx, py + hy + 88, (p.complete ? '★ ' : '') + 'Paint the Board', '24px', true, p.complete ? '#ffd700' : '#ffffff');
+        text(cx, py + hy + 118, 'Step on every reachable tile in the world', '18px', false, '#bbbbbb');
+        const barW = pw - 80, barX = px + 40, barY = py + hy + 142, barH = 26;
         const bar = this.add.graphics(); bar.setScrollFactor(0); bar.setDepth(2002);
         bar.fillStyle(0x333333, 1); bar.fillRect(barX, barY, barW, barH);
         bar.fillStyle(p.complete ? 0xffd700 : 0x33cc66, 1);
@@ -824,20 +843,75 @@ class GameScene extends Phaser.Scene {
         bar.lineStyle(2, 0x666666, 1); bar.strokeRect(barX, barY, barW, barH);
         objs.push(bar);
         text(cx, barY + barH + 22, `${p.percent}% painted`, '20px', true);
-        extra.forEach((a, i) => {
-            const y = barY + barH + 70 + i * 64;
-            text(cx, y, (a.complete ? '★ ' : '') + a.name, '24px', true, a.complete ? '#ffd700' : '#ffffff');
-            text(cx, y + 28, `${a.desc} — ${a.value}/${a.total}`, '18px', false, '#bbbbbb');
-        });
-        text(cx, py + ph - 26, Hints.text(this, '(click or ESC to close)'), '16px', false, '#888888');
+        // the rows: one slot each on screen, filled from `top` down (paint)
+        const listY = barY + barH + 70 + more;
+        const slots = [];
+        for (let i = 0; i < shown; i++) {
+            const y = listY + i * 64;
+            slots.push({ name: text(cx, y, '', '24px', true), desc: text(cx, y + 28, '', '18px', false, '#bbbbbb') });
+        }
+        let top = 0;
+        const arrows = { up: null, down: null };
+        const paint = () => {
+            slots.forEach((slot, i) => {
+                const a = extra[top + i];
+                slot.name.setText((a.complete ? '★ ' : '') + a.name).setFill(a.complete ? '#ffd700' : '#ffffff');
+                slot.desc.setText(`${a.desc} — ${a.value}/${a.total}`);
+            });
+            if (arrows.up) arrows.up.setVisible(top > 0);
+            if (arrows.down) arrows.down.setVisible(top + shown < extra.length);
+        };
+        const scroll = (n) => {
+            const next = Math.max(0, Math.min(extra.length - shown, top + n));
+            if (next !== top) { top = next; paint(); }
+        };
+        if (scrolls) {
+            const arrow = (y, dir) => {
+                const g = this.add.graphics();
+                g.fillStyle(0xaaaaaa, 1);
+                g.fillTriangle(cx - 12, y - dir * 5, cx + 12, y - dir * 5, cx, y + dir * 6);
+                g.setScrollFactor(0); g.setDepth(2003);
+                const hit = new Phaser.Geom.Rectangle(px + 12, y - more / 2, pw - 24, more);
+                g.setInteractive({ hitArea: hit, hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true });
+                g.on('pointerdown', (pointer, x, yy, event) => { if (event) event.stopPropagation(); scroll(dir * (shown - 1)); });
+                objs.push(g);
+                return g;
+            };
+            arrows.up = arrow(listY - 40, -1);
+            arrows.down = arrow(listY + (shown - 1) * 64 + 52, 1);
+        }
+        paint();
+        text(cx, py + ph - 26, Hints.text(this, scrolls ? '↑/↓: scroll · (click or ESC to close)' : '(click or ESC to close)'), '16px', false, '#888888');
+        // a drag on the list scrolls it, and the wheel; a click that did not drag closes, as ever
+        let press = null;
+        const onWheel = (pointer, over, dx, dy) => { if (dy) scroll(Math.sign(dy)); };
+        const onMove = (pointer) => {
+            if (!press || !pointer.isDown) return;
+            const zoom = (this.uiScale && this.uiScale.zoom) || 1, dy = (pointer.y - press.y) / zoom;
+            if (Math.abs(dy) > StationPicker.DRAG_SLOP) press.moved = true;
+            if (press.moved) { const want = press.top - Math.round(dy / 64); scroll(want - top); }
+        };
+        if (scrolls) {
+            this.input.on('wheel', onWheel);
+            this.input.on('pointermove', onMove);
+        }
         const close = () => {
             this.achievementsVisible = false;
             this.achievementsCloseCallback = null;
+            this.achievementsScroll = null;
+            this.input.off('wheel', onWheel);
+            this.input.off('pointermove', onMove);
             objs.forEach(o => o.destroy());
         };
         this.achievementsVisible = true;
         this.achievementsCloseCallback = close;
-        overlay.on('pointerdown', close);
+        this.achievementsScroll = scrolls ? scroll : null;
+        if (!scrolls) overlay.on('pointerdown', close);
+        else {
+            overlay.on('pointerdown', (pointer) => { press = { y: pointer.y, top, moved: false }; });
+            overlay.on('pointerup', () => { const was = press; press = null; if (was && !was.moved) close(); });
+        }
+        this.achievementsRows = () => ({ top, shown, rows: extra.length });   // what is on screen, for the browser checks
     }
 
     /**
@@ -970,6 +1044,57 @@ class GameScene extends Phaser.Scene {
         this.achievementsVisible = true;
         this.achievementsCloseCallback = close;
         this.achievementsTurnCallback = turn;
+        overlay.on('pointerdown', close);
+    }
+
+    /**
+     * The prologue's checklist (#564; menu -> Checklist, in Time Travel's place while getting ready): each
+     * friend's step, ticked once done, with where to go. The stamp card's kind of panel, closed the same way.
+     */
+    showChecklist() {
+        if (this.achievementsVisible) return;
+        const cam = this.cameras.main, W = cam.width, H = cam.height;
+        const list = this.journey ? Journey.checklist(this.config, this.journey.save) : [];
+        const pw = 640, ph = 230 + list.length * 64, px = (W - pw) / 2, py = (H - ph) / 2;
+        const objs = [];
+        const overlay = this.add.graphics();
+        overlay.fillStyle(0x000000, 0.85); overlay.fillRect(0, 0, W, H);
+        overlay.setScrollFactor(0); overlay.setDepth(2000);
+        overlay.setInteractive(new Phaser.Geom.Rectangle(0, 0, W, H), Phaser.Geom.Rectangle.Contains);
+        objs.push(overlay);
+        const g = this.add.graphics();
+        g.fillStyle(0x1a1a1a, 1); g.fillRect(px, py, pw, ph);
+        g.lineStyle(2, 0x666666, 1); g.strokeRect(px, py, pw, ph);
+        g.setScrollFactor(0); g.setDepth(2001); objs.push(g);
+        const text = (x, y, t, size, bold, color, origin) => {
+            const o = this.add.text(x, y, t, { fontSize: size, fill: color || '#ffffff',
+                fontFamily: bold ? 'PixelOperatorMonoBold' : 'PixelOperatorMono' });
+            o.setOrigin(origin != null ? origin : 0.5, 0.5); o.setResolution(1);
+            o.setScrollFactor(0); o.setDepth(2002); objs.push(o); return o;
+        };
+        const cx = W / 2, done = list.filter(st => st.done).length;
+        text(cx, py + 34, 'CHECKLIST', '32px', true);
+        text(cx, py + 72, `getting ready for the flight: ${done} of ${list.length}`, '18px', false, '#bbbbbb');
+        const ink = this.add.graphics(); ink.setScrollFactor(0); ink.setDepth(2002); objs.push(ink);
+        list.forEach((st, i) => {
+            const y = py + 120 + i * 64;
+            ink.lineStyle(2, st.done ? 0x66ff88 : 0x666666, 1); ink.strokeRect(px + 40, y - 11, 22, 22);
+            if (st.done) { ink.fillStyle(0x66ff88, 1); ink.fillRect(px + 45, y - 6, 12, 12); }
+            text(px + 80, y, st.label, '24px', true, st.done ? '#66ff88' : '#ffffff', 0);
+            text(px + 80, y + 26, `${Trips.displayName(st.member)} · ${st.where}`, '18px', false, '#bbbbbb', 0);
+        });
+        text(cx, py + ph - 62, done === list.length ? 'everyone is ready: the flight is boarding' : 'walk into each friend to ask what they need',
+            '18px', false, '#66ff88');
+        text(cx, py + ph - 26, Hints.text(this, '(click or ESC to close)'), '16px', false, '#888888');
+        const close = () => {
+            this.achievementsVisible = false;
+            this.achievementsCloseCallback = null;
+            this.checklistVisible = false;
+            objs.forEach(o => o.destroy());
+        };
+        this.achievementsVisible = true;
+        this.checklistVisible = true;
+        this.achievementsCloseCallback = close;
         overlay.on('pointerdown', close);
     }
 
@@ -1111,6 +1236,9 @@ class GameScene extends Phaser.Scene {
         const here = Places.of(config, hereRoom);
         const played = Trips.baseOf((this.player && this.player.baseSpriteKey) || config.player.sprite);
         const present = Places.present(config, gameDate(), { played });
+        // the rail pass (#542): a place whose region is not open today is grey (its red mark still shows)
+        const live = this.journey && this.journey.live(), open = live ? this.journey.open() : null;
+        const shut = (p) => !!open && !open.has(Journey.regionOf(config, p.rooms[0]));
 
         // click a town's dot to travel there (outside its station, Places.arrival) — debug-only:
         // off unless enabled in debug mode's panel, so the map is
@@ -1163,11 +1291,11 @@ class GameScene extends Phaser.Scene {
 
         const dots = places.map(p => {
             const [ix, iy] = Places.project(meta, p.lon, p.lat);
-            const isHere = p.key === here, isPresent = present.has(p.key);
-            const label = text(0, 0, p.label, '16px', true, isHere ? '#ffd700' : '#ffffff', 'rgba(10,22,39,0.72)');
+            const isHere = p.key === here, isPresent = present.has(p.key), isShut = shut(p);
+            const label = text(0, 0, p.label, '16px', true, isHere ? '#ffd700' : isShut ? '#9a9a9a' : '#ffffff', 'rgba(10,22,39,0.72)');
             label.setPadding(3, 1, 3, 1);
             // (a small place's label is laid out after the towns', unless it is the one being looked for)
-            return { key: p.key, label: p.label, here: isHere, present: isPresent, overseas: p.overseas,
+            return { key: p.key, label: p.label, here: isHere, present: isPresent, overseas: p.overseas, shut: isShut,
                 x: Math.round(px + ix * s), y: Math.round(py + iy * s), r: Places.reach(isHere, isPresent) * k,
                 minor: p.minor && !isHere && !isPresent,
                 w: label.width, h: label.height, text: label };
@@ -1213,6 +1341,12 @@ class GameScene extends Phaser.Scene {
                     g.fillStyle(0x0a1627, 1); g.fillCircle(0, 0, r * 1.15);
                     g.fillStyle(0xf4f0e0, 1); plane();
                 }).setRotation(Math.atan2(ey - d.y, ex - d.x));
+            } else if (d.shut) {
+                // not on the rail pass today: a grey ring, hollow
+                circle(d.x, d.y, g => {
+                    g.fillStyle(0x0a1627, 1); g.fillCircle(0, 0, Places.DOT * k + k);
+                    g.lineStyle(2 * k, 0xb4b4b4, 1); g.strokeCircle(0, 0, Places.DOT * k);
+                });
             } else {
                 circle(d.x, d.y, g => {
                     g.fillStyle(0xf4f0e0, 1); g.fillCircle(0, 0, Places.DOT * k);
@@ -1229,12 +1363,12 @@ class GameScene extends Phaser.Scene {
             }
         }
         // what is on the map, for the debug console and the browser checks
-        this.mapDots = dots.map(d => ({ key: d.key, label: d.label, here: d.here, present: d.present, overseas: d.overseas, x: d.x, y: d.y,
+        this.mapDots = dots.map(d => ({ key: d.key, label: d.label, here: d.here, present: d.present, overseas: d.overseas, shut: d.shut, x: d.x, y: d.y,
             fits: spots[d.key].fits, leader: spots[d.key].leader, box: spots[d.key].box, course: d.course }));
 
         const where = Places.whereText(config, hereRoom);
         const travelHint = mapTravel ? '   ·   click a dot to travel there' : '';
-        text(W / 2, py + dh + 18, Hints.text(this, Places.LEGEND), '16px', false, '#bbbbbb');
+        text(W / 2, py + dh + 18, Hints.text(this, Places.LEGEND + (live ? Places.LEGEND_PASS : '')), '16px', false, '#bbbbbb');
         text(W / 2, py + dh + 18 + 24 * k, Hints.text(this, `you are here: ${where}${travelHint}   ·   ESC to close`), '16px', false, '#bbbbbb');
 
         const close = () => {
@@ -1405,7 +1539,9 @@ class GameScene extends Phaser.Scene {
         if (this.shop && !this.dialogueManager.isVisible() && !this.shop.isVisible() &&
             !(this.datePicker && this.datePicker.isVisible()) && !Rally.bump(this, targetGridX, targetGridY)) {
             const flavour = this.roomManager.interactionAt(targetGridX, targetGridY, 'flavour');
-            if (flavour && flavour.say && this.shop.toastText() !== flavour.say) this.shop.toast(flavour.say);
+            // the souvenir shelf says what is on it (#564)
+            const say = flavour && (flavour.kind === 'souvenirs' && this.souvenirs ? this.souvenirs.say() : flavour.say);
+            if (say && this.shop.toastText() !== say) this.shop.toast(say);
         }
     }
 

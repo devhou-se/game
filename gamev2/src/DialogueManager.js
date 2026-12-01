@@ -355,6 +355,8 @@ class DialogueManager {
         if (!npc.canInteract || !npc.dialogue || npc.dialogue.length === 0) {
             return;
         }
+        // a member met (Hello, #542); a prologue step's giver says what fits the checklist (#564)
+        if (this.scene.journey) this.scene.journey.talking(npc);
 
         this.visible = true;
         this.currentNPC = npc;
@@ -723,6 +725,7 @@ class DialogueManager {
 
         // Check if we've exhausted all dialogue
         if (this.currentDialogueIndex >= this.currentNPC.dialogue.length) {
+            if (this.scene.journey) this.scene.journey.heard(this.currentNPC);   // its posts read to the end (Reader, #542)
             this.close();
         } else {
             this.updateText();

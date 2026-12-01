@@ -44,6 +44,12 @@ class DatePicker {
 
     show() {
         if (this.visible || this.scene.isTransitioning) return;
+        // getting ready in San Franbourne (#564): the date has no effect there, the calendar opens on landing
+        const journey = this.scene.journey;
+        if (journey && journey.inPrologue()) {
+            if (this.scene.shop) this.scene.shop.toast('the calendar opens once you land in Japan');
+            return;
+        }
         // swallow the keys that opened us: the menu's ENTER/SPACE must not confirm
         // inside the picker, nor the direction held against a wall clock move the day
         InputHandler.swallow(this.keys);

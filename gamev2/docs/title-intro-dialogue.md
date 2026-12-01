@@ -44,6 +44,12 @@ the HTML loader.
    other rooms are listed by display name, three at most; whoever the player is playing as is not
    counted; on a lead-in day "They have not arrived yet: …", `Intro.meetCopy`), exploring, and Paint the Board (with the live progress bar from `achievementManager`).
 
+In the prologue (#564, `progression.md`) pages 1 and 3 are its own: page 1 names the friends of the checklist
+(`Intro.prologueCopy`, `journey.prologue.intro.about`), page 3 is "Get ready" (`intro.start`) and "The
+checklist". On landing after the prologue's flight (or Skip Prologue, offline) `intro.show({ arrival: true })`
+shows the last page alone, titled `intro.landed` ("WELCOME TO JAPAN"), with today's where-everyone-is line.
+With the rail pass on, page 3's second item is "Your rail pass" instead of "Have a wander".
+
 Fishing controls and map travel are **deliberately absent** (fishing is learned when a rod is bought; map
 travel is a debug feature) — keep them out when editing the copy.
 - **Input**: SPACE / ENTER (touch A) or a tap anywhere turns the page and the last page closes it; ESC

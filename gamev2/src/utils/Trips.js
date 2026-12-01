@@ -270,13 +270,59 @@ class Trips {
      * (a sprite base)? Staff always do. Anyone else is gone when the player
      * wears their sprite (you never meet yourself), and a drinking-game
      * opponent is there only when it is `opponent`, the one this player
-     * drinks against.
+     * drinks against. A prologue stand-in (prologueCast: James with a
+     * member's step) is there only for a player playing that member.
      */
     static spawns(npc, played, opponent) {
         if (!npc) return false;
+        if (npc.standIn) return npc.standIn === played;
         if (npc.staff) return true;
         const base = Trips.baseOf(npc.sprite);
         return base !== played && (!npc.drinkingGameOpponent || base === opponent);
+    }
+
+    /**
+     * The prologue's cast (#564), as NPC definitions per room: { room: [npc] }
+     * from config `journey.prologue.steps` — for each step its member at the
+     * step's cell, and a stand-in (`journey.prologue.standIn`, James) on the
+     * same cell with the same step, there only for a player playing that
+     * member (spawns). They have the cast's shape without `trip` or `stay`
+     * (which would scope them out on every date), are `stationary`, and are
+     * marked `prologue: "<step id>"`: resolveNpc keeps them only while the
+     * prologue is on (prologueStands). The config is never changed, so an
+     * editor saving the rooms never saves them. Kept per config object.
+     */
+    static prologueCast(config) {
+        if (config && typeof config === 'object' && Trips.castCache.has(config)) return Trips.castCache.get(config);
+        const j = config && config.journey, p = j && j.prologue, rooms = (config && config.rooms) || {}, out = {};
+        const def = (look, name, step, extra) => Object.assign({
+            name, sprite: `${look}_front`, gridX: step.x, gridY: step.y, gridOffsetX: 0, gridOffsetY: 0,
+            dialogue: Array.isArray(step.ask) ? step.ask.slice() : [], stationary: true, prologue: step.id,
+            directionalSprites: { up: `${look}_back`, down: `${look}_front`, left: '', right: `${look}_side` },
+            autoFlip: { horizontal: true, vertical: false },
+        }, extra);
+        for (const step of (p && Array.isArray(p.steps)) ? p.steps : []) {
+            if (!step || !step.id || !step.member || !rooms[step.room] || !Number.isInteger(step.x) || !Number.isInteger(step.y)) continue;
+            const member = String(step.member).toLowerCase(), list = out[step.room] || (out[step.room] = []);
+            list.push(def(member, Trips.displayName(member), step));
+            if (p.standIn) list.push(def(p.standIn, Trips.displayName(p.standIn), step, { standIn: member }));
+        }
+        if (config && typeof config === 'object') Trips.castCache.set(config, out);
+        return out;
+    }
+
+    /** prologueCast's answer per config object. */
+    static castCache = new WeakMap();
+
+    /**
+     * Does an NPC definition stand while the prologue `scope` is on (or off,
+     * `scope` null)? A prologue definition only while it is on; while it is
+     * on, nobody else of the travelling cast (isCast), wherever their dated
+     * states would put them. Staff and townsfolk stand either way.
+     */
+    static prologueStands(npc, scope) {
+        if (npc.prologue) return !!scope;
+        return !scope || !Trips.isCast(npc);
     }
 
     /**
@@ -413,10 +459,15 @@ class Trips {
      * room's arrivals (see standNear). Nobody anywhere (a lead-in day
      * nobody has posted on: the home is the base they will arrive at), or
      * no such cell: the home.
+     *
+     * `opts.open(room)`, when given, says which rooms the player may start
+     * in (the rail pass of the progression): a group in a room it refuses is
+     * not counted.
      */
     static startFor(config, date, opts) {
         const home = Trips.homeFor(config, date);
-        const groups = Trips.membersByRoom(config, date, { played: opts && opts.played });
+        const open = (opts && opts.open) || (() => true);
+        const groups = Trips.membersByRoom(config, date, { played: opts && opts.played }).filter(g => open(g.room));
         if (!groups.length) return home;
         const hops = Trips.hopsFrom(config, home.room);
         const far = (g) => (g.room in hops ? hops[g.room] : Infinity);

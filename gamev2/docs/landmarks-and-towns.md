@@ -1395,6 +1395,12 @@ and the blog pipeline never offers it (`"blog": false` on the room, see `blog-pi
 
 ### House interiors: a generic home for every house (issue #208)
 
+One home has something of its own (`EXTRAS` in `generate_houses.py`: a sprite, a first-row floor column and a
+width, asserted free in its layout): the player's home in San Franbourne, `HouseSanFranbourne_4_45`, has the
+souvenir shelf of the progression's ending (#564, `home-souvenir-shelf`, drawn by `generate_house_art.py`)
+against the back wall in front of the shoji. `src/Souvenirs.js` puts one thing per region on it in the game
+(`journey.regions.<id>.souvenir`, `progression.md`), and a bump says what is there (Interactions `souvenirs`).
+
 `tools/generate_houses.py <Town> [<Town> ...]` is the konbini recipe for homes: it finds a town's houses in
 the town's map data, builds one `House<Town>_<x>_<y>` room per house (display name `House · Asahikawa 2`, formed
 like a konbini's; the key is the kind, the town and the front's first door cell, `generate_houses.key_of`, #487,

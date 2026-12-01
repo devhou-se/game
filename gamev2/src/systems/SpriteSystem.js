@@ -33,8 +33,7 @@ class SpriteSystem {
 
         // Apply NPC directional sprites
         for (let roomKey in config.rooms) {
-            const roomConfig = config.rooms[roomKey];
-            roomConfig.npcs.forEach(npcConfig => {
+            roomNpcs(config, roomKey).forEach(npcConfig => {
                 if (npcConfig.directionalSprites && this.spriteMetadata[npcConfig.sprite]) {
                     this.spriteMetadata[npcConfig.sprite].isDirectional = true;
                     this.spriteMetadata[npcConfig.sprite].directions = npcConfig.directionalSprites;

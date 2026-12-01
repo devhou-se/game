@@ -130,6 +130,7 @@ class DebugPanel {
         this.el('button', { name: 'go', type: 'button', textContent: 'go' }, row);
         this.field(d, 'click teleports', { name: 'clickTravel', type: 'checkbox' });
         this.field(d, 'map click travel', { name: 'mapTravel', type: 'checkbox' });
+        this.field(d, 'open world (no rail pass)', { name: 'openWorld', type: 'checkbox' });
         this.fillRooms('');
     }
 
@@ -261,7 +262,7 @@ class DebugPanel {
         else if (name === 'tod') debug.setTod(t.value === 'auto' ? null : t.value);
         else if (name === 'date') setGameDate(t.value);
         else if (name === 'fastHunger') this.scene.shop.energyDrain = t.checked ? Energy.DEBUG_FACTOR : 1;
-        else if (['clickTravel', 'mapTravel', 'grid', 'noclip', 'flagKeys'].includes(name)) debug.set(name, t.checked);
+        else if (['clickTravel', 'mapTravel', 'openWorld', 'grid', 'noclip', 'flagKeys'].includes(name)) debug.set(name, t.checked);
         else return;
         this.sync();
     }

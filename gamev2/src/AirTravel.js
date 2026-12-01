@@ -196,7 +196,9 @@ class AirTravel {
         })];
 
         // the player in a window seat; the cabin barely moves: a slow bob, not a train's rumble
-        Cutscene.seat(scene, cab, AirTravel.SEAT_LINE, AirTravel.SWAY);
+        // the friends fly with you on the prologue's flight (#564): one window apart either side
+        const friends = scene.journey ? scene.journey.companions(fromKey, toKey) : [];
+        Cutscene.seat(scene, cab, AirTravel.SEAT_LINE, AirTravel.SWAY, { sprites: friends, step: AirTravel.WINDOW_STEP * u });
         this._cutTweens.push(...cab.tweens);
 
         // the route and the skip hint are ordinary overlay text (UIScale keeps them readable
@@ -268,6 +270,8 @@ class AirTravel {
                 player.updateDirectionSprite(0, 1);       // step off facing the lounge
                 player.setIdleFrame();
                 const cut = this.buildCutscene(fromKey, toKey, dir);
+                // the prologue's flight ends it, under the curtain (#564): the cast goes back to the date
+                if (scene.journey) scene.journey.flew(fromKey, toKey);
                 this._started = scene.time.now;
                 let landed = false;
                 const timer = scene.time.delayedCall(AirTravel.DURATION, () => this._land && this._land());
@@ -286,6 +290,7 @@ class AirTravel {
                                     curtain.destroy();
                                     this.flying = false;
                                     scene.roomManager.isTransitioning = false;
+                                    if (scene.journey) scene.journey.landed();   // the arrival page, after the prologue
                                 },
                             });
                         },

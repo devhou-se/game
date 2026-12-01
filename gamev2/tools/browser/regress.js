@@ -46,7 +46,7 @@ if (!process.env.PORT) {
     return;
 }
 
-const { open, ready, hold, frames, until, thaw, timer } = require('./browser');
+const { open, ready, hold, frames, until, thaw, timer, JOURNEY_DONE } = require('./browser');
 
 const SHOTS = process.env.SHOTS || path.join(require('os').tmpdir(), 'gamev2-regress-shots');
 const QUIET = '?notitle=1&nointro=1';
@@ -3112,7 +3112,8 @@ async function trips(shared) {
     }
     const { trip, during, before } = tripDates(shared.trips);
 
-    await profile('trip-during', { now: `${during}T12:00:00`, fresh: true }, async ({ page, url, errors }) => {
+    // a fresh profile past the prologue (#564): the first player of a trip day lands beside the cast
+    await profile('trip-during', { now: `${during}T12:00:00`, fresh: true, storage: JOURNEY_DONE }, async ({ page, url, errors }) => {
         await check('trip-in-progress', async () => {
             await boot(page, url(QUIET));
             const st = await page.evaluate((id) => {
@@ -3204,6 +3205,301 @@ async function savedPlace() {
             await booted(page);
             const hop = await page.evaluate('({ pos: __t.pos(), atStart: __t.s.playerIsAt(__t.s.startPosition()), boot: !!__t.s.bootStart })');
             need(hop.atStart && hop.boot, { hopLandedAt: hop, saved: walked.pos });
+            need(errors.length === 0, { errors });
+        });
+    });
+}
+
+// ------------------------------------------------------------------ progression: the prologue and the rail pass (#542, #564)
+
+const SEEN_ONLY = { gamev2_creator_seen: '1', gamev2_intro_seen: '1' };
+// a journey just landed (prologue done, nothing on the pass), with `extra` fields
+const landedJourney = (extra) => JSON.stringify(Object.assign({ v: 1, prologue: 'done', settled: 1, picked: [], granted: [], asked: {}, tasks: {},
+    met: {}, read: {}, locals: {} }, extra || {}));
+
+/** A day of each trip, from the config in the page: { d2, d3 } (the first trip's and the last's own days with posts). */
+async function tripDays(page) {
+    return page.evaluate(() => {
+        const s = __t.s, trips = Trips.of(s.config), dates = [...contentChangeDates(s.config)].sort();
+        const day = (t) => Trips.daysOf(trips, t, dates).find(d => Trips.during(t, d)) || Trips.addDays(t.start, 2);
+        return { d2: day(trips[0]), d3: day(trips[trips.length - 1]), base3: Journey.base(s.config, day(trips[trips.length - 1])) };
+    });
+}
+
+/** Onto a board cell of station `key` with one real step: the departures board open. */
+async function boardOf(page, key) {
+    const at = await page.evaluate((key) => {
+        const st = __t.s.config.stations[key];
+        __t.place(key, st.arrive[0], st.arrive[1]);
+        for (const [bx, by] of st.board) {
+            for (const [dx, dy] of __t.DIRS) {
+                const n = { x: bx - dx, y: by - dy };
+                if (!__t.open(n.x, n.y) || !__t.free(bx, by) || !__t.quiet(n.x, n.y, 1) || !__t.quiet(bx, by, 1)) continue;
+                __t.place(key, n.x, n.y);
+                return { dx, dy };
+            }
+        }
+        return null;
+    }, key);
+    need(at, `no board cell at ${key} that can be stepped onto`);
+    await step(page, at.dx, at.dy);
+    need(await until(page, '__t.s.stationPicker.isVisible()', 1500), { boardDidNotOpen: await page.evaluate('__t.pos()'), key });
+}
+
+/** The open board's cursor onto the row of station `key`, with real keys. */
+async function rowTo(page, key) {
+    for (let i = 0; i < 12; i++) {
+        const sel = await page.evaluate('(p => ({ at: p.selected, key: p.rows[p.selected].key }))(__t.s.stationPicker)');
+        if (sel.key === key) return;
+        need(await press(page, 'ArrowDown', `__t.s.stationPicker.selected !== ${sel.at}`), 'DOWN did not move the board');
+    }
+    need(false, `the row of ${key} was never reached`);
+}
+
+/** Where row `key` of the open board is drawn, in CSS px (the overlay camera zooms about its origin, UIScale). */
+const rowOnScreen = (page, key) => page.evaluate((key) => {
+    const s = __t.s, p = s.stationPicker, ui = s.uiScale && s.uiScale.camera && s.uiScale.camera.visible ? s.uiScale.camera : s.cameras.main;
+    const i = p.rows.findIndex(r => r.key === key) - p.top, hit = p.slots[i] && p.slots[i].hit;
+    if (!hit) return null;
+    const r = window.game.canvas.getBoundingClientRect(), k = r.width / window.game.canvas.width;
+    const ox = ui.originX * ui.width, oy = ui.originY * ui.height;
+    return { x: Math.round(r.left + (ui.x + ox + (hit.x - ox) * ui.zoom) * k), y: Math.round(r.top + (ui.y + oy + (hit.y - oy) * ui.zoom) * k) };
+}, key);
+
+async function progression() {
+    // a new player, on a day of each trip: at home, the prologue's cast, Checklist for Time Travel, the flight not yet
+    await profile('prologue', { fresh: true, storage: SEEN_ONLY }, async ({ page, url, errors }) => {
+        await check('prologue-start', async () => {
+            await boot(page, url(QUIET));
+            const days = await tripDays(page);
+            for (const day of [days.d2, days.d3]) {
+                await boot(page, url(`${QUIET}&date=${day}`));
+                const st = await page.evaluate(() => {
+                    const s = __t.s, p = Journey.prologue(s.config), here = __t.npcs();
+                    const step = p.steps.find(st => st.room === p.room);
+                    const flight = Journey.lockedOn(s.config, s.journey.save, gameDate(), Object.keys(AirTravel.registry(s.config)), s.journey.stars());
+                    return { pos: __t.pos(), start: { room: p.room, x: p.x, y: p.y }, inPrologue: s.journey.inPrologue(), date: gameDate(),
+                        giver: step && here.find(n => n.step === step.id && n.gridX === step.x && n.gridY === step.y) ? step.member : null,
+                        cast: here.filter(n => !n.step && !n.staff && !n.local).map(n => n.name),
+                        rows: s.menuManager.options.map(o => o.textObject.text), to: p.flight.to, locked: flight[p.flight.to] || null };
+                });
+                need(st.inPrologue && st.date === day && st.pos.room === st.start.room && st.pos.x === st.start.x && st.pos.y === st.start.y, { notAtTheStart: st });
+                need(st.giver && st.cast.length === 0, { castAtHome: st });
+                need(!st.rows.includes('Time Travel') && st.rows.includes('Checklist') && st.rows.includes('Skip Prologue') && st.rows.length === 12, { menu: st.rows });
+                need(st.locked && st.locked.tag === 'not yet' && /^not yet: /.test(st.locked.hint), { flight: st.locked });
+            }
+            await page.screenshot({ path: path.join(SHOTS, 'regress_prologue_start.png') });
+            need(errors.length === 0, { errors });
+        });
+    });
+
+    // the offline prologue's menu has a row more (Skip Prologue): on a small landscape phone every row is on screen and readable
+    await profile('prologue-phone', { fresh: true, storage: SEEN_ONLY, touch: true, mobile: true, width: 667, height: 375 }, async ({ page, url, errors }) => {
+        await check('prologue-menu-phone', async () => {
+            await boot(page, url(`${QUIET}&touch=1`));
+            const button = await page.evaluate(() => {
+                const s = __t.s, b = s.menuButton, ui = s.uiScale, r = window.game.canvas.getBoundingClientRect(), k = r.width / window.game.canvas.width;
+                const z = ui.hudZoom, cam = ui.hudCamera || s.cameras.main;
+                return { x: Math.round(r.left + (cam.x + (b.x - b.width / 2) * z) * k), y: Math.round(r.top + b.y * z * k) };
+            });
+            need(await tap(page, button, '__t.s.menuManager.isVisible()'), { menuDidNotOpen: button });
+            const m = await page.evaluate(() => {
+                const s = __t.s, ui = s.uiScale && s.uiScale.camera && s.uiScale.camera.visible ? s.uiScale.camera : s.cameras.main;
+                const r = window.game.canvas.getBoundingClientRect(), k = r.width / window.game.canvas.width;
+                const ox = ui.originX * ui.width, oy = ui.originY * ui.height;
+                const px = (x, y) => ({ x: r.left + (ui.x + ox + (x - ox) * ui.zoom) * k, y: r.top + (ui.y + oy + (y - oy) * ui.zoom) * k });
+                return { rows: s.menuManager.options.map(o => {
+                    const b = o.textObject.getBounds(), a = px(b.x, b.y), z = px(b.right, b.bottom);
+                    return { text: o.textObject.text, x0: a.x, y0: a.y, x1: z.x, y1: z.y, h: z.y - a.y };
+                }), w: window.innerWidth, h: window.innerHeight };
+            });
+            need(m.rows.length === 12 && m.rows.some(r => r.text === 'Skip Prologue'), { rows: m.rows.map(r => r.text) });
+            need(m.rows.every(r => r.x0 >= 0 && r.y0 >= 0 && r.x1 <= m.w && r.y1 <= m.h), { offScreen: m.rows.filter(r => r.x0 < 0 || r.y0 < 0 || r.x1 > m.w || r.y1 > m.h), w: m.w, h: m.h });
+            need(m.rows.every(r => r.h >= 9), { tooSmallToRead: m.rows.map(r => [r.text, Math.round(r.h)]) });
+            await page.screenshot({ path: path.join(SHOTS, 'regress_prologue_menu_phone.png') });
+            need(errors.length === 0, { errors });
+        });
+    });
+
+    // the last step: three steps done, the player by the gate's giver; talk, the gate, the flight, the landing
+    const ready3 = { v: 1, settled: 1, picked: [], granted: [], met: {}, read: {}, locals: {} };
+    await profile('prologue-landing', { fresh: true, storage: SEEN_ONLY }, async ({ page, url, errors }) => {
+        await check('prologue-landing', async () => {
+            await boot(page, url(QUIET));
+            const days = await tripDays(page);
+            const seed = await page.evaluate((base) => {
+                const p = Journey.prologue(__t.s.config), last = p.steps.find(st => st.needs.steps), rest = p.steps.filter(st => st !== last);
+                const save = Object.assign({}, base, { asked: {}, tasks: {} });
+                for (const st of rest) { save.asked[st.id] = 1; save.tasks[st.id] = 1; }
+                localStorage.setItem('gamev2_journey', JSON.stringify(save));
+                return { last: last.id };
+            }, ready3);
+            await boot(page, url(`${QUIET}&date=${days.d2}`));
+            const giver = await page.evaluate((id) => {
+                const s = __t.s, p = Journey.prologue(s.config), st = p.steps.find(x => x.id === id);
+                __t.place(st.room, p.flight && s.config.airports[p.flight.from].arrive[0], s.config.airports[p.flight.from].arrive[1]);
+                const n = __t.npcs().find(c => c.step === id);
+                for (const [dx, dy] of __t.DIRS) if (n && __t.open(n.gridX - dx, n.gridY - dy)) { __t.place(st.room, n.gridX - dx, n.gridY - dy); return { dx, dy, room: st.room }; }
+                return null;
+            }, seed.last);
+            need(giver, 'nowhere to stand beside the gate\'s giver');
+            need(await press(page, keyFor(giver.dx, giver.dy), '__t.s.dialogueManager.isVisible()'), 'a bump did not talk to the gate\'s giver');
+            for (let i = 0; i < 8 && await page.evaluate('__t.s.dialogueManager.isVisible()'); i++) {
+                await press(page, 'Space', `!__t.s.dialogueManager.isVisible() || __t.s.dialogueManager.currentDialogueIndex > ${i}`);
+            }
+            need(await until(page, `!!__t.s.journey.save.tasks[${JSON.stringify(seed.last)}]`, 3000), { stepNotDone: await page.evaluate('__t.s.journey.save') });
+            // the gate: walk up to it and bump it; the flight's row is open now
+            const gate = await page.evaluate(() => {
+                const { s, rm } = __t, { w, h } = __t.size();
+                for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+                    if (!rm.interactionAt(x, y, 'flights')) continue;
+                    for (const [dx, dy] of __t.DIRS) if (__t.open(x - dx, y - dy) && __t.quiet(x - dx, y - dy, 0)) { __t.place(rm.currentRoom, x - dx, y - dy); return { dx, dy }; }
+                }
+                return null;
+            });
+            need(gate, 'no gate to walk up to');
+            need(await press(page, keyFor(gate.dx, gate.dy), '__t.s.stationPicker.isVisible()'), 'a bump on the gate did not open the flights');
+            const board = await page.evaluate('(p => ({ rows: p.rows.map(r => [r.key, !!r.locked]), selected: p.rows[p.selected].key, to: Journey.prologue(__t.s.config).flight.to }))(__t.s.stationPicker)');
+            need(board.selected === board.to && board.rows.every(([k, l]) => k !== board.to || !l), { flightStillLocked: board });
+            need(await press(page, 'Enter', '__t.s.airTravel.flying'), 'ENTER did not board the flight');
+            // in the air: the prologue is over (marked under the curtain) and the friends have the seats beside the player
+            need(await until(page, '!!__t.s.airTravel.picture', 5000), 'no cabin');
+            const aloft = await page.evaluate('({ riders: (__t.s.airTravel.picture.riders || []).length, steps: Journey.prologue(__t.s.config).steps.length, done: JSON.parse(localStorage.getItem("gamev2_journey")).prologue })');
+            need(aloft.done === 'done' && aloft.riders === aloft.steps + 1, { aloft });
+            need(await until(page, '!__t.s.airTravel.flying && __t.s.intro.isVisible()', 20000), { noArrivalPage: await page.evaluate('({ flying: __t.s.airTravel.flying, overlays: __t.overlays() })') });
+            const st = await page.evaluate(() => {
+                const s = __t.s, p = Journey.prologue(s.config);
+                const groups = Trips.membersByRoom(s.config, gameDate(), { played: Trips.baseOf(s.player.baseSpriteKey) });
+                const prologueCast = Object.values(__t.rm.rooms).some(r => r.npcs.some(n => n.step));
+                const dated = groups.length ? __t.rm.rooms[__t.rm.resolve(groups[0].room, 0, 0).room].npcs.filter(n => !n.staff && !n.local).length : -1;
+                return { pos: __t.pos(), to: p.flight.to, title: s.intro.pages[0].title, landed: p.intro.landed, pages: s.intro.pages.length,
+                    rows: s.menuManager.options.map(o => o.textObject.text), inPrologue: s.journey.inPrologue(), prologueCast, dated, groups: groups.length };
+            });
+            need(st.pos.room === st.to && !st.inPrologue && st.pages === 1 && st.title === st.landed, { arrival: st });
+            need(st.rows.includes('Time Travel') && !st.rows.includes('Checklist') && st.rows.length === 11, { menu: st.rows });
+            need(!st.prologueCast && (st.groups === 0 || st.dated > 0), { castAfterLanding: st });
+            await page.screenshot({ path: path.join(SHOTS, 'regress_prologue_landed.png') });
+            need(await press(page, 'Space', '!__t.s.intro.isVisible()'), 'SPACE did not close the arrival page');
+            need(errors.length === 0, { errors });
+        });
+    });
+
+    // with an empty pass on a devhouse 3 day: Sapporo's row is open, another region's is not
+    await profile('pass', { fresh: true, storage: { ...SEEN_ONLY, gamev2_journey: landedJourney() } }, async ({ page, url, errors }) => {
+        await check('pass-hokkaido', async () => {
+            await boot(page, url(QUIET));
+            const days = await tripDays(page);
+            await boot(page, url(`${QUIET}&date=${days.d3}`));
+            const gates = await page.evaluate((base) => {
+                const s = __t.s, stations = Object.keys(s.config.stations);
+                const own = stations.find(k => Journey.regionOf(s.config, k) === base);
+                const hub = stations.find(k => Journey.regionOf(s.config, k) === s.config.journey.hub);
+                const other = stations.find(k => !Journey.open(s.config, s.journey.save, gameDate()).has(Journey.regionOf(s.config, k)));
+                return { own, hub, other, open: [...s.journey.open()] };
+            }, days.base3);
+            need(gates.own && gates.hub && gates.other && gates.open.includes(days.base3), { gates, base: days.base3 });
+            await boardOf(page, gates.hub);
+            const rows = await page.evaluate('__t.s.stationPicker.rows.map(r => [r.key, r.locked ? r.locked.tag : null])');
+            need(rows.find(r => r[0] === gates.own)[1] === null && rows.find(r => r[0] === gates.other)[1] === 'not on pass', { rows, gates });
+            await rowTo(page, gates.other);
+            need(await press(page, 'Enter', '!!__t.s.stationPicker.note'), 'ENTER on a locked row said nothing');
+            const said = await page.evaluate('({ note: __t.s.stationPicker.note, riding: __t.s.trainTravel.riding, open: __t.s.stationPicker.isVisible() })');
+            need(/^next region at \d+ stars, you have 0$/.test(said.note) && !said.riding && said.open, { lockedRow: said });
+            await rowTo(page, gates.own);
+            need(await press(page, 'Enter', '__t.s.trainTravel.riding'), 'ENTER did not ride to the base of the day');
+            need(await until(page, `!__t.s.trainTravel.riding && __t.pos().room === ${JSON.stringify(gates.own)}`, 15000), { didNotArrive: await page.evaluate('__t.pos()') });
+            need(errors.length === 0, { errors });
+        });
+
+        // five stars: one slot, picked on a locked row (the question, then the same again), ridden, and kept on a reload
+        await check('pass-pick', async () => {
+            await page.evaluate(() => {
+                const s = __t.s, members = s.config.journey.prologue.steps.map(st => st.member), met = {};
+                for (const m of members) met[m] = 1;
+                localStorage.setItem('gamev2_journey', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('gamev2_journey')), { picked: [], met })));
+                const shop = JSON.parse(localStorage.getItem('gamev2_shop') || '{}');
+                shop.career = { job: Career.JOBS[0].id, jobs: { [Career.JOBS[0].id]: { merged: 1, shifts: 1, earned: 0 } } };
+                localStorage.setItem('gamev2_shop', JSON.stringify(shop));
+            });
+            const days = await tripDays(page);
+            await boot(page, url(`${QUIET}&date=${days.d2}`));
+            const st = await page.evaluate(() => {
+                const s = __t.s, stations = Object.keys(s.config.stations), locked = stations.filter(k => !Journey.roomOpen(s.config, s.journey.save, gameDate(), k));
+                return { stars: s.journey.stars(), free: Journey.free(s.config, s.journey.save, s.journey.stars()), hub: stations.find(k => Journey.regionOf(s.config, k) === s.config.journey.hub), locked };
+            });
+            need(st.free === 1 && st.locked.length >= 2, { pass: st });
+            await boardOf(page, st.hub);
+            const pick = st.locked[0], second = st.locked[1];
+            await rowTo(page, pick);
+            need(await press(page, 'Enter', `__t.s.stationPicker.asking === ${JSON.stringify(pick)}`), 'ENTER on a locked row with a slot free did not ask');
+            const asked = await page.evaluate('({ note: __t.s.stationPicker.note, riding: __t.s.trainTravel.riding })');
+            need(/^add .+ to your pass\?/.test(asked.note) && !asked.riding, { question: asked });
+            await page.screenshot({ path: path.join(SHOTS, 'regress_pass_ask.png') });
+            need(await press(page, 'Enter', '__t.s.trainTravel.riding'), 'the same again did not add the region and board');
+            const region = await page.evaluate((k) => Journey.regionOf(__t.s.config, k), pick);
+            need(await page.evaluate((r) => JSON.parse(localStorage.getItem('gamev2_journey')).picked.includes(r), region), { notSaved: region });
+            need(await until(page, `!__t.s.trainTravel.riding && __t.pos().room === ${JSON.stringify(pick)}`, 15000), { didNotArrive: await page.evaluate('__t.pos()') });
+            await boot(page, url(`${QUIET}&date=${days.d2}`));
+            const back = await page.evaluate((k) => ({ open: Journey.roomOpen(__t.s.config, __t.s.journey.save, gameDate(), k), free: Journey.free(__t.s.config, __t.s.journey.save, __t.s.journey.stars()) }), pick);
+            need(back.open && back.free === 0, { afterReload: back });
+            // no slot left: the next locked row says what is missing and nothing rides
+            await boardOf(page, st.hub);
+            await rowTo(page, second);
+            need(await press(page, 'Enter', '!!__t.s.stationPicker.note'), 'ENTER on a locked row with no slot said nothing');
+            const none = await page.evaluate('({ note: __t.s.stationPicker.note, riding: __t.s.trainTravel.riding })');
+            need(/^next region at \d+ stars, you have \d+$/.test(none.note) && !none.riding, { noSlot: none });
+            need(await press(page, 'Escape', '!__t.s.stationPicker.isVisible()'), 'ESC did not step back');
+            need(errors.length === 0, { errors });
+        });
+
+        // a returning player (#542 h): a journey from before the switch, with no mark, and cells walked in another region
+        await check('pass-grant', async () => {
+            const days = await tripDays(page);
+            const other = await page.evaluate(() => {
+                const s = __t.s, k = Object.keys(s.config.stations).find(k => Journey.regionOf(s.config, k) !== s.config.journey.hub &&
+                    Journey.regionOf(s.config, k) !== Journey.base(s.config, gameDate()));
+                const town = s.config.stations[k].town;
+                localStorage.setItem('gamev2_journey', JSON.stringify({ v: 1, met: { julia: 1 } }));
+                localStorage.setItem('gamev2_painted_tiles', JSON.stringify({ [town]: ['1,1'] }));
+                return { station: k, region: Journey.regionOf(s.config, k) };
+            });
+            await boot(page, url(`${QUIET}&date=${days.d2}`));
+            const st = await page.evaluate(() => JSON.parse(localStorage.getItem('gamev2_journey')));
+            need(st.settled === 1 && st.granted.includes(other.region) && st.prologue === 'done' && st.met.julia === 1, { settled: st, other });
+            const hub = await page.evaluate(() => Object.keys(__t.s.config.stations).find(k => Journey.regionOf(__t.s.config, k) === __t.s.config.journey.hub));
+            await boardOf(page, hub);
+            need(await page.evaluate((k) => !__t.s.stationPicker.rows.find(r => r.key === k).locked, other.station), { grantedRowLocked: other });
+            need(await press(page, 'Escape', '!__t.s.stationPicker.isVisible()'), 'ESC did not step back');
+            await boot(page, url(`${QUIET}&date=${days.d2}`));
+            need(await page.evaluate((r) => __t.s.journey.open().has(r), other.region), 'a reload lost the grant');
+            need(errors.length === 0, { errors });
+        });
+    });
+
+    // a pick by touch on a landscape phone: a tap on the row asks, a second tap on it adds the region and boards
+    await profile('pass-touch', { fresh: true, touch: true, mobile: true, width: 844, height: 390, storage: { ...SEEN_ONLY, gamev2_journey: landedJourney({ met: { a: 1 } }) } }, async ({ page, url, errors }) => {
+        await check('pass-pick-touch', async () => {
+            await boot(page, url(`${QUIET}&touch=1`));
+            const days = await tripDays(page);
+            await page.evaluate(() => {
+                const met = {};
+                for (const m of __t.s.config.members) met[m] = 1;
+                localStorage.setItem('gamev2_journey', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('gamev2_journey')), { met })));
+            });
+            await boot(page, url(`${QUIET}&touch=1&date=${days.d2}`));
+            const st = await page.evaluate(() => {
+                const s = __t.s, stations = Object.keys(s.config.stations);
+                return { free: Journey.free(s.config, s.journey.save, s.journey.stars()), hub: stations.find(k => Journey.regionOf(s.config, k) === s.config.journey.hub),
+                    locked: stations.filter(k => !Journey.roomOpen(s.config, s.journey.save, gameDate(), k)) };
+            });
+            need(st.free >= 1 && st.locked.length, { pass: st });
+            await boardOf(page, st.hub);
+            const row = await rowOnScreen(page, st.locked[0]);
+            need(row, { rowNotShown: st.locked[0] });
+            need(await tap(page, row, `__t.s.stationPicker.asking === ${JSON.stringify(st.locked[0])}`), { firstTapDidNotAsk: await page.evaluate('__t.s.stationPicker.note') });
+            await page.screenshot({ path: path.join(SHOTS, 'regress_pass_touch_ask.png') });
+            need(await tap(page, row, '__t.s.trainTravel.riding'), { secondTapDidNotBoard: await page.evaluate('__t.s.stationPicker.note') });
+            need(await until(page, `!__t.s.trainTravel.riding && __t.pos().room === ${JSON.stringify(st.locked[0])}`, 15000), { didNotArrive: await page.evaluate('__t.pos()') });
             need(errors.length === 0, { errors });
         });
     });
@@ -4045,6 +4341,7 @@ deadline.unref();
     await phones();
     await trips(shared);
     await savedPlace();
+    await progression();
 
     await run('no-errors', async () => need(allErrors.length === 0, { errors: allErrors.slice(0, 10), count: allErrors.length }));
     for (const text of ONLY.unmatched()) await run(`only-${text}`, async () => need(false, `no check's name contains ${JSON.stringify(text)}`));

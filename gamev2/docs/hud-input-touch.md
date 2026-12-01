@@ -101,7 +101,8 @@ synthesize the same keys (d-pad → WASD, A → SPACE, B → ESC, sprint pill �
   nothing without `?debug`. Keys typed in the panel's fields never reach the game (stopped on the panel,
   global key capture off while one has the focus; ENTER commits, ESC puts the game's value back), and a
   click on a button, checkbox or list gives the focus back, so WASD walks at once. Deliberately absent
-  from How to Play. Map-click travel on the menu's Map overlay
+  from How to Play. **open world** (`openWorld`, #542) opens every region whatever the rail pass, on the boards
+  and the Map (the start at boot is the pass's). Map-click travel on the menu's Map overlay
   only works when its toggle is on: a click on (or within `UIScale.MAP_CLICK_REACH` canvas px of) a
   town's dot closes the map and puts the player on the cell outside that town's station — or, for a town
   with no station of its own (Shirakawa-go, Toyama), on the cell inside its door or seam from the room the

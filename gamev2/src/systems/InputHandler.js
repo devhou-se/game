@@ -198,6 +198,14 @@ class InputHandler {
             }
             this.lastKeyState.side = this.cursors.left.isDown || this.aKey.isDown || this.cursors.right.isDown || this.dKey.isDown;
             this.lastKeyState.esc = this.escKey.isDown;
+            // a list longer than the panel scrolls (#542): up / down a row
+            const up = this.held(this.cursors.up) || this.held(this.wKey), down = this.held(this.cursors.down) || this.held(this.sKey);
+            if (this.scene.achievementsScroll) {
+                if (up && !this.lastKeyState.up) this.scene.achievementsScroll(-1);
+                if (down && !this.lastKeyState.down) this.scene.achievementsScroll(1);
+            }
+            this.lastKeyState.up = up;
+            this.lastKeyState.down = down;
             return;
         }
 

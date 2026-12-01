@@ -31,7 +31,7 @@ class Intro {
         this.onClose = null;
         const K = Phaser.Input.Keyboard.KeyCodes;
         this.keys = scene.input.keyboard.addKeys({ enter: K.ENTER, space: K.SPACE, esc: K.ESC });
-        this.pages = [
+        this.pages = this.allPages = [
             { title: 'WELCOME TO DEVHOUSE', draw: (l) => this.drawWelcome(l) },
             { title: 'HOW TO PLAY', draw: (l) => this.drawControls(l) },
             { title: 'WHERE TO START', draw: (l) => this.drawObjective(l) },
@@ -82,6 +82,11 @@ class Intro {
         if (this.visible) return;
         this.onClose = opts.onClose || null;
         this.firstRun = !!opts.firstRun; // only changes the last page's prompt
+        // landed after the prologue (#564): the last page alone, titled from data, with today's where-everyone-is
+        const p = opts.arrival && typeof Journey !== 'undefined' ? Journey.prologue(this.scene.config) : null;
+        this.pages = opts.arrival
+            ? [{ title: (p && p.intro && p.intro.landed) || 'WELCOME TO JAPAN', draw: (l) => this.drawObjective(l) }]
+            : this.allPages;
         const JD = Phaser.Input.Keyboard.JustDown;
         Object.values(this.keys).forEach(k => JD(k)); // swallow stale presses
         this.visible = true;
@@ -125,9 +130,28 @@ class Intro {
      * alphabetical, only names with a sprite set, never James. The cast row
      * draws these and the sentence under it names them, so the two agree.
      */
-    static cast(config, date) {
+    static cast(config, date, prologue) {
+        // getting ready in San Franbourne (#564): the friends of the checklist, whatever the date
+        if (prologue) return CharacterSelect.lineup(config, prologue.steps.map(st => st.member));
         const trip = Trips.forDate(Trips.of(config), date);
         return CharacterSelect.lineup(config, trip ? trip.members : undefined);
+    }
+
+    /** The prologue's scope while the player is in it (#564), else null. */
+    prologue() {
+        const j = this.scene.journey;
+        return j && j.inPrologue() ? Journey.prologue(this.scene.config) : null;
+    }
+
+    /**
+     * Page 1's copy in the prologue (#564): who devhouse is (the friends of the checklist), the prologue's
+     * own `intro.about` sentences from data, and that the calendar comes after landing.
+     */
+    static prologueCopy(config, prologue) {
+        const names = Trips.list(Intro.cast(config, null, prologue).map(Trips.displayName));
+        const about = (prologue.intro && prologue.intro.about) || [];
+        return [`devhouse is a group of friends${names ? `: ${names}` : ''}.`].concat(about,
+            'In Japan, the people you meet will tell you about their day, in lines from the blog posts they wrote on the road.');
     }
 
     /**
@@ -235,7 +259,8 @@ class Intro {
     drawWelcome(l) {
         const scene = this.scene;
         // the cast, small, along the top
-        const cast = Intro.cast(scene.config, gameDate())
+        const prologue = this.prologue();
+        const cast = Intro.cast(scene.config, gameDate(), prologue)
             .map(name => `${name}_front`)
             .map(key => scene.textures.exists(`${key}_frame_0`) ? `${key}_frame_0` : key)
             .filter(key => scene.textures.exists(key));
@@ -249,7 +274,7 @@ class Intro {
             img.setOrigin(31 / 64, 54 / 64); // feet (see TitleScreen)
         });
 
-        const paras = Intro.welcomeCopy(scene.config, gameDate(), todayIso())
+        const paras = (prologue ? Intro.prologueCopy(scene.config, prologue) : Intro.welcomeCopy(scene.config, gameDate(), todayIso()))
             .map((copy, i) => [copy, i ? '#dddddd' : '#ffffff']);
         let y = l.py + 232;
         paras.forEach(([copy, color]) => {
@@ -418,11 +443,20 @@ class Intro {
         const g = l.g;
         const left = l.px + 150;
         const p = this.scene.achievementManager ? this.scene.achievementManager.paintProgress() : null;
-        const items = [
+        const prologue = this.prologue(), config = this.scene.config;
+        const live = typeof Journey !== 'undefined' && Journey.live(config);
+        const items = prologue ? [
+            ['Get ready', (prologue.intro && prologue.intro.start) || 'Your friends each have one thing for you to do.'],
+            ['The checklist', 'Each friend has one thing for you to do before the flight. Checklist in the menu shows what is left.'],
+            ['Paint the Board',
+                'Step on every tile in the world. Your progress is under Achievements in the menu.'],
+        ] : [
             ['Meet the friends',
                 this.whereFriendsAre()],
-            ['Have a wander',
-                'Streets, shops, stations, the countryside. See what is out there.'],
+            // with the progression on (#542): the pass, not the whole world, is what is out there
+            live ? ['Your rail pass', 'Achievements earn stars, and stars add regions to your pass: pick one at any departures board.']
+                : ['Have a wander',
+                    'Streets, shops, stations, the countryside. See what is out there.'],
             ['Paint the Board',
                 'Step on every tile in the world. Your progress is under Achievements in the menu.'],
         ];

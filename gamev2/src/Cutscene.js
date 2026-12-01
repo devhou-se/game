@@ -68,7 +68,7 @@ class Cutscene {
      * Adds the picture, the seated player on `seatLine` (share of the car's height)
      * and the sway ({ px at k = 1, ms, ease }). Returns the rider.
      */
-    static seat(scene, cab, seatLine, sway) {
+    static seat(scene, cab, seatLine, sway, companions) {
         cab.c.add(cab.picture);
         // the player, riding seated: raised so his lower body lines up with
         // the bench instead of standing in the aisle. Pinned to the
@@ -84,6 +84,21 @@ class Cutscene {
         rider.setCrop(0, 0, rider.frame.width, rider.frame.height * Cutscene.RIDER_CROP);
         cab.c.add(rider);
         cab.rider = rider;
+        // friends riding along (the prologue's flight, #564): `companions` = { sprites, step } seats each
+        // sprite base `step` px apart, either side of the player (riderOffsets), on the same bench
+        const riders = [rider];
+        const others = (companions && companions.sprites) || [];
+        Cutscene.riderOffsets(others.length).forEach((n, i) => {
+            const key = scene.getDirectionalSpriteKey(`${others[i]}_front`, 'down') || `${others[i]}_front`;
+            const frame = scene.textures.exists(`${key}_frame_0`) ? `${key}_frame_0` : key;
+            if (!scene.textures.exists(frame)) return;
+            const friend = scene.add.image(Math.round(rider.x + n * companions.step), cab.seatY, frame)
+                .setOrigin(0.5, 1).setScale(Cutscene.RIDER_SCALE * cab.k);
+            friend.setCrop(0, 0, friend.frame.width, friend.frame.height * Cutscene.RIDER_CROP);
+            cab.c.add(friend);
+            riders.push(friend);
+        });
+        cab.riders = riders;
 
         // the sway, in whole px: picture and rider step together, in the same frame
         let last = 0;
@@ -94,10 +109,17 @@ class Cutscene {
                 if (dy === last) return;
                 last = dy;
                 cab.picture.y = cab.top + dy;
-                rider.y = cab.seatY + dy;
+                for (const r of riders) r.y = cab.seatY + dy;
             },
         }));
         return rider;
+    }
+
+    /** Where `n` companions sit, in seats from the player: one to the right, one to the left, then two away, ... */
+    static riderOffsets(n) {
+        const out = [];
+        for (let i = 0; i < n; i++) out.push((i % 2 ? -1 : 1) * (Math.floor(i / 2) + 1));
+        return out;
     }
 
     /** Fade the picture (and `extras`, its overlay texts) in. */

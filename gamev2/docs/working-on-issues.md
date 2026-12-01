@@ -141,7 +141,7 @@ python3 tools/sync_cities.py --check    # config cities and devhouse.world agree
 - After changing what stands in a town: `python3 tools/check_distinct.py` must not report a city as worse;
   then `--update` the baseline in the same commit.
 - Anything a player can see: run the browser regression, `node tools/browser/regress.js`, which starts and
-  stops its own Chrome and game server (how: `tools/browser/README.md`). It must print `39/39 checks passed`
+  stops its own Chrome and game server (how: `tools/browser/README.md`). It must print `72/72 checks passed`
   (the count grows; all must pass). A change to what the game loads, to `index.html`'s script list or to
   `tools/build_dist.js` runs it against the built game too: `node tools/build_dist.js`,
   `node tools/browser/serve.js start --dist`, `PORT=<printed> node tools/browser/regress.js`,

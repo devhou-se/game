@@ -9,11 +9,12 @@
  * has. Then a tick every 2 s compares the save keys with what the server last agreed and pushes what
  * changed, merging (Merge.js) when another device got there first.
  *
- * The save is four parts, each with a server revision (gamev2/docs/online.md has the whole design):
+ * The save is five parts, each with a server revision (gamev2/docs/online.md has the whole design):
  *   shop      gamev2_shop
  *   painted   gamev2_painted_tiles
  *   character gamev2_custom_character without its name (the name is the GitHub login)
  *   location  gamev2_location
+ *   journey   gamev2_journey (the prologue, the rail pass and what it counts: #542, #564)
  * Storage, fetch and the clock are reached through `Online.env`, which the unit tests replace.
  *
  * Playing together (#561) rides the same pack: the live socket (Live.js), the other players drawn
@@ -21,10 +22,11 @@
  * which `OnlineSeam.call` finds on `window.Online`; offline there is no `Online` and every seam does nothing.
  */
 class Online {
-    static PARTS = ['shop', 'painted', 'character', 'location'];
-    static KEYS = { shop: 'gamev2_shop', painted: 'gamev2_painted_tiles', character: 'gamev2_custom_character', location: 'gamev2_location' };
+    static PARTS = ['shop', 'painted', 'character', 'location', 'journey'];
+    static KEYS = { shop: 'gamev2_shop', painted: 'gamev2_painted_tiles', character: 'gamev2_custom_character', location: 'gamev2_location',
+        journey: 'gamev2_journey' };
     /** The least time between two pushes of a part, ms. */
-    static GAP = { shop: 2000, character: 2000, location: 10000, painted: 30000 };
+    static GAP = { shop: 2000, character: 2000, location: 10000, painted: 30000, journey: 2000 };
     static MAX_RETRY = 60000;
     /** All keepalive requests of a closing page together stay under the browser's 64 KB. */
     static KEEPALIVE_BUDGET = 60 * 1024;
@@ -33,7 +35,7 @@ class Online {
     static BASE_KEY = 'gamev2_online_base_';
     static STASH_KEY = 'gamev2_online_stash_';
     static VERIFIER_KEY = 'gamev2_login_verifier';
-    /** Cleared with another account's save, besides the four part keys. */
+    /** Cleared with another account's save, besides the five part keys. */
     static FLAGS = ['gamev2_character', 'gamev2_creator_seen', 'gamev2_intro_seen'];
     static MSG = {
         tab: 'The game is already open in another tab. Close it, then reload.',
@@ -530,6 +532,8 @@ class Online {
             if (typeof scene.updateHUD === 'function') scene.updateHUD();
         } else if (part === 'painted' && am) {
             am.painted = am.load();
+        } else if (part === 'journey' && scene.journey) {
+            scene.journey.reload();   // a pick or the prologue's end from another device
         }
     }
 

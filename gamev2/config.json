@@ -1417,6 +1417,258 @@
     "worldHeight": 2944,
     "worldWidth": 3776
   },
+  "journey": {
+    "home": "home",
+    "hub": "tokyo",
+    "live": true,
+    "prologue": {
+      "flight": {
+        "from": "SanFranbourneAirport",
+        "to": "HanedaAirport"
+      },
+      "intro": {
+        "about": [
+          "Today the four of you fly from San Franbourne to Japan, for devhouse.",
+          "There are a few things to sort out before the flight: each of your friends has one for you."
+        ],
+        "landed": "WELCOME TO JAPAN",
+        "start": "Your friends are around town getting ready. Walk into each of them and ask what they need, then meet at the airport gate."
+      },
+      "room": "HouseSanFranbourne_4_45",
+      "standIn": "james",
+      "steps": [
+        {
+          "ask": [
+            "Big day! The flight to Japan leaves this afternoon.",
+            "Could you get us a drink for the plane? There are vending machines just past the house next door.",
+            "Everything you buy somewhere new is a stamp on your stamp card. It's in the menu."
+          ],
+          "done": [
+            "Perfect, that'll keep us going on the plane.",
+            "Your first stamp! Japan has a lot more shops to fill the card with."
+          ],
+          "id": "drink",
+          "label": "a drink for the flight",
+          "member": "julia",
+          "needs": {
+            "stamp": "vending:SanFranbourne"
+          },
+          "room": "HouseSanFranbourne_4_45",
+          "where": "at home",
+          "x": 10,
+          "y": 6
+        },
+        {
+          "ask": [
+            "We need travel money, and the tower is hiring.",
+            "Sign on at the reception desk, take the lift up, and merge one ticket at a desk.",
+            "A shift pays in yen. The office towers in Japan are hiring too."
+          ],
+          "done": [
+            "Paid already? Nice work.",
+            "Your career is in the menu: there's a ladder to climb."
+          ],
+          "id": "money",
+          "label": "travel money",
+          "member": "damian",
+          "needs": {
+            "paychecks": 1
+          },
+          "room": "LobbySanFranbourne_36_27",
+          "where": "the pyramid tower's lobby",
+          "x": 10,
+          "y": 7
+        },
+        {
+          "ask": [
+            "Snacks for the flight, obviously.",
+            "Pick something up at the counter. Food and drink keep your energy up, and you need energy to sprint.",
+            "Your bag is under Items in the menu."
+          ],
+          "done": [
+            "Good haul. Eat something when the energy bar runs low."
+          ],
+          "id": "snacks",
+          "label": "snacks for the flight",
+          "member": "dylan",
+          "needs": {
+            "stamp": "KonbiniSanFranbourne_53_27"
+          },
+          "room": "KonbiniSanFranbourne_53_27",
+          "where": "the 7-Eleven",
+          "x": 13,
+          "y": 8
+        },
+        {
+          "ask": [
+            "Everyone's set? Then we're off.",
+            "Walk up to the gate and pick Tokyo. The trains in Japan work the same way: walk up to the train and pick where to go."
+          ],
+          "done": [
+            "Walk up to the gate and pick Tokyo. See you on the plane!"
+          ],
+          "id": "flight",
+          "label": "board the flight",
+          "member": "bailey",
+          "needs": {
+            "steps": true
+          },
+          "room": "SanFranbourneAirport",
+          "wait": [
+            "Not everyone's ready yet.",
+            "The checklist is in the menu. I'll wait here at the gate."
+          ],
+          "where": "the airport gate",
+          "x": 19,
+          "y": 2
+        }
+      ],
+      "x": 9,
+      "y": 8
+    },
+    "regions": {
+      "fukuoka": {
+        "gates": [
+          "FukuokaStation"
+        ],
+        "name": "Fukuoka",
+        "souvenir": {
+          "name": "a ramen bowl",
+          "shape": [
+            "........",
+            "..s..s..",
+            "..s..s..",
+            "wwwwwwww",
+            "wyyoyyyw",
+            ".wwwwww.",
+            "..rrrr..",
+            "...rr..."
+          ]
+        }
+      },
+      "hokkaido": {
+        "gates": [
+          "SapporoStation"
+        ],
+        "name": "Hokkaido",
+        "souvenir": {
+          "name": "a carved bear",
+          "shape": [
+            "........",
+            ".nn.....",
+            "nnnn....",
+            "nnknnnn.",
+            ".nnnnnnn",
+            ".nnnnnnn",
+            ".nbbbbnn",
+            ".n.n.n.n"
+          ]
+        }
+      },
+      "hokuriku": {
+        "gates": [
+          "KanazawaStation"
+        ],
+        "name": "Hokuriku",
+        "souvenir": {
+          "name": "a gold-leaf teacup",
+          "shape": [
+            "........",
+            "yyyyyyyy",
+            "yoyyyyoy",
+            ".yyyyyy.",
+            ".yyoyyy.",
+            "..yyyy..",
+            "...yy...",
+            "..yyyy.."
+          ]
+        }
+      },
+      "home": {
+        "gates": [
+          "SanFranbourneAirport"
+        ],
+        "souvenir": {
+          "name": "a bridge postcard",
+          "shape": [
+            "wwwwwwww",
+            "wbbbbbbw",
+            "wbrbbrbw",
+            "wrrrrrrw",
+            "wbrbbrbw",
+            "wggggggw",
+            "wwwwwwww",
+            "........"
+          ]
+        }
+      },
+      "kansai": {
+        "gates": [
+          "OsakaStation"
+        ],
+        "name": "Kansai",
+        "souvenir": {
+          "name": "a Nara deer",
+          "shape": [
+            "n.....n.",
+            ".n...n..",
+            "..nnn...",
+            "..nkn...",
+            "..nnnnnn",
+            "...nwnnn",
+            "...n..n.",
+            "...n..n."
+          ]
+        }
+      },
+      "sendai": {
+        "gates": [
+          "SendaiStation"
+        ],
+        "name": "Sendai",
+        "souvenir": {
+          "name": "a kokeshi doll",
+          "shape": [
+            "..kkkk..",
+            ".kkkkkk.",
+            ".kssssk.",
+            "..ssss..",
+            "..rrrr..",
+            "..rywr..",
+            "..rrrr..",
+            "..nnnn.."
+          ]
+        }
+      },
+      "tokyo": {
+        "gates": [
+          "TokyoStation",
+          "HanedaStation"
+        ],
+        "name": "Tokyo",
+        "souvenir": {
+          "name": "a snow globe",
+          "shape": [
+            "..wwww..",
+            ".w.rr.w.",
+            "w..rr..w",
+            "w.rrrr.w",
+            "w.r..r.w",
+            ".wwwwww.",
+            "..nnnn..",
+            ".nnnnnn."
+          ]
+        }
+      }
+    },
+    "stars": [
+      4,
+      6,
+      9,
+      12,
+      15
+    ]
+  },
   "members": [
     "bailey",
     "damian",
@@ -43491,6 +43743,7 @@
             "5,2": 483,
             "5,5": 491,
             "7,2": 484,
+            "7,3": 1517,
             "7,6": 525,
             "8,10": 524,
             "8,2": 484,
@@ -43540,11 +43793,13 @@
             "6,3": 288,
             "7,2": 288,
             "7,3": 288,
+            "7,4": 288,
             "7,6": 288,
             "7,7": 288,
             "8,10": 288,
             "8,2": 288,
             "8,3": 288,
+            "8,4": 288,
             "8,6": 288,
             "8,7": 288,
             "9,2": 288,
@@ -205309,6 +205564,11 @@
       "anchorY": 0.5,
       "frameCount": 1
     },
+    "home-souvenir-shelf_0_0": {
+      "anchorX": 0.25,
+      "anchorY": 0.25,
+      "frameCount": 1
+    },
     "home-stove_0_0": {
       "anchorX": 0.5,
       "anchorY": 0.5,
@@ -214878,6 +215138,7 @@
     "home-plant_0_0": "home-plant",
     "home-shoes-a_0_0": "home-shoes",
     "home-shoes-b_0_0": "home-shoes",
+    "home-souvenir-shelf_0_0": "home-souvenir-shelf",
     "home-stove_0_0": "home-stove",
     "home-table_0_0": "home-table",
     "home-tansu_0_0": "home-tansu",
@@ -217697,7 +217958,8 @@
     "karuizawa-lounge-in-counter_0_0",
     "karuizawa-lounge-in-lantern_0_0",
     "devhouse-guestbook_0_0",
-    "station-stamp-stand_0_0"
+    "station-stamp-stand_0_0",
+    "home-souvenir-shelf_0_0"
   ],
   "trips": [
     {

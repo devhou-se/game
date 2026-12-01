@@ -199,7 +199,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         // shown as the train ride is (#201, #435): Cutscene's cabin, seat and sway, whose stage is a
         // view-sized backdrop to UIScale so its overflow is never squeezed in (cutscenes.test.js)
         assert.ok(src.includes("Cutscene.cabin(scene, 'plane-interior')"));
-        assert.ok(src.includes('Cutscene.seat(scene, cab, AirTravel.SEAT_LINE, AirTravel.SWAY)'));
+        assert.ok(src.includes('Cutscene.seat(scene, cab, AirTravel.SEAT_LINE, AirTravel.SWAY'));   // and the friends on the prologue's flight (#564)
         assert.ok(src.includes("Hints.text(scene, 'SPACE: skip the flight', { tap: true })"), 'the hint is worded for touch');
         assert.strictEqual(game('Hints.word')('SPACE: skip the flight', { tap: true }), 'TAP or A: skip the flight');
         // input: nothing but the skip while flying, and the gate bump is the one way to board

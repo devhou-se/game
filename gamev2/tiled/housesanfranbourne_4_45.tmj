@@ -10,7 +10,7 @@
  "tileheight": 64,
  "infinite": false,
  "nextlayerid": 7,
- "nextobjectid": 17,
+ "nextobjectid": 18,
  "properties": [
   {
    "name": "gv2room",
@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 25,
+   "tilecount": 26,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -192,6 +192,12 @@
      "image": "../assets/sprites/office-void-autotile_center.png",
      "imagewidth": 64,
      "imageheight": 64
+    },
+    {
+     "id": 25,
+     "image": "../assets/sprites/home-souvenir-shelf_0_0.png",
+     "imagewidth": 128,
+     "imageheight": 128
     }
    ],
    "wangsets": [
@@ -1329,6 +1335,16 @@
     },
     {
      "id": 11,
+     "gid": 26,
+     "name": "home-souvenir-shelf_0_0",
+     "x": 448,
+     "y": 192,
+     "width": 128,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 12,
      "gid": 10,
      "name": "home-kotatsu-indigo_0_0",
      "x": 448,
@@ -1338,7 +1354,7 @@
      "visible": true
     },
     {
-     "id": 12,
+     "id": 13,
      "gid": 19,
      "name": "home-wall-shoji_0_0",
      "x": 512,
@@ -1348,7 +1364,7 @@
      "visible": true
     },
     {
-     "id": 13,
+     "id": 14,
      "gid": 18,
      "name": "home-wall-moss_0_0",
      "x": 576,
@@ -1358,7 +1374,7 @@
      "visible": true
     },
     {
-     "id": 14,
+     "id": 15,
      "gid": 17,
      "name": "home-tv_0_0",
      "x": 576,
@@ -1484,8 +1500,8 @@
     0,
     0,
     0,
-    0,
-    0,
+    1,
+    1,
     1,
     1,
     1,
@@ -1727,7 +1743,7 @@
    "draworder": "index",
    "objects": [
     {
-     "id": 15,
+     "id": 16,
      "name": "transporter",
      "point": true,
      "x": 608.0,
@@ -1764,7 +1780,7 @@
      ]
     },
     {
-     "id": 16,
+     "id": 17,
      "name": "boundary",
      "x": 320,
      "y": 256,

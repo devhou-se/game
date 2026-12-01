@@ -91,7 +91,9 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, realConfig }) => {
 
     test('saved place: the game writes it as the player walks and starts from it, and Time Travel skips it', () => {
         const scene = fs.readFileSync(path.join(GV2, 'src', 'GameScene.js'), 'utf8');
-        assert.match(scene, /SavedPlace\.skipped\(\) \? null\s*: SavedPlace\.resolve\(SavedPlace\.read\(\), this\.config/);
+        assert.match(scene, /const place = SavedPlace\.skipped\(\) \? null : SavedPlace\.read\(\);/);
+        // ...and only in a region open today (the rail pass, #542)
+        assert.match(scene, /place && this\.journey\.placeOk\(place\.room\)\s*\? SavedPlace\.resolve\(place, this\.config/);
         assert.match(scene, /SavedPlace\.write\(this\.roomManager\.localize\(this\.player\.gridX, this\.player\.gridY\)\)/);
         assert.match(fs.readFileSync(path.join(GV2, 'src', 'utils', 'NpcStates.js'), 'utf8'), /SavedPlace\.skipNext\(\)/);
         const html = fs.readFileSync(path.join(GV2, 'index.html'), 'utf8');

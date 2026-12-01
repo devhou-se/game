@@ -177,7 +177,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig }) => {
         const body = src.slice(src.indexOf('    showMap() {'), src.indexOf('     * Show credits overlay'));
         assert.ok(/Places\.present\(config, gameDate\(\), \{ played \}\)/.test(body));
         assert.ok(!/npc\.name|npcsIn|members\.length|'world-map'/.test(body), 'no names, no NPC dots, no counts, not the old picture');
-        assert.ok(body.includes('Hints.text(this, Places.LEGEND)'));
+        assert.ok(body.includes('Hints.text(this, Places.LEGEND + (live ? Places.LEGEND_PASS : \'\'))'));   // and the rail pass's grey (#542)
     });
 
     test('labels never cover each other or a dot and never leave the map: desktop, landscape and portrait phone (#211)', () => {

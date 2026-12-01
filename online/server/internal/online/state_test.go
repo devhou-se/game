@@ -241,3 +241,23 @@ func TestStateServedFromCache(t *testing.T) {
 		t.Fatalf("cache after write: %+v", got)
 	}
 }
+
+// The game's fifth save part, journey (gamev2_journey, #564), is one the backend has no list for: any name of
+// the part pattern is stored and returned beside the other four.
+func TestFifthPartJourney(t *testing.T) {
+	e := newEnv(t)
+	tok, _ := e.signIn("octocat")
+	for _, part := range []string{"shop", "painted", "character", "location"} {
+		revOf(t, e.put(tok, part, putBody{WID: "w-" + part, Base: 0, TS: 10, Data: json.RawMessage(`{}`)}))
+	}
+	journey := `{"granted":[],"picked":["kansai"],"prologue":"done","settled":1,"v":1}`
+	rev := revOf(t, e.put(tok, "journey", putBody{WID: "w-journey", Base: 0, TS: 11, Data: json.RawMessage(journey)}))
+	st := e.state(tok)
+	if len(st.Parts) != 5 {
+		t.Fatalf("parts %d, want 5", len(st.Parts))
+	}
+	got := st.Parts["journey"]
+	if got.Rev != rev || string(got.Data) != journey {
+		t.Fatalf("journey %+v", got)
+	}
+}

@@ -23,7 +23,9 @@
  * Trips (config.trips, src/utils/Trips.js) scope all of this: only the
  * states dated inside the game date's trip — and, when the trip moves base,
  * inside its current stay — are applied, and a base NPC marked "trip" (and
- * "stay") only exists on that trip's dates. See resolveNpc.
+ * "stay") only exists on that trip's dates. See resolveNpc. So does the
+ * prologue (#564, setPrologue): while it is on, only its own cast of the
+ * travelling cast stands, and no dated state applies.
  *
  * A state may also carry "photo": <post id> — a blog-post photo imported to
  * assets/photos/<id>.png by tools/blog_to_npc.py, hung in a frame beside the
@@ -58,6 +60,9 @@ function todayIso() {
 // empty until then, and for a config with no dated content / no trips.
 let tripDates = [];
 let loadedTrips = [];
+// The prologue's scope (#564, Journey.prologue) while it is on, else null: set
+// by the game (setPrologue) before anything resolves an NPC, and cleared on landing.
+let loadedPrologue = null;
 // The real date when the config loaded. NPCs are resolved once, at boot, so
 // the default game date must not move on at midnight in a session left open
 // (the HUD would name a day whose stories are not the ones showing).
@@ -73,6 +78,26 @@ function setTripDates(config) {
     tripDates = [...contentChangeDates(config)].sort();
     loadedTrips = Trips.of(config);
     bootToday = todayIso();
+}
+
+/**
+ * Turn the prologue's scope on (Journey.prologue's answer) or off (null).
+ * While it is on, resolveNpc keeps the prologue cast and no other member of
+ * the travelling cast, and applies no dated state (Trips.prologueStands).
+ */
+function setPrologue(scope) {
+    loadedPrologue = scope || null;
+}
+
+/**
+ * The NPC definitions of a room: its own `npcs` and the prologue cast that
+ * stands there (Trips.prologueCast), always — resolveNpc decides who is
+ * there, so they come and go with the scope. Everything that spawns or
+ * lists a room's people reads them through this.
+ */
+function roomNpcs(config, room) {
+    const def = config && config.rooms && config.rooms[room];
+    return ((def && def.npcs) || []).concat(Trips.prologueCast(config)[room] || []);
 }
 
 /**
@@ -119,7 +144,16 @@ function gameDate() {
  * trip's history and are skipped. States inside the window apply as ever,
  * so a post still places its author in any room.
  */
-function resolveNpc(npcConfig, date, trips = loadedTrips) {
+function resolveNpc(npcConfig, date, trips = loadedTrips, prologue = loadedPrologue) {
+    // the prologue (#564) is a scope beside the trip's: its cast as written, nobody else of the
+    // travelling cast, and no dated state for anyone (the date has no effect on who is where)
+    if (!Trips.prologueStands(npcConfig, prologue)) return null;
+    if (prologue) {
+        if (!npcConfig.states && npcConfig.present !== false) return npcConfig;
+        const plain = Object.assign({}, npcConfig);
+        delete plain.states;
+        return plain.present === false ? null : plain;
+    }
     const scope = trips.length ? Trips.windowFor(trips, date) : null;
     const scoped = !Trips.baseOn(npcConfig, scope);
     if (!npcConfig.states && !scoped) return npcConfig;
@@ -146,11 +180,11 @@ function resolveNpc(npcConfig, date, trips = loadedTrips) {
  * double; the game (GameScene.syncNpcPresence) and tools/world-model.js
  * both ask this.
  */
-function castLooks(npcs, date, trips = loadedTrips) {
+function castLooks(npcs, date, trips = loadedTrips, prologue = loadedPrologue) {
     const looks = new Set();
     for (const raw of npcs || []) {
         if (raw.local) continue;
-        const npc = resolveNpc(raw, date, trips);
+        const npc = resolveNpc(raw, date, trips, prologue);
         if (npc) looks.add(Trips.baseOf(npc.sprite));
     }
     return looks;
@@ -282,6 +316,8 @@ if (typeof window !== 'undefined') {
     window.gameDate = gameDate;
     window.defaultGameDate = defaultGameDate;
     window.setTripDates = setTripDates;
+    window.setPrologue = setPrologue;
+    window.roomNpcs = roomNpcs;
     window.resolveNpc = resolveNpc;
     window.castLooks = castLooks;
     window.postForLine = postForLine;

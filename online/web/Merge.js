@@ -1,7 +1,7 @@
 /**
  * OnlineMerge — how two copies of one part of a save become one (#559). Pure: no DOM, no storage.
  *
- * The online site keeps the save as four parts (shop, painted, character, location; see Online.js). When
+ * The online site keeps the save as five parts (shop, painted, character, location, journey; see Online.js). When
  * this device and the server have both changed a part since the copy they last agreed on (`base`), the
  * changes are merged three-way here: changes that compose are both kept (a purchase on one device and a sale
  * on the other; walked cells and stamps add up); where they cannot, the side whose change is EARLIER wins
@@ -36,6 +36,7 @@ class OnlineMerge {
         const m = new OnlineMerge(base, local, remote, localTs, remoteTs);
         if (part === 'shop') return m.shop();
         if (part === 'painted') return m.painted();
+        if (part === 'journey') return m.journey();
         if (part === 'location' && live) return OnlineMerge.copy(local);
         return m.register(base, local, remote);
     }
@@ -171,6 +172,30 @@ class OnlineMerge {
                 job[f] = OnlineMerge.sum(this.base == null ? null : (bj ? (bj[f] || 0) : 0), lj[f] || 0, rj[f] || 0);
             }
             out.jobs[id] = job;
+        }
+        return out;
+    }
+
+    /**
+     * The progression (#542, #564; gamev2_journey): every field only grows. `picked` and `granted` are sorted
+     * unions (two devices spending one slot each keep both regions: the free slots stop at 0), `asked`,
+     * `tasks`, `met`, `read` and `locals` unions, `settled` and `v` the greater, the prologue done if either
+     * side finished it; any other field a register.
+     */
+    journey() {
+        const l = this.local || {}, r = this.remote || {}, b = this.base && typeof this.base === 'object' ? this.base : {}, out = {};
+        const list = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+        for (const key of ['picked', 'granted']) out[key] = [...new Set(list(l[key]).concat(list(r[key])))].sort();
+        for (const key of ['asked', 'tasks', 'met', 'read', 'locals']) out[key] = OnlineMerge.union(l[key], r[key]);
+        const num = (v) => (typeof v === 'number' && isFinite(v) ? v : 0);
+        out.v = Math.max(num(l.v), num(r.v), 1);
+        if (l.settled || r.settled) out.settled = Math.max(num(l.settled), num(r.settled), 1);
+        if (l.prologue === 'done' || r.prologue === 'done') out.prologue = 'done';
+        const known = new Set(['picked', 'granted', 'asked', 'tasks', 'met', 'read', 'locals', 'v', 'settled', 'prologue']);
+        for (const key of new Set([...Object.keys(l), ...Object.keys(r)])) {
+            if (known.has(key)) continue;
+            const v = this.register(b[key], l[key], r[key]);
+            if (v !== undefined && v !== null) out[key] = v;
         }
         return out;
     }

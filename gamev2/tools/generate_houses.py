@@ -275,6 +275,12 @@ LAYOUTS = {
 }
 LAYOUT_NAMES = list(LAYOUTS)
 
+# Things one home has besides its layout's: room key -> [(sprite key, floor column, width)], stood against
+# the back wall on the first floor row, in the room's own (mirrored or not) floor columns. The player's home
+# in San Franbourne has the souvenir shelf of the progression's ending (#564, src/Souvenirs.js): in front of
+# the shoji, bumped from the cushions below it.
+EXTRAS = {'HouseSanFranbourne_4_45': [('home-souvenir-shelf_0_0', 2, 2)]}
+
 # character -> (sprite key or a name looked up in the house's cloth, w, h)
 FURNITURE = {'K': ('kotatsu', 2, 2), 'I': ('home-irori_0_0', 2, 2), 'T': ('home-table_0_0', 2, 1),
              'F': ('futon', 1, 2), 'B': ('home-bed_0_0', 1, 2), 'H': ('home-stove_0_0', 1, 1),
@@ -1074,8 +1080,8 @@ def parse(layout, mirror):
     return walls, items, sorted(cushions, key=lambda c: (c[1], c[0])), boards, flip(spec['genkan'])
 
 
-def build_interior(name, host, front, layout, seed):
-    """(room, arrival cell) for one home. `seed` picks the mirror and the swaps."""
+def build_interior(name, host, front, layout, seed, room_key=None):
+    """(room, arrival cell) for one home. `seed` picks the mirror and the swaps; `room_key`, its EXTRAS."""
     mirror, tatami, plaster = bool(seed & 1), TATAMI[(seed >> 1) & 1], PLASTER[(seed >> 2) & 1]
     cloth, shoes = CLOTH[(seed >> 3) & 1], (seed >> 4) & 1
     walls, items, cushions, boards, g = parse(layout, mirror)
@@ -1098,6 +1104,11 @@ def build_interior(name, host, front, layout, seed):
             it.prop(cloth.get(key, key), c, r, w, h)
     for i, (c, r) in enumerate(cushions):
         it.put('Over Floor', c, r, cloth['cushions'][0 if i % 3 else 1 + (i // 3) % 2])
+    # ...and what this home has of its own, on first-row cells its layout leaves free
+    taken = {(c + dx, r + dy) for ch, c, r, w, h in items for dx in range(w) for dy in range(h)} | set(cushions)
+    for sprite, c, w in EXTRAS.get(room_key, []):
+        assert all((c + dx, 0) not in taken for dx in range(w)), f'{room_key}: {sprite} at column {c} is on {layout} furniture'
+        it.stand(sprite, c, 0, w)
 
     # the genkan: three cells of stone a step down from the floor - shoes left on one side,
     # the shoe cupboard on the other, the way in between them - and the mat you leave by
@@ -1874,7 +1885,7 @@ def apply(cfg, host, kind='house'):
             lines.append(f"skipped  {h['key']} ({h['family']}, door {h['door']}) - {h['skipped']}")
             continue
         if kind == 'house':
-            interior, arrive = build_interior(h['name'], host, h['front'], h['layout'], seed_of(host, h['door']))
+            interior, arrive = build_interior(h['name'], host, h['front'], h['layout'], seed_of(host, h['door']), h['key'])
             interior[marker] = {'host': host, 'door': list(h['door']), 'layout': h['layout']}
             said = f"the {h['layout']} room"
         elif kind == 'shop':

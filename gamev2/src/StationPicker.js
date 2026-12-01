@@ -16,6 +16,12 @@
  * A pointer scroll that would leave the selection off screen moves it to the
  * nearest row in view. The unselectable "you are here" heading is a row like
  * any other, so it counts toward MAX_VISIBLE.
+ *
+ * With the progression on (#542, Journey.lockedOn) a row whose region is not
+ * open is listed dimmed and tagged, and can be selected: SPACE on it asks to
+ * add the region to the pass when a slot is free (the same again adds it and
+ * boards; moving drops the question), and otherwise the line over the footer
+ * says what is missing.
  */
 class StationPicker {
     constructor(scene) {
@@ -47,9 +53,14 @@ class StationPicker {
      *
      * `selected` is the row to start on: where you last arrived from
      * (`cameFrom`) if it is on the board, else the parent city of a day-trip
-     * station, else the first destination. -1 when there is nowhere to go.
+     * station, else the first destination that is not locked, else the first
+     * destination. -1 when there is nowhere to go.
+     *
+     * `locked` ({ key: { tag, ask, hint } }, Journey.lockedOn) marks rows a
+     * locked row carries as `locked`.
      */
-    static board(stations, fromKey, cameFrom) {
+    static board(stations, fromKey, cameFrom, locked) {
+        locked = locked || {};
         stations = stations || {};
         const keys = Object.keys(stations);
         const parentOf = (k) => {
@@ -63,14 +74,15 @@ class StationPicker {
         const rows = [];
         for (const city of keys.filter(k => !parentOf(k)).sort(byOrder)) {
             const trips = keys.filter(k => parentOf(k) === city && k !== fromKey).sort(byOrder);
-            if (city !== fromKey) rows.push({ key: city, label: label(city), indent: 0, here: false });
-            else if (trips.length) rows.push({ key: city, label: label(city), indent: 0, here: true });
-            for (const k of trips) rows.push({ key: k, label: label(k), indent: 1, here: false });
+            if (city !== fromKey) rows.push({ key: city, label: label(city), indent: 0, here: false, locked: locked[city] || null });
+            else if (trips.length) rows.push({ key: city, label: label(city), indent: 0, here: true, locked: null });
+            for (const k of trips) rows.push({ key: k, label: label(k), indent: 1, here: false, locked: locked[k] || null });
         }
 
         const at = (key) => (key ? rows.findIndex(r => r.key === key && !r.here) : -1);
         let selected = at(cameFrom);
         if (selected < 0 && stations[fromKey]) selected = at(parentOf(fromKey));
+        if (selected < 0) selected = rows.findIndex(r => !r.here && !r.locked);
         if (selected < 0) selected = rows.findIndex(r => !r.here);
         return { rows, selected };
     }
@@ -137,7 +149,9 @@ class StationPicker {
         this.flights = !!(opts && opts.flights);
         const travel = this.flights ? scene.airTravel : scene.trainTravel;
         const cameFrom = travel ? travel.cameFrom(fromKey) : null;
-        const board = StationPicker.board(this.registry(), fromKey, cameFrom);
+        // the rail pass (#542): rows whose region is not open today
+        const locked = scene.journey ? scene.journey.lockedOn(Object.keys(this.registry())) : {};
+        const board = StationPicker.board(this.registry(), fromKey, cameFrom, locked);
         if (board.selected < 0) return;
         this.fromKey = fromKey;
         this.rows = board.rows;
@@ -146,6 +160,8 @@ class StationPicker {
         this.top = StationPicker.scrollTop(0, this.selected, this.rows.length, this.shown, this.rows);
         this.press = null;
         this.hover = null;
+        this.asking = null;   // the locked row whose question is up (confirm)
+        this.note = Object.keys(locked).length ? '' : null;   // the line over the footer, when any row is locked
         // swallow the keys that got us here: the W / Up held to walk onto the board cell too
         InputHandler.swallow(this.keys);
         this.visible = true;
@@ -165,6 +181,7 @@ class StationPicker {
         this.objs.forEach(o => o.destroy());
         this.objs = [];
         this.slots = [];
+        this.noteText = null;
         this.press = null;
         this.hover = null;
     }
@@ -181,6 +198,16 @@ class StationPicker {
     confirm() {
         const row = this.rows[this.selected];
         if (!row || row.here) return;
+        if (row.locked) {
+            // a region not on the pass: the question first, then the same again adds it (#542)
+            const lock = row.locked, journey = this.scene.journey;
+            if (!lock.ask) return this.say(lock.hint || '');
+            if (this.asking !== row.key) {
+                this.asking = row.key;
+                return this.say(`${lock.ask}  ${Hints.text(this.scene, 'SPACE again: add it and go', { tap: true })}`, true);
+            }
+            if (!journey || !journey.pick(lock.region)) return this.say(lock.hint || 'no slot free on your pass');
+        }
         this.hide();
         (this.flights ? this.scene.airTravel : this.scene.trainTravel).go(this.fromKey, row.key);
     }
@@ -193,8 +220,15 @@ class StationPicker {
         if (JD(k.down) || JD(k.s)) this.select(StationPicker.step(this.rows, this.selected, 1));
     }
 
+    /** The line over the footer (a question in green, a reason in grey). */
+    say(line, asking) {
+        if (this.noteText) this.noteText.setText(line).setFill(asking ? '#66ff88' : '#bbbbbb');
+        this.note = line;
+    }
+
     /** Move the selection, scrolling the list to keep it on screen. */
     select(index) {
+        if (index !== this.selected && this.asking) { this.asking = null; this.say(''); }   // moving drops the question
         this.selected = index;
         this.top = StationPicker.scrollTop(this.top, index, this.rows.length, this.shown, this.rows);
         this.paint();
@@ -254,12 +288,16 @@ class StationPicker {
     /** Fill the on-screen slots from the rows in view. */
     paint() {
         let cursorY = null;
+        const row = this.rows[this.selected];
+        if (this.asking && (!row || row.key !== this.asking)) { this.asking = null; this.say(''); }   // the question was for another row
         this.slots.forEach((slot, i) => {
             const index = this.top + i, row = this.rows[index];
             const sel = index === this.selected;
             slot.label.setText(row.label);
-            slot.label.setFill(row.here ? '#888888' : sel ? '#ffff00' : '#ffffff');
-            slot.tag.setText(row.here ? 'you are here' : row.indent ? 'day trip' : this.flights ? 'flight' : '');
+            // a row not on the pass is dimmed, and says so where its tag goes (#542)
+            slot.label.setFill(row.here ? '#888888' : row.locked ? (sel ? '#b0a040' : '#707070') : sel ? '#ffff00' : '#ffffff');
+            slot.tag.setText(row.here ? 'you are here' : row.locked ? row.locked.tag : row.indent ? 'day trip' : this.flights ? 'flight' : '');
+            slot.tag.setFill(row.locked && !row.here ? '#c07050' : '#888888');
             slot.hit.setFillStyle(0xffffff, sel ? 0.08 : 0);
             if (sel) cursorY = slot.label.y;
         });
@@ -277,7 +315,8 @@ class StationPicker {
         const ROW_H = StationPicker.ROW_H, MORE_H = StationPicker.MORE_H;
         const scrolls = this.rows.length > this.shown;
         const listH = this.shown * ROW_H + (scrolls ? 2 * MORE_H : 0);
-        const ph = 165 + listH, pw = 560;
+        const noteH = this.note !== null ? StationPicker.NOTE_H : 0;   // the line for a question or a reason (#542)
+        const ph = 165 + listH + noteH, pw = 560;
         const px = Math.round((W - pw) / 2), py = Math.round((H - ph) / 2);   // whole pixels: crisp text
         const listY = py + 88 + (scrolls ? MORE_H : 0);   // top of the first row
         const objs = this.objs;
@@ -359,6 +398,8 @@ class StationPicker {
         }
 
         this.paint();
+        this.noteText = noteH ? text(W / 2, py + ph - 26 - noteH + 4, this.note || '', '16px', false, '#bbbbbb') : null;
+        if (this.noteText) this.noteText.setWordWrapWidth(pw - 40).setAlign('center');
         text(W / 2, py + ph - 26, Hints.text(scene, '↑/↓ + ENTER: board · ESC: step back'), '16px', false, '#888888');
     }
 }
@@ -378,6 +419,8 @@ StationPicker.MAX_VISIBLE = 7;
 StationPicker.ROW_H = 46;
 /** Height of the "more above / below" arrow strips of a scrolling list. */
 StationPicker.MORE_H = 22;
+/** The height of the line over the footer that asks, or says why a row is locked (#542). */
+StationPicker.NOTE_H = 40;
 /** Overlay px a press may wander and still count as a tap. */
 StationPicker.DRAG_SLOP = 10;
 

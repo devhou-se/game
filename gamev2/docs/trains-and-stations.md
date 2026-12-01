@@ -46,6 +46,17 @@ nearest row in view (`StationPicker.clampSelection`), or to the row under a rest
 wrap and skip the heading; SPACE/ENTER boards; ESC, or a click outside the panel, steps back. It is all
 drawn in the usual 1280x960 overlay space at depth 2000-2003, so `UIScale` magnifies it on phones.
 
+**The rail pass** (#542, #564, `progression.md`): with `journey.live`, `StationPicker.show` asks
+`scene.journey.lockedOn(keys)` (`Journey.lockedOn`) for the rows whose region is not open today, on the
+trains' board and the flights' alike. `board(stations, from, cameFrom, locked)` marks them; a locked row is
+dimmed, tagged `not on pass` (`not yet` in the prologue) and can be selected. SPACE / ENTER / a tap on one
+with a free slot puts its question on the line over the footer (`add Hokuriku to your pass? Kanazawa,
+Shirakawa-go, Toyama`); the same again on the same row adds the region (`JourneyManager.pick`) and boards,
+and moving drops the question. With no slot, the line says what is missing (`next region at 6 stars, you
+have 4`, `the flight home opens when every region is on your pass`, `not yet: board the flight, the airport
+gate`). The board starts on `cameFrom`, else the first open row. With the gate off nothing is locked and the
+board is as above.
+
 **Adding a station**: add it to `STATIONS` where it belongs on the board (with `parent` for a day trip;
 `'size': 'large'` for a city terminus) and to `TOWN_DOORS`, optionally its Japanese name to `STATION_JA`,
 then run `generate_station_art.py` (its name board; needs Pillow) and `generate_stations.py`, and

@@ -6,12 +6,15 @@
 //
 //  1. a fresh visit: the login page, both buttons, the solo link; no pack downloaded
 //  2. sign in through the mock as octocat: the game boots, the creator shows the login and no input, ESC plays
-//     it, the name label is the login, the menu has Players and Sign Out and no Character
+//     it, the name label is the login, the menu has Players, Sign Out and no Character; a new account is in the
+//     prologue (#564) with the Checklist and no Skip; then a journey past it is put in the save (as the
+//     regression's returning player has), so the rest plays the open world
 //  3. buy at a konbini with real keys and walk; a second device (a phone) signs in: same wallet, bag, look, cell
 //  4. both open: spend on one, earn on the other: both end on the composed wallet
 //  5. the API unreachable: the toast, play goes on; back: saved
-//  6. sign out, sign in as hubot: a new save; octocat again: theirs is back
-//  7. no page error, and no console error but the failed requests step 5 made on purpose
+//  6. a region picked on the laptop reaches the phone (gamev2_journey, the fifth part)
+//  7. sign out, sign in as hubot: a new save; octocat again: theirs is back
+//  8. no page error, and no console error but the failed requests step 5 made on purpose
 const { harness, S, need } = require('./e2e-lib');
 
 async function main() {
@@ -66,7 +69,19 @@ async function main() {
             need(rows.includes('Sign Out') && !rows.includes('Character') && rows.length === 12 &&
                 rows.indexOf('Players') === rows.indexOf('Sign Out') - 1 && rows.indexOf('Sign Out') === rows.indexOf('Credits') - 1, rows);
             await shot(laptop, '559-menu-sign-out.png');
+            // a new account is getting ready in San Franbourne (#564): the Checklist, and online no way to skip it
+            const pro = await ev(laptop, `({ inPrologue: ${S}.journey.inPrologue(), room: ${S}.roomManager.currentRoom, start: Journey.prologue(${S}.config).room })`);
+            need(pro.inPrologue && pro.room === pro.start && rows.includes('Checklist') && !rows.includes('Skip Prologue') && !rows.includes('Time Travel'), { pro, rows });
+            await shot(laptop, '564-online-menu-prologue.png');
             need(await press(laptop, 'Escape', `!${S}.menuManager.isVisible()`), 'the menu did not close');
+            // past the prologue, the four friends met (a slot on the pass), nothing picked: what the rest of the run plays
+            await ev(laptop, `localStorage.setItem('gamev2_journey', JSON.stringify({ v: 1, prologue: 'done', settled: 1, picked: [], granted: [],
+                asked: {}, tasks: {}, met: Object.fromEntries(Journey.prologue(${S}.config).steps.map(st => [st.member, 1])), read: {}, locals: {} }))`);
+            await laptop.page.reload();
+            await intoWorld(laptop, { creator: false });
+            await skipIntro(laptop);
+            need(!(await ev(laptop, `${S}.journey.inPrologue()`)), 'the journey put in the save did not end the prologue');
+            await idle(laptop);
         });
 
         let laptopSave;
@@ -131,6 +146,18 @@ async function main() {
             await skipIntro(phone);
         });
 
+        await check('a region picked on the laptop reaches the phone (the journey part)', async () => {
+            const id = await ev(laptop, `(() => { const s = ${S}; return Journey.pickable(s.config).find(id => !s.journey.open().has(id)); })()`);
+            need(id && await ev(laptop, `${S}.journey.pick(${JSON.stringify(id)})`), { notPicked: id });
+            await idle(laptop);
+            await phone.page.reload();
+            await phone.page.waitForFunction(`window.game && ${S} && ${S}.journey && window.Online && Online.user`, null, { timeout: 60000 });
+            const got = await ev(phone, `${S}.journey.save.picked`);
+            need(got.includes(id), { phonePicked: got, id });
+            await intoWorld(phone, { creator: false });
+            await skipIntro(phone);
+        });
+
         await check('the API unreachable: the toast, play goes on; back: saved', async () => {
             await laptop.page.route(API + '/**', (r) => r.abort());
             await ev(laptop, `${S}.shop.money -= 100, ${S}.shop.save()`);
@@ -177,8 +204,8 @@ async function main() {
         await h.finish();
     }
     const passed = h.checks.filter(([, ok]) => ok).length;
-    console.log(`${passed}/7 checks passed`);
-    return passed === 7 ? 0 : 1;
+    console.log(`${passed}/8 checks passed`);
+    return passed === 8 ? 0 : 1;
 }
 
 main().then((code) => process.exit(code), (e) => {

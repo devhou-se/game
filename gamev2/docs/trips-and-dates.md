@@ -81,6 +81,13 @@ day the trip starts. Days before the FIRST trip are not a lead-in (they show its
   Resolution of every NPC on every devhouse 2 day was compared before and after the change: identical,
   apart from the three new members being absent.
 - **The default game date** — see Default game date in `maps-and-rooms.md`.
+- **The prologue and the rail pass** (#542, #564, `progression.md`): a new player starts at the prologue's cell
+  at home in San Franbourne (`journey.prologue`), whatever the date, and while the prologue is on the date has
+  no effect on the cast: `setPrologue` (`NpcStates.js`, beside `setTripDates`) is a scope that keeps only the
+  prologue's four friends (`Trips.prologueCast`, `Trips.prologueStands`), and no dated state applies. Landing
+  at Haneda ends it. After that, `GameScene.startPosition` asks `Journey.startFor`: `Trips.startFor` with
+  `opts.open`, counting only groups in a region open today (the hub, the date's base — Hokkaido on every
+  devhouse 3 date — and the pass), else the trip's home; the saved place is used only in an open region.
 - **A returning player starts where they left off** (#559): the saved place, `gamev2_location`
   (`src/utils/SavedPlace.js`, `online.md`), when it is still a walkable cell (within 8 of it). Everything below
   is for everyone else: a first visit, a Time Travel hop (which skips the saved place once), a place that is gone.

@@ -235,7 +235,8 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith, rerun }) => {
         assert.strictEqual(Object.keys(Interactions.match('office-clock_0_0', { interior: true })).join(), 'kind,group,footprint');
         // the game shows it through the one toast, and does not restart it while it is up (GameScene.checkNPCInteraction)
         const scene = fs.readFileSync(path.join(GV2, 'src', 'GameScene.js'), 'utf8');
-        assert.ok(/interactionAt\(targetGridX, targetGridY, 'flavour'\)/.test(scene) && /toastText\(\) !== flavour\.say/.test(scene));
+        // (the souvenir shelf's line is the progression's, #564: Souvenirs.say)
+        assert.ok(/interactionAt\(targetGridX, targetGridY, 'flavour'\)/.test(scene) && /: flavour\.say\);\s*if \(say && this\.shop\.toastText\(\) !== say\)/.test(scene));
     });
 
     test('--help prints a generator\'s usage and runs nothing; an unknown option is an error (#220)', () => {

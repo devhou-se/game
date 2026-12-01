@@ -10,7 +10,9 @@ A "see X" in the text names a section; if it is not in this file, the index in [
 `node tools/play.js <command>` plays the game as text: it loads the real map, collision and NPC-date
 code from `src/` into Node, with no Phaser and no dependencies. Walk, talk to NPCs, follow teleports,
 ride trains, `fly` between the airports, time travel, inspect cells, `lint` a room's map, `render` it to a PNG, and run `check` to
-confirm the world is still playable after a map change. `node tools/play.js help` lists the commands; the `play-game` skill
+confirm the world is still playable after a map change (with the progression, #564, `check` also judges the
+prologue's start and its four friends' cells, and where a player who has just landed starts on every day;
+`prologue on|off` plays the prologue). `node tools/play.js help` lists the commands; the `play-game` skill
 (`.claude/skills/play-game/SKILL.md`) is the full guide, including what the tool cannot do.
 It plays the world the game plays: the Tokyo districts are stitched into one room by the game's own
 `CityStitcher` (see "Stitched cities" in `stitched-city.md`), so `goto Market 5 24` from Tokyo is one walk with no teleport,

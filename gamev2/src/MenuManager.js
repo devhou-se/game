@@ -22,6 +22,37 @@ class MenuManager {
         return out;
     }
 
+    /**
+     * The menu's rows for where the player is (#564): `online` (signed in on the online site: forOnline),
+     * `prologue` (getting ready in San Franbourne: Time Travel is hidden, Checklist is in its place) and
+     * `canSkip` (the prologue offline: Skip Prologue before Credits, which asks first — `skip` is the action
+     * on the second press). The same rows otherwise.
+     */
+    static rows(options, ctx) {
+        const c = ctx || {};
+        let out = c.online ? MenuManager.forOnline(options) : options.slice();
+        if (c.prologue) {
+            out = out.map((o) => (o.text === 'Time Travel' ? { text: 'Checklist', action: c.checklist } : o));
+            if (c.canSkip) {
+                const credits = out.findIndex((o) => o.text === 'Credits');
+                out.splice(credits < 0 ? out.length : credits, 0, { text: 'Skip Prologue', skip: c.skip });
+            }
+        }
+        return out;
+    }
+
+    /** Lay the menu out again for the rows that fit now (the prologue began or ended, #564). */
+    rebuild() {
+        const was = this.visible;
+        if (was) this.hide();
+        this.overlay.destroy();
+        this.container.destroy(true);
+        this.titleText.destroy();
+        this.options.forEach(o => o.textObject.destroy());
+        this.create();
+        if (was) this.show();
+    }
+
     create() {
         // Semi-transparent background overlay
         this.overlay = this.scene.add.graphics();
@@ -56,9 +87,30 @@ class MenuManager {
               action: () => this.scene.voice.toggleMuted(), keepOpen: true },
             { text: 'Credits', action: () => this.scene.showCredits() }
         ];
-        // signed in on the online site (#559): the custom character only, and a way to sign out
-        const rows = (typeof window !== 'undefined' && window.Online && window.Online.user)
-            ? MenuManager.forOnline(menuOptions) : menuOptions;
+        // signed in on the online site (#559): the custom character only, and a way to sign out;
+        // getting ready in San Franbourne (#564): the Checklist for Time Travel, and offline a way to skip it
+        const journey = this.scene.journey;
+        const rows = MenuManager.rows(menuOptions, {
+            online: typeof window !== 'undefined' && !!window.Online && !!window.Online.user,
+            prologue: !!journey && journey.inPrologue(),
+            canSkip: !!journey && journey.canSkip(),
+            checklist: () => this.scene.showChecklist(),
+            skip: () => journey.skip(),
+        });
+        // Skip Prologue asks first: the first press says so and keeps the menu open, the second skips
+        for (const row of rows) {
+            if (!row.skip) continue;
+            let armed = false;
+            row.label = () => (armed ? 'Skip? Press again' : 'Skip Prologue');
+            row.keepOpen = true;
+            row.action = () => {
+                if (!armed) { armed = true; return; }
+                armed = false;
+                this.hide();
+                row.skip();
+            };
+            row.disarm = () => { armed = false; };
+        }
         menuOptions.splice(0, menuOptions.length, ...rows);
 
         // Menu panel (sized to fit however many options exist)
@@ -120,6 +172,7 @@ class MenuManager {
                 action: option.action,
                 label: option.label,
                 keepOpen: !!option.keepOpen,
+                disarm: option.disarm || null,
                 index: index
             });
 
@@ -148,6 +201,7 @@ class MenuManager {
     }
 
     show() {
+        this.options.forEach(option => { if (option.disarm) option.disarm(); });
         this.visible = true;
         this.overlay.setVisible(true);
         this.container.setVisible(true);
@@ -188,6 +242,7 @@ class MenuManager {
         const selectedOption = this.options[this.selectedIndex];
         if (selectedOption) {
             selectedOption.action();
+            if (!this.visible) return;   // the action closed the menu itself (Skip Prologue)
             if (selectedOption.keepOpen) {
                 selectedOption.textObject.setText(selectedOption.label());
             } else {

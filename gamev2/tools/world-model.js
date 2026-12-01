@@ -69,6 +69,8 @@ class WorldModel {
         if (this.stitched) this.roomManager.stitchCities(config, (opts && opts.worldMap) || null);
 
         this.trips = Trips.of(config);
+        // the prologue's scope (#564) when this world is played as in it, else null (play.js prologue on)
+        this.prologue = state && state.prologue && typeof Journey !== 'undefined' ? Journey.prologue(config) : null;
         const date = (state && state.date) || WorldModel.defaultDate(config);
         // a session opens on the trip's own cell — the same place every day, which is what a
         // script wants; `start` (play.js) goes where the game puts a player, beside the cast
@@ -86,7 +88,7 @@ class WorldModel {
     /** Saved in district coordinates, so a session reads the same stitched or not. */
     state() {
         const at = this.here();
-        return { room: at.room, x: at.x, y: at.y, date: this.date, as: this.as, livery: this.livery };
+        return { room: at.room, x: at.x, y: at.y, date: this.date, as: this.as, livery: this.livery, prologue: !!this.prologue };
     }
 
     /**
@@ -161,9 +163,10 @@ class WorldModel {
         }
         const opponent = this.as === 'damian' ? 'bailey' : 'damian';
         const list = [];
-        const looks = castLooks(this.config.rooms[roomKey].npcs, this.date, this.trips);
-        for (const raw of this.config.rooms[roomKey].npcs || []) {
-            const r = resolveNpc(raw, this.date, this.trips);
+        const npcs = roomNpcs(this.config, roomKey);   // the room's people and the prologue's (#564)
+        const looks = castLooks(npcs, this.date, this.trips, this.prologue);
+        for (const raw of npcs) {
+            const r = resolveNpc(raw, this.date, this.trips, this.prologue);
             if (!Trips.spawns(r, this.as, opponent)) continue;
             if (r && r.local && looks.has(baseOf(r.sprite))) continue;   // a local steps out for the cast (castLooks)
             const [x, y] = this.npcCell(r);
@@ -976,6 +979,26 @@ class WorldModel {
                 start(WorldModel.startFor(this.config, date, { played }), `player start (${date}${played ? `, as ${played}` : ''})`);
             }
         }
+        // the progression (#542, #564), judged as if it were live: the prologue's start, and where a player who
+        // has just landed (an empty pass) starts on each day; its cast is judged with the NPCs below
+        const journey = typeof Journey !== 'undefined' && Journey.block(this.config);
+        const live = journey ? Object.assign({}, this.config, { journey: Object.assign({}, journey, { live: true }) }) : null;
+        const prologue = live && Journey.prologue(live);
+        if (journey && journey.prologue && !prologue) problem(journey.prologue.room, undefined, undefined, 'journey.prologue names a room that is not there, or has no steps');
+        if (prologue) {
+            start({ room: prologue.room, x: prologue.x, y: prologue.y }, 'prologue start');
+            if (Journey.regionOf(live, prologue.room) !== journey.home) problem(prologue.room, undefined, undefined, `the prologue starts outside ${journey.home}`);
+            for (const st of prologue.steps) {
+                if (Journey.regionOf(live, st.room) !== journey.home) problem(st.room, st.x, st.y, `prologue step ${st.id} is outside ${journey.home}`);
+                const stamp = st.needs.stamp;
+                if (stamp && !this.config.rooms[stamp.replace(/^vending:/, '')]) problem(st.room, st.x, st.y, `prologue step ${st.id} needs a stamp from ${stamp}, which is not a room`);
+            }
+            const fl = prologue.flight, airports = this.config.airports || {};
+            if (!fl || !airports[fl.from] || !airports[fl.to]) problem(prologue.room, undefined, undefined, 'the prologue flight is not between two airports');
+            for (const date of dates) {
+                start(Journey.startFor(live, { prologue: 'done', settled: 1 }, date, {}), `player start with an empty pass (${date})`);
+            }
+        }
         for (const k of keys) {
             for (const t of rooms[k].transporters) {
                 if (!rooms[t.targetRoom]) problem(k, t.gridX, t.gridY, `targets missing room "${t.targetRoom}"`);
@@ -1039,6 +1062,27 @@ class WorldModel {
                     problem(k, n.gridX, n.gridY, `${n.name} ${bad} (${date})`, date);
                 }
             }
+        }
+        // the prologue's cast, in its scope (any date: no dated state applies): each giver can be walked up
+        // to, stands on no collider and in no doorway (a stand-in James shares the cell)
+        if (prologue && !this.unpeopled) {
+            const was = this.prologue, as = this.as;
+            this.prologue = prologue;
+            this.as = 'james';
+            for (const st of prologue.steps) {
+                const k = rm.resolve(st.room, st.x, st.y).room;
+                if (!arrivals[k]) continue;
+                this.enter(k, arrivals[k][0].x, arrivals[k][0].y);
+                const at = rm.resolve(st.room, st.x, st.y);
+                const n = this.room.npcs.find(c => c.gridX === at.x && c.gridY === at.y && c.name === Trips.displayName(st.member));
+                if (!n) { problem(k, at.x, at.y, `prologue step ${st.id}: ${st.member} is not there in the prologue`); continue; }
+                const near = 'nsew'.split('').some(d => reach[k].has((n.gridX + DIRS[d][0]) + ',' + (n.gridY + DIRS[d][1])));
+                if (this.blocked.has(n.gridX + ',' + n.gridY)) problem(k, n.gridX, n.gridY, `${n.name} (prologue) stands on a collider`);
+                else if (!near) problem(k, n.gridX, n.gridY, `${n.name} (prologue) cannot be walked up to`);
+                if (NPCManager.doorway(this.room.transporters, n.gridX, n.gridY)) problem(k, n.gridX, n.gridY, `${n.name} (prologue) stands in a doorway`);
+            }
+            this.prologue = was;
+            this.as = as;
         }
         this.unpeopled = false;
         this.date = saved.date;

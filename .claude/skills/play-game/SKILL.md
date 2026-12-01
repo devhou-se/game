@@ -139,6 +139,9 @@ NPCs depend on the date and on who you are playing:
   2025; today's date shows wherever each person's last post left them.
 - `as <name>` plays a cast member (james, bailey, damian, dylan, julia). That
   person's NPC leaves the world, so to read Dylan's posts play as anyone else.
+- `prologue on` plays the San Franbourne prologue (#564): from its start cell at
+  home, with only its four friends standing (no dated cast), whatever the date;
+  `prologue off` goes back. The rail pass is the game's: the tool rides anywhere.
 
 ## Checking a change
 

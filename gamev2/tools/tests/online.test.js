@@ -617,4 +617,24 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, shopWith, require }) 
             assert.ok(flow.includes(want), `deploy-online.yml has ${want}`);
         }
     });
+
+    test('online journey: the fifth part is gamev2_journey, merged by union and maximum, done if either finished (#564)', () => {
+        const O = vm.runInContext('Online', fresh());
+        assert.deepStrictEqual(plain(O.PARTS), ['shop', 'painted', 'character', 'location', 'journey']);
+        assert.strictEqual(O.KEYS.journey, 'gamev2_journey');
+        assert.ok(O.GAP.journey > 0);
+        const base = { v: 1, picked: [], granted: [], asked: {}, tasks: {}, met: {}, read: {}, locals: {}, settled: 1 };
+        const a = Object.assign({}, base, { picked: ['kansai'], met: { julia: 1 }, tasks: { drink: 1 } });
+        const b = Object.assign({}, base, { picked: ['sendai'], granted: ['home'], read: { p1: 1 }, prologue: 'done' });
+        const ab = merge('journey', base, a, b, 1, 2, true), ba = merge('journey', base, b, a, 2, 1, true);
+        assert.deepStrictEqual(ab, ba, 'either order');
+        assert.deepStrictEqual(ab.picked, ['kansai', 'sendai'], 'one slot spent on two devices keeps both regions');
+        assert.deepStrictEqual([ab.granted, ab.met, ab.read, ab.tasks, ab.prologue, ab.settled], [['home'], { julia: 1 }, { p1: 1 }, { drink: 1 }, 'done', 1]);
+        assert.deepStrictEqual(merge('journey', base, ab, ab, 1, 2, true), ab, 'idempotent');
+        assert.deepStrictEqual(merge('journey', null, a, b, 1, 2, true), ab, 'with no base too');
+        // nobody unfinishes the prologue: a side still in it does not win over one that landed
+        const still = Object.assign({}, base, { asked: { drink: 1 } });
+        assert.strictEqual(merge('journey', base, still, b, 1, 2, true).prologue, 'done');
+    });
 };
+

@@ -82,6 +82,8 @@ const Interactions = {
         { kind: 'stove', group: 'flavour', pattern: /^home-stove/, footprint: true, say: 'the stove ticks. the kettle on it is nearly boiling' },
         { kind: 'television', group: 'flavour', pattern: /^home-tv/, footprint: true, say: 'the weather: snow in the north, and more tomorrow' },
         { kind: 'bookshelf', group: 'flavour', pattern: /^home-bookshelf/, footprint: true, say: 'paperbacks, a road atlas, and manga read to pieces' },
+        // the souvenir shelf at home (#564): what is on it is the progression's (Souvenirs.text says it)
+        { kind: 'souvenirs', group: 'flavour', pattern: /^home-souvenir-shelf/, footprint: true, say: 'an empty shelf, for the things you bring home' },
         // Tanukikoji's souvenir shop and drugstore (issue #371)
         { kind: 'omiyage-sign', group: 'flavour', pattern: /^omiyage-in-sign/, footprint: true, say: 'hokkaido omiyage: one box for the office, one for the neighbours, one for the train' },
         { kind: 'omiyage-rack', group: 'flavour', pattern: /^omiyage-in-rack/, footprint: true, say: 'every box says hokkaido only. so does every box in every shop in hokkaido' },

@@ -501,6 +501,22 @@ def bookshelf():
     return im
 
 
+def souvenir_shelf():
+    """2x2, against the wall: the open shelf at home the trip's souvenirs go on (#564). Two empty
+    compartments; src/Souvenirs.js puts one thing per region on them in the game."""
+    im, d = canvas(2, 2)
+    box(d, 2, 4, 61, 61, WOOD_HI, WOOD, WOOD_LO, 4)
+    for y0, y1 in ((10, 32), (36, 57)):
+        d.rectangle([5, y0, 58, y1], fill=BEAM_LO)          # the dark back of a compartment
+        d.line([(5, y0), (58, y0)], fill=BEAM)               # its top, in shadow
+        d.rectangle([4, y1 + 1, 59, y1 + 2], fill=WOOD_HI)   # the shelf board it stands on
+        d.line([(4, y1 + 3), (59, y1 + 3)], fill=WOOD_DK)
+    d.rectangle([30, 10, 33, 57], fill=WOOD); d.line([(30, 10), (30, 57)], fill=WOOD_HI)   # the middle post
+    d.line([(33, 10), (33, 57)], fill=WOOD_DK)
+    outline(im, NAVY)
+    return im
+
+
 def tv():
     im, d = canvas(1, 2)
     box(d, 1, 40, 30, 61, WOOD_HI, WOOD, WOOD_LO, 5)        # the low stand
@@ -5940,6 +5956,7 @@ SPRITES = {      # key: (builder, tileNames label)
     'home-tokonoma_0_0': (tokonoma, 'home-tokonoma'),
     'home-tansu_0_0': (tansu, 'home-tansu'),
     'home-bookshelf_0_0': (bookshelf, 'home-bookshelf'),
+    'home-souvenir-shelf_0_0': (souvenir_shelf, 'home-souvenir-shelf'),
     'home-tv_0_0': (tv, 'home-tv'),
     'home-fridge_0_0': (fridge, 'home-fridge'),
     'home-kitchen_0_0': (kitchen, 'home-kitchen'),

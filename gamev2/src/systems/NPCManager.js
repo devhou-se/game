@@ -103,6 +103,9 @@ class NPCManager {
         npc.stationary = !!options.stationary;
         npc.local = !!options.local;        // a townsperson, not one of the cast (see castLooks)
         npc.staff = !!options.staff;         // not the travelling cast: a receptionist, a clerk (Trips.isCast)
+        npc.step = options.step || null;     // the prologue step this NPC gives (#564, Journey)
+        npc.standIn = options.standIn || null;   // the member James stands in for in the prologue
+        npc.opponent = !!options.opponent;   // the izakaya's drinking-game opponent: never met (Journey.memberOf)
         npc.photo = options.photo || null;   // blog-post photo id (assets/photos/<id>.png)
         npc.voice = options.voice || null;   // spoken-dialogue clip set (assets/voice/<id>/<line>.mp3)
         npc.posts = options.posts || null;   // which blog post each dialogue line came from (see NpcStates.js)
@@ -170,6 +173,7 @@ class NPCManager {
         // Character.startMovement turns the player before it bumps
         this.bump = { cell, dx: from.facingX || 0, dy: from.facingY || 0 };
         if (!fresh || !scene.shop || !(npc.dialogue || []).length) return;
+        if (scene.journey) scene.journey.chatted(npc);   // Small Talk (#542)
         const out = NPCManager.line(npc.dialogue, npc.said || 0);
         npc.said = out.next;
         scene.shop.toast(out.text);

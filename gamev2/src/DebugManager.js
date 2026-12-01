@@ -17,6 +17,7 @@
  *  - mapTravel: clicking the menu's Map overlay teleports to the nearest
  *    walkable cell (off by default — the map is a viewer otherwise)
  *  - clickTravel: a click on the world teleports there
+ *  - openWorld: every region open, whatever the rail pass (#542; the boards and the Map)
  *  - tod: pin the day/night cycle to day/dusk/night/dawn (the ?tod= URL
  *    override wins), or null for the real clock
  *  - noclip: the player walks through tiles/objects/NPCs (room bounds still
@@ -115,7 +116,7 @@ class DebugManager {
 
     // ---- settings persistence ----
     loadSettings() {
-        const defaults = { grid: false, flagKeys: false, mapTravel: false, clickTravel: false,
+        const defaults = { grid: false, flagKeys: false, mapTravel: false, clickTravel: false, openWorld: false,
                            tod: null, noclip: false, panel: true };
         try {
             return Object.assign(defaults,

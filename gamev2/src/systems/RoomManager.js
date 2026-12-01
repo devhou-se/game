@@ -1033,6 +1033,7 @@ class RoomManager {
         // Re-grade day/night for the new room (interiors are never graded)
         if (this.scene.dayNight) this.scene.dayNight.onRoomChange();
         if (this.scene.seating) this.scene.seating.onRoomChange();
+        if (this.scene.souvenirs) this.scene.souvenirs.onRoomChange();   // what is on the shelf at home (#564)
     }
 
     /**

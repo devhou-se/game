@@ -14,13 +14,13 @@ const sessionFile = () => path.join(os.tmpdir(), 'gamev2-play-' +
     crypto.createHash('sha1').update(CONFIG === path.join(GV2, 'config.json') ? GV2 : CONFIG).digest('hex').slice(0, 8) + '.json');
 
 const ctx = vm.createContext({ console, URLSearchParams, location: { search: '' } });
-for (const f of ['utils/ConfigCodec.js', 'utils/Trips.js', 'utils/NpcStates.js', 'utils/Interactions.js', 'utils/Seats.js', 'systems/TiledAdapter.js',
+for (const f of ['utils/ConfigCodec.js', 'utils/Trips.js', 'utils/NpcStates.js', 'utils/Journey.js', 'utils/Interactions.js', 'utils/Seats.js', 'systems/TiledAdapter.js',
     'systems/RoomManager.js', 'systems/CollisionSystem.js', 'systems/CityStitcher.js', 'systems/NPCManager.js', 'Shop.js', 'TrainTravel.js', 'AmbientTrams.js',
     '../tools/world-model.js']) {
     vm.runInContext(fs.readFileSync(path.join(GV2, 'src', f), 'utf8'), ctx, { filename: f });
 }
-const { decodeConfig, contentChangeDates, Shop, WorldModel, DIRS, Trips } =
-    vm.runInContext('({decodeConfig, contentChangeDates, Shop, WorldModel, DIRS, Trips})', ctx);
+const { decodeConfig, contentChangeDates, Shop, WorldModel, DIRS, Trips, Journey } =
+    vm.runInContext('({decodeConfig, contentChangeDates, Shop, WorldModel, DIRS, Trips, Journey})', ctx);
 
 const ALIAS = { up: 'n', down: 's', left: 'w', right: 'e', north: 'n', south: 's', east: 'e', west: 'w' };
 const out = (s) => process.stdout.write(s + '\n');
@@ -193,6 +193,7 @@ const COMMANDS = {
             'trips                      the trips, and where a player starts on the current date',
             'start                      go where the game starts a player on the current date (beside the cast)',
             'as <name>                  play as a cast member (their NPC leaves the world)',
+            'prologue <on|off>          play the San Franbourne prologue (#564): its cast at their cells, nobody else of the cast, from its start cell',
             'check [--no-wanderers]     transporter targets and unreachable rooms, NPC placement and player starts on every content and trip day, wanderers who can get in the way (not on tools/wanderers_known.json), and every room\'s lint errors (stitched, then ?stitch=0); exits 1 when it finds a problem',
             'wanderers [room]...        every NPC who wanders and can get in the way (a doorway, a lane it shuts, a shop\'s only front cell), "(known)" when recorded; exits 1 on one that is not',
             'lint [room]...             map QA: floor holes, missing or stray colliders, tree and overhang layering (a district, or a whole city)',
@@ -381,6 +382,14 @@ const COMMANDS = {
         if (d === 'today') d = WorldModel.defaultDate(w.config);
         if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) throw new Error('date <YYYY-MM-DD|today>');
         w.date = d;
+        w.enter(w.roomManager.currentRoom, w.player.gridX, w.player.gridY);
+        return where(w);
+    },
+    prologue(w, [on]) {
+        if (on !== 'on' && on !== 'off') throw new Error('prologue <on|off>');
+        w.prologue = on === 'on' ? Journey.prologue(w.config) : null;
+        if (on === 'on' && !w.prologue) throw new Error('config.json has no journey.prologue');
+        if (w.prologue) { w.enter(w.prologue.room, w.prologue.x, w.prologue.y); return where(w); }
         w.enter(w.roomManager.currentRoom, w.player.gridX, w.player.gridY);
         return where(w);
     },

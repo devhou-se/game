@@ -108,12 +108,13 @@ by one agent per town at a time.
 - **What a bump opens** is one table, `src/utils/Interactions.js`: add a rule there rather than a
   tile-name check in a feature file.
 - **localStorage keys are prefixed `gamev2_`** (`gamev2_shop`, `gamev2_character`, `gamev2_intro_seen`,
-  `gamev2_location`, ...). A new save key that should follow an online player to another device is a new
+  `gamev2_location`, `gamev2_journey` (the progression: `progression.md`), ...). A new save key that should follow an online player to another device is a new
   part in `online/web/Online.js` (`online.md`).
 - **Follow the existing panel style and fonts** (`PressStart2P`, `PixelOperatorMono`; Japanese text goes
   through the Japanese face, see `docs/fonts-and-japanese.md`).
 - **The cast and the trips are data** (`config.json` `members`, `trips`, `spriteMetadata`); no code lists
-  names. James is the default player sprite and selectable, never a member. Do not edit credits. The
+  names. So is the progression (`journey`: regions, stars, the prologue's people, cells and lines, the
+  souvenirs; `progression.md`). James is the default player sprite and selectable, never a member. Do not edit credits. The
   GitHub logins and looks of Khoi, Sam and Xander are not known: do not guess them.
 - **No rubbish bins, anywhere** (`play.js lint` / `check` report `rubbish-bin`).
 
@@ -133,8 +134,8 @@ be found here.
 | `hud-input-touch.md` | HUD System, Input Handling (all key bindings, debug mode), Small Viewports and Touch: `Viewport`, `UIScale`, the three cameras and world zoom, camera bounds, overlay rules, `TouchControls`, `Hints` | any HUD, overlay, camera, zoom, key-binding, phone or touch change |
 | `fonts-and-japanese.md` | Fonts and Japanese Text | drawing any text, especially Japanese |
 | `trips-and-dates.md` | Trips: `config.trips`, `Trips.js`, who exists on a date, lead-in, where the player starts, Time Travel / `DatePicker`, adding a trip | trips, stays, members on a date, start position, the calendar |
-| `progression.md` | The plan for unlocking the world by progress (#542): regions, the rail pass, stars, how it meets the dates, saves, ticket order | any work on achievements, the departures boards, where the player starts, or a new save key |
-| `online.md` | The online site mmo.devhou.se (#559): the sign-in gate, the save as four synced parts and how they merge, the Go backend, the saved place (`SavedPlace.js`); and playing together (#561: other players, the emote wheel, following, guestbooks, ema, the stamp rally, gifts) with its design | any work on a save key, where the player starts, the Menu, the character creator, a network request, or drawing another character |
+| `progression.md` | Progression (#542, #564): the San Franbourne prologue, regions, the rail pass, stars, the flight home, how it meets the dates, saves and the two sites, build steps | any work on achievements, the departures boards, where the player starts, or a new save key |
+| `online.md` | The online site mmo.devhou.se (#559): the sign-in gate, the save as five synced parts and how they merge, the Go backend, the saved place (`SavedPlace.js`); and playing together (#561: other players, the emote wheel, following, guestbooks, ema, the stamp rally, gifts) with its design | any work on a save key, where the player starts, the Menu, the character creator, a network request, or drawing another character |
 | `cast-and-characters.md` | Playing as the Cast (Character menu, name Easter egg), The Cast, interim sprites (`generate_cast.py`), blog authors (`AUTHOR_NPCS`) | adding or changing a person, their sprites, or author logins |
 | `title-intro-dialogue.md` | Title Screen, New-Player Intro / How to Play, boot flow, Dialogue portrait, Post caption, portrait art drop-in | the boot sequence, intro pages, the dialogue panel |
 | `voice.md` | Voiced Dialogue: `Voice.js`, mute, `post_voice.py` | audio, the mute setting, voice clips in the pipeline |

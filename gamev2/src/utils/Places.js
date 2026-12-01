@@ -321,6 +321,8 @@ Places.DOT_YOU = 12;
 Places.YOU_PULSE = 1.2;
 /** The Map's legend line (worded through Hints.text). */
 Places.LEGEND = 'red dot: friends in town   ·   gold ring: you';
+/** ...and with the rail pass on (#542): a grey ring is a place not on it today. */
+Places.LEGEND_PASS = '   ·   grey: not on your pass';
 /** An overseas place's dashed course: px from one dash to the next, and the side of a dash. */
 Places.COURSE_STEP = 10;
 Places.COURSE_DASH = 3;

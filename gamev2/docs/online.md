@@ -24,7 +24,10 @@ offline bundle defines no `Online` and names no backend). The game itself has a 
 nothing without `window.Online`, which only the online build defines (the #561 ones are under Playing together):
 
 - `MenuManager.forOnline`: no **Character** row (online is the custom character only), and **Players** (#561)
-  and **Sign Out** before Credits: twelve rows.
+  and **Sign Out** before Credits. `MenuManager.rows` adds the prologue's (#564): **Checklist** for
+  Time Travel, and **Skip Prologue** only offline (`Journey.canSkip`, `Journey.online(window)`: there is no
+  skip online, and the first live boot of an online save grants no region, so only the prologue and the rail
+  pass open one there).
 - `CharacterCreator.lockedName()`: the GitHub login is the name, drawn in grey where the name box would be,
   with no name Easter egg; `mustCreate()`: an online player with no creation cannot leave the first-run
   creator but by playing the look shown (ESC and ✕ confirm, and the footer drops `ESC: cancel`).
@@ -62,7 +65,7 @@ The login page is DOM (`#online-login`): the title as on the title screen, **Sig
 32-byte verifier, its SHA-256 as `challenge`, then `<api>/auth/github/login?return_to=<origin>&challenge=…`),
 a red status line, and **Don't have a GitHub account? You can still play solo** linking to game.devhou.se.
 
-### Saves: four parts, merged in the browser
+### Saves: five parts, merged in the browser
 
 | Part | Key | Gap between pushes |
 |---|---|---|
@@ -70,6 +73,7 @@ a red status line, and **Don't have a GitHub account? You can still play solo** 
 | `painted` | `gamev2_painted_tiles` | 30 s |
 | `character` | `gamev2_custom_character` without `name` | 2 s |
 | `location` | `gamev2_location` | 10 s |
+| `journey` | `gamev2_journey` (the prologue and the rail pass, #564: `progression.md`) | 2 s |
 
 The server keeps each part as opaque JSON with a revision. `gamev2_online` records, per part, the revision
 last agreed (`rev`, `ts`), when it changed here (`dirtyAt`) and an unanswered write (`pending`);
@@ -80,7 +84,8 @@ reading the keys, so no game writer needs a hook, and pushes `PUT /v1/state/<par
 - `200 { rev }`: what was sent is the base.
 - `409 { rev, ts, data }`: merged with the key **as it is then** (one synchronous step) and handed to the
   running game: `shop.load()` + `updateHUD()`, `achievementManager.painted = load()` (its throttled write
-  flushed first). A shop answer waits while the shop, fishing, the drinking game, the career screen or an ema wall is open
+  flushed first), `journey.reload()` (a prologue finished on another device ends here where the player
+  stands). A shop answer waits while the shop, fishing, the drinking game, the career screen or an ema wall is open
   (`Online.busy`). The merged copy goes up on the next tick.
 - No answer or `5xx`: the **same** write (same `wid`, same bytes) again, the gap doubling to 60 s, toasts
   "can't reach the server…" and "back online…". The server answers a known `wid` with its first `rev`, so a
@@ -108,6 +113,9 @@ custom`, `gamev2_creator_seen = 1`; with no creation anywhere those keys are rem
 | `painted` | each room | union of cells |
 | `character` | whole | register |
 | `location` | whole | register at boot; this device's while playing |
+| `journey` | `picked`, `granted` | sorted union (one slot spent on two devices keeps both regions; free slots stop at 0) |
+| `journey` | `asked`, `tasks`, `met`, `read`, `locals` | union |
+| `journey` | `settled`, `v` | the greater; `prologue` is `done` if either side's is |
 
 With no base: unions stay unions, counters take the greater, the wallet and registers are `first`'s.
 "Earlier wins" was the owner's rule; it means a device still holding an old unsent change wins what cannot be

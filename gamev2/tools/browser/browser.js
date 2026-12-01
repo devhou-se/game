@@ -10,6 +10,15 @@ const PORT = process.env.PORT || 8123;
 const BASE = `http://127.0.0.1:${PORT}/`;
 // a returning player: no creator, no intro
 const SEEN = { gamev2_creator_seen: '1', gamev2_intro_seen: '1' };
+// ...who has finished the prologue and has every region on the rail pass (#542, #564), so the world is open
+// as it was before the progression: the ride and flight checks are the same with the gate on or off. From
+// config.json's journey block (every region but the hub picked, home granted); a fresh profile can ask for it.
+const JOURNEY_DONE = (() => {
+    const j = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'config.json'), 'utf8')).journey || {};
+    const ids = Object.keys(j.regions || {});
+    return { gamev2_journey: JSON.stringify({ v: 1, prologue: 'done', settled: 1, picked: ids.filter(id => id !== j.hub && id !== j.home).sort(),
+        granted: ids.filter(id => id === j.home), asked: {}, tasks: {}, met: {}, read: {}, locals: {} }) };
+})();
 
 async function open(opts = {}) {
     let browser;
@@ -22,7 +31,7 @@ async function open(opts = {}) {
         viewport: { width, height }, hasTouch: !!opts.touch, isMobile: !!opts.mobile,
         deviceScaleFactor: 1,
     });
-    const storage = opts.fresh ? (opts.storage || {}) : { ...SEEN, ...(opts.storage || {}) };
+    const storage = opts.fresh ? (opts.storage || {}) : { ...SEEN, ...JOURNEY_DONE, ...(opts.storage || {}) };
     await context.addInitScript((s) => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }, storage);
     if (opts.now) {   // stub the real clock: opts.now = '2027-02-20T12:00:00'
         await context.addInitScript((iso) => {
@@ -100,4 +109,4 @@ async function hold(page, key, done, ms = 1500) {
     await Promise.all([page.waitForTimeout(120), frames(page)]);
 }
 
-module.exports = { open, ready, hold, frames, until, thaw, timer, slowMotion, SLOW_FRAME_MS, BASE, PORT };
+module.exports = { open, ready, hold, frames, until, thaw, timer, slowMotion, SLOW_FRAME_MS, BASE, PORT, JOURNEY_DONE };

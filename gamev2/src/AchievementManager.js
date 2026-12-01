@@ -224,6 +224,24 @@ class AchievementManager {
         return this.consumptionProgress().concat(this.fishingProgress(), this.stampProgress(), this.careerProgress());
     }
 
+    /**
+     * Every achievement row, in the overlay's order: Paint the Board, the shop's (itemProgress), then the
+     * progression's (Journey.rows: Explorer, Hello, Reader, Small Talk; none while the gate is off). A
+     * completed row is a star (#542).
+     */
+    rows() {
+        const p = this.paintProgress(), scene = this.scene;
+        const paint = { name: 'Paint the Board', desc: 'Step on every reachable tile in the world',
+            value: p.painted, total: p.total, complete: p.complete };
+        const journey = scene.journey ? Journey.rows(scene.config, scene.journey.save, p.perRoom) : [];
+        return [paint].concat(this.itemProgress(), journey);
+    }
+
+    /** How many stars: completed achievements. */
+    stars() {
+        return Journey.stars(this.rows());
+    }
+
     /** Record a tile the player has stepped on. */
     markVisited(room, x, y) {
         if (!room) return;
@@ -306,3 +324,5 @@ class AchievementManager {
 }
 
 AchievementManager.REGULAR_CUSTOMER = 25;
+/** Rows the Achievements overlay shows under Paint the Board at once; more scroll (#542). */
+AchievementManager.VISIBLE = 6;
