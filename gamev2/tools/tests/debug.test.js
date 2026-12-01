@@ -14,6 +14,30 @@ module.exports = ({ test, assert, fs, path, GV2, game, realConfig, shopWith }) =
         assert.strictEqual(requested('?' + hop.toString()), true, hop.toString());
     });
 
+    test('debug: the online site never turns the mode on, by ?debug or by backtick', () => {
+        const { allowed } = D();
+        assert.strictEqual(allowed({}), true);
+        assert.strictEqual(allowed(undefined), true);
+        assert.strictEqual(allowed({ GAME_ONLINE: { api: 'https://mmo.devh.se' } }), false);
+        const d = game('Object.create(DebugManager.prototype)');
+        Object.assign(d, { scene: {}, panel: null, overlay: { clear() {} }, flagLabels: [], _backtickTimes: [],
+                           _seenBackticks: new WeakSet(), allowed: false });
+        d.setEnabled(true);
+        assert.strictEqual(d.enabled, false);
+        for (let i = 0; i < 3; i++) d.onBacktick({});
+        assert.strictEqual(d.enabled, false);
+        assert.strictEqual(d.panel, null);
+        // offline the same three presses turn it on
+        d.allowed = true;
+        let made = 0;
+        d.setEnabled = function (on) { made++; this.enabled = !!on && this.allowed; };
+        for (let i = 0; i < 3; i++) d.onBacktick({});
+        assert.strictEqual(made, 1);
+        assert.strictEqual(d.enabled, true);
+        assert.ok(/this\.allowed = DebugManager\.allowed\(window\)/.test(fs.readFileSync(path.join(GV2, 'src/DebugManager.js'), 'utf8')),
+            'the constructor reads window.GAME_ONLINE');
+    });
+
     test('debug: a teleport aims at the arrival cell, inside the room; a given cell is clamped; an unknown room is null', () => {
         const config = realConfig(), { target, roomCells } = D();
         for (const key of Object.keys(config.rooms)) {

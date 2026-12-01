@@ -8,7 +8,8 @@
  * second ) turns it on or off for the session. Without the mode nothing
  * here shows or acts: the settings below are saved (localStorage, so they
  * survive the date-travel reloads) but read through on(), which is false
- * while the mode is off.
+ * while the mode is off. On the online site (window.GAME_ONLINE, #559) the
+ * mode never turns on, by ?debug or by backtick, to keep it fair to all.
  *  - grid: collidable cells tinted red, flagged cells yellow with their note
  *  - flagKeys N/E/X: N adds/edits a note on the last clicked cell (it turns
  *    into a flag, kept per district in the district's own cells), E exports
@@ -27,6 +28,7 @@
 class DebugManager {
     constructor(scene) {
         this.scene = scene;
+        this.allowed = DebugManager.allowed(window);
         this.settings = this.loadSettings();
         this.enabled = false;
         this.panel = null;
@@ -65,7 +67,7 @@ class DebugManager {
     }
 
     setEnabled(on) {
-        this.enabled = !!on;
+        this.enabled = !!on && this.allowed;
         if (this.enabled) {
             if (!this.panel) this.panel = new DebugPanel(this);
         } else {
@@ -132,6 +134,7 @@ class DebugManager {
             if (this._seenBackticks.has(e)) return;
             this._seenBackticks.add(e);
         }
+        if (!this.allowed) return;
         // the title screen owns all input; don't open the panel hidden behind it
         const title = this.scene.titleScreen;
         if (title && title.isVisible()) { this._backtickTimes = []; return; }
@@ -410,6 +413,9 @@ class DebugManager {
         });
     }
 }
+
+/** Whether debug mode may be on at all: not on the online site, whose build sets window.GAME_ONLINE. */
+DebugManager.allowed = (win) => !(win && win.GAME_ONLINE);
 
 /** Is debug mode asked for by the URL: `?debug` or `?debug=<anything but 0>`. */
 DebugManager.requested = (search) => {

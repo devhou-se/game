@@ -43,7 +43,9 @@ beside the cast (`trips-and-dates.md`). A player put back at their place is neve
 
 The built page sets `window.GAME_ONLINE` (`api`, `game`, `title`, `solo`) and loads the online pack
 (`Merge.js` + `Online.js`) instead of the game's bundle; the packs' preload hints are gone until there is a
-session. `Online.boot()`, with the loader on screen:
+session. The game reads `window.GAME_ONLINE` too: debug mode (`DebugManager.allowed`) never turns on there, by
+`?debug` or by triple backtick, so every player online plays by the same rules (#563). `Online.boot()`, with the
+loader on screen:
 
 1. **One tab at a time**: a Web Lock (`gamev2_online`) held for the page's life. A second tab shows "The game is
    already open in another tab. Close it, then reload." and stops.
