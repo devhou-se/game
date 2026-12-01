@@ -10,8 +10,7 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
         'Drugstore · Sapporo': ['Pharmacist', 'xander'],
         'Sake bar · Asahikawa': ['Bartender', 'khoi'], 'Bakery · Asahikawa': ['Baker', 'xander'],
         'Woodcraft · Asahikawa': ['Shopkeeper', 'sam'],
-        'Bakery · Karuizawa': ['Baker', 'sam'], 'Souvenirs · Karuizawa': ['Shopkeeper', 'khoi'],
-        'Lounge · Karuizawa': ['Bartender', 'xander'],
+        'Souvenirs · Karuizawa': ['Shopkeeper', 'khoi'],
         'Crab house · Osaka': ['Chef', 'xander'], 'Kushikatsu · Osaka': ['Cook', 'khoi'], 'Stand bar · Osaka': ['Bartender', 'sam'],
         // the floors opened since that have a free cell at the till (#528)
         'Bookshop · Asahikawa': ['Bookseller', 'sam'], 'Shooting gallery · Osaka': ['Keeper', 'xander'],
@@ -30,6 +29,8 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
         'Karaoke bar · Sapporo': [['Bartender', 'xander']], 'Arcade · Osaka': [['Attendant', 'khoi']],
         'Teahouse · Kanazawa 1': [['Hostess', 'sam']], 'Teahouse · Kanazawa 2': [['Hostess', 'xander']],
         'Teahouse · Kanazawa 3': [['Hostess', 'sam']], 'Teahouse · Kanazawa 4': [['Hostess', 'xander']],
+        // Karuizawa's baker and bartender behind their counters (#562)
+        'Bakery · Karuizawa': [['Baker', 'sam']], 'Lounge · Karuizawa': [['Bartender', 'xander']],
     });
 
     test('every shop floor but Zuihoden has its staff, at a till or on the customers\' side, and neighbours never look alike (#466, #528, #540)', () => {
@@ -145,7 +146,7 @@ module.exports = ({ test, assert, fs, path, GV2, worldWith }) => {
             'out["kitchen"] = build(dict(ramen, clerk=(3, 0, "Kk")), family="ramen-shoyu-front", key="ramenya")',
             'out["serverOff"] = build(dict(ramen, server=(6, 2, "Kk")), family="ramen-shoyu-front", key="ramenya")',
             'out["serverDoor"] = build(dict(ramen, server=(3, 4, "Kk")), family="ramen-shoyu-front", key="ramenya")',
-            'out["serverRow"] = build(dict(gh.SHOP, server=(4, 3, "Cc")), family="karuizawa-shop-bakery")',
+            'out["serverRow"] = build(dict(gh.SHOP, server=(4, 3, "Cc")), family="heiwa-shop-sake")',
             'print("\\n" + json.dumps(out))',
         ].join('\n');
         const run = spawnSync('python3', ['-c', snippet], { cwd: GV2, encoding: 'utf8', maxBuffer: 1 << 26, timeout: 60000,

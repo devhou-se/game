@@ -154,7 +154,9 @@ graded at night.
   Nikka board, the karaoke front, the ramen gate); that one lights nothing until it is. Indoors the table also holds the temple hall's
   lights, `devhouse-lantern_0_0`, the stone lantern in the Osaka Devhouse's roof garden (the one Devhouse floor
   that is `lanternLight`, issue #69), the lamps and the back-bar of Kanazawa's whisky bar (`whisky-in-lamp`,
-  `whisky-in-backbar`; the room is `lanternLight` through its layout's `flags`, issue #477), the candle stands and the
+  `whisky-in-backbar`; the room is `lanternLight` through its layout's `flags`, issue #477), the fire, the lanterns and
+the back-bar of Karuizawa's cocktail lounge (`karuizawa-lounge-in-wall-fireplace`, `-in-lantern`, `-in-wall-backbar`;
+`lanternLight` the same way, issue #562), the candle stands and the
 altar of Sendai's Zuihoden (`zuihoden-in-shokudai`, `zuihoden-in-shrine`; the room is `lanternLight`, issue #515), the Great Buddha's halo and the incense burner's embers in Nara's hall (`daibutsuden-in-buddha`, `daibutsuden-in-jokoro`; the room is `lanternLight`, issue #522), and the pendant lamps and the town's lights in the panes of Fukuoka
   Tower's deck (`deck-in-downlight`, `deck-in-window-1..6`; the room is `daylight`, graded as the street is, issue #242). The Don
   Quijote stores are `neonLight` (issue #430): `DayNight.gradeFor` gives them `DayNight.NEON` at every hour, a light

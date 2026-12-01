@@ -132,7 +132,15 @@ government hall (issue #518), a history hall on a home's boards under plaster ov
 the middle to a roped-off stair (furniture, not a way up), two portraits, a case with an old map and a model of
 the hall under glass, and nothing sold; TOKEIDAI, Sapporo's Clock Tower (issue #518), the clock's hall under
 white weatherboards and a green wainscot, the movement behind glass, a window onto the pendulum, two exhibit
-boards and four of the station's benches from behind (seats), and nothing sold. The room is
+boards and four of the station's benches from behind (seats), and nothing sold; and Kyu-Karuizawa Ginza's three
+(issue #562), each the inside of its own front, drawn by generate_karuizawa_art.py: BOULANGERIE, the bakery, on
+terracotta under the half-timbering, the baker on closed boards behind a pastry case (the till) with the wall of
+loaves behind them, a brick oven under the chimney, a table of baskets and a stand of trays (the oven, the
+baskets and the trays say a line); JAMSHOP, the jam and souvenir shop, on boards under a back wall that is shelves
+of jars, a tasting table, the counter, a rack of postcards and a crate of apples (the jars, the table, the
+postcards and the apples say a line); LOUNGE, the cocktail lounge, a stone fireplace with two armchairs (seats)
+and a low table on a rug, a short bar (the till) before a back-bar of bottles, two stools, two casks, two lanterns
+`hung` over the bar and the room `lanternLight` (the fire and the table say a line). The room is
 named by what the front sells (SHOP_TYPES: 'Souvenirs · Sapporo'), its shelves
 are that type's, and a bump on the counter opens the shop list of that type
 (`shopMenu`, a row of Shop.VENUES: a short list of things it sells, or the crab
@@ -524,6 +532,50 @@ NAKAMISE = dict(wall='wwNnnww',
                 kit={'N': ('nakamise-in-sign_0_0', 3), 'F': ('nakamise-in-stall-fans_0_0', 2),
                      'M': ('nakamise-in-stall-cats_0_0', 2), 'K': ('nakamise-in-counter_0_0', 2),
                      'J': ('nakamise-in-senbei_0_0', 1)})
+# Kyu-Karuizawa Ginza's three (issue #562), each the inside of its own front; art: generate_karuizawa_art.py.
+# The boulangerie: the wall of loaves behind the baker, who stands on closed boards behind the pastry case (the
+# till); the brick oven in the east of the wall, under the front's chimney; a table of baskets; trays and tongs
+BOULANGERIE = dict(wall='SsswOow',
+                   floor=['___....',
+                          'Kkk....',
+                          '....Bb.',
+                          '.......',
+                          'Y......'],
+                   door=3, clerk=(1, 0, 'Kk'), back='karuizawa-bakery-in-wall_0_0',
+                   ground=lambda c, r: 'karuizawa-bakery-in-floor_0_0',
+                   kit={'S': ('karuizawa-bakery-in-wall-shelves_0_0', 3, 2), 'O': ('karuizawa-bakery-in-wall-oven_0_0', 2, 2),
+                        'K': ('karuizawa-bakery-in-counter_0_0', 3), 'B': ('karuizawa-bakery-in-breads_0_0', 2),
+                        'Y': ('karuizawa-bakery-in-trays_0_0', 1)})
+# The jam shop: the back wall is the shelves of jars, two bays alternating; the tasting table, the counter (the
+# till) with the shopkeeper behind it, a rack of postcards (1x2, walked behind) and a crate of apples
+JAMSHOP = dict(wall='wJwJwJw',
+               floor=['.......',
+                      '.Tt....',
+                      '....Kk.',
+                      '.......',
+                      'R.....A'],
+               door=3, clerk=(5, 1, 'Kk'), back='karuizawa-jam-in-wall-a_0_0',
+               ground=lambda c, r: 'home-wood-floor_0_0',
+               kit={'J': ('karuizawa-jam-in-wall-b_0_0', 1, 2), 'T': ('karuizawa-jam-in-table_0_0', 2),
+                    'K': ('karuizawa-jam-in-counter_0_0', 2), 'R': ('karuizawa-jam-in-postcards_0_0', 1, 2),
+                    'A': ('karuizawa-jam-in-apples_0_0', 1)})
+# The cocktail lounge: the stone fireplace in the west of the wall, under the front's chimney, two armchairs
+# (seats) and a low table on a rug below it; in the east the back-bar, the bartender on closed boards behind the
+# bar (the till), two stools and a place to stand; a cask in each front corner; two lanterns over the bar
+LOUNGE = dict(wall='FffwBbb',
+              floor=['....___',
+                     'ATA.Kkk',
+                     '....HH.',
+                     '.......',
+                     'Q.....Q'],
+              door=3, clerk=(5, 0, 'Kk'), back='karuizawa-lounge-in-wall_0_0',
+              ground=lambda c, r: 'karuizawa-lounge-in-rug_0_0' if c <= 2 and r <= 2
+              else f"izakaya-in-floor-{'ab'[(c + r) % 2]}_0_0",
+              kit={'F': ('karuizawa-lounge-in-wall-fireplace_0_0', 3, 2), 'B': ('karuizawa-lounge-in-wall-backbar_0_0', 3, 2),
+                   'K': ('karuizawa-lounge-in-counter_0_0', 3), 'A': ('karuizawa-lounge-in-armchair_0_0', 1),
+                   'T': ('karuizawa-lounge-in-table_0_0', 1), 'H': ('whisky-in-stool_0_0', 1), 'Q': ('whisky-in-cask_0_0', 1)},
+              hung=[('karuizawa-lounge-in-lantern_0_0', 4, -1), ('karuizawa-lounge-in-lantern_0_0', 6, -1)],
+              flags=dict(lanternLight=True))        # at night it dims and the fire, the lanterns and the bottles glow
 # San Franbourne's arts centre, the spire (issue #502): its foyer. Nothing is sold: the box office, the doors to the
 # theatre and the posters say a line. The floor and the furniture are the lobby's, a red carpet up the middle
 FOYER = dict(wall='BbDddPQ',          # two rows: the box office, the doors to the theatre, two posters
@@ -572,11 +624,12 @@ TOKEIDAI = dict(wall='BwMmmVD',
                      'M': ('tokeidai-in-wall-works_0_0', 3, 2), 'V': ('tokeidai-in-wall-window_0_0', 1, 2),
                      'H': ('station-bench-back_0_0', 2, 2)})
 # a layout key (the `interior` of the front's row in tools/shopfronts.py FRONTS) -> its layout. `generic` is
-# today's eight fronts on the plain SHOP floor only, never a new front (#448)
+# today's five fronts on the plain SHOP floor only, never a new front (#448)
 SHOP_LAYOUTS = {'generic': SHOP, 'ramenya': RAMEN, 'omiyage': OMIYAGE, 'drugstore': DRUGSTORE, 'crab': CRAB,
                 'okonomiyaki': OKONOMIYAKI, 'shateki': GALLERY, 'shogi': SHOGI,
                 'izakaya': IZAKAYA, 'whisky': WHISKY, 'books': BOOKS, 'nakamise': NAKAMISE, 'foyer': FOYER,
-                'akarenga': AKARENGA, 'tokeidai': TOKEIDAI}
+                'akarenga': AKARENGA, 'tokeidai': TOKEIDAI,
+                'boulangerie': BOULANGERIE, 'jamshop': JAMSHOP, 'lounge': LOUNGE}
 # what a shopfront sells: the sprite family -> (room label, Shop.VENUES id, its shelves)
 SHOP_TYPES = {
     'tanukikoji-shop-souvenir': ('Souvenirs', 'omiyage', 'office-shelf-snacks_0_0'),    # its layout has no S
@@ -592,10 +645,10 @@ SHOP_TYPES = {
     'ramen-narrow-front': ('Ramen', 'ramenya', 'office-shelf-drinks_0_0'),
     'ramen-miso-front': ('Ramen', 'ramenya', 'office-shelf-drinks_0_0'),
     'heiwa-shop-books': ('Bookshop', 'books', 'office-shelf-snacks_0_0'),    # its layout has no S
-    # Karuizawa (issue #261): Kyu-Karuizawa Ginza's bakery, jam and souvenir shop and cocktail lounge
-    'karuizawa-shop-bakery': ('Bakery', 'bakery', 'office-shelf-snacks_0_0'),
-    'karuizawa-shop-jam': ('Souvenirs', 'souvenirs', 'office-shelf-glass_0_0'),
-    'karuizawa-shop-lounge': ('Lounge', 'lounge', 'office-shelf-drinks_0_0'),
+    # Karuizawa (issue #261): Kyu-Karuizawa Ginza's bakery, jam and souvenir shop and cocktail lounge (#562)
+    'karuizawa-shop-bakery': ('Bakery', 'bakery', 'office-shelf-snacks_0_0'),        # its layout has no S
+    'karuizawa-shop-jam': ('Souvenirs', 'souvenirs', 'office-shelf-glass_0_0'),      # its layout has no S
+    'karuizawa-shop-lounge': ('Lounge', 'lounge', 'office-shelf-drinks_0_0'),        # its layout has no S
     # Osaka (issue #398): the crab house on the boardwalk, and Shinsekai's kushikatsu counter, stand bar and ramen shop
     'osaka-crab-restaurant': ('Crab house', 'crab', 'office-freezer_0_0'),
     'osaka-oni-kushikatsu': ('Kushikatsu', 'kushikatsu', 'office-shelf-drinks_0_0'),
@@ -707,7 +760,10 @@ SHOP_FLAVOUR = ('office-counter2', 'ramenya-in-counter', 'omiyage-in-counter', '
                 'bookshop-in-counter', 'bookshop-in-table', 'bookshop-in-shelf',
                 'foyer-in-wall-boxoffice', 'foyer-in-wall-doors', 'foyer-in-wall-poster',
                 'akarenga-in-wall-stair', 'akarenga-in-wall-portrait', 'akarenga-in-case',
-                'tokeidai-in-wall-works', 'tokeidai-in-wall-window', 'tokeidai-in-wall-board')   # every till is reached from below
+                'tokeidai-in-wall-works', 'tokeidai-in-wall-window', 'tokeidai-in-wall-board',
+                'karuizawa-bakery-in-counter', 'karuizawa-bakery-in-wall-oven', 'karuizawa-bakery-in-breads',
+                'karuizawa-jam-in-counter', 'karuizawa-jam-in-wall', 'karuizawa-jam-in-table', 'karuizawa-lounge-in-counter',
+                'karuizawa-lounge-in-wall-fireplace', 'karuizawa-lounge-in-table')   # every till is reached from below
 # Susukino's karaoke bar (issue #372): a room of its own on the shop's floor (SW x SH, the same door column):
 #   wall:  Bbb the wall of bottles (3x2)   Ss the karaoke screen (2x2)   w padded wall
 #   floor: . free   Ccc the bar (3x1: tap, glasses, the till)   T a stool (a seat)   M the microphone stand   K a speaker

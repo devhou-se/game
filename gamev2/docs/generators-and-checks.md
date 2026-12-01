@@ -133,7 +133,7 @@ world (`shopfronts.test.js`, #479).
 1. A front that opens into a shop floor: its `roomgen.SHOP_DOORS` and `SHOP_TYPES` rows, a layout in
    `SHOP_LAYOUTS` (or a builder in `SHOP_BUILDERS`) under a new key, and `FRONTS[family] = dict(interior='<key>')`.
    A front of a kind that already has its own floor takes that key instead (a ramen shop: `ramenya`, #524).
-   Never `generic`: that is the plain `SHOP` floor of the eight fronts that have it today, and the test holds the
+   Never `generic`: that is the plain `SHOP` floor of the five fronts that have it today, and the test holds the
    list (#448). If its layout has a `clerk` cell, also a `SHOP_CLERKS` row in `generate_houses.py` (#466), and a `server` cell a
    `SHOP_SERVERS` row (#540): a till inside a room is tended by somebody (`tools/tests/extras.test.js`).
 2. A front that stays shut: `dict(shut='<reason>')`. A lasting reason says what the building is (a sign

@@ -2,6 +2,7 @@
 // GuttyKreum house look: sheet colours only, held in the tool itself; the larches and the falls' moss ragged
 // clumps shading through green and teal into blue and purple; every pane the pack's dark glass, lit only by
 // the glow spots at night; bread, corn and brass the pack's dim gold. Keys, sizes and anchors stay.
+// The tool also draws the Ginza's three insides (#562); tools/tests/karuizawa-shops.test.js holds those.
 module.exports = ({ test, assert, fs, path, GV2 }) => {
     const png = require(path.join(GV2, 'tools', 'png'));
     const SPR = path.join(GV2, 'assets', 'sprites');

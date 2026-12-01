@@ -393,13 +393,15 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
         }
         if (game('typeof Interactions') === 'undefined') load('utils/Interactions.js');
         const Interactions = game('Interactions'), venues = game('Shop.VENUES'), items = Array.from(game('Shop.DEFAULT_ITEMS'));
-        const shops = { ShopKaruizawa_18_32: [18, 'Bakery · Karuizawa', 'bakery'], ShopKaruizawa_22_32: [22, 'Souvenirs · Karuizawa', 'souvenirs'],
-            ShopKaruizawa_26_32: [26, 'Lounge · Karuizawa', 'lounge'] };
+        // each inside is its own front's, with its own counter (#562)
+        const shops = { ShopKaruizawa_18_32: [18, 'Bakery · Karuizawa', 'bakery', 'karuizawa-bakery-in-counter_0_0'],
+            ShopKaruizawa_22_32: [22, 'Souvenirs · Karuizawa', 'souvenirs', 'karuizawa-jam-in-counter_0_0'],
+            ShopKaruizawa_26_32: [26, 'Lounge · Karuizawa', 'lounge', 'karuizawa-lounge-in-counter_0_0'] };
         assert.deepStrictEqual(Object.keys(cfg.rooms).filter((k) => /^ShopKaruizawa/.test(k)).sort(), Object.keys(shops));
         // (everywhere anybody is put: the def's own cell and each dated state's)
         const stood = new Set(cfg.rooms[KEY].npcs.flatMap((n) => [n, ...Object.values(n.states || {})].map((st) => `${st.gridX},${st.gridY}`)));
         assert.ok(stood.has('13,8') && stood.has('21,8'), 'the two posts told here are counted');
-        for (const [key, [x, title, menu]] of Object.entries(shops)) {
+        for (const [key, [x, title, menu, counter]] of Object.entries(shops)) {
             const r = cfg.rooms[key], d = cfg.rooms[KEY].transporters.find((t) => t.gridX === x && t.gridY === 32);
             // the door is the one open cell of the front's 3x4 footprint
             for (let fx = x - 1; fx <= x + 1; fx++) {
@@ -415,7 +417,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, load, realConfig, worldWi
             assert.strictEqual(r.name, title);
             assert.ok(r.interior === true && r.shopEnabled === false && r.shopMenu === menu, key);
             assert.deepStrictEqual(r.shop, { host: KEY, door: [x, 32], type: menu });
-            assert.deepStrictEqual({ ...Interactions.match('office-counter2_0_0', r, venues) }, { kind: menu, group: 'shop', footprint: true },
+            assert.deepStrictEqual({ ...Interactions.match(counter, r, venues) }, { kind: menu, group: 'shop', footprint: true },
                 `${key}: a bump on the counter opens its list`);
         }
         // the lists: the bakery's and the souvenir shop's are the ones other towns have, the lounge's is new

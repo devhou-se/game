@@ -49,6 +49,8 @@ const Interactions = {
         { kind: 'venue', group: 'shop', pattern: /^shogi-in-desk/, footprint: true, room: 'venue' },
         // Kanazawa's whisky bar (tools/generate_houses.py WHISKY, issue #477): the counter is the till, bumped from a stool
         { kind: 'venue', group: 'shop', pattern: /^whisky-in-counter/, footprint: true, room: 'venue' },
+        // Kyu-Karuizawa Ginza's three (issue #562; tools/generate_houses.py BOULANGERIE, JAMSHOP, LOUNGE): each counter is the till
+        { kind: 'venue', group: 'shop', pattern: /^karuizawa-(bakery|jam|lounge)-in-counter/, footprint: true, room: 'venue' },
         // the Nakamise stall halls of Asakusa (issue #479; tools/generate_houses.py NAKAMISE): the counter is the till
         { kind: 'venue', group: 'shop', pattern: /^nakamise-in-counter/, footprint: true, room: 'venue' },
         { kind: 'water', group: 'water', pattern: /^(office-watercooler|konbini-water)/, footprint: true, room: 'konbini' },
@@ -248,6 +250,16 @@ const Interactions = {
         // ...and at the head of its road (issue #262): Shiraito Falls (its rock arms, either side of the pool, which fishes) and the corn stall
         { kind: 'waterfall', group: 'flavour', pattern: /^karuizawa-falls/, footprint: true, say: 'hundreds of white threads slip out of the rock itself. no river above: the mountain just leaks' },
         { kind: 'corn-stall', group: 'flavour', pattern: /^karuizawa-corn-stall/, footprint: true, say: 'corn off the charcoal, brushed with soy sauce. next bus in forty minutes, which is about right' },
+        // ...and inside the Ginza's three shops (issue #562): the bakery, the jam shop, the cocktail lounge
+        { kind: 'bakery-oven', group: 'flavour', pattern: /^karuizawa-bakery-in-wall-oven/, footprint: true, say: 'the oven door ticks as it cools. the first loaves went in at four this morning' },
+        { kind: 'bakery-breads', group: 'flavour', pattern: /^karuizawa-bakery-in-breads/, footprint: true, say: 'baguettes, boules, a walnut loaf still warm. the crust crackles if you listen close' },
+        { kind: 'bakery-trays', group: 'flavour', pattern: /^karuizawa-bakery-in-trays/, footprint: true, say: 'a stack of trays and a jar of tongs. you click the tongs twice. everybody does' },
+        { kind: 'jam-shelves', group: 'flavour', pattern: /^karuizawa-jam-in-wall/, footprint: true, say: 'strawberry, blueberry, apricot, rhubarb, and one labelled only mountain. you want them all' },
+        { kind: 'jam-tasting', group: 'flavour', pattern: /^karuizawa-jam-in-table/, footprint: true, say: 'open jars and very small spoons. you try the apricot. then, to be fair, the others' },
+        { kind: 'jam-apples', group: 'flavour', pattern: /^karuizawa-jam-in-apples/, footprint: true, say: 'apples from down the valley, cold and sharp. next month they are jam' },
+        { kind: 'jam-postcards', group: 'flavour', pattern: /^karuizawa-jam-in-postcards/, footprint: true, say: 'postcards: the falls, the larches, a chapel in the woods. none of the corn stall' },
+        { kind: 'lounge-fire', group: 'flavour', pattern: /^karuizawa-lounge-in-wall-fireplace/, footprint: true, say: 'larch logs, split small. the fire ticks and settles. your face is warm, your back is not' },
+        { kind: 'lounge-table', group: 'flavour', pattern: /^karuizawa-lounge-in-table/, footprint: true, say: 'a dish of nuts and a candle between the armchairs. nobody is in a hurry here' },
         // Odori Park in the snow festival (issue #219): the corn tent, the sculptures, the frozen fountain
         { kind: 'corn', group: 'flavour', pattern: /^snowfest-stall-corn/, footprint: true, say: 'grilled corn, butter and soy sauce. the queue starts somewhere behind you' },
         { kind: 'snow-castle', group: 'flavour', pattern: /^snow-sculpture-castle/, footprint: true, say: 'a castle keep carved out of packed snow. the board says please do not climb it' },

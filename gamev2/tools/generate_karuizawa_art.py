@@ -48,6 +48,31 @@ small to read:
                                     window with bottles, a brass lantern
                                     by the door, a board with a cocktail glass
 
+And the inside of each (issue #562; tools/generate_houses.py BOULANGERIE, JAMSHOP, LOUNGE), in the fronts' own
+colours. A wall piece (1x2 or wider, 2 rows) fills its cells and carries its room's beam and skirting; the rest
+stand on the floor, outlined:
+
+  karuizawa-bakery-in-floor           1x1  terracotta quarry tiles, four to a cell
+  karuizawa-bakery-in-wall            1x2  the half-timbering from inside: plaster between posts, a boarded dado
+  karuizawa-bakery-in-wall-shelves    3x2  the same wall with three shelves of bread, sacks of flour
+  karuizawa-bakery-in-wall-oven       2x2  the brick oven under the chimney, its door open on embers, a peel
+  karuizawa-bakery-in-counter         3x1  the pastry case (the till): croissants and tarts behind glass
+  karuizawa-bakery-in-breads          2x1  a trestle table of baskets, baguettes and round loaves
+  karuizawa-bakery-in-trays           1x1  a stand of baking trays, a jar of tongs
+  karuizawa-jam-in-wall-a, -b         1x2  the back wall of jars: small jars; tall jars, juice, tins
+  karuizawa-jam-in-counter            2x1  white clapboard under a timber top, wrapping paper, the till
+  karuizawa-jam-in-table              2x1  the tasting table: a checked cloth, open jars, crackers
+  karuizawa-jam-in-apples             1x1  the front's crate of apples
+  karuizawa-jam-in-postcards          1x2  a spinner of postcards: the falls, the larches, the woods
+  karuizawa-lounge-in-wall            1x2  dark boards over the stone dado
+  karuizawa-lounge-in-wall-fireplace  3x2  the stone chimney breast, a mantel, a fire, logs in a niche
+  karuizawa-lounge-in-wall-backbar    3x2  a dark mirror, two shelves of bottles, cupboards
+  karuizawa-lounge-in-counter         3x1  the bar (the till): a shaker, cocktails, a brass rail
+  karuizawa-lounge-in-armchair        1x1  a wing chair in oxblood leather (a seat)
+  karuizawa-lounge-in-table           1x1  a low round table, a candle, nuts
+  karuizawa-lounge-in-rug             1x1  an oxblood weave
+  karuizawa-lounge-in-lantern         1x2  the front's brass lantern on a chain, hung over the bar
+
 And, at the head of the road (issue #262, part 3): the larches (a 2x3 and a 2x4),
 Shiraito Falls (8x3) and the corn stall (3x2). Nothing here is lettered but the
 shopfronts' boards: the falls and the stall need no font.
@@ -443,6 +468,13 @@ def shop_bakery():
     return im
 
 
+def jar(d, x, y, jam, lid):
+    """A jar of jam standing on y (its foot on y - 1), 3 wide: the jam, a lid, a glint."""
+    d.rectangle([x, y - 4, x + 2, y - 1], fill=jam)
+    d.line([(x, y - 5), (x + 2, y - 5)], fill=lid)
+    d.point((x, y - 3), fill=WHITE)
+
+
 def jam_shelves(d, x0, y0, x1, y1, first=0):
     """A window of jam behind dark glass: three shelves of jars, a lid on each."""
     d.rectangle([x0, y0, x1, y1], fill=MOSS_LO)
@@ -450,10 +482,7 @@ def jam_shelves(d, x0, y0, x1, y1, first=0):
     for row, y in enumerate(range(y0 + 10, y1 - 1, 9)):
         d.line([(x0 + 2, y), (x1 - 2, y)], fill=WOOD_LO)
         for n, x in enumerate(range(x0 + 3, x1 - 4, 5)):
-            jam = JAMS[(first + row + n) % 3]
-            d.rectangle([x, y - 4, x + 2, y - 1], fill=jam)
-            d.line([(x, y - 5), (x + 2, y - 5)], fill=WHITE if (row + n) % 2 else GOLD)
-            d.point((x, y - 3), fill=WHITE)
+            jar(d, x, y, JAMS[(first + row + n) % 3], WHITE if (row + n) % 2 else GOLD)
 
 
 def shop_jam():
@@ -528,6 +557,14 @@ def shop_jam():
     return im
 
 
+def bottle(d, x, y, glass, tall):
+    """A bottle standing on y (its foot on y - 1), 3 wide and `tall`: the body, the neck, a cream label, a glint."""
+    d.rectangle([x, y - tall + 4, x + 2, y - 1], fill=glass)
+    d.line([(x + 1, y - tall), (x + 1, y - tall + 3)], fill=glass)
+    d.line([(x, y - 4), (x + 2, y - 4)], fill=CREAM)
+    d.point((x, y - tall + 5), fill=WHITE)
+
+
 def shop_lounge():
     """The cocktail lounge: dark boards over a stone dado, a low slate gable."""
     im, d = canvas(3, 4)                 # 96 x 128; the door is cell (1, 3)
@@ -555,11 +592,7 @@ def shop_lounge():
     pane(d, 13, 70, 29, 92)
     d.rectangle([13, 89, 29, 92], fill=TIMBER_LO); d.line([(13, 88), (29, 88)], fill=TIMBER_HI)   # the shelf they stand on
     for n, x in enumerate((14, 19, 24)):
-        glass, tall = ((GREEN_LO, 12), (RED_LO, 9), (INDIGO_HI, 11))[n]
-        d.rectangle([x, 88 - tall + 4, x + 2, 87], fill=glass)                  # the body
-        d.line([(x + 1, 88 - tall), (x + 1, 88 - tall + 3)], fill=glass)        # the neck
-        d.line([(x, 84), (x + 2, 84)], fill=CREAM)                              # the label
-        d.point((x, 88 - tall + 5), fill=WHITE)
+        bottle(d, x, 88, *((GREEN_LO, 12), (RED_LO, 9), (INDIGO_HI, 11))[n])
     # the door (cell 1, 3): oxblood, a small lit pane, brass on it
     d.rectangle([37, 66, 58, 126], fill=TIMBER_HI); d.line([(37, 66), (58, 66)], fill=WOOD)
     d.rectangle([39, 68, 56, 126], fill=OXBLOOD); d.line([(39, 68), (39, 126)], fill=OXBLOOD_HI)
@@ -604,6 +637,530 @@ def shop_lounge():
     return im
 
 
+
+# ---- inside the Ginza's three (issue #562; tools/generate_houses.py BOULANGERIE, JAMSHOP, LOUNGE) -----------
+# Each room is its front from inside, in the front's colours. A wall piece fills its cells and carries its room's
+# plain wall's beam and skirting on the same rows, so the pieces join; anything stood on the floor is outlined.
+TILE, TILE_HI, JOINT, TILE_LIT = rgb('aa4d31'), rgb('ce6a42'), rgb('904a37'), rgb('d16b56')   # terracotta quarry tiles
+
+
+def bakery_floor():
+    """1x1: terracotta quarry tiles, four to a cell, the two faces alternating, a worn fleck here and there."""
+    im, d = canvas(1, 1)
+    for ty in (0, 16):
+        for tx in (0, 16):
+            d.rectangle([tx, ty, tx + 14, ty + 14], fill=(TILE, TILE_HI)[(tx + ty) // 16 % 2])
+            d.line([(tx, ty), (tx + 13, ty)], fill=TILE_LIT if (tx + ty) // 16 % 2 else TILE_HI)   # lit along the top
+            d.line([(tx + 15, ty), (tx + 15, ty + 15)], fill=JOINT)
+            d.line([(tx, ty + 15), (tx + 15, ty + 15)], fill=JOINT)
+    for x, y in ((5, 9), (22, 4), (27, 22), (9, 26), (12, 3)):
+        d.point((x, y), fill=rgb('f6a583'))                               # worn
+    d.point((20, 27), fill=JOINT); d.point((4, 20), fill=JOINT)
+    return im
+
+
+def bakery_wall_on(d, w):
+    """The bakery's back wall from inside, `w` cells wide: the beam, cream plaster between posts, the
+    rail, a boarded dado, the skirting. Rows 0-3 and 60-63 are every bakery wall piece's."""
+    W = w * C
+    d.rectangle([0, 0, W - 1, 3], fill=TIMBER); d.line([(0, 0), (W - 1, 0)], fill=TIMBER_HI); d.line([(0, 3), (W - 1, 3)], fill=TIMBER_LO)
+    d.rectangle([0, 4, W - 1, 37], fill=PLASTER)
+    d.line([(0, 4), (W - 1, 4)], fill=PLASTER_LO)                         # in the beam's shadow
+    for x0 in range(0, W, C):
+        d.rectangle([x0 + 20, 27, x0 + 31, 37], fill=PLASTER_LO)         # the plaster in two tones
+        d.rectangle([x0, 4, x0 + 2, 37], fill=TIMBER); d.line([(x0, 4), (x0, 37)], fill=TIMBER_HI)
+        for x, y in ((x0 + 12, 30), (x0 + 26, 12), (x0 + 8, 34)):
+            d.point((x, y), fill=CREAM_LO)
+    d.rectangle([0, 38, W - 1, 40], fill=TIMBER); d.line([(0, 38), (W - 1, 38)], fill=TIMBER_HI)
+    d.rectangle([0, 41, W - 1, 59], fill=WOOD_LO); d.line([(0, 41), (W - 1, 41)], fill=WOOD)
+    for x in range(7, W, 8):
+        d.line([(x, 42), (x, 59)], fill=WOOD_DK)
+    d.rectangle([0, 60, W - 1, 63], fill=TIMBER_LO); d.line([(0, 60), (W - 1, 60)], fill=TIMBER)
+
+
+def bakery_wall():
+    """1x2 fill: the plain wall."""
+    im, d = canvas(1, 2)
+    bakery_wall_on(d, 1)
+    return im
+
+
+def bakery_wall_shelves():
+    """3x2 fill: the wall carrying three timber shelves of bread behind the baker: boules and batards, a basket
+    of baguettes, the apple pie of the front's window, rolls and paper bags; two sacks of flour on the dado."""
+    im, d = canvas(3, 2)
+    bakery_wall_on(d, 3)
+    d.rectangle([3, 6, 92, 37], fill=TIMBER_LO)                           # the shelves' back
+    for x in (3, 47, 91):                                                 # the uprights
+        d.rectangle([x, 6, x + 1, 37], fill=TIMBER); d.line([(x, 6), (x, 37)], fill=TIMBER_HI)
+    d.line([(3, 5), (92, 5)], fill=TIMBER_HI)
+    for y in (15, 26):                                                    # the boards (the rail is the third)
+        d.line([(3, y), (92, y)], fill=TIMBER_HI); d.line([(3, y + 1), (92, y + 1)], fill=TIMBER)
+    # the top shelf: boules and batards
+    for n, x in enumerate(range(6, 44, 9)):
+        loaf(d, x, 9, x + 7, 14, (CRUST, CRUST_PALE)[n % 2])
+    for x in (50, 64, 78):
+        loaf(d, x, 10, x + 11, 14)
+    # the middle shelf: a basket of baguettes, round loaves, the pie
+    for n, x in enumerate(range(8, 21, 3)):
+        d.line([(x, 17 + n % 2), (x, 22)], fill=CRUST); d.line([(x + 1, 18 + n % 2), (x + 1, 22)], fill=CRUST_LO)
+        d.point((x, 17 + n % 2), fill=CRUST_HI)
+    d.rectangle([6, 21, 22, 25], fill=WOOD)
+    for x in range(7, 22, 2):
+        d.point((x, 22), fill=WOOD_LO); d.point((x + 1, 24), fill=WOOD_LO)
+    d.line([(6, 21), (22, 21)], fill=WOOD_HI)
+    for n, x in enumerate((26, 34)):
+        loaf(d, x, 20, x + 7, 25, (CRUST_PALE, CRUST)[n])
+    d.rectangle([52, 21, 70, 23], fill=CRUST_PALE); d.line([(53, 20), (69, 20)], fill=CRUST_HI)        # the apple pie
+    for x in range(54, 69, 3):
+        d.point((x, 21 + x % 2), fill=RED_LO)
+    d.rectangle([51, 24, 71, 25], fill=GOLD_LO)
+    for x in (76, 82):                                                    # paper bags, folded over
+        d.rectangle([x, 18, x + 4, 25], fill=CREAM); d.line([(x, 18), (x + 4, 18)], fill=CREAM_LO)
+        d.line([(x + 4, 19), (x + 4, 25)], fill=CREAM_DK)
+    # the bottom shelf: rolls in rows, two long loaves
+    for n, x in enumerate(range(6, 40, 5)):
+        d.rectangle([x, 33, x + 3, 36], fill=(CRUST, CRUST_PALE)[n % 2]); d.line([(x, 33), (x + 3, 33)], fill=CRUST_HI)
+        d.point((x + 3, 36), fill=CRUST_LO)
+    for x in (50, 68):
+        loaf(d, x, 31, x + 15, 36, CRUST_PALE if x == 50 else CRUST)
+    # two sacks of flour on the dado
+    for x in (8, 22):
+        d.rectangle([x, 45, x + 10, 59], fill=CREAM); d.line([(x, 45), (x + 10, 45)], fill=PAPER)
+        d.line([(x + 10, 46), (x + 10, 59)], fill=CREAM_LO); d.line([(x + 2, 44), (x + 8, 44)], fill=CREAM_LO)
+        lettering(d, x + 2, x + 8, 50, CREAM_DK, CREAM_LO)
+    return im
+
+
+def bakery_wall_oven():
+    """2x2 fill: the brick oven, a chimney breast in courses up the whole wall (the front's chimney), a stone
+    lintel over the mouth, the iron door open on embers, a peel leaning beside it."""
+    im, d = canvas(2, 2)
+    bakery_wall_on(d, 2)
+    d.rectangle([6, 0, 57, 63], fill=BRICK)
+    for n, y in enumerate(range(3, 64, 4)):                               # the courses
+        d.line([(6, y), (57, y)], fill=BRICK_LO)
+        for x in range(8 + (n % 2) * 4, 57, 8):
+            d.line([(x, y - 3), (x, y - 1)], fill=BRICK_LO)
+    d.line([(6, 0), (6, 63)], fill=RED); d.line([(57, 0), (57, 63)], fill=BRICK_LO)
+    # the mouth under a stone lintel, stepped into an arch
+    d.rectangle([13, 25, 50, 29], fill=STONE_LO); d.line([(13, 25), (50, 25)], fill=STONE)
+    for x in range(19, 46, 6):
+        d.line([(x, 26), (x, 29)], fill=STONE_DK)
+    d.rectangle([17, 32, 46, 50], fill=BOOTH_LO)
+    d.line([(21, 30), (42, 30)], fill=BOOTH_LO); d.line([(19, 31), (44, 31)], fill=BOOTH_LO)
+    d.rectangle([20, 34, 43, 36], fill=BOOTH)                             # the oven's vault, sooted
+    for x in range(19, 45):                                               # the embers on its floor
+        d.point((x, 49 - (x * 3) % 2), fill=(EMBER, RED_HI, BRICK)[(x * 5) % 3])
+        if x % 4 == 1:
+            d.point((x, 47), fill=EMBER)
+    d.point((26, 46), fill=RED_HI); d.point((35, 46), fill=GOLD)
+    # the sill and the door: iron, swung open to the west
+    d.rectangle([13, 51, 50, 54], fill=STONE_LO); d.line([(13, 51), (50, 51)], fill=STONE); d.line([(13, 54), (50, 54)], fill=STONE_DK)
+    d.rectangle([9, 31, 15, 50], fill=STONE_DK); d.line([(9, 31), (9, 50)], fill=STONE_LO)
+    d.rectangle([11, 39, 12, 41], fill=GOLD_LO)
+    # the peel, leaning on the east of the breast
+    d.line([(53, 30), (53, 62)], fill=WOOD); d.line([(54, 30), (54, 62)], fill=WOOD_LO)
+    d.rectangle([50, 14, 56, 29], fill=WOOD_HI); d.line([(56, 14), (56, 29)], fill=WOOD); d.line([(50, 14), (56, 14)], fill=WOOD)
+    return im
+
+
+def bakery_counter():
+    """3x1 stands: the pastry case, the till: a timber frame, a pale top, a glazed front with croissants and
+    tarts on two shelves, a small brass till on its east end."""
+    im, d = canvas(3, 1)
+    d.rectangle([1, 8, 94, 30], fill=TIMBER); d.line([(1, 8), (1, 30)], fill=TIMBER_HI)
+    d.rectangle([2, 8, 93, 9], fill=PAPER_LO); d.line([(2, 8), (93, 8)], fill=PAPER)     # the top
+    pane(d, 4, 11, 91, 22)
+    d.line([(4, 16), (91, 16)], fill=WOOD_LO)                             # the shelf inside
+    for n, x in enumerate(range(7, 88, 9)):                               # croissants above, tarts below
+        d.rectangle([x + 1, 13, x + 5, 15], fill=CRUST); d.line([(x + 2, 13), (x + 4, 13)], fill=CRUST_HI)
+        d.point((x, 15), fill=CRUST_LO); d.point((x + 6, 15), fill=CRUST_LO); d.point((x + 3, 15), fill=CRUST_LO)
+        d.rectangle([x, 19, x + 6, 21], fill=CRUST_PALE)
+        d.line([(x + 1, 19), (x + 5, 19)], fill=(RED, JAMS[1], EMBER)[n % 3])
+        d.point((x + 3, 20), fill=(RED_LO, RED, GOLD)[n % 3])
+    d.line([(4, 22), (91, 22)], fill=WOOD_LO)
+    d.rectangle([2, 23, 93, 30], fill=TIMBER_LO)                          # the base, in boards
+    for x in range(10, 93, 12):
+        d.line([(x, 24), (x, 30)], fill=TIMBER)
+    d.line([(2, 23), (93, 23)], fill=TIMBER_HI)
+    d.rectangle([77, 1, 90, 7], fill=GOLD); d.line([(77, 1), (90, 1)], fill=GOLD_HI)      # the till
+    d.line([(90, 2), (90, 7)], fill=GOLD_LO); d.rectangle([79, 2, 86, 3], fill=NAVY)
+    for x in range(79, 89, 2):
+        d.point((x, 5), fill=CREAM)
+    d.rectangle([60, 4, 70, 7], fill=PAPER); d.line([(60, 7), (70, 7)], fill=PAPER_LO)    # a stack of paper for the bread
+    outline(im, INK)
+    return im
+
+
+def bakery_breads():
+    """2x1 stands: a trestle table, a basket of baguettes standing, a basket of round loaves, a chalk price card."""
+    im, d = canvas(2, 1)
+    for x in (6, 56):                                                     # the trestles
+        d.line([(x, 18), (x + 3, 29)], fill=WOOD_LO); d.line([(x + 3, 18), (x, 29)], fill=WOOD_LO)
+    d.line([(8, 25), (57, 25)], fill=WOOD_LO)
+    d.rectangle([2, 15, 61, 17], fill=WOOD); d.line([(2, 15), (61, 15)], fill=WOOD_HI); d.line([(2, 17), (61, 17)], fill=WOOD_LO)
+    for n, x in enumerate(range(7, 20, 2)):                               # baguettes, stood in a basket
+        top = 2 + (n * 3) % 4
+        d.line([(x, top), (x, 10)], fill=CRUST if n % 2 else CRUST_PALE)
+        d.point((x, top), fill=CRUST_HI)
+        if n % 2:
+            d.point((x, top + 3), fill=CRUST_LO)
+    d.rectangle([5, 9, 21, 14], fill=WOOD_LO)
+    for x in range(6, 21, 2):
+        d.point((x, 10 + x % 4 // 2), fill=WOOD); d.point((x, 13), fill=WOOD)
+    d.line([(5, 9), (21, 9)], fill=WOOD)
+    d.rectangle([25, 10, 46, 14], fill=WOOD_LO); d.line([(25, 10), (46, 10)], fill=WOOD)  # round loaves
+    for n, x in enumerate((25, 32, 39)):
+        loaf(d, x, 5, x + 7, 11, (CRUST, CRUST_PALE, CRUST)[n])
+    d.rectangle([50, 5, 59, 13], fill=CHALK); d.line([(50, 5), (59, 5)], fill=WOOD_LO)    # the price card
+    d.line([(52, 8), (57, 8)], fill=PAPER_LO); d.line([(52, 10), (55, 10)], fill=PAPER_LO)
+    d.line([(51, 14), (58, 14)], fill=WOOD_LO)
+    outline(im, INK)
+    return im
+
+
+def bakery_trays():
+    """1x1 stands: a stand with a stack of baking trays and a jar of tongs."""
+    im, d = canvas(1, 1)
+    for x in (4, 20):                                                     # the stand
+        d.line([(x, 8), (x, 29)], fill=STONE_DK); d.line([(x + 1, 8), (x + 1, 29)], fill=STONE_LO)
+    for y in range(9, 25, 2):                                             # the trays
+        d.line([(5, y), (20, y)], fill=STONE); d.line([(5, y + 1), (20, y + 1)], fill=STONE_LO)
+        d.point((20, y), fill=STONE_DK)
+    d.line([(4, 26), (21, 26)], fill=STONE_DK)
+    d.line([(24, 6), (25, 18)], fill=STONE); d.line([(28, 6), (27, 18)], fill=STONE_LO)   # the tongs
+    d.point((24, 5), fill=STONE_LO); d.point((28, 5), fill=STONE_DK)
+    d.rectangle([23, 17, 29, 28], fill=PAPER_DK); d.line([(23, 17), (23, 28)], fill=ICE)  # their jar
+    d.line([(23, 17), (29, 17)], fill=WHITE); d.line([(29, 18), (29, 28)], fill=STONE_LO)
+    outline(im, INK)
+    return im
+
+
+def jam_wall(which):
+    """1x2 fill: the back wall is the shelves of jars: a green cornice, a white upright on the left seam, four
+    shelves on white boards, a green skirting. `a` small jars, stacked; `b` tall jars, bottles of juice, cream
+    tins and a price tag."""
+    def build():
+        im, d = canvas(1, 2)
+        d.rectangle([0, 0, 31, 3], fill=MOSS); d.line([(0, 0), (31, 0)], fill=MOSS_HI); d.line([(0, 3), (31, 3)], fill=MOSS_LO)
+        d.rectangle([0, 4, 31, 59], fill=CREAM_LO)                        # the shelves' back
+        d.line([(0, 4), (31, 4)], fill=CREAM_DK)
+        for y in (16, 29, 42, 55):
+            d.line([(0, y), (31, y)], fill=PAPER); d.line([(0, y + 1), (31, y + 1)], fill=PAPER_DK)
+        for row, y in enumerate((16, 29, 42, 55)):
+            if which == 'a':
+                for n, x in enumerate(range(4, 27, 5)):
+                    jar(d, x, y, JAMS[(row + n) % 3], WHITE if (row + n) % 2 else GOLD)
+                    if (n + row) % 3 != 2 and x < 25:                     # stacked two high
+                        jar(d, x + 2, y - 5, JAMS[(row + n + 1) % 3], GOLD if (row + n) % 2 else WHITE)
+            elif row in (0, 2):                                           # tall jars
+                for n, x in enumerate(range(4, 27, 5)):
+                    d.rectangle([x, y - 7, x + 2, y - 1], fill=(JAMS[(n + row) % 3], GOLD)[n % 4 == 3])
+                    d.line([(x, y - 8), (x + 2, y - 8)], fill=(GOLD, WHITE)[n % 2]); d.point((x, y - 6), fill=WHITE)
+                    d.line([(x, y - 4), (x + 2, y - 4)], fill=CREAM)
+            elif row == 1:                                                # bottles of apple juice
+                for n, x in enumerate(range(4, 27, 4)):
+                    bottle(d, x, y, (GOLD_LO, GOLD, RED_LO)[n % 3], 9)
+            else:                                                         # cream tins, a jar on top of two
+                for n, x in enumerate(range(4, 25, 6)):
+                    d.rectangle([x, y - 5, x + 4, y - 1], fill=CREAM); d.line([(x, y - 5), (x + 4, y - 5)], fill=PAPER)
+                    d.line([(x, y - 3), (x + 4, y - 3)], fill=MOSS); d.point((x + 4, y - 2), fill=CREAM_DK)
+                jar(d, 10, y - 5, JAMS[0], GOLD)
+        if which == 'b':                                                  # a price tag on a string
+            d.point((22, 30), fill=CREAM_DK); d.rectangle([20, 31, 25, 34], fill=WHITE); d.line([(21, 33), (24, 33)], fill=RED_LO)
+        d.rectangle([0, 4, 1, 59], fill=PAPER); d.line([(0, 4), (0, 59)], fill=WHITE); d.line([(2, 5), (2, 59)], fill=CREAM_DK)
+        d.rectangle([0, 60, 31, 63], fill=MOSS_LO); d.line([(0, 60), (31, 60)], fill=MOSS)
+        return im
+    return build
+
+
+def jam_counter():
+    """2x1 stands: white clapboard under a timber top with green trim; a roll of wrapping paper, a jar tied with
+    a ribbon, and the till on the east half."""
+    im, d = canvas(2, 1)
+    d.rectangle([1, 12, 62, 30], fill=PAPER)
+    for y in range(15, 30, 3):
+        d.line([(1, y), (62, y)], fill=PAPER_LO)
+    d.line([(1, 12), (1, 30)], fill=WHITE); d.line([(62, 12), (62, 30)], fill=PAPER_DK)
+    d.rectangle([1, 8, 62, 10], fill=TIMBER); d.line([(1, 8), (62, 8)], fill=TIMBER_HI)
+    d.line([(1, 11), (62, 11)], fill=MOSS)
+    d.rectangle([4, 4, 19, 7], fill=CREAM); d.line([(4, 4), (19, 4)], fill=PAPER)        # the wrapping paper
+    for x in range(6, 19, 4):
+        d.line([(x, 5), (x, 7)], fill=RED)
+    d.rectangle([19, 4, 20, 7], fill=CREAM_LO)
+    d.rectangle([25, 2, 29, 7], fill=JAMS[1]); d.line([(25, 1), (29, 1)], fill=GOLD)     # a jar with a ribbon
+    d.line([(25, 4), (29, 4)], fill=RED); d.point((30, 3), fill=RED); d.point((30, 5), fill=RED); d.point((25, 3), fill=WHITE)
+    d.rectangle([42, 1, 57, 7], fill=STONE); d.line([(42, 1), (57, 1)], fill=PAPER_LO)    # the till
+    d.line([(57, 2), (57, 7)], fill=STONE_LO); d.rectangle([44, 2, 50, 3], fill=NAVY)
+    for x in range(44, 56, 2):
+        d.point((x, 5), fill=PAPER)
+    outline(im, INK)
+    return im
+
+
+def jam_table():
+    """2x1 stands: the tasting table, a red-and-white checked cloth, open jars with spoons in them, a plate of
+    crackers."""
+    im, d = canvas(2, 1)
+    for x in (6, 56):
+        d.rectangle([x, 23, x + 1, 29], fill=WOOD_LO)
+    for y in range(8, 23):
+        for x in range(2, 62):
+            check = (x // 2 + y // 2) % 2
+            c = (WHITE, RED)[check] if y < 18 else (PAPER_LO, RED_LO)[check]   # the drop of the cloth, in shade
+            d.point((x, y), fill=c)
+    d.line([(2, 22), (61, 22)], fill=RED_DK)
+    for n, x in enumerate((7, 16, 25)):                                   # open jars, a spoon in each
+        d.rectangle([x, 5, x + 4, 10], fill=JAMS[n]); d.line([(x, 5), (x + 4, 5)], fill=PAPER_LO)
+        d.point((x, 7), fill=WHITE)
+        d.line([(x + 3, 1), (x + 3, 5)], fill=STONE); d.point((x + 3, 1), fill=STONE_LO)
+    d.rectangle([38, 9, 56, 11], fill=PAPER); d.line([(38, 11), (56, 11)], fill=PAPER_DK)  # the plate
+    for x in range(40, 54, 4):
+        d.rectangle([x, 7, x + 2, 8], fill=CRUST_PALE); d.point((x + 1, 7), fill=CRUST_LO)
+    outline(im, INK)
+    return im
+
+
+def jam_apples():
+    """1x1 stands: the front's crate of apples."""
+    im, d = canvas(1, 1)
+    d.rectangle([3, 14, 28, 29], fill=WOOD)
+    for y in (18, 23, 28):
+        d.line([(3, y), (28, y)], fill=WOOD_LO)
+    d.line([(3, 14), (3, 29)], fill=WOOD_HI); d.line([(28, 14), (28, 29)], fill=WOOD_LO)
+    for row, y in enumerate((9, 6)):
+        for n, x in enumerate(range(4 + row * 2, 25 - row * 2, 4)):
+            d.ellipse([x, y + n % 2, x + 3, y + 3 + n % 2], fill=RED if (n + row) % 3 else RED_LO)
+            d.point((x + 1, y + 1 + n % 2), fill=RED_HI)
+    d.point((15, 5), fill=GREEN_LO); d.point((16, 4), fill=GREEN)        # a leaf
+    outline(im, INK)
+    return im
+
+
+def jam_postcards():
+    """1x2 stands: a wire spinner of postcards on a round foot: the falls in blue, the larches in gold, the
+    woods in green, a chapel; a little sign on top."""
+    im, d = canvas(1, 2)
+    d.rectangle([8, 58, 23, 60], fill=STONE_DK); d.line([(9, 57), (22, 57)], fill=STONE_LO)
+    d.line([(15, 12), (15, 57)], fill=STONE); d.line([(16, 12), (16, 57)], fill=STONE_LO)
+    d.rectangle([9, 3, 22, 8], fill=CREAM); d.line([(9, 8), (22, 8)], fill=CREAM_LO)      # the sign
+    lettering(d, 11, 20, 4, MOSS_LO, MOSS)
+    d.line([(15, 9), (15, 11)], fill=STONE_DK)
+    pictures = ((INDIGO_HI, WHITE), (GOLD, GOLD_LO), (GREEN, GREEN_HI), (PAPER_LO, CREAM_DK))
+    for tier, y in enumerate((13, 26, 39)):
+        d.line([(3, y + 11), (28, y + 11)], fill=STONE_DK)                # the wire it hangs on
+        for n, x in enumerate((3, 10, 17, 23)):
+            ground, mark = pictures[(n + tier) % 4]
+            d.rectangle([x, y, x + 5, y + 9], fill=PAPER)
+            d.rectangle([x + 1, y + 1, x + 4, y + 6], fill=ground)
+            if ground == INDIGO_HI:                                       # the falls' threads
+                d.line([(x + 2, y + 2), (x + 2, y + 6)], fill=mark); d.point((x + 4, y + 3), fill=mark)
+            elif ground == GOLD:                                          # a larch
+                d.line([(x + 2, y + 2), (x + 2, y + 6)], fill=mark); d.line([(x + 1, y + 5), (x + 3, y + 5)], fill=mark)
+            elif ground == GREEN:
+                d.line([(x + 1, y + 2), (x + 4, y + 2)], fill=mark)
+            else:                                                         # the chapel's roof
+                d.line([(x + 1, y + 4), (x + 2, y + 2)], fill=mark); d.line([(x + 3, y + 2), (x + 4, y + 4)], fill=mark)
+            d.line([(x + 1, y + 8), (x + 4, y + 8)], fill=PAPER_DK)
+    outline(im, INK)
+    return im
+
+
+def lounge_wall_on(d, w):
+    """The lounge's back wall from inside, `w` cells wide: a dark beam, upright boards, the stone dado from row 44,
+    a skirting. Rows 0-3 and 60-63 are every lounge wall piece's."""
+    W = w * C
+    d.rectangle([0, 0, W - 1, 3], fill=TIMBER_LO); d.line([(0, 0), (W - 1, 0)], fill=TIMBER)
+    d.rectangle([0, 4, W - 1, 43], fill=DUSK)
+    for x in range(0, W, 4):
+        d.line([(x, 5), (x, 43)], fill=DUSK_HI)                           # each board lit on its west edge...
+        d.line([(x + 3, 5), (x + 3, 43)], fill=DUSK_LO)                   # ...its seam on the east
+    d.line([(0, 4), (W - 1, 4)], fill=DUSK_LO)
+    stone_course(d, 0, 44, W, 59, rows=5, bond=8)
+    d.rectangle([0, 60, W - 1, 63], fill=TIMBER_LO); d.line([(0, 60), (W - 1, 60)], fill=TIMBER)
+
+
+def lounge_wall():
+    """1x2 fill: the plain wall."""
+    im, d = canvas(1, 2)
+    lounge_wall_on(d, 1)
+    return im
+
+
+def lounge_wall_fireplace():
+    """3x2 fill: a stone chimney breast the height of the wall, a timber mantel with two brass candlesticks and a
+    small picture of the larches over it, the hearth with a fire of split logs, more logs in a niche to the
+    west, the fire irons to the east; the lounge wall either side."""
+    im, d = canvas(3, 2)
+    lounge_wall_on(d, 3)
+    stone_course(d, 8, 0, 87, 63, rows=6, bond=8)
+    d.line([(8, 0), (8, 63)], fill=STONE); d.line([(87, 0), (87, 63)], fill=STONE_DK)
+    # the picture and the mantel
+    d.rectangle([37, 5, 58, 17], fill=GOLD_LO); d.rectangle([38, 6, 57, 16], fill=WATER_LO)
+    d.rectangle([38, 13, 57, 16], fill=GREEN_LO)
+    for x in (42, 48, 53):
+        d.line([(x, 9), (x, 14)], fill=GOLD); d.line([(x - 1, 12), (x + 1, 12)], fill=GOLD)
+        d.point((x, 8), fill=GOLD_HI)
+    d.rectangle([5, 20, 90, 23], fill=TIMBER); d.line([(5, 20), (90, 20)], fill=TIMBER_HI); d.line([(5, 23), (90, 23)], fill=TIMBER_LO)
+    d.line([(9, 24), (86, 24)], fill=STONE_DK)
+    for x in (20, 75):                                                    # the candlesticks
+        d.line([(x - 1, 19), (x + 1, 19)], fill=GOLD_LO); d.line([(x, 14), (x, 18)], fill=GOLD)
+        d.rectangle([x - 1, 13, x + 1, 13], fill=GOLD)
+        d.line([(x, 9), (x, 12)], fill=CREAM); d.point((x, 8), fill=GOLD_HI)
+    # the hearth: a stone lintel over a dark mouth, the fire on two logs
+    d.rectangle([27, 29, 68, 31], fill=STONE); d.line([(27, 31), (68, 31)], fill=STONE_DK)
+    d.rectangle([30, 32, 65, 56], fill=BOOTH_LO)
+    d.rectangle([31, 32, 64, 35], fill=BOOTH)
+    for n, x in enumerate(range(34, 62)):                                 # the flames, in tongues
+        h = (4, 8, 12, 9, 5, 10, 14, 11, 6, 9, 13, 8, 4)[(x - 34) // 2 % 13] + (x % 2)
+        for k in range(h):
+            y = 51 - k
+            d.point((x, y), fill=EMBER if k < h * 0.35 else RED_HI if k < h * 0.6 else GOLD if k < h - 1 else GOLD_HI)
+    d.rectangle([33, 51, 62, 53], fill=WOOD_LO); d.line([(33, 51), (62, 51)], fill=WOOD)   # the logs
+    d.rectangle([36, 54, 58, 55], fill=BARK); d.point((33, 52), fill=WOOD_HI); d.point((62, 52), fill=WOOD_HI)
+    for x in range(35, 61, 3):
+        d.point((x, 52), fill=EMBER)
+    d.rectangle([24, 57, 71, 59], fill=STONE); d.line([(24, 57), (71, 57)], fill=PAPER_DK); d.line([(24, 59), (71, 59)], fill=STONE_DK)
+    # the log niche to the west, the fire irons to the east
+    d.rectangle([12, 34, 24, 56], fill=BOOTH)
+    for row, y in enumerate(range(52, 34, -4)):
+        for x in range(13 + row % 2, 22, 4):
+            d.rectangle([x, y, x + 3, y + 3], fill=WOOD_LO); d.rectangle([x + 1, y + 1, x + 2, y + 2], fill=WOOD_HI)
+    d.line([(77, 38), (77, 56)], fill=STONE_DK); d.line([(80, 40), (80, 56)], fill=STONE_DK)
+    d.rectangle([75, 56, 82, 57], fill=STONE_DK); d.point((77, 37), fill=GOLD); d.point((80, 39), fill=GOLD)
+    d.line([(78, 38), (79, 38)], fill=GOLD_LO)
+    return im
+
+
+def lounge_wall_backbar():
+    """3x2 fill: the back-bar, a timber frame round a dark mirror, two shelves of the front's bottles, upturned
+    cocktail glasses, cupboards with brass knobs down to the skirting."""
+    im, d = canvas(3, 2)
+    lounge_wall_on(d, 3)
+    d.rectangle([3, 5, 92, 43], fill=TIMBER); d.line([(3, 5), (92, 5)], fill=TIMBER_HI); d.line([(3, 5), (3, 43)], fill=TIMBER_HI)
+    pane(d, 6, 8, 89, 39, step=10)
+    glass = (GREEN_LO, RED_LO, INDIGO_HI, GOLD_LO, GREEN, OXBLOOD)
+    for shelf, y in enumerate((22, 38)):
+        for n, x in enumerate(range(8, 88, 5)):
+            if shelf and 52 <= x <= 72:                                   # the glasses, upturned
+                if n % 2 == 0:
+                    d.line([(x, y - 1), (x + 4, y - 1)], fill=ICE); d.line([(x + 1, y - 2), (x + 3, y - 2)], fill=ICE)
+                    d.line([(x + 2, y - 5), (x + 2, y - 3)], fill=WHITE); d.line([(x + 1, y - 6), (x + 3, y - 6)], fill=WHITE)
+                continue
+            bottle(d, x, y, glass[(n + shelf * 3) % 6], 9 + (n * 7 + shelf) % 5)
+        d.line([(6, y), (89, y)], fill=TIMBER_HI); d.line([(6, y + 1), (89, y + 1)], fill=TIMBER_LO)
+    d.rectangle([3, 41, 92, 43], fill=TIMBER); d.line([(3, 41), (92, 41)], fill=TIMBER_HI)
+    d.rectangle([3, 44, 92, 59], fill=TIMBER_LO)                          # the cupboards
+    for b in range(4):
+        x0 = 5 + b * 22
+        d.rectangle([x0, 45, x0 + 19, 58], fill=TIMBER); d.line([(x0, 45), (x0 + 19, 45)], fill=TIMBER_HI)
+        d.line([(x0, 45), (x0, 58)], fill=TIMBER_HI)
+        d.rectangle([x0 + 3, 48, x0 + 16, 55], outline=TIMBER_LO)
+        d.point((x0 + (17 if b % 2 == 0 else 2), 51), fill=GOLD)
+    return im
+
+
+def lounge_counter():
+    """3x1 stands: the bar, dark timber: a lit top edge, a panelled front, a brass foot rail; a shaker, the front's
+    cocktail glass with its cherry, a small brass till at the east end."""
+    im, d = canvas(3, 1)
+    d.rectangle([1, 9, 94, 12], fill=TIMBER); d.line([(1, 9), (94, 9)], fill=TIMBER_HI); d.line([(1, 12), (94, 12)], fill=TIMBER_LO)
+    d.rectangle([2, 13, 93, 26], fill=DUSK)
+    for x in range(3, 90, 15):                                            # the panels
+        d.rectangle([x + 1, 15, x + 13, 24], fill=DUSK)
+        d.line([(x + 1, 15), (x + 13, 15)], fill=DUSK_HI); d.line([(x + 1, 15), (x + 1, 24)], fill=DUSK_HI)
+        d.line([(x + 2, 24), (x + 13, 24)], fill=DUSK_LO); d.line([(x + 13, 16), (x + 13, 24)], fill=DUSK_LO)
+    d.line([(2, 27), (93, 27)], fill=GOLD); d.line([(2, 28), (93, 28)], fill=GOLD_LO)    # the brass foot rail
+    d.rectangle([2, 29, 93, 30], fill=DUSK_LO)
+    d.rectangle([12, 3, 15, 8], fill=STONE); d.line([(15, 3), (15, 8)], fill=STONE_LO)   # the shaker
+    d.rectangle([13, 1, 14, 2], fill=STONE_LO)
+    for x in (26, 44):                                                    # two cocktails, a cherry in one
+        d.line([(x, 2), (x + 6, 2)], fill=WHITE); d.line([(x + 1, 3), (x + 5, 3)], fill=ICE)
+        d.line([(x + 2, 4), (x + 4, 4)], fill=ICE); d.line([(x + 3, 5), (x + 3, 7)], fill=WHITE)
+        d.line([(x + 1, 8), (x + 5, 8)], fill=WHITE)
+    d.point((28, 3), fill=RED); d.point((47, 1), fill=GOLD)
+    d.rectangle([56, 6, 66, 8], fill=CREAM_LO); d.line([(57, 5), (65, 5)], fill=WOOD_HI)    # a dish of nuts
+    for x in range(58, 65, 2):
+        d.point((x, 5), fill=GOLD_LO)
+    d.rectangle([77, 1, 90, 8], fill=GOLD); d.line([(77, 1), (90, 1)], fill=GOLD_HI)      # the till
+    d.line([(90, 2), (90, 8)], fill=GOLD_LO); d.rectangle([79, 2, 86, 3], fill=NAVY)
+    for x in range(79, 89, 2):
+        d.point((x, 6), fill=CREAM)
+    outline(im, INK)
+    return im
+
+
+def lounge_armchair():
+    """1x1 stands: a wing chair from the front in oxblood leather, brass studs, dark feet; the Devhouses'
+    armchair's proportions, so the same pose sits in it."""
+    im, d = canvas(1, 1)
+    d.rectangle([7, 2, 24, 15], fill=OXBLOOD); d.line([(8, 2), (23, 2)], fill=OXBLOOD_HI)    # the back
+    for x, y in ((11, 6), (16, 6), (21, 6), (13, 10), (18, 10)):
+        d.point((x, y), fill=OXBLOOD_LO)
+    d.rectangle([4, 4, 8, 14], fill=OXBLOOD_HI); d.line([(4, 4), (4, 14)], fill=RED)         # the wings
+    d.rectangle([23, 4, 27, 14], fill=OXBLOOD); d.line([(27, 4), (27, 14)], fill=OXBLOOD_LO)
+    d.rectangle([9, 15, 22, 21], fill=OXBLOOD_HI); d.line([(9, 15), (22, 15)], fill=RED)     # the cushion
+    d.line([(9, 21), (22, 21)], fill=OXBLOOD)
+    d.rectangle([9, 22, 22, 26], fill=OXBLOOD_LO)
+    for x0 in (3, 23):                                                    # the arms, rolled
+        d.rectangle([x0, 13, x0 + 5, 26], fill=OXBLOOD); d.line([(x0, 13), (x0 + 5, 13)], fill=OXBLOOD_HI)
+        d.line([(x0 + 5 if x0 > 3 else x0, 14), (x0 + 5 if x0 > 3 else x0, 26)], fill=OXBLOOD_LO if x0 > 3 else OXBLOOD_HI)
+        for y in range(16, 26, 3):
+            d.point((x0 + 2, y), fill=GOLD)
+    for x in (5, 25):
+        d.rectangle([x, 27, x + 1, 28], fill=WOOD_DK)
+    outline(im, INK)
+    return im
+
+
+def lounge_table():
+    """1x1 stands: a low round table, a candle in a glass, a dish of nuts."""
+    im, d = canvas(1, 1)
+    d.rectangle([14, 20, 17, 26], fill=TIMBER_LO); d.line([(14, 20), (14, 26)], fill=TIMBER)    # the pedestal
+    d.rectangle([10, 27, 21, 28], fill=TIMBER_LO)
+    d.line([(9, 15), (22, 15)], fill=TIMBER_HI)                           # the top
+    d.rectangle([6, 16, 25, 18], fill=TIMBER); d.line([(7, 19), (24, 19)], fill=TIMBER_LO)
+    d.line([(6, 16), (8, 16)], fill=TIMBER_HI)
+    d.rectangle([9, 9, 13, 15], fill=PAPER_DK); d.line([(9, 9), (9, 15)], fill=ICE)        # the candle in its glass
+    d.rectangle([10, 11, 12, 15], fill=CREAM); d.point((11, 10), fill=GOLD_HI); d.point((11, 9), fill=GOLD)
+    d.rectangle([16, 13, 23, 15], fill=CREAM_LO); d.line([(16, 13), (23, 13)], fill=CREAM)  # the nuts
+    for x in range(17, 23, 2):
+        d.point((x, 12), fill=WOOD_HI); d.point((x + 1, 12), fill=GOLD_LO)
+    outline(im, INK)
+    return im
+
+
+def lounge_rug():
+    """1x1 fill: an oxblood weave in rows of two reds, a small gold motif."""
+    im, d = canvas(1, 1)
+    for y in range(C):
+        for x in range(C):
+            c = (OXBLOOD, OXBLOOD_LO)[y // 2 % 2]
+            if (x + 2 * (y // 2)) % 4 == 0:
+                c = OXBLOOD_HI if c == OXBLOOD else OXBLOOD
+            if abs(x - 15.5) + abs(y - 15.5) in (4, 5) or (x, y) in ((15, 15), (16, 16)):
+                c = GOLD_LO
+            d.point((x, y), fill=c)
+    return im
+
+
+def lounge_lantern():
+    """1x2, hung: the front's brass lantern on a chain from the top edge, its cage on rows 38-52, a candle in it."""
+    im, d = canvas(1, 2)
+    for y in range(0, 38):
+        d.point((15, y), fill=GOLD_LO if y % 3 != 2 else STONE_DK); d.point((16, y), fill=STONE_DK if y % 3 != 2 else GOLD_LO)
+    d.rectangle([13, 38, 18, 38], fill=GOLD)
+    d.rectangle([11, 39, 20, 40], fill=GOLD); d.line([(11, 39), (20, 39)], fill=GOLD_HI)
+    d.rectangle([12, 41, 19, 49], fill=GLASS)                             # the glass, dark by day
+    d.line([(12, 41), (12, 49)], fill=GOLD_HI); d.line([(19, 41), (19, 49)], fill=GOLD_LO)
+    d.line([(15, 42), (16, 42)], fill=GLARE)
+    d.rectangle([15, 45, 16, 49], fill=CREAM); d.point((15, 44), fill=GOLD)
+    d.rectangle([11, 50, 20, 51], fill=GOLD); d.line([(11, 51), (20, 51)], fill=GOLD_LO)
+    d.line([(14, 52), (17, 52)], fill=GOLD_LO)
+    outline(im, INK)
+    return im
+
 # What each front lights at night: glow spots (src/utils/Glows.js), in cells from the
 # sprite's top-left, written to its spriteMetadata. The fingerpost has none.
 WARM, GLOW_AMBER = 0xf6dc8c, 0xffb366
@@ -615,6 +1172,11 @@ GLOW = {
                                {'x': 1.5, 'y': 2.85, 'r': 0.6, 'color': WARM, 'a': 0.4}],          # the door glass
     'karuizawa-shop-lounge_0_0': [{'x': 0.66, 'y': 2.5, 'r': 0.9, 'color': GLOW_AMBER, 'a': 0.55},      # the window of bottles
                                   {'x': 2.0, 'y': 2.5, 'r': 0.6, 'color': GLOW_AMBER, 'a': 0.6}],       # the lantern by the door
+    # inside the lounge (#562), which is lanternLight: the fire, the lanterns over the bar, the bottles
+    'karuizawa-lounge-in-wall-fireplace_0_0': [{'x': 1.5, 'y': 1.45, 'r': 1.4, 'ry': 1.0, 'color': 0xff9a4a, 'a': 0.7,
+                                                'pulse': {'period': 2600, 'depth': 0.25}}],
+    'karuizawa-lounge-in-lantern_0_0': [{'x': 0.5, 'y': 1.45, 'r': 1.4, 'color': GLOW_AMBER, 'a': 0.6}],
+    'karuizawa-lounge-in-wall-backbar_0_0': [{'x': 1.5, 'y': 0.8, 'r': 1.6, 'ry': 0.8, 'color': WARM, 'a': 0.45}],
 }
 
 SPRITES = {      # key: (builder, scale, tileNames label)
@@ -626,6 +1188,28 @@ SPRITES = {      # key: (builder, scale, tileNames label)
     'karuizawa-larch_0_1': (larch(4), 2, 'karuizawa-larch'),
     'karuizawa-falls_0_0': (falls, 2, 'karuizawa-falls'),
     'karuizawa-corn-stall_0_0': (corn_stall, 2, 'karuizawa-corn-stall'),
+    # inside the Ginza's three (issue #562)
+    'karuizawa-bakery-in-floor_0_0': (bakery_floor, 2, 'karuizawa-bakery-in-floor'),
+    'karuizawa-bakery-in-wall_0_0': (bakery_wall, 2, 'karuizawa-bakery-in-wall'),
+    'karuizawa-bakery-in-wall-shelves_0_0': (bakery_wall_shelves, 2, 'karuizawa-bakery-in-wall-shelves'),
+    'karuizawa-bakery-in-wall-oven_0_0': (bakery_wall_oven, 2, 'karuizawa-bakery-in-wall-oven'),
+    'karuizawa-bakery-in-counter_0_0': (bakery_counter, 2, 'karuizawa-bakery-in-counter'),
+    'karuizawa-bakery-in-breads_0_0': (bakery_breads, 2, 'karuizawa-bakery-in-breads'),
+    'karuizawa-bakery-in-trays_0_0': (bakery_trays, 2, 'karuizawa-bakery-in-trays'),
+    'karuizawa-jam-in-wall-a_0_0': (jam_wall('a'), 2, 'karuizawa-jam-in-wall-a'),
+    'karuizawa-jam-in-wall-b_0_0': (jam_wall('b'), 2, 'karuizawa-jam-in-wall-b'),
+    'karuizawa-jam-in-counter_0_0': (jam_counter, 2, 'karuizawa-jam-in-counter'),
+    'karuizawa-jam-in-table_0_0': (jam_table, 2, 'karuizawa-jam-in-table'),
+    'karuizawa-jam-in-apples_0_0': (jam_apples, 2, 'karuizawa-jam-in-apples'),
+    'karuizawa-jam-in-postcards_0_0': (jam_postcards, 2, 'karuizawa-jam-in-postcards'),
+    'karuizawa-lounge-in-wall_0_0': (lounge_wall, 2, 'karuizawa-lounge-in-wall'),
+    'karuizawa-lounge-in-wall-fireplace_0_0': (lounge_wall_fireplace, 2, 'karuizawa-lounge-in-wall-fireplace'),
+    'karuizawa-lounge-in-wall-backbar_0_0': (lounge_wall_backbar, 2, 'karuizawa-lounge-in-wall-backbar'),
+    'karuizawa-lounge-in-counter_0_0': (lounge_counter, 2, 'karuizawa-lounge-in-counter'),
+    'karuizawa-lounge-in-armchair_0_0': (lounge_armchair, 2, 'karuizawa-lounge-in-armchair'),
+    'karuizawa-lounge-in-table_0_0': (lounge_table, 2, 'karuizawa-lounge-in-table'),
+    'karuizawa-lounge-in-rug_0_0': (lounge_rug, 2, 'karuizawa-lounge-in-rug'),
+    'karuizawa-lounge-in-lantern_0_0': (lounge_lantern, 2, 'karuizawa-lounge-in-lantern'),
 }
 
 

@@ -132,7 +132,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         assert.ok(out.generic, "SHOP_LAYOUTS['generic'] is the plain SHOP floor");
         // a front leaves this list when it gets a floor of its own; none joins it (#448)
         assert.deepStrictEqual(out.onGeneric, ['heiwa-shop-bakery', 'heiwa-shop-sake', 'heiwa-shop-woodcraft',
-            'karuizawa-shop-bakery', 'karuizawa-shop-jam', 'karuizawa-shop-lounge', 'osaka-oni-kushikatsu', 'osaka-tachinomi']);
+            'osaka-oni-kushikatsu', 'osaka-tachinomi']);
         assert.ok(out.shut && out.shut.includes('sapporo-tv-tower'), 'a front declared shut has no interior');
         assert.ok(out.nothing && out.nothing.includes('nothing'), 'a front with no row has no interior');
         assert.ok(['a:', 'b:', 'c:'].every(p => out.bad.some(l => l.startsWith(p))), out.bad.join('\n'));

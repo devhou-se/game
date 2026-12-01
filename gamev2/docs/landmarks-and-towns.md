@@ -890,6 +890,11 @@ station, walked to from its town like Shirakawa-go and Toyama: it is the **fifth
   | `jam`: the jam and souvenir shop, white clapboard under a green roof | `(21, 29)` | `(22, 32)` | `ShopKaruizawa_22_32` | `Souvenirs · Karuizawa` | `souvenirs` |
   | `lounge`: the cocktail lounge, dark boards over a stone dado | `(25, 29)` | `(26, 32)` | `ShopKaruizawa_26_32` | `Lounge · Karuizawa` | `lounge` |
 
+  Behind each door is that building's inside (issue #562; see Shop floors), drawn by the same art tool in its
+  front's colours: the bakery (`BOULANGERIE`) on terracotta under the half-timbering, the baker behind a pastry case
+  with the wall of loaves behind them and a brick oven under the chimney; the jam shop (`JAMSHOP`) on boards under a
+  back wall of jars, with a tasting table, a rack of postcards and a crate of apples; the lounge (`LOUNGE`) with a
+  stone fireplace and two armchairs under the chimney and a short bar before a back-bar of bottles, dim at night.
   The lounge's list is its own row of `Shop.VENUES` (LOUNGE: Highball, Vodka Redbull, Nama Beer; see Shop).
   Each front's window and door are dark glass by day and glow spots in its `spriteMetadata` (`GLOW` in the
   art tool) at night, so the street is lit after dark. Nothing else is built: no sealed ordinary building, no bin. Keep the doors and the
@@ -1504,7 +1509,8 @@ alley's three counters, the shoyu, narrow and miso fronts (`Ramen · Asahikawa 1
 is `ShopSanFranbourne_42_27`.
 **And to Karuizawa** (issue #261): Kyu-Karuizawa Ginza's bakery (`Bakery · Karuizawa`, list `bakery`), jam
 shop (`Souvenirs · Karuizawa`, list `souvenirs`) and cocktail lounge (`Lounge · Karuizawa`, list `lounge`)
-are `ShopKaruizawa_18_32, ShopKaruizawa_22_32, ShopKaruizawa_26_32` (see Karuizawa).
+are `ShopKaruizawa_18_32, ShopKaruizawa_22_32, ShopKaruizawa_26_32` (see Karuizawa), on the `BOULANGERIE`,
+`JAMSHOP` and `LOUNGE` floors (issue #562).
 **And to Osaka** (#398, #471, #472, #473, #474): the okonomiyaki front on the north bank (`Okonomiyaki · Osaka`, list
 `okonomiyaki`, the OKONOMIYAKI floor) is `ShopOsaka_19_16`, the crab house on the boardwalk (`Crab house · Osaka`, list
 `crab`, the CRAB floor) is `ShopOsaka_30_16`, and Shinsekai's kushikatsu counter (`Kushikatsu · Osaka`, list
@@ -1651,9 +1657,26 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
   (`station-bench-back`, 2x2 stood on its foot row: its top row is the open seat, `Seats.js`), facing the
   movement. The twelve sprites are `generate_house_art.py`'s, in the house look; the stair, the portraits, the
   case, the model, the movement, the window and the boards say seven lines (`Interactions.js`).
-- **A clerk at the counter** (issues #466, #528). Fourteen shop floors have one: the eight on the plain `SHOP` floor, the
+- **Kyu-Karuizawa Ginza's three** (issue #562), each the inside of its own front, built by `build_shop`; the 21
+  `karuizawa-(bakery|jam|lounge)-in-*` sprites are `generate_karuizawa_art.py`'s, in the fronts' colours. Each
+  counter is the till (one `venue` rule). `BOULANGERIE`, the bakery: terracotta tiles (`karuizawa-bakery-in-floor`)
+  under the half-timbered wall (`-in-wall`), its west three cells the shelves of bread (`-in-wall-shelves`, 3x2),
+  the brick oven under the front's chimney in the east (`-in-wall-oven`, 2x2); the pastry case (`-in-counter`, 3x1)
+  with the baker on closed boards behind it, a table of baskets (`-in-breads`) and a stand of trays (`-in-trays`).
+  The oven, the baskets and the trays say a line. `JAMSHOP`, the jam shop: a home's boards under a back wall that is
+  the shelves of jars, two bays alternating (`karuizawa-jam-in-wall-a` / `-b`); the tasting table (`-in-table`), the
+  counter (`-in-counter`) with the shopkeeper behind it on open floor, a rack of postcards (`-in-postcards`, 1x2,
+  walked behind) and a crate of apples (`-in-apples`); the jars, the table, the postcards and the apples say a line.
+  `LOUNGE`, the cocktail lounge: the Izakaya's boards and a rug (`karuizawa-lounge-in-rug`) under the fireplace
+  (`-in-wall-fireplace`, 3x2) in the west of a dark-boarded wall on a stone dado (`-in-wall`); two wing chairs
+  (`-in-armchair`, seats by the Devhouses' armchair rule in `Seats.js`) either side of a low table (`-in-table`);
+  the back-bar (`-in-wall-backbar`, 3x2), the bar (`-in-counter`, 3x1) with the bartender on closed boards behind
+  it, the whisky bar's two stools and two casks, and two lanterns `hung` over the bar (`-in-lantern`). Its `flags`
+  make it `lanternLight`: at night it dims and the fire, the lanterns and the bottles glow. The fire and the table
+  say a line.
+- **A clerk at the counter** (issues #466, #528). Twelve shop floors have one: the five on the plain `SHOP` floor, the
   souvenir shop (`OMIYAGE`), the two crab shops (`CRAB`), the drugstore (`DRUGSTORE`), and, since #528, the
-  bookshop (`BOOKS`) and the shooting gallery (`GALLERY`). Where they stand is the
+  bookshop (`BOOKS`) and the shooting gallery (`GALLERY`), and Karuizawa's jam shop (`JAMSHOP`, floor (5, 1), #562). Where they stand is the
   layout's `clerk=(column, row, the counter's letters)`: the free cell behind the till half of the counter, floor
   (2, 1), room (8, 6); in the drugstore, whose counter stands against the dispensary cabinet, its till end on its own
   row, floor (5, 1). The bookseller stands at the west end of the bookshop's till, floor (0, 3), room (6, 8): the
@@ -1676,7 +1699,8 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
   server; a row's sprite set may be a tuple, one for each shop of the type in door order (the two Nakamise halls,
   the four teahouses), so neighbours do not look alike. `shop_staff` writes both, for `build_shop`, `build_bar`,
   `build_arcade` and `build_chaya`. Today: the ramen bars' cook in the aisle (3, 1) and server past the last stool
-  (6, 3); the gyoza cook on the closed floor under the noren (5, 0); the okonomiyaki server (0, 2); the whisky
+  (6, 3); the gyoza cook on the closed floor under the noren (5, 0); Karuizawa's baker (1, 0) and bartender (5, 0)
+  on closed boards behind the pastry case and the bar (#562); the okonomiyaki server (0, 2); the whisky
   bartender on the back-bar's foot row (3, 0); the shogi keeper beside the desk (1, 0); the Nakamise stallkeeper
   (2, 1); the karaoke bartender on the bottle wall's lower row (1, -1); the teahouse hostess beside the hearth
   (bengara (1, 1), gunjo (5, 1)); the arcade attendant (0, 1), who tends nothing (it sells nothing). Each staffed

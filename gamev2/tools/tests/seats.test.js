@@ -39,6 +39,7 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
             ['distillery-in-stool_0_0', 'stool', 'up', false],
             ['office-chair_0_0', 'chair', 'up', true],
             ['devhouse-armchair_0_0', 'armchair', 'down', false],
+            ['karuizawa-lounge-in-armchair_0_0', 'armchair', 'down', false],
             ['devhouse-toilet_0_0', 'toilet', 'down', false],
             ['lobby-sofa_0_0', 'sofa', 'down', false],
             ['lobby-sofa-back_0_0', 'sofa', 'up', true],

@@ -86,10 +86,10 @@ FRONTS = {
     'zoo-ticket-booth': dict(shut='no door drawn: a ticket window, served through the glass'),
     # Sendai
     'sendai-zuihoden': dict(interior='zuihoden'),
-    # Karuizawa: Kyu-Karuizawa Ginza
-    'karuizawa-shop-bakery': dict(interior='generic'),
-    'karuizawa-shop-jam': dict(interior='generic'),
-    'karuizawa-shop-lounge': dict(interior='generic'),
+    # Karuizawa: Kyu-Karuizawa Ginza, each the inside of its own front (issue #562)
+    'karuizawa-shop-bakery': dict(interior='boulangerie'),
+    'karuizawa-shop-jam': dict(interior='jamshop'),
+    'karuizawa-shop-lounge': dict(interior='lounge'),
     # Kanazawa
     'kanazawa-chaya-a': dict(interior='chaya-gunjo'),
     'kanazawa-chaya-b': dict(interior='chaya-bengara'),
