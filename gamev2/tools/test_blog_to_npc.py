@@ -12,11 +12,13 @@ import copy
 import datetime
 import io
 import json
+import multiprocessing
 import os
 import re
 import struct
 import sys
 import tempfile
+import traceback
 import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -1774,34 +1776,79 @@ def test_distinct():
     assert cd.TARGETS == {'buildings': 0.25, 'sprites': 0.40, 'own': 1 / 3}
 
 
-if __name__ == '__main__':
-    config = b.load_config()
-    test_trim_line()
-    test_merge_same_day()
-    test_same_day_posts(config)
-    test_rehome(config)
-    test_staff(config)
-    test_shipped_whereabouts(config)
-    test_shipped_coverage(config)
-    test_landmark_rules()
-    test_spots(config)
-    test_city_reach(config)
-    test_post_source(config)
-    test_backfill_posts()
-    test_shipped_posts(config)
-    test_photos(config)
-    test_authors(config)
-    test_trips(config)
-    test_post_date(config)
-    test_mock_steer(config)
-    test_not_in_the_way(config)
-    test_wander_pin(config)
-    test_shipped_dialogue(config)
-    test_tiled_ids_stable()
-    test_tiled_maps_in_sync()
-    test_generator_check_skips()
-    test_generator_check_pictures()
-    test_sync_cities_anywhere()
-    test_districts(config)
-    test_distinct()
+TESTS = [
+    test_trim_line,
+    test_merge_same_day,
+    test_same_day_posts,
+    test_rehome,
+    test_staff,
+    test_shipped_whereabouts,
+    test_shipped_coverage,
+    test_landmark_rules,
+    test_spots,
+    test_city_reach,
+    test_post_source,
+    test_backfill_posts,
+    test_shipped_posts,
+    test_photos,
+    test_authors,
+    test_trips,
+    test_post_date,
+    test_mock_steer,
+    test_not_in_the_way,
+    test_wander_pin,
+    test_shipped_dialogue,
+    test_tiled_ids_stable,
+    test_tiled_maps_in_sync,
+    test_generator_check_skips,
+    test_generator_check_pictures,
+    test_sync_cities_anywhere,
+    test_districts,
+    test_distinct,
+]
+
+
+def run(name):
+    """One test in a process of its own, with a config of its own: (name, what it printed, its traceback or None)."""
+    fn = globals()[name]
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out):
+            fn(*([b.load_config()] if fn.__code__.co_argcount else []))
+    except BaseException:
+        return name, out.getvalue(), traceback.format_exc()
+    return name, out.getvalue(), None
+
+
+def main(argv):
+    """Every test, several at a time (`--jobs=<n>`; a core each, up to 8), or the ones whose name contains one of the texts."""
+    jobs = min(os.cpu_count() or 1, 8)
+    texts = []
+    for a in argv:
+        if a.startswith('--jobs='):
+            jobs = max(1, int(a[7:]))
+        else:
+            texts.append(a)
+    names = [fn.__name__ for fn in TESTS if not texts or any(t in fn.__name__ for t in texts)]
+    if not names:
+        print(f'no test is named like {texts}')
+        return 1
+    failed = 0
+    with multiprocessing.Pool(min(jobs, len(names)), maxtasksperchild=1) as pool:
+        for name, printed, error in pool.imap_unordered(run, names):
+            if printed.strip():
+                print(printed.rstrip())
+            if error:
+                failed += 1
+                print(f'FAIL {name}\n{error}')
+    if failed:
+        print(f'{failed} of {len(names)} failed')
+        return 1
+    if texts:
+        print(f'{len(names)} ran, {len(TESTS) - len(names)} left out')
     print('ok')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

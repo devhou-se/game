@@ -40,7 +40,7 @@ Test without keys or network, from `gamev2/`:
 
 ```bash
 python3 tools/blog_to_npc.py --payload post.json --mock --dry-run   # canned LLM reply, nothing written
-python3 tools/test_blog_to_npc.py                                   # unit checks
+python3 tools/test_blog_to_npc.py                                   # unit checks (each test in its own process; <text> runs the ones named like it)
 ```
 
 ## Placement, the rehearsal and re-homing

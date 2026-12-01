@@ -422,10 +422,9 @@ def room_cells(cfg, room_key):
     cells_h = round(room.get('worldHeight', cfg['game']['worldHeight']) / gs)
     blocked, floored = set(), set()
     for layer in room.get('layers', []):
-        tiles = decode_tiles(cfg, layer)
         target = blocked if layer.get('collision') else (floored if layer['name'] == 'Floor' else None)
         if target is not None:
-            target.update(tiles)
+            target.update(layer.get('tiles') or {})
     return cells_w, cells_h, floored, blocked
 
 

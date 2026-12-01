@@ -18,8 +18,10 @@ change (issues #186, #193). Last it runs `make_worldmap.py --pil` and fails if `
 generated room, a map or a generator. One entry, `shopfronts`, runs no tool: it reads the committed
 `config.json` against `tools/shopfronts.py` and fails on a shut shopfront door that table does not account
 for (issue #453, see "Shopfronts" below). The room and map checks take a few seconds and need no Pillow; the
-art tools are listed as `skip` without it, so use `/Library/Developer/CommandLineTools/usr/bin/python3
-tools/check_generators.py` to cover them (ten seconds). None needs a system font: `generate_ads` (#279) and
+art tools are listed as `skip` without it, so use `.venv/bin/python tools/check_generators.py` to cover them
+(`node tools/check.js` makes that venv with the pinned Pillow, and runs this check with the others). The whole
+check takes about 45 seconds: the tools are shared out over several processes, a core each up to 8
+(`--jobs=<n>`), each with a scratch project of its own. None needs a system font: `generate_ads` (#279) and
 `extract_city`'s Don Quijote sign (#346) set their text in the game's own PixelMplus12, so they are checked wherever
 Pillow is.
 

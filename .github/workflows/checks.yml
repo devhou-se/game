@@ -20,14 +20,94 @@ on:
       - '.github/workflows/checks.yml'
   workflow_dispatch:
 
+# One job a check, so they run side by side and a push is judged in the time of the slowest (the unit tests),
+# not the sum. Locally the same five are `node tools/check.js` (gamev2/tools/check.js).
 jobs:
-  checks:
-    name: Game checks
+  unit:
+    name: Unit tests
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: gamev2
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      # some unit tests run a generator or an art tool in a scratch copy
+      - name: Install Pillow
+        run: pip install -r tools/requirements-art.txt
+
+      - name: Unit tests
+        run: node tools/test_game.js
+
+  blog:
+    name: Blog pipeline tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gamev2
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install Pillow
+        run: pip install -r tools/requirements-art.txt
+
+      - name: Blog pipeline tests
+        run: python3 tools/test_blog_to_npc.py
+
+  world:
+    name: The world is playable
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gamev2
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: The world is playable
+        run: node tools/play.js check
+
+      - name: Cities and devhouse.world agree
+        run: python3 tools/sync_cities.py --check
+
+  generators:
+    name: Generators rebuild the committed world
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gamev2
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -49,20 +129,8 @@ jobs:
       - name: Install Pillow
         run: pip install -r tools/requirements-art.txt
 
-      - name: Unit tests
-        run: node tools/test_game.js
-
-      - name: Blog pipeline tests
-        run: python3 tools/test_blog_to_npc.py
-
-      - name: The world is playable
-        run: node tools/play.js check
-
       - name: Generators rebuild the committed world
         run: python3 tools/check_generators.py
-
-      - name: Cities and devhouse.world agree
-        run: python3 tools/sync_cities.py --check
 
   # the online backend (#559): the same tests as the Deploy Online workflow's, without the image
   online-server:

@@ -19,3 +19,6 @@ dist/
 
 # the online backend's secrets (online/.env.example says what goes in it)
 online/.env
+
+# the Pillow that gamev2/tools/check.js runs the generator check with (made on its first run)
+.venv/

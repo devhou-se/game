@@ -114,12 +114,26 @@ cd ../dist && python3 -m http.server 8001
 From `gamev2/`, all must pass (under Workshop: before you return your result, since Workshop does the push):
 
 ```bash
+node tools/check.js                     # all five below at once: about two minutes on a fast machine
+```
+
+It prints each check as it finishes and the whole output of one that failed, and exits 0 only when all five
+passed. Its first run makes `gamev2/.venv` with the Pillow pinned in `tools/requirements-art.txt` (not committed;
+`PYTHON=<interpreter>` uses that one instead), so the generator check never skips its art tools, and a run that
+did skip them fails. `node tools/check.js --browser` runs the browser regression after the five. The five, to
+run one alone while working:
+
+```bash
 node tools/test_game.js                 # unit tests (about 90 s on a fast machine; in a Workshop container 3 minutes with the host quiet, 11 with it loaded)
-python3 tools/test_blog_to_npc.py       # blog pipeline
+python3 tools/test_blog_to_npc.py       # blog pipeline (about a minute; `test_blog_to_npc.py <text>` runs the tests named like it)
 node tools/play.js check                # the world is playable on every trip day
 python3 tools/sync_cities.py --check    # config cities and devhouse.world agree
-/Library/Developer/CommandLineTools/usr/bin/python3 tools/check_generators.py   # needs Pillow
+.venv/bin/python tools/check_generators.py   # needs Pillow (about 45 s)
 ```
+
+- The blog pipeline's tests and the generator check run several at a time too, a process a core up to 8
+  (`--jobs=<n>`): each blog test in a process and a config of its own, each share of the generators in a scratch
+  project of its own.
 
 - The whole unit suite runs its test files several at a time, a worker process a core up to 8 (`--jobs=<n>`;
   `--jobs=1` is one process): a test must not write where another file's test reads.
@@ -131,8 +145,8 @@ python3 tools/sync_cities.py --check    # config cities and devhouse.world agree
   Run the whole suite, `node tools/test_game.js` with no text, once before committing or pushing.
 - Every run ends with the five slowest tests and the total time. Look at that list on the full run: a test that
   has become slow should be narrowed (fewer rooms, dates or cases, or a smaller world) rather than left slow.
-- Plain `python3` may have no Pillow; without it `check_generators.py` skips the art tools. Use an interpreter
-  that has it and make sure the run reports `0 skipped`. Where there is none: a venv with
+- Plain `python3` may have no Pillow; without it `check_generators.py` skips the art tools. `tools/check.js`
+  sees to that; running the check on its own, use `.venv/bin/python`, or any interpreter after
   `pip install -r tools/requirements-art.txt` (PNGs are compared by their pixels, so the art check runs on any
   machine; `generators-and-checks.md`).
 - After a map edit: `node tools/play.js lint <Room>` (0 errors) and look at
@@ -225,7 +239,7 @@ attribution lines.
   Anything else asked for by a fixed URL (the editor's stylesheet, a voice clip) keeps the host's default of
   an hour.
 - The "Checks" workflow (`.github/workflows/checks.yml`) runs the five checks of section 4 on every push to
-  master and every pull request that touches the game. It installs the Pillow pinned in `tools/requirements-art.txt`, so it checks
+  master and every pull request that touches the game, one job a check, side by side (about three minutes). It installs the Pillow pinned in `tools/requirements-art.txt`, so it checks
   the art tools too, and it does not gate the deploy: it is a second signal, not a replacement for running the checks yourself.
 
 ## 8. When something is broken

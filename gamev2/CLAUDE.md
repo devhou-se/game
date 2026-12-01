@@ -44,7 +44,8 @@ the mouse, teleport and state editors; see `docs/hud-input-touch.md`).
 
 ## Checks to run before finishing
 
-From `gamev2/`:
+From `gamev2/`, `node tools/check.js` runs all five at once and says which failed (about two minutes; `--browser`
+adds the browser regression after them). They are:
 
 ```bash
 node tools/test_game.js                 # the game's decision code, no browser
@@ -57,8 +58,9 @@ python3 tools/sync_cities.py --check    # config `cities` and devhouse.world agr
 - `node tools/test_game.js <text> [<text> ...]` runs only the tests whose file name or test name contains one of
   the texts (`node tools/test_game.js trips shop`): use it for the area you are changing. Run the full suite,
   `node tools/test_game.js` with no text, once before committing.
-- Plain `python3` has no Pillow: `check_generators.py` lists the art tools as `skip` without it. Use
-  `/Library/Developer/CommandLineTools/usr/bin/python3` to cover them, and for any imaging tool. Elsewhere a venv with
+- `check_generators.py` lists the art tools as `skip` on a `python3` with no Pillow. `tools/check.js` never skips
+  them: its first run makes `gamev2/.venv` with the pinned Pillow (not committed) and it fails a run that skipped.
+  Run on its own, or for any imaging tool, use `.venv/bin/python`, or any interpreter after
   `pip install -r tools/requirements-art.txt` (the Pillow the Checks workflow uses, and the one Workshop's agent image has already; any 11.2 or newer works): PNGs are compared by pixels, not bytes (`docs/generators-and-checks.md`).
 - After a map edit: `node tools/play.js lint <Room>` and look at `node tools/play.js render <Room> out.png`.
 - After touching `blog_to_npc.py`, a Hokkaido map, the trips or the cast: `python3 tools/rehearse_blog.py`.

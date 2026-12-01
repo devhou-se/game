@@ -55,6 +55,7 @@ set Japanese text use the game's own fonts in fonts/ (#346), so the glyphs, whic
 decide the pixels, are the same on every machine. A new room
 generator belongs in GENERATORS, a new art tool in ART_TOOLS.
 """
+import concurrent.futures
 import json
 import os
 import shutil
@@ -341,7 +342,21 @@ def check(names, root='.'):
     return failures
 
 
+def check_shared(names, jobs):
+    """check(names), the tools shared out over `jobs` processes, each with a scratch project of its own."""
+    jobs = max(1, min(jobs, len(names)))
+    if jobs == 1:
+        return check(names)
+    failures = {}
+    with concurrent.futures.ProcessPoolExecutor(jobs) as pool:
+        for found in pool.map(check, [names[i::jobs] for i in range(jobs)]):
+            failures.update(found)
+    return failures
+
+
 def main(argv):
+    jobs = [int(a[7:]) for a in argv if a.startswith('--jobs=')]
+    argv = [a for a in argv if not a.startswith('--jobs=')]
     names = [a[:-3] if a.endswith('.py') else a for a in argv] or CHECKS
     unknown = [n for n in names if n not in CHECKS]
     if unknown:
@@ -349,7 +364,7 @@ def main(argv):
         return 2
     pillow = have_pillow()
     skipped = skips(names, pillow)
-    failures = check([n for n in names if n not in skipped])
+    failures = check_shared([n for n in names if n not in skipped], jobs[-1] if jobs else min(os.cpu_count() or 1, 8))
     what = lambda n: ('the Tiled maps' if n == TILED else 'the world map' if n == WORLDMAP else
                       'the sprites and prefabs' if n in ART_TOOLS else 'config.json')
     for name in names:
