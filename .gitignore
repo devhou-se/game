@@ -6,6 +6,10 @@ __pycache__/
 *.pyc
 node_modules/
 
+# merge and patch leftovers (git mergetool, patch)
+*.orig
+*.rej
+
 # Firebase deploy cache, browser-tool output
 .firebase/
 .playwright-mcp/
