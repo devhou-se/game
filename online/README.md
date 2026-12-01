@@ -13,7 +13,10 @@ is in `gamev2/docs/online.md`.
 
 ## For the owner
 
-**The GitHub OAuth app** (GitHub → Settings → Developer settings → OAuth Apps → New):
+**The GitHub OAuth app** belongs to the `devhou-se` org, not to a person's account (#571), so it does not go with
+whoever registered it. An org owner registers it (github.com/organizations/devhou-se/settings/applications:
+the org's Settings → Developer settings → OAuth Apps → New OAuth app) or moves an existing one there (the app's
+settings → Transfer ownership → `devhou-se`, which keeps its client id and secret):
 
 | Field | Value |
 |---|---|
@@ -21,6 +24,10 @@ is in `gamev2/docs/online.md`.
 | Authorization callback URL | `https://mmo.devh.se/auth/github/callback` (that is `<PUBLIC_URL>/auth/github/callback`) |
 
 No scope is asked for: the backend reads the player's id, login, name and avatar once, at sign-in.
+
+Players are keyed by their GitHub account id, not by the app, so a new app keeps every save: swap
+`GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` for its own, restart the backend, then delete the old app. Each
+player sees GitHub's authorise prompt once more.
 
 **The container's environment** (`.env.example` has them all):
 
