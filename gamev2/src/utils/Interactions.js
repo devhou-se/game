@@ -128,13 +128,13 @@ const Interactions = {
         { kind: 'masamune-statue', group: 'flavour', pattern: /^zuihoden-in-shrine/, footprint: true, say: 'date masamune, seated in court dress. the one-eyed dragon, carved with two eyes: he asked for that' },
         { kind: 'zuihoden-relics', group: 'flavour', pattern: /^zuihoden-in-case/, footprint: true, say: 'from his grave: a sword, a writing box, a pipe, and one of the oldest pencils in japan' },
         { kind: 'zuihoden-armour', group: 'flavour', pattern: /^zuihoden-in-armour/, footprint: true, say: 'black lacquer, five plates, a gold crescent on the helmet. you would know him a battlefield away' },
-        // Okayama Castle's keep (issue #521; tools/generate_houses.py KEEP, KEEP_TOP): nothing is sold
+        // Okayama Castle's keep (issue #521; tools/generate_houses.py KEEP, build_keep): nothing is sold
         { kind: 'keep-palanquin', group: 'flavour', pattern: /^okayama-keep-in-palanquin/, footprint: true, say: "a lord's palanquin, black lacquer and gold. four bearers, one passenger, no legroom" },
         { kind: 'keep-armour', group: 'flavour', pattern: /^okayama-keep-in-armour/, footprint: true, say: 'a suit of armour on its box, laced in dark blue. it has outlasted everyone who wore it' },
         { kind: 'keep-shachi', group: 'flavour', pattern: /^okayama-keep-in-shachi/, footprint: true, say: 'a gilded roof fish, tail in the air. gold on a black keep: they called it the golden crow' },
         { kind: 'keep-rack', group: 'flavour', pattern: /^okayama-keep-in-wall-rack/, footprint: true, say: 'spears and matchlocks, tagged and dusted. the order to take them down never came' },
         { kind: 'keep-view', group: 'flavour', pattern: /^okayama-keep-in-window/, footprint: true, say: 'korakuen across the river: the lawn, the pond, the little hill. laid out to be seen from here' },
-        // Himeji Castle's keep (issue #520, tools/generate_houses.py HIMEJI_KEEP, HIMEJI_KEEP_TOP): nothing is sold
+        // Himeji Castle's keep (issue #520, tools/generate_houses.py HIMEJI_KEEP, build_keep): nothing is sold
         { kind: 'himeji-rack', group: 'flavour', pattern: /^himeji-keep-in-wall-rack/, footprint: true, say: 'spears and matchlocks on their pegs along the wall. built for a siege that never came' },
         { kind: 'himeji-armour', group: 'flavour', pattern: /^himeji-keep-in-armour/, footprint: true, say: 'armour laced in green, a gold butterfly on its box: the ikeda crest. terumasa raised this keep' },
         { kind: 'himeji-model', group: 'flavour', pattern: /^himeji-keep-in-model/, footprint: true, say: 'the keep in miniature, beam by beam. two great pillars run from the cellar to the top floor' },
@@ -278,7 +278,7 @@ const Interactions = {
         { kind: 'monkey', group: 'flavour', pattern: /^biwa-monkey/, footprint: true, say: 'a monkey. it looks at your bag, then at you, then at your bag' },
         { kind: 'cycle-sign', group: 'flavour', pattern: /^biwa-cycle-sign/, footprint: true, say: 'biwaichi: once round the lake, 200 kilometres. keep the water on your left' },
         { kind: 'station-sign', group: 'flavour', pattern: /^biwa-station-sign/, footprint: true, say: 'omi-takashima. the next train is in fifty minutes. there is no bicycle shop' },
-        // inside Hikone's keep (issue #523; tools/generate_houses.py HIKONE, HIKONE_TOP): nothing is sold
+        // inside Hikone's keep (issue #523; tools/generate_houses.py HIKONE, build_keep): nothing is sold
         { kind: 'hikone-armour', group: 'flavour', pattern: /^biwa-keep-in-armour/, footprint: true, say: "red lacquer from horns to shins: the ii clan's armour. the red devils of hikone, all dressed alike" },
         { kind: 'hikone-banner', group: 'flavour', pattern: /^biwa-keep-in-banner/, footprint: true, say: 'the ii banner: a gold well-curb on red. it went first into the fight at sekigahara' },
         { kind: 'hikone-beam', group: 'flavour', pattern: /^biwa-keep-in-wall-beam/, footprint: true, say: 'a pine trunk used as it grew, bend and all. no two beams in this keep are the same shape' },

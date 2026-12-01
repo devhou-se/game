@@ -21,13 +21,15 @@ upper left, rectangles and pixels only, at half size (32px a cell) and doubled.
   biwa-station-sign_0_0   2x2  Takashima's nameboard, たかしま over a blue band, on two posts
   biwa-fingerpost_0_0     1x2  a wooden post with two arms, at the seam with Nara
 
-inside the keep (issue #523; tools/generate_houses.py HIKONE, HIKONE_TOP):
+inside the keep (issues #523, #556; tools/generate_houses.py HIKONE, one room):
 
   biwa-keep-in-wall_0_0           1x2  the hall's wall: a head beam, white plaster between posts,
                                        a tie rail, a skirting (keep_courses: the pieces join)
   biwa-keep-in-wall-loophole_0_0  1x2  the same with a square gun port
   biwa-keep-in-wall-beam_0_0      3x2  the same with a bent pine beam in front of it
-  biwa-keep-in-stair-up_0_0       1x2  a steep stair going up into the dark: walked into
+  biwa-keep-in-stair-up_0_0       1x3  a steep stair up through the lookout's floor, flat: walked
+                                       up from the hall, its top cell the floor's cut edge
+  biwa-keep-in-edge_0_0           1x1  the cut edge of the lookout's floor, over the hall's wall
   biwa-keep-in-stair-down_0_0     1x1  its hatch in the lookout's floor, seen from above
   biwa-keep-in-armour_0_0         1x2  the Ii clan's red armour on its box, two tall gold horns
   biwa-keep-in-banner_0_0         1x2  the Ii banner, a gold well-curb on red, on a stand
@@ -413,7 +415,7 @@ def fingerpost():
     return im
 
 
-# ---- inside the keep (issue #523; tools/generate_houses.py HIKONE, HIKONE_TOP) -------------
+# ---- inside the keep (issues #523, #556; tools/generate_houses.py HIKONE) ------------------
 def keep_courses(im):
     """What the hall's wall pieces share, so they join (any width, 64 rows): a head beam, white
     plaster, a tie rail, plaster in shade and a skirting, a post at the start of every cell."""
@@ -481,20 +483,44 @@ def keep_beam():
     return im
 
 
+def keep_edge(im=None):
+    """The cut edge of the lookout's floor seen from the front (#556): the lit lip of the boards, a timber band
+    with a joist end every 8px, the shadow where it meets the hall wall's head beam. Fills, tiles sideways."""
+    im = im or hl.canvas(C, C)
+    w = im.width - 1
+    fill(im, (0, 0, w, 0), TIMBER[5])                                   # the boards, cut
+    fill(im, (0, 1, w, 3), TIMBER[4])
+    fill(im, (0, 4, w, 4), TIMBER[0])
+    fill(im, (0, 5, w, 6), TIMBER[4])                                   # the band, lit along its top
+    fill(im, (0, 7, w, 25), TIMBER[2])
+    for x in range(2, im.width, 8):                                     # the joist ends
+        fill(im, (x, 10, x + 4, 20), TIMBER[3])
+        fill(im, (x, 10, x + 4, 10), TIMBER[4])
+        fill(im, (x + 4, 11, x + 4, 20), TIMBER[1])
+        fill(im, (x, 21, x + 4, 21), TIMBER[1])
+    fill(im, (0, 26, w, 27), TIMBER[3])
+    fill(im, (0, 28, w, 29), TIMBER[1])
+    fill(im, (0, 30, w, 31), TIMBER[0])                                 # its shadow on the wall's beam
+    return im
+
+
 def keep_stair_up():
-    """A steep stair seen from in front, going up into the dark: walked into from the hall."""
-    im = keep_courses(hl.canvas(C, 2 * C))
-    fill(im, (4, 14, 27, 63), T('night', 2))
-    fill(im, (4, 14, 27, 15), T('night', 1))
-    for i in range(9):
-        yb = 63 - 5 * i
-        x0, x1 = 5 + i, 26 - i
-        lip, body, riser = (TIMBER[5], TIMBER[4], TIMBER[2]) if i < 6 else (TIMBER[3], TIMBER[1], TIMBER[0])
-        fill(im, (x0, yb - 3, x1, yb - 3), lip)
-        fill(im, (x0, yb - 2, x1, yb - 1), body)
-        fill(im, (x0, yb, x1, yb), riser)
-        if x1 + 1 <= 27:
-            fill(im, (x1 + 1, yb - 2, x1 + 1, yb - 2), T('cream', 1))   # the rope rail
+    """1x3, flat (#556): a steep stair seen from in front, walked up from the hall through the lookout's floor.
+    Its top cell is the floor's cut edge with the stairwell through it; below, the wall's courses either side of
+    the dark opening it climbs in, treads every five rows, lit at the foot, darker going up."""
+    im = keep_edge(hl.canvas(C, 3 * C))
+    wall = keep_courses(hl.canvas(C, 2 * C))
+    im.alpha_composite(wall, (0, C))
+    fill(im, (4, 0, 27, 95), T('night', 2))                             # the stairwell and the opening under it
+    fill(im, (4, 0, 27, 1), T('night', 1))
+    for i in range(18):
+        yb = 95 - 5 * i
+        lip, body, riser = ((TIMBER[5], TIMBER[4], TIMBER[2]) if i < 6 else (TIMBER[4], TIMBER[3], TIMBER[1]) if i < 12
+                            else (TIMBER[3], TIMBER[1], TIMBER[0]))
+        fill(im, (6, yb - 3, 25, yb - 3), lip)
+        fill(im, (6, yb - 2, 25, yb - 1), body)
+        fill(im, (6, yb, 25, yb), riser)
+        fill(im, (26, yb - 2, 26, yb - 2), T('cream', 1))               # the rope rail
     return im
 
 
@@ -699,6 +725,7 @@ SPRITES = {
     'biwa-keep-in-wall-loophole_0_0': keep_loophole,
     'biwa-keep-in-wall-beam_0_0': keep_beam,
     'biwa-keep-in-stair-up_0_0': keep_stair_up,
+    'biwa-keep-in-edge_0_0': keep_edge,
     'biwa-keep-in-stair-down_0_0': keep_stair_down,
     'biwa-keep-in-armour_0_0': keep_armour,
     'biwa-keep-in-banner_0_0': keep_banner,

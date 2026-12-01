@@ -14,9 +14,9 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
     const ART = {
         'biwa-hikone-keep_0_0': [6, 6], 'biwa-torii_0_0': [2, 3], 'biwa-tunnel_0_0': [4, 3], 'biwa-monkey_0_0': [1, 1],
         'biwa-cycle-sign_0_0': [1, 2], 'biwa-paddy_0_0': [1, 1], 'biwa-station-sign_0_0': [2, 2], 'biwa-fingerpost_0_0': [1, 2],
-        // inside the keep (#523)
+        // inside the keep (#523; the stair 1x3 and the edge, #556)
         'biwa-keep-in-wall_0_0': [1, 2], 'biwa-keep-in-wall-loophole_0_0': [1, 2], 'biwa-keep-in-wall-beam_0_0': [3, 2],
-        'biwa-keep-in-stair-up_0_0': [1, 2], 'biwa-keep-in-stair-down_0_0': [1, 1], 'biwa-keep-in-armour_0_0': [1, 2],
+        'biwa-keep-in-stair-up_0_0': [1, 3], 'biwa-keep-in-edge_0_0': [1, 1], 'biwa-keep-in-stair-down_0_0': [1, 1], 'biwa-keep-in-armour_0_0': [1, 2],
         'biwa-keep-in-banner_0_0': [1, 2], 'biwa-keep-in-window-1_0_0': [2, 2], 'biwa-keep-in-window-2_0_0': [2, 2],
         'biwa-keep-in-window-3_0_0': [2, 2],
     };
@@ -95,11 +95,18 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
             for (let y = 0; y < 12; y++) for (let x = x0; x < x0 + 64; x++) rows.push(img.data.readUInt32BE(px(img, x, y)));
             return rows.join();
         };
-        const pieces = ['wall', 'wall-loophole', 'stair-up'].map((k) => decode(`biwa-keep-in-${k}_0_0`));
+        const pieces = ['wall', 'wall-loophole'].map((k) => decode(`biwa-keep-in-${k}_0_0`));
         const beam = decode('biwa-keep-in-wall-beam_0_0');
         const want = head(pieces[0], 0);
         for (const img of pieces) assert.strictEqual(head(img, 0), want, 'a wall piece whose head beam does not join');
         for (const x0 of [0, 64, 128]) assert.strictEqual(head(beam, x0), want, `the beam's third at ${x0} does not join`);
+        // the stair's top cell is the lookout floor's cut edge outside the stairwell (half-size columns 4..27)
+        const sides = (img) => {
+            const out = [];
+            for (let y = 0; y < 64; y++) for (const x0 of [0, 56]) out.push(img.data.slice(px(img, x0, y), px(img, x0 + 8, y)).toString('hex'));
+            return out.join();
+        };
+        assert.strictEqual(sides(decode('biwa-keep-in-stair-up_0_0')), sides(decode('biwa-keep-in-edge_0_0')), 'the stair cuts through the edge');
         const panes = [1, 2, 3].map((n) => decode(`biwa-keep-in-window-${n}_0_0`).data.toString('hex'));
         assert.strictEqual(new Set(panes).size, 3, 'the three panes are one picture');
         const clear = (key) => { const { data } = decode(key); for (let i = 3; i < data.length; i += 4) if (!data[i]) return true; return false; };

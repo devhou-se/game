@@ -204,9 +204,9 @@ the cell in front of its door can be walked to (`node tools/play.js reach <Room>
   terminal. Fukuoka has no sealed landmark. Opened by #502: San Franbourne's pyramid (an office block,
   `LobbySanFranbourne_36_27`), its spire (the arts centre's foyer, `ShopSanFranbourne_42_27`) and Asahikawa
   Station's hall (a concourse with no platform, `ShopAsahikawa_32_9`). Opened by #521: Okayama Castle (a landing
-  on the river, a display floor `ShopOkayama_17_18` and its lookout `ShopOkayama_17_18Up`). Opened by #518:
+  on the river, a display floor and its lookout in one room, `ShopOkayama_17_18`). Opened by #518:
   Sapporo's Akarenga (a history hall, `ShopSapporo_5_16`) and Clock Tower (the clock's hall, `ShopSapporo_39_18`).
-  Opened by #523: Hikone's keep on Lake Biwa (a hall and a lookout, `ShopLakeBiwa_35_11`).
+  Opened by #523: Hikone's keep on Lake Biwa (a hall and its lookout in one room, `ShopLakeBiwa_35_11`).
 - **Gateways you walk through, not buildings**: the Kaminarimon (Market), the Imperial Palace gate, the
   Dotonbori arch, the Shinsekai gate, the Tanukikoji and ramen-alley gates, the Nagamachi gate
   (`sendai-gate`), Kanazawa's Ishikawa gate, Himeji's gatehouse and Koko-en gate, the Nandaimon, the Biwa
@@ -598,8 +598,8 @@ Himeji and Okayama" below.
   (columns 5 and 41, unbroken) and parts the rooms (column 18 open on rows 28-29, column 31 on rows 34-35),
   so the walk is a zigzag. Its paths are one cell of stepping stones (`b.paver`), not gravel. The border
   woods are pine and cedar; maples grow only in room C. A timber **gate** spans (13,7) and (14,7) in the keep’s stone base.
-  Walk north from either (13,8) or (14,8) on Honmaru to enter `Castle · Himeji`. The stair leads to
-  `Lookout · Himeji`, and the hall’s mat returns to Honmaru at (13,8) (see Shop floors, #520).
+  Walk north from either (13,8) or (14,8) on Honmaru to enter `Castle · Himeji`. The stair in the hall's back wall
+  is walked up to the lookout in the same room (#556), and the hall’s mat returns to Honmaru at (13,8) (see Shop floors, #520).
   The remaining keep cells and the turret are solid.
 - **Okayama** (`tools/generate_okayama.py`, issues #267, #276) is a stroll: the garden is the district, the
   keep is scenery, and the road ends. The avenue comes in from Himeji (34..43, 18..22; road
@@ -685,8 +685,8 @@ Himeji and Okayama" below.
   - **Hikone Castle**: the white keep (`biwa-hikone-keep`, 6x6 at (33,6): a coursed stone base, three white
     tiers under dark tiled roofs, gables on the middle tier, bell windows, gilt ridge ends; all 36 cells
     solid but the two of the timber gate drawn in its base, (35,11) and (36,11), its pair of doors (#523) into
-    `Hikone keep · Lake Biwa` (`ShopLakeBiwa_35_11`) and, up its stair, `Lookout · Lake Biwa`
-    (`LookoutLakeBiwa_35_11`); `game.lookUp.sprites` has it) on a **wooded knoll**, reached from the spur on rows 18-19 up ONE
+    `Hikone keep · Lake Biwa` (`ShopLakeBiwa_35_11`), whose lookout is up its stair in the same room (#556);
+    `game.lookUp.sprites` has it) on a **wooded knoll**, reached from the spur on rows 18-19 up ONE
     flight of stone steps (35..36, 13..17) through the pines to a small paved apron (34..37, 12). No wall
     sprite, no terrace, no moat (see "Later districts" below for how it differs from Himeji and Okayama).
     From the apron the camera looks up and the whole keep is in view on desktop.
@@ -1523,8 +1523,8 @@ dict(interior='zuihoden')`) opens into `Zuihoden · Sendai`, the ZUIHODEN room o
 
 **And to Okayama** (#521): the castle's keep, its pair of doors at (17,18) and (18,18) up steps from its landing
 on the river (a `SHOP_DOORS` row `[(3, 6), (4, 6)]`, `FRONTS['okayama-keep'] = dict(interior='okayama-keep')`),
-opens into `Castle · Okayama`, `ShopOkayama_17_18`, and up its stair to `Lookout · Okayama`,
-`ShopOkayama_17_18Up`; nothing is sold (tests find both by their `shop` markers).
+opens into `Castle · Okayama`, `ShopOkayama_17_18`, whose lookout is up its stair in the same room (#556);
+nothing is sold (tests find it by its `shop` marker).
 **And to Shirakawa-go** (#517): the big gassho farmhouse's door at (19,10) (a `SHOP_DOORS` row `[(2, 4)]`,
 `FRONTS['shirakawa-gassho'] = dict(interior='gassho')`) opens into `Farmhouse · Shirakawa-go`, the GASSHO room of
 its own, no list; it is `ShopShirakawago_19_10` (tests find it by its `shop` marker, not its key). The second big
@@ -1536,7 +1536,7 @@ the DAIBUTSUDEN room of its own, no list; it is `ShopNara_36_9` (tests find it b
 
 **Himeji's keep** (#520) opens at (13,7) and (14,7). Its `SHOP_DOORS` offsets are `[(5, 7), (6, 7)]`,
 and its `FRONTS` row selects the `himeji-keep` interior. Both cells lead to `Castle · Himeji`
-(`ShopHimeji_13_7`), where the stair leads to `Lookout · Himeji` (`ShopHimeji_13_7Up`).
+(`ShopHimeji_13_7`), where the stair is walked up to the lookout in the same room (#556).
 
 **And to Asakusa** (#479): the two Nakamise stall halls either side of the temple approach in `Market`, laid from
 `shrine-walls` tiles, had no door drawn. Each now has `nakamise-door_0_0`, a door sprite of its own in place of the
@@ -1716,16 +1716,14 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
   the Izakaya's dark boards; seven `zuihoden-in-*` sprites by `generate_house_art.py` in the house look. Nothing
   is sold (no `shopMenu`). The room is `lanternLight`, with two `Glows.SPRITES` rows (the candle stand, the
   altar); the offering box is the temple's rule (¥5, a blessing, `TempleVisit`), and the statue, the case and the
-  armour each say a line. Okayama Castle's keep (`okayama-keep`, issue #521) is two rooms built by
-  `build_okayama_keep`: `KEEP`, a display floor two columns wider than the shop's (9x5, the same rows) on the
-  Izakaya's dark boards under a two-row wall of black boards and white plaster, with a rack of spears and
-  matchlocks on it, a stair up in it (its top cell solid, its lower cell walked into going north, as the
-  lobby's lift), the armour, the gilded roof fish and the palanquin standing on the floor; and `KEEP_TOP`, the
-  lookout (8x3, `daylight`), whose wall is four open windows over Korakuen (one view cut in four) and whose
-  way down is a hatch in its front edge on the stair's column. Eleven `okayama-keep-in-*` sprites by
-  `generate_house_art.py`; the palanquin, the armour, the roof fish, the rack and the windows each say a line.
-  A held key carries on through a room change: from the street it stops at the palanquin, up the stair at the
-  window, down it on the hall's free stair column, out of the door on the quay, whose boat steps carry no water.
+  armour each say a line. Okayama Castle's keep (`okayama-keep`, issue #521) is `KEEP`, one room built by
+  `build_keep` (see Keeps, below): a display floor two columns wider than the shop's (9x5) on the Izakaya's dark
+  boards under a two-row wall of black boards and white plaster, with a rack of spears and matchlocks on it, the
+  stair up in it, the armour, the gilded roof fish and the palanquin standing on the floor; and over that wall the
+  lookout, whose wall is four open windows over Korakuen (one view cut in four) and a plain bay. Twelve
+  `okayama-keep-in-*` sprites by `generate_house_art.py`; the palanquin, the armour, the roof fish, the rack and
+  the windows each say a line. A key held from the street stops at the palanquin, and out of the door on the
+  quay, whose boat steps carry no water.
   A builder is called `(name, host, front, family, key)` and may return a third value, `{key: room}`, the rooms
   up from its own: each gets the marker `shop: {host, of: <the front's room>, type}` and no `door` (nobody's kept
   door), and is built, kept and dropped with its front's room. A front with a pair of doors lists both in its
@@ -1739,16 +1737,13 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
   home's (the step board, the genkan stone, the doormat). Seven `gassho-in-*` sprites by
   `generate_hokuriku_art.py` in the house look. Nothing is sold (no `shopMenu`): the hearth, the tools, the coat,
   the ladder, the trays and the bales each say a line. Himeji Castle's keep (`himeji-keep`, key `himeji-keep`,
-  issue #520) is two rooms, built by `build_himeji_keep`: `HIMEJI_KEEP`, a hall 9x5 on the shop's rows (its door
-  column the hall's middle), a two-row back wall of white plaster over dark boards between timber posts, two
-  weapon racks on it (spears and matchlocks), two suits of armour laced in green and a model of the keep standing
-  on the floor, on the Izakaya's dark boards; in the back wall, off the door's column, a steep stair walked into
-  going north, which goes up to `HIMEJI_KEEP_TOP`, the lookout, 8x3 under four windows that are one view south
-  over the white wall, the moat, the avenue and Koko-en, its way down a hatch in its front edge on the stair's
-  column. A key held up the stair stops at a window, down the hatch at the hall's front edge, in from the street
-  at the model (the held-key rule). The lookout is `daylight`; the hall is lit. Ten `himeji-keep-in-*` sprites by
-  `generate_house_art.py` in the house look. Nothing is sold: the racks, the armour, the model and the windows
-  each say a line.
+  issue #520) is `HIMEJI_KEEP`, one room built by `build_keep` (see Keeps, below): a hall 9x5 (its door column
+  the hall's middle), a two-row back wall of white plaster over dark boards between timber posts, two weapon racks
+  on it (spears and matchlocks), two suits of armour laced in green and a model of the keep standing on the floor,
+  on the Izakaya's dark boards; in the back wall, off the door's column, the steep stair up to the lookout, under
+  four windows that are one view south over the white wall, the moat, the avenue and Koko-en, and a plain bay. A
+  key held in from the street stops at the model. Eleven `himeji-keep-in-*` sprites by `generate_house_art.py` in
+  the house look. Nothing is sold: the racks, the armour, the model and the windows each say a line.
   Nara's Great Buddha Hall (`nara-daibutsuden`, key
   `daibutsuden`, issue #522) is `DAIBUTSUDEN`, built by `build_daibutsuden` on the lobby's floor and door column
   (11x6): a back wall three rows deep inside the room's outline (white plaster between timber posts under a head
@@ -1763,7 +1758,7 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
   to his face from the cells before his dais. A further shopfront
   gets a room of its own the same way: a layout, a builder, a row in `SHOP_BUILDERS` and the
   front's `FRONTS` row naming its key. A builder is called `(name, host, front, family, key)`, `key` the room's
-  key, and returns `(room, arrive)` or `(room, arrive, {key: room})` with the rooms up from it (a lookout), which
+  key, and returns `(room, arrive)` or `(room, arrive, {key: room})` with the rooms up from it (the port tower's lookout), which
   `apply()` writes beside it. Toyama's two landmarks (#516) are built so: `build_museum` lays `MUSEUM`, the Glass
   Art Museum, on the lobby's 11x6 floor and chequer under two rows of cedar louvres (`toyama-museum-in-wall`,
   inside the boundary): a boat heaped with glass floats on a black dais, two clumps of glass reeds and two works on
@@ -1778,18 +1773,27 @@ the door by its sprite, so a moved hall needs only a re-run. Tests: `tools/tests
   drawn by `generate_hokuriku_art.py` in the house look. The boat, reeds, works, desk, panes and board each say a
   line (`Interactions.js`); the lobby kit's desk, lift and directory are not used, because a bump on them is the
   job (Career) in any room, nor is the `deck` marker, which would make the door Fukuoka Tower's ride.
-  Hikone's keep on Lake Biwa (#523) is built the same way by `build_hikone_keep`: `HIKONE`, a small hall on the
-  shop floor's 7x5 shell, of pale bare boards (`home-wood-floor`) under a back wall of white plaster between
-  posts (`biwa-keep-in-wall`, the same with a gun port, `-wall-loophole`, and one great bent pine beam,
-  `-wall-beam`, 3x2), the Ii clan's red armour with its two tall gold horns on the door's axis
-  (`-armour`, 1x2) and their banner (`-banner`, 1x2), and a steep stair (`-stair-up`: its top cell solid, its
-  lower cell walked into going north) up to `HIKONE_TOP`, a 6x3 lookout of the same boards whose back is three
-  bell windows (`-window-1..3`, one view west over the lake to the Hira range cut in three), its way down a
-  hatch (`-stair-down`) in its front edge, walked onto going south. The stair is on a column of its own and the
-  armour stands on the door's, so a held key stops at the armour from the street, at the window up the stair,
-  walks the hall's free column down it and walks on down the castle steps out of the door. The lookout is
-  `daylight`; the hall is not. The ten `biwa-keep-in-*` sprites are drawn by `generate_lakebiwa_art.py`, which
-  also draws the gate in the keep's base; the armour, banner, beam, gun port and windows each say a line.
+  Hikone's keep on Lake Biwa (#523) is `HIKONE`, one room built by `build_keep` (see Keeps, below): a small hall
+  7x5, of pale bare boards (`home-wood-floor`) under a back wall of white plaster between posts
+  (`biwa-keep-in-wall`, the same with a gun port, `-wall-loophole`, and one great bent pine beam, `-wall-beam`,
+  3x2), the Ii clan's red armour with its two tall gold horns on the door's axis (`-armour`, 1x2) and their
+  banner (`-banner`, 1x2), both on the hall's first row, and a steep stair up to a lookout of the same boards
+  whose back is a plain bay and three bell windows (`-window-1..3`, one view west over the lake to the Hira range
+  cut in three). The armour stands on the door's column, so a held key stops at it from the street. The eleven
+  `biwa-keep-in-*` sprites are drawn by `generate_lakebiwa_art.py`, which also draws the gate in the keep's base;
+  the armour, banner, beam, gun port and windows each say a line.
+- **Keeps** (#556): a castle keep is ONE room, as a pagoda is (`generate_pagodas.py`): never a second room up a
+  transporter. `build_keep` builds all three (`HIMEJI_KEEP`, `KEEP`, `HIKONE`) from the `KEEPS` table, keyed by the
+  interior key (`himeji-keep`, `okayama-keep`, `hikone-keep`). The room is 20x18 and the hall keeps its layout,
+  its first board row on row 11 (`KEEP_Y`): rows 3-4 are the lookout's wall (its window panes and a plain wall
+  bay, solid, in the boundary), rows 5-7 the lookout's boards, row 8 the lookout floor's cut edge (`<keep>-edge`,
+  drawn on every column, walked only on the stair's), rows 9-10 the hall's back wall, rows 11-15 the hall, and
+  the mat on row 16. The stair (`<keep>-stair-up`, 1x3, flat on Over Floor) covers rows 8-10 of its column and
+  comes out of the hatch (`<keep>-stair-down`) on the lookout's last row: you walk up and down it, with no fade,
+  and the boundary's notches either side of it hold you on the stair and on the lookout's boards. The lookout is
+  as wide as the hall; the columns no pane starts on take the keep's plain `wall`. The room has no light flag: it
+  is lit at every hour, the lookout's windows too (`daylight` would grade the hall as the street,
+  `lanternLight` would dim it all at night). The HUD bar reads the keep's name throughout.
 - **Named by what the front sells** (`SHOP_TYPES`: sprite family -> label, list, shelves): `Souvenirs · Sapporo`,
   `Crab shop · Sapporo`, `Drugstore · Sapporo`, `Karaoke bar · Sapporo` (numbered only where a town has several
   of one type that open: a front that is skipped takes no number and is not counted, #517).

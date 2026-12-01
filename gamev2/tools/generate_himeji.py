@@ -38,7 +38,7 @@ has placed there. The build order for the whole region is in
 docs/landmarks-and-towns.md ("Kansai").
 
 Run from gamev2/:  python3 tools/generate_himeji.py
-                   python3 tools/generate_houses.py --shops Himeji   # the keep's gate at (13,7) and (14,7), hall and lookout
+                   python3 tools/generate_houses.py --shops Himeji   # the keep's gate at (13,7) and (14,7): one room, hall and lookout (#556)
 """
 import random
 import roomgen as rg

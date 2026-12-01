@@ -43,7 +43,7 @@ pipeline has placed there. The build order for the whole region is in
 docs/landmarks-and-towns.md ("Kansai").
 
 Run from gamev2/:  python3 tools/generate_lakebiwa.py
-                   python3 tools/generate_houses.py --shops LakeBiwa   (the keep's two rooms, #523)
+                   python3 tools/generate_houses.py --shops LakeBiwa   (the keep's one room, #523, #556)
 """
 import random
 import roomgen as rg

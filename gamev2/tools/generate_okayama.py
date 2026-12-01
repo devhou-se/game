@@ -37,7 +37,7 @@ Nobody gets lost behind anything: the keep and the hill are solid over their
 whole footprints, roof rows and all, and the woods round the district are solid
 throughout. The keep's pair of doors, (17,18) and (18,18), is opened by
 `generate_houses.py --shops Okayama` (roomgen.SHOP_DOORS, #521: the castle's
-display floor and its lookout) and kept through a rebuild; the stall is an
+display floor and its lookout, one room, #556) and kept through a rebuild; the stall is an
 open counter.
 
 Art is drawn by tools/generate_kansai_art.py. Deterministic and idempotent:

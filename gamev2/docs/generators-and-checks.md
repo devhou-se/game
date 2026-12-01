@@ -678,8 +678,9 @@ The seven `daibutsuden-in-*` sprites of Nara's Great Buddha Hall (issue #522: th
 on his dais, a great pillar and the one with the hole, the offering box, the incense burner, the stone floor) are
 drawn in the look by `generate_house_art.py`, the wall and the Buddha from one set of courses so they join, and
 held by `tools/tests/daibutsuden.test.js`; the tool also writes its `LOOK_UP` to `game.lookUp.sprites`.
-The eleven `okayama-keep-in-*` sprites of Okayama Castle's keep (issue #521: the wall, the weapon rack and the stair
-up, drawn from one set of courses, `keep_courses`, so they join; the hatch down, the armour, the roof fish, the
+The twelve `okayama-keep-in-*` sprites of Okayama Castle's keep (issue #521: the wall, the weapon rack and the stair
+up, drawn from one set of courses, `keep_courses`, so they join; the stair 1x3 and flat, its top cell the lookout
+floor's cut edge, `edge`, with the stairwell through it (#556); the hatch down, the armour, the roof fish, the
 palanquin and four windows cut from one view of Korakuen, `keep_view`) are `generate_house_art.py`'s too, held by
 `tools/tests/okayama-keep.test.js`.
 The twelve sprites of Sapporo's Akarenga and Clock Tower (issue #518: `akarenga-in-*`, a plaster-over-brick wall, two
@@ -689,8 +690,8 @@ weatherboard-over-wainscot wall, the movement behind glass, the pendulum's windo
 so they join, ramp tones, `TIMBER` and the glare only, at most 24 colours a sprite (16 the plain walls, 8 the
 carpet), `f3d890` under 3%, no colour on over half a sprite but the carpet; held by
 `tools/tests/sapporo-landmarks.test.js`.
-The ten `himeji-keep-in-*` sprites of Himeji Castle's keep (issue #520: the wall, the wall with a weapon rack, the
-stair up, the hatch down, a suit of armour, the model of the keep and the lookout's four windows, one view south cut
+The eleven `himeji-keep-in-*` sprites of Himeji Castle's keep (issue #520: the wall, the wall with a weapon rack, the
+stair up (1x3 and flat, #556), the lookout floor's cut edge, the hatch down, a suit of armour, the model of the keep and the lookout's four windows, one view south cut
 in four) are drawn in the look by `generate_house_art.py`, the wall, the rack and the stair from one set of courses
 (`himeji_courses`) so they join, and held by `tools/tests/himeji-keep.test.js`.
 
@@ -717,10 +718,11 @@ hand-set `PICTURES` its spec names in `motif`. `--claude N` asks for more specs 
 not fit. The file names are numbered per shape in `SPECS` order, which `generate_izakaya.py`'s pinned
 boards depend on: append, do not reorder.
 
-`tools/generate_lakebiwa_art.py [--preview out.png]` draws Lake Biwa's eighteen `biwa-*` sprites: the eight
+`tools/generate_lakebiwa_art.py [--preview out.png]` draws Lake Biwa's nineteen `biwa-*` sprites: the eight
 outdoors (issue #380: the keep, with the timber gate of #523 in its base, the torii, the tunnel, a monkey, the
-Biwaichi sign, the paddy, Takashima's nameboard, the fingerpost) and the ten `biwa-keep-in-*` inside the keep
-(#523: its hall's wall pieces, stair, armour and banner, and the lookout's three windows), with `house_look.py`
+Biwaichi sign, the paddy, Takashima's nameboard, the fingerpost) and the eleven `biwa-keep-in-*` inside the keep
+(#523: its hall's wall pieces, stair (1x3 and flat, #556), armour and banner, the lookout floor's cut edge and its
+three windows), with `house_look.py`
 alone and the Izakaya's timber (`TIMBER`, the six tones `generate_house_art.py` uses): its ramps, an ink outline, rectangles and pixels, at half size and doubled. The one
 text, たかしま, is set in the game's own PixelMplus12, so it runs, and is checked, on any machine with Pillow.
 It registers the sprites (`art_register.register`) and puts `biwa-hikone-keep` in `game.lookUp.sprites`.

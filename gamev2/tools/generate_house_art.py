@@ -174,11 +174,12 @@ a colour of this file's sprites in SWAP, not in the constant.
     tokeidai-in-wall-works_0_0       3x2  the clock's movement behind glass: wheels, pendulum, weights
     tokeidai-in-wall-window_0_0      1x2  a small window onto the swinging pendulum
     tokeidai-in-wall-board-a_0_0     1x2  an exhibit board, an old photograph of the hall (and -b, a drawing of the dial)
-  Himeji Castle's keep (issue #520; tools/generate_houses.py HIMEJI_KEEP, HIMEJI_KEEP_TOP), in the house look:
+  Himeji Castle's keep (issues #520, #556; tools/generate_houses.py HIMEJI_KEEP), in the house look:
   dark timber under white plaster, the courses shared by the wall pieces (himeji_courses)
     himeji-keep-in-wall_0_0         1x2  a beam, white plaster, a peg rail, dark boards, a skirting, a post (solid)
     himeji-keep-in-wall-rack_0_0    2x2  the same wall hung with three spears and two matchlocks
-    himeji-keep-in-stair-up_0_0     1x2  the same wall with the steep stair up in a dark opening (its top solid)
+    himeji-keep-in-stair-up_0_0     1x3  flat: the steep stair up through the lookout's floor, the wall either side
+    himeji-keep-in-edge_0_0         1x1  the cut edge of the lookout's floor, over the hall's back wall
     himeji-keep-in-stair-down_0_0   1x1  the hatch in the lookout's floor, the stair going down
     himeji-keep-in-armour_0_0       1x2  a suit of armour laced in green on its box, a gold butterfly on it
     himeji-keep-in-model_0_0        1x2  the keep in miniature on a table
@@ -4409,7 +4410,7 @@ def zuihoden_armour():
     return im
 
 
-# ---- inside Okayama Castle's keep (issue #521; tools/generate_houses.py KEEP, KEEP_TOP) ----
+# ---- inside Okayama Castle's keep (issues #521, #556; tools/generate_houses.py KEEP) ----
 # Zuihoden's rules: ramp tones, TIMBER and the ink, rectangles and single pixels, lit from the upper left, gold
 # GD[0..2] with CR[3] glints. The keep's black boards inside are its outside's: ST[0] and NT[2] in alternate rows,
 # an ST[1] lip every fourth. The wall, the rack and the stair share their courses (keep_courses), so they join.
@@ -4474,21 +4475,57 @@ def keep_rack():
     return im
 
 
+def _on(im, y0, courses):
+    """Draw `courses` (a function drawing on a 64-row image) onto `im` from row `y0`."""
+    part = hl.canvas(im.width, 64)
+    courses(part)
+    im.alpha_composite(part, (0, y0))
+
+
+def floor_cut(im, lip, board):
+    """The cut edge of a keep's lookout floor seen from the front (#556), on the whole width of `im` (32 rows):
+    the lit lip of the boards, a timber band with a joist end every 8px, the shadow where it meets the hall
+    wall's head beam under it. Tiles sideways."""
+    w = im.width
+    f(im, (0, 0, w - 1, 0), lip)                # the boards, cut
+    f(im, (0, 1, w - 1, 3), board)
+    f(im, (0, 4, w - 1, 4), TIMBER[0])
+    f(im, (0, 5, w - 1, 6), TIMBER[4])          # the band, lit along its top
+    f(im, (0, 7, w - 1, 25), TIMBER[2])
+    for x in range(2, w, 8):                    # the joist ends
+        f(im, (x, 10, x + 4, 20), TIMBER[3])
+        f(im, (x, 10, x + 4, 10), TIMBER[4])
+        f(im, (x + 4, 11, x + 4, 20), TIMBER[1])
+        f(im, (x, 21, x + 4, 21), TIMBER[1])
+    f(im, (0, 26, w - 1, 27), TIMBER[3])
+    f(im, (0, 28, w - 1, 29), TIMBER[1])
+    f(im, (0, 30, w - 1, 31), TIMBER[0])        # its shadow on the wall's beam
+
+
+def keep_edge():
+    """1x1: the cut edge of the lookout's floor of black boards (#556). Fills, tiles sideways."""
+    im = hl.canvas(32, 32)
+    floor_cut(im, ST[1], ST[0])
+    return im
+
+
 def keep_stair_up():
-    """1x2: the stair up in the back wall: a dark opening between posts, a steep timber stair seen from in
-    front, its upper treads going into the dark."""
-    im = hl.canvas(32, 64)
-    keep_courses(im)
-    f(im, (4, 20, 27, 63), NT[2])               # the opening
-    f(im, (4, 20, 27, 22), NT[1])
-    f(im, (28, 20, 29, 63), TIMBER[3])          # its east post
-    f(im, (30, 20, 31, 63), TIMBER[2])
-    f(im, (0, 58, 3, 63), TIMBER[2])            # the west post down to the floor
-    f(im, (6, 24, 7, 63), TIMBER[1])            # the stringers
-    f(im, (24, 24, 25, 63), TIMBER[1])
-    for i, y in enumerate(range(63, 25, -5)):   # the treads, lit lip, tread, riser; darker going up
-        lip, tread, riser = ((TIMBER[5], TIMBER[4], TIMBER[2]) if i < 4 else
-                             (TIMBER[4], TIMBER[3], TIMBER[1]) if i < 6 else (TIMBER[3], TIMBER[1], TIMBER[0]))
+    """1x3, flat (#556): the stair walked up from the hall through the lookout's floor. Its top cell is the
+    floor's cut edge with the stairwell through it; below, the wall's courses either side of a dark opening and
+    the steep timber stair running the whole height, its treads lit at the foot and darker as they climb."""
+    im = hl.canvas(32, 96)
+    floor_cut(im, ST[1], ST[0])
+    _on(im, 32, keep_courses)                   # the wall's two rows
+    f(im, (4, 0, 27, 95), NT[2])                # the stairwell and the opening under it
+    f(im, (4, 0, 27, 1), NT[1])
+    f(im, (28, 52, 29, 95), TIMBER[3])          # the opening's east post
+    f(im, (30, 52, 31, 95), TIMBER[2])
+    f(im, (0, 90, 3, 95), TIMBER[2])            # the west post down to the floor
+    f(im, (6, 2, 7, 95), TIMBER[1])             # the stringers
+    f(im, (24, 2, 25, 95), TIMBER[1])
+    for i, y in enumerate(range(95, 4, -5)):    # the treads, lit lip, tread, riser; darker going up
+        lip, tread, riser = ((TIMBER[5], TIMBER[4], TIMBER[2]) if i < 6 else
+                             (TIMBER[4], TIMBER[3], TIMBER[1]) if i < 12 else (TIMBER[3], TIMBER[1], TIMBER[0]))
         f(im, (8, y - 4, 23, y - 4), lip)
         f(im, (8, y - 3, 23, y - 2), tread)
         f(im, (8, y - 1, 23, y), riser)
@@ -5437,7 +5474,7 @@ def daibutsuden_floor():
     return im
 
 
-# ---- inside Himeji Castle's keep (issue #520; tools/generate_houses.py HIMEJI_KEEP, HIMEJI_KEEP_TOP) ----
+# ---- inside Himeji Castle's keep (issues #520, #556; tools/generate_houses.py HIMEJI_KEEP) ----
 # The house look, as Zuihoden's: ramp tones, TIMBER and the ink, rectangles and single pixels, lit from the upper
 # left; gold is GD[0..2], a glint CR[3]. The wall, the rack and the stair share their courses (himeji_courses), so
 # they join: a beam, white plaster, a peg rail, dark boards in alternate rows, a skirting, a post every cell.
@@ -5504,24 +5541,33 @@ def himeji_keep_rack():
     return im
 
 
+def himeji_keep_edge():
+    """1x1: the cut edge of the lookout's floor (#556). Fills, tiles sideways."""
+    im = hl.canvas(32, 32)
+    floor_cut(im, TIMBER[5], TIMBER[4])
+    return im
+
+
 def himeji_keep_stair_up():
-    """1x2: the steep stair up to the lookout, seen from in front in a dark opening in the wall: treads every
-    five rows, lit at the lip, darker as they climb."""
-    im = hl.canvas(32, 64)
-    himeji_courses(im)
-    f(im, (4, 24, 27, 63), NT[2])               # the opening
-    f(im, (4, 24, 27, 25), NT[1])
-    f(im, (28, 24, 31, 63), TIMBER[3])          # its east post
-    f(im, (31, 24, 31, 63), TIMBER[1])
-    f(im, (0, 24, 3, 63), TIMBER[3])            # and its west, lit
-    f(im, (0, 24, 0, 63), TIMBER[4])
-    for i, y in enumerate(range(63, 27, -5)):   # the treads, from the floor up into the dark
-        lip, face = ((TIMBER[5], TIMBER[4]), (TIMBER[4], TIMBER[3]), (TIMBER[3], TIMBER[1]))[min(2, i // 3)]
+    """1x3, flat (#556): the steep stair up through the lookout's floor. Its top cell is the floor's cut edge
+    with the stairwell through it; below, the wall's courses either side of a dark opening, the stair running
+    the whole height in it: treads every five rows, lit at the lip, darker as they climb."""
+    im = hl.canvas(32, 96)
+    floor_cut(im, TIMBER[5], TIMBER[4])
+    _on(im, 32, himeji_courses)                 # the wall's two rows
+    f(im, (4, 0, 27, 95), NT[2])                # the stairwell and the opening under it
+    f(im, (4, 0, 27, 1), NT[1])
+    f(im, (28, 56, 31, 95), TIMBER[3])          # its east post
+    f(im, (31, 56, 31, 95), TIMBER[1])
+    f(im, (0, 56, 3, 95), TIMBER[3])            # and its west, lit
+    f(im, (0, 56, 0, 95), TIMBER[4])
+    for i, y in enumerate(range(95, 4, -5)):    # the treads, from the floor up into the dark
+        lip, face = ((TIMBER[5], TIMBER[4]), (TIMBER[4], TIMBER[3]), (TIMBER[3], TIMBER[1]))[min(2, i // 6)]
         f(im, (6, y - 4, 25, y - 4), lip)
         f(im, (6, y - 3, 25, y - 3), face)
-        f(im, (6, y - 2, 25, y - 1), TIMBER[2] if i < 5 else TIMBER[1])
+        f(im, (6, y - 2, 25, y - 1), TIMBER[2] if i < 12 else TIMBER[1])
     for x in (5, 26):                           # the strings
-        f(im, (x, 28, x, 63), TIMBER[1])
+        f(im, (x, 2, x, 95), TIMBER[1])
     return im
 
 
@@ -6049,6 +6095,7 @@ SPRITES = {      # key: (builder, tileNames label)
     'himeji-keep-in-wall_0_0': (himeji_keep_wall, 'himeji-keep-in-wall'),
     'himeji-keep-in-wall-rack_0_0': (himeji_keep_rack, 'himeji-keep-in-wall-rack'),
     'himeji-keep-in-stair-up_0_0': (himeji_keep_stair_up, 'himeji-keep-in-stair-up'),
+    'himeji-keep-in-edge_0_0': (himeji_keep_edge, 'himeji-keep-in-edge'),
     'himeji-keep-in-stair-down_0_0': (himeji_keep_stair_down, 'himeji-keep-in-stair-down'),
     'himeji-keep-in-armour_0_0': (himeji_keep_armour, 'himeji-keep-in-armour'),
     'himeji-keep-in-model_0_0': (himeji_keep_model, 'himeji-keep-in-model'),
@@ -6059,6 +6106,7 @@ SPRITES = {      # key: (builder, tileNames label)
     'okayama-keep-in-wall_0_0': (keep_wall, 'okayama-keep-in-wall'),
     'okayama-keep-in-wall-rack_0_0': (keep_rack, 'okayama-keep-in-wall-rack'),
     'okayama-keep-in-stair-up_0_0': (keep_stair_up, 'okayama-keep-in-stair-up'),
+    'okayama-keep-in-edge_0_0': (keep_edge, 'okayama-keep-in-edge'),
     'okayama-keep-in-stair-down_0_0': (keep_stair_down, 'okayama-keep-in-stair-down'),
     'okayama-keep-in-armour_0_0': (keep_armour, 'okayama-keep-in-armour'),
     'okayama-keep-in-shachi_0_0': (keep_shachi, 'okayama-keep-in-shachi'),
