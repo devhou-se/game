@@ -130,7 +130,7 @@ function draw(world, x0, y0, x1, y1, origin) {
                 if (i) notes.push(`${c} ${at(x, y)} ${i.kind}`);
             }
             else if (world.blocked.has(k) || !world.roomManager.checkBoundary(x, y)) c = '#';
-            else c = '.';
+            else c = world.roomManager.blockedEdges.has(k) ? '_' : '.';    // a wall on its south edge (#558)
             row += c;
         }
         lines.push(row);
@@ -200,7 +200,7 @@ const COMMANDS = {
             'reach [room]...            JSON: the cells of each room that can be walked to, in its own coordinates',
             'reset                      back to the start (the trip home), on the day the game opens on',
             '',
-            'Legend: @ you  # blocked  . walkable  h seat (blocked; walk straight into it to get on)  > transporter  T train  $ shop  ~ pond  ? clock  ^ flights  % water  + shrine, temple or palace  * anything else a bump answers  D drinking game  J job  letters are NPCs',
+            'Legend: @ you  # blocked  . walkable  _ walkable, a wall on its south edge (no step south)  h seat (blocked; walk straight into it to get on)  > transporter  T train  $ shop  ~ pond  ? clock  ^ flights  % water  + shrine, temple or palace  * anything else a bump answers  D drinking game  J job  letters are NPCs',
             'Coordinates are always a room\'s own (a district\'s inside the stitched Tokyo city; cells of a neighbour are just past its edge).',
             'State persists between runs. With no arguments, commands are read from stdin, one per line.',
             '--stitch=0 (anywhere on the command line) models what ?stitch=0 plays: the districts as separate rooms joined by seam teleports.',
@@ -308,6 +308,7 @@ const COMMANDS = {
         x = Number(x) + h.ox; y = Number(y) + h.oy;
         lines.push(w.roomManager.checkBoundary(x, y) ? 'inside the boundary' : 'OUTSIDE the boundary');
         lines.push(w.blocked.has(x + ',' + y) ? 'blocked by a collider' : 'no collider');
+        if (w.roomManager.blockedEdges.has(x + ',' + y)) lines.push('a wall on its south edge: no step between it and the cell south of it');
         for (const t of w.tilesAt(x, y)) {
             lines.push(`  ${t.layer} (z ${t.z}${t.collision ? ', collision' : ''}): ${t.key}` +
                 (t.at[0] !== x || t.at[1] !== y ? ` anchored at ${t.at[0] - h.ox},${t.at[1] - h.oy}` : ''));

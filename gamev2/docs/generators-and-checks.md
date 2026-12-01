@@ -272,7 +272,10 @@ A new interior is a short script that puts shared blocks together and adds only 
    `side_walls(west, east, above)`, `front_wall(key, gap, thresholds)` if it has them (the two wall tops are
    Floor tiles in place of the void, or with `layer='Over Floor'` art laid over it, as a 7-Eleven's); `prop` /
    `stand` / `place` / `put` for its furniture (the Builder's calls, moved to the floor; `put` takes whole
-   palette keys, so a piece-name mapper stays in the generator); `doorway(fx, host, front)`, which adds the
+   palette keys, so a piece-name mapper stays in the generator); `edge(key, fx, fy)`, a wall on the south edge
+   of a floor cell (#558: a sprite whose metadata says `edge: 's'`, put on `Non-Collidables`; `it.edges` holds
+   the room cells, and `room()`'s reach check, `interiors.reachable(walk, starts, edges)`, steps across none of
+   them); `doorway(fx, host, front)`, which adds the
    exit cells and returns where you arrive from the street; and `room(name, **flags)`, which lists the exits
    in the order `doorway` was called, draws the boundary round `walk` (`interiors.outline`) and fails if a
    floor cell cannot be reached from the exits (a cell closed on purpose goes in `pockets=`). The room is at
@@ -827,11 +830,17 @@ the 7-Eleven's and the `family-mart` prefab is a copy of `seven-eleven`'s; and `
 `check_generators.py` after the 7-Eleven's tool: a redraw of the 7-Eleven's body changes this front too, so
 re-run it then. It registers both sprites in `config.json`. Needs Pillow.
 
-`tools/generate_devhouse_art.py [--preview out.png]` draws the 44 `devhouse-*` sprites (issues #69, #552): the six
+`tools/generate_devhouse_art.py [--preview out.png]` draws the 65 `devhouse-*` sprites (issues #69, #552, #558): the six
 buildings (`devhouse-tokyo_0_0` 5x8, `devhouse-osaka_0_0` 3x7, and #552's `-shiogama` 5x5, `-kita` 3x5,
 `-kanazawa` 4x5, `-fukuoka` 5x3; their prefabs are in `make_prefabs.py`), the
 stair tiles, the wet-room tile, gravel and stepping stone, the partitions and paper screens, the locked door and the bamboo
-fence of the back wall, and the furniture and garden pieces the home kit did not have. Fully procedural, and
+fence of the back wall, and the furniture and garden pieces the home kit did not have; #558 added the bands
+on the lines between rows (`devhouse-wall-edge` and `devhouse-shoji-h` with their caps and arms: `edge: 's'` and
+`depthBias: -3` in their metadata, `EXTRA`), the glass strip, Kita's grey tile and its drop, the east-west stair
+pieces, the bed lying east-west and the kitchen down a wall, and five half floors (`HALVES`) cut, not drawn,
+from the floor PNGs as they are saved (`home-wood-floor` is `extract_house_interior.py`'s, the tatami
+`generate_house_art.py`'s: both run before it in `check_generators.py`), so they never differ from the floor
+beside them. Fully procedural, and
 drawn with rectangles and points only (no Pillow ellipse, polygon or slanted line, which move by a pixel
 between Pillow versions), so a re-run draws the same pixels on any Pillow; it writes each sprite's
 `spriteMetadata` and `tileNames`, and `generate_devhouses.py` appends the keys to the palette as it places
@@ -840,6 +849,6 @@ The six buildings that stand on a street are in the house look (#319): sheet col
 block), a navy `172459` outline, the pack's dark glass with its slanted glare, ragged foliage and tiled
 roof, from `generate_sendai_art.py` (`pane`, `foliage`, `roof_tile`, `speck`, `LEAF`); Tokyo, Kita and
 Fukuoka have flat roofs seen from above, Osaka its roof garden seen from above inside a kawara eave, Shiogama
-and Kanazawa a kawara roof seen from above (`hip_roof`). The 38 interior sprites are in
+and Kanazawa a kawara roof seen from above (`hip_roof`). The 59 interior sprites are in
 the house look too (#325): repainted at save by `SWAP` (the home kit's `SWAP` plus this file's own pairs; the
 six street sprites are skipped), a navy outline on what stands, the stone lantern dim gold and unlit.

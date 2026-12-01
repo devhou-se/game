@@ -194,12 +194,25 @@ class WorldModel {
                 if (this.exists(key)) rm.blockedCells.add(xy);
             }
         }
+        // ...and the walls on the lines between rows (#558): a new set on every entry, never the last room's
+        rm.blockedEdges = WorldModel.edgesOf(room, this.config.spriteMetadata, (key) => this.exists(key));
         this.player.gridX = x;
         this.player.gridY = y;
         this.w = (room.worldWidth || this.WORLD_WIDTH) / this.GRID_SIZE;
         this.h = (room.worldHeight || this.WORLD_HEIGHT) / this.GRID_SIZE;
         this.blocked = rm.blockedCells;
         this.seats = null;      // this room's seat cells, indexed on first use (seatAt)
+    }
+
+    /** The cells of a room whose south edge is a wall (#558): every tile whose sprite has `edge: 's'`, a Set of "x,y". */
+    static edgesOf(room, meta, exists) {
+        const edges = new Set();
+        for (const layer of room.layers || []) {
+            for (const [xy, key] of Object.entries(layer.tiles || {})) {
+                if ((meta || {})[key] && meta[key].edge === 's' && (!exists || exists(key))) edges.add(xy);
+            }
+        }
+        return edges;
     }
 
     get room() { return this.roomManager.rooms[this.roomManager.currentRoom]; }
@@ -364,7 +377,9 @@ class WorldModel {
                 p.gridX = tx; p.gridY = ty;
                 return { moved: true, seat, interaction: i && i.group === 'flavour' ? i : null };
             }
-            return { moved: false, bumped: [tx, ty], interaction: this.interactionAt(tx, ty) };
+            // nothing is bumped through a wall on the line between two rows (Character.startMovement, #558)
+            const walled = this.roomManager.wallBetween(p.gridX, p.gridY, tx, ty);
+            return { moved: false, bumped: [tx, ty], interaction: walled ? null : this.interactionAt(tx, ty) };
         }
         const from = this.here().room;
         p.gridX = tx; p.gridY = ty;
@@ -452,15 +467,17 @@ class WorldModel {
     // The cells of `walkable` (a Set of "x,y") a player can walk to (issue #142): everything
     // connected to an arrival cell, or the largest connected area when no arrival is walkable
     // (a room nothing leads to yet). Seeding from one fixed cell instead lands in a sealed
-    // pocket in most rooms.
-    static walkedFrom(walkable, arrivals) {
+    // pocket in most rooms. `edges` (optional, "x,y" of cells whose south edge is a wall, #558)
+    // keeps the flood from stepping across a band.
+    static walkedFrom(walkable, arrivals, edges) {
+        const shut = (a, b) => !!edges && RoomManager.wallBetween(edges, ...a.split(',').map(Number), ...b.split(',').map(Number));
         const flood = (start, seen) => {
             const queue = [start];
             seen.add(start);
             for (let i = 0; i < queue.length; i++) {
                 const [x, y] = queue[i].split(',').map(Number);
                 for (const nb of [(x + 1) + ',' + y, (x - 1) + ',' + y, x + ',' + (y + 1), x + ',' + (y - 1)]) {
-                    if (seen.has(nb) || !walkable.has(nb)) continue;
+                    if (seen.has(nb) || !walkable.has(nb) || shut(queue[i], nb)) continue;
                     seen.add(nb);
                     queue.push(nb);
                 }
@@ -675,7 +692,10 @@ class WorldModel {
 
         const walkCells = new Set();
         for (const c of floor) if (walkable(...c.split(',').map(Number))) walkCells.add(c);
-        const reachable = WorldModel.walkedFrom(walkCells, this.arrivals(roomKey));
+        // the walls on the lines between rows (#558) shut a step as a collider shuts a cell
+        const edges = WorldModel.edgesOf(room, this.config.spriteMetadata, (key) => this.exists(key));
+        const shut = (x, y, nx, ny) => RoomManager.wallBetween(edges, x, y, nx, ny);
+        const reachable = WorldModel.walkedFrom(walkCells, this.arrivals(roomKey), edges);
 
         // True when (x, y) is walkable and part of a real walking area rather than a sealed
         // pocket: a flood from it finds at least 12 cells.
@@ -685,7 +705,7 @@ class WorldModel {
             while (queue.length && seen.size < 12) {
                 const [cx, cy] = queue.shift();
                 for (const [nx, ny] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]]) {
-                    if (seen.has(K(nx, ny)) || !walkable(nx, ny)) continue;
+                    if (seen.has(K(nx, ny)) || !walkable(nx, ny) || shut(cx, cy, nx, ny)) continue;
                     seen.add(K(nx, ny));
                     queue.push([nx, ny]);
                 }
@@ -754,7 +774,7 @@ class WorldModel {
             while (queue.length) {
                 const [cx, cy] = queue.shift();
                 for (const [nx, ny] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]]) {
-                    if (fromDoor.has(K(nx, ny)) || !walkable(nx, ny)) continue;
+                    if (fromDoor.has(K(nx, ny)) || !walkable(nx, ny) || shut(cx, cy, nx, ny)) continue;
                     fromDoor.add(K(nx, ny));
                     queue.push([nx, ny]);
                 }
@@ -767,18 +787,24 @@ class WorldModel {
             const seat = seats && Seats.lookup(seats, x, y);
             return !!(seat && seat.solid) && [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].some(([nx, ny]) => fromDoor.has(K(nx, ny)));
         };
+        // the cells beside a fixture's footprint, each with the footprint cell it is beside; a side across
+        // a wall on the line between two rows (#558) is no side at all
+        const sidesOf = (f) => {
+            const sides = [];
+            for (let a = 0; a < f.w; a++) sides.push([f.x + a, f.y + f.h, f.x + a, f.y + f.h - 1], [f.x + a, f.y - 1, f.x + a, f.y]);
+            for (let b = 0; b < f.h; b++) sides.push([f.x - 1, f.y + b, f.x, f.y + b], [f.x + f.w, f.y + b, f.x + f.w - 1, f.y + b]);
+            return sides.filter(([sx, sy, fx, fy]) => !shut(sx, sy, fx, fy));
+        };
         for (const f of fixtures) {
             const till = f.kind !== 'drinks' && f.kind !== 'snacks';   // the konbini counter, a venue's bar
-            const sides = [];
-            for (let a = 0; a < f.w; a++) sides.push([f.x + a, f.y + f.h], [f.x + a, f.y - 1]);
-            for (let b = 0; b < f.h; b++) sides.push([f.x - 1, f.y + b], [f.x + f.w, f.y + b]);
+            const sides = sidesOf(f);
             if (till) {
                 if (!sides.some(([sx, sy]) => fromDoor.has(K(sx, sy)) || seated(sx, sy))) push(errors, 'shop-no-front', `${nm(f.key)} @${K(f.x, f.y)} (no reachable side)`);
                 continue;
             }
             for (let a = 0; a < f.w; a++) {
                 const front = K(f.x + a, f.y + f.h);
-                if (!fromDoor.has(front)) push(errors, 'shop-no-front', `${nm(f.key)} @${K(f.x + a, f.y)} (front ${front})`);
+                if (!fromDoor.has(front) || shut(f.x + a, f.y + f.h - 1, f.x + a, f.y + f.h)) push(errors, 'shop-no-front', `${nm(f.key)} @${K(f.x + a, f.y)} (front ${front})`);
             }
         }
 
@@ -787,9 +813,7 @@ class WorldModel {
         // nobody could step into, which reads as a gap in the fittings. (A cell some art
         // stands over - the head of a lantern whose foot is solid - is not bare floor.)
         for (const f of flavour) {
-            const sides = [];
-            for (let a = 0; a < f.w; a++) sides.push([f.x + a, f.y + f.h], [f.x + a, f.y - 1]);
-            for (let b = 0; b < f.h; b++) sides.push([f.x - 1, f.y + b], [f.x + f.w, f.y + b]);
+            const sides = sidesOf(f);
             if (!sides.some(([sx, sy]) => fromDoor.has(K(sx, sy)))) push(errors, 'flavour-no-front', `${nm(f.key)} @${K(f.x, f.y)} (no reachable side)`);
         }
         if (fixtures.length || homely) {

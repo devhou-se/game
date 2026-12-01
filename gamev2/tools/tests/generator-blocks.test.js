@@ -330,6 +330,10 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
             "out['corner'] = [tried([(0, 0), (1, 1)]), tried([(1, 1), (0, 0)]), tried([(1, 0), (0, 1)]), tried([(0, 1), (1, 0)])]",
             "out['none'] = tried([])",
             "out['reach'] = sorted(interiors.reachable({(0, 0), (1, 0), (3, 0)}, [(0, 0)]))",
+            // a wall on the south edge of (0, 0) and (1, 0) (#558): the row under them is reached round the end only
+            "col = {(x, y) for x in range(3) for y in range(2)}",
+            "out['edges'] = [sorted(interiors.reachable(col, [(0, 0)], {(0, 0), (1, 0)})), sorted(interiors.reachable(col, [(0, 0)], {(0, 0), (1, 0), (2, 0)})),",
+            "                sorted(interiors.reachable(col, [(0, 1)], [(0, 0), (1, 0), (2, 0)]))]",
             "out['seed'] = [interiors.seed_of('Market:(7, 37)'), interiors.named(cfg, 'Tea Room', 'Sapporo'), interiors.named(cfg, 'Tea Room', 'Sapporo', 2)]",
         ].join('\n'));
         assert.deepStrictEqual(out.mat, [[0, 0], [3, 0], [3, 2], [2, 2], [2, 3], [1, 3], [1, 2], [0, 2]]);
@@ -340,6 +344,7 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         for (const got of [out.hole, out.pieces, ...out.corner]) assert.strictEqual(got, 'the floor is not one piece');
         assert.strictEqual(out.none, 'no floor');
         assert.deepStrictEqual(out.reach, [[0, 0], [1, 0]]);
+        assert.deepStrictEqual(out.edges, [[[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1]], [[0, 0], [1, 0], [2, 0]], [[0, 1], [1, 1], [2, 1]]]);
         const md5 = require('crypto').createHash('md5').update('Market:(7, 37)').digest('hex');
         assert.deepStrictEqual(out.seed, [parseInt(md5.slice(0, 8), 16), 'Tea Room · Sapporo', 'Tea Room · Sapporo 2']);
     });

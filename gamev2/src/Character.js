@@ -187,7 +187,8 @@ class Character {
         // Check collision before moving
         if (!this.canMoveTo(targetGridX, targetGridY, this.gridX, this.gridY)) {
             // If this is the player and collision happened, check for NPC interaction
-            if (this.isPlayer) {
+            // (never through a wall on the line between two rows, #558: no bumping a bath through it)
+            if (this.isPlayer && !this.scene.roomManager.wallBetween(this.gridX, this.gridY, targetGridX, targetGridY)) {
                 this.scene.checkNPCInteraction(targetGridX, targetGridY);
             }
             return; // Movement blocked

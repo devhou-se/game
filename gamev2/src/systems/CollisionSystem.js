@@ -69,6 +69,11 @@ class CollisionSystem {
             return true;
         }
 
+        // a wall on the line between two rows (#558): no step crosses it
+        if (this.scene.roomManager.wallBetween(fromGridX, fromGridY, targetGridX, targetGridY)) {
+            return false;
+        }
+
         // A streetcar standing at a stop is solid over its cells (AmbientTrams.carAt;
         // bumping it boards, TramRide). tools/world-model.js and the unit tests run
         // this class on a scene with no cars: there is nothing to ask there.
@@ -108,6 +113,8 @@ class CollisionSystem {
     checkSeatStep(character, seat, targetGridX, targetGridY, fromGridX, fromGridY) {
         if (!character.isPlayer || !Seats.canStepOn(seat, fromGridX, fromGridY, targetGridX, targetGridY)) return false;
         if (!this.scene.roomManager.checkBoundary(targetGridX, targetGridY)) return false;
+        // no getting onto a bed through a wall (#558)
+        if (this.scene.roomManager.wallBetween(fromGridX, fromGridY, targetGridX, targetGridY)) return false;
         const cells = [{ x: targetGridX, y: targetGridY }];
         return this.checkObjectCollision(cells) &&
             this.checkCharacterCollision(character, targetGridX, targetGridY, fromGridX, fromGridY, cells);

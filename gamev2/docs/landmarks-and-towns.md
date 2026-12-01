@@ -2801,11 +2801,11 @@ and a `generate_pagodas.py` run deletes the room; whoever rebuilds runs it again
   and the visitor of the spot `the pagoda` stands where they did before the doors opened (Market 9,4, Park
   33,10, Fukuoka 56,27; `pagodas.test.js`).
 
-### The Devhouses (issues #69, #552)
+### The Devhouses (issues #69, #552, #558)
 
 The houses the trips stayed in, built from their real floor plans, a room per floor: Tokyo and Osaka (#69,
 the five images on that issue), and devhouse 2's four (#552: the owner's plans, squared off, "not too
-spacious", at Tokyo's scale). `tools/generate_devhouses.py` owns all nineteen rooms and the six street doors;
+spacious", at Tokyo's scale; #558 re-laid them from the owner's corrections). `tools/generate_devhouses.py` owns all nineteen rooms and the six street doors;
 the art is the home kit plus `tools/generate_devhouse_art.py`.
 
 | | Tokyo | Osaka |
@@ -2822,25 +2822,54 @@ the art is the home kit plus `tools/generate_devhouse_art.py`.
 | Outside | `devhouse-shiogama` 5x5 at 50,39: an old two-storey house, the engawa's glazed doors | `devhouse-kita` 3x5 at 31,16: a narrow three-storey box, charred boards and concrete | `devhouse-kanazawa` 4x5 at 14,44: a machiya | `devhouse-fukuoka` 5x3 at 51,8: three boxes, flat roofs at three heights |
 | Street door | 53,43; out onto 53,44 | 32,20; out onto 32,21 | 15,48; out onto 15,49 | 54,10; out onto 54,11 |
 | Rooms | `DevhouseShiogama1F, 2F` | `DevhouseKitaB1, 1F, 2F, 3F` | `DevhouseKanazawa1F, 2F` | `DevhouseFukuoka1F` |
-| Floors | 1F 14x10: the three-bed room, WC and bath, a kitchen open to the room below it, two tatami rooms behind paper screens, the engawa; 2F two two-bed rooms | B1 6x5, the studio under the entrance end; 1F a bedroom, the courtyard room, the wet room; 2F a bedroom and the deck, joined by a one-cell catwalk over the void above the courtyard, the flight to 3F in the void; 3F the kitchen, a bedroom, the shower | 9x10. 1F the living room, the tsuboniwa (gravel behind a fence), the bath, a Japanese room; 2F the bedrooms and the big tatami room with its tokonoma (no WC: no free cell for one) | 14x8, one floor: the kitchen and living room, the bath, bedroom 3 (a bunk, the bookshelf), bedroom 2 open to the corridor (futons, the loft bed as a bunk), bedroom 1, two WCs; no stair |
+| Floors | 1F 14x7: the three-bed room, WC and bath, the kitchen, a counter of appliances and the six-seat table, two tatami rooms behind paper screens, the engawa; 2F 9x4, two rooms three cells wide, bed-space-bed | B1 6x5, the chill-out room under the entrance end (TV, a couch facing it, beanbags, the shelf of games), its stair in the south-east corner; 1F 12x5, grey tile throughout, a two-bed room with the kitchenette down its west wall, the courtyard room, the wet room along the north wall of the entrance end (bath, basin, washer, WC), the hall under it with the entrance in the east wall, the stairs along the south wall (down at the west end, up at the east); 2F a two-bed room open to the void, the flight to 3F standing in the void and walked onto from the deck, the deck behind glass (couch and table) with the stair down on its south side, the void showing the floor below, the catwalk along the south; 3F the kitchen, the stair's opening in the middle row with its head at the DK end, three beds, the shower. Every flight runs east-west and climbs heading west | 1F 9x9: the living room, the tsuboniwa (gravel behind a fence), the bath, a Japanese room, the WC a room of its own (entered from the west, the toilet at its south end, walled west, north and south); 2F 9x8, the bedrooms and the big tatami room with its tokonoma | 14x7, one floor: the kitchen down the west wall and the living room, the bath under it, the library (its bed lying east-west along the back wall, the shelves under it, its floor open to the corridor), the corridor running into bedroom 2 (plant, two futons, the loft bed as a bunk, down the east wall), one WC, bedroom 1 (the lower bedroom) on boards; no stair |
 
+- **A floor is #552's, with the owner's corrections (#558), and nothing else moves.** Where a correction needs
+  a place or a direction (Kita's stairs, Fukuoka's library bed, the kitchens), it is read off the owner's floor
+  plans (attached to #552), not chosen. A first #558 build that moved rooms to fit its corrections was rejected
+  for drifting from the plans; `devhouse.test.js` pins each thing that drifted.
 - **Floor labels and a basement.** A house lists its floors bottom to top (`CITIES`) and says which is the
   street floor; the room is `Devhouse<City><label>`, named `Devhouse <label> · <City>`. Kita's basement is
   `B1`, not `B1F`: `Devhouse B1` is the most a phone's one-row bar holds beside the countdown. The marker's
   `floor` counts from the street (1 there, -1 for B1). Places: `Devhouse 1F · Shiogama (in Sendai)`,
   `Devhouse B1 · Kita (in Tokyo)`; Kanazawa's and Fukuoka's names already hold their town, so no "(in ...)".
-- **Void cells.** A space in a floor row is no floor: the void tile, out of the room's walk and its boundary,
-  nothing drawn on it, and no back-wall piece over a space in `wall`. Only Kita 2F has any (the owner's
-  "rest of the gap was a void"); every void there is open to the floor's top edge, so the outline stays one
-  piece.
-- **Paper screens.** `~` (a screen seen from the front, `devhouse-shoji-h`) and `!` (one running north-south,
-  `devhouse-shoji-v`, its last cell `-shoji-v-end`, and where `-` or `~` meets it, the face piece) close
-  Shiogama's two tatami rooms. Also in the legend for #552: `N` the low table, `O` the tokonoma (Kanazawa 2F,
-  its top half on the partition row), `V` a TV, `S` a bookshelf.
+- **Void cells.** A space in a floor row is no floor: out of the room's walk and its boundary, nothing drawn
+  on it, and no back-wall piece over a space in `wall`. Only Kita 2F has any (the owner's "rest of the gap was
+  a void"); every void there is open to the floor's top edge, so the outline stays one piece. Its spec says
+  `below='grey'`, so its void is laid with `devhouse-drop` (the floor below's tiles in the sheet's dark blues:
+  the floor below, not its furniture) instead of the void tile; no band may stand on a line beside a void.
+- **Walls on the lines between rows (#558).** The four #552 houses are `plan=` floors: rows and lines
+  interleaved (`rows = plan[0::2]`, `lines = plan[1::2]`), `lines[i]` the line between rows `i` and `i + 1`,
+  `-` a plaster band, `~` a paper one, a space none. A wall running east-west takes no row: it is a 1x2 band
+  (`devhouse-wall-edge`, `devhouse-shoji-h`) on `Non-Collidables`, drawn from the cell north of the line
+  across it, whose metadata says `edge: 's'` (it shuts that cell's south edge: `RoomManager.wallBetween`, see
+  "Collision Detection" in `architecture.md`) and `depthBias: -3` (over whoever stands north of it, under
+  anything south of it). The generator picks each piece from its neighbours (`bands()`): an authored band
+  ends in a post at a doorway (`-cap-w`, `-cap-e`) and runs flush into the side of the floor; a line crossing
+  a north-south wall beside an authored band is joined across it in that band's material (the whole band, or
+  `-arm-e` / `-arm-w` where it stops at the wall); a piece the kit lacks is an assert naming it. No `BIG`
+  footprint may lie across a band, no `TALL` piece stand on the row south of one (it would be drawn through
+  the wall). Walls running north-south keep a cell: `|` plaster, `!` a paper screen, `/` glass
+  (`devhouse-glass-v`, Kita 2F's landing), a run piece where a wall or a band on the line under it carries on,
+  else its end piece; their sprites carry `depthBias: -4`, so a strip always sorts under a band on either line
+  of its cell. Tokyo and Osaka are still `rows=` floors: `-` there is a wall on a row of its own
+  (`devhouse-wall-h`), the face piece where it meets a `|`.
+- **Floors run to the wall (#558).** A north-south wall's cell is laid with the floor of the room west of it
+  (its own where that is void or off the floor); where the room east of it is laid differently, the east half
+  of that floor (`devhouse-half-wood`, `-half-tile`, `-half-gravel`, `-half-tatami-w` / `-e`) goes on
+  `Over Floor`, the seam under the strip. The halves are cut by `generate_devhouse_art.py` from the floor PNGs
+  as saved (pixel for pixel, `devhouse.test.js`). This is the generator's rule, so Tokyo's and Osaka's wet
+  rooms and tatami have it too.
+- **Paper screens.** `~` on a line (a band, above) and `!` (one running north-south, `devhouse-shoji-v`, its
+  last cell `-shoji-v-end`) close Shiogama's two tatami rooms. Also in the legend: `N` the low table, `O` the
+  tokonoma (Kanazawa 2F), `V` a TV, `S` a bookshelf, and for #558 `E` the bed lying east-west
+  (`devhouse-bed-h`, sat up in at its pillow end only), `W` a kitchen run down a west wall
+  (`devhouse-kitchen-v`), `U` a couch seen from behind, `a` a beanbag, `/` glass.
 - **The 60% rule.** Every #552 floor has at most 60% of its laid cells free to stand on, and all four are
   whole rectangles but for Kita 2F's void (`devhouse.test.js`): as for Tokyo, a new piece goes on the
   footprint, not on a wider floor. Simplified on purpose: a double bed is one `home-bed`, Fukuoka's loft bed
-  the bunk.
+  the bunk, its library's bunk a single bed lying east-west along the back wall, with the shelves under it
+  (`j`, the 1x1 `bookshop-in-wall-a`).
 - **Sites.** Each is stamped sealed by its host's generator (`roof=0` prefabs, solid over the whole
   footprint) on ground that was scenery or lawn; the street door is kept through a rebuild like Osaka's. The
   houses are named in their districts' descriptions (`districts.py`) so the blog pipeline can place a post
@@ -2870,9 +2899,15 @@ the art is the home kit plus `tools/generate_devhouse_art.py`.
   `devhouse.test.js`; a grid may move a piece by a cell, the counts stay.
 - **Stairs are hidden exits laid with a stair tile**, the way a door mat is (`Interior.doorway(..., n=1, fy=,
   inward=, mat='devhouse-stairs-up_0_0')`): `u` leads to the floor above, `d` to the one below. Every stair
-  cell has exactly one free cell directly north or south of it, its **arrival cell**. Taking `u` on floor N
+  cell has one **arrival cell**: with a stairwell `#` directly east or west of it (a flight run east-west,
+  #558: Kita's, drawn with `devhouse-stairs-up-h` / `-down-h` / `devhouse-stairwell-h`; Kita 1F's `d#u` on its
+  south wall arrives on 2F west of the `d` there, and is walked into heading west), the free cell on its
+  other side; else the one free cell directly north or south of it with no band between. Taking `u` on floor N
   puts you on the arrival cell of `d` on floor N+1, and that `d` puts you on the arrival cell of `u` on
   floor N. An arrival cell is never an exit.
+- **A street door in the east wall** (Kita, #558: "the entrance was to the right"): `east=` on a floor spec
+  is the column right of the floor, `fh` characters; an `=` there is a mat at `(fw, fy)`, arrived at from the
+  street on `(fw - 1, fy)`. Outside it is the same door on the building's south face.
 - **The held-key rule.** A room change does not let go of a held key: after the fade the same step is taken
   again from the cell you arrived on. So for every stair and street door, and every direction it can be
   walked into from, that step repeated from the arrival cell at the other end must not land on another exit.

@@ -84,6 +84,9 @@ const Seats = {
         { kind: 'bench', pattern: /^deck-in-bench_/, pose: { face: 'up', dy: -20, cover: [0, 30, 128, 34] } },
         // lying down: the pillow row carries the pose, and the blanket is the cover
         { kind: 'bed', pattern: /^home-bed_/, pose: [{ face: 'down', dy: 14, cover: [0, 56, 64, 72] }, {}] },
+        // the bed lying east-west (#558): you sit up in it under the blanket, at the pillow end only (the foot
+        // cell stays a plain solid cell, or you would sit up at the footboard)
+        { kind: 'bed', pattern: /^devhouse-bed-h_/, at: [[0, 0]], pose: { face: 'down', dy: -6, cover: [0, 36, 128, 28] } },
         { kind: 'futon', pattern: /^home-futon-/, pose: [{ face: 'down', dy: 12, cover: [0, 46, 64, 82] }, {}] },
         { kind: 'bunk', pattern: /^devhouse-bunk_/, pose: [{ face: 'down', dy: 4, cover: [0, 40, 64, 40] }, {}] },
         { kind: 'bath', pattern: /^devhouse-bath_/, pose: [{ face: 'down', dy: 10, cover: [0, 52, 64, 76] }, { face: 'down', cover: [0, 100, 64, 28] }] },

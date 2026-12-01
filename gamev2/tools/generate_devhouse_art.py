@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""generate_devhouse_art.py — the Devhouses and what stands in them (issues #69, #552).
+"""generate_devhouse_art.py — the Devhouses and what stands in them (issues #69, #552, #558).
 
 The trips' own houses: a slim six-storey block in Minato (Tokyo), a narrow
 four-storey townhouse on Dotonbori (Osaka), and devhouse 2's four (#552) in
@@ -16,7 +16,7 @@ to the next, and tools/check_generators.py compares bytes).
 The six buildings seen from the street are in the house look (#319): GuttyKreum
 sheet colours only (the S_* block), a navy outline, the pack's dark glass with
 its slanted glare in place of lit windows, ragged foliage and the pack's roof
-tile (from generate_sendai_art.py). The 38 interior sprites are in the house look
+tile (from generate_sendai_art.py). The 59 interior sprites are in the house look
 too (#325): drawn in the home kit's colours and this file's own, and repainted to
 sheet colours by SWAP (the home kit's table plus this file's) as each is saved, so
 a wall here is the colour of a home-kit wall beside it; nothing is lit yellow.
@@ -40,16 +40,27 @@ a wall here is the colour of a home-kit wall beside it; nothing is lit yellow.
                                 in at column 3 (#552)
   floors (1x1, Floor layer)
     devhouse-stairs-up_0_0 / -down_0_0    the step you take to the next floor
+    devhouse-stairs-up-h_0_0 / -down-h_0_0   the same, on a flight run east-west (#558)
     devhouse-tile_0_0             the wet rooms
+    devhouse-tile-grey_0_0        Kita 1F's grey tile (#558)
+    devhouse-drop_0_0             the same tiles a floor down: Kita 2F's void (#558)
+    devhouse-half-wood / -tile / -gravel / -tatami-w / -tatami-e_0_0   the east half of a
+                                  floor, cut from its PNG, over a north-south wall (#558)
     devhouse-gravel_0_0           raked gravel (the roof garden)
     devhouse-stepping-stone_0_0   a flat stone in it
   walls
     devhouse-wall-h_0_0   1x1   a partition seen from the front
     devhouse-wall-v_0_0   1x1   one seen from above, running north-south
     devhouse-wall-v-end_0_0     ...and where it stops, its end face
-    devhouse-shoji-h_0_0  1x1   a paper screen seen from the front (#552)
+    devhouse-wall-edge_0_0 1x2  a wall on the line between two rows (#558): a band drawn
+                                across it, blocking its cell's south edge; -cap-w / -cap-e
+                                end in a post at a doorway, -arm-e / -arm-w join a strip
+    devhouse-shoji-h_0_0  1x2   a paper screen on the line (#552; a band since #558), and
+                                its -cap-w, -cap-e and -arm-w
     devhouse-shoji-v_0_0 / -v-end_0_0   one seen from above, and where it stops
+    devhouse-glass-v_0_0  1x1   a glass partition seen from above (#558)
     devhouse-stairwell_0_0  1x1 a flight seen from above (solid: you take the step at its end)
+    devhouse-stairwell-h_0_0    the same, run east-west (#558)
     devhouse-door_0_0     1x2   back-wall piece: a locked door (not ours)
     devhouse-fence_0_0    1x2   back-wall piece: a bamboo fence
   furniture
@@ -58,6 +69,7 @@ a wall here is the colour of a home-kit wall beside it; nothing is lit yellow.
     devhouse-stool_0_0, -counter_0_0 2x1, -sofa_0_0 1x3, -armchair_0_0, -side-table_0_0
     devhouse-bunk_0_0 1x2, -basin_0_0, -toilet_0_0, -shower_0_0, -bath_0_0 1x2,
     devhouse-washer_0_0, -clothes-rack_0_0 1x2
+    devhouse-bed-h_0_0 2x1 (the home bed lying east-west), -kitchen-v_0_0 1x3 (down a west wall) (#558)
   the roof garden
     devhouse-rock_0_0, -shrub_0_0, -lantern_0_0 (unlit; it glows at night: src/utils/Glows.js),
     devhouse-garden-seat_0_0, -water-bowl_0_0 (goldfish in it)
@@ -266,25 +278,6 @@ def wall_v(end):
     return draw
 
 
-def shoji_h():
-    """A paper screen seen from the front (#552): a timber rail on top, paper panes in a grid of bars,
-    a sill; it fills the cell as wall_h does, so the two meet edge to edge."""
-    im, d = canvas(1, 1)
-    R(d, 0, 0, 31, 6, BEAM)                                # its top, seen from above
-    H(d, 0, 31, 0, BEAM_LO); H(d, 0, 31, 1, BEAM_HI); H(d, 0, 31, 6, BEAM_LO)
-    R(d, 0, 7, 31, 27, PAPER)
-    for x in (0, 7, 15, 23, 31):                           # the frame and its bars
-        V(d, x, 7, 27, BEAM_HI if x in (0, 31) else WOOD_HI)
-    for y in (12, 17, 22):
-        H(d, 0, 31, y, WOOD_HI)
-    for x0 in (1, 8, 16, 24):                              # each pane a shade darker at its foot
-        H(d, x0, x0 + 5 + (x0 == 24), 11, PAPER_LO); H(d, x0, x0 + 5 + (x0 == 24), 26, PAPER_LO)
-    V(d, 15, 7, 27, BEAM)                                  # where the two leaves meet
-    R(d, 0, 28, 31, 31, BEAM)                              # the sill it slides in
-    H(d, 0, 31, 28, BEAM_HI); H(d, 0, 31, 31, BEAM_LO)
-    return im
-
-
 def shoji_v(end):
     """The same screen seen from above, running north-south: a thin rail of timber and paper; `end` is
     where it stops, its front face showing as wall_v(True)'s does."""
@@ -303,6 +296,178 @@ def shoji_v(end):
         outline(im, NAVY)
         return im
     return draw
+
+
+# ---- walls on the line between two rows (#558) -------------------------------------------
+# A band is a 1x2 sprite drawn from the cell north of the line: rows 26-37 of its 32x64 canvas, six above the
+# line and six below. It blocks its cell's south edge (spriteMetadata edge 's', RoomManager.wallBetween) and
+# sorts over whoever stands north of it (depthBias -3). The strips running north-south are x 10-21, so an arm
+# that joins one is x 10-31 (east) or x 0-21 (west).
+BAND = {'wall-edge': (0, 31, None), 'wall-edge-cap-w': (1, 31, 'w'), 'wall-edge-cap-e': (0, 30, 'e'),
+        'wall-edge-arm-e': (10, 31, None), 'wall-edge-arm-w': (0, 21, None)}
+
+
+def band_frame(d, x0, x1, post):
+    """What a band's ends share: a navy post at a doorway (`post` 'w' or 'e', on x0 or x1), else nothing."""
+    if post:
+        x = x0 if post == 'w' else x1
+        V(d, x, 26, 37, NAVY)
+        inner = x + 1 if post == 'w' else x - 3
+        R(d, inner, 27, inner + 2, 36, BEAM)
+        V(d, inner, 27, 36, BEAM_HI); V(d, inner + 2, 27, 36, BEAM_LO)
+
+
+def wall_edge(piece):
+    """The plaster band (#558): navy, three rows of beam seen from above, six of plaster face, a skirting
+    row, navy."""
+    def draw():
+        im, d = canvas(1, 2)
+        x0, x1, post = BAND[piece]
+        base, mid, lo = PLASTER['sand']
+        H(d, x0, x1, 26, NAVY)
+        R(d, x0, 27, x1, 29, BEAM); H(d, x0, x1, 27, BEAM_HI); H(d, x0, x1, 29, BEAM_LO)
+        R(d, x0, 30, x1, 35, base); H(d, x0, x1, 30, lo)
+        speckle(d, x0, 31, x1, 35, mid, 1, every=5)
+        H(d, x0, x1, 36, BEAM)
+        H(d, x0, x1, 37, NAVY)
+        band_frame(d, x0, x1, post)
+        return im
+    return draw
+
+
+SHOJI_BAND = {'shoji-h': (0, 31, None), 'shoji-h-cap-w': (1, 31, 'w'), 'shoji-h-cap-e': (0, 30, 'e'),
+              'shoji-h-arm-w': (0, 21, None)}
+
+
+def shoji_h(piece='shoji-h'):
+    """A paper screen on the line between two rows (#552, redrawn as a band in #558): a timber rail, paper
+    panes with bars, a sill; the same rows as wall_edge, so the two meet end to end."""
+    def draw():
+        im, d = canvas(1, 2)
+        x0, x1, post = SHOJI_BAND[piece]
+        H(d, x0, x1, 26, NAVY)
+        R(d, x0, 27, x1, 28, BEAM); H(d, x0, x1, 27, BEAM_HI)
+        R(d, x0, 29, x1, 34, PAPER)
+        H(d, x0, x1, 31, WOOD_HI); H(d, x0, x1, 34, PAPER_LO)
+        for x in range(x0, x1 + 1):                        # a bar every eight pixels, the leaves meeting at 15
+            if x % 8 == 7:
+                V(d, x, 29, 34, BEAM if x == 15 else WOOD_HI)
+        R(d, x0, 35, x1, 36, BEAM); H(d, x0, x1, 36, BEAM_LO)
+        H(d, x0, x1, 37, NAVY)
+        band_frame(d, x0, x1, post)
+        return im
+    return draw
+
+
+def glass_v():
+    """A glass partition seen from above, running north-south (#558): a thin frame, glass, a mullion a cell."""
+    im, d = canvas(1, 1)
+    R(d, 12, 0, 19, 31, rgb('5670ab'))
+    V(d, 12, 0, 31, BEAM); V(d, 19, 0, 31, BEAM)
+    V(d, 14, 0, 31, WATER_HI); V(d, 15, 0, 31, WATER_HI)
+    R(d, 12, 0, 19, 1, BEAM); H(d, 12, 19, 0, BEAM_LO)    # the mullion
+    outline(im, NAVY)
+    return im
+
+
+def tile_grey():
+    """Kita 1F's floor (#558): large grey tiles, four to a cell."""
+    im, d = canvas(1, 1)
+    R(d, 0, 0, 31, 31, GRAVEL)
+    for k in (0, 16):
+        H(d, 0, 31, k, TILE_LO); V(d, k, 0, 31, TILE_LO)
+    for k in (15, 31):
+        H(d, 0, 31, k, GRAVEL_DK); V(d, k, 0, 31, GRAVEL_DK)
+    return im
+
+
+def drop():
+    """The same tiles a floor down, seen over the void's edge (#558): the sheet's dark blues, no highlight."""
+    im, d = canvas(1, 1)
+    R(d, 0, 0, 31, 31, rgb('2c2d51'))
+    for k in (0, 16):
+        H(d, 0, 31, k, WATER_LO); V(d, k, 0, 31, WATER_LO)
+    for k in (15, 31):
+        H(d, 0, 31, k, CHAR_LO); V(d, k, 0, 31, CHAR_LO)
+    return im
+
+
+def stairs_h(up):
+    """stairs(up) with its treads turned to run north-south (#558): a flight walked east or west, its
+    strings top and bottom; the chevron stays upright (up a floor, down a floor)."""
+    def draw():
+        im, d = canvas(1, 1)
+        tread, lip, riser = (WOOD_HI, rgb('e6bfa3'), WOOD_LO) if up else (WOOD, GRAIN, WOOD_DK)
+        for x in range(0, 32, 8):                          # four treads
+            R(d, x, 0, x + 5, 31, tread)
+            V(d, x, 0, 31, lip)
+            R(d, x + 6, 0, x + 7, 31, riser)
+        for y in (0, 29):                                  # the strings either side
+            R(d, 0, y, 31, y + 2, BEAM)
+        H(d, 0, 31, 2, BEAM_LO); H(d, 0, 31, 29, BEAM_LO)
+        H(d, 0, 31, 0, BEAM_HI)
+        for i in range(6):
+            y = 11 + i if up else 20 - i
+            for x in (15 - i, 16 + i):
+                R(d, x, y, x, y + 2, PAPER if up else LAMP_HI)
+                P(d, BEAM_LO, (x, y + 3 if up else y - 1))
+        return im
+    return draw
+
+
+def stairwell_h():
+    """stairwell() turned to run east-west (#558): treads north-south, a handrail top and bottom."""
+    im, d = canvas(1, 1)
+    for x in range(0, 32, 8):
+        R(d, x, 0, x + 5, 31, GRAIN)
+        V(d, x, 0, 31, WOOD_HI)
+        R(d, x + 6, 0, x + 7, 31, WOOD_DK)
+    for y in (0, 28):
+        R(d, 0, y, 31, y + 3, BEAM)
+        H(d, 0, 31, y, BEAM_HI); H(d, 0, 31, y + 3, BEAM_LO)
+    return im
+
+
+def bed_h():
+    """The home bed lying east-west (#558): headboard and pillow west, the blanket, the footboard east."""
+    im, d = canvas(2, 1)
+    R(d, 2, 3, 11, 28, WOOD)                               # the headboard, its top lit
+    H(d, 2, 11, 3, WOOD_HI); V(d, 11, 3, 28, WOOD_LO); H(d, 2, 11, 28, WOOD_LO)
+    R(d, 12, 4, 56, 27, WHITE)                             # the sheet
+    soft(d, 14, 7, 22, 24, PAPER, 2); V(d, 21, 9, 22, PAPER_DK)      # the pillow
+    R(d, 26, 4, 56, 27, GREEN); V(d, 26, 4, 29, PAPER_LO)            # the blanket, turned down
+    V(d, 30, 4, 27, GREEN_LO)
+    for x in range(34, 56, 6):
+        V(d, x, 4, 27, GREEN_HI)
+    H(d, 31, 56, 26, GREEN_LO)
+    R(d, 4, 28, 56, 29, WOOD_LO)                           # its side, in shadow
+    R(d, 57, 4, 61, 29, WOOD); V(d, 57, 4, 29, WOOD_HI); H(d, 57, 61, 29, WOOD_LO)   # the footboard
+    outline(im, NAVY)
+    return im
+
+
+def kitchen_v():
+    """A kitchen run down a west wall (#558): the worktop seen from above with a sink, a two-ring hob and the
+    kettle, its cupboard face on the south end only (as the sofa is drawn)."""
+    im, d = canvas(1, 3)
+    R(d, 3, 2, 28, 85, rgb('d9dfe5'))                      # the worktop
+    V(d, 3, 2, 85, STEEL_HI); V(d, 28, 2, 85, STEEL_LO)
+    R(d, 3, 2, 6, 85, WOOD_LO)                             # the upstand against the wall
+    R(d, 9, 8, 24, 27, STEEL_LO); R(d, 10, 9, 23, 26, STEEL)          # the sink
+    H(d, 10, 23, 9, IRON_HI); P(d, IRON, (17, 18))
+    R(d, 7, 16, 8, 18, STEEL_LO)                           # its tap
+    R(d, 9, 36, 24, 49, PAPER); H(d, 9, 24, 49, PAPER_DK); R(d, 15, 41, 18, 44, AMBER)  # the rice cooker
+    R(d, 9, 56, 24, 81, IRON)                              # the hob
+    for cy in (62, 75):
+        oval(d, 12, cy - 4, 21, cy + 4, IRON_HI); oval(d, 13, cy - 3, 20, cy + 3, IRON)
+    oval(d, 11, 58, 19, 66, SKY_LO); oval(d, 12, 58, 18, 63, SKY)     # the kettle, on the boil
+    H(d, 13, 16, 59, SKY_HI)
+    R(d, 3, 86, 28, 93, WOOD)                              # the cupboard face at its south end
+    H(d, 3, 28, 86, WOOD_LO); H(d, 3, 28, 93, WOOD_DK)
+    R(d, 6, 88, 14, 91, rgb('c99a80')); R(d, 17, 88, 25, 91, rgb('c99a80'))
+    P(d, IRON, (13, 89), (18, 89))
+    outline(im, NAVY)
+    return im
 
 
 def locked_door():
@@ -1272,10 +1437,42 @@ SPRITES = {      # key: (builder, tileNames label)
     'devhouse-kita_0_0': (devhouse_kita, 'devhouse-kita'),
     'devhouse-kanazawa_0_0': (devhouse_kanazawa, 'devhouse-kanazawa'),
     'devhouse-fukuoka_0_0': (devhouse_fukuoka, 'devhouse-fukuoka'),
-    'devhouse-shoji-h_0_0': (shoji_h, 'devhouse-shoji'),
+    'devhouse-shoji-h_0_0': (shoji_h(), 'devhouse-shoji'),
     'devhouse-shoji-v_0_0': (shoji_v(False), 'devhouse-shoji'),
     'devhouse-shoji-v-end_0_0': (shoji_v(True), 'devhouse-shoji'),
+    # #558: walls on the lines between rows, the floors that reach them, Kita's floors and flights, a bed and a
+    # kitchen turned
+    'devhouse-wall-edge_0_0': (wall_edge('wall-edge'), 'devhouse-wall'),
+    'devhouse-wall-edge-cap-w_0_0': (wall_edge('wall-edge-cap-w'), 'devhouse-wall'),
+    'devhouse-wall-edge-cap-e_0_0': (wall_edge('wall-edge-cap-e'), 'devhouse-wall'),
+    'devhouse-wall-edge-arm-e_0_0': (wall_edge('wall-edge-arm-e'), 'devhouse-wall'),
+    'devhouse-wall-edge-arm-w_0_0': (wall_edge('wall-edge-arm-w'), 'devhouse-wall'),
+    'devhouse-shoji-h-cap-w_0_0': (shoji_h('shoji-h-cap-w'), 'devhouse-shoji'),
+    'devhouse-shoji-h-cap-e_0_0': (shoji_h('shoji-h-cap-e'), 'devhouse-shoji'),
+    'devhouse-shoji-h-arm-w_0_0': (shoji_h('shoji-h-arm-w'), 'devhouse-shoji'),
+    'devhouse-tile-grey_0_0': (tile_grey, 'devhouse-tile'),
+    'devhouse-drop_0_0': (drop, 'devhouse-drop'),
+    'devhouse-glass-v_0_0': (glass_v, 'devhouse-glass'),
+    'devhouse-stairs-up-h_0_0': (stairs_h(True), 'devhouse-stairs'),
+    'devhouse-stairs-down-h_0_0': (stairs_h(False), 'devhouse-stairs'),
+    'devhouse-stairwell-h_0_0': (stairwell_h, 'devhouse-stairwell'),
+    'devhouse-bed-h_0_0': (bed_h, 'devhouse-bed'),
+    'devhouse-kitchen-v_0_0': (kitchen_v, 'devhouse-kitchen'),
 }
+
+# the east half of a floor tile, laid on Over Floor over a north-south wall's cell so the floor of the room
+# east of it reaches the wall (#558): cut from the saved PNG as it is (no repaint, no doubling), so it can never
+# differ from the floor beside it. home-wood-floor is extract_house_interior.py's, the tatami
+# generate_house_art.py's, the tile and the gravel this tool's own (drawn above, before the halves are cut)
+HALVES = {'devhouse-half-wood_0_0': 'home-wood-floor_0_0', 'devhouse-half-tile_0_0': 'devhouse-tile_0_0',
+          'devhouse-half-gravel_0_0': 'devhouse-gravel_0_0', 'devhouse-half-tatami-w_0_0': 'home-tatami-green_w',
+          'devhouse-half-tatami-e_0_0': 'home-tatami-green_e'}
+# spriteMetadata beyond the anchor: a band shuts its cell's south edge and sorts over whoever stands north of
+# it; a strip running north-south sorts under a band on either line of its cell (#558)
+BANDS = [k for k in SPRITES if k.startswith(('devhouse-wall-edge', 'devhouse-shoji-h'))]
+STRIPS = ['devhouse-wall-v_0_0', 'devhouse-wall-v-end_0_0', 'devhouse-shoji-v_0_0', 'devhouse-shoji-v-end_0_0',
+          'devhouse-glass-v_0_0']
+EXTRA = dict({k: {'edge': 's', 'depthBias': -3} for k in BANDS}, **{k: {'depthBias': -4} for k in STRIPS})
 
 
 def main():
@@ -1287,13 +1484,19 @@ def main():
         im = im.resize((im.width * 2, im.height * 2), Image.NEAREST)
         im.save(f'assets/sprites/{key}.png')
         built[key] = im
+    for key, source in HALVES.items():
+        im = Image.open(f'assets/sprites/{source}.png').convert('RGBA')
+        im.paste((0, 0, 0, 0), (0, 0, im.width // 2, im.height))
+        im.save(f'assets/sprites/{key}.png')
+        built[key] = im
 
     # register so the game loads them: every sprite anchors on the centre of
     # its top-left cell (unrounded - a rounded anchor drifts off the grid)
     cfg = json.load(open('config.json'))
-    for key, (_, label) in SPRITES.items():
+    labels = dict({k: label for k, (_, label) in SPRITES.items()}, **{k: 'devhouse-floor' for k in HALVES})
+    for key, label in labels.items():
         im = built[key]
-        cfg['spriteMetadata'][key] = {'frameCount': 1, 'anchorX': 32 / im.width, 'anchorY': 32 / im.height}
+        cfg['spriteMetadata'][key] = dict({'frameCount': 1, 'anchorX': 32 / im.width, 'anchorY': 32 / im.height}, **EXTRA.get(key, {}))
         cfg.setdefault('tileNames', {})[key] = label
     json.dump(cfg, open('config.json', 'w'), indent=2, sort_keys=True)
     print(f'{len(built)} devhouse sprites written')

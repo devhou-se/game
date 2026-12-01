@@ -390,6 +390,13 @@ class DebugManager {
                 this.overlay.strokeRect(gx * GS, gy * GS, GS, GS);
             }
         }
+        // a wall on the line between two rows (#558): a line along the south side of its cell
+        this.overlay.lineStyle(3, 0xff0000, 0.9);
+        for (const xy of s.roomManager.blockedEdges) {
+            const [gx, gy] = xy.split(',').map(Number);
+            if ((gx + 1) * GS < x0 || gx * GS > x1 || (gy + 1) * GS < y0 || (gy + 1) * GS > y1) continue;
+            this.overlay.lineBetween(gx * GS, (gy + 1) * GS, (gx + 1) * GS, (gy + 1) * GS);
+        }
         this.overlay.fillStyle(0xffff00, 0.35);
         this.overlay.lineStyle(2, 0xffff00, 0.9);
         this.flags.forEach(f => {

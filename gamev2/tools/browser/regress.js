@@ -511,17 +511,19 @@ async function devhouseStair(page, house) {
         const { s, rm } = __t, rooms = s.config.rooms;
         if (rm.currentRoom !== house.key) __t.place(house.key, house.door.x, house.door.y);
         // the way up: the ground floor's exit into a higher floor of the house (Kita's also has a way down), and the
-        // cell it is stepped onto from - north or south of it, where it can be walked into from more sides than one
+        // cell it is stepped onto from, as the game says (no step through a wall on the line, #558) - north or south
+        // of it where it can be walked into from more sides than one, else the one side left (Kita's, heading east)
         const floor = rooms[house.key].devhouse.floor;
         const up = __t.room().transporters.find(t => rooms[t.targetRoom] && rooms[t.targetRoom].devhouse && rooms[t.targetRoom].devhouse.floor > floor);
         if (!up) return null;
-        const sides = __t.DIRS.map(([dx, dy]) => ({ x: up.gridX - dx, y: up.gridY - dy, dx, dy })).filter(n => __t.open(n.x, n.y));
+        const sides = __t.DIRS.map(([dx, dy]) => ({ x: up.gridX - dx, y: up.gridY - dy, dx, dy }))
+            .filter(n => __t.open(n.x, n.y) && s.checkCollision(s.player, up.gridX, up.gridY, n.x, n.y));
         const from = sides.length === 1 ? sides : sides.filter(n => n.dx === 0);
         if (from.length === 1) __t.place(house.key, from[0].x, from[0].y);
         rm.__sw = 0;
         return { up: { x: up.gridX, y: up.gridY }, to: { room: up.targetRoom, x: up.targetX, y: up.targetY }, from, brief: hudBrief(__t.roomName(up.targetRoom)), pos: __t.pos() };
     }, house);
-    need(stair && stair.from.length === 1, { noStairWithOneWayNorthOrSouthOntoIt: stair, house });
+    need(stair && stair.from.length === 1, { noStairWithOneWayOntoIt: stair, house });
     const [from] = stair.from;
     await idle(page);
     const key = KEYS[`${from.dx},${from.dy}`][0], rooms = [];
@@ -538,8 +540,41 @@ async function devhouseStair(page, house) {
     // one flight, taken once: the ground floor, then the floor above, and never back
     const runs = rooms.filter((r, i) => r !== rooms[i - 1]);
     need(runs.length === 2 && runs[0] === house.key && runs[1] === stair.to.room && st.sw === 1, { bouncedOnTheStair: runs, switches: st.sw, key, stair });
-    need(st.pos.room === stair.to.room && st.pos.x === stair.to.x && st.pos.y === stair.to.y && !st.portal, { notAtTheHeadOfTheStair: st.pos, stair });
+    // at the head of the stair, or walked on from it the way the key is held where the floor goes on (Kita 2F's
+    // catwalk, #558): the same step from the arrival cell is taken again, and must not be an exit
+    const on = st.pos.x - stair.to.x === from.dx * Math.abs(st.pos.x - stair.to.x) && st.pos.y - stair.to.y === from.dy * Math.abs(st.pos.y - stair.to.y);
+    need(st.pos.room === stair.to.room && on && !st.portal, { notAtTheHeadOfTheStair: st.pos, stair });
     need(st.hud.room.includes(stair.brief) && stair.brief !== house.brief && st.screen.inView && st.screen.visible, { upstairs: st, expected: stair.brief });
+    await page.evaluate('__t.home()');
+    await idle(page);
+}
+
+/**
+ * A wall on the line between two rows (#558): a real key held into it for a while leaves you where you were - in
+ * Kanazawa's hall against the Japanese room's wall, in Fukuoka's corridor against the lower bedroom's, with its bed
+ * behind it (you are not put on the bed through the wall) - and the doorway beside each is walked through.
+ */
+async function devhouseWall(page) {
+    for (const [room, x, y, door] of [['DevhouseKanazawa1F', 6, 8, 10], ['DevhouseFukuoka1F', 9, 7, 10]]) {
+        const at = await page.evaluate(([room, x, y]) => {
+            __t.place(room, x, y);
+            return { pos: __t.pos(), edge: __t.rm.blockedEdges.has(`${x},${y}`), below: __t.open(x, y + 1) || !!__t.rm.seatAt(x, y + 1) };
+        }, [room, x, y]);
+        need(at.pos.room === room && at.edge && at.below, { noBandToPushOn: at, room, x, y });
+        await idle(page);
+        await page.keyboard.down('ArrowDown');
+        try { await page.waitForTimeout(600); } finally { await page.keyboard.up('ArrowDown'); }
+        await frames(page);
+        await idle(page);
+        const held = await page.evaluate('__t.seated()');
+        need(held.pos.room === room && held.pos.x === x && held.pos.y === y && !held.seat && held.overlays.length === 0, { walkedThroughTheWall: held, room });
+        await page.screenshot({ path: path.join(SHOTS, `regress_devhouse_wall_${room.toLowerCase()}.png`) });
+        // ...and through the doorway beside it
+        await page.evaluate(([room, x, y]) => __t.place(room, x, y), [room, door, y]);
+        await step(page, 0, 1);
+        const through = await page.evaluate('__t.pos()');
+        need(through.room === room && through.x === door && through.y === y + 1, { notThroughTheDoorway: through, room, door });
+    }
     await page.evaluate('__t.home()');
     await idle(page);
 }
@@ -1445,6 +1480,9 @@ async function desktop(shared) {
                 await idle(page);
             }
         });
+
+        // a wall on the line between two rows (#558): held into, it holds; the doorway beside it is walked through
+        await cleanly('devhouse-wall', async () => devhouseWall(page));
 
         // 5c --------------------------------------------------------------- the reception desk's choice of three jobs (#459)
         await cleanly('career-desk', async () => {

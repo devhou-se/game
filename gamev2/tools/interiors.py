@@ -61,14 +61,20 @@ def outline(cells):
     return [list(p) for p in corners]
 
 
-def reachable(walk, starts):
-    """The cells of `walk` that can be walked to from `starts`, a step at a time."""
+def reachable(walk, starts, edges=()):
+    """The cells of `walk` that can be walked to from `starts`, a step at a time. `edges` are
+    cells whose south edge is a wall (#558): no step between (x, y) and (x, y + 1) for those."""
+    edges = set(map(tuple, edges))
     seen, todo = set(), [tuple(s) for s in starts]
     while todo:
         x, y = todo.pop()
         if (x, y) in walk and (x, y) not in seen:
             seen.add((x, y))
-            todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+            todo += [(x + 1, y), (x - 1, y)]
+            if (x, y) not in edges:
+                todo.append((x, y + 1))
+            if (x, y - 1) not in edges:
+                todo.append((x, y - 1))
     return seen
 
 
@@ -112,6 +118,7 @@ class Interior:
         self.walk = {self.cell(fx, fy) for fx in range(fw) for fy in range(fh)}
         self.view = set()                   # solid cells inside the boundary: see back_wall
         self.exits = []
+        self.edges = set()                  # ROOM cells whose south edge is a wall: see edge
         self.reached = None                 # set by room(): the cells you can walk to
 
     def cell(self, fx, fy):
@@ -133,6 +140,12 @@ class Interior:
 
     def stand(self, key, fx, foot, w=1, h=2, layer='Collidables'):
         self.b.stand(key, self.ox + fx, self.oy + foot, w, h, layer)
+
+    def edge(self, key, fx, fy):
+        """A wall on the south edge of floor cell (fx, fy) (#558): `key`, a sprite whose metadata says
+        `edge: 's'`, drawn from that cell on Non-Collidables; nobody steps between it and the cell south of it."""
+        self.put('Non-Collidables', fx, fy, key)
+        self.edges.add(self.cell(fx, fy))
 
     # ---- the shell ----------------------------------------------------------------------
     def floor(self, key_of):
@@ -218,6 +231,6 @@ class Interior:
         room['interior'] = True          # never offered to the blog pipeline; never graded by day / night unless a flag says so (lanternLight, daylight, neonLight)
         room.update(flags)
         free = self.walk - solid - {self.cell(*p) for p in pockets}
-        self.reached = reachable(free, [(t['gridX'], t['gridY']) for t in self.exits])
+        self.reached = reachable(free, [(t['gridX'], t['gridY']) for t in self.exits], self.edges)
         assert self.reached == free, f'{name}: floor nobody can reach: {sorted(free - self.reached)}'
         return room

@@ -67,6 +67,11 @@ module.exports = ({ test, assert, fs, path, GV2, game, worldWith }) => {
             assert.ok(rule.pose[0].dy > 0 && rule.pose[0].cover, key + ': tucked in on the pillow row');
             assert.strictEqual(JSON.stringify(rule.pose[1]), '{}', key + ': nothing on the foot row');
         }
+        // the bed lying east-west (#558): one pose, at its pillow end only, the blanket over you
+        const across = S.match('devhouse-bed-h_0_0');
+        assert.ok(across && across.kind === 'bed' && across.pose.face === 'down' && across.pose.cover, 'devhouse-bed-h');
+        assert.strictEqual(JSON.stringify(across.at), '[[0,0]]', 'only the pillow cell is a seat');
+        assert.notStrictEqual(across, S.match('home-bed_0_0'));
         const bath = S.match('devhouse-bath_0_0');
         assert.strictEqual(bath.kind, 'bath');
         assert.ok(bath.pose[0].cover && bath.pose[1].cover, 'the bath\'s rim is over you on both rows');

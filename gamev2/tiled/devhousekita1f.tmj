@@ -9,8 +9,8 @@
  "tilewidth": 64,
  "tileheight": 64,
  "infinite": false,
- "nextlayerid": 7,
- "nextobjectid": 21,
+ "nextlayerid": 8,
+ "nextobjectid": 29,
  "properties": [
   {
    "name": "gv2room",
@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 25,
+   "tilecount": 27,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -68,38 +68,8 @@
      "imageheight": 64
     },
     {
-     "id": 4,
-     "image": "../assets/sprites/devhouse-stairs-down_0_0.png",
-     "imagewidth": 64,
-     "imageheight": 64
-    },
-    {
-     "id": 5,
-     "image": "../assets/sprites/devhouse-stairs-up_0_0.png",
-     "imagewidth": 64,
-     "imageheight": 64
-    },
-    {
-     "id": 6,
-     "image": "../assets/sprites/devhouse-stairwell_0_0.png",
-     "imagewidth": 64,
-     "imageheight": 64
-    },
-    {
-     "id": 7,
-     "image": "../assets/sprites/devhouse-tile_0_0.png",
-     "imagewidth": 64,
-     "imageheight": 64
-    },
-    {
      "id": 8,
      "image": "../assets/sprites/devhouse-toilet_0_0.png",
-     "imagewidth": 64,
-     "imageheight": 64
-    },
-    {
-     "id": 9,
-     "image": "../assets/sprites/devhouse-wall-h_0_0.png",
      "imagewidth": 64,
      "imageheight": 64
     },
@@ -128,12 +98,6 @@
      "imageheight": 64
     },
     {
-     "id": 14,
-     "image": "../assets/sprites/home-andon_0_0.png",
-     "imagewidth": 64,
-     "imageheight": 64
-    },
-    {
      "id": 15,
      "image": "../assets/sprites/home-bed_0_0.png",
      "imagewidth": 64,
@@ -152,22 +116,10 @@
      "imageheight": 64
     },
     {
-     "id": 18,
-     "image": "../assets/sprites/home-kitchen_0_0.png",
-     "imagewidth": 128,
-     "imageheight": 128
-    },
-    {
      "id": 19,
      "image": "../assets/sprites/home-plant_0_0.png",
      "imagewidth": 64,
      "imageheight": 64
-    },
-    {
-     "id": 20,
-     "image": "../assets/sprites/home-tansu_0_0.png",
-     "imagewidth": 64,
-     "imageheight": 128
     },
     {
      "id": 21,
@@ -182,16 +134,76 @@
      "imageheight": 128
     },
     {
-     "id": 23,
-     "image": "../assets/sprites/home-wood-floor_0_0.png",
-     "imagewidth": 64,
-     "imageheight": 64
-    },
-    {
      "id": 24,
      "image": "../assets/sprites/office-void-autotile_center.png",
      "imagewidth": 64,
      "imageheight": 64
+    },
+    {
+     "id": 26,
+     "image": "../assets/sprites/devhouse-stairs-down-h_0_0.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 27,
+     "image": "../assets/sprites/devhouse-stairs-up-h_0_0.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 28,
+     "image": "../assets/sprites/devhouse-stairwell-h_0_0.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 29,
+     "image": "../assets/sprites/devhouse-tile-grey_0_0.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 30,
+     "image": "../assets/sprites/devhouse-wall-edge-arm-e_0_0.png",
+     "imagewidth": 64,
+     "imageheight": 128
+    },
+    {
+     "id": 31,
+     "image": "../assets/sprites/devhouse-wall-edge-cap-e_0_0.png",
+     "imagewidth": 64,
+     "imageheight": 128
+    },
+    {
+     "id": 32,
+     "image": "../assets/sprites/devhouse-wall-edge-cap-w_0_0.png",
+     "imagewidth": 64,
+     "imageheight": 128
+    },
+    {
+     "id": 33,
+     "image": "../assets/sprites/devhouse-wall-edge_0_0.png",
+     "imagewidth": 64,
+     "imageheight": 128
+    },
+    {
+     "id": 34,
+     "image": "../assets/sprites/home-getabako_0_0.png",
+     "imagewidth": 64,
+     "imageheight": 64
+    },
+    {
+     "id": 35,
+     "image": "../assets/sprites/devhouse-kitchen-v_0_0.png",
+     "imagewidth": 64,
+     "imageheight": 192
+    },
+    {
+     "id": 36,
+     "image": "../assets/sprites/home-tansu_0_0.png",
+     "imagewidth": 64,
+     "imageheight": 128
     }
    ],
    "wangsets": [
@@ -322,18 +334,18 @@
     25,
     25,
     25,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    8,
-    8,
-    8,
-    8,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
     25,
     25,
     25,
@@ -342,18 +354,18 @@
     25,
     25,
     25,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    8,
-    8,
-    8,
-    8,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
     25,
     25,
     25,
@@ -362,18 +374,18 @@
     25,
     25,
     25,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
     25,
     25,
     25,
@@ -382,57 +394,57 @@
     25,
     25,
     25,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    5,
-    25,
-    25,
-    25,
-    25,
-    25,
-    25,
-    25,
-    25,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    24,
-    25,
-    25,
-    25,
-    25,
-    25,
-    25,
-    25,
-    25,
-    25,
-    25,
-    25,
-    25,
-    25,
-    25,
-    25,
-    25,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
     18,
     25,
-    6,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    27,
+    30,
+    28,
+    30,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
     25,
     25,
     25,
@@ -724,43 +736,43 @@
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
     17,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -888,8 +900,107 @@
    ]
   },
   {
-   "type": "tilelayer",
+   "type": "objectgroup",
    "id": 3,
+   "name": "Non-Collidables \u00b7obj",
+   "x": 0,
+   "y": 0,
+   "opacity": 1,
+   "visible": true,
+   "draworder": "index",
+   "objects": [
+    {
+     "id": 1,
+     "gid": 31,
+     "name": "devhouse-wall-edge-arm-e_0_0",
+     "x": 704,
+     "y": 320,
+     "width": 64,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 2,
+     "gid": 34,
+     "name": "devhouse-wall-edge_0_0",
+     "x": 768,
+     "y": 320,
+     "width": 64,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 3,
+     "gid": 33,
+     "name": "devhouse-wall-edge-cap-w_0_0",
+     "x": 768,
+     "y": 448,
+     "width": 64,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 4,
+     "gid": 32,
+     "name": "devhouse-wall-edge-cap-e_0_0",
+     "x": 832,
+     "y": 320,
+     "width": 64,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 5,
+     "gid": 34,
+     "name": "devhouse-wall-edge_0_0",
+     "x": 832,
+     "y": 448,
+     "width": 64,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 6,
+     "gid": 32,
+     "name": "devhouse-wall-edge-cap-e_0_0",
+     "x": 896,
+     "y": 448,
+     "width": 64,
+     "height": 128,
+     "visible": true
+    },
+    {
+     "id": 7,
+     "gid": 33,
+     "name": "devhouse-wall-edge-cap-w_0_0",
+     "x": 960,
+     "y": 320,
+     "width": 64,
+     "height": 128,
+     "visible": true
+    }
+   ],
+   "properties": [
+    {
+     "name": "gv2layer",
+     "type": "string",
+     "value": "Non-Collidables"
+    },
+    {
+     "name": "z",
+     "type": "int",
+     "value": 4
+    },
+    {
+     "name": "collision",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "type": "tilelayer",
+   "id": 4,
    "name": "Collidables",
    "width": 20,
    "height": 15,
@@ -991,9 +1102,9 @@
     20,
     12,
     0,
-    9,
     1,
     13,
+    9,
     0,
     0,
     0,
@@ -1029,11 +1140,8 @@
     12,
     0,
     0,
-    10,
-    10,
-    10,
     0,
-    7,
+    35,
     0,
     0,
     0,
@@ -1042,14 +1150,16 @@
     0,
     0,
     0,
-    15,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
     11,
     0,
     0,
-    11,
     0,
     0,
     0,
@@ -1062,7 +1172,6 @@
     0,
     0,
     0,
-    20,
     0,
     0,
     0,
@@ -1072,6 +1181,8 @@
     0,
     0,
     0,
+    0,
+    29,
     0,
     0,
     0,
@@ -1219,7 +1330,7 @@
   },
   {
    "type": "objectgroup",
-   "id": 4,
+   "id": 5,
    "name": "Collidables \u00b7obj",
    "x": 0,
    "y": 0,
@@ -1228,7 +1339,7 @@
    "draworder": "index",
    "objects": [
     {
-     "id": 1,
+     "id": 8,
      "gid": 22,
      "name": "home-wall-sand_0_0",
      "x": 640,
@@ -1238,7 +1349,7 @@
      "visible": true
     },
     {
-     "id": 2,
+     "id": 9,
      "gid": 22,
      "name": "home-wall-sand_0_0",
      "x": 704,
@@ -1248,7 +1359,7 @@
      "visible": true
     },
     {
-     "id": 3,
+     "id": 10,
      "gid": 22,
      "name": "home-wall-sand_0_0",
      "x": 768,
@@ -1258,7 +1369,7 @@
      "visible": true
     },
     {
-     "id": 4,
+     "id": 11,
      "gid": 2,
      "name": "devhouse-bath_0_0",
      "x": 768,
@@ -1268,7 +1379,7 @@
      "visible": true
     },
     {
-     "id": 5,
+     "id": 12,
      "gid": 22,
      "name": "home-wall-sand_0_0",
      "x": 832,
@@ -1278,7 +1389,7 @@
      "visible": true
     },
     {
-     "id": 6,
+     "id": 13,
      "gid": 22,
      "name": "home-wall-sand_0_0",
      "x": 896,
@@ -1288,7 +1399,7 @@
      "visible": true
     },
     {
-     "id": 7,
+     "id": 14,
      "gid": 22,
      "name": "home-wall-sand_0_0",
      "x": 960,
@@ -1298,7 +1409,7 @@
      "visible": true
     },
     {
-     "id": 8,
+     "id": 15,
      "gid": 22,
      "name": "home-wall-sand_0_0",
      "x": 256,
@@ -1308,17 +1419,27 @@
      "visible": true
     },
     {
-     "id": 9,
-     "gid": 19,
-     "name": "home-kitchen_0_0",
+     "id": 16,
+     "gid": 37,
+     "name": "home-tansu_0_0",
      "x": 256,
      "y": 192,
-     "width": 128,
+     "width": 64,
      "height": 128,
      "visible": true
     },
     {
-     "id": 10,
+     "id": 17,
+     "gid": 36,
+     "name": "devhouse-kitchen-v_0_0",
+     "x": 256,
+     "y": 384,
+     "width": 64,
+     "height": 192,
+     "visible": true
+    },
+    {
+     "id": 18,
      "gid": 23,
      "name": "home-wall-window-sand_0_0",
      "x": 320,
@@ -1328,7 +1449,7 @@
      "visible": true
     },
     {
-     "id": 11,
+     "id": 19,
      "gid": 22,
      "name": "home-wall-sand_0_0",
      "x": 384,
@@ -1338,17 +1459,17 @@
      "visible": true
     },
     {
-     "id": 12,
-     "gid": 21,
-     "name": "home-tansu_0_0",
+     "id": 20,
+     "gid": 16,
+     "name": "home-bed_0_0",
      "x": 384,
-     "y": 192,
+     "y": 256,
      "width": 64,
      "height": 128,
      "visible": true
     },
     {
-     "id": 13,
+     "id": 21,
      "gid": 22,
      "name": "home-wall-sand_0_0",
      "x": 448,
@@ -1358,7 +1479,7 @@
      "visible": true
     },
     {
-     "id": 14,
+     "id": 22,
      "gid": 16,
      "name": "home-bed_0_0",
      "x": 448,
@@ -1368,7 +1489,7 @@
      "visible": true
     },
     {
-     "id": 15,
+     "id": 23,
      "gid": 22,
      "name": "home-wall-sand_0_0",
      "x": 512,
@@ -1378,7 +1499,7 @@
      "visible": true
     },
     {
-     "id": 16,
+     "id": 24,
      "gid": 23,
      "name": "home-wall-window-sand_0_0",
      "x": 576,
@@ -1408,7 +1529,7 @@
   },
   {
    "type": "tilelayer",
-   "id": 5,
+   "id": 6,
    "name": "Colliders",
    "width": 20,
    "height": 15,
@@ -1502,6 +1623,10 @@
     0,
     0,
     14,
+    0,
+    14,
+    14,
+    14,
     14,
     14,
     14,
@@ -1509,32 +1634,6 @@
     14,
     14,
     14,
-    14,
-    14,
-    14,
-    14,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    14,
-    14,
-    0,
-    14,
-    14,
-    14,
-    0,
-    0,
-    0,
-    0,
-    0,
     0,
     0,
     0,
@@ -1546,13 +1645,15 @@
     0,
     0,
     14,
-    0,
-    0,
-    14,
     14,
     14,
     0,
     14,
+    14,
+    14,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1568,6 +1669,23 @@
     14,
     0,
     0,
+    0,
+    14,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    14,
+    0,
+    0,
+    0,
     14,
     0,
     0,
@@ -1581,6 +1699,9 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
     14,
     0,
     0,
@@ -1590,7 +1711,7 @@
     0,
     0,
     0,
-    0,
+    14,
     0,
     0,
     0,
@@ -1738,7 +1859,7 @@
   },
   {
    "type": "objectgroup",
-   "id": 6,
+   "id": 7,
    "name": "Meta",
    "x": 0,
    "y": 0,
@@ -1747,11 +1868,11 @@
    "draworder": "index",
    "objects": [
     {
-     "id": 17,
+     "id": 25,
      "name": "transporter",
      "point": true,
-     "x": 992.0,
-     "y": 480.0,
+     "x": 800.0,
+     "y": 544.0,
      "width": 0,
      "height": 0,
      "visible": true,
@@ -1769,7 +1890,7 @@
       {
        "name": "targetX",
        "type": "int",
-       "value": 14
+       "value": 15
       },
       {
        "name": "targetY",
@@ -1784,11 +1905,48 @@
      ]
     },
     {
-     "id": 18,
+     "id": 26,
      "name": "transporter",
      "point": true,
-     "x": 800.0,
-     "y": 608.0,
+     "x": 928.0,
+     "y": 544.0,
+     "width": 0,
+     "height": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "kind",
+       "type": "string",
+       "value": "transporter"
+      },
+      {
+       "name": "targetRoom",
+       "type": "string",
+       "value": "DevhouseKita2F"
+      },
+      {
+       "name": "targetX",
+       "type": "int",
+       "value": 12
+      },
+      {
+       "name": "targetY",
+       "type": "int",
+       "value": 8
+      },
+      {
+       "name": "hidden",
+       "type": "bool",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": 27,
+     "name": "transporter",
+     "point": true,
+     "x": 1056.0,
+     "y": 480.0,
      "width": 0,
      "height": 0,
      "visible": true,
@@ -1821,44 +1979,7 @@
      ]
     },
     {
-     "id": 19,
-     "name": "transporter",
-     "point": true,
-     "x": 928.0,
-     "y": 608.0,
-     "width": 0,
-     "height": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "kind",
-       "type": "string",
-       "value": "transporter"
-      },
-      {
-       "name": "targetRoom",
-       "type": "string",
-       "value": "DevhouseKita2F"
-      },
-      {
-       "name": "targetX",
-       "type": "int",
-       "value": 15
-      },
-      {
-       "name": "targetY",
-       "type": "int",
-       "value": 8
-      },
-      {
-       "name": "hidden",
-       "type": "bool",
-       "value": true
-      }
-     ]
-    },
-    {
-     "id": 20,
+     "id": 28,
      "name": "boundary",
      "x": 256,
      "y": 256,
@@ -1873,38 +1994,22 @@
       },
       {
        "x": 768,
-       "y": 320
+       "y": 192
       },
       {
-       "x": 704,
-       "y": 320
+       "x": 832,
+       "y": 192
       },
       {
-       "x": 704,
-       "y": 384
+       "x": 832,
+       "y": 256
       },
       {
-       "x": 640,
-       "y": 384
+       "x": 768,
+       "y": 256
       },
       {
-       "x": 640,
-       "y": 320
-      },
-      {
-       "x": 576,
-       "y": 320
-      },
-      {
-       "x": 576,
-       "y": 384
-      },
-      {
-       "x": 512,
-       "y": 384
-      },
-      {
-       "x": 512,
+       "x": 768,
        "y": 320
       },
       {

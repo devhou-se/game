@@ -23,6 +23,7 @@ class RoomManager {
         // Everything the current room draws, as data (see loadFloorTiles)
         this.tileRecords = [];       // one per tile: where, what, depth, bounds, live sprite
         this.blockedCells = new Set();   // "x,y" of every collision-layer tile
+        this.blockedEdges = new Set();   // "x,y" of every cell whose south edge is a wall (spriteMetadata.edge, #558)
         this.interactionIndex = null;    // "x,y" -> interactions, built on the first bump (interactionAt)
         this.seatIndex = null;           // "x,y" -> seat cell, built on first use (seatAt)
         this.signSprites = [];
@@ -277,6 +278,7 @@ class RoomManager {
         if (kept) {
             this.tileRecords = kept.records;
             this.blockedCells = kept.blocked;
+            this.blockedEdges = kept.edges;
             this.chunks = kept.chunks;
             this.landmarks = kept.landmarks || [];   // LandmarkView's index is per room load too
             this.updateStreaming();
@@ -311,7 +313,7 @@ class RoomManager {
         if (RoomManager.keepsIndex(room, this.streamed)) {
             this.tileIndexes.set(this.currentRoom, {
                 room, layers: room.layers, tiles: room.layers.map(layer => layer.tiles),
-                records: this.tileRecords, blocked: this.blockedCells, chunks: this.chunks,
+                records: this.tileRecords, blocked: this.blockedCells, edges: this.blockedEdges, chunks: this.chunks,
                 landmarks: this.landmarks,
             });
         }
@@ -382,6 +384,7 @@ class RoomManager {
         this.spritePool = [];
         this.tileRecords = [];
         this.blockedCells = new Set();
+        this.blockedEdges = new Set();
         this.interactionIndex = null;
         this.seatIndex = null;
         this.landmarks = [];
@@ -470,6 +473,8 @@ class RoomManager {
 
             const spriteConfig = this.scene.getSpriteConfig(spriteKey);
             const frame = this.scene.textures.getFrame(spriteKey);
+            // a wall on the line between two rows: its cell's south edge is shut, both ways (#558)
+            if (spriteConfig.edge === 's') this.blockedEdges.add(key);
 
             // Depth: ground layers (z<2: floor/over-floor/water) render flat and
             // below everything via fixed negative depths. Everything that
@@ -570,6 +575,24 @@ class RoomManager {
     /** True when a collision-layer tile sits on the cell. */
     isBlocked(gridX, gridY) {
         return this.blockedCells.has(`${gridX},${gridY}`);
+    }
+
+    /**
+     * True when a straight or diagonal move from (fx, fy) to (tx, ty) crosses a blocked
+     * south edge (#558): any column of the move's box, any line between two of its rows.
+     * `edges` holds "x,y" of every cell whose south edge is a wall.
+     */
+    static wallBetween(edges, fx, fy, tx, ty) {
+        if (!edges || !edges.size) return false;
+        for (let x = Math.min(fx, tx); x <= Math.max(fx, tx); x++) {
+            for (let y = Math.min(fy, ty); y < Math.max(fy, ty); y++) if (edges.has(`${x},${y}`)) return true;
+        }
+        return false;
+    }
+
+    /** The current room's form of RoomManager.wallBetween. */
+    wallBetween(fx, fy, tx, ty) {
+        return RoomManager.wallBetween(this.blockedEdges, fx, fy, tx, ty);
     }
 
     /**

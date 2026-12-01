@@ -44,6 +44,8 @@ The `.tmj` files themselves must stay in `gamev2/tiled/` — Firebase deploys th
 - Both kinds carry custom properties `gv2layer` (logical layer name), `z`
   (draw depth band) and `collision` (bool). A tile layer and its `·obj`
   companion with the same `gv2layer` merge back into one game layer.
+- A tile whose sprite has `edge: 's'` in `spriteMetadata` (the Devhouses' bands, #558) blocks its cell's
+  south side, not the cell, whatever layer it is on; Tiled shows the band, not the edge.
 - A **`Meta` object layer** (property `gv2meta=true`) holds:
   - `transporter` point objects with `kind=transporter`, `targetRoom`,
     `targetX`, `targetY`, `hidden` properties;

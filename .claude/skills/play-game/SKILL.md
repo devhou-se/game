@@ -68,6 +68,7 @@ $ 18,13 vending
 | `@` | you |
 | `#` | blocked (collider or outside the boundary) |
 | `.` | walkable |
+| `_` | walkable, with a wall on its south edge (a Devhouse band, #558): no step between it and the cell south of it |
 | `h` | a seat: blocked, but `move` straight into it gets you on it (chair, sofa, bench, bed...) |
 | `>` | transporter |
 | `T` | train boarding cell |

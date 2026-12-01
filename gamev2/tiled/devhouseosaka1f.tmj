@@ -34,7 +34,7 @@
    "name": "gamev2",
    "tilewidth": 64,
    "tileheight": 64,
-   "tilecount": 26,
+   "tilecount": 27,
    "columns": 0,
    "objectalignment": "topleft",
    "grid": {
@@ -198,6 +198,12 @@
      "image": "../assets/sprites/office-void-autotile_center.png",
      "imagewidth": 64,
      "imageheight": 64
+    },
+    {
+     "id": 26,
+     "image": "../assets/sprites/devhouse-half-wood_0_0.png",
+     "imagewidth": 64,
+     "imageheight": 64
     }
    ],
    "wangsets": [
@@ -332,7 +338,7 @@
     10,
     10,
     10,
-    25,
+    10,
     25,
     25,
     25,
@@ -352,7 +358,7 @@
     10,
     10,
     10,
-    25,
+    10,
     25,
     25,
     25,
@@ -702,6 +708,7 @@
     0,
     0,
     0,
+    27,
     0,
     0,
     0,
@@ -721,8 +728,7 @@
     0,
     0,
     0,
-    0,
-    0,
+    27,
     0,
     0,
     0,

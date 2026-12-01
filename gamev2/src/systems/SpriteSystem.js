@@ -126,7 +126,9 @@ class SpriteSystem {
             isDirectional: metadata?.isDirectional || false,
             directions: metadata?.directions || {},
             autoFlip: metadata?.autoFlip || { horizontal: false, vertical: false },
-            defaultDirection: metadata?.defaultDirection || 'down'
+            defaultDirection: metadata?.defaultDirection || 'down',
+            // 's': a tile of this sprite blocks the south edge of its cell (a wall on the line, #558)
+            edge: metadata?.edge || null
         };
     }
 

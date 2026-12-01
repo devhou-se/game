@@ -106,6 +106,21 @@ All intermediate cells in movement path are checked for:
 - A streetcar standing at a stop (`AmbientTrams.carAt`): solid over its art's cells for everyone, and the player's
   bump boards it (`TramRide`). Not a tile, so not in the collision layer; skipped where the scene has no cars
   (`tools/world-model.js`, the unit tests)
+- A wall on the line between two rows (#558): a tile, on any layer, whose sprite's `spriteMetadata` says
+  `edge: 's'` shuts the SOUTH EDGE of its cell, both ways, for everybody. `RoomManager.loadLayer` collects those
+  cells in `blockedEdges` (kept with `blockedCells` in a streamed city's index), and
+  `RoomManager.wallBetween(edges, fx, fy, tx, ty)` is true when any column of a move's box has one on a line
+  between two of its rows (a two-cell step, and a diagonal round the end of a band, are covered by the box).
+  `checkCollision` refuses such a move after the noclip return (noclip walks through, as through tiles),
+  `checkSeatStep` refuses it (no getting onto a bed through a wall), and `Character.startMovement` asks for no
+  bump across it (no bath or person bumped through a wall). The cell itself is not blocked: you walk along a
+  band on either side. The Devhouses' bands are the only such sprites (`landmarks-and-towns.md`, "The
+  Devhouses"): 1x2, drawn from the cell north of the line on `Non-Collidables` with `depthBias: -3`, so a band
+  on line y sorts at 10y+17, over everyone standing north of it (10y+15: their feet go behind it) and under
+  everything south of it. `tools/world-model.js` reads the same metadata on every `enter()` (a new set each
+  time) and in `lint`'s floods; `play.js` draws such a cell `_`, and `?debug`'s collider overlay draws the
+  edge as a red line on the cell's south side. The Studio and the editor draw the band but do not show the
+  edge as blocked.
 
 ### Sitting on furniture (issue #227)
 Chairs, stools, sofas, beanbags (the office floors' lounge, #551), benches, beds, futons, the bunk, the bath and the toilet can be got onto. There is no
