@@ -104,6 +104,14 @@ function install() {
         roomName: (key) => hudName((s.config.rooms[key] && s.config.rooms[key].name) || key),   // as the HUD bar writes it
         hud: () => ({ room: s.hudText.text, date: s.hudDateText.text, money: s.hudMoneyText.text,
             oneRow: s.hudDateText.y === s.hudText.y, shown: s.hudText.visible && s.hudDateText.visible && s.menuButton.visible }),
+        // would the bar's one row have room for `name` before the date and wallet it shows now (layoutHUD's fits),
+        // and is that date a date (not a lead-in day's countdown, which puts a short form first whatever the room)
+        hudRoom: (name) => {
+            const t = s.add.text(0, 0, `${name} | `, s.hudText.style.toJSON()), w = t.width, pad = UI.HUD_PADDING, iso = gameDate();
+            t.destroy();
+            return { fits: pad + w + s.hudDateText.width + s.hudMoneyText.width + pad + s.menuButton.width + pad <= s.hudWidth,
+                dated: [formatGameDate(iso), shortGameDate(iso), shortGameDate(iso, false)].includes(s.hudDateText.text) };
+        },
         overlays: () => {
             const o = [];
             if (s.titleScreen.isVisible()) o.push('title');
@@ -906,7 +914,7 @@ async function avenue(page, input, shot) {
     // up into the door: a fade, the lobby of that tower, on the cell its door leads to
     const door = way.door;
     need(await go(door.dx, door.dy), { didNotStepIntoTheDoor: await page.evaluate('__t.pos()'), door });
-    const inside = await page.evaluate('({ pos: __t.pos(), sw: __t.rm.__sw, fade: __t.rm.__fade, hud: __t.hud(), screen: __t.onScreen(), free: __t.free(__t.s.player.gridX, __t.s.player.gridY), tiles: __t.rm.liveTiles.size })');
+    const inside = await page.evaluate(`({ pos: __t.pos(), sw: __t.rm.__sw, fade: __t.rm.__fade, hud: __t.hud(), whole: __t.hudRoom(${JSON.stringify(door.name)}), screen: __t.onScreen(), free: __t.free(__t.s.player.gridX, __t.s.player.gridY), tiles: __t.rm.liveTiles.size })`);
     need(inside.pos.room === door.lobby && inside.pos.x === door.in.x && inside.pos.y === door.in.y, { notInTheLobby: inside.pos, door });
     need(inside.sw === 1 && inside.fade === 1, { noFadeIntoTheLobby: inside });
     // the bar names the lobby: whole, or in brief where there is no room for that (the caller says which)
@@ -922,7 +930,7 @@ async function avenue(page, input, shot) {
 
     await page.evaluate('__t.home()');
     await idle(page);
-    return { walk, door, walked, bar: inside.hud };
+    return { walk, door, walked, bar: inside.hud, whole: inside.whole };
 }
 
 // ------------------------------------------------------------------ the lift up a tower (issue #242)
@@ -4215,8 +4223,11 @@ async function phones() {
             };
             try {
                 const st = await avenue(page, pad, 'regress_phone_shinjuku.png');
-                // the bar has no room for the lobby's whole name here: it says which town's lobby
-                need(st.bar.oneRow && st.bar.room.startsWith(st.door.brief) && st.door.brief !== st.door.name, { lobbyNotOnTheBar: st.bar, expected: st.door.brief });
+                // one row: the lobby's whole name where it fits beside the date and wallet, else which town's lobby.
+                // Which it is turns on the date the page booted on, today's (#577): "Lobby | Shinjuku 9" fits
+                // beside "Oct 2 2025" at 844x390 but not beside "Nov 11 2025"
+                const expected = st.whole.fits && st.whole.dated ? st.door.name : st.door.brief;
+                need(st.bar.oneRow && st.bar.room.startsWith(`${expected} | `) && st.door.brief !== st.door.name, { lobbyNotOnTheBar: st.bar, whole: st.whole, expected });
             } finally { await pad.up().catch(() => {}); }
             need(await until(page, '!Object.values(__t.s.touchControls.state).some(Boolean)', 1500), 'the d-pad stayed held after the touch ended');
             need(errors.length === 0, { errors });
