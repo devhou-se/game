@@ -60,10 +60,6 @@ python3 tools/sync_cities.py --check    # config `cities` and devhouse.world agr
   the slow tests (the 64 registered with `test.slow`, about four fifths of the suite's time), for a quick run of
   everything else while working. Run the full suite, `node tools/test_game.js` with no text and no `--express`,
   once before committing.
-  the texts (`node tools/test_game.js trips shop`): use it for the area you are changing. `--express` leaves out
-  the slow tests (the 64 registered with `test.slow`, about four fifths of the suite's time), for a quick run of
-  everything else while working. Run the full suite, `node tools/test_game.js` with no text and no `--express`,
-  once before committing.
 - `check_generators.py` lists the art tools as `skip` on a `python3` with no Pillow. `tools/check.js` never skips
   them: its first run makes `gamev2/.venv` with the pinned Pillow (not committed) and it fails a run that skipped.
   Run on its own, or for any imaging tool, use `.venv/bin/python`, or any interpreter after
