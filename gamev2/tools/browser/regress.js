@@ -3498,6 +3498,43 @@ async function progression() {
             need(await page.evaluate((r) => __t.s.journey.open().has(r), other.region), 'a reload lost the grant');
             need(errors.length === 0, { errors });
         });
+
+        // the Achievements list just after landing (#574): one entry a ladder, what can be done first, a locked
+        // region's rows after those, the complete last; opened from the menu with real keys
+        await check('pass-achievements', async () => {
+            await page.evaluate((journey) => {
+                const j = JSON.parse(journey), met = {};
+                for (const st of __t.s.config.journey.prologue.steps) met[st.member] = 1;
+                localStorage.setItem('gamev2_journey', JSON.stringify(Object.assign(j, { met })));
+                localStorage.removeItem('gamev2_painted_tiles');
+            }, landedJourney());
+            const days = await tripDays(page);
+            await boot(page, url(`${QUIET}&date=${days.d2}`));
+            await menu.frames(page);
+            need(await press(page, 'Escape', '__t.s.menuManager.isVisible()'), 'ESC did not open the menu');
+            const ix = await page.evaluate(() => __t.s.menuManager.options.findIndex(o => o.textObject.text === 'Achievements'));
+            need(ix >= 0, 'the menu has no Achievements entry');
+            const went = await menu.moveTo(page, ix);
+            need(went.at === ix, { couldNotMoveTheMenuCursorTo: ix, rows: went.rows });
+            need(await press(page, 'Enter', '__t.s.achievementsVisible'), 'ENTER on Achievements did not open the list');
+            const st = await page.evaluate(() => {
+                const s = __t.s, W = s.cameras.main.width, H = s.cameras.main.height;
+                const texts = s.children.list.filter(o => o.type === 'Text' && o.depth >= 2002 && o.visible && o.text);
+                const out = texts.map(o => o.getBounds()).filter(b => b.left < 0 || b.right > W || b.top < 0 || b.bottom > H);
+                return { entries: s.achievementsRows().entries, hellos: s.config.journey.prologue.steps.map(st => `Hello, ${Trips.displayName(st.member)}`),
+                    hub: Journey.name(s.config, s.config.journey.hub), out: out.length };
+            });
+            const names = st.entries.map(e => e.name), at = (f) => st.entries.findIndex(f), last = (f) => st.entries.map(f).lastIndexOf(true);
+            need(names.filter(n => /^Reader /.test(n)).length === 1, { readerEntries: names });
+            const tokyo = names.indexOf(`Explorer: ${st.hub} I`), firstLocked = at(e => e.locked), firstDone = at(e => e.complete);
+            need(tokyo >= 0 && (firstLocked < 0 || tokyo < firstLocked), { hubExplorerNotBeforeTheLocked: names });
+            need(firstLocked >= 0 && last(e => e.locked) < firstDone, { lockedNotBeforeTheComplete: st.entries });
+            need(st.hellos.every(h => st.entries.some(e => e.name === h && e.complete)), { hellos: st.hellos, entries: st.entries });
+            need(st.out === 0, { textsOutsideTheWindow: st.out });
+            await page.screenshot({ path: path.join(SHOTS, 'regress_pass_achievements.png') });
+            need(await press(page, 'Escape', '!__t.s.achievementsVisible'), 'ESC did not close the list');
+            need(errors.length === 0, { errors });
+        });
     });
 
     // a pick by touch on a landscape phone: a tap on the row asks, a second tap on it adds the region and boards

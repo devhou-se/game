@@ -801,14 +801,19 @@ class GameScene extends Phaser.Scene {
 
     /**
      * Show the achievements overlay (first achievement: "Paint the Board"). With the progression on (#542)
-     * it is headed by the rail pass (JourneyManager.header) and lists about thirty rows: they scroll, at most
+     * it is headed by the rail pass (JourneyManager.header) and lists a ladder as one entry, its next tier
+     * with a star for each tier earned, what can be worked on first, a locked region's rows dimmed after
+     * them and the complete last (AchievementManager.listed, #574): they scroll, at most
      * AchievementManager.VISIBLE under Paint the Board at once (arrows / W S, the wheel, a drag, or the
      * arrows above and below the list). With seven rows it is the panel it always was.
      */
     showAchievements() {
         if (this.achievementsVisible) return;   // only one overlay at a time
         const cam = this.cameras.main, W = cam.width, H = cam.height;
-        const extra = this.achievementManager.rows().slice(1);   // food & drink (issue #46), fishing (#83), ..., the progression's
+        // the progression's (#542, #574), food & drink (issue #46), fishing (#83), ...: one entry a ladder
+        const rows = this.achievementManager.rows().slice(1), live = !!(this.journey && this.journey.live());
+        const extra = live ? AchievementManager.listed(rows, this.journey.open())
+            : rows.map(r => Object.assign({}, r, { stars: r.complete ? 1 : 0, locked: false }));   // the gate off: as it was
         const head = this.journey ? this.journey.header() : [];
         const shown = Math.min(extra.length, AchievementManager.VISIBLE), scrolls = extra.length > shown;
         const hy = head.length * 26, more = scrolls ? 22 : 0;
@@ -855,8 +860,10 @@ class GameScene extends Phaser.Scene {
         const paint = () => {
             slots.forEach((slot, i) => {
                 const a = extra[top + i];
-                slot.name.setText((a.complete ? '★ ' : '') + a.name).setFill(a.complete ? '#ffd700' : '#ffffff');
-                slot.desc.setText(`${a.desc} — ${a.value}/${a.total}`);
+                slot.name.setText((a.stars ? '★'.repeat(a.stars) + ' ' : '') + a.name)
+                    .setFill(a.complete ? '#ffd700' : a.locked ? '#888888' : '#ffffff');
+                slot.desc.setText(a.locked ? `${a.desc} — region not open yet` : `${a.desc} — ${a.value}/${a.total}`)
+                    .setFill(a.locked ? '#777777' : '#bbbbbb');
             });
             if (arrows.up) arrows.up.setVisible(top > 0);
             if (arrows.down) arrows.down.setVisible(top + shown < extra.length);
@@ -911,7 +918,9 @@ class GameScene extends Phaser.Scene {
             overlay.on('pointerdown', (pointer) => { press = { y: pointer.y, top, moved: false }; });
             overlay.on('pointerup', () => { const was = press; press = null; if (was && !was.moved) close(); });
         }
-        this.achievementsRows = () => ({ top, shown, rows: extra.length });   // what is on screen, for the browser checks
+        // what is on screen, for the browser checks
+        this.achievementsRows = () => ({ top, shown, rows: extra.length,
+            entries: extra.map(e => ({ name: e.name, stars: e.stars, complete: e.complete, locked: e.locked })) });
     }
 
     /**

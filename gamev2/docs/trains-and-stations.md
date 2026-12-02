@@ -52,7 +52,7 @@ trains' board and the flights' alike. `board(stations, from, cameFrom, locked)` 
 dimmed, tagged `not on pass` (`not yet` in the prologue) and can be selected. SPACE / ENTER / a tap on one
 with a free slot puts its question on the line over the footer (`add Hokuriku to your pass? Kanazawa,
 Shirakawa-go, Toyama`); the same again on the same row adds the region (`JourneyManager.pick`) and boards,
-and moving drops the question. With no slot, the line says what is missing (`next region at 6 stars, you
+and moving drops the question. With no slot, the line says what is missing (`next region at 7 stars, you
 have 4`, `not yet: board the flight, the airport gate`). The flight home to San Franbourne is never locked
 after the prologue (#565). The board starts on `cameFrom`, else the first open row. With the gate off nothing is locked and the
 board is as above.

@@ -44,15 +44,29 @@ module.exports = ({ test, assert, game, ctx, load, realConfig, fs, path, vm, GV2
         assert.strictEqual(Journey.name(config, 'kansai'), 'Kansai');
     });
 
-    test('journey: one threshold per pickable region, the last within reach with a region locked', () => {
+    test('journey: one threshold per pickable region with growing gaps, the first by the checklist, the last in the hub and home alone', () => {
         const config = realConfig(), j = config.journey;
         assert.deepStrictEqual(plain(Journey.pickable(config)).sort(), ['fukuoka', 'hokkaido', 'hokuriku', 'kansai', 'sendai']);
         assert.strictEqual(j.stars.length, Journey.pickable(config).length);
         assert.ok(j.stars.every((t, i) => i === 0 || t > j.stars[i - 1]), 'thresholds go up');
-        // 7 existing + 7 Explorers + a Hello per member + 3 Reader + 3 Small Talk; a locked region withholds its
-        // Explorer, Paint the Board, Konbini Pilgrim and Taste Tester, home its Explorer, the played member a Hello
-        const all = 7 + Object.keys(j.regions).length + config.members.length + 3 + 3;
-        assert.ok(j.stars[j.stars.length - 1] <= all - 6, `last threshold ${j.stars[j.stars.length - 1]} of ${all}`);
+        assert.ok(j.stars.every((t, i) => i < 2 || t - j.stars[i - 1] >= j.stars[i - 1] - j.stars[i - 2]), `gaps grow: ${j.stars}`);
+        // the checklist alone: its members but the one played met, its two stamps, a ticket, and First Paycheck
+        const p = Journey.prologue(liveConfig(c => { c.journey.prologue = realConfig().journey.prologue; }));
+        const met = {};
+        p.steps.slice(1).forEach(st => { met[st.member] = 1; });
+        const stamps = {};
+        p.steps.forEach(st => { if (st.needs.stamp) stamps[st.needs.stamp] = 1; });
+        const landed = Journey.stars(Journey.rows(liveConfig(), { met }, {}, { stamps, paychecks: 1 })) + 1;
+        assert.ok(j.stars[0] <= landed, `first threshold ${j.stars[0]}, the checklist gives ${landed}`);
+        // everything the hub and home hold, cautiously: no post, every outdoor room painted, every townsperson,
+        // a stamp from each of their stores, and the shop's First Paycheck and Regular Customer
+        const ids = [j.hub, j.home], per = {}, locals = {}, all = {};
+        const rooms = new Set(ids.flatMap(id => Journey.regions(config).rooms[id]));
+        for (const id of ids) for (const room of Journey.outdoor(config, id)) per[room] = { painted: 100, total: 100 };
+        for (const room of rooms) for (const n of (config.rooms[room].npcs || [])) if (n.local && n.name) locals[n.name] = 1;
+        for (const st of game('Stamps').stores(config)) if (rooms.has(st.id)) all[st.id] = 1;
+        const reach = Journey.stars(Journey.rows(liveConfig(), { met, locals }, per, { stamps: all, eaten: 1000, caught: 1000, paychecks: 1000 })) + 2;
+        assert.ok(j.stars[j.stars.length - 1] <= reach, `last threshold ${j.stars[j.stars.length - 1]}, the hub and home hold ${reach}`);
     });
 
     test('journey: with the gate off everything is open and nothing is locked', () => {
@@ -81,11 +95,11 @@ module.exports = ({ test, assert, game, ctx, load, realConfig, fs, path, vm, GV2
 
     test('journey: slots, free slots and the next threshold', () => {
         const config = liveConfig();
-        assert.deepStrictEqual([0, 3, 4, 5, 6, 15, 27].map(n => Journey.slots(config, n)), [0, 0, 1, 1, 2, 5, 5]);
-        assert.strictEqual(Journey.free(config, { picked: ['kansai'] }, 6), 1);
-        assert.strictEqual(Journey.free(config, { picked: ['kansai', 'sendai', 'fukuoka'] }, 6), 0, 'never below 0');
-        assert.strictEqual(Journey.nextAt(config, 4), 6);
-        assert.strictEqual(Journey.nextAt(config, 15), null);
+        assert.deepStrictEqual([0, 3, 4, 6, 7, 11, 17, 24, 25, 58].map(n => Journey.slots(config, n)), [0, 0, 1, 1, 2, 3, 4, 4, 5, 5]);
+        assert.strictEqual(Journey.free(config, { picked: ['kansai'] }, 7), 1);
+        assert.strictEqual(Journey.free(config, { picked: ['kansai', 'sendai', 'fukuoka'] }, 7), 0, 'never below 0');
+        assert.strictEqual(Journey.nextAt(config, 4), 7);
+        assert.strictEqual(Journey.nextAt(config, 25), null);
     });
 
     test('journey: a pick needs a free slot and a region locked today, and home is never picked', () => {
@@ -321,22 +335,110 @@ module.exports = ({ test, assert, game, ctx, load, realConfig, fs, path, vm, GV2
 
     // ------------------------------------------------------------------ stars and the save (step 3)
 
-    test('journey: the progression adds twenty rows while live and none while off', () => {
+    test('journey: the progression is a ladder a counter while live, and no row while off', () => {
         const config = liveConfig();
         const rows = Journey.rows(config, {}, {});
-        assert.strictEqual(rows.length, 7 + config.members.length + 6);
+        const tiers = Journey.LADDERS.reduce((n, l) => n + l.goals.length, 0);
+        assert.strictEqual(rows.length, Journey.ids(config).length * Journey.EXPLORE.length + tiers + config.members.length);
+        assert.strictEqual(rows.length, 51);
+        assert.strictEqual(Journey.stars(rows), 0, 'nothing done, no star');
         assert.strictEqual(Journey.rows(offConfig(), {}, {}).length, 0, 'the gate off: the panel as it was');
         const names = rows.map(r => r.name);
-        assert.ok(names.includes('Explorer: Kansai') && names.includes('Explorer: San Franbourne') && names.includes('Hello, Julia') && names.includes('Reader I') && names.includes('Small Talk III'));
-        // a quarter of a region's outdoor cells
+        for (const n of ['Explorer: Kansai I', 'Explorer: San Franbourne III', 'Hello, Julia', 'Reader I', 'Reader IV', 'Small Talk IV',
+            'Sightseer III', 'Stamp Collector I', 'Snack Break III', 'Gone Fishing I', 'On the Clock III']) assert.ok(names.includes(n), n);
+        assert.strictEqual(new Set(names).size, names.length, 'names are unique (a toast is by name)');
+        // Explorer: 3%, 10% and 25% of a region's outdoor cells, each a tier of its ladder
         const outdoor = Journey.outdoor(config, 'sendai');
         assert.ok(outdoor.includes('Sendai') && !outdoor.includes('SendaiStation'), 'a town is outdoors, its station is not');
         const per = { Sendai: { painted: 0, total: 100 } };
-        assert.ok(!Journey.rows(config, {}, per).find(r => r.name === 'Explorer: Sendai').complete);
-        per.Sendai.painted = 25;
-        assert.ok(Journey.rows(config, {}, per).find(r => r.name === 'Explorer: Sendai').complete);
+        const sendai = (p) => Journey.rows(config, {}, p).filter(r => r.ladder === 'explorer:sendai');
+        assert.deepStrictEqual(plain(sendai(per).map(r => [r.total, r.region, r.desc])),
+            [[3, 'sendai', 'Step on 3 street tiles in Sendai'], [10, 'sendai', 'Step on 10 street tiles in Sendai'], [25, 'sendai', 'Step on 25 street tiles in Sendai']]);
+        for (const [n, done] of [[2, 0], [3, 1], [9, 1], [10, 2], [24, 2], [25, 3]]) {
+            per.Sendai.painted = n;
+            assert.strictEqual(sendai(per).filter(r => r.complete).length, done, `${n} cells`);
+        }
+        // Sightseer: a town set foot in, not its station
+        const seen = (p) => Journey.rows(config, {}, p).find(r => r.name === 'Sightseer I').value;
+        assert.strictEqual(seen({ Sendai: { painted: 1, total: 100 }, SendaiStation: { painted: 5, total: 5 } }), 1);
+        assert.strictEqual(seen({ Sendai: { painted: 0, total: 100 } }), 0);
+        // Reader I at one post, Small Talk I at three townsfolk
+        const one = (s, name) => Journey.rows(config, s, {}).find(r => r.name === name);
+        assert.ok(one({ read: { a: 1 } }, 'Reader I').complete && !one({ read: { a: 1 } }, 'Reader II').complete);
+        assert.strictEqual(one({}, 'Reader I').desc, 'Hear a blog post to the end');
+        assert.ok(!one({ locals: { A: 1, B: 1 } }, 'Small Talk I').complete && one({ locals: { A: 1, B: 1, C: 1 } }, 'Small Talk I').complete);
+        // the shop's counters (JourneyManager.state): each complete at its goal, nothing with no state
+        const st = (state, name) => Journey.rows(config, {}, {}, state).find(r => r.name === name);
+        for (const [key, ladder] of [['stamps', 'stamps'], ['eaten', 'snacks'], ['caught', 'fishing'], ['paychecks', 'work']]) {
+            const l = Journey.LADDERS.find(x => x.id === ladder);
+            l.goals.forEach((goal, i) => {
+                const name = `${l.title} ${Journey.numeral(i)}`, n = (k) => (key === 'stamps' ? Object.fromEntries(Array.from({ length: k }, (_, j) => [`s${j}`, 1])) : k);
+                assert.ok(!st({ [key]: n(goal - 1) }, name).complete && st({ [key]: n(goal) }, name).complete, name);
+                assert.strictEqual(st(undefined, name).value, 0, `${name} with no state`);
+            });
+        }
+        assert.strictEqual(st({ stamps: { a: 1, b: 0, c: 1, d: 1 } }, 'Stamp Collector I').complete, true, 'three truthy stamps');
+        assert.strictEqual(st({ stamps: { a: 1, b: 0, c: 1 } }, 'Stamp Collector I').complete, false);
+        // a Hello names the trip of a member who is not on every one
+        assert.strictEqual(one({}, 'Hello, Khoi').desc, 'Talk to Khoi on devhouse 3');
+        assert.strictEqual(one({}, 'Hello, Julia').desc, 'Talk to Julia');
         const s = { met: { julia: 1, bailey: 1 }, read: { a: 1, b: 1, c: 1, d: 1, e: 1 }, locals: { Rower: 1 } };
-        assert.strictEqual(Journey.stars(Journey.rows(config, s, per)), 4, 'Explorer: Sendai, two Hellos, Reader I');
+        per.Sendai.painted = 25;
+        assert.strictEqual(Journey.stars(Journey.rows(config, s, per)), 7, 'Explorer: Sendai I to III, two Hellos, Reader I and II');
+    });
+
+    test('journey: an old goal still gives the stars it gave', () => {
+        const config = liveConfig(), count = (s, per, prefix) => Journey.rows(config, s, per).filter(r => r.complete && r.name.startsWith(prefix)).length;
+        const n = (k) => Object.fromEntries(Array.from({ length: k }, (_, i) => [`x${i}`, 1]));
+        [5, 15, 30].forEach((k, i) => {
+            assert.ok(count({ read: n(k) }, {}, 'Reader') >= i + 1, `${k} posts`);
+            assert.ok(count({ locals: n(k) }, {}, 'Small Talk') >= i + 1, `${k} townsfolk`);
+        });
+        assert.strictEqual(count({}, { Sendai: { painted: 25, total: 100 } }, 'Explorer: Sendai'), 3, 'a quarter of a region: every tier');
+    });
+
+    test('journey: the Achievements list is one entry a ladder, what can be done first, then the locked, then the complete', () => {
+        const listed = game('AchievementManager.listed');
+        const row = (name, complete, extra) => Object.assign({ name, desc: name, value: 0, total: 1, complete }, extra || {});
+        const rows = [
+            row('Explorer: A I', true, { ladder: 'explorer:a', region: 'a' }), row('Explorer: A II', false, { ladder: 'explorer:a', region: 'a' }),
+            row('Explorer: B I', false, { ladder: 'explorer:b', region: 'b' }), row('Explorer: B II', false, { ladder: 'explorer:b', region: 'b' }),
+            row('Reader I', true, { ladder: 'reader' }), row('Reader II', true, { ladder: 'reader' }),
+            row('Small Talk I', false, { ladder: 'smalltalk' }), row('Small Talk II', false, { ladder: 'smalltalk' }),
+            row('Hello, X', true), row('Hello, Y', false), row('Big Catch', false),
+        ];
+        const out = plain(listed(rows, new Set(['a'])));
+        assert.deepStrictEqual(out.map(e => [e.name, e.stars, e.complete, e.locked]), [
+            ['Explorer: A II', 1, false, false], ['Small Talk I', 0, false, false], ['Hello, Y', 0, false, false], ['Big Catch', 0, false, false],
+            ['Explorer: B I', 0, false, true],
+            ['Reader II', 2, true, false], ['Hello, X', 1, true, false],
+        ]);
+        assert.ok(plain(listed(rows, null)).every(e => !e.locked), 'open null locks nothing');
+        // the shipped rows: one entry a ladder, the Hellos alone
+        const live = Journey.rows(liveConfig(), {}, {});
+        assert.strictEqual(listed(live, null).length, new Set(live.map(r => r.ladder || r.name)).size);
+        assert.strictEqual(listed(live, null).length, 7 + Journey.LADDERS.length + liveConfig().members.length);
+    });
+
+    test('journey: JourneyManager reads the shop for the ladders and toasts a progression star once', () => {
+        const store = {}, saved = ctx.localStorage;
+        ctx.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; } };
+        try {
+            const JM = game('JourneyManager');
+            const shop = { used: { onigiri: 2, tea: 1, rod: 4 }, consumables: () => [{ id: 'onigiri' }, { id: 'tea' }], caught: { carp: 2, eel: 1 },
+                stamps: { a: 1 }, career: { jobs: { eng: { merged: 3 }, barista: { merged: 2 } } }, notices: [] };
+            const jm = new JM({ config: liveConfig(), shop });
+            assert.deepStrictEqual(plain(jm.state()), { stamps: { a: 1 }, paychecks: 5, eaten: 3, caught: 3 });
+            assert.deepStrictEqual(plain(new JM({ config: liveConfig() }).state()), { stamps: {}, paychecks: 0, eaten: 0, caught: 0 }, 'no shop');
+            let rows = [{ name: 'Paint the Board', complete: false }, { name: 'Reader I', complete: false }, { name: 'Big Catch', complete: false }];
+            jm.scene.achievementManager = { rows: () => rows, itemProgress: () => rows.slice(2) };
+            jm.update(Object.assign({}, jm.save, { prologue: 'done', settled: 1 }));
+            jm.tick();
+            assert.deepStrictEqual(shop.notices, [], 'nothing on the first tick');
+            rows = [{ name: 'Paint the Board', complete: false }, { name: 'Reader I', complete: true }, { name: 'Big Catch', complete: true }];
+            jm.tick(); jm.tick();
+            assert.deepStrictEqual(shop.notices.filter(t => t.startsWith('★')), ['★ achievement: Reader I'], 'a progression row once, a shop row not');
+        } finally { ctx.localStorage = saved; game('setPrologue(null)'); }
     });
 
     test('journey: a Hello is for a member of the travelling cast, never staff, a local, James or the opponent', () => {
@@ -420,7 +522,7 @@ module.exports = ({ test, assert, game, ctx, load, realConfig, fs, path, vm, GV2
     test('journey: the Achievements header is the pass, or the checklist in the prologue', () => {
         const config = liveConfig(), done = { prologue: 'done', settled: 1 };
         const h = Journey.header(config, done, D2, 5);
-        assert.strictEqual(h[0].text, 'RAIL PASS 1 of 6 regions · 5 stars · next region at 6');
+        assert.strictEqual(h[0].text, 'RAIL PASS 1 of 6 regions · 5 stars · next region at 7');
         assert.strictEqual(h[1].text, '1 region to pick at any departures board');
         assert.strictEqual(Journey.header(config, done, D3, 3).length, 1, 'no slot free');
         assert.strictEqual(Journey.header(offConfig(), done, D2, 5).length, 0, 'off');

@@ -225,16 +225,45 @@ class AchievementManager {
     }
 
     /**
-     * Every achievement row, in the overlay's order: Paint the Board, the shop's (itemProgress), then the
-     * progression's (Journey.rows: Explorer, Hello, Reader, Small Talk; none while the gate is off). A
-     * completed row is a star (#542).
+     * Every achievement row: Paint the Board, the progression's (Journey.rows: Explorer, the ladders, Hello;
+     * none while the gate is off), then the shop's (itemProgress). A completed row is a star (#542). The
+     * overlay lists them through listed (#574).
      */
     rows() {
         const p = this.paintProgress(), scene = this.scene;
         const paint = { name: 'Paint the Board', desc: 'Step on every reachable tile in the world',
             value: p.painted, total: p.total, complete: p.complete };
-        const journey = scene.journey ? Journey.rows(scene.config, scene.journey.save, p.perRoom) : [];
-        return [paint].concat(this.itemProgress(), journey);
+        const journey = scene.journey ? Journey.rows(scene.config, scene.journey.save, p.perRoom, scene.journey.state()) : [];
+        return [paint].concat(journey, this.itemProgress());
+    }
+
+    /**
+     * The Achievements list's entries from `rows` (without Paint the Board), #574: the rows of a `ladder` are
+     * one entry, its first tier not complete (the last when all are), with `stars` its tiers complete; any
+     * other row is an entry of 0 or 1 star. `locked`: a row of a region `open` (a Set of region ids, or null
+     * for none locked) does not hold. Listed what can be worked on first, then the locked, then the complete,
+     * each in the rows' order.
+     */
+    static listed(rows, open) {
+        const entries = [], byLadder = new Map();
+        for (const r of rows || []) {
+            if (!r) continue;
+            if (r.ladder && byLadder.has(r.ladder)) {
+                const e = byLadder.get(r.ladder);
+                if (r.complete) e.stars++;
+                if (!e.row.complete) continue;
+                e.row = r;
+                continue;
+            }
+            const e = { row: r, stars: r.complete ? 1 : 0 };
+            if (r.ladder) byLadder.set(r.ladder, e);
+            entries.push(e);
+        }
+        const out = entries.map(e => Object.assign({}, e.row, {
+            stars: e.stars, complete: !!e.row.complete,
+            locked: !!(e.row.region && open && !open.has(e.row.region)) }));
+        const rank = (e) => (e.complete ? 2 : e.locked ? 1 : 0);
+        return out.map((e, i) => ({ e, i })).sort((a, b) => rank(a.e) - rank(b.e) || a.i - b.i).map(x => x.e);
     }
 
     /** How many stars: completed achievements. */

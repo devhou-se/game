@@ -80,7 +80,7 @@ Fixed: the seven, their ids and what belongs to each. The counts were read from 
 | Gate off | No `journey` block, or `live` false: every region open, no prologue, nothing new shown (`Journey.rows` is `[]`, though talks and reads are still recorded). Studio, editor, `play.js` and test configs stay open. |
 | Prologue | `live`, a `prologue` block, and the save without `prologue: "done"`. Open: `home` only. |
 | Open after landing | `hub` + `home` (#565) + the base of the game date (the region of `Trips.homeFor(config, date).room`: `hokkaido` on every devhouse 3 date, lead-in days included) + `picked` + `granted`. |
-| Slots | Pickable: every region but hub and home (five). `stars` has one threshold per pickable region (unit-tested), target `[4, 6, 9, 12, 15]`. Free = thresholds reached − `picked.length`, never below 0. Only a region locked today can be picked; a pick is for good. |
+| Slots | Pickable: every region but hub and home (five). `stars` has one threshold per pickable region (unit-tested), target `[4, 7, 11, 17, 25]` (#574; was `[4, 6, 9, 12, 15]`). Free = thresholds reached − `picked.length`, never below 0. Only a region locked today can be picked; a pick is for good. |
 | Ending | When every region but home is open (at boot, after a pick), `home` is added to `granted` for good, which fills the souvenir shelf (the flight to San Franbourne is open from landing: #565 changed this rule, written as #564 decided it). Home is never picked with a slot. A devhouse 3 day counts: four picks with Hokkaido free that day end it. |
 | Dates | `?date=`, the default date, Time Travel and the live-trip rule are unchanged after landing. #542's filtered default date is dropped: a day with everyone in a locked region is the reason to pick it. |
 | Start | Prologue: the prologue cell (or the saved place, if it is in `home`). After: the saved place only when its region is open today, else `Trips.startFor` counting only groups in open regions, else the trip's home. |
@@ -91,20 +91,32 @@ Fixed: the seven, their ids and what belongs to each. The counts were read from 
 Fixed: a star is one completed achievement, and every source is data. The list and the numbers are targets.
 Every row has the overlay's shape `{ name, desc, value, total, complete }`.
 
-| Achievement | Stars | Complete when | Read from |
+Every counter of the progression is a **ladder** (#574): a row, so a star and a toast, at each of several goals,
+the first one small, named `<Title> I`, `II`, ... (`Journey.EXPLORE`, `Journey.LADDERS` in `src/utils/Journey.js`).
+A tier carries `ladder` (and an Explorer's `region`); the Achievements list shows a ladder once (g). The new
+ladders read counters that were already saved (painted cells, the stamp card, the shop's `used` and `caught`,
+tickets merged: `JourneyManager.state()`), so no save field was added.
+
+| Achievement (`Journey.rows` order) | Stars | Complete when | Read from |
 |---|---|---|---|
 | the seven existing | 7 | as before | as before |
-| Explorer: `<region>` | 7 | 25% of the region's reachable outdoor cells painted (outdoor: a room of a `places` entry) | `paintProgress().perRoom` |
-| Hello, `<Name>` | one per `config.members` (7) | first conversation with that member's cast NPC, the prologue's included | `met` |
-| Reader | 3 | 5 / 15 / 30 different posts read to their last line | `read`, by `posts[].id` |
-| Small Talk | 3 | 5 / 15 / 30 different townsfolk (`local`) talked to | `locals`, by name |
+| Explorer: `<region>` I–III | 3 per region (21) | 3% / 10% / 25% of the region's reachable outdoor cells painted (outdoor: a room of a `places` entry) | `paintProgress().perRoom` |
+| Sightseer I–III | 3 | 3 / 6 / 12 outdoor rooms (towns or districts) set foot in | `paintProgress().perRoom` |
+| Small Talk I–IV | 4 | 3 / 8 / 15 / 30 different townsfolk (`local`) talked to | `locals`, by name |
+| Reader I–IV | 4 | 1 / 5 / 15 / 30 different posts read to their last line | `read`, by `posts[].id` |
+| Stamp Collector I–III | 3 | 3 / 6 / 10 stamps on the card | the shop's `stamps` |
+| Snack Break I–III | 3 | 1 / 5 / 12 things eaten or drunk | the shop's `used` (Regular Customer's count) |
+| Gone Fishing I–III | 3 | 1 / 5 / 15 fish landed | the shop's `caught` |
+| On the Clock I–III | 3 | 5 / 20 / 50 tickets merged over every job | the shop's `career` |
+| Hello, `<Name>` | one per `config.members` (7) | first conversation with that member's cast NPC, the prologue's included; the row names the trip when the member is not on every one (`Talk to Khoi on devhouse 3`) | `met` |
 | Fun fact: `<Name>` (parked, i.10) | one per member with facts | that member's facts heard | `facts` |
 
-- 27 stars without the facts. Finishing the prologue gives 5 (four Hellos and First Paycheck; 4 when playing
-  one of the four), so a player lands with one slot.
-- **The last threshold is reachable while one region is locked** (fixed, unit-tested): last threshold <= 27 − 6
-  (a locked region's Explorer, Paint the Board, Konbini Pilgrim, Taste Tester, home's Explorer, the played
-  member's Hello).
+- 58 stars without the facts (27 before #574; every old goal is still a goal, so no save loses a star).
+  Finishing the prologue gives 4 to 6 (three or four Hellos and First Paycheck, and often Explorer: San
+  Franbourne I), so a player lands with one slot; the second (7) is one to three first tiers away in Tokyo.
+- **Every threshold is reachable in the hub and home alone** (fixed, unit-tested: their outdoor rooms all
+  painted, their townsfolk, their stores' stamps, no post, the Hellos of the checklist, First Paycheck and Regular
+  Customer: 28 today), which implies the old rule that the last is within reach while a region is locked.
 - Hooks: `DialogueManager.show` (met, never staff, locals, a James stand-in or a drinking opponent), the end of
   `advance` (read), `NPCManager.say` (locals).
 
@@ -161,10 +173,14 @@ All strings go through `Hints.text`.
   (`not yet` in the prologue), and can be selected. SPACE on it with a free slot asks (`add Hokuriku to your
   pass? Kanazawa, Shirakawa-go, Toyama`, the places from `Places.list`); SPACE again on the same row adds the
   region, saves and boards; moving drops the question. With no free slot the hint line says what is missing
-  (`next region at 6 stars, you have 4`; `not yet: board the flight, the airport gate`). The starting row is `cameFrom`, else the first open row.
-- **Achievements**: headed by the pass (`RAIL PASS 2 of 6 regions · 5 stars · next region at 6`, counted
+  (`next region at 7 stars, you have 4`; `not yet: board the flight, the airport gate`). The starting row is `cameFrom`, else the first open row.
+- **Achievements**: headed by the pass (`RAIL PASS 2 of 6 regions · 5 stars · next region at 7`, counted
   without home; `1 region to pick at any departures board`, else `every region is on your pass` once home is
-  granted); in the prologue the checklist count. A scrolling list (the board's pattern: arrows, wheel, drag).
+  granted); in the prologue the checklist count. A scrolling list (the board's pattern: arrows, wheel, drag)
+  of entries (`AchievementManager.listed`, #574): a ladder is one entry, its next tier with a `★` for each tier
+  earned (the last tier, gold, when all are); the progression's rows before the shop's; what can be worked on
+  first, then a row of a region not open today, dimmed with `region not open yet`, then the complete. With the
+  gate off the rows are listed as they always were.
 - **Checklist** (menu, in the prologue): the four steps, done or not, with where to go.
 - **Menu**: offline in the prologue, **Skip Prologue** before Credits (pressed twice).
 - **Toasts** through the shop's `notices`: a step done, a star, a slot opening, every region on the pass (the shelf filled).
@@ -224,7 +240,7 @@ The owner answered #542's open questions in #564. Taken by #564's design, each c
 2. **Online players with an existing save restart in the prologue**, nothing granted. Offline they keep where
    they have been and skip it.
 3. **The ending counts a devhouse 3 day.**
-4. **Thresholds, 25% Explorer and the step cells** are targets, tuned by playing.
+4. **Thresholds, the ladders' goals and the step cells** are targets, tuned by playing (#574 set them from counts, not play).
 5. **The start is inside the home**, with Julia.
 6. A tab closed mid-flight has the prologue done and no landing page.
 7. Skip gives no stars.

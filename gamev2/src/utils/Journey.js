@@ -4,7 +4,7 @@
  * config.json carries a top-level `journey` block:
  *
  *   "journey": {
- *     "live": false, "hub": "tokyo", "home": "home", "stars": [4, 6, 9, 12, 15],
+ *     "live": false, "hub": "tokyo", "home": "home", "stars": [4, 7, 11, 17, 25],
  *     "regions": { "tokyo": { "name": "Tokyo", "gates": ["TokyoStation", "HanedaStation"] }, ... }
  *   }
  *
@@ -324,10 +324,27 @@ class Journey {
 
     // ------------------------------------------------------------------ stars (#542 e)
 
-    /** Explorer's share of a region's outdoor cells. */
-    static EXPLORE = 0.25;
-    /** Reader and Small Talk: one star at each of these counts. */
-    static TIERS = [5, 15, 30];
+    /** Explorer's ladder: one star at each of these shares of a region's outdoor cells (#574). */
+    static EXPLORE = [0.03, 0.1, 0.25];
+    /**
+     * The other ladders (#574), in the overlay's order: one star at each goal, read from a count of the save
+     * (Small Talk, Reader), the painted rooms (Sightseer) or the shop's counters (`state`, JourneyManager.state).
+     */
+    static LADDERS = [
+        { id: 'sightseer', title: 'Sightseer', goals: [3, 6, 12], desc: (g) => `Set foot in ${g} towns or districts` },
+        { id: 'smalltalk', title: 'Small Talk', goals: [3, 8, 15, 30], desc: (g) => `Talk to ${g} townsfolk` },
+        { id: 'reader', title: 'Reader', goals: [1, 5, 15, 30],
+          desc: (g) => (g === 1 ? 'Hear a blog post to the end' : `Hear ${g} blog posts to the end`) },
+        { id: 'stamps', title: 'Stamp Collector', goals: [3, 6, 10], desc: (g) => `Collect ${g} stamps on your stamp card` },
+        { id: 'snacks', title: 'Snack Break', goals: [1, 5, 12], desc: (g) => (g === 1 ? 'Eat or drink something' : `Eat or drink ${g} things`) },
+        { id: 'fishing', title: 'Gone Fishing', goals: [1, 5, 15], desc: (g) => (g === 1 ? 'Land a fish' : `Land ${g} fish`) },
+        { id: 'work', title: 'On the Clock', goals: [5, 20, 50], desc: (g) => `Merge ${g} tickets at work` },
+    ];
+
+    /** A ladder's tier: "I", "II", ... (then the number). */
+    static numeral(i) {
+        return ['I', 'II', 'III', 'IV'][i] || String(i + 1);
+    }
 
     /** The member a runtime NPC is (Hello): one of config.members, of the travelling cast, never a stand-in. */
     static memberOf(config, npc) {
@@ -346,31 +363,50 @@ class Journey {
     }
 
     /**
-     * The progression's achievement rows ({ name, desc, value, total, complete }, the overlay's shape), after
-     * the seven that were there before: Explorer per region (`perRoom`, AchievementManager.paintProgress's),
-     * Hello per member, Reader and Small Talk at each TIER. None while the gate is off.
+     * The progression's achievement rows ({ name, desc, value, total, complete }, the overlay's shape, with
+     * `ladder` on each tier of a ladder and `region` on an Explorer's), listed before the shop's: Explorer per
+     * region at each EXPLORE share (`perRoom`, AchievementManager.paintProgress's), the LADDERS, Hello per
+     * member. `state` is JourneyManager.state ({ stamps, paychecks, eaten, caught }; missing counts 0). None
+     * while the gate is off.
      */
-    static rows(config, save, perRoom) {
+    static rows(config, save, perRoom, state) {
         if (!Journey.live(config)) return [];
-        const s = Journey.clean(save), out = [];
+        const s = Journey.clean(save), st = state || {}, per = perRoom || {}, out = [];
+        const tier = (ladder, title, i, goal, desc, n, extra) => Object.assign({ name: `${title} ${Journey.numeral(i)}`,
+            desc, value: Math.min(n, goal), total: goal, complete: n >= goal, ladder }, extra || {});
+        let visited = 0;
         for (const id of Journey.ids(config)) {
             let painted = 0, total = 0;
             for (const room of Journey.outdoor(config, id)) {
-                const r = (perRoom || {})[room];
-                if (r) { painted += r.painted; total += r.total; }
+                const r = per[room];
+                if (!r) continue;
+                painted += r.painted; total += r.total;
+                if (r.painted > 0) visited++;
             }
-            const goal = Math.max(1, Math.ceil(total * Journey.EXPLORE));
-            out.push({ name: `Explorer: ${Journey.name(config, id)}`, desc: `Walk a quarter of ${Journey.name(config, id)}'s streets`,
-                value: Math.min(painted, goal), total: goal, complete: total > 0 && painted >= goal });
+            const name = Journey.name(config, id);
+            Journey.EXPLORE.forEach((share, i) => {
+                const goal = Math.max(1, Math.ceil(total * share));
+                out.push(tier(`explorer:${id}`, `Explorer: ${name}`, i, goal, `Step on ${goal} street tiles in ${name}`,
+                    total > 0 ? painted : 0, { region: id }));
+            });
         }
+        const counts = {
+            sightseer: visited,
+            smalltalk: Object.keys(s.locals).length,
+            reader: Object.keys(s.read).length,
+            stamps: Object.keys(st.stamps || {}).filter(k => st.stamps[k]).length,
+            snacks: st.eaten || 0,
+            fishing: st.caught || 0,
+            work: st.paychecks || 0,
+        };
+        for (const l of Journey.LADDERS) l.goals.forEach((goal, i) => out.push(tier(l.id, l.title, i, goal, l.desc(goal), counts[l.id])));
+        // a member on some trips but not all is met only on those: the row says which
+        const trips = Trips.of(config);
         for (const m of (config.members || [])) {
-            const name = Trips.displayName(m);
-            out.push({ name: `Hello, ${name}`, desc: `Talk to ${name}`, value: s.met[m] ? 1 : 0, total: 1, complete: !!s.met[m] });
+            const name = Trips.displayName(m), on = trips.filter(t => t.members.includes(m));
+            const desc = on.length && on.length < trips.length ? `Talk to ${name} on ${Trips.list(on.map(t => t.name))}` : `Talk to ${name}`;
+            out.push({ name: `Hello, ${name}`, desc, value: s.met[m] ? 1 : 0, total: 1, complete: !!s.met[m] });
         }
-        const tiers = (title, desc, n) => Journey.TIERS.map((goal, i) => ({ name: `${title} ${['I', 'II', 'III'][i] || i + 1}`,
-            desc: desc(goal), value: Math.min(n, goal), total: goal, complete: n >= goal }));
-        out.push(...tiers('Reader', (g) => `Hear ${g} blog posts to the end`, Object.keys(s.read).length));
-        out.push(...tiers('Small Talk', (g) => `Talk to ${g} townsfolk`, Object.keys(s.locals).length));
         return out;
     }
 

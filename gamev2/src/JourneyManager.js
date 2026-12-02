@@ -83,10 +83,16 @@ class JourneyManager {
     /** May it be skipped here (offline, in it)? */
     canSkip() { return Journey.canSkip(this.config, this.save, typeof window !== 'undefined' ? window : null); }
 
-    /** What the checklist's needs are read from: the stamp card and the tickets merged over every job. */
+    /**
+     * What the checklist's needs and the progression's ladders are read from: the stamp card, the tickets
+     * merged over every job, and things eaten or drunk and fish landed (0 with no shop).
+     */
     state() {
         const shop = this.scene.shop, jobs = (shop && shop.career && shop.career.jobs) || {};
-        return { stamps: (shop && shop.stamps) || {}, paychecks: Object.keys(jobs).reduce((n, id) => n + (jobs[id].merged || 0), 0) };
+        const sum = (counts, ids) => ids.reduce((n, id) => n + ((counts || {})[id] || 0), 0);
+        return { stamps: (shop && shop.stamps) || {}, paychecks: Object.keys(jobs).reduce((n, id) => n + (jobs[id].merged || 0), 0),
+            eaten: shop && shop.consumables ? sum(shop.used, shop.consumables().map(i => i.id)) : 0,
+            caught: shop ? sum(shop.caught, Object.keys(shop.caught || {})) : 0 };
     }
 
     /** Mark the steps done now, each with a toast ("checklist: travel money done, 2 of 4"). */
@@ -235,8 +241,8 @@ class JourneyManager {
         const am = this.scene.achievementManager, shop = this.scene.shop;
         if (!am || !shop) return;
         const rows = am.rows(), stars = Journey.stars(rows);
-        // the progression's rows are the tail of the list (AchievementManager.rows)
-        const done = new Set(rows.slice(1 + am.itemProgress().length).filter(r => r.complete).map(r => r.name));
+        // the progression's rows come after Paint the Board and before the shop's (AchievementManager.rows)
+        const done = new Set(rows.slice(1, rows.length - am.itemProgress().length).filter(r => r.complete).map(r => r.name));
         if (this.starred) for (const name of done) if (!this.starred.has(name)) shop.notices.push(`★ achievement: ${name}`);
         this.starred = done;
         // a slot opening while some region is still locked
