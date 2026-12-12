@@ -18,6 +18,11 @@ on:
 permissions:
   contents: read
 
+# One paid run at a time: a second push or dispatch waits instead of billing twice.
+concurrency:
+  group: voice-demo
+  cancel-in-progress: false
+
 jobs:
   demo:
     runs-on: ubuntu-latest
