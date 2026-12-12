@@ -16,8 +16,9 @@ Configuration is all environment variables:
   ELEVENLABS_VOICE_<NPC>_DRUNK  optional second voice id, used when the LLM
                                 judged the post to read as drunk (falls back
                                 to the sober voice when unset)
-  ELEVENLABS_MODEL              optional TTS model id
-                                (default eleven_multilingual_v2)
+  ELEVENLABS_MODEL              optional TTS model id (default eleven_v4,
+                                ElevenLabs' newest and most expressive model;
+                                eleven_multilingual_v2 is the previous one)
 
 Voice is strictly best-effort, like photos: with no key or no voice id for the
 author the step logs one line and returns None, and any API failure does the
@@ -25,10 +26,10 @@ same, so the NPC placement always lands. A clip set is all-or-nothing — if any
 line fails, the lines already written are removed and no "voice" is recorded,
 so the game never asks for a clip that is not there.
 
-The voice id is <npc>-<date>-<hash of the lines and the voice used>, so clips
+The voice id is <npc>-<date>-<hash of the lines, the voice and the model>, so clips
 can never be paired with dialogue other than the lines they were made from,
 and re-running an unchanged post reuses the clips already on disk instead of
-paying for them again. When the lines or the voice do change the old directory
+paying for them again. When the lines, the voice or the model change the old directory
 is orphaned; prune_voices() (run by blog_to_npc.py after every config write)
 deletes clip directories no state references any more.
 """
@@ -41,7 +42,7 @@ import urllib.parse
 import urllib.request
 
 API_URL = 'https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=mp3_44100_128'
-DEFAULT_MODEL = 'eleven_multilingual_v2'
+DEFAULT_MODEL = 'eleven_v4'
 VOICE_DIR = 'assets/voice'
 
 
@@ -52,10 +53,17 @@ def elevenlabs_voice(npc_name, drunk=False):
     return (drunk and os.environ.get(f'{base}_DRUNK')) or os.environ.get(base) or None
 
 
-def voice_id_for(npc_name, date, dialogue, tts_voice):
+def tts_model():
+    """The ElevenLabs model the clips are made with."""
+    return os.environ.get('ELEVENLABS_MODEL') or DEFAULT_MODEL
+
+
+def voice_id_for(npc_name, date, dialogue, tts_voice, model=None):
     """Directory name for a clip set: stable for the same lines in the same
-    voice, different as soon as either changes."""
-    digest = hashlib.sha1(json.dumps([tts_voice, dialogue]).encode()).hexdigest()[:8]
+    voice and model, different as soon as any of them changes (a new model
+    re-speaks the lines instead of reusing the old model's clips)."""
+    model = model or tts_model()
+    digest = hashlib.sha1(json.dumps([tts_voice, model, dialogue]).encode()).hexdigest()[:8]
     return f'{npc_name.lower()}-{date}-{digest}'
 
 
@@ -90,7 +98,8 @@ def voice_dialogue(npc_name, date, dialogue, drunk=False, out_dir=VOICE_DIR, dry
         return None
 
     mood = 'drunk' if drunk and os.environ.get(f'ELEVENLABS_VOICE_{npc_name.upper()}_DRUNK') else 'sober'
-    voice_id = voice_id_for(npc_name, date, dialogue, tts_voice)
+    model = tts_model()
+    voice_id = voice_id_for(npc_name, date, dialogue, tts_voice, model)
     dest = os.path.join(out_dir, voice_id)
     chars = sum(len(line) for line in dialogue)
     if dry_run:
@@ -102,7 +111,6 @@ def voice_dialogue(npc_name, date, dialogue, drunk=False, out_dir=VOICE_DIR, dry
         print(f'  voice: {dest}/ already has all {len(dialogue)} clips — reused')
         return voice_id
 
-    model = os.environ.get('ELEVENLABS_MODEL') or DEFAULT_MODEL
     try:
         os.makedirs(dest, exist_ok=True)
         for line, path in zip(dialogue, paths):

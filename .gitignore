@@ -22,3 +22,6 @@ online/.env
 
 # the Pillow that gamev2/tools/check.js runs the generator check with (made on its first run)
 .venv/
+
+# tools/voice_demo.py output (an unreleased voice; never committed or deployed)
+voice-demo/
