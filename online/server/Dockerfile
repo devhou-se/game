@@ -1,5 +1,4 @@
-# The devhouse online backend (#559): registry.baileys.dev/devhouse-online.
-# Built for linux/amd64 and linux/arm64 by .github/workflows/deploy-online.yml.
+# The devhouse online backend (#559), built on the host that runs it (online/README.md).
 FROM --platform=$BUILDPLATFORM golang:1.27.4 AS build
 ARG TARGETOS
 ARG TARGETARCH

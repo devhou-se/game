@@ -113,9 +113,8 @@ Under Workshop (your instructions say so, and the checkout is on a `workshop/<n>
   Firebase's one-hour default: a deploy's script list reaches it and redrawn art is not shown stale. A new page
   folder needs its own `source` there (`gamev2/tools/tests/hosting.test.js` fails without it).
 - **Deploy Online** (`.github/workflows/deploy-online.yml`) deploys the online site: on every push to master
-  that touches `online/**` or `gamev2/**` (and by hand) it tests the Go backend and pushes its image,
-  `registry.baileys.dev/devhouse-online:latest` and `:<sha>` (the owner's host pulls it: `online/README.md`),
-  and builds `online/dist` (`node online/web/build.js`) and deploys it to the Firebase site `devhouse-mmo`
+  that touches `online/**` or `gamev2/**` (and by hand) it tests the Go backend and that its image builds
+  (the owner's host builds its own from master when it is redeployed: `online/README.md`), and builds `online/dist` (`node online/web/build.js`) and deploys it to the Firebase site `devhouse-mmo`
   (`online/firebase.json`), green only if `devhouse-mmo.web.app` serves the commit. The regular deploy above
   never publishes anything online.
 - **Checks** (`.github/workflows/checks.yml`) runs the five no-browser checks above on every push to master

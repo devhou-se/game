@@ -1,8 +1,8 @@
 name: Deploy Online
 
 # The online site (#559): mmo.devhou.se (Firebase site devhouse-mmo; devhouse-mmo.web.app until the custom
-# domain's certificate is ready) and its backend's image, registry.baileys.dev/devhouse-online, which the
-# owner's Docker host pulls (online/README.md). The regular deploy (firebase-hosting-gamev2.yml) publishes the
+# domain's certificate is ready), and the tests of its backend, which the owner's Docker host builds from
+# master (online/README.md). The regular deploy (firebase-hosting-gamev2.yml) publishes the
 # offline game only: everything online lives in online/, which it never reads.
 on:
   push:
@@ -21,11 +21,10 @@ concurrency:
 env:
   ONLINE_API: https://mmo.devh.se
   ONLINE_SITE: https://devhouse-mmo.web.app
-  IMAGE: registry.baileys.dev/devhouse-online
 
 jobs:
   backend:
-    name: Test the backend and push its image
+    name: Test the backend and its image
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -67,16 +66,12 @@ jobs:
       - name: Set up Buildx
         uses: docker/setup-buildx-action@v3
 
-      # no docker login: the registry takes anonymous pushes
-      - name: Build and push the image
+      # only checked here: the owner's host builds its own from master
+      - name: Build the image
         uses: docker/build-push-action@v6
         with:
           context: online/server
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: |
-            registry.baileys.dev/devhouse-online:latest
-            registry.baileys.dev/devhouse-online:${{ github.sha }}
+          push: false
 
   frontend:
     name: Build and deploy the online site

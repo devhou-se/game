@@ -612,7 +612,7 @@ module.exports = ({ test, assert, fs, path, vm, GV2, game, shopWith, require }) 
         const regular = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'firebase-hosting-gamev2.yml'), 'utf8');
         assert.ok(!regular.includes('online/') && !regular.includes('devhouse-mmo'));
         const flow = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'deploy-online.yml'), 'utf8');
-        for (const want of ['registry.baileys.dev/devhouse-online:latest', 'devhouse-mmo', 'entryPoint: online',
+        for (const want of ['context: online/server', 'devhouse-mmo', 'entryPoint: online',
             'node online/web/build.js --api "$ONLINE_API" --commit "$GITHUB_SHA"', 'cancel-in-progress: false', 'go test ./...']) {
             assert.ok(flow.includes(want), `deploy-online.yml has ${want}`);
         }

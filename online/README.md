@@ -40,13 +40,14 @@ their GitHub account id, so a change of sign-in keeps every save.
 `DATABASE_URL` and `REDIS_URL` itself, so there it asks for `POSTGRES_PASSWORD` instead), then
 
 ```bash
-docker compose up -d                       # the backend on :8080, Postgres and Redis on the compose network
-docker compose pull && docker compose up -d   # update to the image the last "Deploy Online" run pushed
+docker compose up -d --build               # the backend on :8080, Postgres and Redis on the compose network
+git pull && docker compose up -d --build   # update
 ```
 
 Put TLS in front of port 8080 (your proxy) for `mmo.devh.se`. The proxy must pass **WebSocket upgrades** on
 `/v1/live` (the other players are drawn over it; without it the game plays on alone). The image is
-`registry.baileys.dev/devhouse-online:latest` (also tagged with each commit's sha), built for amd64 and arm64.
+built on the host and not kept in a registry. mmo.devh.se runs in Dokploy, whose compose file builds
+`https://github.com/devhou-se/game.git#master:online/server`: **Redeploy** there updates it to master.
 
 **Back up** Postgres: `docker compose exec postgres pg_dump -U devhouse devhouse > devhouse.sql`. Redis holds
 nothing that is not also in Postgres or short-lived (sign-in state for 10 minutes, login codes for 60 s,
@@ -67,7 +68,7 @@ A ban follows the GitHub account, not the name, once it has seen it (a rename st
 the running server through Redis; they warn if it could not be reached (then an open socket stays open until it
 reconnects, when it is refused).
 
-The frontend deploys itself on every push to master that touches `online/` or `gamev2/`; the backend is pulled
+The frontend deploys itself on every push to master that touches `online/` or `gamev2/`; the backend is redeployed
 by you. Until the domain's certificate is ready the site is at https://devhouse-mmo.web.app.
 
 ## For developers
