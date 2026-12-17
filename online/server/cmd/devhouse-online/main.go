@@ -93,12 +93,12 @@ func run(log *slog.Logger) error {
 	defer store.Close()
 	defer cache.Close()
 	if cfg.GitHubMock {
-		log.Warn("GITHUB_MOCK=1: sign-in goes to the mock GitHub", "at", cfg.GitHubWebBase)
+		log.Warn("GITHUB_MOCK=1: sign-in goes to the mock GitHub", "at", cfg.HomeURL)
 	}
 
 	repo := online.NewRepo(store, cache, log, cfg.SessionTTL)
 	go repo.Maintain(ctx)
-	api := online.NewServer(cfg, repo, online.NewGitHub(cfg), log)
+	api := online.NewServer(cfg, repo, online.NewHome(cfg), log)
 	go api.Hub().Control(ctx)
 	srv := &http.Server{
 		Addr:              cfg.ListenAddr,

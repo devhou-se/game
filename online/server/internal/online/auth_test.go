@@ -26,11 +26,13 @@ func TestSignInWholeFlow(t *testing.T) {
 	resp := e.startLogin(c, otherOrigin, challenge)
 	authURL := location(t, resp)
 	u, _ := url.Parse(authURL)
-	if got := u.Scheme + "://" + u.Host + u.Path; got != e.gh.URL+"/login/oauth/authorize" {
+	if got := u.Scheme + "://" + u.Host + u.Path; got != e.gh.URL+"/oauth/authorize" {
 		t.Fatalf("authorize URL %s", got)
 	}
 	q := u.Query()
-	if q.Get("client_id") != "client-id" || q.Get("redirect_uri") != e.srv.URL+"/auth/github/callback" || len(q.Get("state")) != 43 {
+	if q.Get("client_id") != "client-id" || q.Get("redirect_uri") != e.srv.URL+"/auth/github/callback" || len(q.Get("state")) != 43 ||
+		q.Get("response_type") != "code" || q.Get("scope") != "openid profile" ||
+		q.Get("code_challenge_method") != "S256" || !validChallenge(q.Get("code_challenge")) || q.Get("code_challenge") == challenge {
 		t.Fatalf("authorize query %v", q)
 	}
 	var cookie *http.Cookie
@@ -95,7 +97,7 @@ func TestSignInWithMountedMock(t *testing.T) {
 	c := e.browser()
 	verifier := RandomToken(32)
 	authURL := location(t, e.startLogin(c, testOrigin, ChallengeFor(verifier)))
-	if !strings.HasPrefix(authURL, e.srv.URL+"/mock-github/login/oauth/authorize?") {
+	if !strings.HasPrefix(authURL, e.srv.URL+"/mock-github/oauth/authorize?") {
 		t.Fatalf("authorize URL %s", authURL)
 	}
 	// The form: one login input (octocat), the submit button, the parameters carried hidden.
@@ -207,13 +209,28 @@ func TestSignInRefusals(t *testing.T) {
 			t.Fatalf("%s=%s", key, v)
 		}
 	})
-	t.Run("bad code at GitHub", func(t *testing.T) {
+	t.Run("bad code at home", func(t *testing.T) {
 		c := e.browser()
 		authURL := location(t, e.startLogin(c, testOrigin, good))
 		callback := e.authorize(c, authURL, url.Values{"mock_login": {"octocat"}})
 		u, _ := url.Parse(callback)
 		q := u.Query()
 		q.Set("code", "forged")
+		u.RawQuery = q.Encode()
+		key, v := fragment(t, location(t, e.get(c, u.String())), testOrigin)
+		if key != "login_error" || v != "failed" {
+			t.Fatalf("%s=%s", key, v)
+		}
+	})
+	t.Run("a code from another sign-in", func(t *testing.T) {
+		// Home binds a code to the verifier of the sign-in that asked for it.
+		c := e.browser()
+		other := e.authorize(c, location(t, e.startLogin(c, testOrigin, good)), url.Values{"mock_login": {"octocat"}})
+		mine := e.authorize(c, location(t, e.startLogin(c, testOrigin, good)), url.Values{"mock_login": {"octocat"}})
+		ou, _ := url.Parse(other)
+		u, _ := url.Parse(mine)
+		q := u.Query()
+		q.Set("code", ou.Query().Get("code"))
 		u.RawQuery = q.Encode()
 		key, v := fragment(t, location(t, e.get(c, u.String())), testOrigin)
 		if key != "login_error" || v != "failed" {

@@ -108,27 +108,25 @@ func newEnv(t *testing.T, opts ...envOptions) *testEnv {
 	}))
 	t.Cleanup(e.srv.Close)
 	e.cfg = Config{
-		PublicURL:       e.srv.URL,
-		FrontendOrigins: []string{testOrigin, otherOrigin},
-		GitHubClientID:  "client-id",
-		GitHubSecret:    "client-secret",
-		SessionTTL:      720 * time.Hour,
-		ListenAddr:      ":0",
+		PublicURL:        e.srv.URL,
+		FrontendOrigins:  []string{testOrigin, otherOrigin},
+		HomeClientID:     "client-id",
+		HomeClientSecret: "client-secret",
+		SessionTTL:       720 * time.Hour,
+		ListenAddr:       ":0",
 	}
 	if o.mounted {
 		e.cfg.GitHubMock = true
-		e.cfg.GitHubWebBase = e.srv.URL + MockGitHubPath
-		e.cfg.GitHubAPIBase = e.srv.URL + MockGitHubPath
+		e.cfg.HomeURL = e.srv.URL + MockGitHubPath
 	} else {
 		e.gh = httptest.NewServer(NewMockGitHub())
 		t.Cleanup(e.gh.Close)
-		e.cfg.GitHubWebBase = e.gh.URL
-		e.cfg.GitHubAPIBase = e.gh.URL
+		e.cfg.HomeURL = e.gh.URL
 	}
 	log := slog.New(slog.NewTextHandler(e.logs, nil))
 	e.repo = NewRepo(e.store, e.cache, log, e.cfg.SessionTTL)
 	e.repo.Now = e.clock.Now
-	e.api = NewServer(e.cfg, e.repo, NewGitHub(e.cfg), log)
+	e.api = NewServer(e.cfg, e.repo, NewHome(e.cfg), log)
 	handler = e.api
 	return e
 }

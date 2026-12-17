@@ -126,13 +126,13 @@ merged, the place included, and device clocks decide.
 `devhouse-online`: standard-library HTTP, Postgres (pgx) as the record, Redis (go-redis) in front for
 sessions, the cached save and the short-lived sign-in state. A write commits in Postgres before it is
 answered; a Redis fault falls back to Postgres (only a new sign-in needs Redis). `online/README.md` is the
-owner's guide (the OAuth app, the environment, compose) and says how to run it locally with the mock GitHub
+owner's guide (the sign-in, the environment, compose) and says how to run it locally with the mock GitHub
 (`GITHUB_MOCK=1`, `DEV_MEMORY=1`).
 
 | Method and path | What it does |
 |---|---|
 | `GET /healthz` | `{ ok, redis }`; 503 only without Postgres |
-| `GET /auth/github/login?return_to&challenge` | to GitHub with a state cookie; `return_to` one of `FRONTEND_ORIGINS` |
+| `GET /auth/github/login?return_to&challenge` | to GitHub through home.devhou.se (the shared sign-in of the devhou.se apps) with a state cookie; `return_to` one of `FRONTEND_ORIGINS` |
 | `GET /auth/github/callback` | back to `<origin>/#login=<code>` (60 s, once, bound to the challenge) or `#login_error=` |
 | `POST /v1/session { code, verifier }` | `{ token, user }`; the token's SHA-256 is stored |
 | `DELETE /v1/session` | sign out |

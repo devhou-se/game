@@ -512,7 +512,7 @@ func TestLiveControlResubscribes(t *testing.T) {
 func TestLiveOutlivesTheServerTimeoutsAndClosesOnShutdown(t *testing.T) {
 	e := newEnv(t)
 	log := slog.New(slog.NewTextHandler(e.logs, nil))
-	api := NewServer(e.cfg, e.repo, NewGitHub(e.cfg), log)
+	api := NewServer(e.cfg, e.repo, NewHome(e.cfg), log)
 	srv := httptest.NewUnstartedServer(api)
 	srv.Config.ReadTimeout = 200 * time.Millisecond
 	srv.Config.WriteTimeout = 200 * time.Millisecond

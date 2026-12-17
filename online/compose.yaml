@@ -14,8 +14,7 @@ services:
     environment:
       PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL, such as https://mmo.devh.se}
       FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:?set FRONTEND_ORIGINS, such as https://mmo.devhou.se,https://devhouse-mmo.web.app}
-      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:?set GITHUB_CLIENT_ID from the GitHub OAuth app}
-      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:?set GITHUB_CLIENT_SECRET from the GitHub OAuth app}
+      HOME_CLIENT_SECRET: ${HOME_CLIENT_SECRET:?set HOME_CLIENT_SECRET from the Apps page of home.devhou.se}
       DATABASE_URL: postgres://devhouse:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/devhouse?sslmode=disable
       REDIS_URL: redis://redis:6379/0
       LISTEN_ADDR: ":8080"

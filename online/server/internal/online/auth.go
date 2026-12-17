@@ -38,8 +38,8 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "challenge must be 43 base64url characters", http.StatusBadRequest)
 		return
 	}
-	state := RandomToken(32)
-	if err := s.repo.Cache.PutOAuthState(r.Context(), state, OAuthState{Origin: origin, Challenge: challenge}); err != nil {
+	state, verifier := RandomToken(32), RandomToken(32)
+	if err := s.repo.Cache.PutOAuthState(r.Context(), state, OAuthState{Origin: origin, Challenge: challenge, Verifier: verifier}); err != nil {
 		s.log.Error("sign-in: cannot keep the state", "err", err.Error())
 		s.loginError(w, r, origin, "failed")
 		return
@@ -54,7 +54,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		SameSite: http.SameSiteLaxMode,
 	})
 	w.Header().Set("Cache-Control", "no-store")
-	http.Redirect(w, r, s.gh.AuthorizeURL(s.cfg.CallbackURL(), state), http.StatusFound)
+	http.Redirect(w, r, s.home.AuthorizeURL(s.cfg.CallbackURL(), state, verifier), http.StatusFound)
 }
 
 func (s *Server) loginError(w http.ResponseWriter, r *http.Request, origin, reason string) {
@@ -62,7 +62,8 @@ func (s *Server) loginError(w http.ResponseWriter, r *http.Request, origin, reas
 	http.Redirect(w, r, origin+"/#login_error="+reason, http.StatusFound)
 }
 
-// handleCallback: GET /auth/github/callback?code&state, from GitHub.
+// handleCallback: GET /auth/github/callback?code&state, from home.devhou.se,
+// which has signed the player in at GitHub.
 func (s *Server) handleCallback(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	state := q.Get("state")
@@ -97,9 +98,9 @@ func (s *Server) handleCallback(w http.ResponseWriter, r *http.Request) {
 	}
 	if e := q.Get("error"); e != "" {
 		if e == "access_denied" {
-			fail("denied", "denied at GitHub")
+			fail("denied", "denied at home")
 		} else {
-			fail("failed", "GitHub error")
+			fail("failed", "home error")
 		}
 		return
 	}
@@ -110,12 +111,12 @@ func (s *Server) handleCallback(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 25*time.Second)
 	defer cancel()
-	token, err := s.gh.Exchange(ctx, code, s.cfg.CallbackURL())
+	token, err := s.home.Exchange(ctx, code, s.cfg.CallbackURL(), st.Verifier)
 	if err != nil {
 		fail("failed", err.Error())
 		return
 	}
-	user, err := s.gh.User(ctx, token)
+	user, err := s.home.User(ctx, token)
 	if err != nil {
 		fail("failed", err.Error())
 		return

@@ -10,6 +10,7 @@ import (
 type OAuthState struct {
 	Origin    string `json:"origin"`
 	Challenge string `json:"challenge"`
+	Verifier  string `json:"verifier"` // the PKCE verifier of the sign-in at home
 }
 
 // LoginCode is what a one-time login code stands for.

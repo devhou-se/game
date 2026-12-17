@@ -15,22 +15,28 @@ import (
 
 // Config is the server's environment, validated by ConfigFromEnv.
 type Config struct {
-	PublicURL       string   // the backend's own origin, no trailing slash
-	FrontendOrigins []string // CORS and sign-in return targets; the first is the default
-	GitHubClientID  string
-	GitHubSecret    string
-	GitHubWebBase   string // https://github.com, or <PUBLIC_URL>/mock-github
-	GitHubAPIBase   string // https://api.github.com, or <PUBLIC_URL>/mock-github
-	DatabaseURL     string
-	RedisURL        string
-	ListenAddr      string
-	SessionTTL      time.Duration
-	GitHubMock      bool
-	DevMemory       bool
+	PublicURL        string   // the backend's own origin, no trailing slash
+	FrontendOrigins  []string // CORS and sign-in return targets; the first is the default
+	HomeURL          string   // https://home.devhou.se, which signs players in, or <PUBLIC_URL>/mock-github
+	HomeClientID     string
+	HomeClientSecret string
+	DatabaseURL      string
+	RedisURL         string
+	ListenAddr       string
+	SessionTTL       time.Duration
+	GitHubMock       bool
+	DevMemory        bool
 }
 
 // MockGitHubPath is where GITHUB_MOCK=1 mounts the mock GitHub.
 const MockGitHubPath = "/mock-github"
+
+// DefaultHomeURL and DefaultHomeClientID are HOME_URL and HOME_CLIENT_ID when
+// they are not set.
+const (
+	DefaultHomeURL      = "https://home.devhou.se"
+	DefaultHomeClientID = "online"
+)
 
 // DefaultListenAddr is LISTEN_ADDR when it is not set.
 const DefaultListenAddr = ":8080"
@@ -39,14 +45,15 @@ const DefaultListenAddr = ":8080"
 func ConfigFromEnv(getenv func(string) string) (Config, error) {
 	var errs []error
 	c := Config{
-		GitHubClientID: strings.TrimSpace(getenv("GITHUB_CLIENT_ID")),
-		GitHubSecret:   strings.TrimSpace(getenv("GITHUB_CLIENT_SECRET")),
-		DatabaseURL:    strings.TrimSpace(getenv("DATABASE_URL")),
-		RedisURL:       strings.TrimSpace(getenv("REDIS_URL")),
-		ListenAddr:     strings.TrimSpace(getenv("LISTEN_ADDR")),
-		GitHubWebBase:  "https://github.com",
-		GitHubAPIBase:  "https://api.github.com",
-		SessionTTL:     720 * time.Hour,
+		HomeClientID:     strings.TrimSpace(getenv("HOME_CLIENT_ID")),
+		HomeClientSecret: strings.TrimSpace(getenv("HOME_CLIENT_SECRET")),
+		DatabaseURL:      strings.TrimSpace(getenv("DATABASE_URL")),
+		RedisURL:         strings.TrimSpace(getenv("REDIS_URL")),
+		ListenAddr:       strings.TrimSpace(getenv("LISTEN_ADDR")),
+		SessionTTL:       720 * time.Hour,
+	}
+	if c.HomeClientID == "" {
+		c.HomeClientID = DefaultHomeClientID
 	}
 	if c.ListenAddr == "" {
 		c.ListenAddr = DefaultListenAddr
@@ -96,16 +103,21 @@ func ConfigFromEnv(getenv func(string) string) (Config, error) {
 	}
 
 	if c.GitHubMock {
-		c.GitHubWebBase = pub + MockGitHubPath
-		c.GitHubAPIBase = pub + MockGitHubPath
-		if c.GitHubClientID == "" {
-			c.GitHubClientID = "mock-client"
+		c.HomeURL = pub + MockGitHubPath
+		if c.HomeClientSecret == "" {
+			c.HomeClientSecret = "mock-secret"
 		}
-		if c.GitHubSecret == "" {
-			c.GitHubSecret = "mock-secret"
+	} else {
+		home := getenv("HOME_URL")
+		if strings.TrimSpace(home) == "" {
+			home = DefaultHomeURL
 		}
-	} else if c.GitHubClientID == "" || c.GitHubSecret == "" {
-		errs = append(errs, errors.New("GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET are required unless GITHUB_MOCK=1"))
+		if c.HomeURL, err = parseOrigin(home); err != nil {
+			errs = append(errs, fmt.Errorf("HOME_URL: %v", err))
+		}
+		if c.HomeClientSecret == "" {
+			errs = append(errs, errors.New("HOME_CLIENT_SECRET is required unless GITHUB_MOCK=1"))
+		}
 	}
 
 	if !c.DevMemory {
@@ -122,7 +134,7 @@ func ConfigFromEnv(getenv func(string) string) (Config, error) {
 	return c, nil
 }
 
-// CallbackURL is the OAuth app's authorization callback URL.
+// CallbackURL is the return address home.devhou.se has for the game.
 func (c Config) CallbackURL() string { return c.PublicURL + "/auth/github/callback" }
 
 // SecureCookies is true when the backend is served over https.

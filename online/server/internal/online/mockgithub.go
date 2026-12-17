@@ -12,27 +12,29 @@ import (
 	"sync"
 )
 
-// MockGitHub stands in for GitHub's OAuth pages and API in tests and local
+// MockGitHub stands in for the GitHub sign-in at home.devhou.se in tests and local
 // runs (GITHUB_MOCK=1 mounts it at /mock-github). Routes, relative to where
 // it is mounted:
 //
-//	GET  /login/oauth/authorize     a one-field form (login, default octocat);
+//	GET  /oauth/authorize           a one-field form (login, default octocat);
 //	                                its submit, or mock_login=<login>, redirects to
 //	                                redirect_uri?code=..&state=..; mock_deny=1
 //	                                redirects with error=access_denied&state=..
-//	POST /login/oauth/access_token  code -> {"access_token", "token_type", "scope"}
-//	                                (errors as 200 {"error"}, as GitHub does)
-//	GET  /user                      {id, login, name, avatar_url}; the id is
-//	                                derived from the login
+//	POST /oauth/token               code and PKCE verifier -> {"access_token",
+//	                                "token_type"} (errors as 400 {"error"})
+//	GET  /oauth/userinfo            {sub, preferred_username, name, picture};
+//	                                the sub is derived from the login
 type MockGitHub struct {
 	mu     sync.Mutex
-	codes  map[string]string // code -> login, single use
-	tokens map[string]string // access token -> login
+	codes  map[string]mockCode // single use
+	tokens map[string]string   // access token -> login
 }
+
+type mockCode struct{ login, challenge, redirect string }
 
 // NewMockGitHub returns a mock with no codes or tokens.
 func NewMockGitHub() *MockGitHub {
-	return &MockGitHub{codes: map[string]string{}, tokens: map[string]string{}}
+	return &MockGitHub{codes: map[string]mockCode{}, tokens: map[string]string{}}
 }
 
 var mockLoginRe = regexp.MustCompile(`^[A-Za-z0-9-]{1,39}$`)
@@ -62,11 +64,11 @@ func MockUser(login string) User {
 
 func (m *MockGitHub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch {
-	case r.URL.Path == "/login/oauth/authorize" && (r.Method == http.MethodGet || r.Method == http.MethodHead):
+	case r.URL.Path == "/oauth/authorize" && (r.Method == http.MethodGet || r.Method == http.MethodHead):
 		m.authorize(w, r)
-	case r.URL.Path == "/login/oauth/access_token" && r.Method == http.MethodPost:
+	case r.URL.Path == "/oauth/token" && r.Method == http.MethodPost:
 		m.accessToken(w, r)
-	case r.URL.Path == "/user" && r.Method == http.MethodGet:
+	case r.URL.Path == "/oauth/userinfo" && r.Method == http.MethodGet:
 		m.user(w, r)
 	default:
 		http.NotFound(w, r)
@@ -107,6 +109,10 @@ func (m *MockGitHub) authorize(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "redirect_uri must be an absolute http(s) URL", http.StatusBadRequest)
 		return
 	}
+	if q.Get("response_type") != "code" || q.Get("code_challenge_method") != "S256" || !validChallenge(q.Get("code_challenge")) {
+		http.Error(w, "a code with an S256 challenge is required", http.StatusBadRequest)
+		return
+	}
 	state := q.Get("state")
 	back := func(params url.Values) {
 		rq := redirect.Query()
@@ -139,14 +145,14 @@ func (m *MockGitHub) authorize(w http.ResponseWriter, r *http.Request) {
 	}
 	code := RandomToken(16)
 	m.mu.Lock()
-	m.codes[code] = login
+	m.codes[code] = mockCode{login, q.Get("code_challenge"), q.Get("redirect_uri")}
 	m.mu.Unlock()
 	back(url.Values{"code": {code}})
 }
 
 func (m *MockGitHub) form(w http.ResponseWriter, q url.Values, login, msg string, status int) {
 	var hidden []mockHidden
-	for _, k := range []string{"client_id", "redirect_uri", "state", "scope"} {
+	for _, k := range []string{"response_type", "client_id", "redirect_uri", "state", "scope", "code_challenge", "code_challenge_method"} {
 		if v := q.Get(k); v != "" {
 			hidden = append(hidden, mockHidden{k, v})
 		}
@@ -161,69 +167,41 @@ func (m *MockGitHub) form(w http.ResponseWriter, q url.Values, login, msg string
 }
 
 func (m *MockGitHub) accessToken(w http.ResponseWriter, r *http.Request) {
-	var code string
-	if strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
-		var body struct {
-			Code string `json:"code"`
-		}
-		_ = json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&body)
-		code = body.Code
-	} else {
-		r.Body = http.MaxBytesReader(w, r.Body, 1<<16)
-		_ = r.ParseForm()
-		code = r.PostForm.Get("code")
-		if code == "" {
-			code = r.URL.Query().Get("code")
-		}
-	}
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<16)
+	code := r.PostFormValue("code")
 	m.mu.Lock()
-	login, ok := m.codes[code]
+	c, ok := m.codes[code]
 	delete(m.codes, code)
+	ok = ok && r.PostFormValue("grant_type") == "authorization_code" &&
+		r.PostFormValue("redirect_uri") == c.redirect && ChallengeFor(r.PostFormValue("code_verifier")) == c.challenge
 	var token string
 	if ok {
-		token = "gho_" + RandomToken(24)
-		m.tokens[token] = login
+		token = RandomToken(24)
+		m.tokens[token] = c.login
 	}
 	m.mu.Unlock()
-
-	answer := map[string]string{}
+	w.Header().Set("Content-Type", "application/json")
 	if !ok {
-		answer["error"] = "bad_verification_code"
-		answer["error_description"] = "The code passed is incorrect or expired."
-	} else {
-		answer["access_token"] = token
-		answer["token_type"] = "bearer"
-		answer["scope"] = ""
-	}
-	if strings.Contains(r.Header.Get("Accept"), "application/json") {
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(answer)
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = w.Write([]byte(`{"error":"invalid_grant"}`))
 		return
 	}
-	form := url.Values{}
-	for k, v := range answer {
-		form.Set(k, v)
-	}
-	w.Header().Set("Content-Type", "application/x-www-form-urlencoded")
-	_, _ = w.Write([]byte(form.Encode()))
+	_ = json.NewEncoder(w).Encode(map[string]string{"access_token": token, "token_type": "Bearer"})
 }
 
 func (m *MockGitHub) user(w http.ResponseWriter, r *http.Request) {
-	auth := r.Header.Get("Authorization")
-	token := ""
-	for _, prefix := range []string{"Bearer ", "bearer ", "token "} {
-		if strings.HasPrefix(auth, prefix) {
-			token = strings.TrimPrefix(auth, prefix)
-		}
-	}
+	token := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
 	m.mu.Lock()
 	login, ok := m.tokens[token]
 	m.mu.Unlock()
 	w.Header().Set("Content-Type", "application/json")
 	if !ok {
 		w.WriteHeader(http.StatusUnauthorized)
-		_, _ = w.Write([]byte(`{"message":"Bad credentials"}`))
+		_, _ = w.Write([]byte(`{"error":"invalid_token"}`))
 		return
 	}
-	_ = json.NewEncoder(w).Encode(MockUser(login))
+	u := MockUser(login)
+	_ = json.NewEncoder(w).Encode(map[string]string{
+		"sub": strconv.FormatInt(u.ID, 10), "preferred_username": u.Login, "name": u.Name, "picture": u.AvatarURL,
+	})
 }

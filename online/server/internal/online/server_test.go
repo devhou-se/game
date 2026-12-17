@@ -71,7 +71,7 @@ func TestHealthz(t *testing.T) {
 
 func TestMockGitHubNotMountedByDefault(t *testing.T) {
 	e := newEnv(t)
-	r := e.do("GET", "/mock-github/login/oauth/authorize?redirect_uri=http://x/&state=s", "", nil)
+	r := e.do("GET", "/mock-github/oauth/authorize?redirect_uri=http://x/&state=s", "", nil)
 	wantStatus(t, r, http.StatusNotFound)
 }
 
@@ -103,20 +103,19 @@ func env(m map[string]string) func(string) string {
 func TestConfig(t *testing.T) {
 	base := func() map[string]string {
 		return map[string]string{
-			"PUBLIC_URL":           "https://mmo.devh.se",
-			"FRONTEND_ORIGINS":     "https://mmo.devhou.se, https://devhouse-mmo.web.app/",
-			"GITHUB_CLIENT_ID":     "id",
-			"GITHUB_CLIENT_SECRET": "secret",
-			"DATABASE_URL":         "postgres://x@postgres/devhouse",
-			"REDIS_URL":            "redis://redis:6379/0",
+			"PUBLIC_URL":         "https://mmo.devh.se",
+			"FRONTEND_ORIGINS":   "https://mmo.devhou.se, https://devhouse-mmo.web.app/",
+			"HOME_CLIENT_SECRET": "secret",
+			"DATABASE_URL":       "postgres://x@postgres/devhouse",
+			"REDIS_URL":          "redis://redis:6379/0",
 		}
 	}
 	c, err := ConfigFromEnv(env(base()))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.ListenAddr != ":8080" || c.SessionTTL != 720*time.Hour || c.GitHubWebBase != "https://github.com" ||
-		c.GitHubAPIBase != "https://api.github.com" || c.CallbackURL() != "https://mmo.devh.se/auth/github/callback" ||
+	if c.ListenAddr != ":8080" || c.SessionTTL != 720*time.Hour || c.HomeURL != "https://home.devhou.se" ||
+		c.HomeClientID != "online" || c.CallbackURL() != "https://mmo.devh.se/auth/github/callback" ||
 		!c.SecureCookies() || strings.Join(c.FrontendOrigins, " ") != "https://mmo.devhou.se https://devhouse-mmo.web.app" {
 		t.Fatalf("%+v", c)
 	}
@@ -145,13 +144,13 @@ func TestConfig(t *testing.T) {
 			if err != nil {
 				t.Fatalf("%s: %v", pub, err)
 			}
-			if c.GitHubWebBase != pub+"/mock-github" || c.GitHubAPIBase != pub+"/mock-github" || !c.DevMemory {
+			if c.HomeURL != pub+"/mock-github" || !c.DevMemory {
 				t.Fatalf("%+v", c)
 			}
 		}
 	})
 	t.Run("required", func(t *testing.T) {
-		for _, k := range []string{"PUBLIC_URL", "FRONTEND_ORIGINS", "GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET", "DATABASE_URL", "REDIS_URL"} {
+		for _, k := range []string{"PUBLIC_URL", "FRONTEND_ORIGINS", "HOME_CLIENT_SECRET", "DATABASE_URL", "REDIS_URL"} {
 			m := base()
 			delete(m, k)
 			if _, err := ConfigFromEnv(env(m)); err == nil {
@@ -166,6 +165,7 @@ func TestConfig(t *testing.T) {
 			"SESSION_TTL":      "forever",
 			"LISTEN_ADDR":      "8080",
 			"GITHUB_MOCK":      "yes please",
+			"HOME_URL":         "home.devhou.se",
 		} {
 			m := base()
 			m[k] = v

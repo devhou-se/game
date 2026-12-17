@@ -17,7 +17,7 @@ const MaxBodyBytes = 1 << 20
 type Server struct {
 	cfg     Config
 	repo    *Repo
-	gh      *GitHub
+	home    *Home
 	log     *slog.Logger
 	origins map[string]bool
 	hub     *Hub
@@ -26,8 +26,8 @@ type Server struct {
 
 // NewServer wires the routes. With cfg.GitHubMock the mock GitHub is mounted
 // at /mock-github.
-func NewServer(cfg Config, repo *Repo, gh *GitHub, log *slog.Logger) *Server {
-	s := &Server{cfg: cfg, repo: repo, gh: gh, log: log, origins: map[string]bool{}}
+func NewServer(cfg Config, repo *Repo, home *Home, log *slog.Logger) *Server {
+	s := &Server{cfg: cfg, repo: repo, home: home, log: log, origins: map[string]bool{}}
 	for _, o := range cfg.FrontendOrigins {
 		s.origins[o] = true
 	}

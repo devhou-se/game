@@ -13,21 +13,14 @@ is in `gamev2/docs/online.md`.
 
 ## For the owner
 
-**The GitHub OAuth app** belongs to the `devhou-se` org, not to a person's account (#571), so it does not go with
-whoever registered it. An org owner registers it (github.com/organizations/devhou-se/settings/applications:
-the org's Settings → Developer settings → OAuth Apps → New OAuth app) or moves an existing one there (the app's
-settings → Transfer ownership → `devhou-se`, which keeps its client id and secret):
+**Sign-in** goes through **home.devhou.se**, the one GitHub sign-in of every devhou.se app, so the game has no
+GitHub app of its own. Home has it on its Apps page as `online`, open to anyone with a GitHub account, with the
+return address `https://mmo.devh.se/auth/github/callback` (that is `<PUBLIC_URL>/auth/github/callback`). A new
+secret comes from that page and goes in `HOME_CLIENT_SECRET`. While home is down nobody new can sign in; players
+already signed in are not affected.
 
-| Field | Value |
-|---|---|
-| Homepage URL | `https://mmo.devhou.se` |
-| Authorization callback URL | `https://mmo.devh.se/auth/github/callback` (that is `<PUBLIC_URL>/auth/github/callback`) |
-
-No scope is asked for: the backend reads the player's id, login, name and avatar once, at sign-in.
-
-Players are keyed by their GitHub account id, not by the app, so a new app keeps every save: swap
-`GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` for its own, restart the backend, then delete the old app. Each
-player sees GitHub's authorise prompt once more.
+The backend reads the player's GitHub id, login, name and avatar from home once, at sign-in. Players are keyed by
+their GitHub account id, so a change of sign-in keeps every save.
 
 **The container's environment** (`.env.example` has them all):
 
@@ -35,12 +28,13 @@ player sees GitHub's authorise prompt once more.
 |---|---|---|
 | `PUBLIC_URL` | `https://mmo.devh.se` | The backend's own public origin; builds the callback URL |
 | `FRONTEND_ORIGINS` | `https://mmo.devhou.se,https://devhouse-mmo.web.app` | Origins allowed by CORS and as places to return to after sign-in; the first is the default. Keep `devhouse-mmo.web.app` while the custom domain is not live |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | from the OAuth app | Required (unless `GITHUB_MOCK=1`) |
+| `HOME_CLIENT_SECRET` | from home's Apps page | Required (unless `GITHUB_MOCK=1`) |
+| `HOME_URL`, `HOME_CLIENT_ID` | `https://home.devhou.se`, `online` (defaults) | Where players sign in, and the game's name there |
 | `DATABASE_URL` | `postgres://devhouse:…@postgres:5432/devhouse?sslmode=disable` | Postgres |
 | `REDIS_URL` | `redis://redis:6379/0` | Redis |
 | `LISTEN_ADDR` | `:8080` (default) | Where it listens |
 | `SESSION_TTL` | `720h` (default) | How long a sign-in lasts |
-| `GITHUB_MOCK`, `DEV_MEMORY` | unset | Local only (refused unless `PUBLIC_URL` is localhost): a mock GitHub at `/mock-github`; memory instead of Postgres and Redis |
+| `GITHUB_MOCK`, `DEV_MEMORY` | unset | Local only (refused unless `PUBLIC_URL` is localhost): a mock of the GitHub sign-in at `/mock-github`; memory instead of Postgres and Redis |
 
 **Run it**: copy `.env.example` to `.env` beside `compose.yaml` and fill it in (the sample compose file builds
 `DATABASE_URL` and `REDIS_URL` itself, so there it asks for `POSTGRES_PASSWORD` instead), then
