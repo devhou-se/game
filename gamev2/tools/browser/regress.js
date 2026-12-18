@@ -2346,8 +2346,16 @@ async function desktop(shared) {
                 return null;
             });
             need(date, 'no content day in config has an NPC with two lines where the player starts');
+            // where that day starts, not at the place an earlier check on this page left saved (#559): as a Time
+            // Travel hop does. Else a page booted where today starts (Kanazawa) put the player back there (#580)
+            await page.evaluate('SavedPlace.skipNext()');
             await boot(page, url(`${QUIET}&date=${date}`));
             need(await page.evaluate('gameDate()') === date, { gameDate: await page.evaluate('gameDate()'), want: date });
+            const st = await page.evaluate(() => {
+                const { s, rm } = __t, start = Trips.startFor(s.config, gameDate(), { played: Trips.baseOf(s.config.player.sprite) });
+                return { pos: __t.pos(), startsAt: rm.resolve(start.room, start.x, start.y) };
+            });
+            need(st.pos.room === st.startsAt.room && st.pos.x === st.startsAt.x && st.pos.y === st.startsAt.y, { notWhereTheDayStarts: st, date });
             // Walk up to somebody and bump into them. A bump that opens nothing is excused only when
             // that NPC was seen moving (or gone from the cell) while the key was down: they wander.
             const talkTo = async () => {

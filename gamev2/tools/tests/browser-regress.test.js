@@ -196,6 +196,14 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
         assert.ok(src.includes('whole: __t.hudRoom(${JSON.stringify(door.name)})') && src.includes('hudRoom: (name) => {'));
     });
 
+    test('browser regression: the NPC check boots its day where that day starts, not at a place an earlier check saved (#580)', () => {
+        const src = fs.readFileSync(path.join(GV2, 'tools', 'browser', 'regress.js'), 'utf8');
+        const from = src.indexOf("cleanly('npc-dialogue'"), body = src.slice(from, src.indexOf("cleanly('tower-lift'", from));
+        const skip = body.indexOf("await page.evaluate('SavedPlace.skipNext()');"), dated = body.indexOf('await boot(page, url(`${QUIET}&date=${date}`));');
+        assert.ok(from > 0 && skip > 0 && skip < dated, 'the saved place is skipped for the dated boot');
+        assert.ok(body.indexOf('notWhereTheDayStarts') > dated && body.indexOf('notWhereTheDayStarts') < body.indexOf('const talkTo'), 'and the player is where Trips.startFor says before anybody is talked to');
+    });
+
     test('browser regression: the landmark interiors are a check each, so the three are not timed against one limit (#568)', () => {
         const src = fs.readFileSync(path.join(GV2, 'tools', 'browser', 'regress.js'), 'utf8');
         const names = [...src.matchAll(/await (?:cleanly|check)\('(landmark-[a-z0-9-]+)'/g)].map((m) => m[1]);
