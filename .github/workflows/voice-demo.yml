@@ -1,0 +1,48 @@
+# Speaks one day's NPC lines with an ElevenLabs voice (gamev2/tools/voice_demo.py)
+# and uploads the clips and the comparison page as a short-lived artifact.
+# Needs the repository secret ELEVENLABS_API_KEY. The key is only ever passed
+# through the environment, so it is masked and never printed.
+name: Voice demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      voice:
+        description: ElevenLabs voice id
+        required: true
+        default: 9e5C9wzhLYDyI0QjXGl6
+  push:
+    branches: [voice-eleven-v4]
+    paths: [.github/workflows/voice-demo.yml]
+
+permissions:
+  contents: read
+
+# One paid run at a time: a second push or dispatch waits instead of billing twice.
+concurrency:
+  group: voice-demo
+  cancel-in-progress: false
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Speak the lines
+        working-directory: gamev2
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          VOICE: ${{ inputs.voice || '9e5C9wzhLYDyI0QjXGl6' }}
+        run: |
+          if [ -z "$ELEVENLABS_API_KEY" ] || [ "$ELEVENLABS_API_KEY" = "REPLACE_ME" ]; then
+            echo "::error::Set the repository secret ELEVENLABS_API_KEY first"
+            exit 1
+          fi
+          python3 tools/voice_demo.py --voice "$VOICE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-demo
+          path: voice-demo/
+          retention-days: 1
+          if-no-files-found: error

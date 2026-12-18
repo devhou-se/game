@@ -31,7 +31,7 @@ NPC dialogue can be read aloud. A resolved NPC state carrying `"voice": <voiceId
   `game-npc-backfill.yaml`, which list each one by hand) set, each dialogue line is POSTed to the ElevenLabs text-to-speech REST API (stdlib `urllib`)
   and the dated state gets `"voice": "<npc>-<date>-<hash>"`. Optional: `ELEVENLABS_VOICE_<NPC>_DRUNK` (used
   when the LLM's new `drunk` boolean says the post reads as drunk; the state then also carries
-  `"drunk": true`) and `ELEVENLABS_MODEL` (default `eleven_multilingual_v2`). Best-effort like photos:
+  `"drunk": true`) and `ELEVENLABS_MODEL` (default `eleven_v4`, ElevenLabs' newest model; the model is part of the clip-set hash, so changing it re-speaks lines rather than reusing old clips). Best-effort like photos:
   unconfigured or failing, it logs one `voice: ... — skipped` line and the placement lands with
   `"voice": null`. A clip set is all-or-nothing, and an unchanged re-run reuses the clips on disk.
   After every config write `prune_voices()` deletes clip directories no state references any more, so the
@@ -44,4 +44,8 @@ NPC dialogue can be read aloud. A resolved NPC state carrying `"voice": <voiceId
 - **Backfill**: `python3 tools/blog_to_npc.py --voice-backfill [--dry-run]` voices existing dated states
   that have dialogue but no voice (no LLM call, no placement). `--dry-run` prints the line/character
   totals ElevenLabs would bill for.
+- **Trying a voice**: `ELEVENLABS_API_KEY=... python3 tools/voice_demo.py --voice <voice id>` speaks one
+  dated state's lines (default Bailey, 2025-11-18) in `eleven_v4`, `eleven_multilingual_v2` and `eleven_v4` with
+  audio tags, and writes `voice-demo/index.html` at the repository root (gitignored, never deployed) to play them
+  side by side. `--dry-run` prints the lines and the characters it would bill; it touches no config or clips.
 - **Not live yet**: no API key or cloned voice ids exist, so no state has a `voice` and the game is silent.
