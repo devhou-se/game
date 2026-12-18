@@ -532,20 +532,21 @@ module.exports = ({ test, assert, game, ctx, load, realConfig, fs, path, vm, GV2
 
     // ------------------------------------------------------------------ the prologue in the game (step 5)
 
-    test('journey: the menu has eleven rows outside the prologue, the Checklist for Time Travel in it, and Skip only offline', () => {
+    test('journey: the menu has twelve rows outside the prologue, the Checklist for Time Travel in it, and Skip only offline', () => {
         const rows = game('MenuManager.rows'), forOnline = game('MenuManager.forOnline');
-        const all = ['Items', 'Character', 'Create Character', 'Achievements', 'Stamp Card', 'Career', 'Time Travel', 'Map', 'How to Play', 'Voices', 'Credits']
+        const all = ['Items', 'Character', 'Create Character', 'Achievements', 'Stamp Card', 'Career', 'Time Travel', 'Map', 'How to Play', 'Music', 'Voice/SFX', 'Credits']
             .map(text => ({ text, action() {} }));
         const names = (r) => r.map(o => o.text);
-        assert.strictEqual(rows(all, {}).length, 11);
-        assert.strictEqual(rows(all, { online: true }).length, 12);
+        assert.strictEqual(rows(all, {}).length, 12);
+        assert.strictEqual(rows(all, { online: true }).length, 13);
         assert.deepStrictEqual(plain(names(rows(all, { online: true }))), plain(names(forOnline(all))));
         const offline = rows(all, { prologue: true, canSkip: true });
-        assert.strictEqual(offline.length, 12);
+        assert.strictEqual(offline.length, 13);
         assert.ok(!names(offline).includes('Time Travel') && names(offline).includes('Checklist'));
         assert.deepStrictEqual(plain(names(offline).slice(-2)), ['Skip Prologue', 'Credits']);
+        for (const r of [offline, rows(all, { online: true })]) assert.ok(names(r).includes('Music') && names(r).includes('Voice/SFX'));
         const online = rows(all, { online: true, prologue: true, canSkip: false });
-        assert.strictEqual(online.length, 12);
+        assert.strictEqual(online.length, 13);
         assert.ok(!names(online).includes('Skip Prologue') && names(online).includes('Checklist') && names(online).includes('Sign Out'));
     });
 

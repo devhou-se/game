@@ -41,7 +41,9 @@ synthesize the same keys (d-pad → WASD, A → SPACE, B → ESC, sprint pill �
   left / right do nothing; ESC opens the menu as ever. `InputHandler.heading(true)` reads the latched keys, so a
   tap that goes down and up between two frames still gets off, and the riding branch keeps
   `lastKeyState.up / .down` in step, so an up or down held on the tram does not move the menu's selection
-- **Menu / overlays**: ESC toggles the menu (and closes any overlay), W/S or ↑/↓ navigate, SPACE/ENTER activates
+- **Menu / overlays**: ESC toggles the menu (and closes any overlay), W/S or ↑/↓ navigate, SPACE/ENTER activates; on the
+  Music and Voice/SFX slider rows A/D or ←/→ lower and raise the level one step and SPACE/ENTER toggles it to 0 and
+  back, the menu staying open (#579, "The audio settings" in `voice.md`); left and right do nothing on other rows
 - **Dialogue**: SPACE/ENTER advances, ESC closes
 - **A shift at the job** (`Career`, see "Career" in `shop-and-economy.md`): at the reception desk ↑/↓ (W/S, the
   d-pad) choose a job, SPACE/ENTER takes it (a click or tap on a row takes that one) and ESC leaves; SPACE/ENTER starts a shift and, on the

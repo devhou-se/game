@@ -48,7 +48,10 @@ class MenuManager {
         this.overlay.destroy();
         this.container.destroy(true);
         this.titleText.destroy();
-        this.options.forEach(o => o.textObject.destroy());
+        this.options.forEach(o => {
+            o.textObject.destroy();
+            (o.segments || []).forEach(seg => seg.destroy());
+        });
         this.create();
         if (was) this.show();
     }
@@ -82,9 +85,10 @@ class MenuManager {
             { text: 'Time Travel', action: () => this.scene.datePicker.show() },
             { text: 'Map', action: () => this.scene.showMap() },
             { text: 'How to Play', action: () => this.scene.intro.show() },
-            // a setting, not a screen: flips in place and the menu stays open
-            { label: () => `Voices: ${this.scene.voice.isMuted() ? 'OFF' : 'ON'}`,
-              action: () => this.scene.voice.toggleMuted(), keepOpen: true },
+            // settings, not screens (#579): left / right move the level, SPACE / ENTER toggles it to 0 and
+            // back, and the menu stays open
+            this.sliderRow('Music', 'music'),
+            this.sliderRow('Voice/SFX', 'sfx'),
             { text: 'Credits', action: () => this.scene.showCredits() }
         ];
         // signed in on the online site (#559): the custom character only, and a way to sign out;
@@ -167,14 +171,18 @@ class MenuManager {
             optionText.setVisible(false);
 
             // Store reference with action
-            this.options.push({
+            const entry = {
                 textObject: optionText,
                 action: option.action,
                 label: option.label,
                 keepOpen: !!option.keepOpen,
                 disarm: option.disarm || null,
+                slider: option.slider || null,
+                segments: null,
                 index: index
-            });
+            };
+            this.options.push(entry);
+            if (entry.slider) entry.segments = this.makeSegments(entry, startY + (index * spacing));
 
             // Hover effects
             optionText.on('pointerover', () => {
@@ -187,9 +195,89 @@ class MenuManager {
             });
         });
 
+        this.layoutSliders();
+
         // Hide menu initially
         this.container.setVisible(false);
         this.overlay.setVisible(false);
+    }
+
+    /** A volume row (#579): `channel` is an AudioSettings channel; its action toggles it to 0 and back. */
+    sliderRow(text, channel) {
+        const settings = () => this.scene.audioSettings;
+        return { text, label: () => text, slider: channel, keepOpen: true,
+            action: () => { if (settings()) settings().toggle(channel); } };
+    }
+
+    /** A slider row's ten segments, to the right of its label (placed by layoutSliders). */
+    makeSegments(entry, y) {
+        const segments = [];
+        for (let i = 0; i < AudioSettings.MAX; i++) {
+            const seg = this.scene.add.rectangle(0, y, MenuManager.SEGMENT.w, MenuManager.SEGMENT.h, 0xffffff);
+            seg.setOrigin(0, 0.5);
+            seg.setScrollFactor(0);
+            seg.setDepth(2002);
+            seg.setVisible(false);
+            // a hit area as wide as the step and as tall as the row: segment i sets level i + 1
+            const pad = (MenuManager.SEGMENT.step - MenuManager.SEGMENT.w) / 2;
+            seg.setInteractive({
+                hitArea: new Phaser.Geom.Rectangle(-pad, MenuManager.SEGMENT.h / 2 - 25, MenuManager.SEGMENT.step, 50),
+                hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+                useHandCursor: true,
+            });
+            seg.on('pointerover', () => this.select(entry.index));
+            seg.on('pointerdown', () => {
+                this.select(entry.index);
+                this.setLevel(entry, i + 1);
+            });
+            segments.push(seg);
+        }
+        return segments;
+    }
+
+    /**
+     * The slider rows' labels right-aligned in one column with their bars to the right, the widest row
+     * centred in the panel.
+     */
+    layoutSliders() {
+        const rows = this.options.filter(o => o.segments);
+        if (!rows.length) return;
+        const S = MenuManager.SEGMENT;
+        const labelWidth = Math.max(...rows.map(o => o.textObject.width));
+        const bar = (AudioSettings.MAX - 1) * S.step + S.w;
+        const left = this.scene.cameras.main.width / 2 - (labelWidth + S.gap + bar) / 2;
+        for (const o of rows) {
+            o.textObject.setOrigin(1, 0.5);
+            o.textObject.x = left + labelWidth;
+            o.segments.forEach((seg, i) => { seg.x = left + labelWidth + S.gap + i * S.step; });
+        }
+        this.paintSliders();
+    }
+
+    /** Light each bar up to its channel's level: white, yellow on the selected row, unlit grey. */
+    paintSliders() {
+        const settings = this.scene.audioSettings;
+        this.options.forEach((o, index) => {
+            if (!o.segments) return;
+            const level = settings ? settings.level(o.slider) : 0;
+            const lit = index === this.selectedIndex ? 0xffff00 : 0xffffff;
+            o.segments.forEach((seg, i) => seg.setFillStyle(i < level ? lit : MenuManager.SEGMENT.unlit));
+        });
+    }
+
+    setLevel(entry, level) {
+        const settings = this.scene.audioSettings;
+        if (settings) settings.set(entry.slider, level);
+        this.paintSliders();
+    }
+
+    /** Left (dir -1) or right (1) on the selected row: a slider row moves its level one step; others ignore it. */
+    adjust(dir) {
+        const o = this.options[this.selectedIndex];
+        if (!o || !o.slider) return;
+        const settings = this.scene.audioSettings;
+        if (settings) settings.step(o.slider, dir);
+        this.paintSliders();
     }
 
     toggle() {
@@ -209,6 +297,7 @@ class MenuManager {
         this.options.forEach(option => {
             if (option.label) option.textObject.setText(option.label());
             option.textObject.setVisible(true);
+            (option.segments || []).forEach(seg => seg.setVisible(true));
         });
         this.selectedIndex = 0;
         this.updateSelection();
@@ -219,7 +308,10 @@ class MenuManager {
         this.overlay.setVisible(false);
         this.container.setVisible(false);
         this.titleText.setVisible(false);
-        this.options.forEach(option => option.textObject.setVisible(false));
+        this.options.forEach(option => {
+            option.textObject.setVisible(false);
+            (option.segments || []).forEach(seg => seg.setVisible(false));
+        });
     }
 
     select(index) {
@@ -236,6 +328,7 @@ class MenuManager {
                 option.textObject.setFill('#ffffff');
             }
         });
+        this.paintSliders();
     }
 
     activate() {
@@ -245,6 +338,7 @@ class MenuManager {
             if (!this.visible) return;   // the action closed the menu itself (Skip Prologue)
             if (selectedOption.keepOpen) {
                 selectedOption.textObject.setText(selectedOption.label());
+                this.paintSliders();
             } else {
                 this.hide();
             }
@@ -265,3 +359,6 @@ class MenuManager {
         return this.visible;
     }
 }
+
+// a slider row's segments (#579): size, the step between them, the gap after the label, and the unlit colour
+MenuManager.SEGMENT = { w: 10, h: 24, step: 14, gap: 16, unlit: 0x555555 };

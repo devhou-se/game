@@ -67,7 +67,9 @@ A "see X" in the text names a section; if it is not in this file, the index in [
 - `src/Intro.js` - New-player intro (who devhouse is, controls as keycaps, where to start); replayable from the menu as How to Play
 - `src/RotatePrompt.js` - "Rotate your phone for a better experience": a brief toast on a portrait phone (see `hud-input-touch.md`)
 - `assets/portraits/` - Optional hand-drawn character portraits (`manifest.json` + `<name>.png`, see its README)
-- `src/Voice.js` - Spoken NPC dialogue (lazy per-line audio clips) and the shared mute setting
+- `src/AudioSettings.js` - The Music and Voice/SFX levels (0-10, saved per device as `gamev2_audio`) that the menu's sliders set (see `voice.md`)
+- `src/Voice.js` - Spoken NPC dialogue (lazy per-line audio clips) at the Voice/SFX level
+- `src/Music.js` - The background music: a shuffled playlist, Song 3 in a konbini, a drink's track while its effect lasts; tracks fetched on demand (see `voice.md`)
 - `src/AmbientTrains.js` / `src/AmbientBoats.js` - Decorative passing trains and moat boats (see Ambient Traffic)
 - `src/AmbientTrams.js` - The streetcars on a room's declared `tramways` (see Ambient Traffic): Toyama's tram, San Franbourne's cable car and tram
 - `src/TramRide.js` - Riding one: bump a car standing at a stop, travel with it, up / down gets off (see "Shuttles" in Ambient Traffic)
@@ -193,6 +195,8 @@ deployed is a build** of the same files (issue #244).
 Texture keys, frames and everything that reads them are the same either way. A file the packs do not have
 falls back to its path, and so does the whole game if a pack cannot be fetched: the built site also holds
 every loose file. The fonts are not packed (`load.font` fetches the file itself).
+The music (`assets/music/*.mp3`, `src/Music.js`) and the voice clips are not packed either: they are loose
+files fetched by hand when first needed, never through the loader, and served `no-cache` like the PNGs.
 
 `GameScene.preload()` queues the fonts, then either everything else (`queueAssets()`, unbuilt) or the two
 packs named in `window.GAME_BUILD`, and `queueAssets()` once both have arrived. The **photos** (a third of

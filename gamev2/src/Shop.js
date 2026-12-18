@@ -1123,6 +1123,8 @@ Shop.EFFECT_KINDS = {
  * category's default. The fish are added to whichever catalogue is in use
  * (Shop.fishItems). `energy` is what one restores on the meter (issue #209,
  * Energy.valueOf: food fills, a soft drink tops up, alcohol hardly counts).
+ * `music` is a Music.TRACKS key played while the item's effect lasts (#579):
+ * `discotek` for the energy drinks, `drunk` for the alcohol.
  */
 Shop.DEFAULT_ITEMS = [
     // --- ramen (issue #367): `eatIn`, so it is eaten at the counter it is sold at, never carried ---
@@ -1160,10 +1162,10 @@ Shop.DEFAULT_ITEMS = [
     // --- drinks ---
     { id: 'zone-energy',   name: 'Zone Energy',   price: 300, where: 'vending', category: 'drink', energy: 30,
       icon: { shape: 'can', colors: { a: '#7b4dff', b: '#4a2bb0', c: '#35218a', d: '#ffe14a' } },
-      desc: 'speed +50% for 30s', effect: { speed: 1.5, secs: 30 } },
+      desc: 'speed +50% for 30s', effect: { speed: 1.5, secs: 30 }, music: 'discotek' },
     { id: 'vodka-redbull', name: 'Vodka Redbull', price: 800, where: 'vending', category: 'drink', energy: 10,
       icon: { shape: 'can', colors: { a: '#2f5fc4', b: '#1f3f8a', c: '#d8dde6', d: '#e23a3a' } },
-      desc: 'speed +100% for 20s. direction: negotiable.', effect: { speed: 2, secs: 20, scramble: 0.2 } },
+      desc: 'speed +100% for 20s. direction: negotiable.', effect: { speed: 2, secs: 20, scramble: 0.2 }, music: 'discotek' },
     { id: 'green-tea',     name: 'Green Tea',     price: 160, where: 'vending', category: 'drink', energy: 15,
       icon: { shape: 'bottle', colors: { a: '#8fcf5a', b: '#5f9a35', c: '#f3f7e6', d: '#2f7a2f' } },
       desc: 'calm. speed +20% for 60s, and it settles a wobbly drink.', effect: { speed: 1.2, secs: 60 } },
@@ -1178,13 +1180,13 @@ Shop.DEFAULT_ITEMS = [
       desc: 'steady hands: fishing strike window +80% for 2 min.', effect: { fishWindow: 1.8, secs: 120 } },
     { id: 'highball',      name: 'Highball',      price: 500, where: 'izakaya', category: 'drink', energy: 5,
       icon: { shape: 'glass', colors: { a: '#e9b44c', b: '#c48a2a', c: '#fff6da', d: '#f5e04a' } },
-      desc: 'speed +60% for 40s. a little wobbly.', effect: { speed: 1.6, secs: 40, scramble: 0.1 } },
+      desc: 'speed +60% for 40s. a little wobbly.', effect: { speed: 1.6, secs: 40, scramble: 0.1 }, music: 'drunk' },
     { id: 'nama-beer',     name: 'Nama Beer',     price: 600, where: 'izakaya', category: 'drink', energy: 5,
       icon: { shape: 'mug', colors: { a: '#f2b632', b: '#c98a14' } },
-      desc: 'start the nomikai showdown 8 gulps ahead (Bailey keeps pace). 90s.', effect: { headStart: 8, secs: 90 } },
+      desc: 'start the nomikai showdown 8 gulps ahead (Bailey keeps pace). 90s.', effect: { headStart: 8, secs: 90 }, music: 'drunk' },
     { id: 'spritz',        name: 'Spritz',        price: 1800, where: 'afloat', category: 'drink', energy: 5,
       icon: { shape: 'glass', colors: { a: '#f08a3c', b: '#c9622a', c: '#ffe9c9', d: '#f2a03d' } },
-      desc: 'an afternoon on the river: speed +40% for 60s. a little wobbly.', effect: { speed: 1.4, secs: 60, scramble: 0.1 } },
+      desc: 'an afternoon on the river: speed +40% for 60s. a little wobbly.', effect: { speed: 1.4, secs: 60, scramble: 0.1 }, music: 'drunk' },
     // --- food ---
     { id: 'onigiri',       name: 'Onigiri',       price: 180, where: 'counter', category: 'food', energy: 45,
       icon: { shape: 'onigiri', colors: { a: '#1f3327' } },

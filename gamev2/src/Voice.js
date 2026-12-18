@@ -1,5 +1,5 @@
 /**
- * Voice — spoken NPC dialogue, and the game's shared audio settings.
+ * Voice — spoken NPC dialogue.
  *
  * A resolved NPC state may carry "voice": <voiceId> (written by
  * tools/blog_to_npc.py next to "photo"): the clip for dialogue line N lives
@@ -18,21 +18,26 @@
  * undecodable clip, or a rejected play() just means the line is read
  * silently.
  *
- * The mute setting ("Voices: ON/OFF" in the ESC menu) persists in
- * localStorage under gamev2_voice_muted and defaults to ON (not muted). Other
- * audio features should honour it too: read isMuted() and subscribe with
- * onMuteChange().
+ * The clips' volume is the `sfx` level of AudioSettings (the ESC menu's
+ * Voice/SFX slider, #579): at 0 no clip plays, and a change of level is heard
+ * on the clip that is playing. On iOS an element's volume cannot be set, so
+ * there the slider only mutes at 0.
  */
 class Voice {
-    constructor() {
-        this.muted = false;
-        try { this.muted = localStorage.getItem(Voice.STORE_KEY) === '1'; } catch (e) { /* no storage */ }
+    constructor(settings) {
+        this.settings = settings || null;
         this.audio = null;        // the one shared HTMLAudioElement (made on first gesture / first clip)
         this.current = null;      // that element while a line's clip is loading or playing, else null
         this.gen = 0;             // bumped by every playLine()/stop(), so stale callbacks can tell
         this.unlocked = false;
         this.unlocking = false;
-        this.listeners = [];
+        if (this.settings) {
+            this.settings.onChange((channel, level) => {
+                if (channel !== 'sfx' || !this.current) return;
+                if (level === 0) this.stop();
+                else this.current.volume = AudioSettings.gain(level);
+            });
+        }
 
         if (typeof window !== 'undefined' && typeof Audio !== 'undefined') {
             this.unlock = this.unlock.bind(this);
@@ -40,25 +45,9 @@ class Voice {
         }
     }
 
-    isMuted() {
-        return this.muted;
-    }
-
-    setMuted(muted) {
-        this.muted = !!muted;
-        try { localStorage.setItem(Voice.STORE_KEY, this.muted ? '1' : '0'); } catch (e) { /* play on */ }
-        if (this.muted) this.stop();
-        this.listeners.forEach(fn => fn(this.muted));
-    }
-
-    toggleMuted() {
-        this.setMuted(!this.muted);
-        return this.muted;
-    }
-
-    /** fn(muted) is called whenever the mute setting changes. */
-    onMuteChange(fn) {
-        this.listeners.push(fn);
+    /** The sfx level, 0-10 (10 with no settings). */
+    level() {
+        return this.settings ? this.settings.level('sfx') : AudioSettings.MAX;
     }
 
     clipUrl(voiceId, lineIndex) {
@@ -113,14 +102,16 @@ class Voice {
 
     /**
      * Speak dialogue line `lineIndex` of voice `voiceId`, replacing whatever
-     * was playing. A falsy voiceId (NPC has no voice) or a muted game just
-     * stops the previous clip. Returns the audio element, or null.
+     * was playing. A falsy voiceId (NPC has no voice) or the sfx level at 0
+     * just stops the previous clip. Returns the audio element, or null.
      */
     playLine(voiceId, lineIndex) {
         this.stop();
-        if (!voiceId || this.muted) return null;
+        const level = this.level();
+        if (!voiceId || level === 0) return null;
         const audio = this.element();
         if (!audio) return null;
+        audio.volume = AudioSettings.gain(level);
 
         const gen = ++this.gen;
         audio.src = this.clipUrl(voiceId, lineIndex);
@@ -147,7 +138,6 @@ class Voice {
     }
 }
 
-Voice.STORE_KEY = 'gamev2_voice_muted';
 Voice.GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
 // 10 ms of 8-bit silence
 Voice.SILENCE = 'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';

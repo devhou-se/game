@@ -54,6 +54,15 @@
         ]
       },
       {
+        "source": "**/*.mp3",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
         "source": "/pack/**",
         "headers": [
           {

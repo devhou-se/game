@@ -17,6 +17,8 @@ class InputHandler {
             esc: false,
             enter: false,
             space: false,
+            left: false,    // left / right on a menu's slider row (#579)
+            right: false,
             side: false     // left or right, on a paged achievements overlay (the Stamp Card)
         };
 
@@ -341,6 +343,12 @@ class InputHandler {
             this.scene.menuManager.selectNext();
         }
 
+        // A / left and D / right - a slider row's level down / up (other rows ignore them)
+        const leftHeld = this.held(this.aKey) || this.held(this.cursors.left);
+        const rightHeld = this.held(this.dKey) || this.held(this.cursors.right);
+        if (leftHeld && !this.lastKeyState.left) this.scene.menuManager.adjust(-1);
+        if (rightHeld && !this.lastKeyState.right) this.scene.menuManager.adjust(1);
+
         // SPACE / ENTER - activate selected option
         if (confirmHeld && !this.lastKeyState.space) {
             this.scene.menuManager.activate();
@@ -349,6 +357,8 @@ class InputHandler {
         // Update key states for menu navigation
         this.lastKeyState.up = this.wKey.isDown || this.cursors.up.isDown;
         this.lastKeyState.down = this.sKey.isDown || this.cursors.down.isDown;
+        this.lastKeyState.left = this.aKey.isDown || this.cursors.left.isDown;
+        this.lastKeyState.right = this.dKey.isDown || this.cursors.right.isDown;
         this.lastKeyState.space = this.spaceKey.isDown || this.enterKey.isDown;
     }
 

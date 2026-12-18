@@ -145,7 +145,9 @@ food & drink effects. Everything starts with a bump (`GameScene.checkNPCInteract
 - **Catalogue**: `Shop.DEFAULT_ITEMS` (or `config.json` `shop.items`, which replaces
   it wholesale). Each item: `id` (a save-file key — don't rename), `name`, `price`,
   `where` (`vending`, `counter`, or a venue id: `izakaya`, `crab`, `omiyage`, `drugstore`, `books`), `category` (`drink` | `food` | `gear`), `desc`, `icon`, and `effect` or
-  `permanent`, and optionally `eatIn: true` (below) or, on gear, `ride: { speed, sprite }` (the Bicycle, below). Keep `desc` truthful (and at most 66
+  `permanent`, and optionally `eatIn: true` (below), on a drink `music: <track>` (a `Music.TRACKS` key played
+  while its effect lasts, #579: `discotek` on Zone Energy and Vodka Redbull, `drunk` on Highball, Nama Beer and
+  Spritz; "Music" in `voice.md`) or, on gear, `ride: { speed, sprite }` (the Bicycle, below). Keep `desc` truthful (and at most 66
   characters, the width of the panel: `career.test.js` holds it) — the use toast is generated from the `effect`
   numbers by `effectSummary()`, so the two are read side by side. The fish
   (`category: 'fish'`, see below) are appended to whichever catalogue is in use.

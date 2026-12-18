@@ -57,4 +57,16 @@ module.exports = ({ test, assert, fs, path, GV2 }) => {
             assert.strictEqual(cacheControl(rules, other), undefined, `${other} has a Cache-Control rule`);
         }
     });
+
+    test('hosting: the music and voice clips are revalidated too, on both sites, so a re-encoded track is heard at once (#579)', () => {
+        const game = JSON.parse(fs.readFileSync(path.join(GV2, '..', 'firebase.json'), 'utf8')).hosting[0];
+        const online = JSON.parse(fs.readFileSync(path.join(GV2, '..', 'online', 'firebase.json'), 'utf8')).hosting;
+        for (const hosting of [game, online]) {
+            const rules = hosting.headers.map((rule) => ({ matches: matcher(rule.source), headers: rule.headers }));
+            assert.ok(walk().includes('/assets/music/song-1.mp3'), '/assets/music/song-1.mp3 is gone');
+            for (const url of ['/assets/music/song-1.mp3', '/assets/voice/x/0.mp3']) {
+                assert.strictEqual(cacheControl(rules, url), 'no-cache', `${hosting.site}: ${url} is cached`);
+            }
+        }
+    });
 };

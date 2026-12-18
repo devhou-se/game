@@ -33,8 +33,8 @@ const ctx = vm.createContext({
     window: { dispatchEvent: (e) => fired.push(e.type + ':' + e.code) },
 });
 const load = (f) => vm.runInContext(fs.readFileSync(path.join(GV2, 'src', f), 'utf8'), ctx, { filename: f });
-['utils/ConfigCodec.js', 'systems/TiledAdapter.js', 'utils/Trips.js', 'utils/Places.js', 'utils/NpcStates.js', 'utils/Journey.js', 'utils/Hints.js', 'utils/SavedPlace.js', 'utils/OnlineSeam.js', 'MenuManager.js', 'TrainTravel.js', 'StationPicker.js', 'DatePicker.js', 'DialogueManager.js', 'systems/Viewport.js', 'systems/UIScale.js', 'systems/TouchControls.js',
-    'utils/JapaneseFont.js', 'ItemIcons.js', 'Energy.js', 'Rally.js', 'Shop.js', 'Bicycle.js', 'Slurp.js', 'Fishing.js', 'DrinkingGame.js', 'ArchitectDiagram.js', 'Career.js', 'AchievementManager.js', 'JourneyManager.js', 'CharacterCreator.js', 'CharacterSelect.js', 'Intro.js', 'Souvenirs.js', 'systems/NPCManager.js',
+['utils/ConfigCodec.js', 'systems/TiledAdapter.js', 'utils/Trips.js', 'utils/Places.js', 'utils/NpcStates.js', 'utils/Journey.js', 'utils/Hints.js', 'utils/SavedPlace.js', 'utils/OnlineSeam.js', 'AudioSettings.js', 'Voice.js', 'MenuManager.js', 'TrainTravel.js', 'StationPicker.js', 'DatePicker.js', 'DialogueManager.js', 'systems/Viewport.js', 'systems/UIScale.js', 'systems/TouchControls.js',
+    'utils/JapaneseFont.js', 'ItemIcons.js', 'Energy.js', 'Rally.js', 'Shop.js', 'Music.js', 'Bicycle.js', 'Slurp.js', 'Fishing.js', 'DrinkingGame.js', 'ArchitectDiagram.js', 'Career.js', 'AchievementManager.js', 'JourneyManager.js', 'CharacterCreator.js', 'CharacterSelect.js', 'Intro.js', 'Souvenirs.js', 'systems/NPCManager.js',
     'utils/Seats.js', 'systems/RoomManager.js', 'systems/CollisionSystem.js', 'DebugManager.js', '../tools/world-model.js'].forEach(load);
 const game = (expr) => vm.runInContext(expr, ctx);
 

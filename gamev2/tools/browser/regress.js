@@ -3317,7 +3317,7 @@ async function progression() {
                 });
                 need(st.inPrologue && st.date === day && st.pos.room === st.start.room && st.pos.x === st.start.x && st.pos.y === st.start.y, { notAtTheStart: st });
                 need(st.giver && st.cast.length === 0, { castAtHome: st });
-                need(!st.rows.includes('Time Travel') && st.rows.includes('Checklist') && st.rows.includes('Skip Prologue') && st.rows.length === 12, { menu: st.rows });
+                need(!st.rows.includes('Time Travel') && st.rows.includes('Checklist') && st.rows.includes('Skip Prologue') && st.rows.length === 13, { menu: st.rows });
                 need(st.locked && st.locked.tag === 'not yet' && /^not yet: /.test(st.locked.hint), { flight: st.locked });
             }
             await page.screenshot({ path: path.join(SHOTS, 'regress_prologue_start.png') });
@@ -3345,7 +3345,7 @@ async function progression() {
                     return { text: o.textObject.text, x0: a.x, y0: a.y, x1: z.x, y1: z.y, h: z.y - a.y };
                 }), w: window.innerWidth, h: window.innerHeight };
             });
-            need(m.rows.length === 12 && m.rows.some(r => r.text === 'Skip Prologue'), { rows: m.rows.map(r => r.text) });
+            need(m.rows.length === 13 && m.rows.some(r => r.text === 'Skip Prologue'), { rows: m.rows.map(r => r.text) });
             need(m.rows.every(r => r.x0 >= 0 && r.y0 >= 0 && r.x1 <= m.w && r.y1 <= m.h), { offScreen: m.rows.filter(r => r.x0 < 0 || r.y0 < 0 || r.x1 > m.w || r.y1 > m.h), w: m.w, h: m.h });
             need(m.rows.every(r => r.h >= 9), { tooSmallToRead: m.rows.map(r => [r.text, Math.round(r.h)]) });
             await page.screenshot({ path: path.join(SHOTS, 'regress_prologue_menu_phone.png') });
@@ -3408,7 +3408,7 @@ async function progression() {
                     rows: s.menuManager.options.map(o => o.textObject.text), inPrologue: s.journey.inPrologue(), prologueCast, dated, groups: groups.length };
             });
             need(st.pos.room === st.to && !st.inPrologue && st.pages === 1 && st.title === st.landed, { arrival: st });
-            need(st.rows.includes('Time Travel') && !st.rows.includes('Checklist') && st.rows.length === 11, { menu: st.rows });
+            need(st.rows.includes('Time Travel') && !st.rows.includes('Checklist') && st.rows.length === 12, { menu: st.rows });
             need(!st.prologueCast && (st.groups === 0 || st.dated > 0), { castAfterLanding: st });
             await page.screenshot({ path: path.join(SHOTS, 'regress_prologue_landed.png') });
             need(await press(page, 'Space', '!__t.s.intro.isVisible()'), 'SPACE did not close the arrival page');
@@ -3575,6 +3575,144 @@ async function progression() {
 }
 
 // ------------------------------------------------------------------ phones
+
+// ------------------------------------------------------------------ music (#579)
+
+// in the page: the music's state, the playlist and the tracks' rules, from the game's own Music tables
+const M_STATE = '__t.s.music.state()';
+const M_SONG = `(st => Music.PLAYLIST.includes(st.track) && st.voices.some(v => v.key === st.track && v.playing && v.fade === 1 && v.volume > 0))(${M_STATE})`;
+
+/** The peak of what the sound manager sends out over a moment (an AnalyserNode on its master volume). */
+const loudness = (page) => page.evaluate(async () => {
+    const sm = __t.s.sound, c = sm.context;
+    if (!__t.analyser) { __t.analyser = c.createAnalyser(); sm.masterVolumeNode.connect(__t.analyser); }
+    const a = __t.analyser, d = new Float32Array(a.fftSize);
+    let peak = 0;
+    for (let i = 0; i < 6; i++) {
+        await new Promise(r => setTimeout(r, 50));
+        a.getFloatTimeDomainData(d);
+        for (const v of d) peak = Math.max(peak, Math.abs(v));
+    }
+    return peak;
+});
+
+/** A slider row's segments in CSS px, through the camera the overlays are drawn with (prologue-menu-phone's mapping). */
+const SLIDER_BOXES = `(() => {
+    const s = __t.s, ui = s.uiScale && s.uiScale.camera && s.uiScale.camera.visible ? s.uiScale.camera : s.cameras.main;
+    const r = window.game.canvas.getBoundingClientRect(), k = r.width / window.game.canvas.width;
+    const ox = ui.originX * ui.width, oy = ui.originY * ui.height;
+    const px = (x, y) => ({ x: r.left + (ui.x + ox + (x - ox) * ui.zoom) * k, y: r.top + (ui.y + oy + (y - oy) * ui.zoom) * k });
+    const box = (o) => { const b = o.getBounds(), a = px(b.x, b.y), z = px(b.right, b.bottom); return { x0: a.x, y0: a.y, x1: z.x, y1: z.y }; };
+    return { w: window.innerWidth, h: window.innerHeight, rows: s.menuManager.options.filter(o => o.slider).map(o => ({
+        text: o.textObject.text, slider: o.slider, index: o.index, label: box(o.textObject), segments: o.segments.map(box) })) };
+})()`;
+
+async function music() {
+    const reqs = [];
+    await profile('music', { music: true }, async ({ page, url, errors }) => {
+        page.on('request', (r) => { if (/\.mp3(\?|$)/.test(r.url())) reqs.push(r.url().replace(/^.*\//, '').replace(/\?.*$/, '')); });
+        const cleanly = cleaner(page, errors);
+
+        // before a key nothing plays and nothing is fetched; after one a playlist song plays, a konbini plays its
+        // own song and outside the song resumes, a drink's track plays while its effect lasts
+        await cleanly('music-play', async () => {
+            await boot(page, url(QUIET));
+            const before = await page.evaluate(`({ st: ${M_STATE}, locked: __t.s.sound.locked })`);
+            need(before.locked && before.st.voices.length === 0 && reqs.length === 0, { beforeAKey: before, reqs });
+            await hold(page, 'Shift', '!__t.s.sound.locked');
+            need(await until(page, M_SONG, 8000), { noSong: await page.evaluate(M_STATE) });
+            need(await loudness(page) > 0.001, 'no signal from the sound manager while a song plays');
+            const song = (await page.evaluate(M_STATE)).track;
+            const home = await page.evaluate('__t.pos()');
+
+            // into a konbini (a room the game's own Music.ROOMS gives a track)
+            const shop = await page.evaluate(() => {
+                const rule = Music.ROOMS[0], key = Object.keys(__t.rm.rooms).find(k => rule.match.test(k));
+                if (!key) return null;
+                const t = __t.s.config.rooms[key].transporters[0] || { gridX: 1, gridY: 1 };
+                __t.place(key, t.gridX, t.gridY);
+                const { w, h } = __t.size();
+                for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (__t.free(x, y) && !__t.portal(x, y)) { __t.place(key, x, y); return { key, track: rule.track }; }
+                return null;
+            });
+            need(shop, 'no room for Music.ROOMS[0] with a free cell');
+            need(await until(page, `${M_STATE}.track === ${JSON.stringify(shop.track)}`, 5000), { konbini: shop, st: await page.evaluate(M_STATE) });
+            need(await until(page, `${M_STATE}.voices.length === 1 && __t.s.music.song.seek > 0`, 5000), { songNotFreedUnderTheKonbini: await page.evaluate(M_STATE) });
+            const paused = await page.evaluate('__t.s.music.song.seek');
+            await page.evaluate(({ room, x, y }) => __t.place(room, x, y), home);
+            need(await until(page, `${M_STATE}.track === ${JSON.stringify(song)}`, 5000), { backOutside: await page.evaluate(M_STATE) });
+            const resumed = await page.evaluate(`${M_STATE}.voices.find(v => v.key === ${JSON.stringify(song)}).seek`);
+            need(resumed >= paused - 0.05 && resumed < paused + 2, { paused, resumed });
+
+            // a drink: the track of its item while its effect lasts, then the song again from where it was
+            for (const id of ['zone-energy', 'highball']) {
+                const want = await page.evaluate((id) => { const s = __t.s; s.shop.items[id] = (s.shop.items[id] || 0) + 1; s.shop.use(id); return s.shop.itemById(id).music; }, id);
+                need(want, `${id} has no music`);
+                need(await until(page, `${M_STATE}.track === ${JSON.stringify(want)} && ${M_STATE}.voices.some(v => v.key === ${JSON.stringify(want)} && v.playing)`, 5000), { drink: id, st: await page.evaluate(M_STATE) });
+                need(await until(page, `${M_STATE}.voices.length === 1`, 5000), { drinkTrackNotAlone: await page.evaluate(M_STATE) });
+                const was = await page.evaluate('__t.s.music.song.seek');
+                await page.evaluate(() => { const fx = __t.s.shop.effects.drink; fx.until = __t.s.shop.now() - 1; });
+                need(await until(page, M_SONG, 8000), { notBackFrom: id, st: await page.evaluate(M_STATE) });
+                const now = await page.evaluate(`${M_STATE}.voices.find(v => v.key === ${JSON.stringify(song)}).seek`);
+                need(now >= was - 0.05 && now < was + 4, { resumedAt: now, pausedAt: was });
+            }
+            const counts = reqs.reduce((m, f) => ((m[f] = (m[f] || 0) + 1), m), {});
+            need(Object.values(counts).every(n => n === 1), { fetchedMoreThanOnce: counts });
+            need(counts[song + '.mp3'] === 1 && counts['song-3.mp3'] === 1 && counts['discotek.mp3'] === 1 && counts['drunk.mp3'] === 1, { requests: counts });
+        });
+
+        // the menu with real keys: on Music, left lowers the level by one, ENTER takes it to 0 and back
+        await cleanly('music-menu', async () => {
+            need(await until(page, M_SONG, 8000), { noSongForTheMenu: await page.evaluate(M_STATE) });
+            need(await press(page, 'Escape', '__t.s.menuManager.isVisible()'), 'ESC did not open the menu');
+            const row = await page.evaluate("__t.s.menuManager.options.findIndex(o => o.slider === 'music')");
+            need(row >= 0, 'no Music row');
+            need((await menu.moveTo(page, row)).at === row, 'the cursor did not reach the Music row');
+            const level = await page.evaluate("__t.s.audioSettings.level('music')");
+            need(await press(page, 'ArrowLeft', `__t.s.audioSettings.level('music') === ${level - 1}`), 'left did not lower the music');
+            const after = await page.evaluate(`({ saved: JSON.parse(localStorage.getItem('gamev2_audio')), st: ${M_STATE}, lit: __t.s.menuManager.options[${row}].segments.filter(g => g.fillColor !== MenuManager.SEGMENT.unlit).length })`);
+            need(after.saved.music === level - 1 && after.lit === level - 1, { afterLeft: after });
+            need(await until(page, `${M_STATE}.voices.every(v => Math.abs(v.volume - v.fade * AudioSettings.gain(${level - 1})) < 1e-6)`, 2000), { volumeDidNotFollow: await page.evaluate(M_STATE) });
+            need(await press(page, 'd', `__t.s.audioSettings.level('music') === ${level}`), 'D did not raise the music');
+            const bars = await page.evaluate(SLIDER_BOXES);
+            const inside = (b) => b.x0 >= 0 && b.y0 >= 0 && b.x1 <= bars.w && b.y1 <= bars.h;
+            need(bars.rows.length === 2 && bars.rows.every(r => inside(r.label) && r.segments.length === 10 && r.segments.every(inside)), { bars });
+            await page.screenshot({ path: path.join(SHOTS, 'regress_music_menu.png') });
+            need(await press(page, 'Enter', "__t.s.audioSettings.level('music') === 0"), 'ENTER did not mute the music');
+            need(await until(page, `${M_STATE}.voices.length === 0`, 2000), { stillPlaying: await page.evaluate(M_STATE) });
+            need(await loudness(page) < 1e-4, 'a signal with the music at 0');
+            need(await page.evaluate('__t.s.menuManager.isVisible()'), 'the menu closed on a slider row');
+            need(await press(page, 'Enter', `__t.s.audioSettings.level('music') === ${level}`), 'ENTER did not bring the music back');
+            need(await until(page, M_SONG, 8000), { noSongAfterUnmute: await page.evaluate(M_STATE) });
+            await press(page, 'Escape', '!__t.s.menuManager.isVisible()');
+        });
+    });
+
+    // on a phone a tap on a segment sets that level
+    await profile('music-phone', { music: true, touch: true, mobile: true, width: 844, height: 390 }, async ({ page, url, errors }) => {
+        await check('music-phone-tap', async () => {
+            await boot(page, url(`${QUIET}&touch=1`));
+            const button = await page.evaluate(() => {
+                const s = __t.s, b = s.menuButton, ui = s.uiScale, r = window.game.canvas.getBoundingClientRect(), k = r.width / window.game.canvas.width;
+                const z = ui.hudZoom, cam = ui.hudCamera || s.cameras.main;
+                return { x: Math.round(r.left + (cam.x + (b.x - b.width / 2) * z) * k), y: Math.round(r.top + b.y * z * k) };
+            });
+            need(await tap(page, button, '__t.s.menuManager.isVisible()'), { menuDidNotOpen: button });
+            need(await until(page, M_SONG, 8000), { aTapDidNotStartTheMusic: await page.evaluate(M_STATE) });
+            const bars = await page.evaluate(SLIDER_BOXES);
+            const row = bars.rows.find(r => r.slider === 'music');
+            need(row, { noMusicRow: bars });
+            const inside = (b) => b.x0 >= 0 && b.y0 >= 0 && b.x1 <= bars.w && b.y1 <= bars.h;
+            need(row.segments.every(inside), { offScreen: row.segments });
+            const seg = row.segments[2], at = { x: Math.round((seg.x0 + seg.x1) / 2), y: Math.round((seg.y0 + seg.y1) / 2) };
+            need(await tap(page, at, "__t.s.audioSettings.level('music') === 3"), { tapDidNotSetTheLevel: at, level: await page.evaluate("__t.s.audioSettings.level('music')") });
+            need(await page.evaluate('__t.s.menuManager.isVisible()'), 'the tap closed the menu');
+            need(await until(page, `${M_STATE}.voices.every(v => Math.abs(v.volume - v.fade * AudioSettings.gain(3)) < 1e-6)`, 2000), { volumeDidNotFollow: await page.evaluate(M_STATE) });
+            await page.screenshot({ path: path.join(SHOTS, 'regress_music_menu_phone.png') });
+            need(errors.length === 0, { errors });
+        });
+    });
+}
 
 async function phones() {
     await profile('phone-landscape', { touch: true, mobile: true, width: 844, height: 390 }, async ({ page, context, url, errors }) => {
@@ -4414,6 +4552,7 @@ deadline.unref();
     await trips(shared);
     await savedPlace();
     await progression();
+    await music();
 
     await run('no-errors', async () => need(allErrors.length === 0, { errors: allErrors.slice(0, 10), count: allErrors.length }));
     for (const text of ONLY.unmatched()) await run(`only-${text}`, async () => need(false, `no check's name contains ${JSON.stringify(text)}`));

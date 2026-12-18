@@ -1,5 +1,6 @@
 // const { open, ready, hold, frames } = require('./browser');
 // const { page, errors, close, url } = await open({ storage: {k: 'v'}, touch: false, width: 1280, height: 960 });
+// (music: true for a profile that plays the music: every other one has it at 0)
 // Each open() is its own isolated context on this checkout's ONE browser (serve.js). ALWAYS close() (try/finally).
 // A key goes down and up through hold(); a script that sends its own key-up waits frames(page) after it.
 const { chromium } = require('playwright-core');
@@ -20,6 +21,8 @@ const JOURNEY_DONE = (() => {
         granted: ids.filter(id => id === j.home), asked: {}, tasks: {}, met: {}, read: {}, locals: {} }) };
 })();
 
+const MUSIC_OFF = { gamev2_audio: JSON.stringify({ v: 1, music: 0, sfx: 10 }) };
+
 async function open(opts = {}) {
     let browser;
     try { browser = await chromium.connect(address().ws); } catch (e) {
@@ -31,7 +34,10 @@ async function open(opts = {}) {
         viewport: { width, height }, hasTouch: !!opts.touch, isMobile: !!opts.mobile,
         deviceScaleFactor: 1,
     });
-    const storage = opts.fresh ? (opts.storage || {}) : { ...SEEN, ...JOURNEY_DONE, ...(opts.storage || {}) };
+    // every profile, a fresh one too, has the music at 0 unless it asks for it (opts.music): no other check
+    // downloads or decodes a track, and none hears one (#579)
+    const quiet = opts.music ? {} : MUSIC_OFF;
+    const storage = opts.fresh ? { ...quiet, ...(opts.storage || {}) } : { ...SEEN, ...JOURNEY_DONE, ...quiet, ...(opts.storage || {}) };
     await context.addInitScript((s) => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }, storage);
     if (opts.now) {   // stub the real clock: opts.now = '2027-02-20T12:00:00'
         await context.addInitScript((iso) => {

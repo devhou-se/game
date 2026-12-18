@@ -382,7 +382,8 @@ class GameScene extends Phaser.Scene {
             this.inputHandler.setupKeys();
 
             // Create managers
-            this.voice = new Voice();   // spoken dialogue + the shared mute setting
+            this.audioSettings = new AudioSettings();      // the Music and Voice/SFX levels (#579)
+            this.voice = new Voice(this.audioSettings);    // spoken dialogue
             this.menuManager = new MenuManager(this);
             this.datePicker = new DatePicker(this);
             this.stationPicker = new StationPicker(this);
@@ -397,6 +398,7 @@ class GameScene extends Phaser.Scene {
             this.trafficLights = new TrafficLights(this);   // decorative signal cycle
             this.dialogueManager = new DialogueManager(this);
             this.shop = new Shop(this);
+            this.music = new Music(this, this.audioSettings);   // the background music and a drink's track (#579)
             this.bicycle = new Bicycle(this);             // the one bought and ridden (issue #438)
             this.fishing = new Fishing(this);
             this.shrineVisit = new ShrineVisit(this);
@@ -1658,6 +1660,7 @@ class GameScene extends Phaser.Scene {
         this.slurp.update(this.game.loop.delta);
         this.occlusion.update();
         if (this.debugManager) this.debugManager.update();
+        if (this.music) this.music.update(this.game.loop.delta);
         // a player who has left their start cell is where they chose to be (resettleNewPlayer)
         const boot = this.bootStart;
         if (boot && this.player && !this.playerIsAt(boot)) this.bootStart = null;
